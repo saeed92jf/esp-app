@@ -1,44 +1,49 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import {
   Network,
   Users,
   Search,
-  Filter,
   UserCheck,
   ShieldCheck,
   Building2,
   ChevronDown,
-  ChevronRight,
+  ChevronUp,
   Briefcase,
   Sparkles,
-  ArrowUpDown,
   UserPlus,
   RefreshCw,
   GitFork,
   LayoutGrid,
   ListFilter,
-  ArrowRight,
   CheckCircle2,
-  AlertCircle,
-  Eye,
-  SlidersHorizontal,
-  ChevronLeft,
+  Crown,
+  Scale,
+  FileSearch,
+  Layers,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdmin } from "../hooks/useAdmin";
 import { User } from "../types/admin.types";
 import {
-  ORGANIZATION_DEPARTMENTS,
-  OrganizationDepartmentDefinition,
-  OrganizationRoleDefinition,
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
-  resolveOrganizationDepartment,
   resolveOrganizationRole,
 } from "@/config/organization";
+import {
+  BOARD_NODE,
+  CEO_NODE,
+  CORPORATE_DIVISIONS,
+  ORG_CHART_METADATA,
+  OrgCategoryColor,
+  OrgDivision,
+  OrgPositionNode,
+  getTotalCorporatePositionsCount,
+  matchUsersForKeywords,
+} from "../data/corporate-org-chart";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,6 +62,71 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { formatPersonName } from "@/lib/person-names";
 
+const DIVISION_COLOR_STYLES: Record<
+  OrgCategoryColor,
+  {
+    border: string;
+    bg: string;
+    badge: string;
+    accent: string;
+  }
+> = {
+  rose: {
+    border: "border-rose-500/35",
+    bg: "bg-rose-500/5",
+    badge: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25",
+    accent: "bg-rose-500",
+  },
+  slate: {
+    border: "border-slate-500/35",
+    bg: "bg-slate-500/5",
+    badge: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+    accent: "bg-slate-500",
+  },
+  amber: {
+    border: "border-amber-500/35",
+    bg: "bg-amber-500/5",
+    badge: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+    accent: "bg-amber-500",
+  },
+  blue: {
+    border: "border-blue-500/35",
+    bg: "bg-blue-500/5",
+    badge: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+    accent: "bg-blue-500",
+  },
+  emerald: {
+    border: "border-emerald-500/35",
+    bg: "bg-emerald-500/5",
+    badge: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    accent: "bg-emerald-500",
+  },
+  violet: {
+    border: "border-violet-500/35",
+    bg: "bg-violet-500/5",
+    badge: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+    accent: "bg-violet-500",
+  },
+  teal: {
+    border: "border-teal-500/35",
+    bg: "bg-teal-500/5",
+    badge: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
+    accent: "bg-teal-500",
+  },
+  indigo: {
+    border: "border-indigo-500/35",
+    bg: "bg-indigo-500/5",
+    badge: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+    accent: "bg-indigo-500",
+  },
+  cyan: {
+    border: "border-cyan-500/35",
+    bg: "bg-cyan-500/5",
+    badge: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
+    accent: "bg-cyan-500",
+  },
+};
+
 export function AdminOrgChart() {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -64,141 +134,147 @@ export function AdminOrgChart() {
 
   // Filters & View State
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDeptId, setSelectedDeptId] = useState<string>("all");
-  const [selectedLevel, setSelectedLevel] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"tree" | "matrix" | "list">("tree");
-  const [expandedNodes, setExpandedNodes] = useState<Record<string, boolean>>({});
+  const [selectedDivisionId, setSelectedDivisionId] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"tree" | "departments" | "list">("tree");
+  const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
+    "factory-manager": true,
+    engineering: true,
+    "admin-finance": true,
+    procurement: true,
+    hseq: true,
+    "market-dev": true,
+    "project-manager": true,
+    audit: true,
+    advisors: true,
+  });
 
-  // Role Assignment Modal State
+  // Corporate Position Assignment Modal State
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [assignUser, setAssignUser] = useState<User | null>(null);
   const [targetDept, setTargetDept] = useState<string>("مهندسی و طراحی");
-  const [targetRole, setTargetRole] = useState<string>("کارشناس مهندسی مکانیک");
+  const [targetPosition, setTargetPosition] = useState<string>("کارشناس مهندسی مکانیک");
   const [customManagerName, setCustomManagerName] = useState<string>("");
   const [autoCascade, setAutoCascade] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Toggle tree node expansion
-  const toggleNode = (nodeId: string) => {
-    setExpandedNodes((prev) => ({
+  const toggleDivision = (divId: string) => {
+    setExpandedDivisions((prev) => ({
       ...prev,
-      [nodeId]: prev[nodeId] === undefined ? false : !prev[nodeId],
+      [divId]: prev[divId] === undefined ? false : !prev[divId],
     }));
   };
 
-  // ─── Hierarchy Levels Mapping ──────────────────────────────────────────────
-  const categorizedUsers = useMemo(() => {
-    const executives: User[] = [];
-    const managers: User[] = [];
-    const supervisors: User[] = [];
-    const specialists: User[] = [];
-    const operators: User[] = [];
-
-    users.forEach((u) => {
-      const roleDef = resolveOrganizationRole(u.jobTitle, u.department);
-      const title = (u.jobTitle || "").toLowerCase();
-      const role = (u.role || "").toLowerCase();
-
-      if (
-        roleDef.level === "executive" ||
-        title.includes("مدیر عامل") ||
-        title.includes("هیئت مدیره") ||
-        title.includes("معاونت") ||
-        role === "superadmin"
-      ) {
-        executives.push(u);
-      } else if (
-        roleDef.level === "management" ||
-        roleDef.isManagerial ||
-        title.includes("مدیر دپارتمان") ||
-        title.includes("مدیر پروژه") ||
-        title.includes("مدیر کارخانه") ||
-        title.includes("مدیر")
-      ) {
-        managers.push(u);
-      } else if (
-        roleDef.level === "supervisor" ||
-        title.includes("سرپرست") ||
-        title.includes("فورمن") ||
-        title.includes("رئیس")
-      ) {
-        supervisors.push(u);
-      } else if (
-        roleDef.level === "specialist" ||
-        title.includes("کارشناس") ||
-        title.includes("مهندس") ||
-        title.includes("طراح")
-      ) {
-        specialists.push(u);
-      } else {
-        operators.push(u);
-      }
+  const setAllExpanded = (expanded: boolean) => {
+    const next: Record<string, boolean> = {};
+    CORPORATE_DIVISIONS.forEach((d) => {
+      next[d.id] = expanded;
     });
+    setExpandedDivisions(next);
+  };
 
-    return { executives, managers, supervisors, specialists, operators };
-  }, [users]);
+  // Match personnel strictly by corporate position/jobTitle (never system role)
+  const boardMembers = useMemo(() => matchUsersForKeywords(users, BOARD_NODE.matchKeywords), [users]);
+  const ceoMembers = useMemo(() => matchUsersForKeywords(users, CEO_NODE.matchKeywords), [users]);
+  const totalPositions = useMemo(() => getTotalCorporatePositionsCount(), []);
 
-  // Filtered Users
+  const supportDivisions = useMemo(
+    () => CORPORATE_DIVISIONS.filter((d) => d.group === "support"),
+    []
+  );
+  const vpDivisions = useMemo(
+    () => CORPORATE_DIVISIONS.filter((d) => d.group === "vp"),
+    []
+  );
+
+  // Filter divisions by searchQuery & selectedDivisionId
+  const matchesDivisionFilter = (div: OrgDivision) => {
+    if (selectedDivisionId !== "all" && div.id !== selectedDivisionId) return false;
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.trim().toLowerCase();
+
+    if (
+      div.titleFa.toLowerCase().includes(q) ||
+      div.titleEn.toLowerCase().includes(q) ||
+      div.code.toLowerCase().includes(q)
+    ) {
+      return true;
+    }
+
+    const headMatched = matchUsersForKeywords(users, div.headKeywords).some((u) =>
+      `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""}`.toLowerCase().includes(q)
+    );
+    if (headMatched) return true;
+
+    const allPositions = [
+      ...div.directPositions,
+      ...div.subUnits.flatMap((s) => s.positions),
+    ];
+
+    return allPositions.some((pos) => {
+      if (pos.titleFa.toLowerCase().includes(q) || pos.titleEn.toLowerCase().includes(q)) {
+        return true;
+      }
+      return matchUsersForKeywords(users, pos.matchKeywords).some((u) =>
+        `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""}`.toLowerCase().includes(q)
+      );
+    });
+  };
+
+  const filteredSupportDivisions = useMemo(
+    () => supportDivisions.filter(matchesDivisionFilter),
+    [supportDivisions, selectedDivisionId, searchQuery, users]
+  );
+
+  const filteredVpDivisions = useMemo(
+    () => vpDivisions.filter(matchesDivisionFilter),
+    [vpDivisions, selectedDivisionId, searchQuery, users]
+  );
+
+  // Filtered Users for List View (purely corporate attributes, no system role)
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
-      // 1. Search Query
+      if (selectedDivisionId !== "all") {
+        const div = CORPORATE_DIVISIONS.find((d) => d.id === selectedDivisionId);
+        if (div) {
+          const allKw = [
+            ...div.headKeywords,
+            ...div.directPositions.flatMap((p) => p.matchKeywords),
+            ...div.subUnits.flatMap((s) => s.positions.flatMap((p) => p.matchKeywords)),
+          ];
+          const matchedByTitle = matchUsersForKeywords([u], allKw).length > 0;
+          const uDept = (u.department || "").toLowerCase();
+          const matchedByDept =
+            uDept.includes(div.departmentNameFa.toLowerCase()) ||
+            div.departmentNameFa.toLowerCase().includes(uDept);
+          if (!matchedByTitle && !matchedByDept) return false;
+        }
+      }
+
       if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
-        const nameFa = (u.fullNameFa || u.name || "").toLowerCase();
-        const nameEn = (u.fullName || "").toLowerCase();
-        const code = (u.employeeId || u.personnelCode || "").toLowerCase();
-        const job = (u.jobTitle || "").toLowerCase();
-        const dept = (u.department || "").toLowerCase();
-        if (!nameFa.includes(q) && !nameEn.includes(q) && !code.includes(q) && !job.includes(q) && !dept.includes(q)) {
-          return false;
-        }
-      }
-
-      // 2. Department Filter
-      if (selectedDeptId !== "all") {
-        const deptDef = ORGANIZATION_DEPARTMENTS.find((d) => d.id === selectedDeptId);
-        const matchName = deptDef ? deptDef.nameFa.toLowerCase() : selectedDeptId.toLowerCase();
-        const userDept = (u.department || "").toLowerCase();
-        if (!userDept.includes(matchName) && !matchName.includes(userDept)) {
-          return false;
-        }
-      }
-
-      // 3. Level Filter
-      if (selectedLevel !== "all") {
-        const roleDef = resolveOrganizationRole(u.jobTitle, u.department);
-        if (selectedLevel === "executive" && roleDef.level !== "executive") return false;
-        if (selectedLevel === "management" && roleDef.level !== "management") return false;
-        if (selectedLevel === "supervisor" && roleDef.level !== "supervisor") return false;
-        if (selectedLevel === "specialist" && roleDef.level !== "specialist") return false;
-        if (selectedLevel === "operator" && roleDef.level !== "operator" && roleDef.level !== "technician" && roleDef.level !== "general") return false;
+        const hay = `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""} ${u.employeeId || ""} ${u.personnelCode || ""} ${u.jobTitle || ""} ${u.department || ""} ${u.manager || u.directManager || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
       }
 
       return true;
     });
-  }, [users, searchQuery, selectedDeptId, selectedLevel]);
+  }, [users, searchQuery, selectedDivisionId]);
 
-  // Open Assign Role Modal for a specific user
-  const handleOpenAssignModal = (user?: User) => {
-    if (user) {
-      setAssignUser(user);
-      setTargetDept(user.department || "مهندسی و طراحی");
-      setTargetRole(user.jobTitle || "کارشناس مهندسی");
-      setCustomManagerName(user.manager || "");
-    } else {
-      setAssignUser(users[0] || null);
-      setTargetDept("مهندسی و طراحی");
-      setTargetRole("کارشناس مهندسی");
-      setCustomManagerName("");
-    }
+  // Open Assign Position Modal
+  const handleOpenAssignModal = (opts?: { user?: User; department?: string; position?: string }) => {
+    const u = opts?.user || users[0] || null;
+    setAssignUser(u);
+    setTargetDept(opts?.department || u?.department || "مهندسی و طراحی");
+    setTargetPosition(opts?.position || u?.jobTitle || "کارشناس مهندسی مکانیک");
+    setCustomManagerName(u?.manager || u?.directManager || "");
     setAutoCascade(true);
     setIsAssignModalOpen(true);
   };
 
-  // Target Role Level & Cascade Calculation
-  const selectedRoleDef = useMemo(() => {
-    return resolveOrganizationRole(targetRole, targetDept);
-  }, [targetRole, targetDept]);
+  const selectedRoleDef = useMemo(
+    () => resolveOrganizationRole(targetPosition, targetDept),
+    [targetPosition, targetDept]
+  );
 
   const isTargetManagerial = useMemo(() => {
     return (
@@ -206,12 +282,13 @@ export function AdminOrgChart() {
       selectedRoleDef.level === "management" ||
       selectedRoleDef.level === "supervisor" ||
       selectedRoleDef.level === "executive" ||
-      targetRole.includes("مدیر") ||
-      targetRole.includes("سرپرست")
+      targetPosition.includes("مدیر") ||
+      targetPosition.includes("سرپرست") ||
+      targetPosition.includes("معاون") ||
+      targetPosition.includes("مسئول")
     );
-  }, [selectedRoleDef, targetRole]);
+  }, [selectedRoleDef, targetPosition]);
 
-  // Calculate Subordinates that will be automatically updated
   const affectedSubordinates = useMemo(() => {
     if (!assignUser || !isTargetManagerial) return [];
     const deptNorm = targetDept.trim().toLowerCase();
@@ -224,7 +301,6 @@ export function AdminOrgChart() {
     );
   }, [assignUser, isTargetManagerial, targetDept, users]);
 
-  // Suggested Direct Manager for Specialist Roles
   const suggestedManager = useMemo(() => {
     if (isTargetManagerial) {
       return "مدیر عامل";
@@ -235,15 +311,14 @@ export function AdminOrgChart() {
         u.id !== assignUser?.id &&
         (u.department?.trim().toLowerCase() === deptNorm ||
           u.department?.trim().includes(targetDept.trim())) &&
-        (u.jobTitle?.includes("مدیر") || u.jobTitle?.includes("سرپرست"))
+        (u.jobTitle?.includes("مدیر") || u.jobTitle?.includes("سرپرست") || u.jobTitle?.includes("معاون"))
     );
-    return deptMgr ? deptMgr.name : "مدیر دپارتمان";
-  }, [isTargetManagerial, targetDept, users, assignUser]);
+    return deptMgr ? formatPersonName(deptMgr.fullNameFa || deptMgr.name, locale) : "مدیر دپارتمان";
+  }, [isTargetManagerial, targetDept, users, assignUser, locale]);
 
-  // Handle Form Submission for Role Assignment
   const handleConfirmAssignment = async () => {
     if (!assignUser) {
-      toast.warning(isRtl ? "لطفاً کاربر را انتخاب کنید." : "Please select a user.");
+      toast.warning(isRtl ? "لطفاً پرسنل مورد نظر را انتخاب کنید." : "Please select a person.");
       return;
     }
 
@@ -255,7 +330,7 @@ export function AdminOrgChart() {
         body: JSON.stringify({
           userId: assignUser.id,
           department: targetDept,
-          jobTitle: targetRole,
+          jobTitle: targetPosition,
           manager: customManagerName.trim() || suggestedManager,
           directManager: customManagerName.trim() || suggestedManager,
           autoCascadeSubordinates: autoCascade,
@@ -264,45 +339,30 @@ export function AdminOrgChart() {
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || (isRtl ? "خطا در انتصاب سمت سازمانی" : "Failed to assign role"));
+        throw new Error(errData.message || (isRtl ? "خطا در انتصاب جایگاه سازمانی" : "Failed to assign position"));
       }
 
       const resData = await res.json();
-
-      // Update Frontend State in AdminContext
       const updatedUserMap = new Map<string, User>();
       (resData.updatedUsers || []).forEach((u: User) => {
         updatedUserMap.set(u.id, u);
       });
 
       setUsers((prevUsers) =>
-        prevUsers.map((u) => {
-          if (updatedUserMap.has(u.id)) {
-            return { ...u, ...updatedUserMap.get(u.id)! };
-          }
-          return u;
-        })
+        prevUsers.map((u) => (updatedUserMap.has(u.id) ? { ...u, ...updatedUserMap.get(u.id)! } : u))
       );
 
       toast.success(
         resData.message ||
           (isRtl
-            ? `سمت «${targetRole}» با موفقیت برای «${assignUser.name}» اعمال شد.`
-            : `Role "${targetRole}" successfully assigned to "${assignUser.name}".`)
+            ? `جایگاه «${targetPosition}» با موفقیت برای «${assignUser.name}» ثبت شد.`
+            : `Position "${targetPosition}" assigned to "${assignUser.name}".`)
       );
-
-      if (resData.affectedSubordinatesCount > 0 && autoCascade) {
-        toast.info(
-          isRtl
-            ? `مدیر مستقیم ${resData.affectedSubordinatesCount} نفر از پرسنل واحد به صورت خودکار به «${assignUser.name}» به‌روزرسانی گردید.`
-            : `Direct manager of ${resData.affectedSubordinatesCount} team members was automatically updated to "${assignUser.name}".`
-        );
-      }
 
       if (fetchData) await fetchData();
       setIsAssignModalOpen(false);
     } catch (err: any) {
-      toast.error(err?.message || (isRtl ? "خطا در انتصاب سمت" : "Assignment failed"));
+      toast.error(err?.message || (isRtl ? "خطا در ثبت جایگاه" : "Assignment failed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -310,31 +370,41 @@ export function AdminOrgChart() {
 
   return (
     <div className="w-full flex flex-col gap-5 pb-12 animate-in fade-in duration-150">
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 1. Content Heading (Rule 5: Unified Tag & Content Heading) */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 shadow-xs">
+      {/* 1. Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 shadow-xs">
         <div className="flex items-center gap-3.5">
           <div className="size-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-inner">
             <Network className="size-6" />
           </div>
           <div>
-            <h1 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-              <span>{isRtl ? "چارت سازمانی و سلسله‌مراتب انتصابات" : "ESP Organizational Hierarchy"}</span>
-              <Badge variant="outline" className="text-[10px] bg-primary/10 text-primary border-primary/20">
-                ESP CORE
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-bold text-foreground">
+                {isRtl ? "چارت سازمانی شرکت یورواسلات پارس" : "ESP Organizational Hierarchy"}
+              </h1>
+              <Badge variant="outline" className="text-[10px] font-mono bg-primary/10 text-primary border-primary/20">
+                {ORG_CHART_METADATA.documentCode} • Rev {ORG_CHART_METADATA.revision}
               </Badge>
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isRtl
-                ? "مدیریت بصری ساختار سازمانی، انتصاب سمت‌ها و به‌روزرسانی هوشمند و آبشاری مدیران مستقیم پرسنل"
-                : "Visual organizational tree, role assignment, and automated cascading of direct managers"}
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
+              <span>
+                {isRtl
+                  ? "ساختار رسمی هیئت مدیره، مدیرعامل، معاونت‌ها، دپارتمان‌ها و واحدهای عملیاتی (مستقل از دسترسی سیستمی)"
+                  : "Official corporate structure: Board of Directors, CEO, VPs, Departments & Units (independent of system roles)"}
+              </span>
+              <a
+                href={ORG_CHART_METADATA.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-primary hover:underline font-medium"
+              >
+                <span>euroslotpars.com</span>
+                <ExternalLink className="size-3" />
+              </a>
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* View Mode Toggle */}
           <div className="flex items-center gap-1 p-0.5 bg-background border border-border/50 rounded-xl shadow-2xs">
             <Button
               type="button"
@@ -344,17 +414,17 @@ export function AdminOrgChart() {
               className="h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
             >
               <GitFork className="size-3.5" />
-              <span>{isRtl ? "نمودار درختی" : "Tree"}</span>
+              <span>{isRtl ? "نمودار چارت" : "Org Chart"}</span>
             </Button>
             <Button
               type="button"
               size="xs"
-              variant={viewMode === "matrix" ? "default" : "ghost"}
-              onClick={() => setViewMode("matrix")}
+              variant={viewMode === "departments" ? "default" : "ghost"}
+              onClick={() => setViewMode("departments")}
               className="h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
             >
               <LayoutGrid className="size-3.5" />
-              <span>{isRtl ? "ماتریس دپارتمان‌ها" : "Departments"}</span>
+              <span>{isRtl ? "معاونت‌ها و دپارتمان‌ها" : "Divisions"}</span>
             </Button>
             <Button
               type="button"
@@ -364,363 +434,305 @@ export function AdminOrgChart() {
               className="h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
             >
               <ListFilter className="size-3.5" />
-              <span>{isRtl ? "لیست پرسنل" : "List"}</span>
+              <span>{isRtl ? "لیست پرسنل" : "Personnel"}</span>
             </Button>
           </div>
 
-          {/* Primary Action: Assign Role Button */}
           <Button
             type="button"
             size="sm"
             onClick={() => handleOpenAssignModal()}
             className="h-9 px-4 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm cursor-pointer"
           >
-            <Sparkles className="size-3.5 text-amber-300" />
-            <span>{isRtl ? "انتصاب سمت سازمانی" : "Assign Role"}</span>
+            <UserPlus className="size-3.5" />
+            <span>{isRtl ? "انتصاب جایگاه سازمانی" : "Assign Position"}</span>
           </Button>
         </div>
       </div>
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 2. Key Metrics & Organizational Stats Strip */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {/* 2. Corporate Structure KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-[11px] text-muted-foreground block">{isRtl ? "کل پرسنل فعال" : "Total Personnel"}</span>
-            <span className="text-lg font-bold text-foreground font-mono fa-num">{users.length}</span>
-          </div>
-          <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-            <Users className="size-4" />
-          </div>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between">
-          <div className="space-y-0.5">
-            <span className="text-[11px] text-muted-foreground block">{isRtl ? "هیئت مدیره و ارشد" : "Board & Execs"}</span>
+            <span className="text-[11px] text-muted-foreground block">
+              {isRtl ? "هیئت مدیره و مدیرعامل" : "Board & CEO"}
+            </span>
             <span className="text-lg font-bold text-rose-600 dark:text-rose-400 font-mono fa-num">
-              {categorizedUsers.executives.length}
+              {boardMembers.length + ceoMembers.length}
             </span>
           </div>
           <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-            <ShieldCheck className="size-4" />
+            <Crown className="size-4" />
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-[11px] text-muted-foreground block">{isRtl ? "مدیران دپارتمان‌ها" : "Dept Managers"}</span>
+            <span className="text-[11px] text-muted-foreground block">
+              {isRtl ? "معاونت‌ها و ستاد عالی" : "VPs & Executive Support"}
+            </span>
             <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400 font-mono fa-num">
-              {categorizedUsers.managers.length}
+              {CORPORATE_DIVISIONS.length}
             </span>
           </div>
           <div className="size-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <Briefcase className="size-4" />
+            <Building2 className="size-4" />
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-[11px] text-muted-foreground block">{isRtl ? "سرپرستان واحدها" : "Supervisors"}</span>
-            <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono fa-num">
-              {categorizedUsers.supervisors.length}
+            <span className="text-[11px] text-muted-foreground block">
+              {isRtl ? "جایگاه‌های چارت رسمی" : "Official Positions"}
+            </span>
+            <span className="text-lg font-bold text-sky-600 dark:text-sky-400 font-mono fa-num">
+              {totalPositions}
             </span>
           </div>
-          <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <UserCheck className="size-4" />
+          <div className="size-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+            <Layers className="size-4" />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between col-span-2 sm:col-span-1">
+        <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-[11px] text-muted-foreground block">{isRtl ? "دپارتمان‌های رسمی" : "Departments"}</span>
-            <span className="text-lg font-bold text-foreground font-mono fa-num">{ORGANIZATION_DEPARTMENTS.length}</span>
+            <span className="text-[11px] text-muted-foreground block">
+              {isRtl ? "کل پرسنل سازمان" : "Total Personnel"}
+            </span>
+            <span className="text-lg font-bold text-foreground font-mono fa-num">{users.length}</span>
           </div>
-          <div className="size-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-            <Building2 className="size-4" />
+          <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <Users className="size-4" />
           </div>
         </div>
       </div>
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 3. Search & Filter Bar */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
+      {/* 3. Search & Division Filter Bar */}
       <div className="p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 flex flex-col md:flex-row items-center gap-3">
         <div className="relative w-full md:flex-1">
           <Search className="size-4 absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isRtl ? "جستجوی پرسنل، سمت سازمانی یا کد پرسنلی..." : "Search personnel, role title or code..."}
+            placeholder={
+              isRtl
+                ? "جستجو در جایگاه‌های چارت، واحدها یا نام پرسنل..."
+                : "Search positions, units, divisions or personnel..."
+            }
             className="ps-9 h-9 bg-background border-border/60 rounded-xl text-xs"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          {/* Department Filter */}
+        <div className="flex items-center gap-2 w-full md:w-auto flex-wrap">
           <Combobox
             options={[
-              { value: "all", label: isRtl ? "همه دپارتمان‌ها" : "All Departments" },
-              ...ORGANIZATION_DEPARTMENTS.map((d) => ({
+              { value: "all", label: isRtl ? "همه معاونت‌ها و واحدها" : "All Divisions & Support" },
+              ...CORPORATE_DIVISIONS.map((d) => ({
                 value: d.id,
-                label: isRtl ? d.nameFa : d.nameEn,
+                label: isRtl ? d.titleFa : d.titleEn,
                 hint: d.code,
               })),
             ]}
-            value={selectedDeptId}
-            onChange={(val) => setSelectedDeptId(val)}
+            value={selectedDivisionId}
+            onChange={(val) => setSelectedDivisionId(val)}
             allowClear={false}
             size="sm"
-            triggerClassName="w-full md:w-52 justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+            triggerClassName="w-full md:w-64 justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
           />
 
-          {/* Level Filter */}
-          <Combobox
-            options={[
-              { value: "all", label: isRtl ? "همه سطوح سازمانی" : "All Levels" },
-              { value: "executive", label: isRtl ? "مدیریت ارشد و هیئت مدیره" : "Board & Executives" },
-              { value: "management", label: isRtl ? "مدیران دپارتمان‌ها" : "Department Managers" },
-              { value: "supervisor", label: isRtl ? "سرپرستان و روسای واحدها" : "Supervisors & Heads" },
-              { value: "specialist", label: isRtl ? "کارشناسان و مهندسان" : "Specialists & Engineers" },
-              { value: "operator", label: isRtl ? "نیروهای عملیاتی و تکنسین‌ها" : "Operators & Technicians" },
-            ]}
-            value={selectedLevel}
-            onChange={(val) => setSelectedLevel(val)}
-            allowClear={false}
-            size="sm"
-            triggerClassName="w-full md:w-48 justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-          />
+          {viewMode === "tree" && (
+            <div className="flex items-center gap-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setAllExpanded(true)}
+                className="h-9 px-2.5 rounded-xl text-[11px] cursor-pointer"
+              >
+                {isRtl ? "باز کردن همه" : "Expand All"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setAllExpanded(false)}
+                className="h-9 px-2.5 rounded-xl text-[11px] cursor-pointer"
+              >
+                {isRtl ? "بستن همه" : "Collapse All"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 4. Graphical Hierarchy Tree View */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
+      {/* 4. Corporate Hierarchy Tree View */}
       {viewMode === "tree" && (
-        <div className="flex flex-col gap-6">
-          {/* Level 1: Board of Directors & CEO */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="px-4 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-              <ShieldCheck className="size-3.5" />
-              <span>{isRtl ? "سطح ۱: مدیریت ارشد، هیئت مدیره و مدیرعامل" : "Level 1: Executive Board & CEO"}</span>
-            </div>
+        <div className="flex flex-col items-center gap-0">
+          {/* Tier 1: Board of Directors */}
+          <CorporateTopNode
+            node={BOARD_NODE}
+            members={boardMembers}
+            isRtl={isRtl}
+            locale={locale}
+            icon={Crown}
+            accentClass="border-rose-500/50 bg-rose-500/5"
+            badgeClass="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+            tierLabel={isRtl ? "رکن عالی شرکت" : "BOARD OF DIRECTORS"}
+            onAssign={() =>
+              handleOpenAssignModal({
+                department: "مدیریت ارشد و هیئت مدیره",
+                position: "عضو هیئت مدیره",
+              })
+            }
+          />
 
-            <div className="flex flex-wrap items-center justify-center gap-4 w-full">
-              {categorizedUsers.executives.map((u) => (
-                <OrgPersonCard
-                  key={u.id}
-                  user={u}
-                  onAssignRole={() => handleOpenAssignModal(u)}
-                  isRtl={isRtl}
-                  tierColor="border-rose-500/50 bg-rose-500/5"
-                />
-              ))}
-            </div>
-          </div>
+          <div className="w-0.5 h-6 bg-border" />
 
-          {/* Connecting Vertical Stem */}
-          <div className="w-0.5 h-6 bg-border/80 mx-auto" />
+          {/* Tier 2: Chief Executive Officer */}
+          <CorporateTopNode
+            node={CEO_NODE}
+            members={ceoMembers}
+            isRtl={isRtl}
+            locale={locale}
+            icon={ShieldCheck}
+            accentClass="border-slate-500/50 bg-slate-500/5"
+            badgeClass="bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30"
+            tierLabel={isRtl ? "مدیریت ارشد اجرایی" : "EXECUTIVE MANAGEMENT"}
+            onAssign={() =>
+              handleOpenAssignModal({
+                department: "مدیریت ارشد و هیئت مدیره",
+                position: "مدیر عامل",
+              })
+            }
+          />
 
-          {/* Level 2: Department Managers */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="px-4 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-              <Briefcase className="size-3.5" />
-              <span>{isRtl ? "سطح ۲: مدیران دپارتمان‌های سازمانی" : "Level 2: Department Managers"}</span>
-            </div>
+          <div className="w-0.5 h-6 bg-border" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-              {categorizedUsers.managers.map((u) => (
-                <OrgPersonCard
-                  key={u.id}
-                  user={u}
-                  onAssignRole={() => handleOpenAssignModal(u)}
-                  isRtl={isRtl}
-                  tierColor="border-indigo-500/50 bg-indigo-500/5"
-                  hasSubordinates
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Connecting Vertical Stem */}
-          <div className="w-0.5 h-6 bg-border/80 mx-auto" />
-
-          {/* Level 3: Supervisors & Heads */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="px-4 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
-              <UserCheck className="size-3.5" />
-              <span>{isRtl ? "سطح ۳: سرپرستان و روسای واحدها" : "Level 3: Unit Supervisors & Heads"}</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
-              {categorizedUsers.supervisors.map((u) => (
-                <OrgPersonCard
-                  key={u.id}
-                  user={u}
-                  onAssignRole={() => handleOpenAssignModal(u)}
-                  isRtl={isRtl}
-                  tierColor="border-emerald-500/50 bg-emerald-500/5"
-                  hasSubordinates
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 5. Department Matrix View */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {viewMode === "matrix" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ORGANIZATION_DEPARTMENTS.map((dept) => {
-            const deptUsers = users.filter((u) => {
-              const uDept = (u.department || "").toLowerCase();
-              return uDept.includes(dept.nameFa.toLowerCase()) || dept.nameFa.toLowerCase().includes(uDept);
-            });
-
-            const manager = deptUsers.find(
-              (u) =>
-                u.jobTitle?.includes("مدیر") ||
-                u.role === "manager" ||
-                u.jobTitle?.includes("معاونت") ||
-                u.jobTitle?.includes("رئیس")
-            );
-
-            const supervisors = deptUsers.filter(
-              (u) => u.id !== manager?.id && (u.jobTitle?.includes("سرپرست") || u.jobTitle?.includes("فورمن"))
-            );
-
-            const staffCount = deptUsers.length - (manager ? 1 : 0) - supervisors.length;
-
-            return (
-              <div
-                key={dept.id}
-                className="p-4 rounded-3xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/50 flex flex-col justify-between gap-4 shadow-xs"
-              >
-                <div>
-                  {/* Department Header */}
-                  <div className="flex items-center justify-between border-b border-border/40 pb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
-                        {dept.code}
-                      </div>
-                      <div>
-                        <h3 className="text-xs font-bold text-foreground">
-                          {isRtl ? dept.nameFa : dept.nameEn}
-                        </h3>
-                        <span className="text-[10px] text-muted-foreground font-mono fa-num">
-                          {deptUsers.length} {isRtl ? "نفر پرسنل" : "Members"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <Badge variant="outline" className={cn("text-[10px] font-bold border", dept.badgeClass)}>
-                      {dept.code}
-                    </Badge>
-                  </div>
-
-                  {/* Active Manager Card */}
-                  <div className="mt-3 p-3 rounded-2xl bg-background/80 border border-border/40 space-y-2">
-                    <span className="text-[10px] font-semibold text-muted-foreground block">
-                      {isRtl ? "مدیر مستقیم دپارتمان:" : "Direct Department Manager:"}
-                    </span>
-                    {manager ? (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <Avatar className="size-8 rounded-xl border border-border/60">
-                            <AvatarImage src={manager.avatar} />
-                            <AvatarFallback className="text-[11px] font-bold bg-primary/10 text-primary">
-                              {manager.name.slice(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <span className="text-xs font-bold text-foreground block">{manager.name}</span>
-                            <span className="text-[10px] text-primary block truncate max-w-[140px]">
-                              {manager.jobTitle}
-                            </span>
-                          </div>
-                        </div>
-
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => handleOpenAssignModal(manager)}
-                          className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
-                          title={isRtl ? "تغییر یا انتصاب مدیر" : "Change Manager"}
-                        >
-                          <ArrowUpDown className="size-3.5" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between text-amber-600 dark:text-amber-400 text-xs">
-                        <span>{isRtl ? "بدون انتصاب مدیر فعال" : "No active manager"}</span>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          onClick={() => {
-                            setTargetDept(dept.nameFa);
-                            handleOpenAssignModal();
-                          }}
-                          className="text-[10px] h-6 rounded-lg gap-1"
-                        >
-                          <UserPlus className="size-3" />
-                          <span>{isRtl ? "انتصاب مدیر" : "Assign"}</span>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Supervisors Section */}
-                  {supervisors.length > 0 && (
-                    <div className="mt-3 space-y-1.5">
-                      <span className="text-[10px] font-semibold text-muted-foreground block">
-                        {isRtl ? `سرپرستان واحدها (${supervisors.length} نفر):` : `Supervisors (${supervisors.length}):`}
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {supervisors.map((s) => (
-                          <div
-                            key={s.id}
-                            onClick={() => handleOpenAssignModal(s)}
-                            className="px-2 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-medium flex items-center gap-1 cursor-pointer hover:bg-emerald-500/15 transition-colors"
-                          >
-                            <span>{s.name}</span>
-                            <span className="opacity-60 text-[9px]">({s.jobTitle?.split("سرپرست")[1]?.trim() || s.jobTitle})</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Card Footer: Quick Actions */}
-                <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span>{staffCount > 0 ? `${staffCount} نفر کارشناس و اپراتور` : "کادر مدیریتی"}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => {
-                      setSelectedDeptId(dept.id);
-                      setViewMode("list");
-                    }}
-                    className="text-primary hover:text-primary/90 text-xs gap-1 font-semibold"
-                  >
-                    <span>{isRtl ? "مشاهده اعضا" : "View Team"}</span>
-                    <ArrowRight className="size-3 rtl:rotate-180" />
-                  </Button>
-                </div>
+          {/* Tier 3: Executive Support (Audit Institute | Vice Presidents Hub | Advisors) */}
+          <div className="w-full max-w-6xl">
+            <div className="hidden lg:block w-2/3 h-0.5 bg-border mx-auto" />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start pt-0 lg:pt-4">
+              {/* Audit Institute */}
+              <div className="order-2 lg:order-1">
+                {filteredSupportDivisions
+                  .filter((d) => d.id === "audit")
+                  .map((div) => (
+                    <DivisionTreeCard
+                      key={div.id}
+                      division={div}
+                      users={users}
+                      isRtl={isRtl}
+                      locale={locale}
+                      isExpanded={expandedDivisions[div.id] ?? true}
+                      onToggle={() => toggleDivision(div.id)}
+                      onAssignPosition={(pos) =>
+                        handleOpenAssignModal({
+                          department: div.departmentNameFa,
+                          position: pos.titleFa,
+                        })
+                      }
+                      icon={FileSearch}
+                    />
+                  ))}
               </div>
-            );
-          })}
+
+              {/* Vice Presidents Hub */}
+              <div className="order-1 lg:order-2 flex flex-col items-center">
+                <div className="w-full p-4 rounded-2xl border-2 border-primary/40 bg-primary/5 text-center shadow-xs">
+                  <Badge variant="outline" className="text-[10px] mb-1.5 bg-primary/10 text-primary border-primary/25">
+                    {isRtl ? "بدنه اجرایی" : "EXECUTIVE SUPPORT"}
+                  </Badge>
+                  <h3 className="text-sm font-bold text-foreground">
+                    {isRtl ? "معاونین و مدیریت کارخانه" : "Vice Presidents"}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {isRtl ? "۷ معاونت و مدیریت کلیدی تحت نظر مدیرعامل" : "7 Core Divisions Reporting to CEO"}
+                  </p>
+                </div>
+                <div className="w-0.5 h-6 bg-border hidden lg:block" />
+              </div>
+
+              {/* Advisors */}
+              <div className="order-3">
+                {filteredSupportDivisions
+                  .filter((d) => d.id === "advisors")
+                  .map((div) => (
+                    <DivisionTreeCard
+                      key={div.id}
+                      division={div}
+                      users={users}
+                      isRtl={isRtl}
+                      locale={locale}
+                      isExpanded={expandedDivisions[div.id] ?? true}
+                      onToggle={() => toggleDivision(div.id)}
+                      onAssignPosition={(pos) =>
+                        handleOpenAssignModal({
+                          department: div.departmentNameFa,
+                          position: pos.titleFa,
+                        })
+                      }
+                      icon={Scale}
+                    />
+                  ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Tier 4: 7 Vice Presidents & Their Departments / Sub-units */}
+          {filteredVpDivisions.length > 0 && (
+            <div className="w-full mt-4 lg:mt-0">
+              <div className="hidden lg:block w-[88%] h-0.5 bg-border mx-auto mb-5" />
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 items-start">
+                {filteredVpDivisions.map((div) => (
+                  <DivisionTreeCard
+                    key={div.id}
+                    division={div}
+                    users={users}
+                    isRtl={isRtl}
+                    locale={locale}
+                    isExpanded={expandedDivisions[div.id] ?? true}
+                    onToggle={() => toggleDivision(div.id)}
+                    onAssignPosition={(pos) =>
+                      handleOpenAssignModal({
+                        department: div.departmentNameFa,
+                        position: pos.titleFa,
+                      })
+                    }
+                    icon={Briefcase}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 6. List View (Table of Hierarchy) */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
+      {/* 5. Divisions & Departments Matrix View */}
+      {viewMode === "departments" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {[...filteredSupportDivisions, ...filteredVpDivisions].map((div) => (
+            <DivisionTreeCard
+              key={div.id}
+              division={div}
+              users={users}
+              isRtl={isRtl}
+              locale={locale}
+              isExpanded={true}
+              onToggle={() => {}}
+              alwaysExpanded
+              onAssignPosition={(pos) =>
+                handleOpenAssignModal({
+                  department: div.departmentNameFa,
+                  position: pos.titleFa,
+                })
+              }
+              icon={div.id === "audit" ? FileSearch : div.id === "advisors" ? Scale : Building2}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* 6. Personnel List View (Strictly corporate jobTitle & department, no system role) */}
       {viewMode === "list" && (
         <div className="p-4 rounded-3xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 shadow-xs overflow-x-auto">
           <table className="w-full text-xs text-start">
@@ -728,20 +740,14 @@ export function AdminOrgChart() {
               <tr className="border-b border-border/40 text-muted-foreground font-semibold">
                 <th className="py-2.5 px-3 text-start">{isRtl ? "نام پرسنل" : "Personnel Name"}</th>
                 <th className="py-2.5 px-3 text-start">{isRtl ? "دپارتمان سازمانی" : "Department"}</th>
-                <th className="py-2.5 px-3 text-start">{isRtl ? "سمت / نقش شغلی" : "Role / Position"}</th>
-                <th className="py-2.5 px-3 text-start">{isRtl ? "مدیر مستقیم (Direct Manager)" : "Direct Manager"}</th>
-                <th className="py-2.5 px-3 text-start">{isRtl ? "تعداد زیرمجموعه" : "Subordinates"}</th>
+                <th className="py-2.5 px-3 text-start">{isRtl ? "جایگاه / سمت سازمانی" : "Corporate Position"}</th>
+                <th className="py-2.5 px-3 text-start">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</th>
                 <th className="py-2.5 px-3 text-end">{isRtl ? "عملیات" : "Action"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
-              {filteredUsers.slice(0, 50).map((u) => {
-                const roleDef = resolveOrganizationRole(u.jobTitle, u.department);
-                const isManager =
-                  roleDef.isManagerial ||
-                  u.jobTitle?.includes("مدیر") ||
-                  u.jobTitle?.includes("سرپرست");
-
+              {filteredUsers.slice(0, 60).map((u) => {
+                const displayName = formatPersonName(u.fullNameFa || u.name, locale);
                 return (
                   <tr key={u.id} className="hover:bg-muted/40 transition-colors">
                     <td className="py-2.5 px-3">
@@ -749,60 +755,41 @@ export function AdminOrgChart() {
                         <Avatar className="size-7 rounded-xl border border-border/60 shrink-0">
                           <AvatarImage src={u.avatar} />
                           <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
-                            {u.name.slice(0, 2)}
+                            {displayName.slice(0, 2)}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <span className="font-bold text-foreground block">{u.name}</span>
+                          <span className="font-bold text-foreground block">{displayName}</span>
                           <span className="text-[10px] text-muted-foreground font-mono fa-num">
                             {u.employeeId || u.personnelCode || "---"}
                           </span>
                         </div>
                       </div>
                     </td>
-
                     <td className="py-2.5 px-3 text-muted-foreground font-medium">
-                      {u.department || "مهندسی"}
+                      {u.department || (isRtl ? "ثبت نشده" : "Unassigned")}
                     </td>
-
-                    <td className="py-2.5 px-3">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-foreground">{u.jobTitle || "کارشناس"}</span>
-                        {isManager && (
-                          <Badge variant="outline" className="text-[9px] bg-primary/10 text-primary border-primary/20">
-                            {isRtl ? "مدیریتی" : "Manager"}
-                          </Badge>
-                        )}
-                      </div>
+                    <td className="py-2.5 px-3 font-semibold text-foreground">
+                      {u.jobTitle || u.jobPosition || (isRtl ? "ثبت نشده" : "Unassigned")}
                     </td>
-
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-1.5 text-muted-foreground">
                         <UserCheck className="size-3.5 text-primary" />
-                        <span className="font-semibold text-foreground">{u.manager || u.directManager || "مدیرعامل"}</span>
+                        <span className="font-semibold text-foreground">
+                          {u.manager || u.directManager || (isRtl ? "مدیر عامل" : "CEO")}
+                        </span>
                       </div>
                     </td>
-
-                    <td className="py-2.5 px-3 font-mono fa-num text-muted-foreground">
-                      {u.subordinates && u.subordinates.length > 0 ? (
-                        <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20 text-[10px]">
-                          {u.subordinates.length} {isRtl ? "نفر" : "users"}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-
                     <td className="py-2.5 px-3 text-end">
                       <Button
                         type="button"
                         variant="outline"
                         size="xs"
-                        onClick={() => handleOpenAssignModal(u)}
+                        onClick={() => handleOpenAssignModal({ user: u })}
                         className="rounded-lg text-[11px] gap-1 cursor-pointer"
                       >
                         <Sparkles className="size-3 text-amber-500" />
-                        <span>{isRtl ? "تغییر سمت" : "Reassign"}</span>
+                        <span>{isRtl ? "تغییر جایگاه" : "Reassign"}</span>
                       </Button>
                     </td>
                   </tr>
@@ -810,60 +797,56 @@ export function AdminOrgChart() {
               })}
             </tbody>
           </table>
-          {filteredUsers.length > 50 && (
+          {filteredUsers.length > 60 && (
             <p className="text-[11px] text-muted-foreground text-center pt-3 border-t border-border/30">
               {isRtl
-                ? `نمایش ۵۰ مورد از ${filteredUsers.length} نفر پرسنل منطبق با فیلترها`
-                : `Showing 50 of ${filteredUsers.length} matching personnel`}
+                ? `نمایش ۶۰ مورد از ${filteredUsers.length} نفر پرسنل منطبق با فیلترها`
+                : `Showing 60 of ${filteredUsers.length} matching personnel`}
             </p>
           )}
         </div>
       )}
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 7. Interactive Role Assignment & Auto-Cascade Modal */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
+      {/* 7. Assign Corporate Position Modal */}
       <Dialog open={isAssignModalOpen} onOpenChange={(open) => !open && setIsAssignModalOpen(false)}>
         <DialogContent className="max-w-xl p-0 rounded-3xl border border-border/60 bg-background shadow-2xl overflow-hidden">
           <DialogHeader className="p-5 pb-4 border-b border-border/40 bg-muted/20">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-                <Sparkles className="size-5" />
+                <Network className="size-5" />
               </div>
               <div>
                 <DialogTitle className="text-base font-bold text-foreground">
-                  {isRtl ? "انتصاب جایگاه و سمت سازمانی" : "Assign Organizational Position"}
+                  {isRtl ? "انتصاب جایگاه در چارت سازمانی" : "Assign Corporate Position"}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                   {isRtl
-                    ? "تغییر دپارتمان، عنوان شغلی و به‌روزرسانی خودکار و آبشاری مدیران مستقیم پرسنل"
-                    : "Update department, role title, and automatically cascade direct manager updates"}
+                    ? "تعیین دپارتمان، جایگاه سازمانی و مدیر مستقیم پرسنل (بدون تغییر دسترسی سیستمی)"
+                    : "Update corporate department, position title, and direct manager"}
                 </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
           <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-            {/* 1. User Selection */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>{isRtl ? "پرسنل مورد نظر" : "Selected Employee"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "پرسنل مورد نظر" : "Selected Employee"}
               </Label>
               <Combobox
                 options={users.map((u) => ({
                   value: u.id,
-                  label: `${u.name} (${u.employeeId || "ESP"}) - ${u.jobTitle || "کارشناس"}`,
-                  hint: u.department,
+                  label: `${formatPersonName(u.fullNameFa || u.name, locale)} (${u.employeeId || u.personnelCode || "ESP"})`,
+                  hint: u.jobTitle || u.department,
                 }))}
                 value={assignUser?.id || ""}
                 onChange={(val) => {
                   const found = users.find((u) => u.id === val);
                   if (found) {
                     setAssignUser(found);
-                    setTargetDept(found.department || "مهندسی و طراحی");
-                    setTargetRole(found.jobTitle || "کارشناس مهندسی");
-                    setCustomManagerName(found.manager || "");
+                    if (found.department) setTargetDept(found.department);
+                    if (found.jobTitle) setTargetPosition(found.jobTitle);
+                    setCustomManagerName(found.manager || found.directManager || "");
                   }
                 }}
                 allowClear={false}
@@ -872,36 +855,9 @@ export function AdminOrgChart() {
               />
             </div>
 
-            {/* Current Dossier Preview */}
-            {assignUser && (
-              <div className="p-3 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar className="size-9 rounded-xl border border-border/60">
-                    <AvatarImage src={assignUser.avatar} />
-                    <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
-                      {assignUser.name.slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <span className="text-xs font-bold text-foreground block">{assignUser.name}</span>
-                    <span className="text-[11px] text-muted-foreground block">
-                      {assignUser.department} • {assignUser.jobTitle}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-end">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم فعلی:" : "Current Manager:"}</span>
-                  <span className="text-xs font-bold text-primary block">{assignUser.manager || "مدیرعامل"}</span>
-                </div>
-              </div>
-            )}
-
-            {/* 2. Target Department */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>{isRtl ? "دپارتمان سازمانی جدید" : "New Department"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "دپارتمان سازمانی" : "Department"}
               </Label>
               <Combobox
                 options={getOrganizationDepartmentOptions(isRtl)}
@@ -909,8 +865,8 @@ export function AdminOrgChart() {
                 onChange={(val) => {
                   setTargetDept(val);
                   const availableRoles = getOrganizationRoleOptions(val, isRtl);
-                  if (availableRoles.length > 0 && !availableRoles.some((r) => r.value === targetRole)) {
-                    setTargetRole(availableRoles[0].value);
+                  if (availableRoles.length > 0 && !availableRoles.some((r) => r.value === targetPosition)) {
+                    setTargetPosition(availableRoles[0].value);
                   }
                 }}
                 allowClear={false}
@@ -919,58 +875,35 @@ export function AdminOrgChart() {
               />
             </div>
 
-            {/* 3. Target Role / Job Title */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>{isRtl ? "سمت سازمانی / نقش شغلی" : "Role / Job Title"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "جایگاه / سمت سازمانی" : "Corporate Position Title"}
               </Label>
               <Combobox
                 options={getOrganizationRoleOptions(targetDept, isRtl)}
-                value={targetRole}
-                onChange={(val) => setTargetRole(val)}
+                value={targetPosition}
+                onChange={(val) => setTargetPosition(val)}
                 allowClear={false}
                 size="sm"
                 triggerClassName="w-full justify-between h-10 rounded-xl bg-background border-border/60 text-xs"
               />
             </div>
 
-            {/* 4. Automated Cascading Manager Alert & Controls */}
-            {isTargetManagerial ? (
-              <div className="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <Sparkles className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-                  <div className="space-y-1 text-xs">
-                    <span className="font-bold text-indigo-900 dark:text-indigo-200 block">
-                      {isRtl ? "تشخیص جایگاه مدیریتی و آبشاری (Managerial Role)" : "Managerial Role Detected"}
-                    </span>
-                    <p className="text-muted-foreground text-[11px] leading-relaxed">
-                      {isRtl
-                        ? `با انتصاب این کاربر به عنوان مدیر/سرپرست، مدیر مستقیم کلیه پرسنل واحد «${targetDept}» (${affectedSubordinates.length} نفر) به طور خودکار به «${assignUser?.name}» به‌روزرسانی خواهد شد.`
-                        : `Assigning this managerial role will automatically update the direct manager of all ${affectedSubordinates.length} team members in "${targetDept}" to "${assignUser?.name}".`}
-                    </p>
-                  </div>
-                </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "مدیر مستقیم" : "Direct Manager"}
+              </Label>
+              <Input
+                value={customManagerName}
+                onChange={(e) => setCustomManagerName(e.target.value)}
+                placeholder={suggestedManager}
+                className="h-9 bg-background border-border/60 rounded-xl text-xs"
+              />
+            </div>
 
-                {affectedSubordinates.length > 0 && (
-                  <div className="space-y-1.5 pt-2 border-t border-indigo-500/20">
-                    <span className="text-[10px] font-semibold text-muted-foreground block">
-                      {isRtl ? "پیش‌نمایش پرسنلی که مدیر مستقیمشان تغییر می‌کند:" : "Personnel whose direct manager will update:"}
-                    </span>
-                    <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
-                      {affectedSubordinates.map((s) => (
-                        <span
-                          key={s.id}
-                          className="px-2 py-0.5 rounded-lg bg-background/80 border border-border/50 text-[10px] text-foreground font-medium"
-                        >
-                          {s.name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-2 pt-1">
+            {isTargetManagerial && affectedSubordinates.length > 0 && (
+              <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-2">
+                <div className="flex items-center gap-2">
                   <Checkbox
                     id="autoCascade"
                     checked={autoCascade}
@@ -978,31 +911,9 @@ export function AdminOrgChart() {
                   />
                   <Label htmlFor="autoCascade" className="text-xs font-semibold text-foreground cursor-pointer">
                     {isRtl
-                      ? "به‌روزرسانی خودکار مدیر مستقیم برای تمامی اعضای این دپارتمان"
-                      : "Automatically cascade manager update to all team members"}
+                      ? `به‌روزرسانی خودکار مدیر مستقیم برای ${affectedSubordinates.length} نفر اعضای این دپارتمان`
+                      : `Automatically cascade direct manager update to ${affectedSubordinates.length} team members`}
                   </Label>
-                </div>
-              </div>
-            ) : (
-              <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                  <span className="flex items-center gap-1.5 text-sky-900 dark:text-sky-200">
-                    <UserCheck className="size-4 text-sky-600 dark:text-sky-400" />
-                    <span>{isRtl ? "مدیر مستقیم پیشنهادی (بر اساس دپارتمان):" : "Suggested Direct Manager:"}</span>
-                  </span>
-                  <span className="font-bold text-sky-700 dark:text-sky-300">{suggestedManager}</span>
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
-                    {isRtl ? "مدیر مستقیم (در صورت نیاز به تغییر):" : "Direct Manager (Optional custom):"}
-                  </Label>
-                  <Input
-                    value={customManagerName}
-                    onChange={(e) => setCustomManagerName(e.target.value)}
-                    placeholder={suggestedManager}
-                    className="h-9 bg-background border-border/60 rounded-xl text-xs"
-                  />
                 </div>
               </div>
             )}
@@ -1026,7 +937,7 @@ export function AdminOrgChart() {
               className="rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm cursor-pointer"
             >
               {isSubmitting ? <RefreshCw className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
-              <span>{isSubmitting ? (isRtl ? "در حال اعمال..." : "Saving...") : (isRtl ? "تأیید و اعمال انتصاب" : "Confirm Assignment")}</span>
+              <span>{isSubmitting ? (isRtl ? "در حال ثبت..." : "Saving...") : (isRtl ? "تأیید و ثبت جایگاه" : "Confirm Position")}</span>
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1036,91 +947,290 @@ export function AdminOrgChart() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Subcomponent: Node Card in Tree Hierarchy
+// Subcomponent: Top-level Board / CEO Card
 // ─────────────────────────────────────────────────────────────────────────────
-interface OrgPersonCardProps {
-  user: User;
-  onAssignRole: () => void;
+interface CorporateTopNodeProps {
+  node: OrgPositionNode;
+  members: User[];
   isRtl: boolean;
-  tierColor?: string;
-  hasSubordinates?: boolean;
+  locale: string;
+  icon: React.ComponentType<{ className?: string }>;
+  accentClass: string;
+  badgeClass: string;
+  tierLabel: string;
+  onAssign: () => void;
 }
 
-function OrgPersonCard({
-  user,
-  onAssignRole,
+function CorporateTopNode({
+  node,
+  members,
   isRtl,
-  tierColor = "border-border/60 bg-background",
-  hasSubordinates = false,
-}: OrgPersonCardProps) {
-  const isOnline = user.status === "online" || Boolean(user.isOnline);
-  const isInactive = user.accountStatus === "inactive" || user.employmentStatus === "قطع همکاری";
+  locale,
+  icon: Icon,
+  accentClass,
+  badgeClass,
+  tierLabel,
+  onAssign,
+}: CorporateTopNodeProps) {
+  return (
+    <div className={cn("w-full max-w-md p-4 rounded-2xl border-2 shadow-xs", accentClass)}>
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <Badge variant="outline" className={cn("text-[10px] font-bold gap-1", badgeClass)}>
+          <Icon className="size-3" />
+          <span>{tierLabel}</span>
+        </Badge>
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          onClick={onAssign}
+          className="h-6 px-2 rounded-lg text-[10px] gap-1 text-muted-foreground hover:text-foreground cursor-pointer"
+        >
+          <UserPlus className="size-3" />
+          <span>{isRtl ? "انتصاب" : "Assign"}</span>
+        </Button>
+      </div>
+
+      <div className="text-center">
+        <h2 className="text-base font-bold text-foreground">{isRtl ? node.titleFa : node.titleEn}</h2>
+        <p className="text-[11px] text-muted-foreground">
+          {isRtl ? node.subtitleFa : node.subtitleEn}
+        </p>
+      </div>
+
+      {members.length > 0 && (
+        <div className="mt-3 pt-2.5 border-t border-border/40 flex flex-wrap items-center justify-center gap-1.5">
+          {members.map((m) => (
+            <div
+              key={m.id}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-background/90 border border-border/50 text-[11px] font-medium"
+            >
+              <Avatar className="size-5 rounded-full">
+                <AvatarImage src={m.avatar} />
+                <AvatarFallback className="text-[9px] font-bold bg-primary/10 text-primary">
+                  {(m.fullNameFa || m.name).slice(0, 2)}
+                </AvatarFallback>
+              </Avatar>
+              <span>{formatPersonName(m.fullNameFa || m.name, locale)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Subcomponent: Division / Department Card with Direct Units & Sub-unit Teams
+// ─────────────────────────────────────────────────────────────────────────────
+interface DivisionTreeCardProps {
+  division: OrgDivision;
+  users: User[];
+  isRtl: boolean;
+  locale: string;
+  isExpanded: boolean;
+  alwaysExpanded?: boolean;
+  onToggle: () => void;
+  onAssignPosition: (pos: OrgPositionNode) => void;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+function DivisionTreeCard({
+  division,
+  users,
+  isRtl,
+  locale,
+  isExpanded,
+  alwaysExpanded = false,
+  onToggle,
+  onAssignPosition,
+  icon: Icon,
+}: DivisionTreeCardProps) {
+  const styles = DIVISION_COLOR_STYLES[division.color];
+  const headUsers = useMemo(
+    () => matchUsersForKeywords(users, division.headKeywords),
+    [users, division.headKeywords]
+  );
+
+  const open = alwaysExpanded || isExpanded;
 
   return (
     <div
       className={cn(
-        "p-3.5 rounded-2xl border transition-all duration-200 hover:shadow-md flex flex-col justify-between gap-3 w-full sm:w-[280px] bg-background/90 dark:bg-slate-800/60 shadow-2xs",
-        tierColor
+        "rounded-2xl border bg-card shadow-xs overflow-hidden flex flex-col",
+        styles.border
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Avatar className="size-11 rounded-2xl border-2 border-border/80 shadow-inner">
-              <AvatarImage src={user.avatar} />
-              <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
-                {user.name.slice(0, 2)}
-              </AvatarFallback>
-            </Avatar>
-            <span
-              className={cn(
-                "absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-background",
-                isInactive ? "bg-rose-500" : isOnline ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
-              )}
-            />
+      {/* Division Header */}
+      <div className={cn("p-3.5 border-b border-border/40", styles.bg)}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className={cn("size-8 rounded-xl border flex items-center justify-center shrink-0", styles.badge)}>
+              <Icon className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h3 className="text-xs font-bold text-foreground truncate">
+                  {isRtl ? division.titleFa : division.titleEn}
+                </h3>
+                <Badge variant="outline" className={cn("text-[9px] font-mono px-1.5 py-0", styles.badge)}>
+                  {division.code}
+                </Badge>
+              </div>
+              <p className="text-[10px] text-muted-foreground truncate">
+                {isRtl ? division.subtitleFa : division.subtitleEn}
+              </p>
+            </div>
           </div>
 
-          <div className="space-y-0.5">
-            <span className="text-xs font-bold text-foreground block truncate max-w-[150px]">
-              {user.name}
-            </span>
-            <span className="text-[11px] font-semibold text-primary block truncate max-w-[150px]">
-              {user.jobTitle || (isRtl ? "کارشناس" : "Specialist")}
-            </span>
-            <span className="text-[10px] text-muted-foreground block truncate max-w-[150px]">
-              {user.department || (isRtl ? "مهندسی" : "Engineering")}
-            </span>
-          </div>
+          {!alwaysExpanded && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={onToggle}
+              className="size-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+              title={open ? (isRtl ? "بستن" : "Collapse") : (isRtl ? "باز کردن" : "Expand")}
+            >
+              {open ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+            </Button>
+          )}
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={onAssignRole}
-          className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
-          title={isRtl ? "انتصاب یا تغییر سمت" : "Assign Role"}
-        >
-          <ArrowUpDown className="size-3.5" />
-        </Button>
+        {/* Matched Division Head(s) */}
+        {headUsers.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {headUsers.map((u) => (
+              <div
+                key={u.id}
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-background/90 border border-border/50 text-[10px] font-semibold"
+              >
+                <Avatar className="size-4 rounded-full">
+                  <AvatarImage src={u.avatar} />
+                  <AvatarFallback className="text-[8px] font-bold bg-primary/10 text-primary">
+                    {(u.fullNameFa || u.name).slice(0, 2)}
+                  </AvatarFallback>
+                </Avatar>
+                <span>{formatPersonName(u.fullNameFa || u.name, locale)}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Card Footer: Subordinates count & Manager tag */}
-      <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[10px] text-muted-foreground">
-        <span className="truncate max-w-[130px]">
-          {isRtl ? "مدیر:" : "Mgr:"} {user.manager || "مدیرعامل"}
-        </span>
+      {/* Expandable Units & Sub-units */}
+      {open && (
+        <div className="p-3 space-y-3 text-xs animate-in fade-in duration-150">
+          {/* Direct Positions / Units */}
+          {division.directPositions.length > 0 && (
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-semibold text-muted-foreground block px-1">
+                {isRtl ? "واحدها و جایگاه‌های مستقیم:" : "Direct Units & Positions:"}
+              </span>
+              <div className="space-y-1">
+                {division.directPositions.map((pos) => (
+                  <PositionRow
+                    key={pos.id}
+                    position={pos}
+                    users={users}
+                    isRtl={isRtl}
+                    locale={locale}
+                    onAssign={() => onAssignPosition(pos)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
-        {user.subordinates && user.subordinates.length > 0 ? (
-          <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/25 fa-num">
-            {user.subordinates.length} {isRtl ? "زیرمجموعه" : "Reports"}
-          </span>
+          {/* Sub-unit Teams */}
+          {division.subUnits.map((sub) => (
+            <div
+              key={sub.id}
+              className="p-2.5 rounded-xl bg-muted/35 border border-border/40 space-y-1.5"
+            >
+              <span className="text-[10px] font-bold text-foreground/80 flex items-center gap-1.5">
+                <span className={cn("size-1.5 rounded-full shrink-0", styles.accent)} />
+                <span>{isRtl ? sub.titleFa : sub.titleEn}</span>
+              </span>
+              <div className="space-y-1">
+                {sub.positions.map((pos) => (
+                  <PositionRow
+                    key={pos.id}
+                    position={pos}
+                    users={users}
+                    isRtl={isRtl}
+                    locale={locale}
+                    onAssign={() => onAssignPosition(pos)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Subcomponent: Single Corporate Position Row
+// ─────────────────────────────────────────────────────────────────────────────
+function PositionRow({
+  position,
+  users,
+  isRtl,
+  locale,
+  onAssign,
+}: {
+  position: OrgPositionNode;
+  users: User[];
+  isRtl: boolean;
+  locale: string;
+  onAssign: () => void;
+}) {
+  const matched = useMemo(
+    () => matchUsersForKeywords(users, position.matchKeywords),
+    [users, position.matchKeywords]
+  );
+
+  return (
+    <div
+      onClick={onAssign}
+      className="group flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-background/70 hover:bg-muted/70 border border-border/30 transition-colors cursor-pointer"
+      title={isRtl ? "کلیک برای انتصاب پرسنل به این جایگاه" : "Click to assign personnel to this position"}
+    >
+      <div className="min-w-0 flex-1">
+        <span className="text-[11px] font-semibold text-foreground block truncate">
+          {isRtl ? position.titleFa : position.titleEn}
+        </span>
+        {matched.length > 0 ? (
+          <div className="flex flex-wrap gap-1 mt-0.5">
+            {matched.slice(0, 3).map((u) => (
+              <span
+                key={u.id}
+                className="text-[10px] text-primary font-medium bg-primary/10 px-1.5 py-0.2 rounded"
+              >
+                {formatPersonName(mName(u), locale)}
+              </span>
+            ))}
+            {matched.length > 3 && (
+              <span className="text-[10px] text-muted-foreground font-mono fa-num">
+                +{matched.length - 3}
+              </span>
+            )}
+          </div>
         ) : (
-          <span className="text-[9px] opacity-60 font-mono fa-num">
-            {user.employeeId || "ESP"}
+          <span className="text-[10px] text-muted-foreground/70 block">
+            {isRtl ? position.subtitleFa : position.subtitleEn}
           </span>
         )}
       </div>
+
+      <UserPlus className="size-3 text-muted-foreground/40 group-hover:text-primary shrink-0 transition-colors" />
     </div>
   );
+}
+
+function mName(u: User): string {
+  return u.fullNameFa || u.name || u.fullName || "";
 }
