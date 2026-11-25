@@ -51,6 +51,68 @@ export interface AppHeaderProps {
   showNotifications?: boolean;
 }
 
+const HEADER_TAG_PERSIAN_MAP: Record<string, string> = {
+  "dashboard": "داشبورد",
+  "esp dashboard": "داشبورد",
+  "warehouse": "انبار",
+  "esp warehouse": "انبار",
+  "asset": "اموال و دارایی‌ها",
+  "assets": "اموال و دارایی‌ها",
+  "espasset": "اموال و دارایی‌ها",
+  "esp asset": "اموال و دارایی‌ها",
+  "esp assets": "اموال و دارایی‌ها",
+  "projects": "پروژه‌ها",
+  "esp projects": "پروژه‌ها",
+  "tasks": "وظایف",
+  "esp tasks": "وظایف",
+  "admin": "مدیریت سیستم",
+  "esp admin": "مدیریت سیستم",
+  "directory": "دفترچه تلفن",
+  "esp directory": "دفترچه تلفن",
+  "dictionary": "واژه‌نامه تخصصی",
+  "esp dictionary": "واژه‌نامه تخصصی",
+  "insights": "نکات و دانستنی‌ها",
+  "didyouknow": "نکات و دانستنی‌ها",
+  "esp insights": "نکات و دانستنی‌ها",
+  "customers": "مشتریان و واحدها",
+  "esp customers": "مشتریان و واحدها",
+  "community": "جامعه و گفتگو",
+  "esp community": "جامعه و گفتگو",
+  "coding": "سیستم کدینگ",
+  "esp coding": "سیستم کدینگ",
+  "material": "مهندسی متریال",
+  "esp material": "مهندسی متریال",
+  "flow": "فلوچارت فرآیندها",
+  "esp flow": "فلوچارت فرآیندها",
+  "profile": "پروفایل",
+  "esp profile": "پروفایل",
+  "docs": "مستندات",
+  "esp docs": "مستندات",
+  "support": "پشتیبانی و خطا",
+  "esp support": "پشتیبانی و خطا",
+  "bug reports": "گزارش خطا",
+  "bugreports": "گزارش خطا",
+  "esp bug reports": "گزارش خطا",
+  "sitemap": "نقشه سایت",
+  "esp sitemap": "نقشه سایت",
+  "account": "حساب کاربری",
+  "esp account": "حساب کاربری",
+  "settings": "تنظیمات",
+  "esp settings": "تنظیمات",
+  "pending": "در انتظار تایید",
+  "approval": "در انتظار تایید",
+  "esp approval": "در انتظار تایید",
+  "datasheet": "دیتاشیت هوشمند",
+  "esp datasheet": "دیتاشیت هوشمند",
+  "datasheet ai": "دیتاشیت هوشمند",
+  "esp datasheet ai": "دیتاشیت هوشمند",
+  "search": "جستجو",
+  "esp search": "جستجو",
+  "factory": "کارخانه",
+  "esp factory": "کارخانه",
+  "atlas": "مشتریان و واحدها",
+};
+
 /**
  * Unified Base Header for all application pages (Home, Dashboard, Profile, Admin, etc.)
  */
@@ -84,26 +146,62 @@ export function AppHeader({
   let displayTag: React.ReactNode = tag;
   if (typeof tag === "string") {
     const cleanKey = tag.toLowerCase().trim().replace(/^\.+/, "");
-    if (tHeader.has(`tags.${cleanKey}`)) {
-      displayTag = tHeader(`tags.${cleanKey}`);
+    const strippedKey = cleanKey.replace(/^esp\s+/, "");
+
+    if (isFa) {
+      if (HEADER_TAG_PERSIAN_MAP[cleanKey]) {
+        displayTag = HEADER_TAG_PERSIAN_MAP[cleanKey];
+      } else if (HEADER_TAG_PERSIAN_MAP[strippedKey]) {
+        displayTag = HEADER_TAG_PERSIAN_MAP[strippedKey];
+      } else if (tHeader.has(`tags.${cleanKey}`)) {
+        displayTag = tHeader(`tags.${cleanKey}`);
+      } else if (tHeader.has(`tags.${strippedKey}`)) {
+        displayTag = tHeader(`tags.${strippedKey}`);
+      } else {
+        displayTag = tag.replace(/^esp\s+/i, "");
+      }
     } else {
-      displayTag = tag;
-    }
-    if (!isFa && typeof displayTag === "string") {
-      displayTag = displayTag.toUpperCase();
+      if (tHeader.has(`tags.${cleanKey}`)) {
+        displayTag = tHeader(`tags.${cleanKey}`);
+      } else if (tHeader.has(`tags.${strippedKey}`)) {
+        displayTag = tHeader(`tags.${strippedKey}`);
+      } else {
+        displayTag = tag;
+      }
+      if (typeof displayTag === "string") {
+        displayTag = displayTag.toUpperCase();
+      }
     }
   }
 
   let displaySubTag: React.ReactNode = subTag;
   if (typeof subTag === "string") {
     const cleanSubKey = subTag.toLowerCase().trim().replace(/^\.+/, "");
-    if (tHeader.has(`tags.${cleanSubKey}`)) {
-      displaySubTag = tHeader(`tags.${cleanSubKey}`);
+    const strippedSubKey = cleanSubKey.replace(/^esp\s+/, "");
+
+    if (isFa) {
+      if (HEADER_TAG_PERSIAN_MAP[cleanSubKey]) {
+        displaySubTag = HEADER_TAG_PERSIAN_MAP[cleanSubKey];
+      } else if (HEADER_TAG_PERSIAN_MAP[strippedSubKey]) {
+        displaySubTag = HEADER_TAG_PERSIAN_MAP[strippedSubKey];
+      } else if (tHeader.has(`tags.${cleanSubKey}`)) {
+        displaySubTag = tHeader(`tags.${cleanSubKey}`);
+      } else if (tHeader.has(`tags.${strippedSubKey}`)) {
+        displaySubTag = tHeader(`tags.${strippedSubKey}`);
+      } else {
+        displaySubTag = subTag.replace(/^esp\s+/i, "");
+      }
     } else {
-      displaySubTag = subTag;
-    }
-    if (!isFa && typeof displaySubTag === "string") {
-      displaySubTag = displaySubTag.toUpperCase();
+      if (tHeader.has(`tags.${cleanSubKey}`)) {
+        displaySubTag = tHeader(`tags.${cleanSubKey}`);
+      } else if (tHeader.has(`tags.${strippedSubKey}`)) {
+        displaySubTag = tHeader(`tags.${strippedSubKey}`);
+      } else {
+        displaySubTag = subTag;
+      }
+      if (typeof displaySubTag === "string") {
+        displaySubTag = displaySubTag.toUpperCase();
+      }
     }
   }
 
