@@ -161,24 +161,15 @@ export function getLocalizedMaritalStatus(status: string | null | undefined, chi
 }
 
 /**
- * بومی‌سازی محل خدمت
+ * بومی‌سازی محل خدمت (منحصراً کارخانه و دفتر)
  */
 export function getLocalizedWorkLocation(location: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
-  const clean = (location || "").trim();
-  if (!clean || clean.includes("پرند") || clean.includes("کارخانه") || clean.toLowerCase().includes("factory")) {
-    return isEn ? "Parand Factory, Euroslot" : "کارخانه پرند یورواسلات";
+  const clean = (location || "").trim().toLowerCase();
+  if (clean.includes("کارخانه") || clean.includes("پرند") || clean.includes("factory") || clean.includes("plant") || clean.includes("صفادشت")) {
+    return isEn ? "Factory" : "کارخانه";
   }
-  if (clean.includes("تهران") || clean.includes("مرکزی") || clean.toLowerCase().includes("tehran")) {
-    return isEn ? "Tehran Headquarters" : "دفتر مرکزی تهران";
-  }
-  if (clean.includes("اصفهان")) {
-    return isEn ? "Isfahan Office" : "دفتر اصفهان";
-  }
-  if (clean.includes("پروژه") || clean.includes("سایت")) {
-    return isEn ? "Project Site" : "سایت پروژه";
-  }
-  return clean;
+  return isEn ? "Office" : "دفتر";
 }
 
 /**
@@ -189,10 +180,10 @@ export function getLocalizedContractType(contract: string | null | undefined, lo
   const clean = (contract || "").toLowerCase().trim();
   if (!clean || clean.includes("تمام") || clean.includes("full")) return isEn ? "Full-Time" : "تمام وقت";
   if (clean.includes("پاره") || clean.includes("part")) return isEn ? "Part-Time" : "پاره وقت";
-  if (clean.includes("قرارداد") || clean.includes("contract")) return isEn ? "Contractual" : "قراردادی";
+  if (clean.includes("قرارداد") || clean.includes("فصل") || clean.includes("contract")) return isEn ? "Contractual" : "قراردادی";
   if (clean.includes("پروژه") || clean.includes("project")) return isEn ? "Project-Based" : "پروژه‌ای";
   if (clean.includes("آزمایش") || clean.includes("probation")) return isEn ? "Probationary" : "آزمایشی";
-  return contract || (isEn ? "Full-Time" : "تمام وقت");
+  return isEn ? "Full-Time" : "تمام وقت";
 }
 
 /**
@@ -330,7 +321,13 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     personnelCode: resolvedPersonnelCode,
     manager: resolvedManager,
     directManager: resolvedManager,
-    workLocation: u.workLocation || "کارخانه پرند یورواسلات",
+    workLocation: (() => {
+      const loc = (u.workLocation || "").toLowerCase();
+      if (loc.includes("کارخانه") || loc.includes("پرند") || loc.includes("factory") || loc.includes("plant") || loc.includes("صفادشت")) {
+        return "کارخانه";
+      }
+      return "دفتر";
+    })(),
     joinedAt: u.joinedAt || raw.employmentDate || raw.hireDate || u.createdAt || "",
     extensionNumber: raw.extensionNumber || "101",
 
@@ -911,7 +908,7 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "محل خدمت" : "Work Location"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                    value={formData.workLocation || "کارخانه پرند یورواسلات"}
+                    value={formData.workLocation || "کارخانه"}
                     onChange={(val) => setFormData((p) => ({ ...p, workLocation: val }))}
                     allowClear={false}
                     size="sm"

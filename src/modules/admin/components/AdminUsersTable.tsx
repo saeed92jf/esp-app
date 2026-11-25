@@ -47,7 +47,6 @@ import { getCompanyFromEmail } from "../utils/company";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getLocalizedDocumentTitle } from "@/modules/profile/utils/document-helpers";
 import { addUserNotification } from "@/modules/dashboard/services/dashboard.service";
-import { resolveDegreeLabel, resolveStudyFieldLabel } from "@/config/profile-options";
 import {
   ORGANIZATION_DEPARTMENTS,
   getOrganizationDepartmentOptions,
@@ -105,6 +104,9 @@ interface ColumnFilterState {
   // Column: Work Location
   workLocations: string[];
 
+  // Column: Contract Type
+  contractTypes: string[];
+
   // Column 9: Status
   statuses: string[];
 }
@@ -124,6 +126,7 @@ const initialFilters: ColumnFilterState = {
   salaryRanges: [],
   workingFormats: [],
   workLocations: [],
+  contractTypes: [],
   statuses: ["active"]
 };
 
@@ -401,6 +404,82 @@ export function formatDirectManagerEnglishName(rawManager: string | undefined | 
 
   return cleaned;
 }
+
+export type SimplifiedWorkLocation = "factory" | "office";
+
+export function getSimplifiedLocationKey(loc: string | null | undefined): SimplifiedWorkLocation {
+  if (!loc || !loc.trim()) return "office";
+  const norm = loc.trim().toLowerCase().replace(/[\u200c\s_-]/g, "");
+  if (
+    norm.includes("کارخانه") ||
+    norm.includes("نانو") ||
+    norm.includes("پرند") ||
+    norm.includes("صفادشت") ||
+    norm.includes("factory") ||
+    norm.includes("plant")
+  ) {
+    return "factory";
+  }
+  return "office";
+}
+
+export function formatSimplifiedLocation(loc: string | null | undefined, locale: string = "fa"): string {
+  const key = getSimplifiedLocationKey(loc);
+  const isEn = locale === "en";
+  if (key === "factory") return isEn ? "Factory" : "کارخانه";
+  return isEn ? "Office" : "دفتر";
+}
+
+export type ContractTypeCategory = "full_time" | "part_time" | "contractual" | "project" | "probation";
+
+export function normalizeContractTypeKey(contract: string | null | undefined): ContractTypeCategory {
+  if (!contract || !contract.trim()) return "full_time";
+  const clean = contract.toLowerCase().trim();
+  if (clean.includes("تمام") || clean.includes("full")) return "full_time";
+  if (clean.includes("پاره") || clean.includes("part")) return "part_time";
+  if (clean.includes("قرارداد") || clean.includes("فصل") || clean.includes("contract")) return "contractual";
+  if (clean.includes("پروژه") || clean.includes("project")) return "project";
+  if (clean.includes("آزمایش") || clean.includes("probation")) return "probation";
+  return "full_time";
+}
+
+export const CONTRACT_TYPE_OPTIONS: {
+  key: ContractTypeCategory;
+  labelFa: string;
+  labelEn: string;
+  badgeClass: string;
+}[] = [
+  {
+    key: "full_time",
+    labelFa: "تمام وقت",
+    labelEn: "Full-Time",
+    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+  },
+  {
+    key: "part_time",
+    labelFa: "پاره وقت",
+    labelEn: "Part-Time",
+    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+  },
+  {
+    key: "contractual",
+    labelFa: "قراردادی",
+    labelEn: "Contractual",
+    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+  },
+  {
+    key: "project",
+    labelFa: "پروژه‌ای",
+    labelEn: "Project-Based",
+    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
+  },
+  {
+    key: "probation",
+    labelFa: "آزمایشی",
+    labelEn: "Probationary",
+    badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+  },
+];
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
@@ -793,82 +872,50 @@ export function AdminUsersTable({
   const uniqueDepartments = useMemo(() => Object.keys(departmentCounts), [departmentCounts]);
 
   const workLocationCounts = useMemo(() => {
-    const map: Record<WorkLocationCategory, number> = {
+    const map: Record<string, number> = {
       office: 0,
       factory: 0,
-      hybrid: 0,
-      remote: 0,
-      site: 0,
-      other: 0,
-      unset: 0,
     };
     users.forEach(u => {
-      const key = normalizeWorkLocationKey(u.workLocation);
+      const key = getSimplifiedLocationKey(u.workLocation);
       map[key] = (map[key] || 0) + 1;
     });
     return map;
   }, [users]);
 
   const workLocationOptions = useMemo(() => {
-    const base: {
-      key: WorkLocationCategory;
-      labelFa: string;
-      labelEn: string;
-      badgeClass: string;
-      icon: React.ComponentType<{ className?: string }>;
-    }[] = [
+    return [
       {
-        key: "office",
-        labelFa: "دفتر مرکزی (Office)",
-        labelEn: "Office",
-        badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
-        icon: Building2,
-      },
-      {
-        key: "factory",
-        labelFa: "کارخانه (Factory)",
+        key: "factory" as WorkLocationCategory,
+        labelFa: "کارخانه",
         labelEn: "Factory",
         badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
         icon: Factory,
       },
       {
-        key: "hybrid",
-        labelFa: "ترکیبی / هیبرید (Hybrid)",
-        labelEn: "Hybrid",
-        badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
-        icon: Layers,
-      },
-      {
-        key: "remote",
-        labelFa: "دورکاری (Remote)",
-        labelEn: "Remote",
-        badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-        icon: Laptop,
-      },
-      {
-        key: "site",
-        labelFa: "سایت پروژه (Site)",
-        labelEn: "Project Site",
-        badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
-        icon: MapPin,
-      },
-      {
-        key: "other",
-        labelFa: "سایر محل‌ها (Other)",
-        labelEn: "Other",
-        badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-        icon: MapPin,
-      },
-      {
-        key: "unset",
-        labelFa: "ثبت نشده",
-        labelEn: "Not Set",
-        badgeClass: "bg-muted/60 text-muted-foreground border-border/50",
-        icon: MapPin,
+        key: "office" as WorkLocationCategory,
+        labelFa: "دفتر",
+        labelEn: "Office",
+        badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+        icon: Building2,
       },
     ];
-    return base;
   }, []);
+
+  const contractTypeCounts = useMemo(() => {
+    const map: Record<ContractTypeCategory, number> = {
+      full_time: 0,
+      part_time: 0,
+      contractual: 0,
+      project: 0,
+      probation: 0,
+    };
+    users.forEach(u => {
+      const key = normalizeContractTypeKey(u.contractType);
+      map[key] = (map[key] || 0) + 1;
+    });
+    return map;
+  }, [users]);
 
   const departmentOptions: ComboboxOption[] = useMemo(() => {
     return uniqueDepartments.map(dep => {
@@ -912,6 +959,7 @@ export function AdminUsersTable({
     if (colFilters.salaryRanges.length > 0) count++;
     if (colFilters.workingFormats.length > 0) count++;
     if (colFilters.workLocations.length > 0) count++;
+    if (colFilters.contractTypes.length > 0) count++;
     if (colFilters.statuses.length > 0) count++;
     return count;
   }, [colFilters]);
@@ -1061,7 +1109,7 @@ export function AdminUsersTable({
         const matchTitle = user.jobTitle?.toLowerCase().includes(q);
         const matchDept = user.department?.toLowerCase().includes(q);
         const matchPhone = user.phone?.includes(q);
-        const matchWorkLoc = user.workLocation?.toLowerCase().includes(q) || formatWorkLocation(user.workLocation, locale).toLowerCase().includes(q);
+        const matchWorkLoc = user.workLocation?.toLowerCase().includes(q) || formatSimplifiedLocation(user.workLocation, locale).toLowerCase().includes(q);
         const userComp = getCompanyFromEmail(user.email);
         const matchCompany = userComp.nameFa.toLowerCase().includes(q) || userComp.nameEn.toLowerCase().includes(q) || userComp.domain.toLowerCase().includes(q);
         if (!matchName && !matchEmail && !matchId && !matchTitle && !matchDept && !matchPhone && !matchCompany && !matchWorkLoc) {
@@ -1153,9 +1201,15 @@ export function AdminUsersTable({
         if (!colFilters.workingFormats.includes(primaryFocus)) return false;
       }
 
-      // Column: Work Location
+      // Column: Contract Type
+      if (colFilters.contractTypes && colFilters.contractTypes.length > 0) {
+        const cKey = normalizeContractTypeKey(user.contractType);
+        if (!colFilters.contractTypes.includes(cKey)) return false;
+      }
+
+      // Column: Work Location (فقط کارخانه و دفتر)
       if (colFilters.workLocations.length > 0) {
-        const locKey = normalizeWorkLocationKey(user.workLocation);
+        const locKey = getSimplifiedLocationKey(user.workLocation);
         if (!colFilters.workLocations.includes(locKey)) return false;
       }
 
@@ -1211,9 +1265,16 @@ export function AdminUsersTable({
       }
 
       if (sortState.field === 'workLocation') {
-        const locA = formatWorkLocation(a.workLocation, locale) || '';
-        const locB = formatWorkLocation(b.workLocation, locale) || '';
+        const locA = formatSimplifiedLocation(a.workLocation, locale) || '';
+        const locB = formatSimplifiedLocation(b.workLocation, locale) || '';
         const cmp = locA.localeCompare(locB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
+        return sortState.direction === 'asc' ? cmp : -cmp;
+      }
+
+      if (sortState.field === 'contractType') {
+        const ctA = normalizeContractTypeKey(a.contractType);
+        const ctB = normalizeContractTypeKey(b.contractType);
+        const cmp = ctA.localeCompare(ctB);
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
@@ -2392,15 +2453,49 @@ export function AdminUsersTable({
                 ),
               })}
 
-              {/* ── Column 4: Department & Title (دپارتمان و سمت) ── */}
+              {/* ── Column 4: Contract Type (نوع قرارداد) ── */}
               {renderExcelHeader({
-                title: t("roleAndDeptCol"),
-                field: "department",
+                title: isRtl ? "نوع قرارداد" : "Contract Type",
+                field: "contractType" as any,
+                align: "start",
+                isFiltered: colFilters.contractTypes.length > 0,
+                onClear: () => setColFilters(prev => ({ ...prev, contractTypes: [] })),
+                children: (
+                  <div className="flex flex-col gap-1.5 min-w-[160px]">
+                    <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
+                    {CONTRACT_TYPE_OPTIONS.map(opt => {
+                      const isChecked = colFilters.contractTypes.includes(opt.key);
+                      return (
+                        <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={() => setColFilters(prev => ({
+                                ...prev,
+                                contractTypes: toggleArrayItem(prev.contractTypes, opt.key)
+                              }))}
+                            />
+                            <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                            {contractTypeCounts[opt.key] || 0}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )
+              })}
+
+              {/* ── Column 5: Direct Manager & Department (دپارتمان و مدیر مستقیم) ── */}
+              {renderExcelHeader({
+                title: isRtl ? "دپارتمان / مدیر" : "Dept / Manager",
+                field: "directManager" as any,
                 align: "start",
                 isFiltered: colFilters.departments.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, departments: [] })),
                 children: (
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5 min-w-[170px]">
                     <span className="font-semibold text-foreground/80 text-[10px]">{t("department")}</span>
                     {uniqueDepartments.map(dep => {
                       const depName = getLocalizedDepartmentName(dep, locale);
@@ -2416,8 +2511,8 @@ export function AdminUsersTable({
                             />
                             <span className="truncate">{depName}</span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80">
-                            {departmentCounts[dep]}
+                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                            {departmentCounts[dep] || 0}
                           </span>
                         </label>
                       );
@@ -2426,17 +2521,7 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 5: Direct Manager (مدیر مستقیم) ── */}
-              {renderExcelHeader({
-                title: isRtl ? "مدیر مستقیم" : "Direct Manager",
-                field: "directManager" as any,
-                align: "start",
-                isFiltered: false,
-                onClear: () => {},
-                children: null,
-              })}
-
-              {/* ── Column 6: Work Location (لوکیشن کار) ── */}
+              {/* ── Column 6: Work Location (لوکیشن کار: فقط کارخانه و دفتر) ── */}
               {renderExcelHeader({
                 title: t("workLocationCol"),
                 field: "workLocation",
@@ -2444,31 +2529,29 @@ export function AdminUsersTable({
                 isFiltered: colFilters.workLocations.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, workLocations: [] })),
                 children: (
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5 min-w-[150px]">
                     <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
-                    {workLocationOptions
-                      .filter(opt => !['other', 'unset'].includes(opt.key) || workLocationCounts[opt.key] > 0)
-                      .map(opt => {
-                        const Icon = opt.icon;
-                        return (
-                          <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
-                            <div className="flex items-center gap-2 min-w-0 flex-1">
-                              <Checkbox
-                                checked={colFilters.workLocations.includes(opt.key)}
-                                onCheckedChange={() => setColFilters(prev => ({
-                                  ...prev,
-                                  workLocations: toggleArrayItem(prev.workLocations, opt.key)
-                                }))}
-                              />
-                              <Icon className="size-3.5 text-muted-foreground shrink-0" />
-                              <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
-                            </div>
-                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80">
-                              {workLocationCounts[opt.key] || 0}
-                            </span>
-                          </label>
-                        );
-                      })}
+                    {workLocationOptions.map(opt => {
+                      const Icon = opt.icon;
+                      return (
+                        <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <Checkbox
+                              checked={colFilters.workLocations.includes(opt.key)}
+                              onCheckedChange={() => setColFilters(prev => ({
+                                ...prev,
+                                workLocations: toggleArrayItem(prev.workLocations, opt.key)
+                              }))}
+                            />
+                            <Icon className="size-3.5 text-muted-foreground shrink-0" />
+                            <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                            {workLocationCounts[opt.key] || 0}
+                          </span>
+                        </label>
+                      );
+                    })}
                   </div>
                 )
               })}
@@ -2713,18 +2796,6 @@ export function AdminUsersTable({
 
               const userDisplayName = formatPersonName(isRtl ? faName : enName, locale);
 
-              const getEducationLabel = () => {
-                const deg = user.educationDegree || (user as any).education;
-                const degTitle = deg ? resolveDegreeLabel(deg, locale) : "";
-                const rawField = (user.educationField || (user as any).fieldOfStudy || "")?.trim();
-                const fieldTitle = rawField ? resolveStudyFieldLabel(rawField, locale) : "";
-                if (degTitle && fieldTitle && fieldTitle !== "—" && fieldTitle !== "-") {
-                  return `${degTitle} (${fieldTitle})`;
-                }
-                return degTitle || fieldTitle || (isRtl ? "مدرک ثبت نشده" : "Degree not set");
-              };
-              const educationText = getEducationLabel();
-
               // Initial letter tailored to current locale (Persian vs English)
               const getInitialLetter = () => {
                 if (isRtl) {
@@ -2799,9 +2870,9 @@ export function AdminUsersTable({
                             </span>
                             <span 
                               className="text-[11px] text-muted-foreground truncate max-w-[160px] font-normal leading-tight mt-0.5"
-                              title={educationText}
+                              title={jobTitleDisplayName}
                             >
-                              {educationText}
+                              {jobTitleDisplayName}
                             </span>
                           </div>
                         </div>
@@ -2850,42 +2921,63 @@ export function AdminUsersTable({
                         })()}
                       </td>
 
-                      {/* Column 4: Department & Title (دپارتمان و سمت - کاملا دو زبانه) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle">
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[150px] leading-snug" title={departmentDisplayName}>
-                            {departmentDisplayName}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground truncate max-w-[150px] font-normal leading-tight mt-0.5" title={jobTitleDisplayName}>
-                            {jobTitleDisplayName}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Column 5: Direct Manager (مدیر مستقیم - نام انگلیسی و بدون عدد کد پرسنلی) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle">
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[140px] leading-snug" title={directManagerDisplayName}>
-                            {directManagerDisplayName}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Column 6: Work Location (لوکیشن کار) */}
+                      {/* Column 4: Contract Type (نوع قرارداد) */}
                       <td className="py-2.5 px-2 text-start align-middle">
                         {(() => {
-                          const locKey = normalizeWorkLocationKey(user.workLocation);
-                          const opt = workLocationOptions.find(o => o.key === locKey) || workLocationOptions[workLocationOptions.length - 1];
-                          const displayLabel = user.workLocation
-                            ? formatWorkLocation(user.workLocation, locale)
-                            : (isRtl ? "ثبت نشده" : "Not Set");
+                          const contractKey = normalizeContractTypeKey(user.contractType);
+                          const opt = CONTRACT_TYPE_OPTIONS.find(o => o.key === contractKey) || CONTRACT_TYPE_OPTIONS[0];
+                          const displayLabel = isRtl ? opt.labelFa : opt.labelEn;
                           return (
                             <span
                               className={cn(
                                 "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
                                 opt.badgeClass
                               )}
-                              title={user.workLocation || displayLabel}
+                              title={displayLabel}
+                            >
+                              <span className="truncate">{displayLabel}</span>
+                            </span>
+                          );
+                        })()}
+                      </td>
+
+                      {/* Column 5: Direct Manager (مدیر مستقیم - دپارتمان بالای نام مدیر) */}
+                      <td className="py-2.5 px-2.5 text-start align-middle">
+                        <div className="flex flex-col min-w-0">
+                          <span 
+                            className="text-[10px] font-medium text-primary/80 dark:text-primary/90 truncate max-w-[140px] leading-tight" 
+                            title={departmentDisplayName}
+                          >
+                            {departmentDisplayName}
+                          </span>
+                          <span 
+                            className="text-xs font-bold text-foreground truncate max-w-[140px] leading-snug mt-0.5" 
+                            title={directManagerDisplayName}
+                          >
+                            {directManagerDisplayName}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Column 6: Work Location (لوکیشن کار: فقط کارخانه و دفتر - بدون آیکون) */}
+                      <td className="py-2.5 px-2 text-start align-middle">
+                        {(() => {
+                          const locKey = getSimplifiedLocationKey(user.workLocation);
+                          const isFactory = locKey === "factory";
+                          const displayLabel = isFactory 
+                            ? (isRtl ? "کارخانه" : "Factory") 
+                            : (isRtl ? "دفتر" : "Office");
+                          const badgeClass = isFactory
+                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                            : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25";
+
+                          return (
+                            <span
+                              className={cn(
+                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
+                                badgeClass
+                              )}
+                              title={displayLabel}
                             >
                               <span className="truncate">{displayLabel}</span>
                             </span>

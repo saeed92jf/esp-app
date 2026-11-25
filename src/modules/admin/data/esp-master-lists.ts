@@ -33,11 +33,8 @@ export const ESP_JOB_TITLES: MasterOption[] = ORGANIZATION_ROLES.map((r) => ({
 }));
 
 export const ESP_LOCATIONS: MasterOption[] = [
-  { value: "کارخانه پرند یورواسلات", labelFa: "کارخانه پرند یورواسلات", labelEn: "Parand Factory - Euroslot" },
-  { value: "دفتر مرکزی تهران یورواسلات", labelFa: "دفتر مرکزی تهران یورواسلات", labelEn: "Tehran Head Office - Euroslot" },
-  { value: "هیبرید", labelFa: "هیبرید (ترکیبی)", labelEn: "Hybrid" },
-  { value: "دورکار", labelFa: "دورکار", labelEn: "Remote" },
-  { value: "پروژه‌ای", labelFa: "پروژه‌ای / مقیم سایت", labelEn: "On-site / Project" },
+  { value: "کارخانه", labelFa: "کارخانه", labelEn: "Factory" },
+  { value: "دفتر", labelFa: "دفتر", labelEn: "Office" },
 ];
 
 export const ESP_EMPLOYMENT_STATUSES: MasterOption[] = [
@@ -57,10 +54,11 @@ export const ESP_ROLES: MasterOption[] = [
 ];
 
 export const ESP_CONTRACT_TYPES: MasterOption[] = [
-  { value: "تمام وقت", labelFa: "قرارداد تمام وقت", labelEn: "Full-Time Contract" },
-  { value: "آزمایشی", labelFa: "دوره آزمایشی", labelEn: "Probationary Period" },
-  { value: "پاره وقت", labelFa: "قرارداد پاره وقت", labelEn: "Part-Time Contract" },
-  { value: "فصلی / پروژه‌ای", labelFa: "فصلی / پروژه‌ای", labelEn: "Seasonal / Project-based" },
+  { value: "تمام وقت", labelFa: "تمام وقت", labelEn: "Full-Time" },
+  { value: "پاره وقت", labelFa: "پاره وقت", labelEn: "Part-Time" },
+  { value: "قراردادی", labelFa: "قراردادی", labelEn: "Contractual" },
+  { value: "پروژه‌ای", labelFa: "پروژه‌ای", labelEn: "Project-Based" },
+  { value: "آزمایشی", labelFa: "آزمایشی", labelEn: "Probationary" },
 ];
 
 export const ESP_DEGREES: MasterOption[] = [

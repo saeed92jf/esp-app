@@ -80,7 +80,7 @@ export function AdminQuickUserModal({
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("مهندسی و طراحی");
   const [jobTitle, setJobTitle] = useState("");
-  const [workLocation, setWorkLocation] = useState("کارخانه پرند یورواسلات");
+  const [workLocation, setWorkLocation] = useState("کارخانه");
   const [role, setRole] = useState("engineer");
   const [employmentStatus, setEmploymentStatus] = useState("فعال");
   const [password, setPassword] = useState(generateSecurePassword);
@@ -115,7 +115,7 @@ export function AdminQuickUserModal({
     setEmail("");
     setDepartment("مهندسی و طراحی");
     setJobTitle("");
-    setWorkLocation("کارخانه پرند یورواسلات");
+    setWorkLocation("کارخانه");
     setRole("engineer");
     setEmploymentStatus("فعال");
     setPassword(generateSecurePassword());
