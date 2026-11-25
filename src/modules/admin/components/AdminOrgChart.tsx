@@ -75,6 +75,7 @@ import {
   OrgTierLevel,
   getTotalCorporatePositionsCount,
   matchUsersForKeywords,
+  isOrgUserActive,
 } from "../data/corporate-org-chart";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -273,6 +274,9 @@ export function AdminOrgChart() {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const { users, setUsers, fetchData } = useAdmin();
+
+  // Active personnel only (strictly exclude terminated/inactive users from org chart and assignments)
+  const activeUsers = useMemo(() => users.filter(isOrgUserActive), [users]);
 
   // Dynamic Persistent Organization Structure (Single Source of Truth)
   const {
@@ -549,10 +553,10 @@ export function AdminOrgChart() {
     setExpandedDivisions(next);
   };
 
-  // Match personnel strictly by corporate position/jobTitle (never system role)
-  const chairmanMembers = useMemo(() => matchUsersForKeywords(users, CHAIRMAN_NODE.matchKeywords), [users]);
-  const ceoMembers = useMemo(() => matchUsersForKeywords(users, CEO_NODE.matchKeywords), [users]);
-  const cooMembers = useMemo(() => matchUsersForKeywords(users, COO_NODE.matchKeywords), [users]);
+  // Match personnel strictly by corporate position/jobTitle among ACTIVE personnel only
+  const chairmanMembers = useMemo(() => matchUsersForKeywords(activeUsers, CHAIRMAN_NODE.matchKeywords), [activeUsers]);
+  const ceoMembers = useMemo(() => matchUsersForKeywords(activeUsers, CEO_NODE.matchKeywords), [activeUsers]);
+  const cooMembers = useMemo(() => matchUsersForKeywords(activeUsers, COO_NODE.matchKeywords), [activeUsers]);
   const totalPositions = useMemo(() => getTotalCorporatePositionsCount(), []);
 
   // Filter divisions by searchQuery, selectedDivisionId, and selectedTierFilter
@@ -579,7 +583,7 @@ export function AdminOrgChart() {
       return true;
     }
 
-    const headMatched = matchUsersForKeywords(users, div.headKeywords).some((u) =>
+    const headMatched = matchUsersForKeywords(activeUsers, div.headKeywords).some((u) =>
       `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""}`.toLowerCase().includes(q)
     );
     if (headMatched) return true;
@@ -594,7 +598,7 @@ export function AdminOrgChart() {
       if (pos.titleFa.toLowerCase().includes(q) || pos.titleEn.toLowerCase().includes(q)) {
         return true;
       }
-      return matchUsersForKeywords(users, pos.matchKeywords).some((u) =>
+      return matchUsersForKeywords(activeUsers, pos.matchKeywords).some((u) =>
         `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""}`.toLowerCase().includes(q)
       );
     });
@@ -602,7 +606,7 @@ export function AdminOrgChart() {
 
   const filteredCorporateDivisions = useMemo(
     () => CORPORATE_DIVISIONS.filter(matchesDivisionFilter),
-    [selectedDivisionId, selectedTierFilter, searchQuery, users]
+    [selectedDivisionId, selectedTierFilter, searchQuery, activeUsers]
   );
 
   // Open Assign Position Modal
@@ -675,8 +679,8 @@ export function AdminOrgChart() {
   }, [currentDeptRoles, isRtl]);
 
   const currentDeptPersonnel = useMemo(
-    () => users.filter((u) => resolveOrganizationDepartment(u.department).id === currentDeptObj.id),
-    [users, currentDeptObj.id]
+    () => activeUsers.filter((u) => resolveOrganizationDepartment(u.department).id === currentDeptObj.id),
+    [activeUsers, currentDeptObj.id]
   );
 
   const currentDeptManagers = useMemo(() => {
@@ -715,14 +719,14 @@ export function AdminOrgChart() {
   const affectedSubordinates = useMemo(() => {
     if (!assignUser || !isTargetManagerial) return [];
     const deptNorm = currentDeptObj.nameFa.trim().toLowerCase();
-    return users.filter(
+    return activeUsers.filter(
       (u) =>
         u.id !== assignUser.id &&
         (u.department?.trim().toLowerCase() === deptNorm ||
           u.department?.trim().includes(currentDeptObj.nameFa.trim()) ||
           currentDeptObj.nameFa.trim().includes(u.department?.trim() || "---"))
     );
-  }, [assignUser, isTargetManagerial, currentDeptObj.nameFa, users]);
+  }, [assignUser, isTargetManagerial, currentDeptObj.nameFa, activeUsers]);
 
   const suggestedManager = useMemo(() => {
     if (isTargetManagerial) {
@@ -1082,7 +1086,7 @@ export function AdminOrgChart() {
                 <div className="relative z-10 w-full max-w-5xl py-6">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 sm:px-8">
                     {ADVISORY_STAFF_UNITS.map((unit) => {
-                      const matched = matchUsersForKeywords(users, unit.matchKeywords);
+                      const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
                       const tStyle = getTierStyle(unit.tier);
                       return (
                         <div
@@ -1332,7 +1336,7 @@ export function AdminOrgChart() {
                     ];
 
                     return directReportDefs.map((dr) => {
-                      const matched = matchUsersForKeywords(users, dr.keywords);
+                      const matched = matchUsersForKeywords(activeUsers, dr.keywords);
                       const colorStyle = DIVISION_COLOR_STYLES[dr.color];
                       const tStyle = getTierStyle(dr.tier);
                       return (
@@ -1407,7 +1411,7 @@ export function AdminOrgChart() {
                   <DepartmentTreeCard
                     key={div.id}
                     division={div}
-                    users={users}
+                    users={activeUsers}
                     isRtl={isRtl}
                     locale={locale}
                     isExpanded={expandedDivisions[div.id] ?? true}
@@ -1661,9 +1665,9 @@ export function AdminOrgChart() {
             {/* 1. Select User & Department Bar */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-muted/20 border border-border/40">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">{isRtl ? "پرسنل مورد نظر" : "Personnel / Employee"}</Label>
+                <Label className="text-xs font-semibold text-foreground">{isRtl ? "پرسنل مورد نظر (شاغلین فعال)" : "Personnel / Employee (Active)"}</Label>
                 <Combobox
-                  options={users.map((u) => {
+                  options={activeUsers.map((u) => {
                     const disp = formatChartPersonName(u, locale, isRtl);
                     return {
                       value: u.id,
@@ -1673,7 +1677,7 @@ export function AdminOrgChart() {
                   })}
                   value={assignUser?.id || ""}
                   onChange={(val) => {
-                    const found = users.find((u) => u.id === val);
+                    const found = activeUsers.find((u) => u.id === val);
                     if (found) {
                       setAssignUser(found);
                       if (!targetDept && found.department) {

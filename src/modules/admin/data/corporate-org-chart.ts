@@ -1741,15 +1741,34 @@ export const CORPORATE_DIVISIONS: OrgDivision[] = [
 // ── 5. Helper Functions ──────────────────────────────────────────────────────
 
 /**
+ * Evaluates whether a user is active.
+ * Inactive / terminated personnel must not appear in the organizational chart.
+ */
+export function isOrgUserActive(u: User | undefined | null): boolean {
+  if (!u) return false;
+  if (u.accountStatus === "inactive" || u.status === "inactive") return false;
+  if (u.employmentStatus === "قطع همکاری") return false;
+  if (typeof u.employmentStatus === "string") {
+    const emp = u.employmentStatus.trim().toLowerCase();
+    if (emp.includes("قطع") || emp.includes("غیرفعال") || emp.includes("inactive")) return false;
+  }
+  return true;
+}
+
+/**
  * Matches users strictly by their organizational jobTitle / jobPosition (never system role).
  * Handles direct matches, token-based stem matching (e.g. 'کارشناس مهندسی مکانیک' matching 'کارشناس مکانیک'),
  * and department alignment.
+ * Inactive/terminated users are strictly excluded.
  */
 export function matchUsersForKeywords(users: User[], keywords: string[], requiredDept?: string): User[] {
   if (!keywords || !keywords.length) return [];
   return users.filter((u) => {
+    // Only active employees appear in the organizational chart
+    if (!isOrgUserActive(u)) return false;
+
     // If the user's jobTitle and jobPosition are both empty, they hold no position
-    const rawTitle = (u.jobTitle || u.jobPosition || u.jobTitleFa || "").trim();
+    const rawTitle = (u.jobTitle || u.jobPosition || "").trim();
     if (!rawTitle) return false;
 
     // If requiredDept is passed, verify user department alignment
@@ -1768,7 +1787,7 @@ export function matchUsersForKeywords(users: User[], keywords: string[], require
       }
     }
 
-    const title = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleFa || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
+    const title = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
       .toLowerCase()
       .replace(/\s*\(x\d+\)/gi, "")
       .replace(/[\u200c\s]+/g, " ")
