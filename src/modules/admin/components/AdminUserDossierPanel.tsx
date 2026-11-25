@@ -46,6 +46,9 @@ import {
   getLocalizedDepartmentName,
   getLocalizedJobTitle,
   formatDirectManagerEnglishName,
+  formatPhoneNumber,
+  formatCorporateEmailDisplay,
+  isPlaceholderOrMissingEmail,
 } from "./AdminUsersTable";
 import {
   getDegreeOptions,
@@ -256,8 +259,8 @@ export function AdminUserDossierPanel({
                 </Badge>
               )}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5 truncate" dir="ltr">
-              {user.email || "No email assigned"}
+            <p className={cn("text-[11px] mt-0.5 truncate", isPlaceholderOrMissingEmail(user.email) ? "text-muted-foreground/70 italic" : "text-muted-foreground")} dir="ltr">
+              {formatCorporateEmailDisplay(user.email, isRtl).displayText}
             </p>
           </div>
         </div>
@@ -367,7 +370,9 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره موبایل" : "Mobile Number"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num" dir="ltr">{user.phone || user.mobile || "—"}</span>
+                  <span className="font-semibold text-foreground font-mono select-all tracking-wider" dir="ltr">
+                    {formatPhoneNumber(user.phone || user.mobile)}
+                  </span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت تأهل و تعداد فرزندان" : "Marital Status"}</span>
@@ -812,7 +817,20 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</span>
-                  <span className="font-mono text-xs text-foreground select-all" dir="ltr">{user.email}</span>
+                  {(() => {
+                    const emailInfo = formatCorporateEmailDisplay(user.email, isRtl);
+                    return (
+                      <span
+                        className={cn(
+                          "font-mono text-xs select-all",
+                          emailInfo.isPlaceholder ? "text-muted-foreground/70 italic" : "text-foreground font-semibold"
+                        )}
+                        dir="ltr"
+                      >
+                        {emailInfo.displayText}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "رمز عبور سامانه" : "Password Status"}</span>

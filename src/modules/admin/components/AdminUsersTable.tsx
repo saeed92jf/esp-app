@@ -81,7 +81,8 @@ interface ColumnFilterState {
   // Column: Company
   companies: string[];
 
-  // Column 3: Contact
+  // Column 3: Contact (تلفن و ایمیل سازمانی)
+  emailFilter: "all" | "with_email" | "without_email";
   hasEmailOnly: boolean;
   hasPhoneOnly: boolean;
 
@@ -109,6 +110,7 @@ const initialFilters: ColumnFilterState = {
   userNameQuery: "",
   departments: [],
   companies: [],
+  emailFilter: "all",
   hasEmailOnly: false,
   hasPhoneOnly: false,
   projectRanges: [],
@@ -143,6 +145,7 @@ function matchesUserSearch(user: User, rawQuery: string): boolean {
     user.id,
     user.email,
     user.phone,
+    user.mobile,
     user.employeeId,
     user.personnelCode,
     user.nationalId,
@@ -239,6 +242,86 @@ export function getLocalizedJobTitle(titleRaw?: string, deptRaw?: string, locale
   const roleDef = resolveOrganizationRole(clean, deptRaw);
   if (roleDef) {
     return isEn ? roleDef.titleEn : roleDef.titleFa;
+  }
+
+  return clean;
+}
+
+/**
+ * بررسی اینکه آیا ایمیل ثبت‌شده کاربر خالی، ناقص یا ساختگی (مانند u227 یا u227@euroslotpars.com) است
+ */
+export function isPlaceholderOrMissingEmail(email?: string | null): boolean {
+  if (!email || !email.trim()) return true;
+  const clean = email.trim().toLowerCase();
+  if (clean === "-" || clean === "--" || clean === "none" || clean === "no-email" || clean === "null") return true;
+  const username = clean.split("@")[0].trim();
+  // Match u followed by digits (e.g. u227, u123, u99)
+  if (/^u\d+$/i.test(username)) return true;
+  return false;
+}
+
+/**
+ * نمایش متن ایمیل سازمانی - در صورت ساختگی یا خالی بودن، عنوان دوزبانه بدون ایمیل درج می‌شود
+ */
+export function formatCorporateEmailDisplay(email?: string | null, isRtl = false): {
+  isPlaceholder: boolean;
+  displayText: string;
+} {
+  if (isPlaceholderOrMissingEmail(email)) {
+    return {
+      isPlaceholder: true,
+      displayText: isRtl ? "بدون ایمیل سازمانی" : "No Corporate Email",
+    };
+  }
+  return {
+    isPlaceholder: false,
+    displayText: email!.trim(),
+  };
+}
+
+/**
+ * ساختار نمایش شماره تلفن برای همه یکسان و به صورت سه رقم سه رقم چهار رقم با فاصله (مثلاً 937 589 5148)
+ * همراه با چپ‌چین بودن قطعی (LTR) جهت جلوگیری از به‌هم‌ریختگی در صفحات فارسی و انگلیسی
+ */
+export function formatPhoneNumber(raw?: string | null): string {
+  if (!raw || !raw.trim()) return "-";
+  const clean = raw.trim();
+  const lower = clean.toLowerCase();
+  if (lower === "contact" || clean === "--" || clean === "-" || lower === "none" || lower === "null") {
+    return "-";
+  }
+
+  // Convert Persian and Arabic numbers to English digits
+  const englishDigits = clean
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/[^\d]/g, "");
+
+  if (!englishDigits) return "-";
+
+  let digits = englishDigits;
+  // Strip Iranian country code +98 or 98 if full 12 digits
+  if (digits.startsWith("98") && digits.length === 12) {
+    digits = digits.slice(2);
+  }
+  // Strip leading 0 if 11 digits (e.g. 09375895148 -> 9375895148)
+  if (digits.startsWith("0") && digits.length === 11) {
+    digits = digits.slice(1);
+  }
+
+  // Format standard 10-digit mobile number: 3 digits, space, 3 digits, space, 4 digits (e.g. 937 589 5148)
+  if (digits.length === 10) {
+    return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 10)}`;
+  }
+
+  // If 11 digits (e.g. landline with zero 021 8888 1234):
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7, 11)}`;
+  }
+
+  // If 8 digits (standard Tehran landline without prefix: e.g. 8888 1234):
+  if (digits.length === 8) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 8)}`;
   }
 
   return clean;
@@ -816,7 +899,7 @@ export function AdminUsersTable({
     if (colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0) count++;
     if (colFilters.departments.length > 0) count++;
     if (colFilters.companies.length > 0) count++;
-    if (colFilters.hasEmailOnly || colFilters.hasPhoneOnly) count++;
+    if (colFilters.emailFilter !== "all" || colFilters.hasPhoneOnly || colFilters.hasEmailOnly) count++;
     if (colFilters.projectRanges.length > 0) count++;
     if (colFilters.tenureRanges.length > 0) count++;
     if (colFilters.salaryRanges.length > 0) count++;
@@ -873,6 +956,26 @@ export function AdminUsersTable({
       offline,
     };
   }, [users, checkIsCurrentUser]);
+
+  // Contact info metrics: With Corporate Email vs Without Corporate Email & Phone
+  const contactMetrics = useMemo(() => {
+    let withEmail = 0;
+    let withoutEmail = 0;
+    let withPhone = 0;
+
+    users.forEach((u) => {
+      if (isPlaceholderOrMissingEmail(u.email)) {
+        withoutEmail++;
+      } else {
+        withEmail++;
+      }
+      if ((u.phone || u.mobile) && formatPhoneNumber(u.phone || u.mobile) !== "-") {
+        withPhone++;
+      }
+    });
+
+    return { withEmail, withoutEmail, withPhone };
+  }, [users]);
 
   const handleToggleStatusMetricFilter = (statusKey: 'active' | 'inactive' | 'online' | 'offline') => {
     setColFilters((prev) => ({
@@ -961,9 +1064,11 @@ export function AdminUsersTable({
         if (!colFilters.companies.includes(comp.id)) return false;
       }
 
-      // 3. Column 3: Contact Channels
-      if (colFilters.hasEmailOnly && !user.email) return false;
-      if (colFilters.hasPhoneOnly && !user.phone) return false;
+      // 3. Column 3: Contact Channels (ایمیل سازمانی و تلفن)
+      if (colFilters.emailFilter === "with_email" && isPlaceholderOrMissingEmail(user.email)) return false;
+      if (colFilters.emailFilter === "without_email" && !isPlaceholderOrMissingEmail(user.email)) return false;
+      if (colFilters.hasEmailOnly && isPlaceholderOrMissingEmail(user.email)) return false;
+      if (colFilters.hasPhoneOnly && (!user.phone && !user.mobile || formatPhoneNumber(user.phone || user.mobile) === "-")) return false;
 
       // 4. Column 4: Projects Range
       if (colFilters.projectRanges.length > 0) {
@@ -1069,6 +1174,13 @@ export function AdminUsersTable({
         const locA = formatWorkLocation(a.workLocation, locale) || '';
         const locB = formatWorkLocation(b.workLocation, locale) || '';
         const cmp = locA.localeCompare(locB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
+        return sortState.direction === 'asc' ? cmp : -cmp;
+      }
+
+      if (sortState.field === 'phone' || sortState.field === 'contact') {
+        const phoneA = formatPhoneNumber(a.phone);
+        const phoneB = formatPhoneNumber(b.phone);
+        const cmp = phoneA.localeCompare(phoneB, 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
@@ -2281,18 +2393,67 @@ export function AdminUsersTable({
                 title: t("contactCol"),
                 field: "phone",
                 align: "start",
-                isFiltered: colFilters.hasPhoneOnly,
-                onClear: () => setColFilters(prev => ({ ...prev, hasPhoneOnly: false })),
+                isFiltered: colFilters.hasPhoneOnly || colFilters.emailFilter !== "all",
+                onClear: () => setColFilters(prev => ({ ...prev, hasPhoneOnly: false, emailFilter: "all", hasEmailOnly: false })),
                 children: (
-                  <div className="flex flex-col gap-1.5">
-                    <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
-                    <label className="flex items-center gap-2 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
-                      <Checkbox
-                        checked={colFilters.hasPhoneOnly}
-                        onCheckedChange={(c) => setColFilters(prev => ({ ...prev, hasPhoneOnly: Boolean(c) }))}
-                      />
-                      <span>{t("hasPhone")}</span>
-                    </label>
+                  <div className="flex flex-col gap-2 min-w-[210px]">
+                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono">
+                      {isRtl ? "ایمیل سازمانی" : "Corporate Email"}
+                    </span>
+                    <div className="space-y-1">
+                      {[
+                        { key: "all" as const, label: isRtl ? "همه کاربران" : "All Users", count: users.length },
+                        { key: "with_email" as const, label: isRtl ? "دارای ایمیل سازمانی" : "With Corporate Email", count: contactMetrics.withEmail },
+                        { key: "without_email" as const, label: isRtl ? "بدون ایمیل سازمانی" : "No Corporate Email", count: contactMetrics.withoutEmail },
+                      ].map((item) => {
+                        const isSelected = colFilters.emailFilter === item.key;
+                        return (
+                          <label
+                            key={item.key}
+                            onClick={() => setColFilters(prev => ({ ...prev, emailFilter: item.key }))}
+                            className={cn(
+                              "flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl text-xs transition-colors",
+                              isSelected
+                                ? "bg-primary/10 text-primary font-bold border border-primary/25"
+                                : "hover:bg-muted/60 text-foreground"
+                            )}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={cn(
+                                  "size-3.5 rounded-full border flex items-center justify-center shrink-0",
+                                  isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                                )}
+                              >
+                                {isSelected && <div className="size-1.5 rounded-full bg-background" />}
+                              </div>
+                              <span className="truncate">{item.label}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                              {item.count}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <div className="pt-2 border-t border-border/40 space-y-1">
+                      <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono block">
+                        {isRtl ? "شماره تماس" : "Phone Number"}
+                      </span>
+                      <label className="flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl hover:bg-muted/60 transition-colors text-xs">
+                        <div className="flex items-center gap-2">
+                          <Checkbox
+                            checked={colFilters.hasPhoneOnly}
+                            onCheckedChange={(c) => setColFilters(prev => ({ ...prev, hasPhoneOnly: Boolean(c) }))}
+                          />
+                          <span>{t("hasPhone")}</span>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                          {contactMetrics.withPhone}
+                        </span>
+                      </label>
+                    </div>
                   </div>
                 )
               })}
@@ -2621,25 +2782,46 @@ export function AdminUsersTable({
                       {/* Column 6: Contact (تلفن و ایمیل) */}
                       <td className="py-3 px-3.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
-                          {user.phone ? (
-                            <span className={cn("text-xs font-bold text-foreground font-mono leading-snug", isRtl && "fa-num")} dir="ltr">
-                              {user.phone}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-muted-foreground font-normal leading-snug">-</span>
-                          )}
-                          {user.email ? (
-                            <a
-                              href={`mailto:${user.email}`}
-                              onClick={(e) => e.stopPropagation()}
-                              dir="ltr"
-                              className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[170px] font-normal leading-tight mt-0.5"
-                            >
-                              {user.email}
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-muted-foreground font-normal mt-0.5">-</span>
-                          )}
+                          {(() => {
+                            const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
+                            const hasValidPhone = formattedPhone !== "-";
+                            const emailDisplay = formatCorporateEmailDisplay(user.email, isRtl);
+
+                            return (
+                              <>
+                                {hasValidPhone ? (
+                                  <span
+                                    className="text-xs font-bold text-foreground font-mono leading-snug tracking-wider select-all"
+                                    dir="ltr"
+                                    title={formattedPhone}
+                                  >
+                                    {formattedPhone}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground/50 font-normal leading-snug">-</span>
+                                )}
+
+                                {!emailDisplay.isPlaceholder ? (
+                                  <a
+                                    href={`mailto:${user.email}`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    dir="ltr"
+                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[170px] font-normal leading-tight mt-0.5"
+                                    title={user.email}
+                                  >
+                                    {user.email}
+                                  </a>
+                                ) : (
+                                  <span
+                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[170px]"
+                                    title={emailDisplay.displayText}
+                                  >
+                                    {emailDisplay.displayText}
+                                  </span>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
                       </td>
 
@@ -2800,8 +2982,12 @@ export function AdminUsersTable({
                                           </span>
                                           <span className="text-[10px] text-muted-foreground block mt-0.5 leading-tight">
                                             {isRtl
-                                              ? `برای ورود کاربر به سامانه، می‌توانید مستقیماً یک رمز عبور جدید امن صادر و به ایمیل سازمانی وی (${user.email || ''}) ارسال نمایید.`
-                                              : `You can generate and email a fresh secure password to ${user.email}.`}
+                                              ? isPlaceholderOrMissingEmail(user.email)
+                                                ? "برای این کاربر ایمیل سازمانی ثبت نشده است؛ در صورت نیاز ابتدا ایمیل سازمانی کاربر را در پرونده پرسنلی ثبت نمایید."
+                                                : `برای ورود کاربر به سامانه، می‌توانید مستقیماً یک رمز عبور جدید امن صادر و به ایمیل سازمانی وی (${user.email}) ارسال نمایید.`
+                                              : isPlaceholderOrMissingEmail(user.email)
+                                                ? "No corporate email registered for this user."
+                                                : `You can generate and email a fresh secure password to ${user.email}.`}
                                           </span>
                                         </div>
                                       </div>
@@ -2902,7 +3088,11 @@ export function AdminUsersTable({
                                           className="text-xs text-foreground cursor-pointer select-none font-medium flex items-center gap-1.5"
                                         >
                                           <Mail size={13} className="text-muted-foreground" />
-                                          <span>{isRtl ? `ارسال رمز جدید به ایمیل کاربر (${user.email}) پس از ذخیره` : `Email new credentials to user (${user.email}) upon save`}</span>
+                                          <span>
+                                            {isPlaceholderOrMissingEmail(user.email)
+                                              ? (isRtl ? "ارسال رمز به ایمیل (بدون ایمیل سازمانی)" : "Email credentials (No corporate email)")
+                                              : (isRtl ? `ارسال رمز جدید به ایمیل کاربر (${user.email}) پس از ذخیره` : `Email new credentials to user (${user.email}) upon save`)}
+                                          </span>
                                         </label>
                                       </div>
 
