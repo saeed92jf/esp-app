@@ -340,23 +340,23 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   }, [deptMatrix, deptSearch, categoryFilter, sortField, sortAsc]);
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-4 p-2 sm:p-4 animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2.5 p-1 sm:p-2 animate-in fade-in duration-150">
       {/* ── 1. Executive Master Glassmorphic Header ── */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-card/90 via-card/70 to-card/90 backdrop-blur-xl border border-border/60 p-4 sm:p-5 shadow-sm">
-        <div className="absolute top-0 end-0 -mt-8 -me-8 size-48 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-card/90 via-card/70 to-card/90 backdrop-blur-xl border border-border/60 px-4 py-2.5 shadow-sm">
+        <div className="absolute top-0 end-0 -mt-8 -me-8 size-40 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
         
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 relative z-10">
           {/* Title & Live Status */}
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="size-11 sm:size-12 rounded-2xl bg-linear-to-br from-primary/20 via-primary/10 to-primary/5 text-primary flex items-center justify-center shrink-0 border border-primary/25 shadow-inner">
-              <BarChart3 className="size-6 text-primary" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-9 rounded-xl bg-linear-to-br from-primary/20 via-primary/10 to-primary/5 text-primary flex items-center justify-center shrink-0 border border-primary/25 shadow-inner">
+              <BarChart3 className="size-5 text-primary" />
             </div>
-            <div className="flex flex-col gap-1 min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-sm sm:text-base md:text-lg font-black text-foreground tracking-tight truncate">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-sm sm:text-base font-black text-foreground tracking-tight truncate">
                   {isRtl ? "داشبورد تحلیلی و راهبردی سرمایه انسانی" : "Executive HR Analytics & Workforce Cockpit"}
                 </h1>
-                <Badge variant="outline" className="text-[10px] h-5.5 px-2 bg-primary/10 text-primary border-primary/30 fa-num font-mono font-bold">
+                <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/30 fa-num font-mono font-bold">
                   {isRtl ? "یورواسلات پارس" : "Euroslot Pars ERP"}
                 </Badge>
                 <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -364,7 +364,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <span>{isRtl ? "اتصال زنده داده‌ها" : "Live Stream"}</span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-[10px] text-muted-foreground truncate">
                 {isRtl
                   ? "پایش ۳۶۰ درجه نرخ ماندگاری، هرم شایستگی، تراز پردیس‌های صنعتی و ترکیب استخدامی پرسنل"
                   : "360° Real-time Workforce Intelligence, Retention Indices, Campus Matrix & Competency Pyramid"}
@@ -373,9 +373,9 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </div>
 
           {/* Quick Controls & Nav Links */}
-          <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
             {/* Search Input */}
-            <div className="relative w-44 sm:w-56">
+            <div className="relative w-44 sm:w-52">
               <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
               <Input
                 value={deptSearch}
@@ -384,13 +384,15 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 className="h-8 text-xs ps-8 pe-7 rounded-xl bg-muted/40 border-border/50 focus:bg-background transition-all"
               />
               {deptSearch && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => setDeptSearch("")}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 size-4 text-muted-foreground hover:text-foreground cursor-pointer flex items-center justify-center"
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 size-5 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               )}
             </div>
 
@@ -422,14 +424,14 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       </div>
 
       {/* ── 2. Executive Hero Bento Cards (4 Wide Dynamic Cards) ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
         {/* Bento 1: Workforce Capital & Retention Health */}
-        <Card className="rounded-3xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-4 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
+        <Card className="rounded-2xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-3 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
           <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                  <UserCheck className="size-4" />
+                <div className="size-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <UserCheck className="size-3.5" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-foreground">{isRtl ? "شاغلین فعال و ماندگاری" : "Active Workforce"}</span>
@@ -441,19 +443,19 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </Badge>
             </div>
 
-            <div className="mt-3.5 flex items-baseline justify-between">
+            <div className="mt-2 flex items-baseline justify-between">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-black text-foreground fa-num tracking-tight">{activeCount}</span>
-                <span className="text-xs font-semibold text-muted-foreground">{isRtl ? "نفر شاغل" : "active pax"}</span>
+                <span className="text-2xl font-black text-foreground fa-num tracking-tight">{activeCount}</span>
+                <span className="text-[11px] font-semibold text-muted-foreground">{isRtl ? "نفر شاغل" : "active pax"}</span>
               </div>
-              <span className="text-[11px] font-mono text-muted-foreground fa-num">
+              <span className="text-[10px] font-mono text-muted-foreground fa-num">
                 {isRtl ? `از مجموع ${totalHeadcount} نفر` : `of ${totalHeadcount} total`}
               </span>
             </div>
 
             {/* Segmented Progress Bar */}
-            <div className="mt-3 flex flex-col gap-1.5">
-              <div className="h-2 w-full rounded-full bg-rose-500/20 overflow-hidden flex">
+            <div className="mt-2 flex flex-col gap-1">
+              <div className="h-1.5 w-full rounded-full bg-rose-500/20 overflow-hidden flex">
                 <div 
                   className="h-full bg-emerald-500 transition-all rounded-full"
                   style={{ width: `${retentionRate}%` }}
@@ -461,15 +463,15 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </div>
               <div className="flex items-center justify-between text-[10px] font-mono fa-num text-muted-foreground">
                 <span className="text-emerald-600 dark:text-emerald-400 font-bold">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
-                <span className="text-rose-600 dark:text-rose-400 font-medium">{inactiveCount} {isRtl ? "منفصل و تسویه‌شده" : "separated"}</span>
+                <span className="text-rose-600 dark:text-rose-400 font-medium">{inactiveCount} {isRtl ? "منفصل" : "separated"}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <CheckCircle2 className="size-3 text-emerald-500" />
-              <span>{isRtl ? "نرخ پایداری منابع انسانی: پایدار" : "HR Stability Index: Solid"}</span>
+              <span>{isRtl ? "شاخص پایداری: پایدار" : "HR Stability: Solid"}</span>
             </span>
             <span className="font-mono fa-num text-emerald-600 dark:text-emerald-400 font-bold">
               {activeCount} / {totalHeadcount}
@@ -478,12 +480,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
         </Card>
 
         {/* Bento 2: Dual Campus Footprint (Parand vs Tehran) */}
-        <Card className="rounded-3xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-4 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
+        <Card className="rounded-2xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-3 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
           <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
-                  <MapPin className="size-4" />
+                <div className="size-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
+                  <MapPin className="size-3.5" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-foreground">{isRtl ? "توزیع پردیس‌های عملیاتی" : "Campus Footprint"}</span>
@@ -495,37 +497,37 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </Badge>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2">
               {/* Parand Factory */}
-              <div className="p-2.5 rounded-2xl bg-muted/40 border border-border/40 flex flex-col justify-between">
+              <div className="p-2 rounded-xl bg-muted/40 border border-border/40 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-foreground truncate">{isRtl ? "کارخانه پرند" : "Parand Plant"}</span>
+                  <span className="text-[10px] font-bold text-foreground truncate">{isRtl ? "کارخانه پرند" : "Parand Plant"}</span>
                   <Building2 className="size-3 text-amber-500" />
                 </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="text-xl font-black text-foreground fa-num">{locationData[0].active}</span>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-lg font-black text-foreground fa-num">{locationData[0].active}</span>
                   <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono font-bold fa-num">
                     65.3%
                   </Badge>
                 </div>
-                <span className="text-[9px] text-muted-foreground font-mono mt-1">
+                <span className="text-[9px] text-muted-foreground font-mono">
                   {locationData[0].retention}% {isRtl ? "ماندگاری" : "ret."}
                 </span>
               </div>
 
               {/* Tehran Head Office */}
-              <div className="p-2.5 rounded-2xl bg-muted/40 border border-border/40 flex flex-col justify-between">
+              <div className="p-2 rounded-xl bg-muted/40 border border-border/40 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-foreground truncate">{isRtl ? "دفتر تهران" : "Tehran HQ"}</span>
+                  <span className="text-[10px] font-bold text-foreground truncate">{isRtl ? "دفتر تهران" : "Tehran HQ"}</span>
                   <Briefcase className="size-3 text-sky-500" />
                 </div>
-                <div className="mt-2 flex items-baseline justify-between">
-                  <span className="text-xl font-black text-foreground fa-num">{locationData[1].active}</span>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-lg font-black text-foreground fa-num">{locationData[1].active}</span>
                   <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono font-bold fa-num">
                     34.7%
                   </Badge>
                 </div>
-                <span className="text-[9px] text-muted-foreground font-mono mt-1">
+                <span className="text-[9px] text-muted-foreground font-mono">
                   {locationData[1].retention}% {isRtl ? "ماندگاری" : "ret."}
                 </span>
               </div>
@@ -533,25 +535,25 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </div>
 
           {/* Visual distribution connector */}
-          <div className="mt-3 pt-2 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
             <span>{isRtl ? "تراکم استقرار نیروی کار" : "Headcount Concentration"}</span>
             <span className="font-mono fa-num text-foreground font-bold">
-              {isRtl ? "۶۵٪ صنعتی / ۳۵٪ مهندسی-ستادی" : "65% Factory / 35% HQ"}
+              {isRtl ? "۶۵٪ صنعتی / ۳۵٪ ستادی" : "65% Factory / 35% HQ"}
             </span>
           </div>
         </Card>
 
         {/* Bento 3: Diversity & Leadership Equity */}
-        <Card className="rounded-3xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-4 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
+        <Card className="rounded-2xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-3 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
           <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-500/20">
-                  <ShieldCheck className="size-4" />
+                <div className="size-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-500/20">
+                  <ShieldCheck className="size-3.5" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-foreground">{isRtl ? "کادر رهبری و تنوع" : "Leadership & Equity"}</span>
-                  <span className="text-[10px] text-muted-foreground">{isRtl ? "ساختار مدیریت و ترکیب جنسیت" : "Span & Gender"}</span>
+                  <span className="text-[10px] text-muted-foreground">{isRtl ? "ساختار مدیریت و جنسیت" : "Span & Gender"}</span>
                 </div>
               </div>
               <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 fa-num font-mono font-bold">
@@ -559,26 +561,26 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </Badge>
             </div>
 
-            <div className="mt-3.5 space-y-2.5">
+            <div className="mt-2 space-y-1.5">
               {/* Leadership Span */}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">{isRtl ? "نسبت سرپرستی به پرسنل" : "Leadership Ratio"}</span>
+                <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "نسبت سرپرستی به پرسنل" : "Leadership Ratio"}</span>
                 <div className="flex items-center gap-1.5 fa-num">
-                  <span className="text-sm font-black text-foreground">{leadershipRatio.toFixed(1)}%</span>
+                  <span className="text-xs font-black text-foreground">{leadershipRatio.toFixed(1)}%</span>
                   <span className="text-[10px] text-muted-foreground font-mono">(1:8.1)</span>
                 </div>
               </div>
 
               {/* Gender Diversity Ratio */}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">{isRtl ? "ترکیب پرسنلی" : "Gender Balance"}</span>
-                <span className="text-xs font-bold text-foreground fa-num">
+                <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "ترکیب پرسنلی" : "Gender Balance"}</span>
+                <span className="text-[11px] font-bold text-foreground fa-num">
                   {maleActive} {isRtl ? "آقا" : "M"} / {femaleActive} {isRtl ? "خانم" : "F"}
                 </span>
               </div>
 
               {/* Visual Split */}
-              <div className="h-2 w-full rounded-full bg-purple-500/20 overflow-hidden flex">
+              <div className="h-1.5 w-full rounded-full bg-purple-500/20 overflow-hidden flex">
                 <div 
                   className="h-full bg-slate-500 transition-all rounded-s-full"
                   style={{ width: `${100 - femaleRatio}%` }}
@@ -593,7 +595,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <HeartHandshake className="size-3 text-purple-500" />
               <span>{isRtl ? "نرخ حضور بانوان متخصص" : "Specialist Female Share"}</span>
@@ -605,12 +607,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
         </Card>
 
         {/* Bento 4: Contract Security & Welfare Coverage */}
-        <Card className="rounded-3xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-4 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
+        <Card className="rounded-2xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-3 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
           <div>
-            <div className="flex items-center justify-between pb-2 border-b border-border/40">
+            <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
-                  <Briefcase className="size-4" />
+                <div className="size-7 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
+                  <Briefcase className="size-3.5" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-foreground">{isRtl ? "امنیت قرارداد و رفاه" : "Contract & Welfare"}</span>
@@ -622,23 +624,23 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </Badge>
             </div>
 
-            <div className="mt-3.5 space-y-2">
-              <div className="flex items-center justify-between text-xs">
+            <div className="mt-2 space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "قرارداد تمام‌وقت رسمی" : "Full-Time"}</span>
                 <span className="font-black text-foreground fa-num">238 <span className="text-[10px] text-muted-foreground font-mono">(89.8%)</span></span>
               </div>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "دوره آزمایشی ورود" : "Probationary"}</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400 fa-num">19 <span className="text-[10px] text-muted-foreground font-mono">(7.2%)</span></span>
               </div>
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "پاره‌وقت و پروژه‌ای" : "Part-Time / Seasonal"}</span>
                 <span className="font-bold text-slate-500 fa-num">8 <span className="text-[10px] text-muted-foreground font-mono">(3.0%)</span></span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
+          <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <Award className="size-3 text-sky-500" />
               <span>{isRtl ? "شاخص امنیت استخدامی" : "Job Security Rate"}</span>
@@ -651,28 +653,25 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       </div>
 
       {/* ── 3. High-Value Executive Intelligence Cockpit ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-stretch">
         {/* Left Primary Column (xl:col-span-7): Department Intelligence Matrix */}
-        <Card className="xl:col-span-7 rounded-3xl border-border/60 bg-card/70 backdrop-blur-md shadow-xs overflow-hidden flex flex-col">
+        <Card className="xl:col-span-7 rounded-2xl border-border/60 bg-card/70 backdrop-blur-md shadow-xs overflow-hidden flex flex-col justify-between">
           {/* Header & Quick Filter Pills */}
-          <div className="p-4 sm:p-5 border-b border-border/40 flex flex-col gap-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3 border-b border-border/40 flex flex-col gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
-                  <Layers className="size-4" />
+                <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+                  <Layers className="size-3.5" />
                 </div>
                 <div>
-                  <CardTitle className="text-sm font-bold text-foreground">
+                  <CardTitle className="text-xs sm:text-sm font-bold text-foreground">
                     {isRtl ? "ماتریس شاخص و پایداری دپارتمان‌ها" : "Department Retention & Headcount Matrix"}
                   </CardTitle>
-                  <p className="text-[11px] text-muted-foreground">
-                    {isRtl ? "تحلیل مقایسه‌ای حجم پرسنل، نرخ ماندگاری و انحراف نیروی انسانی" : "Comparative Department Headcount & Retention Analysis"}
-                  </p>
                 </div>
               </div>
 
               {/* Department Count Pill */}
-              <Badge variant="secondary" className="self-start sm:self-auto text-[10px] h-6 px-2.5 rounded-lg bg-muted fa-num font-mono font-bold">
+              <Badge variant="secondary" className="self-start sm:self-auto text-[10px] h-5 px-2 rounded-lg bg-muted fa-num font-mono font-bold">
                 {processedDepts.length} {isRtl ? "دپارتمان فعال" : "Departments"}
               </Badge>
             </div>
@@ -686,27 +685,27 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 { id: "admin", labelFa: "ستاد و مدیریت", labelEn: "Admin & Mgmt" },
                 { id: "high_retention", labelFa: "ماندگاری عالی (۵۰٪+)", labelEn: "High Retention" },
               ].map((tab) => (
-                <button
+                <Button
                   key={tab.id}
                   type="button"
+                  size="xs"
+                  variant={categoryFilter === tab.id ? "default" : "outline"}
                   onClick={() => setCategoryFilter(tab.id as any)}
                   className={cn(
-                    "px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer border",
-                    categoryFilter === tab.id
-                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                      : "bg-muted/50 text-muted-foreground border-border/40 hover:bg-muted hover:text-foreground"
+                    "h-6 px-2 rounded-lg text-[11px] font-semibold cursor-pointer",
+                    categoryFilter !== tab.id && "bg-muted/50 text-muted-foreground border-border/40 hover:bg-muted hover:text-foreground"
                   )}
                 >
                   {isRtl ? tab.labelFa : tab.labelEn}
-                </button>
+                </Button>
               ))}
             </div>
 
             {/* Top Retaining Highlights Ticker */}
-            <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-muted/30 border border-border/40 text-[11px] flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-muted/30 border border-border/40 text-[10px] flex-wrap sm:flex-nowrap">
               <span className="font-bold text-foreground flex items-center gap-1 shrink-0">
-                <Sparkles className="size-3.5 text-amber-500" />
-                <span>{isRtl ? "واحدهای پیشرو ماندگاری:" : "Top Retention Units:"}</span>
+                <Sparkles className="size-3 text-amber-500" />
+                <span>{isRtl ? "پیشروان ماندگاری:" : "Top Retention:"}</span>
               </span>
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 {topRetainingDepts.map((d) => (
@@ -720,13 +719,13 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </div>
 
           {/* Table Body */}
-          <div className="overflow-x-auto custom-scrollbar">
+          <div className="overflow-x-auto flex-1">
             <table className="w-full text-xs text-start border-collapse">
-              <thead className="bg-muted/60 text-[11px] font-bold text-muted-foreground border-b border-border/40">
+              <thead className="bg-muted/60 text-[10px] font-bold text-muted-foreground border-b border-border/40">
                 <tr>
-                  <th className="py-2.5 px-3 text-start w-8">#</th>
+                  <th className="py-1.5 px-2.5 text-start w-7">#</th>
                   <th
-                    className="py-2.5 px-3 text-start cursor-pointer hover:text-foreground select-none"
+                    className="py-1.5 px-2.5 text-start cursor-pointer hover:text-foreground select-none"
                     onClick={() => handleSort("nameFa")}
                   >
                     <div className="inline-flex items-center gap-1">
@@ -735,7 +734,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                     </div>
                   </th>
                   <th
-                    className="py-2.5 px-3 text-center cursor-pointer hover:text-foreground select-none text-emerald-700 dark:text-emerald-400 w-20"
+                    className="py-1.5 px-2 text-center cursor-pointer hover:text-foreground select-none text-emerald-700 dark:text-emerald-400 w-16"
                     onClick={() => handleSort("active")}
                   >
                     <div className="inline-flex items-center gap-1 justify-center">
@@ -744,29 +743,29 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                     </div>
                   </th>
                   <th
-                    className="py-2.5 px-3 text-center cursor-pointer hover:text-foreground select-none text-rose-700 dark:text-rose-400 w-20"
+                    className="py-1.5 px-2 text-center cursor-pointer hover:text-foreground select-none text-rose-700 dark:text-rose-400 w-16"
                     onClick={() => handleSort("inactive")}
                   >
                     <div className="inline-flex items-center gap-1 justify-center">
-                      <span>{isRtl ? "منفصل" : "Separated"}</span>
+                      <span>{isRtl ? "منفصل" : "Sep."}</span>
                       {sortField === "inactive" && (sortAsc ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)}
                     </div>
                   </th>
                   <th
-                    className="py-2.5 px-3 text-center cursor-pointer hover:text-foreground select-none text-foreground w-16"
+                    className="py-1.5 px-2 text-center cursor-pointer hover:text-foreground select-none text-foreground w-14"
                     onClick={() => handleSort("total")}
                   >
                     <div className="inline-flex items-center gap-1 justify-center">
-                      <span>{isRtl ? "کل تاریخچه" : "Total"}</span>
+                      <span>{isRtl ? "کل" : "Total"}</span>
                       {sortField === "total" && (sortAsc ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)}
                     </div>
                   </th>
                   <th
-                    className="py-2.5 px-3 text-start cursor-pointer hover:text-foreground select-none w-36"
+                    className="py-1.5 px-2.5 text-start cursor-pointer hover:text-foreground select-none w-36"
                     onClick={() => handleSort("retentionRate")}
                   >
                     <div className="inline-flex items-center gap-1">
-                      <span>{isRtl ? "نرخ پایداری و ماندگاری" : "Retention Index"}</span>
+                      <span>{isRtl ? "نرخ ماندگاری" : "Retention"}</span>
                       {sortField === "retentionRate" && (sortAsc ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />)}
                     </div>
                   </th>
@@ -784,38 +783,36 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
                   return (
                     <tr key={d.nameFa} className="hover:bg-muted/40 transition-colors group">
-                      <td className="py-2.5 px-3 text-muted-foreground/70 font-mono fa-num text-[11px]">{idx + 1}</td>
-                      <td className="py-2.5 px-3 text-start">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-foreground text-xs leading-snug truncate max-w-[220px]" title={d.nameFa}>
-                            {isRtl ? d.nameFa : d.nameEn}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground font-mono truncate max-w-[220px]">
-                            {isRtl ? d.nameEn : d.nameFa}
-                          </span>
-                        </div>
+                      <td className="py-1.5 px-2.5 text-muted-foreground/70 font-mono fa-num text-[10px]">{idx + 1}</td>
+                      <td className="py-1.5 px-2.5 text-start">
+                        <span
+                          className="font-bold text-foreground text-[11px] leading-tight truncate max-w-[230px] block"
+                          title={`${d.nameFa} (${d.nameEn})`}
+                        >
+                          {isRtl ? d.nameFa : d.nameEn}
+                        </span>
                       </td>
-                      <td className="py-2.5 px-3 text-center">
-                        <span className="font-black text-emerald-600 dark:text-emerald-400 fa-num text-xs">
+                      <td className="py-1.5 px-2 text-center">
+                        <span className="font-black text-emerald-600 dark:text-emerald-400 fa-num text-[11px]">
                           {d.active}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-center">
-                        <span className="font-bold text-rose-600 dark:text-rose-400 fa-num text-xs">
+                      <td className="py-1.5 px-2 text-center">
+                        <span className="font-bold text-rose-600 dark:text-rose-400 fa-num text-[11px]">
                           {d.inactive}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-center">
-                        <span className="font-bold text-foreground fa-num text-xs">
+                      <td className="py-1.5 px-2 text-center">
+                        <span className="font-bold text-foreground fa-num text-[11px]">
                           {d.total}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-start">
-                        <div className="flex items-center gap-2.5">
+                      <td className="py-1.5 px-2.5 text-start">
+                        <div className="flex items-center gap-2">
                           <Progress
                             value={d.retentionRate}
                             className={cn(
-                              "h-2 w-18 sm:w-24 rounded-full bg-muted/60",
+                              "h-1.5 w-14 sm:w-20 rounded-full bg-muted/60",
                               d.retentionRate >= 60
                                 ? "[&>div]:bg-emerald-500"
                                 : d.retentionRate >= 45
@@ -825,11 +822,11 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                                 : "[&>div]:bg-rose-500"
                             )}
                           />
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="font-mono font-black fa-num text-xs min-w-[38px] text-start">
+                          <div className="flex items-center gap-1 shrink-0">
+                            <span className="font-mono font-black fa-num text-[11px] min-w-[36px] text-start">
                               {d.retentionRate.toFixed(1)}%
                             </span>
-                            <Badge variant="outline" className={cn("text-[9px] h-4.5 px-1 font-bold", healthStatus.badgeClass)}>
+                            <Badge variant="outline" className={cn("text-[9px] h-4 px-1 font-bold", healthStatus.badgeClass)}>
                               {healthStatus.label}
                             </Badge>
                           </div>
@@ -842,10 +839,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             </table>
           </div>
 
-          {/* Sticky Summary Bar */}
-          <div className="bg-muted/70 px-4 py-3 border-t border-border/50 text-xs font-bold flex flex-wrap items-center justify-between gap-3 shrink-0">
+          {/* Summary Bar */}
+          <div className="bg-muted/70 px-3 py-2 border-t border-border/50 text-[11px] font-bold flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span className="text-foreground">{isRtl ? "مجموع شاخص‌های دپارتمان‌ها:" : "Total Consolidated Metrics:"}</span>
-            <div className="flex items-center gap-3.5 fa-num">
+            <div className="flex items-center gap-3 fa-num">
               <span className="text-emerald-700 dark:text-emerald-300 font-black">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
               <span className="text-rose-700 dark:text-rose-300 font-bold">{inactiveCount} {isRtl ? "منفصل" : "sep"}</span>
               <span className="text-foreground font-black">{totalHeadcount} {isRtl ? "کل پرسنل" : "total"}</span>
@@ -857,29 +854,26 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
         </Card>
 
         {/* Right Secondary Column (xl:col-span-5): Competency Pyramid & Strategic Insights */}
-        <div className="xl:col-span-5 flex flex-col gap-4">
+        <div className="xl:col-span-5 flex flex-col gap-2.5 justify-between">
           {/* Card 1: Education & Qualification Pyramid */}
-          <Card className="rounded-3xl border-border/60 bg-card/70 backdrop-blur-md p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+          <Card className="rounded-2xl border-border/60 bg-card/70 backdrop-blur-md p-3 shadow-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
-                  <GraduationCap className="size-4" />
+                <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+                  <GraduationCap className="size-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                  <h3 className="text-xs font-bold text-foreground">
                     {isRtl ? "هرم تحصیلی و شایستگی سرمایه انسانی" : "Workforce Competency Pyramid"}
                   </h3>
-                  <p className="text-[10px] text-muted-foreground">
-                    {isRtl ? "ترکیب مدارک و سطح دانش پرسنل شاغل" : "Academic Qualification Distribution"}
-                  </p>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5.5 px-2 bg-primary/10 text-primary border-primary/25 font-bold font-mono fa-num">
+              <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/25 font-bold font-mono fa-num">
                 {activeCount} {isRtl ? "شاغل" : "staff"}
               </Badge>
             </div>
 
-            <div className="mt-3.5 space-y-3">
+            <div className="mt-2 space-y-1.5">
               {degreeData.map((d, index) => {
                 const tierColor = index === 0 
                   ? "from-amber-500/20 to-amber-500/5 text-amber-600 dark:text-amber-400 border-amber-500/30"
@@ -890,17 +884,17 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   : "from-muted/40 to-muted/20 text-muted-foreground border-border/40";
 
                 return (
-                  <div key={d.labelFa} className="p-2.5 rounded-2xl bg-muted/20 border border-border/30 hover:border-border/60 transition-all flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between text-xs">
+                  <div key={d.labelFa} className="px-2.5 py-1.5 rounded-xl bg-muted/20 border border-border/30 hover:border-border/60 transition-all flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="font-bold text-foreground truncate">{isRtl ? d.labelFa : d.labelEn}</span>
-                      <div className="flex items-center gap-2 fa-num font-mono">
+                      <div className="flex items-center gap-1.5 fa-num font-mono">
                         <span className="font-black text-foreground">{d.count} {isRtl ? "نفر" : "pax"}</span>
-                        <Badge variant="outline" className={cn("text-[9px] h-4.5 px-1.5 font-bold font-mono", tierColor)}>
+                        <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 font-bold font-mono", tierColor)}>
                           {d.share.toFixed(1)}%
                         </Badge>
                       </div>
                     </div>
-                    <Progress value={d.share} className="h-2 rounded-full bg-muted/60 [&>div]:bg-primary" />
+                    <Progress value={d.share} className="h-1.5 rounded-full bg-muted/60 [&>div]:bg-primary" />
                   </div>
                 );
               })}
@@ -908,19 +902,16 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </Card>
 
           {/* Card 2: Executive HR Strategic Action Compass */}
-          <Card className="rounded-3xl border-border/60 bg-linear-to-br from-card/90 via-card/70 to-card/90 backdrop-blur-md p-4 sm:p-5 shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+          <Card className="rounded-2xl border-border/60 bg-linear-to-br from-card/90 via-card/70 to-card/90 backdrop-blur-md p-3 shadow-xs flex-1">
+            <div className="flex items-center justify-between pb-2 border-b border-border/40">
               <div className="flex items-center gap-2">
-                <div className="size-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
-                  <Compass className="size-4" />
+                <div className="size-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+                  <Compass className="size-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-foreground">
+                  <h3 className="text-xs font-bold text-foreground">
                     {isRtl ? "قطب‌نمای راهبردی منابع انسانی" : "Executive Strategic Compass"}
                   </h3>
-                  <p className="text-[10px] text-muted-foreground">
-                    {isRtl ? "پیشنهادات تحلیلی جهت بهبود پایداری سازمان" : "Workforce Retention & Development Directives"}
-                  </p>
                 </div>
               </div>
               <Badge variant="secondary" className="text-[10px] h-5 px-2 font-bold font-mono">
@@ -928,17 +919,17 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </Badge>
             </div>
 
-            <div className="mt-3.5 space-y-2.5">
+            <div className="mt-2 space-y-1.5">
               {/* Insight 1 */}
-              <div className="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2.5">
-                <div className="size-6 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <TrendingUp className="size-3.5" />
+              <div className="p-2 rounded-xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2">
+                <div className="size-5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <TrendingUp className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-[11px] font-bold text-foreground">
                     {isRtl ? "حفظ نیروهای هسته مهندسی و مدیریت" : "Retention in Core Engineering & Mgmt"}
                   </span>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-[10px] text-muted-foreground leading-snug">
                     {isRtl
                       ? "واحدهای مهندسی، برنامه‌ریزی و مدیریت ارشد با نرخ ماندگاری بالای ۶۰٪، ستون فقرات دانش فنی یورواسلات را تشکیل می‌دهند."
                       : "Core engineering, planning, and executive units hold >60% retention, securing proprietary technical know-how."}
@@ -947,34 +938,34 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </div>
 
               {/* Insight 2 */}
-              <div className="p-3 rounded-2xl bg-amber-500/5 border border-amber-500/20 flex items-start gap-2.5">
-                <div className="size-6 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <Activity className="size-3.5" />
+              <div className="p-2 rounded-xl bg-amber-500/5 border border-amber-500/20 flex items-start gap-2">
+                <div className="size-5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <Activity className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-[11px] font-bold text-foreground">
                     {isRtl ? "بهینه‌سازی ماندگاری در خطوط تولید کارخانه" : "Factory Production Line Retention"}
                   </span>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-[10px] text-muted-foreground leading-snug">
                     {isRtl
-                      ? "خطوط تولید کارخانه پرند با ۱۰۴ شاغل و بیشترین گردش نیرو، نیازمند بازنگری در مدل‌های پاداش بهره‌وری و نگهداشت پرسنل است."
+                      ? "خطوط تولید کارخانه پرند با ۱۰۴ شاغل و بیشترین گردش نیرو، نیازمند بازنگری در مدل‌های پاداش بهره‌وری است."
                       : "Parand production lines account for 104 active staff; implementing productivity incentive packages will curb turnover."}
                   </p>
                 </div>
               </div>
 
               {/* Insight 3 */}
-              <div className="p-3 rounded-2xl bg-sky-500/5 border border-sky-500/20 flex items-start gap-2.5">
-                <div className="size-6 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <Award className="size-3.5" />
+              <div className="p-2 rounded-xl bg-sky-500/5 border border-sky-500/20 flex items-start gap-2">
+                <div className="size-5 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <Award className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="text-[11px] font-bold text-foreground">
                     {isRtl ? "پوشش ۱۰۰٪ رفاه و تبدیل دوره‌های آزمایشی" : "Welfare Excellence & Onboarding Conversion"}
                   </span>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p className="text-[10px] text-muted-foreground leading-snug">
                     {isRtl
-                      ? "پوشش کامل بیمه تکمیلی برای کلیه ۲۶۵ شاغل محقق شده و تبدیل وضعیت ۱۹ نیروی آزمایشی بر اساس تقویم منابع انسانی در جریان است."
+                      ? "پوشش کامل بیمه تکمیلی برای کلیه ۲۶۵ شاغل محقق شده و تبدیل وضعیت ۱۹ نیروی آزمایشی در جریان است."
                       : "100% supplementary health coverage is in place; conversion of 19 probationary staff follows the HR review cycle."}
                   </p>
                 </div>
