@@ -17,7 +17,6 @@ import {
   RefreshCw,
   GitFork,
   LayoutGrid,
-  ListFilter,
   CheckCircle2,
   Crown,
   Scale,
@@ -262,7 +261,7 @@ export function AdminOrgChart() {
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>("all");
   const [selectedTierFilter, setSelectedTierFilter] = useState<number | "all">("all");
   const [selectedLiveDeptId, setSelectedLiveDeptId] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"tree" | "live" | "departments" | "list">("tree");
+  const [viewMode, setViewMode] = useState<"tree" | "live" | "departments">("tree");
   const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
     planning_control: true,
     admin_finance: true,
@@ -574,36 +573,6 @@ export function AdminOrgChart() {
     [selectedDivisionId, selectedTierFilter, searchQuery, users]
   );
 
-  // Filtered Users for List View
-  const filteredUsers = useMemo(() => {
-    return users.filter((u) => {
-      if (selectedDivisionId !== "all") {
-        const div = CORPORATE_DIVISIONS.find((d) => d.id === selectedDivisionId);
-        if (div) {
-          const allKw = [
-            ...div.headKeywords,
-            ...div.directPositions.flatMap((p) => p.matchKeywords),
-            ...div.subUnits.flatMap((s) => s.positions.flatMap((p) => p.matchKeywords)),
-          ];
-          const matchedByTitle = matchUsersForKeywords([u], allKw).length > 0;
-          const uDept = (u.department || "").toLowerCase();
-          const matchedByDept =
-            uDept.includes(div.departmentNameFa.toLowerCase()) ||
-            div.departmentNameFa.toLowerCase().includes(uDept);
-          if (!matchedByTitle && !matchedByDept) return false;
-        }
-      }
-
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        const hay = `${u.fullNameFa || ""} ${u.name || ""} ${u.fullName || ""} ${u.employeeId || ""} ${u.personnelCode || ""} ${u.jobTitle || ""} ${u.department || ""} ${u.manager || u.directManager || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-
-      return true;
-    });
-  }, [users, searchQuery, selectedDivisionId]);
-
   // Open Assign Position Modal
   const handleOpenAssignModal = (opts?: { user?: User; department?: string; position?: string }) => {
     const u = opts?.user || users[0] || null;
@@ -819,7 +788,7 @@ export function AdminOrgChart() {
   };
 
   return (
-    <div className="w-full space-y-4 animate-in fade-in duration-150">
+    <div className="max-w-[1360px] mx-auto w-full space-y-4 animate-in fade-in duration-150">
       {/* ── 1. Document Controlled Metadata Box (شناسنامه مدرک رسمی) ── */}
       <div className="p-4 sm:p-5 rounded-3xl bg-card border-2 border-primary/20 shadow-xs relative overflow-hidden">
         <div className="absolute top-0 end-0 size-48 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -894,16 +863,6 @@ export function AdminOrgChart() {
               >
                 <LayoutGrid className="size-3.5" />
                 <span>{isRtl ? "۱۰ دپارتمان (A-J)" : "10 Divisions"}</span>
-              </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant={viewMode === "list" ? "default" : "ghost"}
-                onClick={() => setViewMode("list")}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <ListFilter className="size-3.5" />
-                <span>{isRtl ? "لیست پرسنل" : "Personnel"}</span>
               </Button>
             </div>
 
@@ -1069,7 +1028,7 @@ export function AdminOrgChart() {
                         <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
                           {matched.length > 0 ? (
                             <span className="text-primary font-semibold truncate">
-                              {formatPersonName(mName(matched[0]), locale)}
+                              {formatChartPersonName(matched[0], locale, isRtl)}
                             </span>
                           ) : (
                             <span className="text-muted-foreground/60 italic">{isRtl ? "خالی" : "Vacant"}</span>
@@ -1282,73 +1241,6 @@ export function AdminOrgChart() {
               ))}
             </div>
           )}
-
-          {/* VIEW D: Personnel Directory List */}
-          {viewMode === "list" && (
-            <div className="rounded-2xl border border-border/50 bg-card overflow-hidden shadow-xs animate-in fade-in duration-150">
-              <div className="p-3.5 border-b border-border/40 bg-muted/20 flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground">
-                  {isRtl ? "راهنمای پرسنل و انتصاب‌های سازمانی" : "Personnel Directory & Corporate Assignments"}
-                </span>
-                <span className="text-[11px] text-muted-foreground font-medium fa-num">
-                  {filteredUsers.length} {isRtl ? "پرسنل منطبق" : "Matched"}
-                </span>
-              </div>
-
-              <div className="divide-y divide-border/30 max-h-[600px] overflow-auto custom-scrollbar">
-                {filteredUsers.map((u) => {
-                  const roleDef = resolveOrganizationRole(u.jobTitle, u.department);
-                  const tStyle = getRoleLevelBadge(roleDef.level, isRtl);
-                  return (
-                    <div
-                      key={u.id}
-                      onClick={() => handleOpenAssignModal({ user: u })}
-                      className="p-3 hover:bg-muted/40 transition-colors flex items-center justify-between gap-3 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <Avatar className="size-9 rounded-xl">
-                          <AvatarImage src={u.avatar} />
-                          <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
-                            {(u.fullNameFa || u.name).slice(0, 2)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-foreground truncate">
-                              {formatPersonName(mName(u), locale)}
-                            </span>
-                            <span className="text-[10px] text-muted-foreground font-mono">
-                              #{u.employeeId || u.id.slice(0, 6)}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-[11px] text-muted-foreground truncate mt-0.5">
-                            <span className="text-primary font-medium">{u.jobTitle || "—"}</span>
-                            <span>•</span>
-                            <span>{u.department || "—"}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Badge variant="outline" className={cn("text-[10px] font-bold", tStyle.color)}>
-                          {tStyle.label}
-                        </Badge>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          className="h-7 px-2 text-[11px] gap-1 cursor-pointer"
-                        >
-                          <UserPlus className="size-3" />
-                          <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* ── 4. RIGHT-SIDE COLUMN: 4 Organizational Tiers (طبقه بندی ۴ سطحی چارت - ستون سمت راست) ── */}
@@ -1426,7 +1318,7 @@ export function AdminOrgChart() {
       <Dialog open={isAssignModalOpen} onOpenChange={setIsAssignModalOpen}>
         <DialogContent
           dir={isRtl ? "rtl" : "ltr"}
-          className="w-[95vw] max-w-5xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+          className="w-[96vw] max-w-6xl xl:max-w-7xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
         >
           {/* Header */}
           <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0">
@@ -1435,10 +1327,10 @@ export function AdminOrgChart() {
                 <UserPlus className="size-5" />
               </div>
               <div className="min-w-0">
-                <DialogTitle className="text-base font-bold text-foreground">
+                <DialogTitle className="text-base sm:text-lg font-bold text-foreground">
                   {isRtl ? "انتصاب جایگاه سازمانی و تیم" : "Corporate Position & Team Assignment"}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                <DialogDescription className="text-xs text-muted-foreground mt-0.5 font-normal">
                   {isRtl
                     ? "تعیین دپارتمان، نقش رسمی در چارت و مدیر مستقیم (مستقل از دسترسی سیستمی)"
                     : "Assign official corporate department, hierarchy position and direct manager"}
@@ -1450,15 +1342,18 @@ export function AdminOrgChart() {
           {/* Body */}
           <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
             {/* 1. Select User & Department Bar */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-2xl bg-muted/20 border border-border/40">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-muted/20 border border-border/40">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">{isRtl ? "پرسنل مورد نظر" : "Personnel / Employee"}</Label>
+                <Label className="text-xs font-semibold text-foreground">{isRtl ? "پرسنل مورد نظر" : "Personnel / Employee"}</Label>
                 <Combobox
-                  options={users.map((u) => ({
-                    value: u.id,
-                    label: `${formatPersonName(mName(u), locale)} ${u.employeeId ? `(${u.employeeId})` : ""}`,
-                    hint: u.department || u.jobTitle || "",
-                  }))}
+                  options={users.map((u) => {
+                    const disp = formatChartPersonName(u, locale, isRtl);
+                    return {
+                      value: u.id,
+                      label: `${disp} ${u.employeeId ? `(${u.employeeId})` : ""}`,
+                      hint: u.department || u.jobTitle || "",
+                    };
+                  })}
                   value={assignUser?.id || ""}
                   onChange={(val) => {
                     const found = users.find((u) => u.id === val);
@@ -1469,36 +1364,36 @@ export function AdminOrgChart() {
                   }}
                   allowClear={false}
                   size="sm"
-                  triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                  triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">{isRtl ? "دپارتمان سازمانی" : "Corporate Department"}</Label>
+                <Label className="text-xs font-semibold text-foreground">{isRtl ? "دپارتمان سازمانی" : "Corporate Department"}</Label>
                 <Combobox
                   options={getOrganizationDepartmentOptions(isRtl, liveDepartments)}
                   value={targetDept}
                   onChange={(val) => handleSelectDepartment(val)}
                   allowClear={false}
                   size="sm"
-                  triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                  triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                 />
               </div>
             </div>
 
             {/* 2. Categorized Roles of Selected Department */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <span className="text-xs font-bold text-foreground block">
                 {isRtl ? `نقش‌های سازمانی ${currentDeptObj.nameFa}:` : `Roles in ${currentDeptObj.nameEn}:`}
               </span>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {roleCategories.map((cat, idx) => (
-                  <div key={idx} className="p-3 rounded-2xl bg-muted/15 border border-border/40 flex flex-col gap-2">
-                    <span className="text-[11px] font-bold text-primary block border-b border-border/30 pb-1">
-                      {cat.title} ({cat.roles.length})
+                  <div key={idx} className="p-3.5 rounded-2xl bg-muted/15 border border-border/40 flex flex-col gap-2">
+                    <span className="text-xs font-bold text-primary block border-b border-border/30 pb-1.5">
+                      {cat.title} <span className="font-normal text-muted-foreground text-[11px]">({cat.roles.length})</span>
                     </span>
-                    <div className="space-y-1 max-h-52 overflow-y-auto custom-scrollbar">
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar">
                       {cat.roles.map((role) => {
                         const isSelected = targetPosition === role.titleFa;
                         return (
@@ -1506,10 +1401,10 @@ export function AdminOrgChart() {
                             key={role.id}
                             onClick={() => handleSelectRoleInRoster(role)}
                             className={cn(
-                              "px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition-all cursor-pointer flex items-center justify-between",
+                              "px-3 py-2 rounded-xl border text-xs transition-all cursor-pointer flex items-center justify-between",
                               isSelected
-                                ? "bg-primary text-primary-foreground border-primary shadow-xs font-bold"
-                                : "bg-background/80 hover:bg-muted border-border/30 text-foreground"
+                                ? "bg-primary text-primary-foreground border-primary shadow-xs font-semibold"
+                                : "bg-background/80 hover:bg-muted border-border/30 text-foreground font-medium"
                             )}
                           >
                             <span className="truncate">{isRtl ? role.titleFa : role.titleEn}</span>
@@ -1525,28 +1420,37 @@ export function AdminOrgChart() {
 
             {/* 3. Direct Manager & Auto Cascade Option */}
             <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2.5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                 <div className="space-y-1">
-                  <Label className="text-xs font-semibold">{isRtl ? "مدیر مستقیم (پیشنهادی)" : "Direct Manager"}</Label>
+                  <Label className="text-xs font-semibold text-foreground">{isRtl ? "مدیر مستقیم (پیشنهادی)" : "Direct Manager"}</Label>
                   <Input
                     value={customManagerName}
                     onChange={(e) => setCustomManagerName(e.target.value)}
                     placeholder={suggestedManager}
-                    className="h-9 rounded-xl bg-background border-border/60 text-xs"
+                    className="h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-5">
-                  <Checkbox
-                    id="auto-cascade"
-                    checked={autoCascade}
-                    onCheckedChange={(c) => setAutoCascade(Boolean(c))}
-                  />
-                  <Label htmlFor="auto-cascade" className="text-xs cursor-pointer">
-                    {isRtl
-                      ? "بروزرسانی خودکار مدیر مستقیم برای پرسنل زیرمجموعه این دپارتمان"
-                      : "Auto-update direct manager for department subordinates"}
-                  </Label>
+                <div className="flex flex-col gap-1 pt-1 md:pt-4">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="auto-cascade"
+                      checked={autoCascade}
+                      onCheckedChange={(c) => setAutoCascade(Boolean(c))}
+                    />
+                    <Label htmlFor="auto-cascade" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
+                      {isRtl
+                        ? "بروزرسانی خودکار مدیر مستقیم برای پرسنل زیرمجموعه این دپارتمان"
+                        : "Auto-update direct manager for department subordinates"}
+                    </Label>
+                  </div>
+                  {isTargetManagerial && affectedSubordinates.length > 0 && (
+                    <p className="text-[11px] text-muted-foreground font-normal ps-6">
+                      {isRtl
+                        ? `این انتصاب بر ${affectedSubordinates.length} نفر از پرسنل زیرمجموعه اثرگذار است.`
+                        : `This assignment impacts ${affectedSubordinates.length} subordinate staff.`}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -1961,7 +1865,7 @@ function CorporateTopNode({
                   {(m.fullNameFa || m.name).slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
-              <span>{formatPersonName(mName(m), locale)}</span>
+              <span>{formatChartPersonName(m, locale, isRtl)}</span>
             </div>
           ))}
         </div>
@@ -2082,7 +1986,7 @@ function DepartmentTreeCard({
                         {(u.fullNameFa || u.name).slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>
-                    <span>{formatPersonName(mName(u), locale)}</span>
+                    <span>{formatChartPersonName(u, locale, isRtl)}</span>
                   </div>
                 ))}
               </div>
@@ -2222,7 +2126,7 @@ function PositionRow({
                 key={u.id}
                 className="text-[10px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded"
               >
-                {formatPersonName(mName(u), locale)}
+                {formatChartPersonName(u, locale, isRtl)}
               </span>
             ))}
             {matched.length > 3 && (
@@ -2243,8 +2147,31 @@ function PositionRow({
   );
 }
 
-function mName(u: User): string {
-  return u.fullNameFa || u.name || u.fullName || "";
+function formatChartPersonName(u: User | undefined | null, locale: string, isRtl: boolean): string {
+  if (!u) return "";
+  const rawFa = u.fullNameFa || "";
+  const rawEn = u.fullName || u.name || "";
+
+  const faCandidate = rawFa || formatPersonName(rawEn, "fa") || rawEn;
+  const enCandidate = rawEn || formatPersonName(rawFa, "en") || rawFa;
+
+  if (!isRtl || locale === "en") {
+    return formatPersonName(enCandidate, "en") || enCandidate || faCandidate;
+  }
+
+  // Persian/RTL locale: bilingual e.g. "مرتضی شفیعی (Morteza Shafiee)"
+  const finalFa = formatPersonName(faCandidate, "fa") || faCandidate;
+  const finalEn = formatPersonName(enCandidate, "en") || enCandidate;
+  const isSyntheticUserCode = /^u\d+$/i.test(finalEn.trim());
+
+  if (finalFa && finalEn && !isSyntheticUserCode && finalFa.trim().toLowerCase() !== finalEn.trim().toLowerCase()) {
+    if (finalFa.includes("(") || finalFa.includes("/")) {
+      return finalFa;
+    }
+    return `${finalFa} (${finalEn})`;
+  }
+
+  return finalFa || finalEn;
 }
 
 function getRoleLevelBadge(level: OrgRoleLevel, isRtl: boolean) {
