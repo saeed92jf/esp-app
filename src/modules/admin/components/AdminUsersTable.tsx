@@ -11,6 +11,13 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -25,7 +32,7 @@ import {
   Building, Calendar, Users,
   Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop, Hash,
   Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
-  Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity
+  Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity, MoreVertical
 } from "lucide-react";
 import {
   Dialog,
@@ -80,6 +87,7 @@ interface ColumnFilterState {
   // Column 1: User
   userRoles: string[];
   userNameQuery: string;
+  alphabetLetter: string;
 
   // Column 2: Department
   departments: string[];
@@ -121,6 +129,7 @@ interface ColumnFilterState {
 const initialFilters: ColumnFilterState = {
   userRoles: [],
   userNameQuery: "",
+  alphabetLetter: "",
   departments: [],
   companies: [],
   emailFilter: "all",
@@ -172,6 +181,39 @@ function matchesUserSearch(user: User, rawQuery: string): boolean {
     if (cl.includes(q)) return true;
     const cleanC = cl.replace(/[\u200c\s]/g, "");
     return cleanC.includes(cleanQ);
+  });
+}
+
+const PERSIAN_ALPHABET = [
+  "آ", "ا", "ب", "پ", "ت", "ث", "ج", "چ", "ح", "خ", "د", "ذ", "ر", "ز", "ژ",
+  "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م", "ن", "و", "ه", "ی"
+];
+
+const ENGLISH_ALPHABET = [
+  "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+  "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+];
+
+function matchesAlphabetLetter(user: User, letter: string, isRtl: boolean): boolean {
+  if (!letter) return true;
+  const nameFa = (user.fullNameFa || user.name || "").trim();
+  const nameEn = (user.fullName || user.name || "").trim();
+  const firstFa = (user.firstNameFa || "").trim();
+  const lastFa = (user.lastNameFa || "").trim();
+  const firstEn = (user.firstName || "").trim();
+  const lastEn = (user.lastName || "").trim();
+
+  const candidates = isRtl
+    ? [nameFa, firstFa, lastFa]
+    : [nameEn, firstEn, lastEn];
+
+  return candidates.some((c) => {
+    if (!c) return false;
+    const clean = c.replace(/^(مهندس|دکتر|آقای|خانم|جناب|استاد)\s+/i, "").trim();
+    if (letter === "آ" || letter === "ا") {
+      return clean.startsWith("ا") || clean.startsWith("آ") || clean.startsWith("إ") || clean.startsWith("أ");
+    }
+    return clean.toLowerCase().startsWith(letter.toLowerCase());
   });
 }
 
@@ -986,7 +1028,7 @@ export function AdminUsersTable({
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
-    if (colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0) count++;
+    if (colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0 || Boolean(colFilters.alphabetLetter)) count++;
     if (colFilters.departments.length > 0) count++;
     if (colFilters.companies.length > 0) count++;
     if (colFilters.emailFilter !== "all" || colFilters.phoneFilter !== "all" || colFilters.hasPhoneOnly || colFilters.hasEmailOnly) count++;
@@ -1000,6 +1042,32 @@ export function AdminUsersTable({
     if (colFilters.statuses.length > 0) count++;
     return count;
   }, [colFilters]);
+
+  const isDefaultView = useMemo(() => {
+    return (
+      colFilters.statuses.length === 1 &&
+      colFilters.statuses[0] === "active" &&
+      colFilters.userRoles.length === 0 &&
+      !colFilters.userNameQuery.trim() &&
+      !colFilters.alphabetLetter &&
+      colFilters.departments.length === 0 &&
+      colFilters.companies.length === 0 &&
+      colFilters.emailFilter === "all" &&
+      !colFilters.hasEmailOnly &&
+      !colFilters.hasPhoneOnly &&
+      colFilters.phoneFilter === "all" &&
+      colFilters.extFilter === "all" &&
+      colFilters.projectRanges.length === 0 &&
+      colFilters.tenureRanges.length === 0 &&
+      colFilters.salaryRanges.length === 0 &&
+      colFilters.workingFormats.length === 0 &&
+      colFilters.workLocations.length === 0 &&
+      colFilters.contractTypes.length === 0 &&
+      sortState.field === "personnelCode" &&
+      sortState.direction === "asc" &&
+      !globalSearch
+    );
+  }, [colFilters, sortState, globalSearch]);
 
   const clearAllFilters = () => {
     setColFilters(initialFilters);
@@ -1166,9 +1234,14 @@ export function AdminUsersTable({
         }
       }
 
-      // 1. Column 1: User Query & Roles
+      // 1. Column 1: User Query & Roles & Alphabet Letter
       if (colFilters.userNameQuery.trim()) {
         if (!matchesUserSearch(user, colFilters.userNameQuery)) {
+          return false;
+        }
+      }
+      if (colFilters.alphabetLetter) {
+        if (!matchesAlphabetLetter(user, colFilters.alphabetLetter, isRtl)) {
           return false;
         }
       }
@@ -1357,7 +1430,7 @@ export function AdminUsersTable({
 
       return 0;
     });
-  }, [users, globalSearch, colFilters, sortState]);
+  }, [users, globalSearch, colFilters, sortState, isRtl]);
 
   // Personnel Export & Import Modals State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -2079,88 +2152,8 @@ export function AdminUsersTable({
 
         </div>
 
-        {/* Right Side: Export, Import, Filters Clear & Salary Masking */}
+        {/* Right Side: Default View, Clear Filters & 3-Dots Action Menu */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Export Dropdown */}
-          <Popover open={isExportPopoverOpen} onOpenChange={setIsExportPopoverOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 px-3 rounded-xl border-border/50 text-xs font-semibold gap-1.5 bg-background/80 hover:bg-background transition-colors cursor-pointer"
-                title={t("exportPersonnelDesc")}
-              >
-                <Download className="size-3.5 text-primary" />
-                <span className="hidden sm:inline">{t("exportPersonnel")}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              sideOffset={6}
-              className="w-56 p-2 rounded-2xl border border-border/60 bg-popover shadow-xl animate-in fade-in duration-150 z-50"
-            >
-              <div className="flex flex-col gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleExportExcel}
-                  className="w-full justify-start gap-2.5 text-xs h-9 rounded-xl hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium cursor-pointer"
-                >
-                  <FileSpreadsheet className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>{t("exportExcel")}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleExportJson}
-                  className="w-full justify-start gap-2.5 text-xs h-9 rounded-xl hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 font-medium cursor-pointer"
-                >
-                  <FileJson className="size-4 text-blue-600 dark:text-blue-400" />
-                  <span>{t("exportJson")}</span>
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
-
-          {/* Quick Add User Button */}
-          {canEditModuleAccess && (
-            <Button
-              size="sm"
-              onClick={() => router.push("/admin/config")}
-              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold gap-1.5 shadow-sm transition-all cursor-pointer"
-              title={isRtl ? "افزودن و تعریف کاربر جدید" : "Add New User"}
-            >
-              <UserPlus className="size-3.5" />
-              <span>{isRtl ? "افزودن کاربر جدید" : "Add User"}</span>
-            </Button>
-          )}
-
-          {/* Import Button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsImportModalOpen(true)}
-            className="h-9 px-3 rounded-xl border-primary/30 text-primary text-xs font-semibold gap-1.5 bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer"
-            title={t("importPersonnelDesc")}
-          >
-            <Upload className="size-3.5" />
-            <span className="hidden sm:inline">{t("importPersonnel")}</span>
-          </Button>
-
-          {/* Global Force Logout / Revoke All Sessions Button */}
-          {canEditModuleAccess && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsRevokeAllModalOpen(true)}
-              className="h-9 px-3 rounded-xl border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold gap-1.5 bg-rose-500/5 hover:bg-rose-500/10 hover:border-rose-500/50 transition-colors cursor-pointer"
-              title={isRtl ? "خروج اجباری و ابطال نشست تمامی کاربران آنلاین" : "Force Logout / Revoke All Sessions"}
-            >
-              <ShieldAlert className="size-3.5 text-rose-500" />
-              <span className="hidden sm:inline">{isRtl ? "خروج اجباری همگانی" : "Revoke All"}</span>
-            </Button>
-          )}
-
           {/* Default View Button (دکمه بازنشانی به حالت دیفالت: کاربران اکتیو به ترتیب پرسنلی) */}
           <Button
             type="button"
@@ -2169,7 +2162,7 @@ export function AdminUsersTable({
             onClick={handleResetToDefault}
             className={cn(
               "h-9 px-3 rounded-xl border-border/50 text-xs font-semibold gap-1.5 transition-colors cursor-pointer shadow-2xs",
-              (colFilters.statuses.length === 1 && colFilters.statuses[0] === "active" && activeFiltersCount === 1 && sortState.field === "personnelCode" && sortState.direction === "asc" && !globalSearch)
+              isDefaultView
                 ? "bg-primary/10 border-primary/30 text-primary font-bold hover:bg-primary/15"
                 : "bg-background/80 hover:bg-background text-foreground"
             )}
@@ -2179,83 +2172,92 @@ export function AdminUsersTable({
             <span>{isRtl ? "حالت دیفالت" : "Default View"}</span>
           </Button>
 
-          {activeFiltersCount > 0 && (
+          {/* Clear Filters Button (در حالت دیفالت نمایش داده نمی‌شود و غیرفعال است) */}
+          {!isDefaultView && (
             <Button
               variant="outline"
               size="sm"
               onClick={clearAllFilters}
               className="h-9 px-3 rounded-xl border-destructive/30 text-destructive text-xs font-semibold gap-1.5 bg-destructive/5 hover:bg-destructive/10 transition-colors cursor-pointer"
+              title={t("clearAllFilters")}
             >
               <RotateCcw className="size-3" />
               <span>{t("clearAllFilters")}</span>
-              <span className="size-4.5 rounded-full bg-destructive/20 text-destructive text-[10px] flex items-center justify-center fa-num font-bold ms-1">
-                {activeFiltersCount}
-              </span>
+              {activeFiltersCount > 0 && (
+                <span className="size-4.5 rounded-full bg-destructive/20 text-destructive text-[10px] flex items-center justify-center fa-num font-bold ms-1">
+                  {activeFiltersCount}
+                </span>
+              )}
             </Button>
           )}
 
-          {/* Quick Sort Options */}
-          <div className="flex items-center gap-1 bg-muted/60 dark:bg-muted/30 p-0.5 rounded-xl border border-border/40">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => handleSort("personnelCode")}
-              className={cn(
-                "h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 transition-colors cursor-pointer",
-                sortState.field === "personnelCode"
-                  ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-              title={isRtl ? "مرتب‌سازی بر اساس شماره پرسنلی" : "Sort by Personnel ID"}
+          {/* Three-Dots Action Menu (شامل افزودن کاربر، ورود اکسل، خروجی اکسل/JSON و خروج اجباری) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 w-9 p-0 rounded-xl border-border/50 bg-background/80 hover:bg-background text-foreground transition-colors cursor-pointer shadow-2xs flex items-center justify-center"
+                title={isRtl ? "عملیات و دسترسی‌های سریع" : "Actions Menu"}
+              >
+                <MoreVertical className="size-4 text-foreground/80" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              sideOffset={6}
+              className="w-56 p-1.5 rounded-2xl border border-border/60 bg-popover shadow-xl z-50 text-xs"
             >
-              <Hash className="size-3" />
-              <span>{isRtl ? "پرسنلی" : "ID"}</span>
-              {sortState.field === "personnelCode" && (
-                sortState.direction === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
+              {canEditModuleAccess && (
+                <DropdownMenuItem
+                  onClick={() => router.push("/admin/config")}
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                >
+                  <UserPlus className="size-4 text-primary" />
+                  <span>{isRtl ? "افزودن کاربر جدید" : "Add User"}</span>
+                </DropdownMenuItem>
               )}
-            </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => handleSort("name")}
-              className={cn(
-                "h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 transition-colors cursor-pointer",
-                sortState.field === "name"
-                  ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-              title={isRtl ? "مرتب‌سازی بر اساس حروف الفبا" : "Sort Alphabetically"}
-            >
-              <ArrowUpDown className="size-3" />
-              <span>{isRtl ? "الفبا" : "A-Z"}</span>
-              {sortState.field === "name" && (
-                sortState.direction === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
-              )}
-            </Button>
+              <DropdownMenuItem
+                onClick={() => setIsImportModalOpen(true)}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer font-medium text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+              >
+                <Upload className="size-4 text-primary" />
+                <span>{t("importPersonnel")}</span>
+              </DropdownMenuItem>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => handleSort("daysInCompany")}
-              className={cn(
-                "h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 transition-colors cursor-pointer",
-                sortState.field === "daysInCompany"
-                  ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90"
-                  : "text-muted-foreground hover:text-foreground"
+              <DropdownMenuSeparator className="my-1 bg-border/40" />
+
+              <DropdownMenuItem
+                onClick={handleExportExcel}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer font-medium text-foreground hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+              >
+                <FileSpreadsheet className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <span>{t("exportExcel")}</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={handleExportJson}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer font-medium text-foreground hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                <FileJson className="size-4 text-blue-600 dark:text-blue-400" />
+                <span>{t("exportJson")}</span>
+              </DropdownMenuItem>
+
+              {canEditModuleAccess && (
+                <>
+                  <DropdownMenuSeparator className="my-1 bg-border/40" />
+                  <DropdownMenuItem
+                    onClick={() => setIsRevokeAllModalOpen(true)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                  >
+                    <ShieldAlert className="size-4 text-rose-500" />
+                    <span>{isRtl ? "خروج اجباری همگانی" : "Revoke All"}</span>
+                  </DropdownMenuItem>
+                </>
               )}
-              title={isRtl ? "مرتب‌سازی بر اساس روزهای سابقه" : "Sort by Tenure"}
-            >
-              <Clock className="size-3" />
-              <span>{isRtl ? "سابقه" : "Tenure"}</span>
-              {sortState.field === "daysInCompany" && (
-                sortState.direction === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
-              )}
-            </Button>
-          </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -2448,10 +2450,73 @@ export function AdminUsersTable({
                 title: t("userCol"),
                 field: "name",
                 align: "start",
-                isFiltered: colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0,
-                onClear: () => setColFilters(prev => ({ ...prev, userRoles: [], userNameQuery: "" })),
+                isFiltered: colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0 || Boolean(colFilters.alphabetLetter),
+                onClear: () => setColFilters(prev => ({ ...prev, userRoles: [], userNameQuery: "", alphabetLetter: "" })),
                 children: (
                   <div className="flex flex-col gap-2">
+                    {/* Alphabetical Sort & Letter Filter */}
+                    <div className="flex flex-col gap-1.5 pb-2 border-b border-border/40">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-foreground/80 text-[10px]">
+                          {isRtl ? "فیلتر الفبا" : "Alphabet Filter"}
+                        </span>
+                        {colFilters.alphabetLetter && (
+                          <button
+                            type="button"
+                            onClick={() => setColFilters(prev => ({ ...prev, alphabetLetter: "" }))}
+                            className="text-[10px] text-destructive hover:underline cursor-pointer"
+                          >
+                            {isRtl ? "حذف فیلتر الفبا" : "Clear Letter"}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Alphabet Letters Grid */}
+                      <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto custom-scrollbar p-1.5 bg-muted/40 rounded-xl border border-border/30">
+                        {(isRtl ? PERSIAN_ALPHABET : ENGLISH_ALPHABET).map((char) => {
+                          const isCharSelected = colFilters.alphabetLetter === char;
+                          return (
+                            <button
+                              key={char}
+                              type="button"
+                              onClick={() => {
+                                setColFilters(prev => ({
+                                  ...prev,
+                                  alphabetLetter: isCharSelected ? "" : char
+                                }));
+                              }}
+                              className={cn(
+                                "h-6 min-w-6 px-1 text-[10px] font-bold rounded-md flex items-center justify-center transition-all cursor-pointer",
+                                isCharSelected
+                                  ? "bg-primary text-primary-foreground shadow-xs scale-105"
+                                  : "hover:bg-primary/10 text-muted-foreground hover:text-foreground"
+                              )}
+                              title={isRtl ? `فیلتر حرف ${char}` : `Filter by letter ${char}`}
+                            >
+                              {char}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Quick Alphabetical Sort Toggle */}
+                      <Button
+                        type="button"
+                        variant={sortState.field === "name" ? "secondary" : "ghost"}
+                        size="xs"
+                        onClick={() => handleSort("name")}
+                        className="w-full justify-between h-7 text-[11px] font-semibold rounded-lg mt-0.5 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <ArrowUpDown className="size-3 text-primary" />
+                          <span>{isRtl ? "مرتب‌سازی بر اساس الفبا" : "Sort Alphabetically"}</span>
+                        </span>
+                        {sortState.field === "name" && (
+                          sortState.direction === "asc" ? <ArrowUp className="size-3 text-primary" /> : <ArrowDown className="size-3 text-primary" />
+                        )}
+                      </Button>
+                    </div>
+
                     <div className="relative">
                       <Search className="absolute start-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground" />
                       <Input
