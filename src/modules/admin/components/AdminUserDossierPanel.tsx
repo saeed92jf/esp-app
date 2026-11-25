@@ -41,6 +41,8 @@ import { User } from "../types/admin.types";
 import {
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
+  resolveOrganizationDepartment,
+  resolveOrganizationRole,
 } from "@/config/organization";
 import {
   getLocalizedDepartmentName,
@@ -87,6 +89,106 @@ export interface AdminUserDossierPanelProps {
   onClose?: () => void;
 }
 
+/**
+ * استخراج و پیش‌مقداردهی هوشمند و کامل کلیه فیلدهای پرونده کاربری
+ * با فال‌بک‌های عمیق از آبجکت کاربر جهت جلوگیری کامل از اینپوت‌های خالی
+ */
+export function buildUserFormData(u: User, locale: string = "fa"): Partial<User> {
+  if (!u) return {};
+  const raw = u as any;
+
+  // تفکیک هوشمند نام و نام خانوادگی فارسی و انگلیسی
+  const nameFaParts = (u.fullNameFa || u.name || "").trim().split(/\s+/);
+  const firstNameFa = u.firstNameFa || nameFaParts[0] || "";
+  const lastNameFa = u.lastNameFa || nameFaParts.slice(1).join(" ") || "";
+
+  const nameEnParts = (u.fullName || "").trim().split(/\s+/);
+  const firstNameEn = u.firstName || nameEnParts[0] || "";
+  const lastNameEn = u.lastName || nameEnParts.slice(1).join(" ") || "";
+
+  // شماره تماس
+  const phoneVal = u.phone || u.mobile || raw.phone || raw.mobile || "";
+
+  // تطبیق دپارتمان با کاتالوگ دپارتمان‌ها
+  const resolvedDeptDef = resolveOrganizationDepartment(u.department || raw.departmentFa || raw.subUnit);
+  const resolvedDept = resolvedDeptDef ? resolvedDeptDef.nameFa : (u.department || "مهندسی و طراحی");
+
+  // تطبیق نقش سازمانی با کاتالوگ نقش‌ها
+  const resolvedRoleDef = resolveOrganizationRole(u.jobTitle || raw.jobPosition || raw.jobPositionEn, resolvedDept);
+  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || "");
+
+  // مقاطع و رشته تحصیلی با استانداردهای دوزبانه
+  const resolvedDegree = resolveDegreeLabel(u.educationDegree || raw.education, locale) || u.educationDegree || raw.education || "کارشناسی";
+  const resolvedField = resolveStudyFieldLabel(u.educationField || raw.fieldOfStudy, locale) || u.educationField || raw.fieldOfStudy || "";
+  const resolvedUni = resolveUniversityLabel(u.university, locale) || u.university || "";
+
+  // کد پرسنلی و کد بیمه و شبا
+  const resolvedEmpId = u.employeeId || (raw.personnelCode ? `ESP-${raw.personnelCode}` : "") || "";
+  const resolvedPersonnelCode = raw.personnelCode || u.employeeId || "";
+  const resolvedManager = u.manager || raw.directManager || "";
+
+  // وضعیت شغلی و قرارداد
+  const empStatus = u.employmentStatus || (u.accountStatus === "inactive" ? "قطع همکاری" : "فعال");
+  const contract = u.contractType || "تمام وقت";
+  const salaryVal = u.salary ?? raw.monthlySalary ?? 350000000;
+
+  return {
+    name: u.name || u.fullNameFa || u.fullName || "",
+    fullNameFa: u.fullNameFa || `${firstNameFa} ${lastNameFa}`.trim(),
+    fullName: u.fullName || `${firstNameEn} ${lastNameEn}`.trim(),
+    firstNameFa,
+    lastNameFa,
+    firstName: firstNameEn,
+    lastName: lastNameEn,
+    nationalId: u.nationalId || raw.melliCode || "",
+    phone: phoneVal,
+    mobile: phoneVal,
+    birthDate: u.birthDate || "",
+    age: u.age || 30,
+    gender: u.gender || "مرد",
+    maritalStatus: u.maritalStatus || raw.maritalStatusFa || "مجرد",
+    childrenCount: u.childrenCount ?? raw.dependentsCount ?? 0,
+    militaryStatus: raw.militaryStatus || raw.militaryDuty || "پایان خدمت",
+    address: u.address || "تهران / کارخانه پرند یورواسلات",
+
+    // سازمانی
+    department: resolvedDept,
+    jobTitle: resolvedJobTitle,
+    employeeId: resolvedEmpId,
+    personnelCode: resolvedPersonnelCode,
+    manager: resolvedManager,
+    directManager: resolvedManager,
+    workLocation: u.workLocation || "کارخانه پرند یورواسلات",
+    joinedAt: u.joinedAt || raw.employmentDate || raw.hireDate || u.createdAt || "",
+    extensionNumber: raw.extensionNumber || "101",
+
+    // قرارداد
+    employmentStatus: empStatus,
+    accountStatus: u.accountStatus || (empStatus === "قطع همکاری" ? "inactive" : "active"),
+    contractType: contract,
+    salary: salaryVal,
+    hasOvertime: u.hasOvertime ?? true,
+    maxOvertimeHours: u.maxOvertimeHours ?? 40,
+
+    // بیمه
+    insuranceType: u.insuranceType || "تأمین اجتماعی",
+    insuranceCode: u.insuranceCode || raw.insuranceNumber || "",
+    supplementaryPlan: raw.supplementaryPlan || "طلایی (Golden)",
+    supplementaryProvider: raw.supplementaryProvider || "SOS (کمک رسان ایران)",
+    shebaNumber: u.shebaNumber || raw.bankAccount || "",
+
+    // تحصیلات
+    educationDegree: resolvedDegree,
+    educationField: resolvedField,
+    university: resolvedUni,
+    graduationYear: raw.graduationYear || raw.graduationDate || "",
+
+    // سیستم
+    role: u.role || "engineer",
+    email: u.email || "",
+  };
+}
+
 export function AdminUserDossierPanel({
   user,
   onUserUpdated,
@@ -99,74 +201,103 @@ export function AdminUserDossierPanel({
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Editable Form Data state (populated from user)
-  const [formData, setFormData] = useState<Partial<User>>({});
+  // Editable Form Data state (populated immediately on mount from user)
+  const [formData, setFormData] = useState<Partial<User>>(() => buildUserFormData(user, locale));
 
-  // Reset form data whenever active tab or user changes
-  const initFormData = () => {
-    setFormData({
-      firstNameFa: user.firstNameFa || user.fullNameFa?.split(" ")[0] || "",
-      lastNameFa: user.lastNameFa || user.fullNameFa?.split(" ").slice(1).join(" ") || "",
-      firstName: user.firstName || user.fullName?.split(" ")[0] || "",
-      lastName: user.lastName || user.fullName?.split(" ").slice(1).join(" ") || "",
-      nationalId: user.nationalId || "",
-      phone: user.phone || user.mobile || "",
-      mobile: user.mobile || user.phone || "",
-      birthDate: user.birthDate || "",
-      age: user.age || 30,
-      gender: user.gender || "مرد",
-      maritalStatus: user.maritalStatus || "مجرد",
-      childrenCount: user.childrenCount ?? 0,
-      militaryStatus: (user as any).militaryStatus || (user as any).militaryDuty || "پایان خدمت",
-      address: user.address || "",
-
-      // Organizational
-      department: user.department || "مهندسی و طراحی",
-      jobTitle: user.jobTitle || "",
-      employeeId: user.employeeId || (user as any).personnelCode || "",
-      personnelCode: (user as any).personnelCode || user.employeeId || "",
-      manager: user.manager || (user as any).directManager || "",
-      directManager: (user as any).directManager || user.manager || "",
-      workLocation: user.workLocation || "کارخانه پرند یورواسلات",
-      joinedAt: user.joinedAt || user.createdAt || "",
-      extensionNumber: (user as any).extensionNumber || "",
-
-      // Contract
-      employmentStatus: user.employmentStatus || (user.accountStatus === "inactive" ? "قطع همکاری" : "فعال"),
-      accountStatus: user.accountStatus || "active",
-      contractType: user.contractType || "تمام وقت",
-      salary: user.salary || 350000000,
-      hasOvertime: user.hasOvertime ?? true,
-      maxOvertimeHours: user.maxOvertimeHours ?? 40,
-
-      // Insurance
-      insuranceType: user.insuranceType || "تأمین اجتماعی",
-      insuranceCode: user.insuranceCode || "",
-      supplementaryPlan: (user as any).supplementaryPlan || "طلایی (Golden)",
-      supplementaryProvider: (user as any).supplementaryProvider || "SOS (کمک رسان ایران)",
-      shebaNumber: user.shebaNumber || "",
-
-      // Education
-      educationDegree: user.educationDegree || "کارشناسی",
-      educationField: user.educationField || "",
-      university: user.university || "",
-      graduationYear: (user as any).graduationYear || "",
-
-      // System
-      role: user.role || "engineer",
-      email: user.email || "",
-    });
-  };
-
-  // Init on mount or when user id changes (prevents background presence updates from wiping edit mode)
+  // Sync form data whenever user changes
   const currentUserIdRef = React.useRef(user.id);
   React.useEffect(() => {
     if (currentUserIdRef.current !== user.id) {
       currentUserIdRef.current = user.id;
-      initFormData();
+      setFormData(buildUserFormData(user, locale));
       setIsEditing(false);
+    } else if (!isEditing) {
+      setFormData(buildUserFormData(user, locale));
     }
-  }, [user.id]);
+  }, [user, locale, isEditing]);
+
+  const handleStartEditing = () => {
+    setFormData(buildUserFormData(user, locale));
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setFormData(buildUserFormData(user, locale));
+    setIsEditing(false);
+  };
+
+  // Safe Options for Comboboxes with Existing Values Preserved
+  const currentDeptOptions = React.useMemo(() => {
+    const baseOptions = getOrganizationDepartmentOptions(isRtl);
+    if (formData.department && !baseOptions.some((o) => o.value === formData.department)) {
+      return [
+        {
+          value: formData.department,
+          label: formData.department,
+          hint: isRtl ? "دپارتمان فعلی" : "Current Dept",
+        },
+        ...baseOptions,
+      ];
+    }
+    return baseOptions;
+  }, [formData.department, isRtl]);
+
+  const currentRoleOptions = React.useMemo(() => {
+    const baseOptions = getOrganizationRoleOptions(formData.department, isRtl);
+    if (formData.jobTitle && !baseOptions.some((o) => o.value === formData.jobTitle)) {
+      return [
+        {
+          value: formData.jobTitle,
+          label: formData.jobTitle,
+          hint: isRtl ? "سمت فعلی" : "Current Role",
+        },
+        ...baseOptions,
+      ];
+    }
+    return baseOptions;
+  }, [formData.department, formData.jobTitle, isRtl]);
+
+  const currentDegreeOptions = React.useMemo(() => {
+    const baseOptions = getDegreeOptions(locale);
+    if (formData.educationDegree && !baseOptions.some((o) => o.value === formData.educationDegree)) {
+      return [
+        {
+          value: formData.educationDegree,
+          label: formData.educationDegree,
+        },
+        ...baseOptions,
+      ];
+    }
+    return baseOptions;
+  }, [formData.educationDegree, locale]);
+
+  const currentStudyFieldOptions = React.useMemo(() => {
+    const baseOptions = getStudyFieldOptions(locale);
+    if (formData.educationField && !baseOptions.some((o) => o.value === formData.educationField)) {
+      return [
+        {
+          value: formData.educationField,
+          label: formData.educationField,
+        },
+        ...baseOptions,
+      ];
+    }
+    return baseOptions;
+  }, [formData.educationField, locale]);
+
+  const currentUniversityOptions = React.useMemo(() => {
+    const baseOptions = getUniversityOptions(locale);
+    if (formData.university && !baseOptions.some((o) => o.value === formData.university)) {
+      return [
+        {
+          value: formData.university,
+          label: formData.university,
+        },
+        ...baseOptions,
+      ];
+    }
+    return baseOptions;
+  }, [formData.university, locale]);
 
   const handleSaveCurrentCategory = async () => {
     setIsSaving(true);
@@ -204,11 +335,6 @@ export function AdminUserDossierPanel({
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const handleCancelEdit = () => {
-    initFormData();
-    setIsEditing(false);
   };
 
   // 6 Categorized Tabs Configuration with Icons
@@ -272,7 +398,7 @@ export function AdminUserDossierPanel({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setIsEditing(true)}
+              onClick={handleStartEditing}
               className="h-8.5 px-3.5 rounded-xl border-primary/30 text-primary bg-primary/5 hover:bg-primary/10 text-xs font-semibold gap-1.5 cursor-pointer transition-all shadow-xs"
             >
               <Edit2 className="size-3.5" />
@@ -391,7 +517,7 @@ export function AdminUserDossierPanel({
               </div>
             ) : (
               /* Edit Mode with Comboboxes */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "نام (فارسی)" : "First Name (FA)"}</Label>
                   <Input
@@ -406,6 +532,24 @@ export function AdminUserDossierPanel({
                     value={formData.lastNameFa || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, lastNameFa: e.target.value }))}
                     className="h-8.5 text-xs rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "نام انگلیسی (First Name)" : "First Name (EN)"}</Label>
+                  <Input
+                    value={formData.firstName || ""}
+                    onChange={(e) => setFormData((p) => ({ ...p, firstName: e.target.value }))}
+                    dir="ltr"
+                    className="h-8.5 text-xs rounded-xl text-start"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "نام خانوادگی انگلیسی (Last Name)" : "Last Name (EN)"}</Label>
+                  <Input
+                    value={formData.lastName || ""}
+                    onChange={(e) => setFormData((p) => ({ ...p, lastName: e.target.value }))}
+                    dir="ltr"
+                    className="h-8.5 text-xs rounded-xl text-start"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -498,7 +642,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "دپارتمان سازمانی" : "Department"}</Label>
                   <Combobox
-                    options={getOrganizationDepartmentOptions(isRtl)}
+                    options={currentDeptOptions}
                     value={formData.department || "مهندسی و طراحی"}
                     onChange={(val) => {
                       setFormData((p) => {
@@ -519,7 +663,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "عنوان شغلی / سمت" : "Job Title / Role"}</Label>
                   <Combobox
-                    options={getOrganizationRoleOptions(formData.department, isRtl)}
+                    options={currentRoleOptions}
                     value={formData.jobTitle || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, jobTitle: val }))}
                     allowClear={false}
@@ -768,7 +912,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "مدرک تحصیلی" : "Education Degree"}</Label>
                   <Combobox
-                    options={getDegreeOptions(locale)}
+                    options={currentDegreeOptions}
                     value={formData.educationDegree || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, educationDegree: val }))}
                     allowClear={false}
@@ -779,7 +923,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "رشته تحصیلی" : "Field of Study"}</Label>
                   <Combobox
-                    options={getStudyFieldOptions(locale)}
+                    options={currentStudyFieldOptions}
                     value={formData.educationField || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, educationField: val }))}
                     allowClear={false}
@@ -790,7 +934,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "دانشگاه محل تحصیل" : "University"}</Label>
                   <Combobox
-                    options={getUniversityOptions(locale)}
+                    options={currentUniversityOptions}
                     value={formData.university || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, university: val }))}
                     allowClear={false}

@@ -1257,19 +1257,22 @@ export function AdminUsersTable({
       if (type === 'edit') {
         const u = targetUser || users.find(x => x.id === userId);
         if (u) {
+          const rawU = u as any;
+          const nameFaParts = (u.fullNameFa || u.name || "").trim().split(/\s+/);
+          const nameEnParts = (u.fullName || "").trim().split(/\s+/);
           setEditFormData({
-            name: u.name,
-            firstNameFa: u.firstNameFa || "",
-            lastNameFa: u.lastNameFa || "",
-            firstName: u.firstName || "",
-            lastName: u.lastName || "",
-            email: u.email,
-            phone: u.phone || "",
-            extensionNumber: u.extensionNumber || "",
-            department: u.department || "engineering",
+            name: u.name || u.fullNameFa || "",
+            firstNameFa: u.firstNameFa || nameFaParts[0] || "",
+            lastNameFa: u.lastNameFa || nameFaParts.slice(1).join(" ") || "",
+            firstName: u.firstName || nameEnParts[0] || "",
+            lastName: u.lastName || nameEnParts.slice(1).join(" ") || "",
+            email: u.email || "",
+            phone: u.phone || u.mobile || rawU.phone || rawU.mobile || "",
+            extensionNumber: u.extensionNumber || rawU.extensionNumber || "",
+            department: u.department || rawU.departmentFa || "engineering",
             role: u.role || "user",
-            jobTitle: u.jobTitle || "",
-            salary: u.salary ?? 0,
+            jobTitle: u.jobTitle || rawU.jobPosition || rawU.jobPositionEn || "",
+            salary: u.salary ?? rawU.monthlySalary ?? 0,
           });
         }
       }
@@ -4031,6 +4034,26 @@ export function AdminUsersTable({
                                   <Eye size={13} className="shrink-0" />
                                   <span className="hidden sm:inline">{t("viewDetailsBtn")}</span>
                                 </Button>
+
+                                {/* 1.5 Quick Edit User Info (ویرایش سریع مشخصات) */}
+                                {canEditModuleAccess && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() => toggleAccordion(user.id, 'edit')}
+                                    className={cn(
+                                      "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer h-auto",
+                                      isAccordionOpen && activeAccordion?.type === 'edit'
+                                        ? "bg-blue-600 text-white shadow-2xs font-semibold hover:bg-blue-700"
+                                        : "text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 hover:bg-background/80 dark:hover:bg-card"
+                                    )}
+                                    title={isRtl ? "ویرایش سریع مشخصات" : "Quick Edit"}
+                                  >
+                                    <Edit2 size={13} className="shrink-0" />
+                                    <span className="hidden sm:inline">{isRtl ? "ویرایش" : "Edit"}</span>
+                                  </Button>
+                                )}
 
                                 {/* 2. Change Password (تغییر رمز عبور) */}
                                 <Button
