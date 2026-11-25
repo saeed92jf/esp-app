@@ -337,6 +337,41 @@ export function AdminOrgChart() {
     [currentDeptObj]
   );
 
+  const roleCategories = useMemo(() => {
+    const managerial = currentDeptRoles.filter(
+      (r) =>
+        r.isManagerial ||
+        r.level === "executive" ||
+        r.level === "management" ||
+        r.level === "supervisor"
+    );
+    const specialists = currentDeptRoles.filter((r) => r.level === "specialist");
+    const others = currentDeptRoles.filter(
+      (r) => !managerial.some((m) => m.id === r.id) && !specialists.some((s) => s.id === r.id)
+    );
+
+    const cats: Array<{ title: string; roles: OrganizationRoleDefinition[] }> = [];
+    if (managerial.length > 0) {
+      cats.push({
+        title: isRtl ? "سمت‌های مدیریتی و سرپرستی" : "Management & Supervisors",
+        roles: managerial,
+      });
+    }
+    if (specialists.length > 0) {
+      cats.push({
+        title: isRtl ? "کارشناسان و مهندسان" : "Specialists & Engineers",
+        roles: specialists,
+      });
+    }
+    if (others.length > 0) {
+      cats.push({
+        title: isRtl ? "تکنسین‌ها و پرسنل عملیاتی" : "Technicians & Operations",
+        roles: others,
+      });
+    }
+    return cats;
+  }, [currentDeptRoles, isRtl]);
+
   const currentDeptPersonnel = useMemo(
     () => users.filter((u) => resolveOrganizationDepartment(u.department).id === currentDeptObj.id),
     [users, currentDeptObj.id]
@@ -1050,312 +1085,221 @@ export function AdminOrgChart() {
 
       {/* 7. Assign Corporate Position Modal */}
       <Dialog open={isAssignModalOpen} onOpenChange={(open) => !open && setIsAssignModalOpen(false)}>
-        <DialogContent className="w-[calc(100vw-2rem)] sm:w-full max-w-4xl max-h-[calc(100vh-2.5rem)] p-0 rounded-3xl border border-border/60 bg-background shadow-2xl flex flex-col overflow-hidden">
-          <DialogHeader className="px-6 py-4.5 border-b border-border/40 bg-muted/20 shrink-0 pe-12">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-                <Network className="size-5" />
+        <DialogContent className="w-[calc(100vw-2rem)] sm:w-[95vw] max-w-5xl max-h-[88vh] p-0 rounded-3xl border border-border/60 bg-background shadow-2xl flex flex-col overflow-hidden">
+          <DialogHeader className="px-6 py-3.5 border-b border-border/40 bg-muted/20 shrink-0 pe-12">
+            <div className="flex items-center gap-2.5">
+              <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+                <Network className="size-4" />
               </div>
-              <div>
-                <DialogTitle className="text-base font-bold text-foreground">
-                  {isRtl ? "انتصاب هوشمند و مدیریت ساختار سازمانی" : "Corporate Position & Team Assignment"}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  {isRtl
-                    ? "مشاهده نقش‌های هر گروه، مدیر دپارتمان و تعریف تک‌تک پرسنل برای هر جایگاه"
-                    : "Inspect group roles, identify department manager, and assign staff one by one"}
-                </DialogDescription>
-              </div>
+              <DialogTitle className="text-base font-bold text-foreground">
+                {isRtl ? "انتصاب جایگاه‌های سازمانی" : "Corporate Position Assignment"}
+              </DialogTitle>
             </div>
           </DialogHeader>
 
-          <div className="p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
-            {/* 1. Group / Department Switcher */}
-            <div className="space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Building2 className="size-3.5 text-primary" />
-                  <span>{isRtl ? "انتخاب گروه / دپارتمان سازمانی:" : "Select Corporate Group / Department:"}</span>
-                </Label>
-                <span className="text-[10px] text-muted-foreground font-mono">
-                  {ORGANIZATION_DEPARTMENTS.length} {isRtl ? "دپارتمان رسمی" : "Departments"}
+          <div className="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto">
+            {/* 1. Group / Department Control Bar */}
+            <div className="p-3 rounded-2xl bg-muted/30 border border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              {/* Department Combobox & Badge */}
+              <div className="flex items-center gap-2 flex-1 min-w-0">
+                <span className="text-xs font-bold text-foreground shrink-0">
+                  {isRtl ? "دپارتمان:" : "Department:"}
                 </span>
-              </div>
-
-              {/* Department Dropdown Combobox */}
-              <Combobox
-                options={getOrganizationDepartmentOptions(isRtl)}
-                value={currentDeptObj.nameFa}
-                onChange={(val) => handleSelectDepartment(val)}
-                allowClear={false}
-                size="sm"
-                triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs font-semibold"
-              />
-
-              {/* Quick Department Switcher Chips */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                {ORGANIZATION_DEPARTMENTS.slice(0, 8).map((dept) => {
-                  const isDeptActive = currentDeptObj.id === dept.id;
-                  return (
-                    <Button
-                      key={dept.id}
-                      type="button"
-                      size="xs"
-                      variant={isDeptActive ? "default" : "outline"}
-                      onClick={() => handleSelectDepartment(dept.nameFa)}
-                      className={cn(
-                        "h-6.5 px-2.5 rounded-lg text-[10px] font-semibold cursor-pointer gap-1 transition-all",
-                        !isDeptActive && "bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground"
-                      )}
-                    >
-                      <span className="font-mono text-[9px] opacity-75">{dept.code}</span>
-                      <span>{isRtl ? dept.nameFa : dept.nameEn}</span>
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. Group Intelligence Summary Banner */}
-            <div className="p-3.5 rounded-2xl bg-muted/25 border border-border/60 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-mono font-bold text-xs shrink-0">
-                  {currentDeptObj.code}
+                <div className="flex-1 max-w-xs">
+                  <Combobox
+                    options={getOrganizationDepartmentOptions(isRtl)}
+                    value={currentDeptObj.nameFa}
+                    onChange={(val) => handleSelectDepartment(val)}
+                    allowClear={false}
+                    size="sm"
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/60 text-xs font-semibold"
+                  />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-xs sm:text-sm font-bold text-foreground">
-                      {isRtl ? currentDeptObj.nameFa : currentDeptObj.nameEn}
-                    </h4>
-                    <Badge variant="outline" className={cn("text-[10px] font-mono fa-num", currentDeptObj.badgeClass)}>
-                      {currentDeptPersonnel.length} {isRtl ? "نفر پرسنل شاغل" : "active personnel"}
-                    </Badge>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
-                    {currentDeptRoles.length} {isRtl ? "سمت شغلی رسمی" : "official roles"} • ID: {currentDeptObj.id}
-                  </p>
-                </div>
+                <Badge variant="outline" className={cn("text-[10px] font-mono shrink-0", currentDeptObj.badgeClass)}>
+                  {currentDeptObj.code} • {currentDeptPersonnel.length} {isRtl ? "نفر" : "staff"}
+                </Badge>
               </div>
 
-              {/* Department Manager Spotlight */}
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-background border border-border/40 shrink-0">
+              {/* Department Manager in one line */}
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-bold text-muted-foreground">
+                  {isRtl ? "مدیر دپارتمان:" : "Manager:"}
+                </span>
                 {primaryDeptManager ? (
-                  <div className="flex items-center gap-2">
-                    <Avatar className="size-7 rounded-lg shrink-0">
+                  <div
+                    onClick={() => {
+                      const mgrRole = currentDeptRoles.find((r) => r.isManagerial || r.level === "management");
+                      if (mgrRole) setTargetPosition(mgrRole.titleFa);
+                    }}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-background border border-border/50 text-xs font-bold cursor-pointer hover:border-primary/50 transition-colors"
+                    title={isRtl ? "تغییر یا ویرایش مدیر دپارتمان" : "Edit department manager"}
+                  >
+                    <Avatar className="size-5 rounded-full">
                       <AvatarImage src={primaryDeptManager.avatar} />
-                      <AvatarFallback className="text-[9px] font-bold bg-indigo-500/10 text-indigo-600">
+                      <AvatarFallback className="text-[8px] bg-primary/10 text-primary font-bold">
                         {mName(primaryDeptManager).slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400">
-                          {isRtl ? "مدیر دپارتمان:" : "Manager:"}
-                        </span>
-                        <span className="text-[11px] font-bold text-foreground truncate max-w-[130px]">
-                          {formatPersonName(mName(primaryDeptManager), locale)}
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-muted-foreground block truncate max-w-[140px]">
-                        {primaryDeptManager.jobTitle}
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      onClick={() => {
-                        const mgrRole = currentDeptRoles.find((r) => r.isManagerial || r.level === "management");
-                        if (mgrRole) setTargetPosition(mgrRole.titleFa);
-                      }}
-                      className="h-6.5 px-2 text-[10px] text-primary hover:bg-primary/10 rounded-lg cursor-pointer ms-1"
-                    >
-                      {isRtl ? "تغییر" : "Change"}
-                    </Button>
+                    <span className="text-foreground">{formatPersonName(mName(primaryDeptManager), locale)}</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-                      {isRtl ? "مدیر دپارتمان مشخص نشده" : "No manager assigned"}
-                    </span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={() => {
-                        const mgrRole = currentDeptRoles.find((r) => r.isManagerial || r.level === "management");
-                        if (mgrRole) setTargetPosition(mgrRole.titleFa);
-                      }}
-                      className="h-6.5 px-2 text-[10px] border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 rounded-lg cursor-pointer"
-                    >
-                      {isRtl ? "انتصاب مدیر" : "Assign Manager"}
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => {
+                      const mgrRole = currentDeptRoles.find((r) => r.isManagerial || r.level === "management");
+                      if (mgrRole) setTargetPosition(mgrRole.titleFa);
+                    }}
+                    className="h-7 px-2.5 text-[10px] border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 rounded-xl cursor-pointer"
+                  >
+                    {isRtl ? "انتصاب مدیر" : "Assign Manager"}
+                  </Button>
                 )}
               </div>
             </div>
 
-            {/* 3. Main Grid: Left Roster of Roles + Right Assignment Cockpit */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              {/* Left Column: Group Roles Roster */}
-              <div className="lg:col-span-7 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-1.5">
-                    <Briefcase className="size-3.5 text-primary" />
-                    <span className="text-xs font-bold text-foreground">
-                      {isRtl ? "نقش‌های سازمانی این گروه" : "Group Official Roles"}
-                    </span>
-                    <Badge variant="secondary" className="text-[10px] font-mono h-4.5 px-1.5">
-                      {currentDeptRoles.length}
-                    </Badge>
-                  </div>
-                  <span className="text-[10px] text-muted-foreground">
-                    {isRtl ? "برای انتصاب، روی نقش کلیک کنید" : "Click role to assign"}
-                  </span>
-                </div>
+            {/* Quick Department Chips */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {ORGANIZATION_DEPARTMENTS.slice(0, 8).map((dept) => {
+                const isDeptActive = currentDeptObj.id === dept.id;
+                return (
+                  <Button
+                    key={dept.id}
+                    type="button"
+                    size="xs"
+                    variant={isDeptActive ? "default" : "outline"}
+                    onClick={() => handleSelectDepartment(dept.nameFa)}
+                    className={cn(
+                      "h-6 px-2 rounded-lg text-[10px] font-semibold cursor-pointer gap-1 transition-all",
+                      !isDeptActive && "bg-background/80 hover:bg-muted text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <span className="font-mono text-[9px] opacity-75">{dept.code}</span>
+                    <span>{isRtl ? dept.nameFa : dept.nameEn}</span>
+                  </Button>
+                );
+              })}
+            </div>
 
-                <div className="space-y-2 max-h-[360px] overflow-y-auto pe-1">
-                  {currentDeptRoles.map((role) => {
-                    const isSelected = targetPosition === role.titleFa;
-                    const roleBadge = getRoleLevelBadge(role.level, isRtl);
-                    const assigned = currentDeptPersonnel.filter(
-                      (u) => resolveOrganizationRole(u.jobTitle, currentDeptObj.nameFa).id === role.id
-                    );
+            {/* Main Grid: Categorized Roles + Quick Assignment Form */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              {/* Left Column: Categorized Roles (md:col-span-7) */}
+              <div className="md:col-span-7 flex flex-col gap-3.5">
+                <div className="space-y-3 max-h-[380px] overflow-y-auto pe-1">
+                  {roleCategories.map((cat) => (
+                    <div key={cat.title} className="space-y-1.5">
+                      <div className="text-[11px] font-bold text-muted-foreground px-1 flex items-center justify-between">
+                        <span>{cat.title}</span>
+                        <span className="text-[10px] font-mono">{cat.roles.length}</span>
+                      </div>
 
-                    return (
-                      <div
-                        key={role.id}
-                        onClick={() => handleSelectRoleInRoster(role)}
-                        className={cn(
-                          "p-3 rounded-2xl border transition-all cursor-pointer flex flex-col gap-2",
-                          isSelected
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/25 shadow-xs"
-                            : "border-border/50 bg-background hover:bg-muted/30 hover:border-border/80"
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            {role.isManagerial && (
-                              <Crown className="size-3.5 text-amber-500 shrink-0" />
-                            )}
-                            <span className="text-xs font-bold text-foreground truncate">
-                              {isRtl ? role.titleFa : role.titleEn}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <Badge variant="outline" className={cn("text-[9px] h-5 px-1.5 font-medium", roleBadge.color)}>
-                              {roleBadge.label}
-                            </Badge>
-                            <Badge variant="secondary" className="text-[9px] h-5 px-1.5 font-mono fa-num">
-                              {assigned.length}
-                            </Badge>
-                          </div>
-                        </div>
+                      <div className="space-y-1.5">
+                        {cat.roles.map((role) => {
+                          const isSelected = targetPosition === role.titleFa;
+                          const assigned = currentDeptPersonnel.filter(
+                            (u) => resolveOrganizationRole(u.jobTitle, currentDeptObj.nameFa).id === role.id
+                          );
 
-                        {/* Assigned Staff Chips */}
-                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/30">
-                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                            {assigned.length > 0 ? (
-                              assigned.map((u) => (
-                                <div
-                                  key={u.id}
+                          return (
+                            <div
+                              key={role.id}
+                              onClick={() => handleSelectRoleInRoster(role)}
+                              className={cn(
+                                "px-3 py-2 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3",
+                                isSelected
+                                  ? "border-primary bg-primary/10 ring-1 ring-primary/40 shadow-xs"
+                                  : "border-border/40 bg-background hover:bg-muted/40"
+                              )}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {role.isManagerial && <Crown className="size-3.5 text-amber-500 shrink-0" />}
+                                <span className={cn("text-xs truncate", isSelected ? "font-bold text-primary" : "font-medium text-foreground")}>
+                                  {isRtl ? role.titleFa : role.titleEn}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                {assigned.length > 0 ? (
+                                  <div className="flex items-center gap-1">
+                                    {assigned.map((u) => (
+                                      <span
+                                        key={u.id}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleSelectOccupant(u, role.titleFa);
+                                        }}
+                                        className={cn(
+                                          "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] border transition-colors",
+                                          assignUser?.id === u.id
+                                            ? "bg-primary text-primary-foreground border-primary font-bold"
+                                            : "bg-muted border-border/40 text-foreground hover:bg-muted/80"
+                                        )}
+                                        title={isRtl ? "کلیک برای انتخاب این شخص" : "Select occupant"}
+                                      >
+                                        <Avatar className="size-3.5 rounded-full">
+                                          <AvatarImage src={u.avatar} />
+                                          <AvatarFallback className="text-[7px]">
+                                            {mName(u).slice(0, 1)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        <span className="truncate max-w-[110px]">{formatPersonName(mName(u), locale)}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <span className="text-[10px] text-muted-foreground/50">
+                                    {isRtl ? "خالی" : "Vacant"}
+                                  </span>
+                                )}
+
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant={isSelected ? "default" : "ghost"}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleSelectOccupant(u, role.titleFa);
+                                    handleSelectRoleInRoster(role);
                                   }}
                                   className={cn(
-                                    "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg border text-[10px] transition-colors cursor-pointer",
-                                    assignUser?.id === u.id
-                                      ? "bg-primary text-primary-foreground border-primary font-bold shadow-2xs"
-                                      : "bg-muted/60 hover:bg-muted border-border/40 text-foreground"
+                                    "h-6 px-2 text-[10px] rounded-lg shrink-0 cursor-pointer",
+                                    isSelected ? "bg-primary text-primary-foreground font-bold" : "text-muted-foreground hover:text-foreground"
                                   )}
-                                  title={isRtl ? "انتخاب این شخص برای ویرایش" : "Select this occupant"}
                                 >
-                                  <Avatar className="size-3.5 rounded-full">
-                                    <AvatarImage src={u.avatar} />
-                                    <AvatarFallback className="text-[7px]">
-                                      {mName(u).slice(0, 1)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="truncate max-w-[110px]">{formatPersonName(mName(u), locale)}</span>
-                                </div>
-                              ))
-                            ) : (
-                              <span className="text-[10px] text-muted-foreground/60 italic">
-                                {isRtl ? "خالی (بدون پرسنل)" : "Vacant"}
-                              </span>
-                            )}
-                          </div>
-
-                          <Button
-                            type="button"
-                            size="xs"
-                            variant={isSelected ? "default" : "outline"}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleSelectRoleInRoster(role);
-                            }}
-                            className={cn(
-                              "h-6 px-2 text-[10px] font-semibold rounded-lg shrink-0 cursor-pointer",
-                              isSelected && "bg-primary text-primary-foreground"
-                            )}
-                          >
-                            {isSelected ? (
-                              <>
-                                <CheckCircle2 className="size-3 me-1" />
-                                <span>{isRtl ? "جایگاه فعال" : "Active"}</span>
-                              </>
-                            ) : (
-                              <>
-                                <UserPlus className="size-3 me-1" />
-                                <span>{isRtl ? "انتصاب نیرو" : "Assign"}</span>
-                              </>
-                            )}
-                          </Button>
-                        </div>
+                                  {isSelected ? (isRtl ? "فعال" : "Active") : (isRtl ? "انتخاب" : "Select")}
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Right Column: Active Role Assignment Form */}
-              <div className="lg:col-span-5 flex flex-col gap-3.5 p-4 rounded-2xl border border-primary/25 bg-primary/5 shadow-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-primary/20">
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-primary block uppercase tracking-wider">
-                      {isRtl ? "جایگاه هدف جهت انتصاب:" : "Target Role:"}
-                    </span>
-                    <h3 className="text-xs sm:text-sm font-extrabold text-foreground truncate mt-0.5">
-                      {targetPosition}
-                    </h3>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "text-[10px] font-semibold shrink-0",
-                      getRoleLevelBadge(selectedRoleDef.level, isRtl).color
-                    )}
-                  >
-                    {getRoleLevelBadge(selectedRoleDef.level, isRtl).label}
-                  </Badge>
+              {/* Right Column: Clean Assignment Form (md:col-span-5) */}
+              <div className="md:col-span-5 flex flex-col gap-3 p-4 rounded-2xl border border-primary/20 bg-primary/5 shadow-2xs">
+                {/* Active Role Title */}
+                <div className="flex items-center justify-between pb-2 border-b border-primary/15">
+                  <span className="text-xs font-bold text-primary">
+                    {isRtl ? "انتصاب پرسنل به:" : "Assign To:"}
+                  </span>
+                  <span className="text-xs font-extrabold text-foreground truncate max-w-[190px]">
+                    {targetPosition}
+                  </span>
                 </div>
 
                 {/* Select Person */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                    <span>{isRtl ? "انتخاب پرسنل مورد نظر:" : "Select Employee:"}</span>
-                    {assignUser && (
-                      <span className="text-[10px] text-muted-foreground font-mono">
-                        ID: {assignUser.employeeId || assignUser.personnelCode || "ESP"}
-                      </span>
-                    )}
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-foreground">
+                    {isRtl ? "پرسنل مورد نظر:" : "Select Employee:"}
                   </Label>
                   <Combobox
                     options={users.map((u) => ({
                       value: u.id,
                       label: `${formatPersonName(mName(u), locale)} (${u.employeeId || u.personnelCode || "ESP"})`,
-                      hint: `${u.jobTitle || "بدون سمت"} • ${u.department || "بدون دپارتمان"}`,
+                      hint: u.jobTitle || u.department,
                     }))}
                     value={assignUser?.id || ""}
                     onChange={(val) => {
@@ -1367,97 +1311,79 @@ export function AdminOrgChart() {
                     }}
                     allowClear={false}
                     size="sm"
-                    placeholder={isRtl ? "جستجو و انتخاب پرسنل..." : "Search employee..."}
-                    triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                    placeholder={isRtl ? "انتخاب پرسنل..." : "Select employee..."}
+                    triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
                   />
                 </div>
 
                 {/* Direct Manager */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold text-foreground">
-                      {isRtl ? "مدیر مستقیم این پرسنل:" : "Direct Manager:"}
-                    </Label>
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      {isTargetManagerial
-                        ? (isRtl ? "مدیریتی ➔ مدیرعامل" : "Executive ➔ CEO")
-                        : (isRtl ? `پیش‌فرض: ${suggestedManager}` : `Default: ${suggestedManager}`)}
-                    </span>
-                  </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold text-foreground">
+                    {isRtl ? "مدیر مستقیم:" : "Direct Manager:"}
+                  </Label>
                   <Input
                     value={customManagerName}
                     onChange={(e) => setCustomManagerName(e.target.value)}
                     placeholder={suggestedManager}
-                    className="h-9 bg-background border-border/60 rounded-xl text-xs"
+                    className="h-8.5 bg-background border-border/60 rounded-xl text-xs"
                   />
                 </div>
 
                 {/* Auto-cascade for Manager */}
                 {isTargetManagerial && affectedSubordinates.length > 0 && (
-                  <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1.5">
+                  <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
                     <div className="flex items-center gap-2">
                       <Checkbox
                         id="autoCascade"
                         checked={autoCascade}
                         onCheckedChange={(checked) => setAutoCascade(Boolean(checked))}
                       />
-                      <Label htmlFor="autoCascade" className="text-[11px] font-semibold text-foreground cursor-pointer leading-tight">
+                      <Label htmlFor="autoCascade" className="text-[11px] font-medium text-foreground cursor-pointer">
                         {isRtl
-                          ? `تنظیم خودکار این شخص به عنوان مدیر مستقیم برای ${affectedSubordinates.length} نفر اعضای دپارتمان`
-                          : `Set as direct manager for ${affectedSubordinates.length} department team members`}
+                          ? `تنظیم خودکار به عنوان مدیر مستقیم ${affectedSubordinates.length} نفر اعضای دپارتمان`
+                          : `Set as direct manager for ${affectedSubordinates.length} members`}
                       </Label>
                     </div>
                   </div>
                 )}
 
-                {/* Confirm Button inside panel with comfortable margins */}
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={isSubmitting || !assignUser}
-                    onClick={handleConfirmAssignment}
-                    className="w-full h-9.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-2 shadow-sm cursor-pointer"
-                  >
-                    {isSubmitting ? (
-                      <RefreshCw className="size-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="size-3.5" />
-                    )}
-                    <span>
-                      {isSubmitting
-                        ? (isRtl ? "در حال ثبت انتصاب..." : "Saving...")
-                        : (isRtl
-                            ? `ثبت انتصاب این جایگاه برای ${assignUser ? formatPersonName(mName(assignUser), locale) : "پرسنل"}`
-                            : "Confirm Position Assignment")}
-                    </span>
-                  </Button>
-                </div>
+                {/* Submit Button */}
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={isSubmitting || !assignUser}
+                  onClick={handleConfirmAssignment}
+                  className="w-full mt-1 h-9 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <RefreshCw className="size-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="size-3.5" />
+                  )}
+                  <span>
+                    {isSubmitting
+                      ? (isRtl ? "در حال ثبت..." : "Saving...")
+                      : (isRtl ? "ثبت انتصاب این جایگاه" : "Confirm Assignment")}
+                  </span>
+                </Button>
               </div>
             </div>
           </div>
 
-          <DialogFooter className="m-0 px-6 py-4.5 border-t border-border/40 bg-muted/15 shrink-0 flex flex-row items-center justify-between gap-4 rounded-b-3xl">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-[11px] font-mono fa-num bg-background">
-                {currentDeptPersonnel.length} {isRtl ? "نفر پرسنل در این گروه" : "staff in this group"}
-              </Badge>
-              <Badge variant="secondary" className="text-[11px] font-mono fa-num">
-                {currentDeptRoles.length} {isRtl ? "نقش رسمی" : "official roles"}
-              </Badge>
-            </div>
+          <DialogFooter className="m-0 px-6 py-3.5 border-t border-border/40 bg-muted/15 shrink-0 flex flex-row items-center justify-between gap-4 rounded-b-3xl">
+            <span className="text-xs text-muted-foreground font-mono fa-num">
+              {currentDeptPersonnel.length} {isRtl ? "پرسنل شاغل" : "staff"} • {currentDeptRoles.length} {isRtl ? "نقش سازمانی" : "roles"}
+            </span>
 
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setIsAssignModalOpen(false)}
-                className="rounded-xl text-xs px-5 h-9 cursor-pointer hover:bg-muted font-semibold"
-              >
-                {isRtl ? "بستن / اتمام انتصاب‌ها" : "Done / Close"}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsAssignModalOpen(false)}
+              className="rounded-xl text-xs px-5 h-8.5 cursor-pointer hover:bg-muted font-semibold"
+            >
+              {isRtl ? "بستن" : "Close"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
