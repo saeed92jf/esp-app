@@ -29,8 +29,11 @@ import { cn } from "@/lib/utils";
 import { useAdmin } from "../hooks/useAdmin";
 import { User } from "../types/admin.types";
 import {
+  ORGANIZATION_DEPARTMENTS,
+  type OrganizationDepartmentDefinition,
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
+  resolveOrganizationDepartment,
   resolveOrganizationRole,
 } from "@/config/organization";
 import {
@@ -135,7 +138,8 @@ export function AdminOrgChart() {
   // Filters & View State
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"tree" | "departments" | "list">("tree");
+  const [selectedLiveDeptId, setSelectedLiveDeptId] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"tree" | "live" | "departments" | "list">("tree");
   const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
     "factory-manager": true,
     engineering: true,
@@ -425,6 +429,16 @@ export function AdminOrgChart() {
             <Button
               type="button"
               size="xs"
+              variant={viewMode === "live" ? "default" : "ghost"}
+              onClick={() => setViewMode("live")}
+              className="h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
+            >
+              <Network className="size-3.5" />
+              <span>{isRtl ? "گراف دپارتمان‌ها (سورس واقعی)" : "Live Dept Graph"}</span>
+            </Button>
+            <Button
+              type="button"
+              size="xs"
               variant={viewMode === "departments" ? "default" : "ghost"}
               onClick={() => setViewMode("departments")}
               className="h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
@@ -704,6 +718,135 @@ export function AdminOrgChart() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* 4b. Live Source Department Navigation & Graphical Hierarchy */}
+      {viewMode === "live" && (
+        <div className="flex flex-col gap-5 animate-in fade-in duration-150">
+          {/* Source Banner + Department Navigation Bar */}
+          <div className="p-4 rounded-2xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/50 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-[10px] font-mono bg-primary/10 text-primary border-primary/25">
+                  SOURCE: @/config/organization.ts
+                </Badge>
+                <span className="text-xs font-bold text-foreground">
+                  {isRtl
+                    ? "نویگیشن دپارتمان‌های واقعی و سورس نقش‌های سازمانی"
+                    : "Live Department Navigation & Official Role Source"}
+                </span>
+              </div>
+              <span className="text-[11px] text-muted-foreground font-mono fa-num">
+                {ORGANIZATION_DEPARTMENTS.length} {isRtl ? "دپارتمان رسمی" : "Official Departments"} • {users.length} {isRtl ? "پرسنل فعال" : "Personnel"}
+              </span>
+            </div>
+
+            {/* Department Navigation Pills */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Button
+                type="button"
+                size="xs"
+                variant={selectedLiveDeptId === "all" ? "default" : "outline"}
+                onClick={() => setSelectedLiveDeptId("all")}
+                className="h-7 px-2.5 rounded-xl text-[11px] font-semibold cursor-pointer gap-1.5"
+              >
+                <span>{isRtl ? "همه دپارتمان‌ها" : "All Departments"}</span>
+                <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono fa-num">
+                  {users.length}
+                </Badge>
+              </Button>
+              {ORGANIZATION_DEPARTMENTS.map((dept) => {
+                const count = users.filter((u) => {
+                  const resolved = resolveOrganizationDepartment(u.department);
+                  return resolved.id === dept.id;
+                }).length;
+                const isActive = selectedLiveDeptId === dept.id;
+                return (
+                  <Button
+                    key={dept.id}
+                    type="button"
+                    size="xs"
+                    variant={isActive ? "default" : "outline"}
+                    onClick={() => setSelectedLiveDeptId(dept.id)}
+                    className={cn(
+                      "h-7 px-2.5 rounded-xl text-[11px] font-semibold cursor-pointer gap-1.5",
+                      !isActive && "bg-background/80 hover:bg-muted"
+                    )}
+                  >
+                    <span className="font-mono text-[10px] opacity-75">{dept.code}</span>
+                    <span>{isRtl ? dept.nameFa : dept.nameEn}</span>
+                    <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono fa-num">
+                      {count}
+                    </Badge>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Root Executive Connector */}
+          <div className="flex flex-col items-center">
+            <CorporateTopNode
+              node={CEO_NODE}
+              members={ceoMembers}
+              isRtl={isRtl}
+              locale={locale}
+              icon={ShieldCheck}
+              accentClass="border-primary/40 bg-primary/5"
+              badgeClass="bg-primary/10 text-primary border-primary/25"
+              tierLabel={isRtl ? "راس هرم دپارتمان‌ها" : "ORGANIZATION ROOT"}
+              onAssign={() =>
+                handleOpenAssignModal({
+                  department: "مدیریت ارشد و هیئت مدیره",
+                  position: "مدیر عامل",
+                })
+              }
+            />
+            <div className="w-0.5 h-6 bg-border" />
+          </div>
+
+          {/* Graphical Department Trees */}
+          <div
+            className={cn(
+              "grid gap-4 items-stretch",
+              selectedLiveDeptId === "all" ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1 max-w-3xl mx-auto w-full"
+            )}
+          >
+            {ORGANIZATION_DEPARTMENTS.filter((dept) => {
+              if (selectedLiveDeptId !== "all" && dept.id !== selectedLiveDeptId) return false;
+              if (!searchQuery.trim()) return true;
+              const q = searchQuery.trim().toLowerCase();
+              const deptMatch =
+                dept.nameFa.toLowerCase().includes(q) ||
+                dept.nameEn.toLowerCase().includes(q) ||
+                dept.code.toLowerCase().includes(q);
+              const roleMatch = dept.roles.some(
+                (r) => r.titleFa.toLowerCase().includes(q) || r.titleEn.toLowerCase().includes(q)
+              );
+              const userMatch = users.some(
+                (u) =>
+                  resolveOrganizationDepartment(u.department).id === dept.id &&
+                  `${u.fullNameFa || ""} ${u.name || ""} ${u.jobTitle || ""}`.toLowerCase().includes(q)
+              );
+              return deptMatch || roleMatch || userMatch;
+            }).map((dept) => (
+              <LiveDepartmentGraphCard
+                key={dept.id}
+                dept={dept}
+                users={users}
+                isRtl={isRtl}
+                locale={locale}
+                onAssign={(posTitle, targetUser) =>
+                  handleOpenAssignModal({
+                    user: targetUser,
+                    department: dept.nameFa,
+                    position: posTitle,
+                  })
+                }
+              />
+            ))}
+          </div>
         </div>
       )}
 
@@ -1233,4 +1376,210 @@ function PositionRow({
 
 function mName(u: User): string {
   return u.fullNameFa || u.name || u.fullName || "";
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Subcomponent: Live Source Graphical Department Tree Card
+// ─────────────────────────────────────────────────────────────────────────────
+function LiveDepartmentGraphCard({
+  dept,
+  users,
+  isRtl,
+  locale,
+  onAssign,
+}: {
+  dept: OrganizationDepartmentDefinition;
+  users: User[];
+  isRtl: boolean;
+  locale: string;
+  onAssign: (positionTitle: string, user?: User) => void;
+}) {
+  const deptUsers = useMemo(
+    () => users.filter((u) => resolveOrganizationDepartment(u.department).id === dept.id),
+    [users, dept.id]
+  );
+
+  const managers = useMemo(
+    () =>
+      deptUsers.filter((u) => {
+        const r = resolveOrganizationRole(u.jobTitle, dept.nameFa);
+        return (
+          r.level === "executive" ||
+          r.level === "management" ||
+          Boolean(u.jobTitle?.includes("مدیر")) ||
+          Boolean(u.jobTitle?.includes("معاون"))
+        );
+      }),
+    [deptUsers, dept.nameFa]
+  );
+
+  const supervisors = useMemo(
+    () =>
+      deptUsers.filter((u) => {
+        if (managers.some((m) => m.id === u.id)) return false;
+        const r = resolveOrganizationRole(u.jobTitle, dept.nameFa);
+        return (
+          r.level === "supervisor" ||
+          Boolean(u.jobTitle?.includes("سرپرست")) ||
+          Boolean(u.jobTitle?.includes("فورمن")) ||
+          Boolean(u.jobTitle?.includes("رئیس"))
+        );
+      }),
+    [deptUsers, managers, dept.nameFa]
+  );
+
+  return (
+    <div className="h-full rounded-2xl border border-border/60 bg-card shadow-xs overflow-hidden flex flex-col">
+      {/* Department Node Header */}
+      <div className="p-4 border-b border-border/40 bg-muted/25 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="size-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-mono font-bold text-xs shrink-0">
+            {dept.code}
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-xs sm:text-sm font-bold text-foreground truncate">
+              {isRtl ? dept.nameFa : dept.nameEn}
+            </h3>
+            <span className="text-[10px] text-muted-foreground font-mono">
+              id: {dept.id} • {dept.roles.length} {isRtl ? "نقش رسمی" : "official roles"}
+            </span>
+          </div>
+        </div>
+        <Badge variant="outline" className={cn("text-[10px] font-mono fa-num shrink-0", dept.badgeClass)}>
+          {deptUsers.length} {isRtl ? "نفر" : "pax"}
+        </Badge>
+      </div>
+
+      {/* Graphical Hierarchy Body */}
+      <div className="p-4 flex-1 flex flex-col gap-3">
+        {/* Level 1: Department Manager(s) */}
+        <div className="p-3 rounded-xl border border-indigo-500/30 bg-indigo-500/5 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+              <Briefcase className="size-3" />
+              <span>{isRtl ? "مدیر دپارتمان" : "Department Manager"}</span>
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => onAssign(dept.roles[0]?.titleFa || "مدیر دپارتمان")}
+              className="h-5 px-1.5 text-[10px] text-indigo-600 dark:text-indigo-400 cursor-pointer"
+            >
+              <UserPlus className="size-3 me-1" />
+              <span>{isRtl ? "انتصاب" : "Assign"}</span>
+            </Button>
+          </div>
+
+          {managers.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {managers.map((m) => (
+                <div
+                  key={m.id}
+                  onClick={() => onAssign(m.jobTitle || dept.roles[0]?.titleFa || "", m)}
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-background border border-border/50 shadow-2xs cursor-pointer hover:border-primary/50 transition-colors"
+                >
+                  <Avatar className="size-6 rounded-lg">
+                    <AvatarImage src={m.avatar} />
+                    <AvatarFallback className="text-[9px] font-bold bg-indigo-500/10 text-indigo-600">
+                      {mName(m).slice(0, 2)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-bold text-foreground block truncate">
+                      {formatPersonName(mName(m), locale)}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground block truncate max-w-[160px]">
+                      {m.jobTitle}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <span className="text-[11px] text-amber-600 dark:text-amber-400 block">
+              {isRtl ? "مدیر دپارتمان هنوز منتسب نشده است" : "No manager assigned yet"}
+            </span>
+          )}
+        </div>
+
+        {/* Connector Stem */}
+        <div className="w-0.5 h-3 bg-border mx-auto" />
+
+        {/* Level 2: Supervisors (if any) */}
+        {supervisors.length > 0 && (
+          <>
+            <div className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1.5">
+              <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                <UserCheck className="size-3" />
+                <span>{isRtl ? `سرپرستان واحد (${supervisors.length})` : `Supervisors (${supervisors.length})`}</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {supervisors.map((s) => (
+                  <div
+                    key={s.id}
+                    onClick={() => onAssign(s.jobTitle || "", s)}
+                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-background border border-border/40 text-[10px] cursor-pointer hover:border-emerald-500/50"
+                  >
+                    <span className="font-bold text-foreground">{formatPersonName(mName(s), locale)}</span>
+                    <span className="text-muted-foreground">({s.jobTitle})</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="w-0.5 h-3 bg-border mx-auto" />
+          </>
+        )}
+
+        {/* Level 3: Official Roles from Source + Matched Personnel */}
+        <div className="space-y-1.5">
+          <span className="text-[10px] font-semibold text-muted-foreground block px-0.5">
+            {isRtl ? "نقش‌های سازمانی دپارتمان و اعضای فعلی:" : "Official Department Roles & Assigned Staff:"}
+          </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {dept.roles.map((roleDef) => {
+              const roleUsers = deptUsers.filter((u) => {
+                const resolved = resolveOrganizationRole(u.jobTitle, dept.nameFa);
+                return resolved.id === roleDef.id;
+              });
+              return (
+                <div
+                  key={roleDef.id}
+                  onClick={() => onAssign(roleDef.titleFa, roleUsers[0])}
+                  className="p-2 rounded-xl bg-muted/35 hover:bg-muted/60 border border-border/40 transition-colors cursor-pointer flex flex-col gap-1"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-semibold text-foreground truncate" title={roleDef.titleFa}>
+                      {isRtl ? roleDef.titleFa : roleDef.titleEn}
+                    </span>
+                    <Badge variant="outline" className="text-[9px] h-4 px-1 font-mono shrink-0">
+                      {roleUsers.length}
+                    </Badge>
+                  </div>
+                  {roleUsers.length > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                      {roleUsers.slice(0, 2).map((u) => (
+                        <span key={u.id} className="text-[10px] text-primary bg-primary/10 px-1.5 rounded truncate max-w-[120px]">
+                          {formatPersonName(mName(u), locale)}
+                        </span>
+                      ))}
+                      {roleUsers.length > 2 && (
+                        <span className="text-[9px] text-muted-foreground font-mono fa-num">
+                          +{roleUsers.length - 2}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-[9px] text-muted-foreground/60">
+                      {roleDef.level} • {isRtl ? "خالی" : "Vacant"}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
