@@ -38,7 +38,7 @@ import {
 import { useConfirm } from "@/hooks/use-confirm";
 import type { UserRole } from "@/types/auth";
 import { cn } from "@/lib/utils";
-import { formatPersonName, formatRoleName, formatWorkLocation, normalizeWorkLocationKey, type WorkLocationCategory } from "@/lib/person-names";
+import { formatPersonName, formatRoleName, formatJobTitle, formatWorkLocation, normalizeWorkLocationKey, type WorkLocationCategory } from "@/lib/person-names";
 import { getRoleRingClass } from "@/lib/role-avatar";
 import { toast } from "sonner";
 import { api } from "@/services";
@@ -49,6 +49,7 @@ import { getLocalizedDocumentTitle } from "@/modules/profile/utils/document-help
 import { addUserNotification } from "@/modules/dashboard/services/dashboard.service";
 import { resolveDegreeLabel, resolveStudyFieldLabel } from "@/config/profile-options";
 import {
+  ORGANIZATION_DEPARTMENTS,
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
   resolveOrganizationDepartment,
@@ -193,6 +194,123 @@ function formatOnlineDuration(isoDate?: string, isRtl = false): string {
   } catch {
     return isRtl ? "همین الان" : "Just now";
   }
+}
+
+export function getLocalizedDepartmentName(deptRaw?: string, locale: string = "fa"): string {
+  if (!deptRaw || !deptRaw.trim()) {
+    return locale === "en" ? "Unassigned" : "ثبت نشده";
+  }
+  const clean = deptRaw.trim().toLowerCase();
+  const found = ORGANIZATION_DEPARTMENTS.find(
+    (d) =>
+      d.id.toLowerCase() === clean ||
+      d.nameFa.toLowerCase() === clean ||
+      d.nameEn.toLowerCase() === clean ||
+      d.code.toLowerCase() === clean ||
+      clean.includes(d.nameFa.toLowerCase()) ||
+      d.nameFa.toLowerCase().includes(clean) ||
+      clean.includes(d.id.toLowerCase())
+  );
+  if (found) {
+    return locale === "en" ? found.nameEn : found.nameFa;
+  }
+  return deptRaw;
+}
+
+export function getLocalizedJobTitle(titleRaw?: string, deptRaw?: string, locale: string = "fa"): string {
+  if (!titleRaw || !titleRaw.trim()) {
+    return locale === "en" ? "Specialist" : "کارشناس";
+  }
+  const clean = titleRaw.trim();
+  const isEn = locale === "en";
+
+  // If already pure Latin/English and locale is en, return directly
+  if (isEn && !/[\u0600-\u06FF]/.test(clean)) {
+    return clean;
+  }
+
+  // Check specific formatJobTitle mapping
+  const formatted = formatJobTitle(clean, locale);
+  if (isEn && !/[\u0600-\u06FF]/.test(formatted)) {
+    return formatted;
+  }
+
+  // Organization catalog lookup
+  const roleDef = resolveOrganizationRole(clean, deptRaw);
+  if (roleDef) {
+    return isEn ? roleDef.titleEn : roleDef.titleFa;
+  }
+
+  return clean;
+}
+
+export function formatDirectManagerEnglishName(rawManager: string | undefined | null, allUsers: User[] = []): string {
+  if (!rawManager || !rawManager.trim()) {
+    return "-";
+  }
+
+  // 1. Strip personnel IDs/codes like "(ESP-001)", "(144)", "ESP-002", "#123", leading/trailing numbers
+  let cleaned = rawManager
+    .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
+    .replace(/\s*\[\s*(?:ESP-?)?\d+\s*\]/gi, "")
+    .replace(/^(?:ESP-?)?\d+[\s\-_:]+/i, "")
+    .replace(/[\s\-_:]+(?:ESP-?)?\d+$/i, "")
+    .replace(/\b(?:ESP-?)?\d+\b/gi, "")
+    .trim();
+
+  if (!cleaned) return "-";
+
+  const norm = cleaned.toLowerCase().replace(/[\u200c\s]/g, "");
+
+  // 2. Corporate Executive Roles
+  if (norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector") {
+    return "CEO";
+  }
+  if (norm.includes("هیئتمدیره") || norm === "board" || norm === "boardofdirectors") {
+    return "Board of Directors";
+  }
+  if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
+    return "Department Manager";
+  }
+
+  // 3. Match against allUsers to find English canonical name
+  const matchedUser = allUsers.find((u) => {
+    const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
+    const uEn = (
+      u.fullName ||
+      `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+      u.name ||
+      ""
+    )
+      .toLowerCase()
+      .replace(/[\u200c\s]/g, "");
+    const uId = (u.id || "").toLowerCase();
+    const uEmp = (u.employeeId || (u as any).personnelCode || "").toLowerCase().trim();
+
+    return (
+      (uFa && (uFa === norm || norm.includes(uFa) || uFa.includes(norm))) ||
+      (uEn && (uEn === norm || norm.includes(uEn) || uEn.includes(norm))) ||
+      (uId && norm.includes(uId)) ||
+      (uEmp && norm.includes(uEmp))
+    );
+  });
+
+  if (matchedUser) {
+    const enName =
+      matchedUser.fullName ||
+      `${matchedUser.firstName || ""} ${matchedUser.lastName || ""}`.trim() ||
+      matchedUser.name;
+    if (/[a-zA-Z]/.test(enName)) {
+      return enName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
+    }
+  }
+
+  // 4. If already in English characters, return it
+  if (/[a-zA-Z]/.test(cleaned)) {
+    return cleaned;
+  }
+
+  return cleaned;
 }
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
@@ -665,18 +783,12 @@ export function AdminUsersTable({
 
   const departmentOptions: ComboboxOption[] = useMemo(() => {
     return uniqueDepartments.map(dep => {
-      let depLabel = dep;
-      try {
-        depLabel = t.has(`departments.${dep}`) ? t(`departments.${dep}`) : dep;
-      } catch {
-        depLabel = dep;
-      }
       return {
         value: dep,
-        label: depLabel,
+        label: getLocalizedDepartmentName(dep, locale),
       };
     });
-  }, [uniqueDepartments, t]);
+  }, [uniqueDepartments, locale]);
 
   const roleOptions: ComboboxOption[] = useMemo(() => {
     return ORDERED_ROLES.map((r) => ({
@@ -730,7 +842,7 @@ export function AdminUsersTable({
     return false;
   }, [currentUser]);
 
-  // Overall Personnel & Presence Metrics (اطلاعات کلی پرسنل: کل، فعال، غیرفعال، آنلاین، آفلاین)
+  // Overall Personnel & Presence Metrics (اطلاعات کلی پرسنل: کل، فعال، غیرفعال، آنلاین، آفلاین - افراد آفلاین از بین کاربران اکتیو و در حال همکاری)
   const userMetrics = useMemo(() => {
     let active = 0;
     let inactive = 0;
@@ -739,18 +851,17 @@ export function AdminUsersTable({
 
     users.forEach((user) => {
       const isCurrent = checkIsCurrentUser(user);
-      const isUserInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
+      const isUserInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری' || user.status === 'inactive';
       if (isUserInactive) {
         inactive++;
       } else {
         active++;
-      }
-
-      const isUserOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
-      if (isUserOnline) {
-        online++;
-      } else {
-        offline++;
+        const isUserOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
+        if (isUserOnline) {
+          online++;
+        } else {
+          offline++;
+        }
       }
     });
 
@@ -903,16 +1014,19 @@ export function AdminUsersTable({
         if (!colFilters.workLocations.includes(locKey)) return false;
       }
 
-      // 9. Column 9: Status (Active, Inactive, Online, Offline evaluation)
+      // 9. Column 9: Status (Active, Inactive, Online, Offline evaluation - offline strictly from active personnel)
       if (colFilters.statuses.length > 0) {
         const isCurrent = checkIsCurrentUser(user);
-        const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
+        const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری' || user.status === 'inactive';
         const isOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
-        const presence = isOnline ? 'online' : 'offline';
-        const empStatus = isInactive ? 'inactive' : 'active';
 
-        const matches = colFilters.statuses.includes(empStatus) || colFilters.statuses.includes(presence);
-        if (!matches) return false;
+        // When 'offline' is filtered, only match active users who are currently offline
+        const matchesOffline = colFilters.statuses.includes('offline') && !isInactive && !isOnline;
+        const matchesOnline = colFilters.statuses.includes('online') && isOnline;
+        const matchesActive = colFilters.statuses.includes('active') && !isInactive;
+        const matchesInactive = colFilters.statuses.includes('inactive') && isInactive;
+
+        if (!matchesOffline && !matchesOnline && !matchesActive && !matchesInactive) return false;
       }
 
       return true;
@@ -937,10 +1051,17 @@ export function AdminUsersTable({
         return sortState.direction === 'asc' ? numA - numB : numB - numA;
       }
 
+      if (sortState.field === 'department') {
+        const deptA = getLocalizedDepartmentName(a.department, locale);
+        const deptB = getLocalizedDepartmentName(b.department, locale);
+        const cmp = deptA.localeCompare(deptB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
+        return sortState.direction === 'asc' ? cmp : -cmp;
+      }
+
       if (sortState.field === 'directManager' || sortState.field === 'manager') {
-        const mgrA = (a as any).directManager || a.manager || '';
-        const mgrB = (b as any).directManager || b.manager || '';
-        const cmp = mgrA.localeCompare(mgrB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
+        const mgrA = formatDirectManagerEnglishName((a as any).directManager || a.manager, users);
+        const mgrB = formatDirectManagerEnglishName((b as any).directManager || b.manager, users);
+        const cmp = mgrA.localeCompare(mgrB, 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
@@ -1960,7 +2081,7 @@ export function AdminUsersTable({
           </span>
         </div>
 
-        {/* 5. آفلاین */}
+        {/* 5. آفلاین (شاغل و در حال همکاری) */}
         <div
           role="button"
           tabIndex={0}
@@ -1972,7 +2093,7 @@ export function AdminUsersTable({
               ? "bg-slate-500/15 border-slate-500/50 ring-1 ring-slate-500/30"
               : "bg-background/80 hover:bg-background border-border/50 hover:border-slate-500/30"
           )}
-          title={isRtl ? "پرسنل آفلاین (کلیک برای فیلتر)" : "Offline staff (Click to filter)"}
+          title={isRtl ? "پرسنل شاغل و در حال همکاری که هم‌اکنون آفلاین هستند (کلیک برای فیلتر)" : "Active collaboration staff currently offline (Click to filter)"}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-8 rounded-xl bg-slate-500/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
@@ -1986,7 +2107,7 @@ export function AdminUsersTable({
                 </span>
               </div>
               <span className="block text-[10px] text-foreground/70 font-medium truncate">
-                {isRtl ? "عدم حضور" : "Away"}
+                {isRtl ? "در حال همکاری" : "Active Staff"}
               </span>
             </div>
           </div>
@@ -2085,12 +2206,7 @@ export function AdminUsersTable({
                   <div className="flex flex-col gap-1.5">
                     <span className="font-semibold text-foreground/80 text-[10px]">{t("department")}</span>
                     {uniqueDepartments.map(dep => {
-                      let depName = dep;
-                      try {
-                        depName = t.has(`departments.${dep}`) ? t(`departments.${dep}`) : dep;
-                      } catch {
-                        depName = dep;
-                      }
+                      const depName = getLocalizedDepartmentName(dep, locale);
                       return (
                         <label key={dep} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
                           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -2272,13 +2388,9 @@ export function AdminUsersTable({
             filteredUsers.slice(0, displayLimit).map((user) => {
               const isSelected = selectedUser?.id === user.id;
               const wf = user.workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
-              const departmentKey = user.department || 'engineering';
-              let departmentName = departmentKey;
-              try {
-                departmentName = t.has(`departments.${departmentKey}`) ? t(`departments.${departmentKey}`) : departmentKey;
-              } catch {
-                departmentName = departmentKey;
-              }
+              const departmentDisplayName = getLocalizedDepartmentName(user.department, locale);
+              const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale);
+              const directManagerDisplayName = formatDirectManagerEnglishName((user as any).directManager || user.manager, users);
 
               const isAccordionOpen = activeAccordion?.userId === user.id;
               const isTrayOpen = openTrayUserId === user.id;
@@ -2458,26 +2570,26 @@ export function AdminUsersTable({
                         )}
                       </td>
 
-                      {/* Column 4: Department & Title (دپارتمان و سمت) */}
+                      {/* Column 4: Department & Title (دپارتمان و سمت - کاملا دو زبانه) */}
                       <td className="py-3 px-3.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[150px] leading-snug">
-                            {departmentName}
+                          <span className="text-xs font-bold text-foreground truncate max-w-[170px] leading-snug" title={departmentDisplayName}>
+                            {departmentDisplayName}
                           </span>
-                          <span className="text-[11px] text-muted-foreground truncate max-w-[150px] font-normal leading-tight mt-0.5">
-                            {formatRoleName(user.jobTitle || t("userRole"), locale)}
+                          <span className="text-[11px] text-muted-foreground truncate max-w-[170px] font-normal leading-tight mt-0.5" title={jobTitleDisplayName}>
+                            {jobTitleDisplayName}
                           </span>
                         </div>
                       </td>
 
-                      {/* Column 5: Direct Manager (مدیر مستقیم) */}
+                      {/* Column 5: Direct Manager (مدیر مستقیم - نام انگلیسی و بدون عدد کد پرسنلی) */}
                       <td className="py-3 px-3.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[150px] leading-snug">
-                            {(user as any).directManager || user.manager || (isRtl ? "ثبت نشده" : "-")}
+                          <span className="text-xs font-bold text-foreground truncate max-w-[160px] leading-snug" title={directManagerDisplayName}>
+                            {directManagerDisplayName}
                           </span>
                           <span className="text-[10px] text-muted-foreground font-normal leading-tight mt-0.5">
-                            {isRtl ? "مدیر مستقیم" : "Manager"}
+                            {isRtl ? "مدیر مستقیم" : "Direct Manager"}
                           </span>
                         </div>
                       </td>

@@ -43,6 +43,11 @@ import {
   getOrganizationRoleOptions,
 } from "@/config/organization";
 import {
+  getLocalizedDepartmentName,
+  getLocalizedJobTitle,
+  formatDirectManagerEnglishName,
+} from "./AdminUsersTable";
+import {
   getDegreeOptions,
   getStudyFieldOptions,
   getUniversityOptions,
@@ -459,11 +464,11 @@ export function AdminUserDossierPanel({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "دپارتمان / واحد سازمانی" : "Department"}</span>
-                  <span className="font-bold text-foreground text-sm">{user.department || "مهندسی و طراحی"}</span>
+                  <span className="font-bold text-foreground text-sm">{getLocalizedDepartmentName(user.department, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                  <span className="font-semibold text-foreground text-sm">{user.jobTitle || "کارشناس"}</span>
+                  <span className="font-semibold text-foreground text-sm">{getLocalizedJobTitle(user.jobTitle, user.department, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "کد پرسنلی" : "Personnel Code"}</span>
@@ -475,7 +480,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
-                  <span className="font-semibold text-foreground">{user.manager || "مدیرعامل / معاونت"}</span>
+                  <span className="font-semibold text-foreground">{formatDirectManagerEnglishName(user.manager || (user as any).directManager)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
