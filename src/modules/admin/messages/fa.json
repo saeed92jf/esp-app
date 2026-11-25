@@ -197,6 +197,7 @@
     "tenureCol": "روزهای حضور",
     "salaryCol": "حقوق ماهانه",
     "workingFormatCol": "فرمت کاری",
+    "workLocationCol": "لوکیشن کار",
     "statusCol": "وضعیت",
     "actionsCol": "عملیات",
     "viewInDashboard": "مشاهده در داشبورد",

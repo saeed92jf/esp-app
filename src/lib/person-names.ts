@@ -266,6 +266,23 @@ export function formatUniversity(uni: string | null | undefined, locale?: string
   return clean;
 }
 
+export type WorkLocationCategory = "office" | "factory" | "hybrid" | "remote" | "site" | "other" | "unset";
+
+/**
+ * Normalizes any work location string (key, Persian, or English label) to a canonical filter category.
+ */
+export function normalizeWorkLocationKey(loc: string | null | undefined): WorkLocationCategory {
+  if (!loc || !loc.trim()) return "unset";
+  const norm = loc.trim().toLowerCase().replace(/[\u200c\s_-]/g, "");
+
+  if (norm.includes("دورکار") || norm === "remote") return "remote";
+  if (norm.includes("هیبرید") || norm.includes("ترکیبی") || norm === "hybrid") return "hybrid";
+  if (norm.includes("کارخانه") || norm.includes("نانو") || norm.includes("پرند") || norm.includes("صفادشت") || norm === "factory" || norm === "plant" || norm === "nanoplant") return "factory";
+  if (norm.includes("دفتر") || norm.includes("ستاد") || norm === "office" || norm === "centraloffice" || norm === "tehranoffice" || norm === "isfahanoffice") return "office";
+  if (norm.includes("سایت") || norm.includes("پروژه") || norm.includes("کارگاه") || norm === "site") return "site";
+  return "other";
+}
+
 /**
  * Localizes work locations between Persian and English.
  */
@@ -277,11 +294,13 @@ export function formatWorkLocation(loc: string | null | undefined, locale?: stri
 
   if (norm.includes("دفترتهران") || norm === "tehranoffice") return isEn ? "Tehran Office" : "دفتر تهران";
   if (norm.includes("دفترمرکزی") || norm === "office" || norm === "centraloffice") return isEn ? "Central Office" : "دفتر مرکزی";
+  if (norm === "nano_plant" || norm.includes("نانو")) return isEn ? "Nano Plant" : "کارخانه نانو پالایش";
   if (norm.includes("کارخانه") || norm === "factory" || norm === "plant") return isEn ? "Factory Plant" : "کارخانه";
-  if (norm.includes("دورکاری") || norm === "remote") return isEn ? "Remote" : "دورکاری";
+  if (norm.includes("دورکار") || norm === "remote") return isEn ? "Remote" : "دورکاری";
   if (norm.includes("ترکیبی") || norm.includes("هیبرید") || norm === "hybrid") return isEn ? "Hybrid" : "ترکیبی (هیبرید)";
   if (norm.includes("اصفهان") || norm === "isfahanoffice") return isEn ? "Isfahan Office" : "دفتر اصفهان";
   if (norm.includes("سایت") || norm.includes("پروژه") || norm === "site") return isEn ? "Project Site" : "سایت پروژه";
+  if (norm === "other" || norm.includes("سایر")) return isEn ? "Other" : "سایر محل‌ها";
 
   return clean;
 }

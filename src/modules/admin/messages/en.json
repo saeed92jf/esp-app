@@ -197,6 +197,7 @@
     "tenureCol": "Days in Company",
     "salaryCol": "Monthly Salary",
     "workingFormatCol": "Working Format",
+    "workLocationCol": "Work Location",
     "statusCol": "Status",
     "actionsCol": "Actions",
     "viewInDashboard": "View in Dashboard",

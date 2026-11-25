@@ -23,7 +23,7 @@ import {
   ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw, ChevronDown,
   AlertCircle, KeyRound, Edit2, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
   Building, Calendar, Users,
-  Building2, Briefcase, DollarSign, Clock, MapPin,
+  Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop,
   Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
   Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity
 } from "lucide-react";
@@ -38,7 +38,7 @@ import {
 import { useConfirm } from "@/hooks/use-confirm";
 import type { UserRole } from "@/types/auth";
 import { cn } from "@/lib/utils";
-import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { formatPersonName, formatRoleName, formatWorkLocation, normalizeWorkLocationKey, type WorkLocationCategory } from "@/lib/person-names";
 import { getRoleRingClass } from "@/lib/role-avatar";
 import { toast } from "sonner";
 import { api } from "@/services";
@@ -96,6 +96,9 @@ interface ColumnFilterState {
   // Column 8: Working Format Focus
   workingFormats: string[];
 
+  // Column: Work Location
+  workLocations: string[];
+
   // Column 9: Status
   statuses: string[];
 }
@@ -111,6 +114,7 @@ const initialFilters: ColumnFilterState = {
   tenureRanges: [],
   salaryRanges: [],
   workingFormats: [],
+  workLocations: [],
   statuses: []
 };
 
@@ -581,6 +585,84 @@ export function AdminUsersTable({
 
   const uniqueDepartments = useMemo(() => Object.keys(departmentCounts), [departmentCounts]);
 
+  const workLocationCounts = useMemo(() => {
+    const map: Record<WorkLocationCategory, number> = {
+      office: 0,
+      factory: 0,
+      hybrid: 0,
+      remote: 0,
+      site: 0,
+      other: 0,
+      unset: 0,
+    };
+    users.forEach(u => {
+      const key = normalizeWorkLocationKey(u.workLocation);
+      map[key] = (map[key] || 0) + 1;
+    });
+    return map;
+  }, [users]);
+
+  const workLocationOptions = useMemo(() => {
+    const base: {
+      key: WorkLocationCategory;
+      labelFa: string;
+      labelEn: string;
+      badgeClass: string;
+      icon: React.ComponentType<{ className?: string }>;
+    }[] = [
+      {
+        key: "office",
+        labelFa: "دفتر مرکزی (Office)",
+        labelEn: "Office",
+        badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+        icon: Building2,
+      },
+      {
+        key: "factory",
+        labelFa: "کارخانه (Factory)",
+        labelEn: "Factory",
+        badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+        icon: Factory,
+      },
+      {
+        key: "hybrid",
+        labelFa: "ترکیبی / هیبرید (Hybrid)",
+        labelEn: "Hybrid",
+        badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+        icon: Layers,
+      },
+      {
+        key: "remote",
+        labelFa: "دورکاری (Remote)",
+        labelEn: "Remote",
+        badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+        icon: Laptop,
+      },
+      {
+        key: "site",
+        labelFa: "سایت پروژه (Site)",
+        labelEn: "Project Site",
+        badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+        icon: MapPin,
+      },
+      {
+        key: "other",
+        labelFa: "سایر محل‌ها (Other)",
+        labelEn: "Other",
+        badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+        icon: MapPin,
+      },
+      {
+        key: "unset",
+        labelFa: "ثبت نشده",
+        labelEn: "Not Set",
+        badgeClass: "bg-muted/60 text-muted-foreground border-border/50",
+        icon: MapPin,
+      },
+    ];
+    return base;
+  }, []);
+
   const departmentOptions: ComboboxOption[] = useMemo(() => {
     return uniqueDepartments.map(dep => {
       let depLabel = dep;
@@ -627,6 +709,7 @@ export function AdminUsersTable({
     if (colFilters.tenureRanges.length > 0) count++;
     if (colFilters.salaryRanges.length > 0) count++;
     if (colFilters.workingFormats.length > 0) count++;
+    if (colFilters.workLocations.length > 0) count++;
     if (colFilters.statuses.length > 0) count++;
     return count;
   }, [colFilters]);
@@ -737,9 +820,10 @@ export function AdminUsersTable({
         const matchTitle = user.jobTitle?.toLowerCase().includes(q);
         const matchDept = user.department?.toLowerCase().includes(q);
         const matchPhone = user.phone?.includes(q);
+        const matchWorkLoc = user.workLocation?.toLowerCase().includes(q) || formatWorkLocation(user.workLocation, locale).toLowerCase().includes(q);
         const userComp = getCompanyFromEmail(user.email);
         const matchCompany = userComp.nameFa.toLowerCase().includes(q) || userComp.nameEn.toLowerCase().includes(q) || userComp.domain.toLowerCase().includes(q);
-        if (!matchName && !matchEmail && !matchId && !matchTitle && !matchDept && !matchPhone && !matchCompany) {
+        if (!matchName && !matchEmail && !matchId && !matchTitle && !matchDept && !matchPhone && !matchCompany && !matchWorkLoc) {
           return false;
         }
       }
@@ -813,6 +897,12 @@ export function AdminUsersTable({
         if (!colFilters.workingFormats.includes(primaryFocus)) return false;
       }
 
+      // Column: Work Location
+      if (colFilters.workLocations.length > 0) {
+        const locKey = normalizeWorkLocationKey(user.workLocation);
+        if (!colFilters.workLocations.includes(locKey)) return false;
+      }
+
       // 9. Column 9: Status (Active, Inactive, Online, Offline evaluation)
       if (colFilters.statuses.length > 0) {
         const isCurrent = checkIsCurrentUser(user);
@@ -851,6 +941,13 @@ export function AdminUsersTable({
         const mgrA = (a as any).directManager || a.manager || '';
         const mgrB = (b as any).directManager || b.manager || '';
         const cmp = mgrA.localeCompare(mgrB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
+        return sortState.direction === 'asc' ? cmp : -cmp;
+      }
+
+      if (sortState.field === 'workLocation') {
+        const locA = formatWorkLocation(a.workLocation, locale) || '';
+        const locB = formatWorkLocation(b.workLocation, locale) || '';
+        const cmp = locA.localeCompare(locB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
@@ -1902,7 +1999,7 @@ export function AdminUsersTable({
 
       {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
       <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-3.5 fa-num isolate">
-        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[960px]">
+        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[1080px]">
           
           {/* Distinct, High-Contrast Table Header */}
           <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-10 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
@@ -2026,6 +2123,43 @@ export function AdminUsersTable({
                 children: null,
               })}
 
+              {/* ── Column 6: Work Location (لوکیشن کار) ── */}
+              {renderExcelHeader({
+                title: t("workLocationCol"),
+                field: "workLocation",
+                align: "start",
+                isFiltered: colFilters.workLocations.length > 0,
+                onClear: () => setColFilters(prev => ({ ...prev, workLocations: [] })),
+                children: (
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
+                    {workLocationOptions
+                      .filter(opt => !['other', 'unset'].includes(opt.key) || workLocationCounts[opt.key] > 0)
+                      .map(opt => {
+                        const Icon = opt.icon;
+                        return (
+                          <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <Checkbox
+                                checked={colFilters.workLocations.includes(opt.key)}
+                                onCheckedChange={() => setColFilters(prev => ({
+                                  ...prev,
+                                  workLocations: toggleArrayItem(prev.workLocations, opt.key)
+                                }))}
+                              />
+                              <Icon className="size-3.5 text-muted-foreground shrink-0" />
+                              <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80">
+                              {workLocationCounts[opt.key] || 0}
+                            </span>
+                          </label>
+                        );
+                      })}
+                  </div>
+                )
+              })}
+
               {/* ── Column 6: Contact (تلفن و ایمیل) ── */}
               {renderExcelHeader({
                 title: t("contactCol"),
@@ -2116,7 +2250,7 @@ export function AdminUsersTable({
           {filteredUsers.length === 0 ? (
             <tbody className="divide-y divide-border/20">
               <tr>
-                <td colSpan={8} className="py-16 text-center text-muted-foreground text-xs">
+                <td colSpan={9} className="py-16 text-center text-muted-foreground text-xs">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <AlertCircle className="size-6 text-muted-foreground/60" />
                     <span>{t("noUsersFound")}</span>
@@ -2348,6 +2482,30 @@ export function AdminUsersTable({
                         </div>
                       </td>
 
+                      {/* Column 6: Work Location (لوکیشن کار) */}
+                      <td className="py-3 px-3.5 text-start align-middle">
+                        {(() => {
+                          const locKey = normalizeWorkLocationKey(user.workLocation);
+                          const opt = workLocationOptions.find(o => o.key === locKey) || workLocationOptions[workLocationOptions.length - 1];
+                          const Icon = opt.icon;
+                          const displayLabel = user.workLocation
+                            ? formatWorkLocation(user.workLocation, locale)
+                            : (isRtl ? "ثبت نشده" : "Not Set");
+                          return (
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[160px]",
+                                opt.badgeClass
+                              )}
+                              title={user.workLocation || displayLabel}
+                            >
+                              <Icon className="size-3 shrink-0" />
+                              <span className="truncate">{displayLabel}</span>
+                            </span>
+                          );
+                        })()}
+                      </td>
+
                       {/* Column 6: Contact (تلفن و ایمیل) */}
                       <td className="py-3 px-3.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
@@ -2444,7 +2602,7 @@ export function AdminUsersTable({
 
                     {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
                     <tr className="border-0 relative z-0">
-                      <td colSpan={8} className="p-0 border-0">
+                      <td colSpan={9} className="p-0 border-0">
                         <div 
                           className={cn(
                             "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
