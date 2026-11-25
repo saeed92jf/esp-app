@@ -164,10 +164,16 @@ export function AdminOrgChart() {
     }));
   };
 
-  const setAllExpanded = (expanded: boolean) => {
+  const allExpanded = useMemo(
+    () => CORPORATE_DIVISIONS.every((d) => expandedDivisions[d.id] ?? true),
+    [expandedDivisions]
+  );
+
+  const toggleAllExpanded = () => {
+    const nextState = !allExpanded;
     const next: Record<string, boolean> = {};
     CORPORATE_DIVISIONS.forEach((d) => {
-      next[d.id] = expanded;
+      next[d.id] = nextState;
     });
     setExpandedDivisions(next);
   };
@@ -369,7 +375,7 @@ export function AdminOrgChart() {
   };
 
   return (
-    <div className="w-full flex flex-col gap-5 pb-12 animate-in fade-in duration-150">
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-5 pb-12 animate-in fade-in duration-150">
       {/* 1. Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-3xl bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 shadow-xs">
         <div className="flex items-center gap-3.5">
@@ -541,26 +547,20 @@ export function AdminOrgChart() {
           />
 
           {viewMode === "tree" && (
-            <div className="flex items-center gap-1">
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => setAllExpanded(true)}
-                className="h-9 px-2.5 rounded-xl text-[11px] cursor-pointer"
-              >
-                {isRtl ? "باز کردن همه" : "Expand All"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => setAllExpanded(false)}
-                className="h-9 px-2.5 rounded-xl text-[11px] cursor-pointer"
-              >
-                {isRtl ? "بستن همه" : "Collapse All"}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={toggleAllExpanded}
+              className="h-9 px-3 rounded-xl text-[11px] font-semibold gap-1.5 cursor-pointer"
+            >
+              {allExpanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+              <span>
+                {allExpanded
+                  ? isRtl ? "بستن همه" : "Collapse All"
+                  : isRtl ? "باز کردن همه" : "Expand All"}
+              </span>
+            </Button>
           )}
         </div>
       </div>
@@ -609,9 +609,9 @@ export function AdminOrgChart() {
           <div className="w-0.5 h-6 bg-border" />
 
           {/* Tier 3: Executive Support (Audit Institute | Vice Presidents Hub | Advisors) */}
-          <div className="w-full max-w-6xl">
+          <div className="w-full">
             <div className="hidden lg:block w-2/3 h-0.5 bg-border mx-auto" />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start pt-0 lg:pt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch pt-0 lg:pt-4">
               {/* Audit Institute */}
               <div className="order-2 lg:order-1">
                 {filteredSupportDivisions
@@ -682,7 +682,7 @@ export function AdminOrgChart() {
           {filteredVpDivisions.length > 0 && (
             <div className="w-full mt-4 lg:mt-0">
               <div className="hidden lg:block w-[88%] h-0.5 bg-border mx-auto mb-5" />
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 items-start">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                 {filteredVpDivisions.map((div) => (
                   <DivisionTreeCard
                     key={div.id}
@@ -809,7 +809,7 @@ export function AdminOrgChart() {
 
       {/* 7. Assign Corporate Position Modal */}
       <Dialog open={isAssignModalOpen} onOpenChange={(open) => !open && setIsAssignModalOpen(false)}>
-        <DialogContent className="max-w-xl p-0 rounded-3xl border border-border/60 bg-background shadow-2xl overflow-hidden">
+        <DialogContent className="w-[calc(100vw-2rem)] sm:w-full max-w-xl max-h-[calc(100vh-3rem)] p-0 rounded-3xl border border-border/60 bg-background shadow-2xl flex flex-col">
           <DialogHeader className="p-5 pb-4 border-b border-border/40 bg-muted/20">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
@@ -1057,7 +1057,7 @@ function DivisionTreeCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card shadow-xs overflow-hidden flex flex-col",
+        "h-full rounded-2xl border bg-card shadow-xs overflow-hidden flex flex-col",
         styles.border
       )}
     >
