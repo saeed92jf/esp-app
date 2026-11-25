@@ -14,6 +14,7 @@ import {
   Briefcase,
   Sparkles,
   UserPlus,
+  UserMinus,
   RefreshCw,
   GitFork,
   LayoutGrid,
@@ -92,6 +93,37 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { formatPersonName } from "@/lib/person-names";
+
+const AVATAR_PALETTE = ['#0284c7', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#14b8a6', '#6366f1'];
+function getUserAvatarColor(user: User): string {
+  if (user.avatarColor && user.avatarColor.startsWith('#')) return user.avatarColor;
+  let hash = 0;
+  for (let i = 0; i < user.id.length; i++) hash = user.id.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+}
+
+export function getChartUserInitial(u: User | undefined | null, isRtl: boolean): string {
+  if (!u) return "?";
+  if (!isRtl) {
+    // English initial: strictly English initial letter of their name/first name
+    const enName = u.firstName || u.fullName || u.name || "";
+    const match = enName.match(/[a-zA-Z]/);
+    if (match) return match[0].toUpperCase();
+    if (u.email) {
+      const emMatch = u.email.match(/[a-zA-Z]/);
+      if (emMatch) return emMatch[0].toUpperCase();
+    }
+  } else {
+    // Persian initial: first Persian letter
+    if (u.firstNameFa?.trim()) return u.firstNameFa.trim().charAt(0);
+    if (u.fullNameFa?.trim()) {
+      const match = u.fullNameFa.match(/[\u0600-\u06FF]/);
+      if (match) return match[0];
+    }
+  }
+  const anyName = u.fullNameFa || u.name || u.fullName || "U";
+  return anyName.trim().charAt(0).toUpperCase();
+}
 
 const DIVISION_COLOR_STYLES: Record<
   OrgCategoryColor,
@@ -261,7 +293,7 @@ export function AdminOrgChart() {
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>("all");
   const [selectedTierFilter, setSelectedTierFilter] = useState<number | "all">("all");
   const [selectedLiveDeptId, setSelectedLiveDeptId] = useState<string>("all");
-  const [viewMode, setViewMode] = useState<"tree" | "live" | "departments">("tree");
+  const [viewMode, setViewMode] = useState<"tree" | "live">("tree");
   const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
     planning_control: true,
     admin_finance: true,
@@ -575,21 +607,30 @@ export function AdminOrgChart() {
 
   // Open Assign Position Modal
   const handleOpenAssignModal = (opts?: { user?: User; department?: string; position?: string }) => {
-    const u = opts?.user || users[0] || null;
-    setAssignUser(u);
-    const dept = opts?.department || u?.department || "مهندسی و طراحی";
-    setTargetDept(dept);
-    const deptObj = resolveOrganizationDepartment(dept);
-    const defaultPos = opts?.position || u?.jobTitle || deptObj.roles[0]?.titleFa || "کارشناس مهندسی مکانیک";
-    setTargetPosition(defaultPos);
-    setCustomManagerName(u?.manager || u?.directManager || "");
+    if (opts?.user) {
+      const u = opts.user;
+      setAssignUser(u);
+      const dept = opts.department || u.department || "مهندسی و طراحی";
+      setTargetDept(dept);
+      const deptObj = resolveOrganizationDepartment(dept, liveDepartments);
+      const defaultPos = opts.position || u.jobTitle || deptObj.roles[0]?.titleFa || "کارشناس مهندسی مکانیک";
+      setTargetPosition(defaultPos);
+      setCustomManagerName(u.manager || u.directManager || "");
+    } else {
+      // Opening to add a new person: all fields start completely empty and clean!
+      setAssignUser(null);
+      const dept = opts?.department || "";
+      setTargetDept(dept);
+      setTargetPosition(opts?.position || "");
+      setCustomManagerName("");
+    }
     setAutoCascade(true);
     setIsAssignModalOpen(true);
   };
 
   // Group / Department Intelligence
   const currentDeptObj = useMemo(
-    () => resolveOrganizationDepartment(targetDept, liveDepartments),
+    () => resolveOrganizationDepartment(targetDept || "مهندسی و طراحی", liveDepartments),
     [targetDept, liveDepartments]
   );
 
@@ -695,7 +736,7 @@ export function AdminOrgChart() {
 
   const handleSelectDepartment = (deptNameOrCode: string) => {
     setTargetDept(deptNameOrCode);
-    const deptObj = resolveOrganizationDepartment(deptNameOrCode);
+    const deptObj = resolveOrganizationDepartment(deptNameOrCode, liveDepartments);
     if (deptObj.roles.length > 0) {
       setTargetPosition(deptObj.roles[0].titleFa);
     }
@@ -787,6 +828,53 @@ export function AdminOrgChart() {
     }
   };
 
+  // Remove User from Department & Position
+  const handleRemoveUserFromDepartment = async () => {
+    if (!assignUser) return;
+    const userName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);
+    const confirmMsg = isRtl
+      ? `آیا از حذف «${userName}» از دپارتمان «${assignUser.department || targetDept}» اطمینان دارید؟`
+      : `Are you sure you want to remove ${userName} from this department?`;
+
+    if (!window.confirm(confirmMsg)) return;
+
+    setIsSubmitting(true);
+    try {
+      const updatedFields = {
+        department: "",
+        jobTitle: "",
+        manager: "",
+        directManager: "",
+      };
+
+      const res = await fetch(`/api/admin/users/${assignUser.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedFields),
+      });
+
+      if (!res.ok) {
+        throw new Error(isRtl ? "خطا در برقراری ارتباط با سرور" : "Server response failed");
+      }
+
+      const clearedUser: User = { ...assignUser, ...updatedFields };
+      setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? clearedUser : u)));
+
+      toast.success(
+        isRtl
+          ? `پرسنل «${userName}» با موفقیت از دپارتمان حذف شد.`
+          : `${userName} was successfully removed from department.`
+      );
+
+      setIsAssignModalOpen(false);
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.message || (isRtl ? "خطا در حذف پرسنل از دپارتمان" : "Failed to remove staff from department"));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="max-w-[1360px] mx-auto w-full space-y-4 animate-in fade-in duration-150">
       {/* ── 1. Document Controlled Metadata Box (شناسنامه مدرک رسمی) ── */}
@@ -854,16 +942,6 @@ export function AdminOrgChart() {
                 <Network className="size-3.5" />
                 <span>{isRtl ? "گراف دپارتمان‌ها" : "Live Dept Graph"}</span>
               </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant={viewMode === "departments" ? "default" : "ghost"}
-                onClick={() => setViewMode("departments")}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <LayoutGrid className="size-3.5" />
-                <span>{isRtl ? "۱۰ دپارتمان (A-J)" : "10 Divisions"}</span>
-              </Button>
             </div>
 
             <Button
@@ -889,7 +967,7 @@ export function AdminOrgChart() {
             placeholder={
               isRtl
                 ? "جستجو در جایگاه‌های چارت، واحدها، سطوح یا نام پرسنل..."
-                : "Search positions, units, tiers, divisions or staff..."
+                : "Search positions, units, tiers or staff..."
             }
             className="ps-9 h-9 bg-background border-border/60 rounded-xl text-xs"
           />
@@ -899,7 +977,7 @@ export function AdminOrgChart() {
           {/* Department Filter */}
           <Combobox
             options={[
-              { value: "all", label: isRtl ? "همه ۱۰ دپارتمان عملیاتی" : "All 10 Departments" },
+              { value: "all", label: isRtl ? "همه دپارتمان‌های عملیاتی" : "All Departments" },
               ...CORPORATE_DIVISIONS.map((d) => ({
                 value: d.id,
                 label: `[${d.letter}] ${isRtl ? d.titleFa : d.titleEn}`,
@@ -956,6 +1034,13 @@ export function AdminOrgChart() {
                     position: "رئیس هیئت مدیره",
                   })
                 }
+                onSelectUser={(u) =>
+                  handleOpenAssignModal({
+                    user: u,
+                    department: "مدیریت ارشد و هیئت مدیره",
+                    position: "رئیس هیئت مدیره",
+                  })
+                }
               />
 
               {/* Direct Reporting Solid Stem */}
@@ -974,6 +1059,13 @@ export function AdminOrgChart() {
                 reportingNote={isRtl ? "گزارش‌دهی مستقیم به رئیس هیئت مدیره" : "Reports to Chairman"}
                 onAssign={() =>
                   handleOpenAssignModal({
+                    department: "مدیریت ارشد و هیئت مدیره",
+                    position: "مدیر عامل",
+                  })
+                }
+                onSelectUser={(u) =>
+                  handleOpenAssignModal({
+                    user: u,
                     department: "مدیریت ارشد و هیئت مدیره",
                     position: "مدیر عامل",
                   })
@@ -1027,9 +1119,31 @@ export function AdminOrgChart() {
 
                         <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
                           {matched.length > 0 ? (
-                            <span className="text-primary font-semibold truncate">
-                              {formatChartPersonName(matched[0], locale, isRtl)}
-                            </span>
+                            <div
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenAssignModal({
+                                  user: matched[0],
+                                  department: "مدیریت ارشد و هیئت مدیره",
+                                  position: unit.titleFa,
+                                });
+                              }}
+                              className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-6 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                              title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
+                            >
+                              <Avatar className="size-4 rounded-full shrink-0">
+                                {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                <AvatarFallback
+                                  className="text-[8px] font-bold text-white uppercase"
+                                  style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
+                                >
+                                  {getChartUserInitial(matched[0], isRtl)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <span className="truncate max-w-[130px] font-bold">
+                                {formatChartPersonName(matched[0], locale, isRtl)}
+                              </span>
+                            </div>
                           ) : (
                             <span className="text-muted-foreground/60 italic">{isRtl ? "خالی" : "Vacant"}</span>
                           )}
@@ -1061,6 +1175,13 @@ export function AdminOrgChart() {
                     position: "معاونت اجرایی",
                   })
                 }
+                onSelectUser={(u) =>
+                  handleOpenAssignModal({
+                    user: u,
+                    department: "مدیریت ارشد و هیئت مدیره",
+                    position: "معاونت اجرایی",
+                  })
+                }
               />
 
               {/* Solid Horizontal Branching Bar to 10 Departments */}
@@ -1082,6 +1203,13 @@ export function AdminOrgChart() {
                       handleOpenAssignModal({
                         department: div.departmentNameFa,
                         position: pos.titleFa,
+                      })
+                    }
+                    onSelectUser={(u, pos) =>
+                      handleOpenAssignModal({
+                        user: u,
+                        department: div.departmentNameFa,
+                        position: pos?.titleFa || u.jobTitle,
                       })
                     }
                   />
@@ -1217,30 +1345,6 @@ export function AdminOrgChart() {
               </div>
             </div>
           )}
-
-          {/* VIEW C: Divisions Card Grid */}
-          {viewMode === "departments" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch animate-in fade-in duration-150">
-              {filteredCorporateDivisions.map((div) => (
-                <DepartmentTreeCard
-                  key={div.id}
-                  division={div}
-                  users={users}
-                  isRtl={isRtl}
-                  locale={locale}
-                  isExpanded={true}
-                  alwaysExpanded={true}
-                  onToggle={() => {}}
-                  onAssignPosition={(pos) =>
-                    handleOpenAssignModal({
-                      department: div.departmentNameFa,
-                      position: pos.titleFa,
-                    })
-                  }
-                />
-              ))}
-            </div>
-          )}
         </div>
 
         {/* ── 4. RIGHT-SIDE COLUMN: 4 Organizational Tiers (طبقه بندی ۴ سطحی چارت - ستون سمت راست) ── */}
@@ -1359,11 +1463,21 @@ export function AdminOrgChart() {
                     const found = users.find((u) => u.id === val);
                     if (found) {
                       setAssignUser(found);
+                      if (!targetDept && found.department) {
+                        setTargetDept(found.department);
+                      }
+                      if (!targetPosition && found.jobTitle) {
+                        setTargetPosition(found.jobTitle);
+                      }
                       setCustomManagerName(found.manager || found.directManager || "");
+                    } else {
+                      setAssignUser(null);
                     }
                   }}
-                  allowClear={false}
+                  allowClear={true}
                   size="sm"
+                  placeholder={isRtl ? "انتخاب پرسنل..." : "Select personnel..."}
+                  searchPlaceholder={isRtl ? "جستجوی پرسنل..." : "Search personnel..."}
                   triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                 />
               </div>
@@ -1373,9 +1487,11 @@ export function AdminOrgChart() {
                 <Combobox
                   options={getOrganizationDepartmentOptions(isRtl, liveDepartments)}
                   value={targetDept}
-                  onChange={(val) => handleSelectDepartment(val)}
-                  allowClear={false}
+                  onChange={(val) => handleSelectDepartment(val || "")}
+                  allowClear={true}
                   size="sm"
+                  placeholder={isRtl ? "انتخاب دپارتمان..." : "Select department..."}
+                  searchPlaceholder={isRtl ? "جستجوی دپارتمان..." : "Search department..."}
                   triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                 />
               </div>
@@ -1458,9 +1574,25 @@ export function AdminOrgChart() {
 
           {/* Footer */}
           <DialogFooter className="m-0 p-4 border-t border-border/40 bg-muted/15 flex flex-row items-center justify-between gap-3 rounded-b-3xl">
-            <span className="text-xs text-muted-foreground font-mono">
-              {currentDeptPersonnel.length} {isRtl ? "پرسنل" : "staff"} • {currentDeptRoles.length} {isRtl ? "نقش" : "roles"}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-muted-foreground font-mono">
+                {currentDeptPersonnel.length} {isRtl ? "پرسنل" : "staff"} • {currentDeptRoles.length} {isRtl ? "نقش" : "roles"}
+              </span>
+
+              {assignUser && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSubmitting}
+                  onClick={handleRemoveUserFromDepartment}
+                  className="rounded-xl text-xs px-3 h-8.5 cursor-pointer border-rose-500/40 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700 font-semibold gap-1.5"
+                >
+                  <UserMinus className="size-3.5" />
+                  <span>{isRtl ? "حذف فرد از دپارتمان" : "Remove from Department"}</span>
+                </Button>
+              )}
+            </div>
 
             <div className="flex items-center gap-2">
               <Button
@@ -1805,6 +1937,7 @@ interface CorporateTopNodeProps {
   tierLabel: string;
   reportingNote?: string;
   onAssign: () => void;
+  onSelectUser?: (user: User) => void;
 }
 
 function CorporateTopNode({
@@ -1818,6 +1951,7 @@ function CorporateTopNode({
   tierLabel,
   reportingNote,
   onAssign,
+  onSelectUser,
 }: CorporateTopNodeProps) {
   return (
     <div className={cn("w-full max-w-lg p-4 rounded-3xl border-2 shadow-xs transition-all", accentClass)}>
@@ -1857,15 +1991,23 @@ function CorporateTopNode({
           {members.map((m) => (
             <div
               key={m.id}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-background/90 border border-border/50 text-[11px] font-semibold shadow-2xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectUser?.(m);
+              }}
+              className="inline-flex items-center gap-1.5 ps-1 pe-2.5 py-1 h-7 rounded-full bg-background/95 border border-border/60 hover:border-primary/60 text-[11px] font-semibold shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+              title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(m, locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(m, locale, isRtl)}`}
             >
-              <Avatar className="size-5 rounded-full">
-                <AvatarImage src={m.avatar} />
-                <AvatarFallback className="text-[9px] font-bold bg-primary/10 text-primary">
-                  {(m.fullNameFa || m.name).slice(0, 2)}
+              <Avatar className="size-5 rounded-full shrink-0">
+                {m.avatar && <AvatarImage src={m.avatar} />}
+                <AvatarFallback
+                  className="text-[9px] font-bold text-white uppercase"
+                  style={{ backgroundColor: getUserAvatarColor(m) }}
+                >
+                  {getChartUserInitial(m, isRtl)}
                 </AvatarFallback>
               </Avatar>
-              <span>{formatChartPersonName(m, locale, isRtl)}</span>
+              <span className="truncate max-w-[180px]">{formatChartPersonName(m, locale, isRtl)}</span>
             </div>
           ))}
         </div>
@@ -1886,6 +2028,7 @@ interface DepartmentTreeCardProps {
   alwaysExpanded?: boolean;
   onToggle: () => void;
   onAssignPosition: (pos: OrgPositionNode) => void;
+  onSelectUser: (user: User, pos?: OrgPositionNode) => void;
 }
 
 function DepartmentTreeCard({
@@ -1897,6 +2040,7 @@ function DepartmentTreeCard({
   alwaysExpanded = false,
   onToggle,
   onAssignPosition,
+  onSelectUser,
 }: DepartmentTreeCardProps) {
   const styles = DIVISION_COLOR_STYLES[division.color];
   const headUsers = useMemo(
@@ -1978,15 +2122,23 @@ function DepartmentTreeCard({
                 {headUsers.map((u) => (
                   <div
                     key={u.id}
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-muted/60 text-[10px] font-bold text-primary"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectUser(u, division.managerNode);
+                    }}
+                    className="inline-flex items-center gap-1.5 ps-1 pe-2.5 py-1 h-7 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[11px] font-bold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                    title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(u, locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(u, locale, isRtl)}`}
                   >
-                    <Avatar className="size-4 rounded-full">
-                      <AvatarImage src={u.avatar} />
-                      <AvatarFallback className="text-[8px] font-bold bg-primary/10 text-primary">
-                        {(u.fullNameFa || u.name).slice(0, 2)}
+                    <Avatar className="size-5 rounded-full shrink-0">
+                      {u.avatar && <AvatarImage src={u.avatar} />}
+                      <AvatarFallback
+                        className="text-[9px] font-bold text-white uppercase"
+                        style={{ backgroundColor: getUserAvatarColor(u) }}
+                      >
+                        {getChartUserInitial(u, isRtl)}
                       </AvatarFallback>
                     </Avatar>
-                    <span>{formatChartPersonName(u, locale, isRtl)}</span>
+                    <span className="truncate max-w-[170px]">{formatChartPersonName(u, locale, isRtl)}</span>
                   </div>
                 ))}
               </div>
@@ -2017,6 +2169,7 @@ function DepartmentTreeCard({
                     isRtl={isRtl}
                     locale={locale}
                     onAssign={() => onAssignPosition(pos)}
+                    onSelectUser={(u) => onSelectUser(u, pos)}
                   />
                 ))}
               </div>
@@ -2057,6 +2210,7 @@ function DepartmentTreeCard({
                       isRtl={isRtl}
                       locale={locale}
                       onAssign={() => onAssignPosition(pos)}
+                      onSelectUser={(u) => onSelectUser(u, pos)}
                     />
                   ))}
                 </div>
@@ -2078,13 +2232,16 @@ function PositionRow({
   isRtl,
   locale,
   onAssign,
+  onSelectUser,
 }: {
   position: OrgPositionNode;
   users: User[];
   isRtl: boolean;
   locale: string;
   onAssign: () => void;
+  onSelectUser: (user: User) => void;
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const matched = useMemo(
     () => matchUsersForKeywords(users, position.matchKeywords),
     [users, position.matchKeywords]
@@ -2092,20 +2249,31 @@ function PositionRow({
 
   const tStyle = getTierStyle(position.tier);
   const isMatrix = position.isMatrixPool || position.reportingLine === "dashed";
+  const visibleMembers = isExpanded ? matched : matched.slice(0, 3);
 
   return (
     <div
-      onClick={onAssign}
+      onClick={() => {
+        if (matched.length > 0) {
+          setIsExpanded((p) => !p);
+        } else {
+          onAssign();
+        }
+      }}
       className={cn(
-        "group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer",
+        "group flex flex-col gap-1.5 p-2 rounded-xl border transition-all cursor-pointer select-none",
         isMatrix
           ? "border-dashed border-primary/40 bg-background/80 hover:bg-background"
           : "bg-background/80 hover:bg-muted/70 border-border/40"
       )}
-      title={isRtl ? "کلیک برای انتصاب پرسنل به این جایگاه" : "Click to assign personnel to this position"}
+      title={
+        matched.length > 0
+          ? (isRtl ? "کلیک برای نمایش کلیه اعضا / جمع کردن" : "Click to view all members / collapse")
+          : (isRtl ? "کلیک برای انتصاب پرسنل به این جایگاه" : "Click to assign personnel to this position")
+      }
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0">
           <Badge variant="outline" className={cn("text-[8px] px-1.5 py-0 font-bold shrink-0", tStyle.badge)}>
             {tStyle.short}
           </Badge>
@@ -2117,32 +2285,71 @@ function PositionRow({
               [Matrix]
             </span>
           )}
+          {matched.length > 0 && (
+            <span className="text-[9px] text-muted-foreground font-mono shrink-0 fa-num">
+              ({matched.length})
+            </span>
+          )}
         </div>
 
-        {matched.length > 0 ? (
-          <div className="flex flex-wrap gap-1 mt-0.5">
-            {matched.slice(0, 3).map((u) => (
-              <span
-                key={u.id}
-                className="text-[10px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded"
-              >
-                {formatChartPersonName(u, locale, isRtl)}
-              </span>
-            ))}
-            {matched.length > 3 && (
-              <span className="text-[10px] text-muted-foreground font-medium fa-num">
-                +{matched.length - 3}
-              </span>
-            )}
-          </div>
-        ) : (
-          <span className="text-[10px] text-muted-foreground/70 block truncate mt-0.5">
-            {isRtl ? position.subtitleFa : position.subtitleEn}
-          </span>
-        )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          onClick={(e) => {
+            e.stopPropagation();
+            onAssign();
+          }}
+          className="size-6 rounded-lg text-muted-foreground/50 hover:text-primary hover:bg-primary/10 shrink-0 cursor-pointer"
+          title={isRtl ? "افزودن فرد جدید به این جایگاه" : "Add new person to this position"}
+        >
+          <UserPlus className="size-3.5" />
+        </Button>
       </div>
 
-      <UserPlus className="size-3 text-muted-foreground/40 group-hover:text-primary shrink-0 transition-colors" />
+      {matched.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {visibleMembers.map((u) => (
+            <div
+              key={u.id}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectUser(u);
+              }}
+              className="inline-flex items-center gap-1.5 ps-1 pe-2.5 py-1 h-7 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[11px] font-semibold shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+              title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(u, locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(u, locale, isRtl)}`}
+            >
+              <Avatar className="size-5 rounded-full shrink-0">
+                {u.avatar && <AvatarImage src={u.avatar} />}
+                <AvatarFallback
+                  className="text-[9px] font-bold text-white uppercase"
+                  style={{ backgroundColor: getUserAvatarColor(u) }}
+                >
+                  {getChartUserInitial(u, isRtl)}
+                </AvatarFallback>
+              </Avatar>
+              <span className="truncate max-w-[160px]">{formatChartPersonName(u, locale, isRtl)}</span>
+            </div>
+          ))}
+
+          {matched.length > 3 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsExpanded((prev) => !prev);
+              }}
+              className="text-[10px] text-primary hover:text-primary/80 font-bold bg-primary/10 hover:bg-primary/20 px-2 py-1 rounded-full cursor-pointer transition-colors fa-num"
+            >
+              {isExpanded ? (isRtl ? "نمایش کمتر" : "Show less") : `+${matched.length - 3}`}
+            </button>
+          )}
+        </div>
+      ) : (
+        <span className="text-[10px] text-muted-foreground/70 block truncate">
+          {isRtl ? position.subtitleFa : position.subtitleEn}
+        </span>
+      )}
     </div>
   );
 }
