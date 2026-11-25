@@ -1197,47 +1197,34 @@ export function AdminOrgChart() {
                   )}
                 </div>
 
-                {/* Department Navigation Filter Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar py-0.5">
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant={selectedLiveDeptId === "all" ? "default" : "outline"}
-                    onClick={() => setSelectedLiveDeptId("all")}
-                    className="h-7.5 px-3 rounded-xl text-[11px] font-semibold cursor-pointer gap-1.5 shrink-0"
-                  >
-                    <span>{isRtl ? "همه بخش‌ها" : "All"}</span>
-                    <Badge variant="secondary" className="text-[9px] h-4 px-1 font-medium fa-num">
-                      {liveDepartments.length}
-                    </Badge>
-                  </Button>
-                  {liveDepartments.map((dept) => {
-                    const isActive = selectedLiveDeptId === dept.id;
-                    return (
-                      <Button
-                        key={dept.id}
-                        type="button"
-                        size="xs"
-                        variant={isActive ? "default" : "outline"}
-                        onClick={() => setSelectedLiveDeptId(dept.id)}
-                        className={cn(
-                          "h-7.5 px-2.5 rounded-xl text-[11px] font-semibold cursor-pointer gap-1.5 shrink-0",
-                          !isActive && "bg-background/80 hover:bg-muted"
-                        )}
-                      >
-                        <span className="font-mono text-[10px] opacity-80">{dept.code}</span>
-                        <span>{isRtl ? dept.nameFa : dept.nameEn}</span>
-                        <Badge variant="secondary" className="text-[9px] h-4 px-1 font-medium fa-num">
-                          {dept.roles?.length || 0}
-                        </Badge>
-                      </Button>
-                    );
-                  })}
+                {/* Department Filter Combobox */}
+                <div className="w-full sm:w-72 shrink-0">
+                  <Combobox
+                    options={[
+                      {
+                        value: "all",
+                        label: isRtl ? "همه بخش‌ها و دپارتمان‌ها" : "All Departments",
+                        hint: `${liveDepartments.length} ${isRtl ? "بخش" : "depts"}`,
+                      },
+                      ...liveDepartments.map((dept) => ({
+                        value: dept.id,
+                        label: isRtl ? `${dept.code} - ${dept.nameFa}` : `${dept.code} - ${dept.nameEn}`,
+                        hint: `${dept.roles?.length || 0} ${isRtl ? "سمت" : "roles"}`,
+                      })),
+                    ]}
+                    value={selectedLiveDeptId}
+                    onChange={(val) => setSelectedLiveDeptId(val || "all")}
+                    allowClear={false}
+                    size="sm"
+                    placeholder={isRtl ? "انتخاب دپارتمان..." : "Select department..."}
+                    searchPlaceholder={isRtl ? "جستجوی دپارتمان..." : "Search department..."}
+                    triggerClassName="w-full h-9 rounded-xl bg-background/80 border-border/60 text-xs font-semibold justify-between"
+                  />
                 </div>
               </div>
 
               {/* Departments Grid - PURE ROLES (NO USERS / ASSIGNMENTS) */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
+              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 items-stretch">
                 {liveDepartments
                   .filter((dept) => {
                     if (selectedLiveDeptId !== "all" && dept.id !== selectedLiveDeptId) return false;
@@ -1365,89 +1352,74 @@ export function AdminOrgChart() {
         </div>
 
         {/* ── 4. RIGHT-SIDE COLUMN: 4 Organizational Tiers (طبقه بندی ۴ سطحی چارت - ستون سمت راست) ── */}
-        <aside className="w-full lg:w-80 shrink-0 space-y-3 sticky top-4">
-          <div className="p-4 rounded-3xl bg-card border-2 border-border/60 shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Layers className="size-4 text-primary" />
-                <h3 className="text-xs font-extrabold text-foreground tracking-tight">
-                  {isRtl ? "طبقات ۴ سطحی چارت" : "4 Organizational Tiers"}
-                </h3>
-              </div>
-              {selectedTierFilter !== "all" && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedTierFilter("all")}
-                  className="text-[10px] text-primary hover:underline font-semibold cursor-pointer"
-                >
-                  {isRtl ? "نمایش همه" : "Show All"}
-                </button>
-              )}
-            </div>
-
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              {isRtl
-                ? "ساختار سازمانی رسمی یوروسلات پارس در ۴ سطح ارشد، مدیریتی، کارشناسی و کارگری تفکیک گردیده است. برای فیلتر یا هایلایت، روی هر سطح کلیک کنید:"
-                : "The corporate hierarchy is classified into 4 functional tiers. Click any tier below to filter:"}
-            </p>
-
-            {/* 4 Tiers List */}
-            <div className="space-y-2">
-              {ORGANIZATIONAL_TIERS.map((tierDef) => {
-                const isSelected = selectedTierFilter === tierDef.tier;
-                return (
-                  <div
-                    key={tierDef.tier}
-                    onClick={() => setSelectedTierFilter(isSelected ? "all" : tierDef.tier)}
-                    className={cn(
-                      "p-3 rounded-2xl border transition-all cursor-pointer relative overflow-hidden select-none",
-                      tierDef.borderClass,
-                      tierDef.bgClass,
-                      isSelected ? "ring-2 ring-primary shadow-sm" : "hover:border-primary/50"
-                    )}
+        {viewMode !== "live" && (
+          <aside className="w-full lg:w-80 shrink-0 space-y-3 sticky top-4">
+            <div className="p-4 rounded-3xl bg-card border-2 border-border/60 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Layers className="size-4 text-primary" />
+                  <h3 className="text-xs font-extrabold text-foreground tracking-tight">
+                    {isRtl ? "طبقات ۴ سطحی چارت" : "4 Organizational Tiers"}
+                  </h3>
+                </div>
+                {selectedTierFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTierFilter("all")}
+                    className="text-[10px] text-primary hover:underline font-semibold cursor-pointer"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 font-bold", tierDef.badgeClass)}>
-                            Tier {tierDef.tier}
-                          </Badge>
-                          <span className={cn("text-xs font-bold truncate", tierDef.colorClass)}>
-                            {isRtl ? tierDef.titleFa : tierDef.titleEn}
-                          </span>
-                        </div>
-                        <p className="text-[10px] text-muted-foreground line-clamp-2">
-                          {isRtl ? tierDef.subtitleFa : tierDef.subtitleEn}
-                        </p>
-                      </div>
+                    {isRtl ? "نمایش همه" : "Show All"}
+                  </button>
+                )}
+              </div>
 
-                      {isSelected && (
-                        <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {isRtl
+                  ? "ساختار سازمانی رسمی یوروسلات پارس در ۴ سطح ارشد، مدیریتی، کارشناسی و کارگری تفکیک گردیده است. برای فیلتر یا هایلایت، روی هر سطح کلیک کنید:"
+                  : "The corporate hierarchy is classified into 4 functional tiers. Click any tier below to filter:"}
+              </p>
+
+              {/* 4 Tiers List */}
+              <div className="space-y-2">
+                {ORGANIZATIONAL_TIERS.map((tierDef) => {
+                  const isSelected = selectedTierFilter === tierDef.tier;
+                  return (
+                    <div
+                      key={tierDef.tier}
+                      onClick={() => setSelectedTierFilter(isSelected ? "all" : tierDef.tier)}
+                      className={cn(
+                        "p-3 rounded-2xl border transition-all cursor-pointer relative overflow-hidden select-none",
+                        tierDef.borderClass,
+                        tierDef.bgClass,
+                        isSelected ? "ring-2 ring-primary shadow-sm" : "hover:border-primary/50"
                       )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 font-bold", tierDef.badgeClass)}>
+                              Tier {tierDef.tier}
+                            </Badge>
+                            <span className={cn("text-xs font-bold truncate", tierDef.colorClass)}>
+                              {isRtl ? tierDef.titleFa : tierDef.titleEn}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground line-clamp-2">
+                            {isRtl ? tierDef.subtitleFa : tierDef.subtitleEn}
+                          </p>
+                        </div>
 
-            {/* Reporting Line Legend */}
-            <div className="pt-3 border-t border-border/40 space-y-2">
-              <span className="text-[10px] font-bold text-foreground block">
-                {isRtl ? "راهنمای خطوط ارتباطی و گزارش‌دهی:" : "Reporting Lines Legend:"}
-              </span>
-              <div className="space-y-1.5 text-[10px] text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-0.5 bg-foreground/70 shrink-0" />
-                  <span>{isRtl ? "خط مستقیم (Solid) = گزارش‌دهی مستقیم سازمانی" : "Solid Line = Direct Reporting"}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-0.5 border-t-2 border-dashed border-primary shrink-0" />
-                  <span>{isRtl ? "خط چین (Dashed) = ارتباط ماتریسی / پروژه‌ای" : "Dashed Line = Matrix / Project Pool"}</span>
-                </div>
+                        {isSelected && (
+                          <CheckCircle2 className="size-4 text-primary shrink-0 mt-0.5" />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
 
       {/* ── 5. Corporate Position Assignment Modal ── */}
@@ -2455,9 +2427,11 @@ function CorporateDepartmentRegistryCard({
                 {dept.code}
               </Badge>
             </div>
-            <p className="text-[11px] text-muted-foreground truncate font-normal mt-0.5" dir="ltr">
-              {dept.nameEn}
-            </p>
+            {isRtl && dept.nameEn && (
+              <p className="text-[11px] text-muted-foreground truncate font-normal mt-0.5 font-sans" dir="ltr">
+                {dept.nameEn}
+              </p>
+            )}
           </div>
         </div>
 
@@ -2533,8 +2507,11 @@ function CorporateDepartmentRegistryCard({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-foreground truncate block" title={role.titleFa}>
-                            {role.titleFa}
+                          <span
+                            className="text-xs font-bold text-foreground truncate block"
+                            title={isRtl ? (role.titleEn ? `${role.titleFa} | ${role.titleEn}` : role.titleFa) : (role.titleEn || role.titleFa)}
+                          >
+                            {isRtl ? role.titleFa : (role.titleEn || role.titleFa)}
                           </span>
                           {role.isManagerial && (
                             <Badge variant="outline" className="text-[8px] h-3.5 px-1 py-0 font-normal bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30">
@@ -2542,9 +2519,11 @@ function CorporateDepartmentRegistryCard({
                             </Badge>
                           )}
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-normal truncate block mt-0.5" dir="ltr" title={role.titleEn}>
-                          {role.titleEn}
-                        </span>
+                        {isRtl && role.titleEn && (
+                          <span className="text-[10px] text-muted-foreground font-normal truncate block mt-0.5 font-sans" dir="ltr" title={role.titleEn}>
+                            {role.titleEn}
+                          </span>
+                        )}
                       </div>
 
                       {/* Action buttons on role */}
