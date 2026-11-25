@@ -832,10 +832,10 @@ export function AdminOrgChart() {
             </div>
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-mono font-extrabold uppercase tracking-wider text-primary">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">
                   {ORG_CHART_METADATA.companyNameEn} | {ORG_CHART_METADATA.companyNameFa}
                 </span>
-                <Badge variant="outline" className="text-[10px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
+                <Badge variant="outline" className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
                   <BadgeCheck className="size-3 me-1" />
                   <span>{isRtl ? ORG_CHART_METADATA.controlStatusFa : ORG_CHART_METADATA.controlStatusEn}</span>
                 </Badge>
@@ -846,28 +846,18 @@ export function AdminOrgChart() {
               </h1>
 
               {/* Exact Metadata Grid */}
-              <div className="flex items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground flex-wrap font-mono">
+              <div className="flex items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground flex-wrap font-medium">
                 <span className="inline-flex items-center gap-1 font-semibold text-foreground/90">
                   <FileText className="size-3 text-primary" />
                   <span>Doc. No:</span>
-                  <span className="text-primary font-bold">{ORG_CHART_METADATA.documentNo}</span>
+                  <span className="text-primary font-bold font-mono">{ORG_CHART_METADATA.documentNo}</span>
                 </span>
-                <span>•</span>
-                <span>Code No: <strong className="text-foreground">{ORG_CHART_METADATA.codeNo}</strong></span>
-                <span>•</span>
-                <span>Rev: <strong className="text-foreground">{ORG_CHART_METADATA.revision}</strong></span>
-                <span>•</span>
-                <span>Issue Date: <strong className="text-foreground">{ORG_CHART_METADATA.issueDateGregorian} ({ORG_CHART_METADATA.issueDateJalali})</strong></span>
-                <span>•</span>
-                <a
-                  href={ORG_CHART_METADATA.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-primary hover:underline font-semibold"
-                >
-                  <span>euroslotpars.com</span>
-                  <ExternalLink className="size-3" />
-                </a>
+                <span className="text-border">•</span>
+                <span>Code No: <strong className="text-foreground font-mono">{ORG_CHART_METADATA.codeNo}</strong></span>
+                <span className="text-border">•</span>
+                <span>Rev: <strong className="text-foreground font-mono">{ORG_CHART_METADATA.revision}</strong></span>
+                <span className="text-border">•</span>
+                <span>Issue Date: <strong className="text-foreground">{ORG_CHART_METADATA.issueDateGregorian}</strong> <span className="opacity-80">({ORG_CHART_METADATA.issueDateJalali})</span></span>
               </div>
             </div>
           </div>
@@ -1042,7 +1032,7 @@ export function AdminOrgChart() {
                       {isRtl ? "واحدهای ستادی و مشاوره‌ای متصل به مدیرعامل" : "Advisory & Staff Units (Connected to CEO)"}
                     </Badge>
                   </div>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="text-[10px] text-muted-foreground font-medium">
                     3 Staff Units • Direct Advisory Lines
                   </span>
                 </div>
@@ -1067,7 +1057,7 @@ export function AdminOrgChart() {
                             <span className="text-[11px] font-bold text-foreground truncate">
                               {isRtl ? unit.titleFa : unit.titleEn}
                             </span>
-                            <Badge variant="outline" className={cn("text-[8px] font-mono px-1 py-0", tStyle.badge)}>
+                            <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
                               {tStyle.short}
                             </Badge>
                           </div>
@@ -1152,7 +1142,7 @@ export function AdminOrgChart() {
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className="text-[10px] font-mono bg-primary/10 text-primary border-primary/25 font-bold">
+                      <Badge variant="outline" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/25 tracking-wide">
                         SINGLE SOURCE OF TRUTH
                       </Badge>
                       <h2 className="text-sm sm:text-base font-bold text-foreground">
@@ -1168,7 +1158,7 @@ export function AdminOrgChart() {
                 </div>
 
                 <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-                  <div className="px-3 py-1.5 rounded-2xl bg-muted/30 border border-border/40 text-xs font-mono fa-num text-muted-foreground">
+                  <div className="px-3 py-1.5 rounded-2xl bg-muted/30 border border-border/40 text-xs font-medium fa-num text-muted-foreground">
                     <span className="font-bold text-foreground">{liveDepartments.length}</span> {isRtl ? "دپارتمان" : "Depts"} •{" "}
                     <span className="font-bold text-foreground">{liveRoles.length}</span> {isRtl ? "سمت سازمانی" : "Roles"}
                   </div>
@@ -1217,7 +1207,7 @@ export function AdminOrgChart() {
                     className="h-7.5 px-3 rounded-xl text-[11px] font-semibold cursor-pointer gap-1.5 shrink-0"
                   >
                     <span>{isRtl ? "همه بخش‌ها" : "All"}</span>
-                    <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono fa-num">
+                    <Badge variant="secondary" className="text-[9px] h-4 px-1 font-medium fa-num">
                       {liveDepartments.length}
                     </Badge>
                   </Button>
@@ -1237,7 +1227,7 @@ export function AdminOrgChart() {
                       >
                         <span className="font-mono text-[10px] opacity-80">{dept.code}</span>
                         <span>{isRtl ? dept.nameFa : dept.nameEn}</span>
-                        <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono fa-num">
+                        <Badge variant="secondary" className="text-[9px] h-4 px-1 font-medium fa-num">
                           {dept.roles?.length || 0}
                         </Badge>
                       </Button>
@@ -1313,7 +1303,7 @@ export function AdminOrgChart() {
                 <span className="text-xs font-bold text-foreground">
                   {isRtl ? "راهنمای پرسنل و انتصاب‌های سازمانی" : "Personnel Directory & Corporate Assignments"}
                 </span>
-                <span className="text-[11px] text-muted-foreground font-mono fa-num">
+                <span className="text-[11px] text-muted-foreground font-medium fa-num">
                   {filteredUsers.length} {isRtl ? "پرسنل منطبق" : "Matched"}
                 </span>
               </div>
@@ -1353,7 +1343,7 @@ export function AdminOrgChart() {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <Badge variant="outline" className={cn("text-[10px] font-mono", tStyle.color)}>
+                        <Badge variant="outline" className={cn("text-[10px] font-bold", tStyle.color)}>
                           {tStyle.label}
                         </Badge>
                         <Button
@@ -1419,7 +1409,7 @@ export function AdminOrgChart() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="outline" className={cn("text-[9px] font-mono px-1.5 py-0 font-bold", tierDef.badgeClass)}>
+                          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 font-bold", tierDef.badgeClass)}>
                             Tier {tierDef.tier}
                           </Badge>
                           <span className={cn("text-xs font-bold truncate", tierDef.colorClass)}>
@@ -1956,7 +1946,7 @@ function CorporateTopNode({
   return (
     <div className={cn("w-full max-w-lg p-4 rounded-3xl border-2 shadow-xs transition-all", accentClass)}>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <Badge variant="outline" className={cn("text-[10px] font-extrabold gap-1 font-mono uppercase", badgeClass)}>
+        <Badge variant="outline" className={cn("text-[10px] font-bold gap-1 uppercase", badgeClass)}>
           <Icon className="size-3" />
           <span>{tierLabel}</span>
         </Badge>
@@ -1980,7 +1970,7 @@ function CorporateTopNode({
           {isRtl ? node.subtitleFa : node.subtitleEn}
         </p>
         {reportingNote && (
-          <span className="text-[10px] text-primary/80 font-mono block pt-0.5">
+          <span className="text-[10px] text-primary/90 font-medium block pt-0.5">
             {reportingNote}
           </span>
         )}
@@ -2051,7 +2041,7 @@ function DepartmentTreeCard({
       <div className={cn("p-4 border-b border-border/40", styles.bg)}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className={cn("size-8 rounded-xl border flex items-center justify-center shrink-0 font-mono font-extrabold text-xs", styles.badge)}>
+            <div className={cn("size-8 rounded-xl border flex items-center justify-center shrink-0 font-bold text-xs", styles.badge)}>
               {division.letter || division.code.slice(0, 2)}
             </div>
             <div className="min-w-0">
@@ -2059,7 +2049,7 @@ function DepartmentTreeCard({
                 <h3 className="text-xs sm:text-sm font-extrabold text-foreground truncate">
                   {isRtl ? division.titleFa : division.titleEn}
                 </h3>
-                <Badge variant="outline" className={cn("text-[9px] font-mono px-1.5 py-0 font-bold", styles.badge)}>
+                <Badge variant="outline" className={cn("text-[9px] font-bold px-1.5 py-0", styles.badge)}>
                   {division.code}
                 </Badge>
               </div>
@@ -2088,7 +2078,7 @@ function DepartmentTreeCard({
           <div className="mt-3 p-2.5 rounded-2xl bg-background/95 border border-border/60 shadow-2xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Badge variant="outline" className="text-[8px] font-mono px-1.5 py-0 bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 font-bold shrink-0">
+                <Badge variant="outline" className="text-[8px] font-bold px-1.5 py-0 bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 shrink-0">
                   Tier 2
                 </Badge>
                 <span className="text-[11px] font-bold text-foreground truncate">
@@ -2176,7 +2166,7 @@ function DepartmentTreeCard({
                     <span>{isRtl ? sub.titleFa : sub.titleEn}</span>
                   </span>
                   {isMatrix && (
-                    <Badge variant="outline" className="text-[8px] font-mono bg-primary/10 text-primary border-primary/30 font-bold shrink-0">
+                    <Badge variant="outline" className="text-[8px] font-bold bg-primary/10 text-primary border-primary/30 shrink-0">
                       {isRtl ? "واحد ماتریسی (Dashed)" : "Matrix Pool (Dashed)"}
                     </Badge>
                   )}
@@ -2240,14 +2230,14 @@ function PositionRow({
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <Badge variant="outline" className={cn("text-[8px] font-mono px-1 py-0 font-bold shrink-0", tStyle.badge)}>
+          <Badge variant="outline" className={cn("text-[8px] px-1.5 py-0 font-bold shrink-0", tStyle.badge)}>
             {tStyle.short}
           </Badge>
           <span className="text-[11px] font-semibold text-foreground truncate">
             {isRtl ? position.titleFa : position.titleEn}
           </span>
           {isMatrix && (
-            <span className="text-[8px] text-primary font-mono shrink-0">
+            <span className="text-[8px] text-primary font-semibold shrink-0">
               [Matrix]
             </span>
           )}
@@ -2264,7 +2254,7 @@ function PositionRow({
               </span>
             ))}
             {matched.length > 3 && (
-              <span className="text-[10px] text-muted-foreground font-mono fa-num">
+              <span className="text-[10px] text-muted-foreground font-medium fa-num">
                 +{matched.length - 3}
               </span>
             )}
@@ -2453,7 +2443,7 @@ function CorporateDepartmentRegistryCard({
       {/* Department Header */}
       <div className="p-4 border-b border-border/40 bg-muted/20 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-2xl bg-background border border-border/70 flex items-center justify-center font-mono font-bold text-xs shrink-0 shadow-2xs">
+          <div className="size-10 rounded-2xl bg-background border border-border/70 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
             <span className="text-primary">{dept.code}</span>
           </div>
           <div className="min-w-0">
@@ -2461,7 +2451,7 @@ function CorporateDepartmentRegistryCard({
               <h3 className="text-sm font-bold text-foreground truncate">
                 {isRtl ? dept.nameFa : dept.nameEn}
               </h3>
-              <Badge variant="outline" className={cn("text-[9px] font-mono px-1.5 py-0 h-4 rounded-full", dept.badgeClass)}>
+              <Badge variant="outline" className={cn("text-[9px] font-bold px-1.5 py-0 h-4 rounded-full", dept.badgeClass)}>
                 {dept.code}
               </Badge>
             </div>
@@ -2473,7 +2463,7 @@ function CorporateDepartmentRegistryCard({
 
         {/* Header Action Buttons */}
         <div className="flex items-center gap-1 shrink-0">
-          <Badge variant="secondary" className="text-[10px] font-mono fa-num px-2 py-0.5 rounded-full me-1">
+          <Badge variant="secondary" className="text-[10px] font-medium fa-num px-2 py-0.5 rounded-full me-1">
             {roles.length} {isRtl ? "سمت" : "roles"}
           </Badge>
 
@@ -2530,7 +2520,7 @@ function CorporateDepartmentRegistryCard({
                     <GroupIcon className="size-3.5 text-primary" />
                     <span>{isRtl ? group.titleFa : group.titleEn}</span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground font-mono fa-num">
+                  <span className="text-[10px] text-muted-foreground font-medium fa-num">
                     {group.roles.length}
                   </span>
                 </div>
