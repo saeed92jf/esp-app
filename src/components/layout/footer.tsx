@@ -137,6 +137,8 @@ export function Footer({
 
   return (
     <footer
+      id="esp-footer"
+      data-slot="app-footer"
       className={cn(
         'w-full mt-auto relative text-xs select-none flex flex-col h-[var(--footer-height)] min-h-[var(--footer-height)] max-h-[var(--footer-height)] shrink-0 justify-center border-none z-20 px-3 sm:px-8 box-border overflow-hidden transition-colors -mt-px',
         isTransparent

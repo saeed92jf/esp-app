@@ -35,7 +35,6 @@ export function GlobalQuickActions() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [activeModalId, setActiveModalId] = useState<string | null>(null);
-  const [isScrollToTopVisible, setIsScrollToTopVisible] = useState(false);
   const [footerPushUp, setFooterPushUp] = useState(0);
   const [openIssuesCount, setOpenIssuesCount] = useState<number>(0);
   const [openSupportCount, setOpenSupportCount] = useState<number>(0);
@@ -134,11 +133,8 @@ export function GlobalQuickActions() {
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
 
-        // 1. Track ScrollToTop appearance (scroll > 400px)
-        setIsScrollToTopVisible(window.scrollY > 400);
-
-        // 2. Detect footer collision to elevate smoothly without lag
-        const footer = document.querySelector("footer");
+        // Detect footer collision to elevate smoothly without lag
+        const footer = document.querySelector("footer, [data-slot='app-footer'], #esp-footer");
         if (footer) {
           const rect = footer.getBoundingClientRect();
           const windowHeight = window.innerHeight;
@@ -156,11 +152,11 @@ export function GlobalQuickActions() {
     };
 
     handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
     window.addEventListener("resize", handleScroll, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
       window.removeEventListener("resize", handleScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
@@ -247,9 +243,6 @@ export function GlobalQuickActions() {
     return null;
   }
 
-  // When ScrollToTop is visible, push Issue Center up by 60px (48px size + 12px gap)
-  const baseBottom = isScrollToTopVisible ? "84px" : "24px";
-
   return (
     <>
       <div
@@ -257,14 +250,13 @@ export function GlobalQuickActions() {
         ref={containerRef}
         dir="ltr"
         style={{
-          bottom: baseBottom,
+          bottom: "24px",
           transform: footerPushUp > 0 ? `translate3d(0, -${footerPushUp}px, 0)` : undefined,
           willChange: footerPushUp > 0 ? "transform" : "auto",
         }}
         className={cn(
           "fixed z-50 select-none print:hidden flex flex-col",
-          isRtl ? "left-6 items-start" : "right-6 items-end",
-          "transition-[bottom] duration-200 ease-out"
+          isRtl ? "right-6 items-end" : "left-6 items-start"
         )}
       >
         {/* Borderless Popup Menu with Softer Gentle Shadow & Neutral Icons */}
@@ -278,7 +270,7 @@ export function GlobalQuickActions() {
               dir={isRtl ? "rtl" : "ltr"}
               className={cn(
                 isSuperAdmin ? "mb-2" : "mb-1.5",
-                isRtl ? "origin-bottom-left" : "origin-bottom-right",
+                isRtl ? "origin-bottom-right" : "origin-bottom-left",
                 "w-[244px] sm:w-[264px] rounded-2xl bg-card/95 dark:bg-card/95 backdrop-blur-xl p-1.5 flex flex-col gap-0.5 overflow-hidden",
                 "border border-border/40 ring-0",
                 "shadow-[0_12px_36px_-6px_rgba(0,0,0,0.08),0_4px_16px_-2px_rgba(0,0,0,0.04)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.5)]"
@@ -419,8 +411,8 @@ export function GlobalQuickActions() {
               className={cn(
                 "flex items-center h-full w-full select-none",
                 isRtl
-                  ? "flex-row ps-2.5 pe-3.5 gap-2"
-                  : "flex-row-reverse pe-2.5 ps-3.5 gap-2"
+                  ? "flex-row-reverse pe-2.5 ps-3.5 gap-2"
+                  : "flex-row ps-2.5 pe-3.5 gap-2"
               )}
             >
               {/* Concentric, larger ESP CORE Icon: size-7.5 (30px) */}

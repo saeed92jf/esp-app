@@ -23,6 +23,8 @@ export function SearchFooter({ startOffsetClass, className }: SearchFooterProps)
 
   return (
     <footer
+      id="esp-search-footer"
+      data-slot="app-footer"
       aria-label="Search Results Footer"
       className={cn(
         "mt-auto w-full select-none bg-muted/40 text-muted-foreground border-t border-border text-[13px] transition-colors",

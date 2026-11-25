@@ -17,11 +17,11 @@ export function ScrollToTop() {
       rafId = window.requestAnimationFrame(() => {
         rafId = null;
 
-        // Show button when user scrolls down 400px
-        setIsVisible(window.scrollY > 400);
+        // Show button when user scrolls down 300px
+        setIsVisible(window.scrollY > 300);
 
         // Detect footer collision to push button up via zero-lag GPU transform
-        const footer = document.querySelector("footer");
+        const footer = document.querySelector("footer, [data-slot='app-footer'], #esp-footer");
         if (footer) {
           const footerRect = footer.getBoundingClientRect();
           const windowHeight = window.innerHeight;
@@ -38,10 +38,12 @@ export function ScrollToTop() {
       });
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
     handleScroll(); // Check on mount
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+      window.removeEventListener("resize", handleScroll);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -54,25 +56,29 @@ export function ScrollToTop() {
   };
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.button
-          initial={{ opacity: 0, scale: 0.5, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.5, y: 20 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          onClick={scrollToTop}
-          style={{
-            bottom: "24px",
-            transform: footerPushUp > 0 ? `translate3d(0, -${footerPushUp}px, 0)` : undefined,
-            willChange: footerPushUp > 0 ? "transform" : "auto",
-          }}
-          className="fixed end-6 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-background/60 backdrop-blur-xl border border-border/50 text-foreground shadow-lg hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_0_20px_rgba(var(--primary),0.5)] transition-[color,background-color,border-color,box-shadow,opacity] duration-150 group"
-          aria-label="Scroll to top"
-        >
-          <ChevronUp className="size-6 stroke-[1.5]" />
-        </motion.button>
-      )}
-    </AnimatePresence>
+    <div
+      className="fixed end-6 z-50 pointer-events-none select-none print:hidden"
+      style={{
+        bottom: "24px",
+        transform: footerPushUp > 0 ? `translate3d(0, -${footerPushUp}px, 0)` : undefined,
+        willChange: footerPushUp > 0 ? "transform" : "auto",
+      }}
+    >
+      <AnimatePresence>
+        {isVisible && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.5, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.5, y: 16 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            onClick={scrollToTop}
+            className="pointer-events-auto flex items-center justify-center w-12 h-12 rounded-full bg-background/80 dark:bg-card/90 backdrop-blur-xl border border-border/60 text-foreground shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_6px_20px_rgba(var(--primary),0.35)] transition-all duration-150 cursor-pointer active:scale-95 group"
+            aria-label="Scroll to top"
+          >
+            <ChevronUp className="size-6 stroke-[2]" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
