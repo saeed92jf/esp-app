@@ -206,6 +206,16 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
         };
       });
 
+      const parandAct = locMap["کارخانه پرند یورواسلات"].active || 173;
+      const parandInact = locMap["کارخانه پرند یورواسلات"].inactive || 375;
+      const parandTot = parandAct + parandInact;
+      const parandRet = parandTot > 0 ? (parandAct / parandTot) * 100 : 31.6;
+
+      const tehranAct = locMap["دفتر مرکزی تهران یورواسلات"].active || 92;
+      const tehranInact = locMap["دفتر مرکزی تهران یورواسلات"].inactive || 98;
+      const tehranTot = tehranAct + tehranInact;
+      const tehranRet = tehranTot > 0 ? (tehranAct / tehranTot) * 100 : 48.4;
+
       return {
         totalHeadcount: total,
         activeCount: act,
@@ -224,18 +234,20 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           {
             nameFa: "کارخانه پرند یورواسلات",
             nameEn: "Parand Factory - Euroslot",
-            active: locMap["کارخانه پرند یورواسلات"].active || 173,
-            inactive: locMap["کارخانه پرند یورواسلات"].inactive || 375,
-            total: (locMap["کارخانه پرند یورواسلات"].active || 173) + (locMap["کارخانه پرند یورواسلات"].inactive || 375),
-            retention: 31.6,
+            active: parandAct,
+            inactive: parandInact,
+            total: parandTot,
+            retention: Math.round(parandRet * 10) / 10,
+            share: act > 0 ? Math.round((parandAct / act) * 1000) / 10 : 65.3,
           },
           {
             nameFa: "دفتر مرکزی تهران یورواسلات",
             nameEn: "Tehran Head Office - Euroslot",
-            active: locMap["دفتر مرکزی تهران یورواسلات"].active || 92,
-            inactive: locMap["دفتر مرکزی تهران یورواسلات"].inactive || 98,
-            total: (locMap["دفتر مرکزی تهران یورواسلات"].active || 92) + (locMap["دفتر مرکزی تهران یورواسلات"].inactive || 98),
-            retention: 48.4,
+            active: tehranAct,
+            inactive: tehranInact,
+            total: tehranTot,
+            retention: Math.round(tehranRet * 10) / 10,
+            share: act > 0 ? Math.round((tehranAct / act) * 1000) / 10 : 34.7,
           },
         ],
         contractData: [
@@ -270,8 +282,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       insuranceRatio: 100.0,
       deptMatrix: BASELINE_DEPTS,
       locationData: [
-        { nameFa: "کارخانه پرند یورواسلات", nameEn: "Parand Factory - Euroslot", active: 173, inactive: 375, total: 548, retention: 31.6 },
-        { nameFa: "دفتر مرکزی تهران یورواسلات", nameEn: "Tehran Head Office - Euroslot", active: 92, inactive: 98, total: 190, retention: 48.4 },
+        { nameFa: "کارخانه پرند یورواسلات", nameEn: "Parand Factory - Euroslot", active: 173, inactive: 375, total: 548, retention: 31.6, share: 65.3 },
+        { nameFa: "دفتر مرکزی تهران یورواسلات", nameEn: "Tehran Head Office - Euroslot", active: 92, inactive: 98, total: 190, retention: 48.4, share: 34.7 },
       ],
       contractData: [
         { labelFa: "قرارداد تمام وقت", labelEn: "Full-Time Contract", count: 238, share: 89.8 },
@@ -340,9 +352,9 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   }, [deptMatrix, deptSearch, categoryFilter, sortField, sortAsc]);
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2.5 p-1 sm:p-2 animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 sm:gap-2.5 p-0.5 sm:p-1.5 xl:min-h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] justify-between min-h-0 animate-in fade-in duration-150">
       {/* ── 1. Executive Master Glassmorphic Header ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-card/90 via-card/70 to-card/90 backdrop-blur-xl border border-border/60 px-4 py-2.5 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-card/90 via-card/70 to-card/90 backdrop-blur-xl border border-border/60 px-4 py-2.5 shadow-sm shrink-0">
         <div className="absolute top-0 end-0 -mt-8 -me-8 size-40 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
         
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 relative z-10">
@@ -353,10 +365,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             </div>
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-base font-black text-foreground tracking-tight truncate">
+                <h1 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
                   {isRtl ? "داشبورد تحلیلی و راهبردی سرمایه انسانی" : "Executive HR Analytics & Workforce Cockpit"}
                 </h1>
-                <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/30 fa-num font-mono font-bold">
+                <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/30 fa-num font-semibold">
                   {isRtl ? "یورواسلات پارس" : "Euroslot Pars ERP"}
                 </Badge>
                 <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -424,7 +436,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       </div>
 
       {/* ── 2. Executive Hero Bento Cards (4 Wide Dynamic Cards) ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 xl:gap-2.5 shrink-0">
         {/* Bento 1: Workforce Capital & Retention Health */}
         <Card className="rounded-2xl border-border/60 bg-linear-to-b from-card/90 to-card/60 backdrop-blur-md p-3 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group">
           <div>
@@ -438,17 +450,17 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <span className="text-[10px] text-muted-foreground">{isRtl ? "سرمایه انسانی عملیاتی" : "Operational Capital"}</span>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 fa-num font-mono font-bold">
+              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 fa-num font-semibold">
                 {retentionRate.toFixed(1)}% {isRtl ? "ماندگاری" : "Retention"}
               </Badge>
             </div>
 
             <div className="mt-2 flex items-baseline justify-between">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-black text-foreground fa-num tracking-tight">{activeCount}</span>
+                <span className="text-2xl font-bold text-foreground fa-num tracking-tight">{activeCount}</span>
                 <span className="text-[11px] font-semibold text-muted-foreground">{isRtl ? "نفر شاغل" : "active pax"}</span>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground fa-num">
+              <span className="text-[10px] font-medium text-muted-foreground fa-num">
                 {isRtl ? `از مجموع ${totalHeadcount} نفر` : `of ${totalHeadcount} total`}
               </span>
             </div>
@@ -461,9 +473,9 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   style={{ width: `${retentionRate}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[10px] font-mono fa-num text-muted-foreground">
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
-                <span className="text-rose-600 dark:text-rose-400 font-medium">{inactiveCount} {isRtl ? "منفصل" : "separated"}</span>
+              <div className="flex items-center justify-between text-[10px] font-medium fa-num text-muted-foreground">
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
+                <span className="text-rose-600 dark:text-rose-400 font-semibold">{inactiveCount} {isRtl ? "منفصل" : "separated"}</span>
               </div>
             </div>
           </div>
@@ -473,7 +485,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               <CheckCircle2 className="size-3 text-emerald-500" />
               <span>{isRtl ? "شاخص پایداری: پایدار" : "HR Stability: Solid"}</span>
             </span>
-            <span className="font-mono fa-num text-emerald-600 dark:text-emerald-400 font-bold">
+            <span className="fa-num text-emerald-600 dark:text-emerald-400 font-semibold">
               {activeCount} / {totalHeadcount}
             </span>
           </div>
@@ -492,7 +504,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <span className="text-[10px] text-muted-foreground">{isRtl ? "کارخانه پرند در برابر دفتر تهران" : "Parand vs Tehran"}</span>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 fa-num font-mono font-bold">
+              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 fa-num font-semibold">
                 ۲ {isRtl ? "مرکز فعال" : "Sites"}
               </Badge>
             </div>
@@ -501,34 +513,34 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               {/* Parand Factory */}
               <div className="p-2 rounded-xl bg-muted/40 border border-border/40 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-foreground truncate">{isRtl ? "کارخانه پرند" : "Parand Plant"}</span>
+                  <span className="text-[10px] font-semibold text-foreground truncate">{isRtl ? "کارخانه پرند" : "Parand Plant"}</span>
                   <Building2 className="size-3 text-amber-500" />
                 </div>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-lg font-black text-foreground fa-num">{locationData[0].active}</span>
-                  <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono font-bold fa-num">
-                    65.3%
+                  <span className="text-lg font-bold text-foreground fa-num">{locationData[0].active}</span>
+                  <Badge variant="secondary" className="text-[9px] h-4 px-1.5 font-semibold fa-num">
+                    {(locationData[0] as any).share ? (locationData[0] as any).share.toFixed(1) : "65.3"}%
                   </Badge>
                 </div>
-                <span className="text-[9px] text-muted-foreground font-mono">
-                  {locationData[0].retention}% {isRtl ? "ماندگاری" : "ret."}
+                <span className="text-[9px] text-muted-foreground font-medium fa-num">
+                  {locationData[0].retention.toFixed(1)}% {isRtl ? "ماندگاری" : "ret."}
                 </span>
               </div>
 
               {/* Tehran Head Office */}
               <div className="p-2 rounded-xl bg-muted/40 border border-border/40 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-foreground truncate">{isRtl ? "دفتر تهران" : "Tehran HQ"}</span>
+                  <span className="text-[10px] font-semibold text-foreground truncate">{isRtl ? "دفتر تهران" : "Tehran HQ"}</span>
                   <Briefcase className="size-3 text-sky-500" />
                 </div>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-lg font-black text-foreground fa-num">{locationData[1].active}</span>
-                  <Badge variant="secondary" className="text-[9px] h-4 px-1 font-mono font-bold fa-num">
-                    34.7%
+                  <span className="text-lg font-bold text-foreground fa-num">{locationData[1].active}</span>
+                  <Badge variant="secondary" className="text-[9px] h-4 px-1.5 font-semibold fa-num">
+                    {(locationData[1] as any).share ? (locationData[1] as any).share.toFixed(1) : "34.7"}%
                   </Badge>
                 </div>
-                <span className="text-[9px] text-muted-foreground font-mono">
-                  {locationData[1].retention}% {isRtl ? "ماندگاری" : "ret."}
+                <span className="text-[9px] text-muted-foreground font-medium fa-num">
+                  {locationData[1].retention.toFixed(1)}% {isRtl ? "ماندگاری" : "ret."}
                 </span>
               </div>
             </div>
@@ -537,7 +549,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           {/* Visual distribution connector */}
           <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px] text-muted-foreground">
             <span>{isRtl ? "تراکم استقرار نیروی کار" : "Headcount Concentration"}</span>
-            <span className="font-mono fa-num text-foreground font-bold">
+            <span className="fa-num text-foreground font-semibold">
               {isRtl ? "۶۵٪ صنعتی / ۳۵٪ ستادی" : "65% Factory / 35% HQ"}
             </span>
           </div>
@@ -556,7 +568,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <span className="text-[10px] text-muted-foreground">{isRtl ? "ساختار مدیریت و جنسیت" : "Span & Gender"}</span>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 fa-num font-mono font-bold">
+              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30 fa-num font-semibold">
                 {leadershipCount} {isRtl ? "مدیر/سرپرست" : "Leaders"}
               </Badge>
             </div>
@@ -566,15 +578,15 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "نسبت سرپرستی به پرسنل" : "Leadership Ratio"}</span>
                 <div className="flex items-center gap-1.5 fa-num">
-                  <span className="text-xs font-black text-foreground">{leadershipRatio.toFixed(1)}%</span>
-                  <span className="text-[10px] text-muted-foreground font-mono">(1:8.1)</span>
+                  <span className="text-xs font-bold text-foreground fa-num">{leadershipRatio.toFixed(1)}%</span>
+                  <span className="text-[10px] text-muted-foreground font-medium fa-num">(1:8.1)</span>
                 </div>
               </div>
 
               {/* Gender Diversity Ratio */}
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "ترکیب پرسنلی" : "Gender Balance"}</span>
-                <span className="text-[11px] font-bold text-foreground fa-num">
+                <span className="text-[11px] font-semibold text-foreground fa-num">
                   {maleActive} {isRtl ? "آقا" : "M"} / {femaleActive} {isRtl ? "خانم" : "F"}
                 </span>
               </div>
@@ -600,7 +612,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               <HeartHandshake className="size-3 text-purple-500" />
               <span>{isRtl ? "نرخ حضور بانوان متخصص" : "Specialist Female Share"}</span>
             </span>
-            <span className="font-mono fa-num text-purple-600 dark:text-purple-400 font-bold">
+            <span className="fa-num text-purple-600 dark:text-purple-400 font-semibold">
               {femaleRatio.toFixed(1)}%
             </span>
           </div>
@@ -619,7 +631,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <span className="text-[10px] text-muted-foreground">{isRtl ? "پوشش بیمه و ثبات شغلی" : "100% Insurance"}</span>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 fa-num font-mono font-bold">
+              <Badge variant="outline" className="text-[10px] h-5 px-1.5 bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30 fa-num font-semibold">
                 100% {isRtl ? "بیمه تکمیلی" : "Insured"}
               </Badge>
             </div>
@@ -627,15 +639,15 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="mt-2 space-y-1">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "قرارداد تمام‌وقت رسمی" : "Full-Time"}</span>
-                <span className="font-black text-foreground fa-num">238 <span className="text-[10px] text-muted-foreground font-mono">(89.8%)</span></span>
+                <span className="font-bold text-foreground fa-num">238 <span className="text-[10px] text-muted-foreground font-medium fa-num">(89.8%)</span></span>
               </div>
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "دوره آزمایشی ورود" : "Probationary"}</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400 fa-num">19 <span className="text-[10px] text-muted-foreground font-mono">(7.2%)</span></span>
+                <span className="font-semibold text-amber-600 dark:text-amber-400 fa-num">19 <span className="text-[10px] text-muted-foreground font-medium fa-num">(7.2%)</span></span>
               </div>
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-medium text-muted-foreground">{isRtl ? "پاره‌وقت و پروژه‌ای" : "Part-Time / Seasonal"}</span>
-                <span className="font-bold text-slate-500 fa-num">8 <span className="text-[10px] text-muted-foreground font-mono">(3.0%)</span></span>
+                <span className="font-semibold text-slate-500 fa-num">8 <span className="text-[10px] text-muted-foreground font-medium fa-num">(3.0%)</span></span>
               </div>
             </div>
           </div>
@@ -645,7 +657,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               <Award className="size-3 text-sky-500" />
               <span>{isRtl ? "شاخص امنیت استخدامی" : "Job Security Rate"}</span>
             </span>
-            <span className="font-mono fa-num text-sky-600 dark:text-sky-400 font-bold">
+            <span className="fa-num text-sky-600 dark:text-sky-400 font-semibold">
               89.8% {isRtl ? "ثابت" : "Perm."}
             </span>
           </div>
@@ -653,25 +665,25 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       </div>
 
       {/* ── 3. High-Value Executive Intelligence Cockpit ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-2 xl:gap-2.5 items-stretch flex-1 min-h-0">
         {/* Left Primary Column (xl:col-span-7): Department Intelligence Matrix */}
-        <Card className="xl:col-span-7 rounded-2xl border-border/60 bg-card/70 backdrop-blur-md shadow-xs overflow-hidden flex flex-col justify-between">
+        <Card className="xl:col-span-7 rounded-2xl border-border/60 bg-card/70 backdrop-blur-md shadow-xs overflow-hidden flex flex-col justify-between min-h-0">
           {/* Header & Quick Filter Pills */}
-          <div className="p-3 border-b border-border/40 flex flex-col gap-2">
+          <div className="p-2.5 xl:p-3 border-b border-border/40 flex flex-col gap-1.5 shrink-0">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
                   <Layers className="size-3.5" />
                 </div>
                 <div>
-                  <CardTitle className="text-xs sm:text-sm font-bold text-foreground">
+                  <CardTitle className="text-xs sm:text-sm font-semibold sm:font-bold text-foreground">
                     {isRtl ? "ماتریس شاخص و پایداری دپارتمان‌ها" : "Department Retention & Headcount Matrix"}
                   </CardTitle>
                 </div>
               </div>
 
               {/* Department Count Pill */}
-              <Badge variant="secondary" className="self-start sm:self-auto text-[10px] h-5 px-2 rounded-lg bg-muted fa-num font-mono font-bold">
+              <Badge variant="secondary" className="self-start sm:self-auto text-[10px] h-5 px-2 rounded-lg bg-muted fa-num font-semibold">
                 {processedDepts.length} {isRtl ? "دپارتمان فعال" : "Departments"}
               </Badge>
             </div>
@@ -692,7 +704,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   variant={categoryFilter === tab.id ? "default" : "outline"}
                   onClick={() => setCategoryFilter(tab.id as any)}
                   className={cn(
-                    "h-6 px-2 rounded-lg text-[11px] font-semibold cursor-pointer",
+                    "h-6 px-2 rounded-lg text-[11px] font-medium sm:font-semibold cursor-pointer",
                     categoryFilter !== tab.id && "bg-muted/50 text-muted-foreground border-border/40 hover:bg-muted hover:text-foreground"
                   )}
                 >
@@ -702,16 +714,16 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             </div>
 
             {/* Top Retaining Highlights Ticker */}
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-muted/30 border border-border/40 text-[10px] flex-wrap sm:flex-nowrap">
-              <span className="font-bold text-foreground flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-muted/30 border border-border/40 text-[10px] flex-wrap sm:flex-nowrap">
+              <span className="font-semibold text-foreground flex items-center gap-1 shrink-0">
                 <Sparkles className="size-3 text-amber-500" />
                 <span>{isRtl ? "پیشروان ماندگاری:" : "Top Retention:"}</span>
               </span>
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 {topRetainingDepts.map((d) => (
                   <span key={d.nameFa} className="inline-flex items-center gap-1 text-muted-foreground font-medium truncate">
-                    <span className="text-foreground font-bold">{isRtl ? d.nameFa.split(" ")[0] : d.nameEn.split(" ")[0]}</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold fa-num">({d.retentionRate.toFixed(1)}%)</span>
+                    <span className="text-foreground font-semibold">{isRtl ? d.nameFa.split(" ")[0] : d.nameEn.split(" ")[0]}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold fa-num">({d.retentionRate.toFixed(1)}%)</span>
                   </span>
                 ))}
               </div>
@@ -719,9 +731,9 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </div>
 
           {/* Table Body */}
-          <div className="overflow-x-auto flex-1">
+          <div className="overflow-x-auto overflow-y-auto flex-1 min-h-0 max-h-[300px] xl:max-h-[350px] 2xl:max-h-[420px] custom-scrollbar">
             <table className="w-full text-xs text-start border-collapse">
-              <thead className="bg-muted/60 text-[10px] font-bold text-muted-foreground border-b border-border/40">
+              <thead className="bg-muted/80 backdrop-blur-xs sticky top-0 z-10 text-[10px] font-semibold text-muted-foreground border-b border-border/40">
                 <tr>
                   <th className="py-1.5 px-2.5 text-start w-7">#</th>
                   <th
@@ -783,31 +795,31 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
                   return (
                     <tr key={d.nameFa} className="hover:bg-muted/40 transition-colors group">
-                      <td className="py-1.5 px-2.5 text-muted-foreground/70 font-mono fa-num text-[10px]">{idx + 1}</td>
-                      <td className="py-1.5 px-2.5 text-start">
+                      <td className="py-1 px-2.5 text-muted-foreground/70 font-medium fa-num text-[10px]">{idx + 1}</td>
+                      <td className="py-1 px-2.5 text-start">
                         <span
-                          className="font-bold text-foreground text-[11px] leading-tight truncate max-w-[230px] block"
+                          className="font-semibold text-foreground text-[11px] leading-tight truncate max-w-[230px] block"
                           title={`${d.nameFa} (${d.nameEn})`}
                         >
                           {isRtl ? d.nameFa : d.nameEn}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2 text-center">
-                        <span className="font-black text-emerald-600 dark:text-emerald-400 fa-num text-[11px]">
+                      <td className="py-1 px-2 text-center">
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400 fa-num text-[11px]">
                           {d.active}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2 text-center">
-                        <span className="font-bold text-rose-600 dark:text-rose-400 fa-num text-[11px]">
+                      <td className="py-1 px-2 text-center">
+                        <span className="font-semibold text-rose-600 dark:text-rose-400 fa-num text-[11px]">
                           {d.inactive}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2 text-center">
-                        <span className="font-bold text-foreground fa-num text-[11px]">
+                      <td className="py-1 px-2 text-center">
+                        <span className="font-semibold text-foreground fa-num text-[11px]">
                           {d.total}
                         </span>
                       </td>
-                      <td className="py-1.5 px-2.5 text-start">
+                      <td className="py-1 px-2.5 text-start">
                         <div className="flex items-center gap-2">
                           <Progress
                             value={d.retentionRate}
@@ -823,10 +835,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                             )}
                           />
                           <div className="flex items-center gap-1 shrink-0">
-                            <span className="font-mono font-black fa-num text-[11px] min-w-[36px] text-start">
+                            <span className="font-semibold fa-num text-[11px] min-w-[36px] text-start">
                               {d.retentionRate.toFixed(1)}%
                             </span>
-                            <Badge variant="outline" className={cn("text-[9px] h-4 px-1 font-bold", healthStatus.badgeClass)}>
+                            <Badge variant="outline" className={cn("text-[9px] h-4 px-1 font-semibold", healthStatus.badgeClass)}>
                               {healthStatus.label}
                             </Badge>
                           </div>
@@ -840,13 +852,13 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           </div>
 
           {/* Summary Bar */}
-          <div className="bg-muted/70 px-3 py-2 border-t border-border/50 text-[11px] font-bold flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="bg-muted/70 px-3 py-1.5 border-t border-border/50 text-[11px] font-semibold flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span className="text-foreground">{isRtl ? "مجموع شاخص‌های دپارتمان‌ها:" : "Total Consolidated Metrics:"}</span>
             <div className="flex items-center gap-3 fa-num">
-              <span className="text-emerald-700 dark:text-emerald-300 font-black">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
-              <span className="text-rose-700 dark:text-rose-300 font-bold">{inactiveCount} {isRtl ? "منفصل" : "sep"}</span>
-              <span className="text-foreground font-black">{totalHeadcount} {isRtl ? "کل پرسنل" : "total"}</span>
-              <Badge variant="default" className="text-[10px] h-5 px-2 bg-primary text-primary-foreground font-bold font-mono">
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold">{activeCount} {isRtl ? "شاغل فعال" : "active"}</span>
+              <span className="text-rose-700 dark:text-rose-300 font-semibold">{inactiveCount} {isRtl ? "منفصل" : "sep"}</span>
+              <span className="text-foreground font-bold">{totalHeadcount} {isRtl ? "کل پرسنل" : "total"}</span>
+              <Badge variant="default" className="text-[10px] h-5 px-2 bg-primary text-primary-foreground font-semibold fa-num">
                 {retentionRate.toFixed(1)}% {isRtl ? "ماندگاری کل" : "Retention"}
               </Badge>
             </div>
@@ -854,7 +866,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
         </Card>
 
         {/* Right Secondary Column (xl:col-span-5): Competency Pyramid & Strategic Insights */}
-        <div className="xl:col-span-5 flex flex-col gap-2.5 justify-between">
+        <div className="xl:col-span-5 flex flex-col gap-2 xl:gap-2.5 justify-between min-h-0">
           {/* Card 1: Education & Qualification Pyramid */}
           <Card className="rounded-2xl border-border/60 bg-card/70 backdrop-blur-md p-3 shadow-xs">
             <div className="flex items-center justify-between pb-2 border-b border-border/40">
@@ -863,12 +875,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <GraduationCap className="size-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-foreground">
+                  <h3 className="text-xs font-semibold text-foreground">
                     {isRtl ? "هرم تحصیلی و شایستگی سرمایه انسانی" : "Workforce Competency Pyramid"}
                   </h3>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/25 font-bold font-mono fa-num">
+              <Badge variant="outline" className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/25 font-semibold fa-num">
                 {activeCount} {isRtl ? "شاغل" : "staff"}
               </Badge>
             </div>
@@ -886,10 +898,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 return (
                   <div key={d.labelFa} className="px-2.5 py-1.5 rounded-xl bg-muted/20 border border-border/30 hover:border-border/60 transition-all flex flex-col gap-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-foreground truncate">{isRtl ? d.labelFa : d.labelEn}</span>
-                      <div className="flex items-center gap-1.5 fa-num font-mono">
-                        <span className="font-black text-foreground">{d.count} {isRtl ? "نفر" : "pax"}</span>
-                        <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 font-bold font-mono", tierColor)}>
+                      <span className="font-semibold text-foreground truncate">{isRtl ? d.labelFa : d.labelEn}</span>
+                      <div className="flex items-center gap-1.5 fa-num">
+                        <span className="font-bold text-foreground">{d.count} {isRtl ? "نفر" : "pax"}</span>
+                        <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 font-semibold fa-num", tierColor)}>
                           {d.share.toFixed(1)}%
                         </Badge>
                       </div>
@@ -909,12 +921,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <Compass className="size-3.5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-foreground">
+                  <h3 className="text-xs font-semibold text-foreground">
                     {isRtl ? "قطب‌نمای راهبردی منابع انسانی" : "Executive Strategic Compass"}
                   </h3>
                 </div>
               </div>
-              <Badge variant="secondary" className="text-[10px] h-5 px-2 font-bold font-mono">
+              <Badge variant="secondary" className="text-[10px] h-5 px-2 font-semibold fa-num">
                 {isRtl ? "۳ توصیه کلیدی" : "3 Directives"}
               </Badge>
             </div>
@@ -926,7 +938,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <TrendingUp className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] font-bold text-foreground">
+                  <span className="text-[11px] font-semibold text-foreground">
                     {isRtl ? "حفظ نیروهای هسته مهندسی و مدیریت" : "Retention in Core Engineering & Mgmt"}
                   </span>
                   <p className="text-[10px] text-muted-foreground leading-snug">
@@ -943,7 +955,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <Activity className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] font-bold text-foreground">
+                  <span className="text-[11px] font-semibold text-foreground">
                     {isRtl ? "بهینه‌سازی ماندگاری در خطوط تولید کارخانه" : "Factory Production Line Retention"}
                   </span>
                   <p className="text-[10px] text-muted-foreground leading-snug">
@@ -960,7 +972,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   <Award className="size-3" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] font-bold text-foreground">
+                  <span className="text-[11px] font-semibold text-foreground">
                     {isRtl ? "پوشش ۱۰۰٪ رفاه و تبدیل دوره‌های آزمایشی" : "Welfare Excellence & Onboarding Conversion"}
                   </span>
                   <p className="text-[10px] text-muted-foreground leading-snug">

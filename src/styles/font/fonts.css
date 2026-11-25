@@ -4,21 +4,10 @@
    ============================================ */
 @font-face {
   font-family: 'Shabnam';
-  src: url('/fonts/Shabnam/Shabnam.woff2') format('woff2'),
-       url('/fonts/Shabnam/Shabnam.woff') format('woff'),
-       url('/fonts/Shabnam/Shabnam.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
-}
-
-@font-face {
-  font-family: 'Shabnam';
-  src: url('/fonts/Shabnam/Shabnam-Bold.woff2') format('woff2'),
-       url('/fonts/Shabnam/Shabnam-Bold.woff') format('woff'),
-       url('/fonts/Shabnam/Shabnam-Bold.ttf') format('truetype');
-  font-weight: bold;
+  src: url('/fonts/Shabnam/Shabnam-Thin.woff2') format('woff2'),
+       url('/fonts/Shabnam/Shabnam-Thin.woff') format('woff'),
+       url('/fonts/Shabnam/Shabnam-Thin.ttf') format('truetype');
+  font-weight: 100;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
@@ -37,10 +26,57 @@
 
 @font-face {
   font-family: 'Shabnam';
+  src: url('/fonts/Shabnam/Shabnam.woff2') format('woff2'),
+       url('/fonts/Shabnam/Shabnam.woff') format('woff'),
+       url('/fonts/Shabnam/Shabnam.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+}
+
+@font-face {
+  font-family: 'Shabnam';
   src: url('/fonts/Shabnam/Shabnam-Medium.woff2') format('woff2'),
        url('/fonts/Shabnam/Shabnam-Medium.woff') format('woff'),
        url('/fonts/Shabnam/Shabnam-Medium.ttf') format('truetype');
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+}
+
+/* SemiBold 600 - mapped to native Shabnam-Bold to avoid synthetic faux bold */
+@font-face {
+  font-family: 'Shabnam';
+  src: url('/fonts/Shabnam/Shabnam-Bold.woff2') format('woff2'),
+       url('/fonts/Shabnam/Shabnam-Bold.woff') format('woff'),
+       url('/fonts/Shabnam/Shabnam-Bold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+}
+
+/* Bold 700 - native Shabnam-Bold */
+@font-face {
+  font-family: 'Shabnam';
+  src: url('/fonts/Shabnam/Shabnam-Bold.woff2') format('woff2'),
+       url('/fonts/Shabnam/Shabnam-Bold.woff') format('woff'),
+       url('/fonts/Shabnam/Shabnam-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;
+}
+
+/* ExtraBold 800 & Black 900 - mapped cleanly to Shabnam-Bold without ink smudging */
+@font-face {
+  font-family: 'Shabnam';
+  src: url('/fonts/Shabnam/Shabnam-Bold.woff2') format('woff2'),
+       url('/fonts/Shabnam/Shabnam-Bold.woff') format('woff'),
+       url('/fonts/Shabnam/Shabnam-Bold.ttf') format('truetype');
+  font-weight: 800 900;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0600-06FF, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+0030-0039;

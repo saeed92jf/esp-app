@@ -51,7 +51,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 bg-transparent w-full relative z-10 p-2.5 sm:p-3.5 lg:p-4 xl:p-5 flex flex-col min-h-0">
+        <div className="flex-1 bg-transparent w-full relative z-10 p-2 sm:p-3 lg:p-3.5 xl:p-4 flex flex-col min-h-0">
           {loading && users.length === 0 && requests.length === 0 ? (
             <div
               key="admin-loading-skeleton"
@@ -72,7 +72,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           ) : (
             <div
               key={pathname}
-              className="w-full min-h-full flex flex-col flex-1 animate-in fade-in duration-150"
+              className="w-full min-h-full flex flex-col flex-1 min-h-0 animate-in fade-in duration-150"
             >
               {connectionError && (
                 <ServerConnectionError

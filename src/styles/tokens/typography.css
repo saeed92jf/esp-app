@@ -61,3 +61,21 @@
   --letter-spacing-wider: 0.05em;
   --letter-spacing-widest: 0.1em;
 }
+
+/* ============================================
+   BILINGUAL READABILITY & FONT WEIGHT SCALE
+   Standardized weight hierarchy across Persian & English:
+   - Micro text (9px - 11px): font-medium (500) to font-semibold (600)
+   - Body & standard UI (12px - 14px): font-normal (400) or font-medium (500)
+   - Section headers & labels (12px - 16px): font-semibold (600)
+   - Major headings & stat numbers (16px - 28px): font-bold (700)
+   - Prevents glyph counter smudging and browser faux-bold blur
+   ============================================ */
+@layer base {
+  html, body {
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
