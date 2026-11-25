@@ -23,7 +23,7 @@ import {
   ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw, ChevronDown,
   AlertCircle, KeyRound, Edit2, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
   Building, Calendar, Users,
-  Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop,
+  Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop, Hash,
   Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
   Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity
 } from "lucide-react";
@@ -691,9 +691,9 @@ export function AdminUsersTable({
   // Column-specific filters
   const [colFilters, setColFilters] = useState<ColumnFilterState>(initialFilters);
 
-  // Sorting
+  // Sorting (حالت دیفالت: مرتب‌سازی صعودی بر اساس شماره پرسنلی)
   const [sortState, setSortState] = useState<{ field: string; direction: 'asc' | 'desc' }>({
-    field: "id",
+    field: "personnelCode",
     direction: "asc"
   });
 
@@ -973,7 +973,19 @@ export function AdminUsersTable({
 
   const clearAllFilters = () => {
     setColFilters(initialFilters);
+    setSortState({ field: "personnelCode", direction: "asc" });
     setGlobalSearch("");
+  };
+
+  const handleResetToDefault = () => {
+    setColFilters(initialFilters);
+    setSortState({ field: "personnelCode", direction: "asc" });
+    setGlobalSearch("");
+    toast.success(
+      isRtl
+        ? "جدول به حالت دیفالت (پرسنل شاغل / فعال به ترتیب شماره پرسنلی) بازنشانی شد."
+        : "Table reset to default view (Active staff sorted by ID)."
+    );
   };
 
   const checkIsCurrentUser = useCallback((u?: { id?: string; email?: string } | null): boolean => {
@@ -1251,10 +1263,17 @@ export function AdminUsersTable({
         return sortState.direction === 'asc' ? daysA - daysB : daysB - daysA;
       }
 
-      if (sortState.field === 'personnelCode' || sortState.field === 'employeeId') {
-        const numA = parseInt(String((a as any).personnelCode || a.employeeId || '0').replace(/\D/g, '')) || 0;
-        const numB = parseInt(String((b as any).personnelCode || b.employeeId || '0').replace(/\D/g, '')) || 0;
-        return sortState.direction === 'asc' ? numA - numB : numB - numA;
+      if (sortState.field === 'personnelCode' || sortState.field === 'employeeId' || sortState.field === 'id') {
+        const parseCode = (u: any): number => {
+          const raw = String((u as any).personnelCode || u.employeeId || u.id || '').replace(/\D/g, '');
+          const val = parseInt(raw, 10);
+          return isNaN(val) ? 999999 : val;
+        };
+        const numA = parseCode(a);
+        const numB = parseCode(b);
+        if (numA !== numB) {
+          return sortState.direction === 'asc' ? numA - numB : numB - numA;
+        }
       }
 
       if (sortState.field === 'department') {
@@ -1979,7 +1998,7 @@ export function AdminUsersTable({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-4 sm:p-6 shadow-xs overflow-hidden">
+    <div className="flex flex-col h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-3.5 sm:p-5 shadow-xs overflow-hidden max-w-[1440px] w-full mx-auto">
       
       {/* ── Top Header & Global Search Bar (Unified in 1 Streamlined Row) ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-border/40 shrink-0">
@@ -2112,6 +2131,24 @@ export function AdminUsersTable({
             </Button>
           )}
 
+          {/* Default View Button (دکمه بازنشانی به حالت دیفالت: کاربران اکتیو به ترتیب پرسنلی) */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleResetToDefault}
+            className={cn(
+              "h-9 px-3 rounded-xl border-border/50 text-xs font-semibold gap-1.5 transition-colors cursor-pointer shadow-2xs",
+              (colFilters.statuses.length === 1 && colFilters.statuses[0] === "active" && activeFiltersCount === 1 && sortState.field === "personnelCode" && sortState.direction === "asc" && !globalSearch)
+                ? "bg-primary/10 border-primary/30 text-primary font-bold hover:bg-primary/15"
+                : "bg-background/80 hover:bg-background text-foreground"
+            )}
+            title={isRtl ? "حالت دیفالت (نمایش کاربران فعال بر اساس شماره پرسنلی)" : "Default View (Active staff sorted by ID)"}
+          >
+            <RotateCcw className="size-3 text-primary" />
+            <span>{isRtl ? "حالت دیفالت" : "Default View"}</span>
+          </Button>
+
           {activeFiltersCount > 0 && (
             <Button
               variant="outline"
@@ -2129,6 +2166,26 @@ export function AdminUsersTable({
 
           {/* Quick Sort Options */}
           <div className="flex items-center gap-1 bg-muted/60 dark:bg-muted/30 p-0.5 rounded-xl border border-border/40">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => handleSort("personnelCode")}
+              className={cn(
+                "h-8 px-2.5 rounded-lg text-xs font-semibold gap-1.5 transition-colors cursor-pointer",
+                sortState.field === "personnelCode"
+                  ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+              title={isRtl ? "مرتب‌سازی بر اساس شماره پرسنلی" : "Sort by Personnel ID"}
+            >
+              <Hash className="size-3" />
+              <span>{isRtl ? "پرسنلی" : "ID"}</span>
+              {sortState.field === "personnelCode" && (
+                sortState.direction === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />
+              )}
+            </Button>
+
             <Button
               type="button"
               variant="ghost"
@@ -2351,7 +2408,7 @@ export function AdminUsersTable({
 
       {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
       <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-3.5 fa-num isolate">
-        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[940px]">
+        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
           
           {/* Distinct, High-Contrast Table Header */}
           <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-10 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
@@ -2409,7 +2466,7 @@ export function AdminUsersTable({
                 title: isRtl ? "کد پرسنلی" : "ID",
                 field: "personnelCode" as any,
                 align: "center",
-                className: "w-[85px]",
+                className: "w-[80px]",
                 isFiltered: false,
                 onClear: () => {},
                 children: null,
@@ -2420,7 +2477,7 @@ export function AdminUsersTable({
                 title: isRtl ? "داخلی" : "EXT.",
                 field: "extensionNumber" as any,
                 align: "center",
-                className: "w-[65px]",
+                className: "w-[58px]",
                 isFiltered: colFilters.extFilter !== "all",
                 onClear: () => setColFilters(prev => ({ ...prev, extFilter: "all" })),
                 children: (
@@ -2473,6 +2530,7 @@ export function AdminUsersTable({
                 title: isRtl ? "نوع قرارداد" : "Contract Type",
                 field: "contractType" as any,
                 align: "start",
+                className: "w-[95px]",
                 isFiltered: colFilters.contractTypes.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, contractTypes: [] })),
                 children: (
@@ -2502,11 +2560,12 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 5: Direct Manager & Department (دپارتمان و مدیر مستقیم) ── */}
+              {/* ── Column 5: Direct Manager & Department (مدیر مستقیم و دپارتمان) ── */}
               {renderExcelHeader({
-                title: isRtl ? "دپارتمان / مدیر" : "Dept / Manager",
+                title: isRtl ? "مدیر / دپارتمان" : "Manager / Dept",
                 field: "directManager" as any,
                 align: "start",
+                className: "w-[130px]",
                 isFiltered: colFilters.departments.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, departments: [] })),
                 children: (
@@ -2536,11 +2595,12 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 6: Work Location (لوکیشن کار: فقط کارخانه و دفتر) ── */}
+              {/* ── Column 6: Location (لوکیشن: کارخانه و دفتر) ── */}
               {renderExcelHeader({
-                title: t("workLocationCol"),
+                title: isRtl ? "لوکیشن" : "Location",
                 field: "workLocation",
                 align: "start",
+                className: "w-[75px]",
                 isFiltered: colFilters.workLocations.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, workLocations: [] })),
                 children: (
@@ -2571,11 +2631,12 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 6: Contact (تلفن و ایمیل) ── */}
+              {/* ── Column 7: Contact (تلفن و ایمیل) ── */}
               {renderExcelHeader({
                 title: t("contactCol"),
                 field: "phone",
                 align: "start",
+                className: "w-[145px]",
                 isFiltered: colFilters.phoneFilter !== "all" || colFilters.emailFilter !== "all" || colFilters.hasPhoneOnly,
                 onClear: () => setColFilters(prev => ({ ...prev, phoneFilter: "all", hasPhoneOnly: false, emailFilter: "all", hasEmailOnly: false })),
                 children: (
@@ -2665,12 +2726,12 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 7: Tenure (روزهای سابقه) ── */}
+              {/* ── Column 8: Tenure (روزهای سابقه) ── */}
               {renderExcelHeader({
                 title: isRtl ? "سابقه" : "Tenure",
                 field: "daysInCompany",
                 align: "center",
-                className: "w-[65px]",
+                className: "w-[58px]",
                 isFiltered: colFilters.tenureRanges.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, tenureRanges: [] })),
                 children: (
@@ -2696,11 +2757,12 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 8: Status ── */}
+              {/* ── Column 9: Status ── */}
               {renderExcelHeader({
                 title: t("statusCol"),
                 field: "status",
                 align: "start",
+                className: "w-[95px]",
                 isFiltered: colFilters.statuses.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, statuses: [] })),
                 children: (
@@ -2894,7 +2956,7 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 2: Personnel Code (شماره پرسنلی) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[85px]">
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[80px]">
                         {((user as any).personnelCode || user.employeeId) ? (
                           <span 
                             className={cn(
@@ -2911,7 +2973,7 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 3: EXT (داخلی) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[65px]">
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
                         {(() => {
                           const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
                           const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
@@ -2937,7 +2999,7 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 4: Contract Type (نوع قرارداد) */}
-                      <td className="py-2.5 px-2 text-start align-middle">
+                      <td className="py-2.5 px-2 text-start align-middle w-[95px]">
                         {(() => {
                           const contractKey = normalizeContractTypeKey(user.contractType);
                           const opt = CONTRACT_TYPE_OPTIONS.find(o => o.key === contractKey) || CONTRACT_TYPE_OPTIONS[0];
@@ -2956,26 +3018,26 @@ export function AdminUsersTable({
                         })()}
                       </td>
 
-                      {/* Column 5: Direct Manager (مدیر مستقیم - دپارتمان بالای نام مدیر) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle">
+                      {/* Column 5: Direct Manager & Department (بالا اسم مدیر و زیرش دپارتمان) */}
+                      <td className="py-2.5 px-2.5 text-start align-middle w-[130px]">
                         <div className="flex flex-col min-w-0">
                           <span 
-                            className="text-[10px] font-medium text-primary/80 dark:text-primary/90 truncate max-w-[140px] leading-tight" 
-                            title={departmentDisplayName}
-                          >
-                            {departmentDisplayName}
-                          </span>
-                          <span 
-                            className="text-xs font-bold text-foreground truncate max-w-[140px] leading-snug mt-0.5" 
+                            className="text-xs font-bold text-foreground truncate max-w-[135px] leading-snug" 
                             title={directManagerDisplayName}
                           >
                             {directManagerDisplayName}
                           </span>
+                          <span 
+                            className="text-[10px] font-medium text-muted-foreground truncate max-w-[135px] leading-tight mt-0.5" 
+                            title={departmentDisplayName}
+                          >
+                            {departmentDisplayName}
+                          </span>
                         </div>
                       </td>
 
-                      {/* Column 6: Work Location (لوکیشن کار: فقط کارخانه و دفتر - بدون آیکون) */}
-                      <td className="py-2.5 px-2 text-start align-middle">
+                      {/* Column 6: Location (لوکیشن: کارخانه و دفتر - فشرده و کم‌عرض) */}
+                      <td className="py-2.5 px-1.5 text-start align-middle w-[75px]">
                         {(() => {
                           const locKey = getSimplifiedLocationKey(user.workLocation);
                           const isFactory = locKey === "factory";
@@ -2989,7 +3051,7 @@ export function AdminUsersTable({
                           return (
                             <span
                               className={cn(
-                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
+                                "inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold border shadow-2xs select-none truncate max-w-[70px]",
                                 badgeClass
                               )}
                               title={displayLabel}
@@ -3000,8 +3062,8 @@ export function AdminUsersTable({
                         })()}
                       </td>
 
-                      {/* Column 6: Contact (تلفن و ایمیل) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle">
+                      {/* Column 7: Contact (تلفن و ایمیل) */}
+                      <td className="py-2.5 px-2 text-start align-middle w-[145px]">
                         <div className="flex flex-col min-w-0">
                           {(() => {
                             const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
@@ -3048,15 +3110,15 @@ export function AdminUsersTable({
                         </div>
                       </td>
 
-                      {/* Column 7: Tenure (روزهای سابقه) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[65px]">
+                      {/* Column 8: Tenure (روزهای سابقه) */}
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
                         <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
                           {user.daysInCompany || 0}
                         </span>
                       </td>
 
-                      {/* Column 8: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
-                      <td className="py-2.5 px-2 text-start align-middle">
+                      {/* Column 9: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
+                      <td className="py-2.5 px-2 text-start align-middle w-[95px]">
                         {(() => {
                           const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
                           if (isInactive) {
