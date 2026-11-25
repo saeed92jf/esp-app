@@ -858,7 +858,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
-                  <span className="font-semibold text-foreground">{formatDirectManagerEnglishName(user.manager || (user as any).directManager)}</span>
+                  <span className="font-semibold text-foreground">{formatDirectManagerEnglishName(user.manager || (user as any).directManager, [], locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>

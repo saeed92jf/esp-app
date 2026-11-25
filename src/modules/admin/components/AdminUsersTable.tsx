@@ -316,21 +316,21 @@ export function formatPhoneNumber(raw?: string | null): string {
   if (!englishDigits) return "-";
 
   let digits = englishDigits;
-  // Strip Iranian country code +98 or 98 if full 12 digits
+  // If starts with country code 98 and length 12: 989123456789 -> 09123456789
   if (digits.startsWith("98") && digits.length === 12) {
-    digits = digits.slice(2);
+    digits = "0" + digits.slice(2);
   }
-  // Strip leading 0 if 11 digits (e.g. 09375895148 -> 9375895148)
-  if (digits.startsWith("0") && digits.length === 11) {
-    digits = digits.slice(1);
-  }
-
-  // Format standard 10-digit mobile number: 3 digits, space, 3 digits, space, 4 digits (e.g. 937 589 5148)
-  if (digits.length === 10) {
-    return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 10)}`;
+  // If 10 digits starting with 9 (missing leading zero): 9123456789 -> 09123456789
+  if (digits.length === 10 && digits.startsWith("9")) {
+    digits = "0" + digits;
   }
 
-  // If 11 digits (e.g. landline with zero 021 8888 1234):
+  // Format standard 11-digit Iranian mobile number: 09xx xxx xxxx (e.g. 0912 338 8454)
+  if (digits.length === 11 && digits.startsWith("09")) {
+    return `${digits.slice(0, 4)} ${digits.slice(4, 7)} ${digits.slice(7, 11)}`;
+  }
+
+  // If 11 digits landline with zero (e.g. 021 8888 1234):
   if (digits.length === 11 && digits.startsWith("0")) {
     return `${digits.slice(0, 3)} ${digits.slice(3, 7)} ${digits.slice(7, 11)}`;
   }
@@ -343,12 +343,27 @@ export function formatPhoneNumber(raw?: string | null): string {
   return clean;
 }
 
-export function formatDirectManagerEnglishName(rawManager: string | undefined | null, allUsers: User[] = []): string {
+export function getLocalizedDirectManagerName(
+  rawManager: string | undefined | null,
+  allUsers: User[] = [],
+  locale: string = "fa"
+): string {
   if (!rawManager || !rawManager.trim()) {
     return "-";
   }
 
-  // 1. Strip personnel IDs/codes like "(ESP-001)", "(144)", "ESP-002", "#123", leading/trailing numbers
+  const isEn = locale === "en";
+
+  // If contains delimiter like '|' or '/'
+  if (rawManager.includes("|")) {
+    return rawManager
+      .split("|")
+      .map((part) => getLocalizedDirectManagerName(part.trim(), allUsers, locale))
+      .filter((p) => p && p !== "-")
+      .join(" | ");
+  }
+
+  // 1. Strip personnel IDs/codes like "(ESP-001)", "(144)", "(3)", "ESP-002", "#123", leading/trailing numbers
   let cleaned = rawManager
     .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
     .replace(/\s*\[\s*(?:ESP-?)?\d+\s*\]/gi, "")
@@ -363,16 +378,16 @@ export function formatDirectManagerEnglishName(rawManager: string | undefined | 
 
   // 2. Corporate Executive Roles
   if (norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector") {
-    return "CEO";
+    return isEn ? "CEO" : "مدیرعامل";
   }
   if (norm.includes("هیئتمدیره") || norm === "board" || norm === "boardofdirectors") {
-    return "Board of Directors";
+    return isEn ? "Board of Directors" : "هیئت مدیره";
   }
   if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
-    return "Department Manager";
+    return isEn ? "Department Manager" : "مدیر دپارتمان";
   }
 
-  // 3. Match against allUsers to find English canonical name
+  // 3. Match against allUsers
   const matchedUser = allUsers.find((u) => {
     const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
     const uEn = (
@@ -389,27 +404,42 @@ export function formatDirectManagerEnglishName(rawManager: string | undefined | 
     return (
       (uFa && (uFa === norm || norm.includes(uFa) || uFa.includes(norm))) ||
       (uEn && (uEn === norm || norm.includes(uEn) || uEn.includes(norm))) ||
-      (uId && norm.includes(uId)) ||
-      (uEmp && norm.includes(uEmp))
+      (uId && (uId === norm || norm.includes(uId))) ||
+      (uEmp && (uEmp === norm || norm.includes(uEmp)))
     );
   });
 
   if (matchedUser) {
-    const enName =
-      matchedUser.fullName ||
-      `${matchedUser.firstName || ""} ${matchedUser.lastName || ""}`.trim() ||
-      matchedUser.name;
-    if (/[a-zA-Z]/.test(enName)) {
-      return enName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
+    if (isEn) {
+      const enName =
+        matchedUser.fullName ||
+        `${matchedUser.firstName || ""} ${matchedUser.lastName || ""}`.trim() ||
+        matchedUser.name;
+      if (/[a-zA-Z]/.test(enName)) {
+        return enName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
+      }
+    } else {
+      const faName = matchedUser.fullNameFa || matchedUser.name;
+      if (faName && /[\u0600-\u06FF]/.test(faName)) {
+        return faName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
+      }
     }
   }
 
-  // 4. If already in English characters, return it
-  if (/[a-zA-Z]/.test(cleaned)) {
+  // 4. If locale is en and already in English, return cleaned
+  if (isEn && /[a-zA-Z]/.test(cleaned)) {
     return cleaned;
   }
 
   return cleaned;
+}
+
+export function formatDirectManagerEnglishName(
+  rawManager: string | undefined | null,
+  allUsers: User[] = [],
+  locale: string = "en"
+): string {
+  return getLocalizedDirectManagerName(rawManager, allUsers, locale);
 }
 
 export type SimplifiedWorkLocation = "factory" | "office";
@@ -1284,9 +1314,9 @@ export function AdminUsersTable({
       }
 
       if (sortState.field === 'directManager' || sortState.field === 'manager') {
-        const mgrA = formatDirectManagerEnglishName((a as any).directManager || a.manager, users);
-        const mgrB = formatDirectManagerEnglishName((b as any).directManager || b.manager, users);
-        const cmp = mgrA.localeCompare(mgrB, 'en', { sensitivity: 'base' });
+        const mgrA = getLocalizedDirectManagerName((a as any).directManager || a.manager, users, locale);
+        const mgrB = getLocalizedDirectManagerName((b as any).directManager || b.manager, users, locale);
+        const cmp = mgrA.localeCompare(mgrB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
@@ -2821,7 +2851,7 @@ export function AdminUsersTable({
               const wf = user.workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
               const departmentDisplayName = getLocalizedDepartmentName(user.department, locale);
               const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale);
-              const directManagerDisplayName = formatDirectManagerEnglishName((user as any).directManager || user.manager, users);
+              const directManagerDisplayName = getLocalizedDirectManagerName((user as any).directManager || user.manager, users, locale);
 
               const isAccordionOpen = activeAccordion?.userId === user.id;
               const isTrayOpen = openTrayUserId === user.id;
@@ -3064,7 +3094,7 @@ export function AdminUsersTable({
 
                       {/* Column 7: Contact (تلفن و ایمیل) */}
                       <td className="py-2.5 px-2 text-start align-middle w-[145px]">
-                        <div className="flex flex-col min-w-0">
+                        <div className="flex flex-col items-start text-start min-w-0" dir="ltr">
                           {(() => {
                             const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
                             const hasValidPhone = formattedPhone !== "-";
@@ -3074,8 +3104,7 @@ export function AdminUsersTable({
                               <>
                                 {hasValidPhone ? (
                                   <span
-                                    className="text-xs font-bold text-foreground font-mono leading-snug tracking-wider select-all"
-                                    dir="ltr"
+                                    className="text-xs font-semibold text-foreground tracking-normal select-all leading-snug"
                                     title={formattedPhone}
                                   >
                                     {formattedPhone}
@@ -3090,15 +3119,14 @@ export function AdminUsersTable({
                                   <a
                                     href={`mailto:${user.email}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    dir="ltr"
-                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[160px] font-normal leading-tight mt-0.5"
+                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[145px] font-normal leading-tight mt-0.5"
                                     title={user.email}
                                   >
                                     {user.email}
                                   </a>
                                 ) : (
                                   <span
-                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[160px]"
+                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[145px]"
                                     title={emailDisplay.displayText}
                                   >
                                     {emailDisplay.displayText}
