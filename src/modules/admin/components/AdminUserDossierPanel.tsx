@@ -38,6 +38,7 @@ import { toast } from "sonner";
 import { api } from "@/services";
 import { cn } from "@/lib/utils";
 import { User } from "../types/admin.types";
+import { formatPersonName } from "@/lib/person-names";
 import {
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
@@ -90,6 +91,166 @@ export interface AdminUserDossierPanelProps {
 }
 
 /**
+ * تشخیص هوشمند جنسیت خانم بر اساس فیلد gender و نام‌های شاخص بانوان
+ */
+export function isUserFemale(u: User | Partial<User> | null | undefined): boolean {
+  if (!u) return false;
+  const raw = u as any;
+  const g = (u.gender || raw.gender || "").toLowerCase().trim();
+  if (g === "female" || g === "زن" || g === "خانم" || g === "f" || g === "woman") return true;
+
+  const rawMilitary = (raw.militaryStatus || raw.militaryDuty || "").toLowerCase();
+  if (rawMilitary.includes("بانوان") || rawMilitary.includes("female")) return true;
+
+  // بررسی نام‌های شاخص بانوان در شرکت یوروسلات
+  const fullName = (u.fullNameFa || u.name || raw.firstNameFa || raw.fullName || "").toLowerCase().trim();
+  const femaleNames = [
+    "زهرا", "مریم", "فاطمه", "سارا", "نیلوفر", "مهسا", "الهام", "نسترن",
+    "پریسا", "نرگس", "سمیرا", "ندا", "شیما", "مونا", "آیدا", "شیرین",
+    "نگار", "رویا", "ساناز", "پروانه", "لیلا", "سمیه", "فرزانه", "بهاره",
+    "zahra", "maryam", "fatemeh", "sara", "niloofar", "mahsa", "elham"
+  ];
+  return femaleNames.some((fn) => fullName.includes(fn));
+}
+
+/**
+ * بومی‌سازی وضعیت نظام وظیفه با پشتیبانی کامل از بانوان
+ */
+export function getLocalizedMilitaryStatus(status: string | null | undefined, isFemale: boolean, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  if (isFemale) {
+    return isEn ? "Not Applicable (Female)" : "عدم شمول قانون (بانوان)";
+  }
+  const clean = (status || "").trim();
+  if (!clean || clean === "پایان خدمت" || clean === "completed") {
+    return isEn ? "Completed Military Service" : "کارت پایان خدمت";
+  }
+  if (clean.includes("دائم") || clean === "exempt" || clean === "permanent") {
+    return isEn ? "Permanent Exemption" : "معافیت دائم (پزشکی / کفالت)";
+  }
+  if (clean.includes("تحصیلی") || clean === "educational") {
+    return isEn ? "Educational Exemption" : "معافیت تحصیلی";
+  }
+  if (clean.includes("مشمول") || clean === "eligible") {
+    return isEn ? "Eligible for Service" : "مشمول خدمت نظام وظیفه";
+  }
+  if (clean.includes("بانوان") || clean.includes("female")) {
+    return isEn ? "Not Applicable (Female)" : "عدم شمول قانون (بانوان)";
+  }
+  return clean;
+}
+
+/**
+ * بومی‌سازی وضعیت تأهل و تعداد فرزندان
+ */
+export function getLocalizedMaritalStatus(status: string | null | undefined, childrenCount: number | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const s = (status || "").toLowerCase();
+  const isMarried = s === "married" || s === "متاهل" || s === "متأهل";
+  const count = childrenCount ?? 0;
+  
+  if (isEn) {
+    const statusText = isMarried ? "Married" : "Single";
+    const childText = count > 0 ? ` • ${count} ${count === 1 ? "child" : "children"}` : " • No children";
+    return `${statusText}${childText}`;
+  }
+  
+  const statusText = isMarried ? "متأهل" : "مجرد";
+  const childText = count > 0 ? ` • ${count} فرزند` : " • بدون فرزند";
+  return `${statusText}${childText}`;
+}
+
+/**
+ * بومی‌سازی محل خدمت
+ */
+export function getLocalizedWorkLocation(location: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const clean = (location || "").trim();
+  if (!clean || clean.includes("پرند") || clean.includes("کارخانه") || clean.toLowerCase().includes("factory")) {
+    return isEn ? "Parand Factory, Euroslot" : "کارخانه پرند یورواسلات";
+  }
+  if (clean.includes("تهران") || clean.includes("مرکزی") || clean.toLowerCase().includes("tehran")) {
+    return isEn ? "Tehran Headquarters" : "دفتر مرکزی تهران";
+  }
+  if (clean.includes("اصفهان")) {
+    return isEn ? "Isfahan Office" : "دفتر اصفهان";
+  }
+  if (clean.includes("پروژه") || clean.includes("سایت")) {
+    return isEn ? "Project Site" : "سایت پروژه";
+  }
+  return clean;
+}
+
+/**
+ * بومی‌سازی نوع قرارداد
+ */
+export function getLocalizedContractType(contract: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const clean = (contract || "").toLowerCase().trim();
+  if (!clean || clean.includes("تمام") || clean.includes("full")) return isEn ? "Full-Time" : "تمام وقت";
+  if (clean.includes("پاره") || clean.includes("part")) return isEn ? "Part-Time" : "پاره وقت";
+  if (clean.includes("قرارداد") || clean.includes("contract")) return isEn ? "Contractual" : "قراردادی";
+  if (clean.includes("پروژه") || clean.includes("project")) return isEn ? "Project-Based" : "پروژه‌ای";
+  if (clean.includes("آزمایش") || clean.includes("probation")) return isEn ? "Probationary" : "آزمایشی";
+  return contract || (isEn ? "Full-Time" : "تمام وقت");
+}
+
+/**
+ * بومی‌سازی نوع بیمه پایه
+ */
+export function getLocalizedInsuranceType(type: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const clean = (type || "").toLowerCase().trim();
+  if (!clean || clean.includes("تأمین") || clean.includes("تامین") || clean.includes("sso")) {
+    return isEn ? "Social Security (SSO)" : "تأمین اجتماعی";
+  }
+  if (clean.includes("سلامت")) return isEn ? "Salamat Health Insurance" : "بیمه سلامت";
+  if (clean.includes("خدمات")) return isEn ? "Health Services" : "خدمات درمانی";
+  if (clean.includes("نیرو")) return isEn ? "Armed Forces Insurance" : "نیروهای مسلح";
+  return type || (isEn ? "Social Security" : "تأمین اجتماعی");
+}
+
+/**
+ * بومی‌سازی طرح بیمه تکمیلی
+ */
+export function getLocalizedSupplementaryPlan(plan: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const clean = (plan || "").toLowerCase().trim();
+  if (clean.includes("طلا") || clean.includes("gold")) return isEn ? "Golden Plan" : "طرح طلایی (Golden)";
+  if (clean.includes("نقره") || clean.includes("silver")) return isEn ? "Silver Plan" : "طرح نقره‌ای (Silver)";
+  if (clean.includes("برنز") || clean.includes("bronze")) return isEn ? "Bronze Plan" : "طرح برنزی (Bronze)";
+  return plan || (isEn ? "Golden Plan" : "طرح طلایی (Golden)");
+}
+
+/**
+ * بومی‌سازی شرکت بیمه‌گر تکمیلی
+ */
+export function getLocalizedSupplementaryProvider(provider: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const clean = (provider || "").toLowerCase().trim();
+  if (clean.includes("sos") || clean.includes("کمک")) return isEn ? "Iran Assistance (SOS)" : "SOS (کمک رسان ایران)";
+  if (clean.includes("دانا") || clean.includes("dana")) return isEn ? "Dana Insurance" : "بیمه دانا";
+  if (clean.includes("آسیا") || clean.includes("asia")) return isEn ? "Asia Insurance" : "بیمه آسیا";
+  if (clean.includes("البرز") || clean.includes("alborz")) return isEn ? "Alborz Insurance" : "بیمه البرز";
+  return provider || (isEn ? "Iran Assistance (SOS)" : "SOS (کمک رسان ایران)");
+}
+
+/**
+ * بومی‌سازی نقش سیستمی
+ */
+export function getLocalizedSystemRole(role: string | null | undefined, locale: string = "fa"): string {
+  const isEn = locale === "en";
+  const r = (role || "").toLowerCase().trim();
+  if (r === "superadmin" || r === "super_admin") return isEn ? "Super Admin" : "مدیر ارشد سامانه";
+  if (r === "admin") return isEn ? "Admin" : "مدیر سیستم";
+  if (r === "engineer") return isEn ? "Engineer" : "کارشناس مهندسی";
+  if (r === "manager") return isEn ? "Manager" : "مدیر دپارتمان";
+  if (r === "operator") return isEn ? "Operator" : "اپراتور فنی";
+  if (r === "technician") return isEn ? "Technician" : "تکنسین";
+  return role || (isEn ? "Staff" : "کاربر");
+}
+
+/**
  * استخراج و پیش‌مقداردهی هوشمند و کامل کلیه فیلدهای پرونده کاربری
  * با فال‌بک‌های عمیق از آبجکت کاربر جهت جلوگیری کامل از اینپوت‌های خالی
  */
@@ -102,9 +263,20 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
   const firstNameFa = u.firstNameFa || nameFaParts[0] || "";
   const lastNameFa = u.lastNameFa || nameFaParts.slice(1).join(" ") || "";
 
+  const fallbackEnFullName = formatPersonName(u.fullNameFa || u.name, "en") || u.name || "";
+  const fallbackEnParts = fallbackEnFullName.trim().split(/\s+/);
+
   const nameEnParts = (u.fullName || "").trim().split(/\s+/);
-  const firstNameEn = u.firstName || nameEnParts[0] || "";
-  const lastNameEn = u.lastName || nameEnParts.slice(1).join(" ") || "";
+  const firstNameEn = u.firstName || (nameEnParts[0] && nameEnParts[0] !== u.name ? nameEnParts[0] : fallbackEnParts[0]) || "";
+  const lastNameEn = u.lastName || (nameEnParts.slice(1).join(" ") ? nameEnParts.slice(1).join(" ") : fallbackEnParts.slice(1).join(" ")) || "";
+  const resolvedFullNameEn = u.fullName || `${firstNameEn} ${lastNameEn}`.trim() || fallbackEnFullName;
+
+  // تشخیص هوشمند جنسیت و وضعیت نظام وظیفه (برای بانوان عدم شمول قانون ثبت می‌گردد)
+  const isFemale = isUserFemale(u);
+  const resolvedGender = isFemale ? "خانم" : (u.gender || raw.gender || "آقا");
+  const resolvedMilitary = isFemale
+    ? "عدم شمول (بانوان)"
+    : (raw.militaryStatus || raw.militaryDuty || "پایان خدمت");
 
   // شماره تماس
   const phoneVal = u.phone || u.mobile || raw.phone || raw.mobile || "";
@@ -135,7 +307,7 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
   return {
     name: u.name || u.fullNameFa || u.fullName || "",
     fullNameFa: u.fullNameFa || `${firstNameFa} ${lastNameFa}`.trim(),
-    fullName: u.fullName || `${firstNameEn} ${lastNameEn}`.trim(),
+    fullName: resolvedFullNameEn,
     firstNameFa,
     lastNameFa,
     firstName: firstNameEn,
@@ -145,10 +317,10 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     mobile: phoneVal,
     birthDate: u.birthDate || "",
     age: u.age || 30,
-    gender: u.gender || "مرد",
+    gender: resolvedGender,
     maritalStatus: u.maritalStatus || raw.maritalStatusFa || "مجرد",
     childrenCount: u.childrenCount ?? raw.dependentsCount ?? 0,
-    militaryStatus: raw.militaryStatus || raw.militaryDuty || "پایان خدمت",
+    militaryStatus: resolvedMilitary,
     address: u.address || "تهران / کارخانه پرند یورواسلات",
 
     // سازمانی
@@ -196,6 +368,7 @@ export function AdminUserDossierPanel({
 }: AdminUserDossierPanelProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const isFemale = isUserFemale(user);
 
   const [activeTab, setActiveTab] = useState<DossierCategory>("personal");
   const [isEditing, setIsEditing] = useState(false);
@@ -203,6 +376,7 @@ export function AdminUserDossierPanel({
 
   // Editable Form Data state (populated immediately on mount from user)
   const [formData, setFormData] = useState<Partial<User>>(() => buildUserFormData(user, locale));
+  const isFormFemale = isUserFemale(formData);
 
   // Sync form data whenever user changes
   const currentUserIdRef = React.useRef(user.id);
@@ -368,20 +542,22 @@ export function AdminUserDossierPanel({
           )}
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-foreground">{user.name}</h3>
+              <h3 className="text-sm font-bold text-foreground">
+                {isRtl ? (user.fullNameFa || user.name) : (user.fullName || formatPersonName(user.fullNameFa || user.name, "en") || user.name)}
+              </h3>
               <Badge variant="outline" className="text-[10px] h-5 font-mono bg-muted/60 fa-num">
                 #{user.employeeId || user.id}
               </Badge>
               <Badge variant="secondary" className="text-[10px] h-5 bg-primary/10 text-primary border-primary/25 font-semibold">
-                یورواسلات پارس
+                {isRtl ? "یورواسلات پارس" : "Euroslot Pars"}
               </Badge>
               {user.accountStatus === "inactive" || user.employmentStatus === "قطع همکاری" ? (
                 <Badge variant="destructive" className="text-[10px] h-5 bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30">
-                  قطع همکاری
+                  {isRtl ? "قطع همکاری" : "Inactive"}
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-[10px] h-5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                  فعال (شاغل)
+                  {isRtl ? "فعال (شاغل)" : "Active"}
                 </Badge>
               )}
             </div>
@@ -481,14 +657,22 @@ export function AdminUserDossierPanel({
           <div>
             {!isEditing ? (
               /* View Mode */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نام و نام خانوادگی (فارسی)" : "Full Name (FA)"}</span>
                   <span className="font-semibold text-foreground text-sm">{user.fullNameFa || user.name || "—"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (EN)"}</span>
-                  <span className="font-semibold text-foreground text-sm" dir="ltr">{user.fullName || "—"}</span>
+                  <span className="font-semibold text-foreground text-sm" dir="ltr">
+                    {user.fullName || formatPersonName(user.fullNameFa || user.name, "en") || user.name || "—"}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "جنسیت" : "Gender"}</span>
+                  <span className="font-semibold text-foreground">
+                    {isFemale ? (isRtl ? "خانم (بانوان)" : "Female") : (isRtl ? "آقا" : "Male")}
+                  </span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "کد ملی" : "National ID"}</span>
@@ -501,18 +685,28 @@ export function AdminUserDossierPanel({
                   </span>
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت تأهل و تعداد فرزندان" : "Marital Status"}</span>
-                  <span className="font-semibold text-foreground fa-num">
-                    {user.maritalStatus === "married" || user.maritalStatus === "متاهل" ? "متأهل" : "مجرد"} • {user.childrenCount ?? 0} فرزند
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت تأهل و فرزندان" : "Marital Status"}</span>
+                  <span className="font-semibold text-foreground">
+                    {getLocalizedMaritalStatus(user.maritalStatus, user.childrenCount, locale)}
                   </span>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت نظام وظیفه" : "Military Duty"}</span>
-                  <span className="font-semibold text-foreground">{(user as any).militaryStatus || (user as any).militaryDuty || "پایان خدمت"}</span>
+                <div className="space-y-1 sm:col-span-2">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت نظام وظیفه" : "Military Service"}</span>
+                  {isFemale ? (
+                    <Badge variant="outline" className="text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                      {isRtl ? "عدم شمول قانون (بانوان)" : "Not Applicable (Female)"}
+                    </Badge>
+                  ) : (
+                    <span className="font-semibold text-foreground">
+                      {getLocalizedMilitaryStatus((user as any).militaryStatus || (user as any).militaryDuty, false, locale)}
+                    </span>
+                  )}
                 </div>
-                <div className="space-y-1 sm:col-span-2 lg:col-span-3">
+                <div className="space-y-1 sm:col-span-2 lg:col-span-4">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "آدرس محل سکونت" : "Residential Address"}</span>
-                  <span className="font-medium text-foreground">{user.address || "تهران / حومه"}</span>
+                  <span className="font-medium text-foreground">
+                    {user.address || (isRtl ? "تهران / کارخانه پرند یورواسلات" : "Tehran / Parand Factory, Euroslot")}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -553,6 +747,29 @@ export function AdminUserDossierPanel({
                   />
                 </div>
                 <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "جنسیت" : "Gender"}</Label>
+                  <Combobox
+                    options={[
+                      { value: "آقا", label: isRtl ? "آقا (مرد)" : "Male" },
+                      { value: "خانم", label: isRtl ? "خانم (زن)" : "Female" },
+                    ]}
+                    value={isFormFemale ? "خانم" : "آقا"}
+                    onChange={(val) => {
+                      const toFemale = val === "خانم" || val === "female";
+                      setFormData((p) => ({
+                        ...p,
+                        gender: val,
+                        militaryStatus: toFemale
+                          ? "عدم شمول (بانوان)"
+                          : ((p as any).militaryStatus === "عدم شمول (بانوان)" ? "پایان خدمت" : (p as any).militaryStatus || "پایان خدمت"),
+                      }));
+                    }}
+                    allowClear={false}
+                    size="sm"
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
+                  />
+                </div>
+                <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "کد ملی" : "National ID"}</Label>
                   <Input
                     value={formData.nationalId || ""}
@@ -583,14 +800,25 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "وضعیت نظام وظیفه" : "Military Status"}</Label>
-                  <Combobox
-                    options={toComboboxOptions(ESP_MILITARY_STATUSES, isRtl)}
-                    value={(formData as any).militaryStatus || "پایان خدمت"}
-                    onChange={(val) => setFormData((p) => ({ ...p, militaryStatus: val } as any))}
-                    allowClear={false}
-                    size="sm"
-                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
-                  />
+                  {isFormFemale ? (
+                    <div className="h-8.5 px-3 rounded-xl bg-muted/40 border border-emerald-500/30 text-xs flex items-center justify-between">
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        {isRtl ? "عدم شمول قانون (بانوان)" : "Not Applicable (Female)"}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {isRtl ? "معاف قانونی" : "Exempt"}
+                      </span>
+                    </div>
+                  ) : (
+                    <Combobox
+                      options={toComboboxOptions(ESP_MILITARY_STATUSES.filter(m => m.value !== "عدم شمول (بانوان)"), isRtl)}
+                      value={(formData as any).militaryStatus || "پایان خدمت"}
+                      onChange={(val) => setFormData((p) => ({ ...p, militaryStatus: val } as any))}
+                      allowClear={false}
+                      size="sm"
+                      triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
+                    />
+                  )}
                 </div>
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                   <Label className="text-xs">{isRtl ? "نشانی کامل" : "Address"}</Label>
@@ -625,7 +853,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "محل خدمت" : "Work Location"}</span>
-                  <span className="font-semibold text-foreground">{user.workLocation || "کارخانه پرند یورواسلات"}</span>
+                  <span className="font-semibold text-foreground">{getLocalizedWorkLocation(user.workLocation, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
@@ -722,18 +950,18 @@ export function AdminUserDossierPanel({
                   <div>
                     {user.accountStatus === "inactive" || user.employmentStatus === "قطع همکاری" ? (
                       <Badge variant="destructive" className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30">
-                        غیرفعال (قطع همکاری)
+                        {isRtl ? "غیرفعال (قطع همکاری)" : "Inactive (Terminated)"}
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                        فعال (شاغل)
+                        {isRtl ? "فعال (شاغل)" : "Active (Employed)"}
                       </Badge>
                     )}
                   </div>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نوع قرارداد" : "Contract Type"}</span>
-                  <span className="font-bold text-foreground text-sm">{user.contractType || "تمام وقت"}</span>
+                  <span className="font-bold text-foreground text-sm">{getLocalizedContractType(user.contractType, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "حقوق ناخالص ماهیانه" : "Salary"}</span>
@@ -744,7 +972,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت اضافه کاری" : "Overtime Eligibility"}</span>
                   <span className="font-semibold text-foreground">
-                    {user.hasOvertime ? (isRtl ? `مجاز (تا ${user.maxOvertimeHours || 40} ساعت)` : `Allowed (${user.maxOvertimeHours || 40}h)`) : (isRtl ? "غیرمجاز" : "Not Allowed")}
+                    {user.hasOvertime ? (isRtl ? `مجاز (تا ${user.maxOvertimeHours || 40} ساعت)` : `Eligible (up to ${user.maxOvertimeHours || 40} hrs)`) : (isRtl ? "غیرمجاز" : "Not Eligible")}
                   </span>
                 </div>
                 <div className="space-y-1">
@@ -800,7 +1028,7 @@ export function AdminUserDossierPanel({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نوع بیمه پایه" : "Basic Insurance"}</span>
-                  <span className="font-bold text-foreground text-sm">{user.insuranceType || "تأمین اجتماعی"}</span>
+                  <span className="font-bold text-foreground text-sm">{getLocalizedInsuranceType(user.insuranceType, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره بیمه پایه" : "Insurance Code"}</span>
@@ -808,11 +1036,11 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "طرح بیمه تکمیلی" : "Supplementary Plan"}</span>
-                  <span className="font-bold text-sky-600 dark:text-sky-400">{(user as any).supplementaryPlan || "طلایی (Golden)"}</span>
+                  <span className="font-bold text-sky-600 dark:text-sky-400">{getLocalizedSupplementaryPlan((user as any).supplementaryPlan, locale)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شرکت بیمه‌گر تکمیلی" : "Insurance Provider"}</span>
-                  <span className="font-semibold text-foreground">{(user as any).supplementaryProvider || "SOS (کمک رسان ایران)"}</span>
+                  <span className="font-semibold text-foreground">{getLocalizedSupplementaryProvider((user as any).supplementaryProvider, locale)}</span>
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره شبا بانکی" : "IBAN / Sheba"}</span>
@@ -956,7 +1184,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نقش سیستمی در پلتفرم" : "System Role"}</span>
                   <Badge variant="secondary" className="font-bold text-xs bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25">
-                    {user.role}
+                    {getLocalizedSystemRole(user.role, locale)}
                   </Badge>
                 </div>
                 <div className="space-y-1">

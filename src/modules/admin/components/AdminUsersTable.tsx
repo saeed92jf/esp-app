@@ -58,7 +58,7 @@ import {
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
 import { AdminPersonnelImportModal } from "./AdminPersonnelImportModal";
 import { AdminQuickUserModal } from "./AdminQuickUserModal";
-import { AdminUserDossierPanel } from "./AdminUserDossierPanel";
+import { AdminUserDossierPanel, isUserFemale } from "./AdminUserDossierPanel";
 
 interface AdminUsersTableProps {
   users: User[];
@@ -1371,8 +1371,8 @@ export function AdminUsersTable({
         birthDate: targetUser.birthDate || rawUser.birthDate || "",
         birthPlace: targetUser.birthPlace || rawUser.birthPlace || "",
         fatherName: targetUser.fatherName || rawUser.fatherName || "",
-        gender: rawUser.gender || "مرد",
-        militaryStatus: rawUser.militaryStatus || rawUser.militaryDuty || "",
+        gender: isUserFemale(rawUser) ? "خانم" : (rawUser.gender || "آقا"),
+        militaryStatus: isUserFemale(rawUser) ? "عدم شمول (بانوان)" : (rawUser.militaryStatus || rawUser.militaryDuty || "پایان خدمت"),
         joinDate: resolvedJoinDate,
         insuranceType: targetUser.insuranceType || "complementary",
         insuranceCode: resolvedInsCode,
