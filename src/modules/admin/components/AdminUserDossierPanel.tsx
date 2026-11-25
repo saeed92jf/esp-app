@@ -73,6 +73,8 @@ import {
   ESP_SUPPLEMENTARY_PROVIDERS,
   ESP_MARITAL_STATUSES,
   ESP_MILITARY_STATUSES,
+  normalizeWorkLocation,
+  normalizeContractType,
   toComboboxOptions,
 } from "../data/esp-master-lists";
 
@@ -321,20 +323,14 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     personnelCode: resolvedPersonnelCode,
     manager: resolvedManager,
     directManager: resolvedManager,
-    workLocation: (() => {
-      const loc = (u.workLocation || "").toLowerCase();
-      if (loc.includes("کارخانه") || loc.includes("پرند") || loc.includes("factory") || loc.includes("plant") || loc.includes("صفادشت")) {
-        return "کارخانه";
-      }
-      return "دفتر";
-    })(),
+    workLocation: normalizeWorkLocation(u.workLocation || (raw as any).location),
     joinedAt: u.joinedAt || raw.employmentDate || raw.hireDate || u.createdAt || "",
     extensionNumber: raw.extensionNumber || "101",
 
     // قرارداد
     employmentStatus: empStatus,
     accountStatus: u.accountStatus || (empStatus === "قطع همکاری" ? "inactive" : "active"),
-    contractType: contract,
+    contractType: normalizeContractType(contract),
     salary: salaryVal,
     hasOvertime: u.hasOvertime ?? true,
     maxOvertimeHours: u.maxOvertimeHours ?? 40,
@@ -492,6 +488,14 @@ export function AdminUserDossierPanel({
         } else {
           updates.accountStatus = "active" as any;
         }
+      }
+
+      if (updates.workLocation) {
+        updates.workLocation = normalizeWorkLocation(updates.workLocation);
+        updates.location = updates.workLocation;
+      }
+      if (updates.contractType) {
+        updates.contractType = normalizeContractType(updates.contractType);
       }
 
       await api.admin.updateUser(user.id, updates);
@@ -908,8 +912,8 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "محل خدمت" : "Work Location"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                    value={formData.workLocation || "کارخانه"}
-                    onChange={(val) => setFormData((p) => ({ ...p, workLocation: val }))}
+                    value={normalizeWorkLocation(formData.workLocation)}
+                    onChange={(val) => setFormData((p) => ({ ...p, workLocation: normalizeWorkLocation(val) }))}
                     allowClear={false}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
@@ -995,8 +999,8 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "نوع قرارداد" : "Contract Type"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
-                    value={formData.contractType || "تمام وقت"}
-                    onChange={(val) => setFormData((p) => ({ ...p, contractType: val }))}
+                    value={normalizeContractType(formData.contractType)}
+                    onChange={(val) => setFormData((p) => ({ ...p, contractType: normalizeContractType(val) }))}
                     allowClear={false}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"

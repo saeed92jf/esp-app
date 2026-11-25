@@ -96,7 +96,10 @@ import {
   ESP_DEPARTMENTS,
   ESP_LOCATIONS,
   ESP_ROLES,
+  ESP_CONTRACT_TYPES,
   ESP_EMPLOYMENT_STATUSES,
+  normalizeWorkLocation,
+  normalizeContractType,
   toComboboxOptions,
 } from "../data/esp-master-lists";
 import {
@@ -720,10 +723,8 @@ export function AdminUserConfig({
   const degreeOptions = getDegreeOptions(locale);
 
   const workModeOptions = [
-    { value: "office", label: t("workFormatOffice") },
-    { value: "factory", label: t("workFormatFactory") },
-    { value: "site", label: t("workFormatSite") },
-    { value: "remote", label: t("workFormatRemote") },
+    { value: "factory", label: isRtl ? "کارخانه" : "Factory" },
+    { value: "office", label: isRtl ? "دفتر" : "Office" },
   ];
 
   const contractTypeOptions = getContractTypeOptions(locale);
@@ -891,17 +892,26 @@ export function AdminUserConfig({
       return;
     }
 
-    // 3. Name check
-    const hasFa = Boolean(form.firstNameFa.trim().length > 0 || form.lastNameFa.trim().length > 0);
-    const hasEn = Boolean(form.firstName.trim().length > 0 || form.lastName.trim().length > 0);
-    const hasAnyName = Boolean(hasFa || hasEn || form.name.trim().length > 0);
-    if (!hasAnyName) {
-      toast.error(isRtl ? "نام و نام خانوادگی الزامی است." : "Full name is required.");
-      if (!isQuickMode) {
+    // 3. Name check (Persian & English both mandatory in Quick Mode)
+    if (isQuickMode) {
+      if (!form.firstNameFa.trim() || !form.lastNameFa.trim()) {
+        toast.error(isRtl ? "نام و نام خانوادگی به فارسی الزامی است." : "Persian full name is required.");
+        return;
+      }
+      if (!form.firstName.trim() || !form.lastName.trim()) {
+        toast.error(isRtl ? "نام و نام خانوادگی به انگلیسی الزامی است." : "English full name is required.");
+        return;
+      }
+    } else {
+      const hasFa = Boolean(form.firstNameFa.trim().length > 0 || form.lastNameFa.trim().length > 0);
+      const hasEn = Boolean(form.firstName.trim().length > 0 || form.lastName.trim().length > 0);
+      const hasAnyName = Boolean(hasFa || hasEn || form.name.trim().length > 0);
+      if (!hasAnyName) {
+        toast.error(isRtl ? "نام و نام خانوادگی الزامی است." : "Full name is required.");
         setActiveSegment("identity");
         setOpenSegment("identity");
+        return;
       }
-      return;
     }
 
     // 4. Department & Job Title check
@@ -976,8 +986,9 @@ export function AdminUserConfig({
           subordinates: form.subordinates || [],
           employeeId: form.employeeId?.trim() || selectedUser.employeeId,
           joinDate: form.joinDate?.trim() || selectedUser.joinDate,
-          workLocation: form.workMode,
-          contractType: form.contractType || "full_time",
+          workLocation: normalizeWorkLocation(form.workMode),
+          location: normalizeWorkLocation(form.workMode),
+          contractType: normalizeContractType(form.contractType),
           salary: Number(form.salary) || 350000000,
           hasOvertime: form.hasOvertime ?? true,
           maxOvertimeHours: form.hasOvertime ? (Number(form.maxOvertimeHours) || 40) : 0,
@@ -1070,8 +1081,9 @@ export function AdminUserConfig({
         subordinates: form.subordinates || [],
         employeeId: form.employeeId?.trim() || `ESP-${Math.floor(1000 + Math.random() * 9000)}`,
         joinDate: form.joinDate?.trim() || new Date().toISOString().split("T")[0],
-        workLocation: form.workMode,
-        contractType: form.contractType || "full_time",
+        workLocation: normalizeWorkLocation(form.workMode),
+        location: normalizeWorkLocation(form.workMode),
+        contractType: normalizeContractType(form.contractType),
 
         salary: Number(form.salary) || 350000000,
         hasOvertime: form.hasOvertime ?? true,
@@ -1324,16 +1336,11 @@ export function AdminUserConfig({
                   </p>
                 </div>
               </div>
-
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-xs font-semibold self-start sm:self-auto">
-                <Building2 className="size-3.5" />
-                <span>{isRtl ? "شرکت: یورواسلات پارس (ثابت)" : "Company: Euroslot Pars"}</span>
-              </div>
             </div>
 
             {/* Grid of Starred Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 1. Full Name FA */}
+              {/* 1. Full Name FA (Mandatory) */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>{isRtl ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
@@ -1357,7 +1364,33 @@ export function AdminUserConfig({
                 </div>
               </div>
 
-              {/* 2. Mobile Phone (Mandatory) */}
+              {/* 2. Full Name EN (Mandatory) */}
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                  <span>{isRtl ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
+                  <span className="text-rose-500 text-[11px] font-bold">*</span>
+                </Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    value={form.firstName}
+                    onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                    placeholder={isRtl ? "نام انگلیسی (e.g. Alireza)" : "First Name (EN)"}
+                    dir="ltr"
+                    required
+                    className="h-10 bg-background border-border/60 rounded-xl text-xs text-start"
+                  />
+                  <Input
+                    value={form.lastName}
+                    onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                    placeholder={isRtl ? "نام خانوادگی انگلیسی (e.g. Hosseini)" : "Last Name (EN)"}
+                    dir="ltr"
+                    required
+                    className="h-10 bg-background border-border/60 rounded-xl text-xs text-start"
+                  />
+                </div>
+              </div>
+
+              {/* 3. Mobile Phone (Mandatory) */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
@@ -1376,7 +1409,7 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 3. Join Date (Mandatory) */}
+              {/* 4. Join Date (Mandatory) */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
@@ -1394,7 +1427,7 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 4. Personnel Code */}
+              {/* 5. Personnel Code */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>{isRtl ? "کد پرسنلی" : "Personnel Code"}</span>
@@ -1409,7 +1442,7 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 5. National ID */}
+              {/* 6. National ID */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground">
                   {isRtl ? "کد ملی" : "National ID"}
@@ -1424,7 +1457,7 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 6. Department */}
+              {/* 7. Department */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>{isRtl ? "دپارتمان سازمانی" : "Department"}</span>
@@ -1449,7 +1482,7 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 7. Job Title */}
+              {/* 8. Job Title */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                   <span>{isRtl ? "سمت سازمانی / شغل" : "Job Title"}</span>
@@ -1465,15 +1498,15 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 8. Work Location */}
+              {/* 9. Work Location (محل خدمت: فقط کارخانه و دفتر) */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                  <span>{isRtl ? "محل خدمت" : "Work Location"}</span>
+                  <span>{isRtl ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
                   <span className="text-rose-500 text-[11px] font-bold">*</span>
                 </Label>
                 <Combobox
                   options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                  value={form.workMode}
+                  value={normalizeWorkLocation(form.workMode)}
                   onChange={(val) => setForm({ ...form, workMode: val as any })}
                   allowClear={false}
                   size="sm"
@@ -1481,31 +1514,15 @@ export function AdminUserConfig({
                 />
               </div>
 
-              {/* 9. Role */}
+              {/* 10. Contract Type (نوع قرارداد) */}
               <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                  <span>{isRtl ? "نقش سیستمی" : "System Role"}</span>
+                  <span>{isRtl ? "نوع قرارداد" : "Contract Type"}</span>
                   <span className="text-rose-500 text-[11px] font-bold">*</span>
                 </Label>
                 <Combobox
-                  options={toComboboxOptions(ESP_ROLES, isRtl)}
-                  value={form.role}
-                  onChange={(val) => setForm({ ...form, role: val as any })}
-                  allowClear={false}
-                  size="sm"
-                  triggerClassName="w-full justify-between h-10 rounded-xl bg-background border-border/60 text-xs"
-                />
-              </div>
-
-              {/* 10. Contract / Status */}
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                  <span>{isRtl ? "نوع قرارداد / همکاری" : "Contract Type"}</span>
-                  <span className="text-rose-500 text-[11px] font-bold">*</span>
-                </Label>
-                <Combobox
-                  options={toComboboxOptions(ESP_EMPLOYMENT_STATUSES, isRtl)}
-                  value={form.contractType || "فعال"}
+                  options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
+                  value={normalizeContractType(form.contractType)}
                   onChange={(val) => setForm({ ...form, contractType: val })}
                   allowClear={false}
                   size="sm"
@@ -2031,38 +2048,6 @@ export function AdminUserConfig({
                         {/* ========================================= */}
                         {seg.id === "org" && (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {/* Company Selector (Euroslot, NPCeram, Holding) */}
-                            <div className="flex flex-col gap-2">
-                              <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                                  <Building2 className="size-3.5 text-primary" />
-                                  <span>{t("company")}</span>
-                                </Label>
-                                <span className={cn(
-                                  "text-[10px] font-bold px-2 py-0.5 rounded-md border",
-                                  form.companyId === "holding"
-                                    ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"
-                                    : form.companyId === "npceram"
-                                      ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                                      : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30"
-                                )}>
-                                  {isRtl ? detectedCompany.nameFa : detectedCompany.nameEn}
-                                </span>
-                              </div>
-                              {/* Fixed Company Info (Euroslot Pars Only) */}
-                              <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <Building2 className="size-4 text-sky-600 dark:text-sky-400" />
-                                  <span className="text-xs font-bold text-sky-900 dark:text-sky-200">
-                                    {isRtl ? "شرکت: یورواسلات پارس (ثابت و اختصاصی)" : "Company: Euroslot Pars (Fixed)"}
-                                  </span>
-                                </div>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40">
-                                  ESP CORE
-                                </span>
-                              </div>
-                            </div>
-
                             <div className="flex flex-col gap-2">
                               <Label className="text-xs font-semibold text-foreground">
                                 {t("department")}

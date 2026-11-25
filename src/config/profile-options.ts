@@ -63,15 +63,10 @@ export function getInsuranceProviderOptions(locale: string): ComboboxOption[] {
   }));
 }
 
-// ─── ۳. محل خدمت (Work Locations) ───────────────────────────────────────────
+// ─── ۳. محل خدمت (Work Locations: فقط کارخانه و دفتر) ─────────────────────
 export const WORK_LOCATION_DEFINITIONS: OptionDefinition[] = [
-  { key: "office", labelFa: "دفتر مرکزی / ستاد تهران", labelEn: "Tehran HQ / Office" },
-  { key: "factory", labelFa: "کارخانه صفادشت", labelEn: "Safadasht Factory" },
-  { key: "nano_plant", labelFa: "کارخانه نانو پالایش", labelEn: "Nano Ceram Plant" },
-  { key: "site", labelFa: "سایت و کارگاه پروژه‌ها", labelEn: "Project Site" },
-  { key: "remote", labelFa: "دورکاری", labelEn: "Remote" },
-  { key: "hybrid", labelFa: "هیبریدی / ترکیبی", labelEn: "Hybrid" },
-  { key: "other", labelFa: "سایر محل‌ها", labelEn: "Other Location" },
+  { key: "factory", labelFa: "کارخانه", labelEn: "Factory" },
+  { key: "office", labelFa: "دفتر", labelEn: "Office" },
 ];
 
 export function getWorkLocationOptions(locale: string): ComboboxOption[] {
@@ -87,11 +82,9 @@ export function getWorkLocationOptions(locale: string): ComboboxOption[] {
 export const CONTRACT_TYPE_DEFINITIONS: OptionDefinition[] = [
   { key: "full_time", labelFa: "تمام وقت", labelEn: "Full-Time" },
   { key: "part_time", labelFa: "پاره وقت", labelEn: "Part-Time" },
-  { key: "contractual", labelFa: "قراردادی / پروژه‌ای", labelEn: "Contractual / Project-based" },
-  { key: "hourly", labelFa: "ساعتی", labelEn: "Hourly" },
-  { key: "internship", labelFa: "کارآموزی", labelEn: "Internship" },
-  { key: "consultant", labelFa: "مشاوره‌ای", labelEn: "Consultant" },
-  { key: "other", labelFa: "سایر انواع قرارداد", labelEn: "Other Contract" },
+  { key: "contractual", labelFa: "قراردادی", labelEn: "Contractual" },
+  { key: "project", labelFa: "پروژه‌ای", labelEn: "Project-Based" },
+  { key: "probation", labelFa: "آزمایشی", labelEn: "Probationary" },
 ];
 
 export function getContractTypeOptions(locale: string): ComboboxOption[] {

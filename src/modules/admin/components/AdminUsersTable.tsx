@@ -55,6 +55,13 @@ import {
   resolveOrganizationRole,
 } from "@/config/organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
+import {
+  ESP_LOCATIONS,
+  ESP_CONTRACT_TYPES,
+  normalizeWorkLocation,
+  normalizeContractType,
+  toComboboxOptions,
+} from "../data/esp-master-lists";
 import { AdminPersonnelImportModal } from "./AdminPersonnelImportModal";
 import { AdminQuickUserModal } from "./AdminQuickUserModal";
 import { AdminUserDossierPanel, isUserFemale } from "./AdminUserDossierPanel";
@@ -1374,6 +1381,8 @@ export function AdminUsersTable({
             role: u.role || "user",
             jobTitle: u.jobTitle || rawU.jobPosition || rawU.jobPositionEn || "",
             salary: u.salary ?? rawU.monthlySalary ?? 0,
+            workLocation: getSimplifiedLocationKey(u.workLocation || rawU.location),
+            contractType: normalizeContractType(u.contractType || rawU.contractType),
           });
         }
       }
@@ -1754,6 +1763,9 @@ export function AdminUsersTable({
       const fullNameFa = (fnFa || lnFa) ? `${fnFa} ${lnFa}`.trim() : (editFormData.fullNameFa || "");
       const finalName = isRtl ? (fullNameFa || editFormData.name || fullNameEn) : (fullNameEn || editFormData.name || fullNameFa);
 
+      const normLoc = getSimplifiedLocationKey(editFormData.workLocation);
+      const normContract = normalizeContractType(editFormData.contractType);
+
       const payload: Partial<User> = {
         ...editFormData,
         name: finalName || editFormData.name,
@@ -1764,6 +1776,9 @@ export function AdminUsersTable({
         firstNameFa: fnFa,
         lastNameFa: lnFa,
         salary: Number(editFormData.salary) || 0,
+        workLocation: normLoc,
+        location: normLoc,
+        contractType: normContract,
       };
 
       const updatedUser = await api.admin.updateUser(userId, payload);
@@ -3501,6 +3516,34 @@ export function AdminUsersTable({
                                           value={editFormData.jobTitle || ""}
                                           onChange={(e) => setEditFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
                                           className="h-8.5 text-xs bg-background rounded-xl border-border/50"
+                                        />
+                                      </div>
+
+                                      <div className="space-y-1.5">
+                                        <Label className="text-xs font-medium text-foreground">
+                                          {isRtl ? "محل کار" : "Work Location"}
+                                        </Label>
+                                        <Combobox
+                                          options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
+                                          value={getSimplifiedLocationKey(editFormData.workLocation)}
+                                          onChange={(val) => setEditFormData(prev => ({ ...prev, workLocation: val }))}
+                                          allowClear={false}
+                                          size="sm"
+                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
+                                        />
+                                      </div>
+
+                                      <div className="space-y-1.5">
+                                        <Label className="text-xs font-medium text-foreground">
+                                          {isRtl ? "نوع قرارداد" : "Contract Type"}
+                                        </Label>
+                                        <Combobox
+                                          options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
+                                          value={normalizeContractType(editFormData.contractType)}
+                                          onChange={(val) => setEditFormData(prev => ({ ...prev, contractType: val }))}
+                                          allowClear={false}
+                                          size="sm"
+                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
                                         />
                                       </div>
                                     </div>

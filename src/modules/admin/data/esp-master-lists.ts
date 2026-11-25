@@ -33,9 +33,29 @@ export const ESP_JOB_TITLES: MasterOption[] = ORGANIZATION_ROLES.map((r) => ({
 }));
 
 export const ESP_LOCATIONS: MasterOption[] = [
-  { value: "کارخانه", labelFa: "کارخانه", labelEn: "Factory" },
-  { value: "دفتر", labelFa: "دفتر", labelEn: "Office" },
+  { value: "factory", labelFa: "کارخانه", labelEn: "Factory" },
+  { value: "office", labelFa: "دفتر", labelEn: "Office" },
 ];
+
+export function normalizeWorkLocation(loc?: string | null): "factory" | "office" {
+  if (!loc) return "office";
+  const l = loc.toLowerCase().trim();
+  if (l.includes("کارخانه") || l.includes("factory") || l.includes("plant") || l.includes("صفادشت") || l.includes("پرند")) {
+    return "factory";
+  }
+  return "office";
+}
+
+export function normalizeContractType(contract?: string | null): string {
+  if (!contract || !contract.trim()) return "تمام وقت";
+  const c = contract.toLowerCase().trim();
+  if (c.includes("تمام") || c.includes("full")) return "تمام وقت";
+  if (c.includes("پاره") || c.includes("part")) return "پاره وقت";
+  if (c.includes("فصل") || c.includes("قرارداد") || c.includes("contract")) return "قراردادی";
+  if (c.includes("پروژه") || c.includes("project")) return "پروژه‌ای";
+  if (c.includes("آزمایش") || c.includes("probation")) return "آزمایشی";
+  return "تمام وقت";
+}
 
 export const ESP_EMPLOYMENT_STATUSES: MasterOption[] = [
   { value: "فعال", labelFa: "فعال (شاغل)", labelEn: "Active", badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },

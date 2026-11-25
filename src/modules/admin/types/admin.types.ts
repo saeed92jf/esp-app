@@ -54,6 +54,7 @@ export interface User {
   monthlyBonuses?: MonthlyBonusItem[];
   workingFormat?: { office: number; factory: number; mission: number; leave: number };
   workLocation?: 'office' | 'factory' | 'remote' | 'hybrid' | string;
+  location?: string;
   workActivity?: { day: number; hour: number; value: number }[];
   modulesAccess?: UserModuleAccess[];
   department?: string;
@@ -252,6 +253,7 @@ export interface PendingRequest {
   subordinates?: string[];
   extensionNumber?: string;
   workLocation?: 'office' | 'factory' | 'remote' | 'hybrid' | string;
+  location?: string;
   contractType?: 'full_time' | 'part_time' | 'hourly' | 'contractual' | 'internship' | string;
 
   insuranceCode?: string;

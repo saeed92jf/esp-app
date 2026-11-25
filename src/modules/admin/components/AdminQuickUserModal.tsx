@@ -36,7 +36,10 @@ import {
   ESP_DEPARTMENTS,
   ESP_LOCATIONS,
   ESP_ROLES,
+  ESP_CONTRACT_TYPES,
   ESP_EMPLOYMENT_STATUSES,
+  normalizeWorkLocation,
+  normalizeContractType,
   toComboboxOptions,
 } from "../data/esp-master-lists";
 import {
@@ -80,8 +83,9 @@ export function AdminQuickUserModal({
   const [email, setEmail] = useState("");
   const [department, setDepartment] = useState("مهندسی و طراحی");
   const [jobTitle, setJobTitle] = useState("");
-  const [workLocation, setWorkLocation] = useState("کارخانه");
-  const [role, setRole] = useState("engineer");
+  const [workLocation, setWorkLocation] = useState("factory");
+  const [contractType, setContractType] = useState("تمام وقت");
+  const role = "user"; // Standard user role by default; only super admin can change later
   const [employmentStatus, setEmploymentStatus] = useState("فعال");
   const [password, setPassword] = useState(generateSecurePassword);
   const [showPassword, setShowPassword] = useState(false);
@@ -115,8 +119,8 @@ export function AdminQuickUserModal({
     setEmail("");
     setDepartment("مهندسی و طراحی");
     setJobTitle("");
-    setWorkLocation("کارخانه");
-    setRole("engineer");
+    setWorkLocation("factory");
+    setContractType("تمام وقت");
     setEmploymentStatus("فعال");
     setPassword(generateSecurePassword());
     setShowPassword(false);
@@ -127,6 +131,11 @@ export function AdminQuickUserModal({
 
     if (!fullNameFa.trim()) {
       toast.warning(isRtl ? "لطفاً نام و نام خانوادگی به فارسی را وارد نمایید." : "Persian full name is required.");
+      return;
+    }
+
+    if (!fullNameEn.trim()) {
+      toast.warning(isRtl ? "لطفاً نام و نام خانوادگی به انگلیسی را وارد نمایید." : "English full name is required.");
       return;
     }
 
@@ -146,7 +155,7 @@ export function AdminQuickUserModal({
       const firstNameFa = partsFa[0];
       const lastNameFa = partsFa.slice(1).join(" ") || partsFa[0];
 
-      const partsEn = (fullNameEn.trim() || fullNameFa.trim()).split(/\s+/);
+      const partsEn = fullNameEn.trim().split(/\s+/);
       const firstName = partsEn[0];
       const lastName = partsEn.slice(1).join(" ") || partsEn[0];
 
@@ -157,6 +166,8 @@ export function AdminQuickUserModal({
       const newId = `u-${prefix}`;
 
       const isInactive = employmentStatus.includes("غیرفعال") || employmentStatus.includes("قطع");
+      const normLocation = normalizeWorkLocation(workLocation);
+      const normContract = normalizeContractType(contractType);
 
       const newUserPayload: any = {
         id: newId,
@@ -164,7 +175,7 @@ export function AdminQuickUserModal({
         fullNameFa: fullNameFa.trim(),
         firstNameFa,
         lastNameFa,
-        fullName: fullNameEn.trim() || fullNameFa.trim(),
+        fullName: fullNameEn.trim(),
         firstName,
         lastName,
         email: cleanEmail || `${prefix}@euroslotpars.com`,
@@ -175,10 +186,12 @@ export function AdminQuickUserModal({
         personnelCode: personnelCode.trim(),
         department,
         jobTitle: jobTitle.trim() || (isRtl ? "کارشناس" : "Specialist"),
-        workLocation,
+        workLocation: normLocation,
+        location: normLocation,
+        contractType: normContract,
         company: "یورواسلات پارس",
         companyId: "esp",
-        role,
+        role: "user",
         status: isInactive ? "inactive" : "offline",
         accountStatus: isInactive ? "inactive" : "active",
         employmentStatus: isInactive ? "قطع همکاری" : "فعال",
@@ -231,11 +244,6 @@ export function AdminQuickUserModal({
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-xs font-semibold">
-                <Building2 className="size-3.5" />
-                <span>{isRtl ? "یورواسلات پارس" : "Euroslot Pars"}</span>
-              </div>
-
               <div className="flex items-center gap-1 p-0.5 bg-background border border-border/60 rounded-xl shadow-2xs">
                 <button
                   type="button"
@@ -265,26 +273,42 @@ export function AdminQuickUserModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {/* 1. Full Name FA */}
+            {/* 1. Full Name FA (Mandatory) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
                 value={fullNameFa}
                 onChange={(e) => setFullNameFa(e.target.value)}
-                placeholder="مثلاً: علیرضا حسینی"
+                placeholder={isRtl ? "مثلاً: علیرضا حسینی" : "e.g. Alireza Hosseini"}
                 required
                 className="h-9 text-xs rounded-xl bg-background border-border/60"
               />
             </div>
 
-            {/* 2. Mobile Number (Mandatory) */}
+            {/* 2. Full Name EN (Mandatory) */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                <span>{isRtl ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
+              </Label>
+              <Input
+                value={fullNameEn}
+                onChange={(e) => handleEnNameChange(e.target.value)}
+                placeholder="e.g. Alireza Hosseini"
+                dir="ltr"
+                required
+                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start"
+              />
+            </div>
+
+            {/* 3. Mobile Number (Mandatory) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "شماره موبایل" : "Mobile Number"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
                 value={mobile}
@@ -296,14 +320,14 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 3. Join Date (Mandatory) */}
+            {/* 4. Join Date (Mandatory) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span className="flex items-center gap-1">
                   <Calendar className="size-3 text-primary" />
                   <span>{isRtl ? "تاریخ شروع به کار (Join Date)" : "Join Date"}</span>
                 </span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
                 type="date"
@@ -314,11 +338,11 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 4. Personnel Code */}
+            {/* 5. Personnel Code (Mandatory) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "کد پرسنلی" : "Personnel Code"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
                 value={personnelCode}
@@ -330,7 +354,7 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 5. National ID */}
+            {/* 6. National ID */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground">
                 {isRtl ? "کد ملی" : "National ID"}
@@ -345,11 +369,11 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 6. Department (Combobox) */}
+            {/* 7. Department (Combobox) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "دپارتمان سازمانی" : "Department"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Combobox
                 options={getOrganizationDepartmentOptions(isRtl)}
@@ -367,11 +391,11 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 7. Job Title (Combobox) */}
+            {/* 8. Job Title (Combobox) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Combobox
                 options={getOrganizationRoleOptions(department, isRtl)}
@@ -383,15 +407,15 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 8. Work Location (Combobox) */}
+            {/* 9. Work Location (محل خدمت: فقط کارخانه و دفتر) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>{isRtl ? "محل خدمت" : "Work Location"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span>{isRtl ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Combobox
                 options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                value={workLocation}
+                value={normalizeWorkLocation(workLocation)}
                 onChange={(val) => setWorkLocation(val)}
                 allowClear={false}
                 size="sm"
@@ -399,27 +423,27 @@ export function AdminQuickUserModal({
               />
             </div>
 
-            {/* 9. Role (Combobox) */}
+            {/* 10. Contract Type (نوع قرارداد) */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                <span>{isRtl ? "نقش سیستمی" : "System Role"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span>{isRtl ? "نوع قرارداد" : "Contract Type"}</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Combobox
-                options={toComboboxOptions(ESP_ROLES, isRtl)}
-                value={role}
-                onChange={(val) => setRole(val)}
+                options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
+                value={normalizeContractType(contractType)}
+                onChange={(val) => setContractType(val)}
                 allowClear={false}
                 size="sm"
                 triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
               />
             </div>
 
-            {/* 10. Employment Status (Combobox) */}
+            {/* 11. Employment Status (وضعیت همکاری) */}
             <div className={cn("space-y-1.5", isQuickMode ? "sm:col-span-2" : "")}>
               <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                 <span>{isRtl ? "وضعیت همکاری" : "Employment Status"}</span>
-                <span className="text-rose-500 text-[11px]">*</span>
+                <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Combobox
                 options={toComboboxOptions(ESP_EMPLOYMENT_STATUSES, isRtl)}
@@ -434,22 +458,8 @@ export function AdminQuickUserModal({
             {/* Optional Fields (Hidden in Quick Mode) */}
             {!isQuickMode && (
               <>
-                {/* Full Name EN */}
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold text-foreground">
-                    {isRtl ? "نام و نام خانوادگی (انگلیسی - اختیاری)" : "Full Name (English - Optional)"}
-                  </Label>
-                  <Input
-                    value={fullNameEn}
-                    onChange={(e) => handleEnNameChange(e.target.value)}
-                    placeholder="e.g. Alireza Hosseini"
-                    dir="ltr"
-                    className="h-9 text-xs rounded-xl bg-background border-border/60 text-start"
-                  />
-                </div>
-
                 {/* Corporate Email */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 sm:col-span-2">
                   <Label className="text-xs font-semibold text-foreground">
                     {isRtl ? "ایمیل سازمانی (اختیاری)" : "Corporate Email (Optional)"}
                   </Label>

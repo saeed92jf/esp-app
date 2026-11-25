@@ -290,19 +290,19 @@ export function formatWorkLocation(loc: string | null | undefined, locale?: stri
   if (!loc) return "";
   const isEn = locale === "en";
   const clean = loc.trim();
-  const norm = clean.toLowerCase().replace(/[\u200c\s]/g, "");
+  const norm = clean.toLowerCase().replace(/[\u200c\s_-]/g, "");
 
-  if (norm.includes("دفترتهران") || norm === "tehranoffice") return isEn ? "Tehran Office" : "دفتر تهران";
-  if (norm.includes("دفترمرکزی") || norm === "office" || norm === "centraloffice") return isEn ? "Central Office" : "دفتر مرکزی";
-  if (norm === "nano_plant" || norm.includes("نانو")) return isEn ? "Nano Plant" : "کارخانه نانو پالایش";
-  if (norm.includes("کارخانه") || norm === "factory" || norm === "plant") return isEn ? "Factory Plant" : "کارخانه";
-  if (norm.includes("دورکار") || norm === "remote") return isEn ? "Remote" : "دورکاری";
-  if (norm.includes("ترکیبی") || norm.includes("هیبرید") || norm === "hybrid") return isEn ? "Hybrid" : "ترکیبی (هیبرید)";
-  if (norm.includes("اصفهان") || norm === "isfahanoffice") return isEn ? "Isfahan Office" : "دفتر اصفهان";
-  if (norm.includes("سایت") || norm.includes("پروژه") || norm === "site") return isEn ? "Project Site" : "سایت پروژه";
-  if (norm === "other" || norm.includes("سایر")) return isEn ? "Other" : "سایر محل‌ها";
-
-  return clean;
+  if (
+    norm.includes("کارخانه") ||
+    norm.includes("factory") ||
+    norm.includes("plant") ||
+    norm.includes("نانو") ||
+    norm.includes("صفادشت") ||
+    norm.includes("پرند")
+  ) {
+    return isEn ? "Factory" : "کارخانه";
+  }
+  return isEn ? "Office" : "دفتر";
 }
 
 /**
