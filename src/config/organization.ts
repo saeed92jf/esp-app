@@ -287,19 +287,43 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
   },
 ];
 
-// ─── ۲. آرایه مسطح کلیه نقش‌های سازمانی ────────────────────────────────────────
+// ─── ۲. آرایه مسطح کلیه نقش‌های سازمانی و رجیستری زنده ─────────────────────────
 
 export const ORGANIZATION_ROLES: OrganizationRoleDefinition[] = ORGANIZATION_DEPARTMENTS.flatMap(
   (dept) => dept.roles
 );
+
+// In-memory live active departments registry (Single Source of Truth)
+let _activeDepartments: OrganizationDepartmentDefinition[] = ORGANIZATION_DEPARTMENTS;
+
+export function setLiveOrganizationDepartments(depts: OrganizationDepartmentDefinition[]): void {
+  if (Array.isArray(depts) && depts.length > 0) {
+    _activeDepartments = depts;
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("esp_organization_updated", { detail: depts }));
+    }
+  }
+}
+
+export function getLiveOrganizationDepartments(): OrganizationDepartmentDefinition[] {
+  return _activeDepartments;
+}
+
+export function getLiveOrganizationRoles(): OrganizationRoleDefinition[] {
+  return _activeDepartments.flatMap((dept) => dept.roles);
+}
 
 // ─── ۳. توابع کمکی تبدیل به گزینه‌های Combobox ──────────────────────────────────
 
 /**
  * دریافت لیست کلیه دپارتمان‌ها به صورت گزینه‌های شیک برای Combobox
  */
-export function getOrganizationDepartmentOptions(isRtl: boolean = true): ComboboxOption[] {
-  return ORGANIZATION_DEPARTMENTS.map((dept) => ({
+export function getOrganizationDepartmentOptions(
+  isRtl: boolean = true,
+  customDepartments?: OrganizationDepartmentDefinition[]
+): ComboboxOption[] {
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  return depts.map((dept) => ({
     value: dept.nameFa,
     label: isRtl ? dept.nameFa : dept.nameEn,
     hint: dept.code,
@@ -312,13 +336,15 @@ export function getOrganizationDepartmentOptions(isRtl: boolean = true): Combobo
  */
 export function getOrganizationRoleOptions(
   departmentNameOrId?: string,
-  isRtl: boolean = true
+  isRtl: boolean = true,
+  customDepartments?: OrganizationDepartmentDefinition[]
 ): ComboboxOption[] {
-  let roles = ORGANIZATION_ROLES;
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  let roles = depts.flatMap((d) => d.roles);
 
   if (departmentNameOrId && departmentNameOrId.trim()) {
     const norm = departmentNameOrId.trim().toLowerCase();
-    const matchedDept = ORGANIZATION_DEPARTMENTS.find(
+    const matchedDept = depts.find(
       (d) =>
         d.id.toLowerCase() === norm ||
         d.nameFa.toLowerCase() === norm ||
@@ -334,8 +360,8 @@ export function getOrganizationRoleOptions(
     value: role.titleFa,
     label: isRtl ? role.titleFa : role.titleEn,
     hint: isRtl
-      ? ORGANIZATION_DEPARTMENTS.find((d) => d.id === role.departmentId)?.nameFa
-      : ORGANIZATION_DEPARTMENTS.find((d) => d.id === role.departmentId)?.nameEn,
+      ? depts.find((d) => d.id === role.departmentId)?.nameFa
+      : depts.find((d) => d.id === role.departmentId)?.nameEn,
     hintClassName: "text-[10px] opacity-70",
   }));
 }
@@ -343,12 +369,16 @@ export function getOrganizationRoleOptions(
 /**
  * بازیابی شیء مشخصات دپارتمان بر اساس هر رشته خام (نام فارسی، انگلیسی یا کد)
  */
-export function resolveOrganizationDepartment(raw?: string): OrganizationDepartmentDefinition {
+export function resolveOrganizationDepartment(
+  raw?: string,
+  customDepartments?: OrganizationDepartmentDefinition[]
+): OrganizationDepartmentDefinition {
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
   if (!raw || !raw.trim()) {
-    return ORGANIZATION_DEPARTMENTS[1]; // default to Engineering
+    return depts[1] || depts[0] || ORGANIZATION_DEPARTMENTS[1];
   }
   const clean = raw.trim().toLowerCase();
-  const found = ORGANIZATION_DEPARTMENTS.find(
+  const found = depts.find(
     (d) =>
       d.id.toLowerCase() === clean ||
       d.nameFa.toLowerCase() === clean ||
@@ -357,7 +387,7 @@ export function resolveOrganizationDepartment(raw?: string): OrganizationDepartm
       clean.includes(d.nameFa.toLowerCase()) ||
       clean.includes(d.id.toLowerCase())
   );
-  return found || ORGANIZATION_DEPARTMENTS[1];
+  return found || depts[1] || depts[0] || ORGANIZATION_DEPARTMENTS[1];
 }
 
 /**
@@ -365,26 +395,31 @@ export function resolveOrganizationDepartment(raw?: string): OrganizationDepartm
  */
 export function resolveOrganizationRole(
   rawTitle?: string,
-  departmentHint?: string
+  departmentHint?: string,
+  customDepartments?: OrganizationDepartmentDefinition[]
 ): OrganizationRoleDefinition {
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  const allRoles = depts.flatMap((d) => d.roles);
+
   if (!rawTitle || !rawTitle.trim()) {
     return (
-      ORGANIZATION_ROLES.find((r) => r.id === "eng_specialist") ||
+      allRoles.find((r) => r.id === "eng_specialist") ||
+      allRoles[0] ||
       ORGANIZATION_ROLES[0]
     );
   }
   const clean = rawTitle.trim().toLowerCase();
 
   // 1. Direct titleFa or titleEn match
-  const exact = ORGANIZATION_ROLES.find(
+  const exact = allRoles.find(
     (r) => r.titleFa.toLowerCase() === clean || r.titleEn.toLowerCase() === clean || r.id === clean
   );
   if (exact) return exact;
 
   // 2. Fuzzy match within department if departmentHint is provided
-  let pool = ORGANIZATION_ROLES;
+  let pool = allRoles;
   if (departmentHint) {
-    const dept = resolveOrganizationDepartment(departmentHint);
+    const dept = resolveOrganizationDepartment(departmentHint, depts);
     pool = dept.roles;
   }
 
@@ -394,12 +429,13 @@ export function resolveOrganizationRole(
   if (partial) return partial;
 
   // 3. Fallback across all roles
-  const globalPartial = ORGANIZATION_ROLES.find(
+  const globalPartial = allRoles.find(
     (r) => clean.includes(r.titleFa.toLowerCase()) || r.titleFa.toLowerCase().includes(clean)
   );
   return (
     globalPartial ||
     pool[0] ||
+    allRoles[0] ||
     ORGANIZATION_ROLES[0]
   );
 }

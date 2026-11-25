@@ -4,6 +4,7 @@ import {
   getServerAdminUsers,
   batchUpdateServerAdminUsers,
 } from "@/lib/server/admin-store";
+import { getServerOrganizationDepartments } from "@/lib/server/organization-store";
 import { resolveOrganizationRole, resolveOrganizationDepartment } from "@/config/organization";
 import type { User } from "@/modules/admin/types/admin.types";
 
@@ -39,7 +40,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const roleDef = resolveOrganizationRole(jobTitle, department);
+    const liveDepts = getServerOrganizationDepartments();
+    const roleDef = resolveOrganizationRole(jobTitle, department, liveDepts);
     const isManagerial =
       roleDef.isManagerial ||
       roleDef.level === "management" ||
