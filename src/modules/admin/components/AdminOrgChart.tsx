@@ -613,15 +613,18 @@ export function AdminOrgChart() {
       const dept = opts.department || u.department || "مهندسی و طراحی";
       setTargetDept(dept);
       const deptObj = resolveOrganizationDepartment(dept, liveDepartments);
-      const defaultPos = opts.position || u.jobTitle || deptObj.roles[0]?.titleFa || "کارشناس مهندسی مکانیک";
-      setTargetPosition(defaultPos);
+      const cleanPos = (opts.position || u.jobTitle || u.jobPosition || deptObj.roles[0]?.titleFa || "کارشناس مهندسی مکانیک")
+        .replace(/\s*\(x\d+\)/gi, "")
+        .trim();
+      setTargetPosition(cleanPos);
       setCustomManagerName(u.manager || u.directManager || "");
     } else {
       // Opening to add a new person: all fields start completely empty and clean!
       setAssignUser(null);
       const dept = opts?.department || "";
       setTargetDept(dept);
-      setTargetPosition(opts?.position || "");
+      const cleanPos = (opts?.position || "").replace(/\s*\(x\d+\)/gi, "").trim();
+      setTargetPosition(cleanPos);
       setCustomManagerName("");
     }
     setAutoCascade(true);
@@ -760,33 +763,49 @@ export function AdminOrgChart() {
       toast.error(isRtl ? "لطفاً ابتدا پرسنل مورد نظر را انتخاب نمایید." : "Please select an employee.");
       return;
     }
+    const cleanPosition = targetPosition.trim();
+    if (!cleanPosition) {
+      toast.error(isRtl ? "لطفاً سمت سازمانی را تعیین نمایید." : "Please specify position title.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const finalManager = customManagerName.trim() || suggestedManager;
-      const updatedUser: User = {
-        ...assignUser,
-        department: currentDeptObj.nameFa,
-        jobTitle: targetPosition,
+      const deptName = targetDept.trim() || currentDeptObj.nameFa;
+      const deptObj = resolveOrganizationDepartment(deptName, liveDepartments);
+      const roleDef = resolveOrganizationRole(cleanPosition, deptName, liveDepartments);
+
+      const updatedFields: Partial<User> = {
+        department: deptObj.nameFa,
+        departmentFa: deptObj.nameFa,
+        departmentEn: deptObj.nameEn,
+        departmentId: deptObj.id,
+        jobTitle: cleanPosition,
+        jobTitleFa: cleanPosition,
+        jobPosition: cleanPosition,
+        jobTitleEn: roleDef.titleEn || cleanPosition,
+        jobPositionEn: roleDef.titleEn || cleanPosition,
         manager: finalManager,
         directManager: finalManager,
+      };
+
+      const updatedUser: User = {
+        ...assignUser,
+        ...updatedFields,
       };
 
       const res = await fetch(`/api/admin/users/${assignUser.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          department: updatedUser.department,
-          jobTitle: updatedUser.jobTitle,
-          manager: updatedUser.manager,
-          directManager: updatedUser.directManager,
-        }),
+        body: JSON.stringify(updatedFields),
       });
 
       if (!res.ok) {
         throw new Error(isRtl ? "خطا در برقراری ارتباط با سرور" : "Server response failed");
       }
 
+      // 1. Immediately update React state so the UI reflects the new assignment instantly!
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
 
       if (autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
@@ -815,8 +834,8 @@ export function AdminOrgChart() {
 
       toast.success(
         isRtl
-          ? `انتصاب سازمانی ${formatPersonName(assignUser.fullNameFa || assignUser.name, locale)} به عنوان «${targetPosition}» با موفقیت ذخیره گردید.`
-          : `Position "${targetPosition}" assigned successfully.`
+          ? `انتصاب سازمانی ${formatPersonName(assignUser.fullNameFa || assignUser.name, locale)} به عنوان «${cleanPosition}» با موفقیت ذخیره گردید.`
+          : `Position "${cleanPosition}" assigned successfully.`
       );
 
       setIsAssignModalOpen(false);
@@ -832,17 +851,20 @@ export function AdminOrgChart() {
   const handleRemoveUserFromDepartment = async () => {
     if (!assignUser) return;
     const userName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);
-    const confirmMsg = isRtl
-      ? `آیا از حذف «${userName}» از دپارتمان «${assignUser.department || targetDept}» اطمینان دارید؟`
-      : `Are you sure you want to remove ${userName} from this department?`;
-
-    if (!window.confirm(confirmMsg)) return;
 
     setIsSubmitting(true);
     try {
-      const updatedFields = {
+      const updatedFields: Partial<User> = {
         department: "",
+        departmentFa: "",
+        departmentEn: "",
+        departmentId: "",
         jobTitle: "",
+        jobTitleFa: "",
+        jobTitleEn: "",
+        jobPosition: "",
+        jobPositionEn: "",
+        positionLevel: "",
         manager: "",
         directManager: "",
       };
@@ -858,6 +880,7 @@ export function AdminOrgChart() {
       }
 
       const clearedUser: User = { ...assignUser, ...updatedFields };
+      // 1. Immediately update React state so the user disappears from the org chart instantly!
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? clearedUser : u)));
 
       toast.success(
@@ -1497,6 +1520,26 @@ export function AdminOrgChart() {
               </div>
             </div>
 
+            {/* Target Position Title Input & Live Indicator */}
+            <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-foreground">
+                  {isRtl ? "سمت سازمانی انتخابی (می‌توانید تایپ کنید یا از نقش‌های زیر انتخاب نمایید)" : "Selected Position Title (type or pick from roles below)"}
+                </Label>
+                {targetPosition && (
+                  <Badge variant="outline" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/25">
+                    {targetPosition}
+                  </Badge>
+                )}
+              </div>
+              <Input
+                value={targetPosition}
+                onChange={(e) => setTargetPosition(e.target.value)}
+                placeholder={isRtl ? "عنوان سمت سازمانی، مثلاً: کارشناس مهندسی مکانیک" : "Position title, e.g. Mechanical Engineer"}
+                className="h-9 rounded-xl bg-background border-border/60 text-xs font-semibold"
+              />
+            </div>
+
             {/* 2. Categorized Roles of Selected Department */}
             <div className="space-y-2.5">
               <span className="text-xs font-bold text-foreground block">
@@ -1511,7 +1554,7 @@ export function AdminOrgChart() {
                     </span>
                     <div className="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar">
                       {cat.roles.map((role) => {
-                        const isSelected = targetPosition === role.titleFa;
+                        const isSelected = targetPosition.trim().toLowerCase() === role.titleFa.trim().toLowerCase();
                         return (
                           <div
                             key={role.id}
@@ -2044,8 +2087,8 @@ function DepartmentTreeCard({
 }: DepartmentTreeCardProps) {
   const styles = DIVISION_COLOR_STYLES[division.color];
   const headUsers = useMemo(
-    () => matchUsersForKeywords(users, division.headKeywords),
-    [users, division.headKeywords]
+    () => matchUsersForKeywords(users, division.headKeywords, division.departmentNameFa),
+    [users, division.headKeywords, division.departmentNameFa]
   );
 
   const open = alwaysExpanded || isExpanded;
@@ -2165,6 +2208,7 @@ function DepartmentTreeCard({
                   <PositionRow
                     key={pos.id}
                     position={pos}
+                    departmentName={division.departmentNameFa}
                     users={users}
                     isRtl={isRtl}
                     locale={locale}
@@ -2206,6 +2250,7 @@ function DepartmentTreeCard({
                     <PositionRow
                       key={pos.id}
                       position={pos}
+                      departmentName={division.departmentNameFa}
                       users={users}
                       isRtl={isRtl}
                       locale={locale}
@@ -2228,6 +2273,7 @@ function DepartmentTreeCard({
 // ─────────────────────────────────────────────────────────────────────────────
 function PositionRow({
   position,
+  departmentName,
   users,
   isRtl,
   locale,
@@ -2235,6 +2281,7 @@ function PositionRow({
   onSelectUser,
 }: {
   position: OrgPositionNode;
+  departmentName?: string;
   users: User[];
   isRtl: boolean;
   locale: string;
@@ -2242,9 +2289,23 @@ function PositionRow({
   onSelectUser: (user: User) => void;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const cleanTitleFa = position.titleFa.replace(/\s*\(x\d+\)/gi, "").trim();
+  const cleanTitleEn = position.titleEn.replace(/\s*\(x\d+\)/gi, "").trim();
+
   const matched = useMemo(
-    () => matchUsersForKeywords(users, position.matchKeywords),
-    [users, position.matchKeywords]
+    () =>
+      matchUsersForKeywords(
+        users,
+        [
+          ...position.matchKeywords,
+          position.titleFa,
+          cleanTitleFa,
+          position.titleEn,
+          cleanTitleEn,
+        ],
+        departmentName
+      ),
+    [users, position.matchKeywords, position.titleFa, position.titleEn, cleanTitleFa, cleanTitleEn, departmentName]
   );
 
   const tStyle = getTierStyle(position.tier);

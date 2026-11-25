@@ -58,6 +58,9 @@ export interface User {
   workActivity?: { day: number; hour: number; value: number }[];
   modulesAccess?: UserModuleAccess[];
   department?: string;
+  departmentFa?: string;
+  departmentEn?: string;
+  departmentId?: string;
   company?: string;
   companyId?: 'euroslot' | 'npceram' | 'holding' | string;
   emailVerified?: boolean;
@@ -71,7 +74,9 @@ export interface User {
   educationField?: string;
   educationFieldEn?: string;
   jobTitle?: string;
+  jobTitleFa?: string;
   jobTitleEn?: string;
+  positionLevel?: string;
   age?: number;
   maritalStatus?: 'single' | 'married' | 'مجرد' | 'متاهل' | string;
   childrenCount?: number;

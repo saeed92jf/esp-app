@@ -1742,17 +1742,57 @@ export const CORPORATE_DIVISIONS: OrgDivision[] = [
 
 /**
  * Matches users strictly by their organizational jobTitle / jobPosition (never system role).
+ * Handles direct matches, token-based stem matching (e.g. 'کارشناس مهندسی مکانیک' matching 'کارشناس مکانیک'),
+ * and department alignment.
  */
-export function matchUsersForKeywords(users: User[], keywords: string[]): User[] {
+export function matchUsersForKeywords(users: User[], keywords: string[], requiredDept?: string): User[] {
   if (!keywords || !keywords.length) return [];
   return users.filter((u) => {
-    const title = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
+    // If the user's jobTitle and jobPosition are both empty, they hold no position
+    const rawTitle = (u.jobTitle || u.jobPosition || u.jobTitleFa || "").trim();
+    if (!rawTitle) return false;
+
+    // If requiredDept is passed, verify user department alignment
+    if (requiredDept && u.department) {
+      const uDeptNorm = u.department.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
+      const reqDeptNorm = requiredDept.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
+      if (
+        uDeptNorm &&
+        reqDeptNorm &&
+        !uDeptNorm.includes(reqDeptNorm) &&
+        !reqDeptNorm.includes(uDeptNorm) &&
+        !reqDeptNorm.includes("مدیریت") &&
+        !uDeptNorm.includes("مدیریت")
+      ) {
+        return false;
+      }
+    }
+
+    const title = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleFa || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
       .toLowerCase()
-      .replace(/[\u200c\s]+/g, " ");
-    if (!title.trim()) return false;
+      .replace(/\s*\(x\d+\)/gi, "")
+      .replace(/[\u200c\s]+/g, " ")
+      .trim();
+    if (!title) return false;
+
     return keywords.some((kw) => {
-      const normKw = kw.toLowerCase().replace(/[\u200c\s]+/g, " ");
-      return title.includes(normKw);
+      const normKw = kw
+        .toLowerCase()
+        .replace(/\s*\(x\d+\)/gi, "")
+        .replace(/[\u200c\s]+/g, " ")
+        .trim();
+      if (!normKw) return false;
+
+      // 1. Direct continuous substring match in either direction
+      if (title.includes(normKw) || normKw.includes(title)) return true;
+
+      // 2. Tokenized match: all significant words of keyword appear in user's title
+      const kwTokens = normKw.split(" ").filter((w) => w.length >= 3);
+      if (kwTokens.length >= 2 && kwTokens.every((token) => title.includes(token))) {
+        return true;
+      }
+
+      return false;
     });
   });
 }
