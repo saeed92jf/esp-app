@@ -1045,127 +1045,177 @@ export function AdminOrgChart() {
               {/* Direct Reporting Solid Stem */}
               <div className="w-0.5 h-6 bg-border" />
 
-              {/* ── Tier 1: Managing Director (CEO) ── */}
-              <CorporateTopNode
-                node={CEO_NODE}
-                members={ceoMembers}
-                isRtl={isRtl}
-                locale={locale}
-                icon={ShieldCheck}
-                accentClass="border-slate-500/50 bg-slate-500/5"
-                badgeClass="bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30"
-                tierLabel={isRtl ? "سطح ۱: مدیر عامل" : "TIER 1: MANAGING DIRECTOR (CEO)"}
-                reportingNote={isRtl ? "گزارش‌دهی مستقیم به رئیس هیئت مدیره" : "Reports to Chairman"}
-                onAssign={() =>
-                  handleOpenAssignModal({
-                    department: "مدیریت ارشد و هیئت مدیره",
-                    position: "مدیر عامل",
-                  })
-                }
-                onSelectUser={(u) =>
-                  handleOpenAssignModal({
-                    user: u,
-                    department: "مدیریت ارشد و هیئت مدیره",
-                    position: "مدیر عامل",
-                  })
-                }
-              />
+              {/* ── Tier 1: Managing Director (CEO) + Lateral Advisory / Staff Units ── */}
+              <div className="relative flex items-center justify-center w-full">
+                <div className="relative z-10">
+                  <CorporateTopNode
+                    node={CEO_NODE}
+                    members={ceoMembers}
+                    isRtl={isRtl}
+                    locale={locale}
+                    icon={ShieldCheck}
+                    accentClass="border-slate-500/50 bg-slate-500/5"
+                    badgeClass="bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30"
+                    tierLabel={isRtl ? "سطح ۱: مدیر عامل" : "TIER 1: MANAGING DIRECTOR (CEO)"}
+                    reportingNote={isRtl ? "گزارش‌دهی مستقیم به رئیس هیئت مدیره" : "Reports to Chairman"}
+                    onAssign={() =>
+                      handleOpenAssignModal({
+                        department: "مدیریت ارشد و هیئت مدیره",
+                        position: "مدیر عامل",
+                      })
+                    }
+                    onSelectUser={(u) =>
+                      handleOpenAssignModal({
+                        user: u,
+                        department: "مدیریت ارشد و هیئت مدیره",
+                        position: "مدیر عامل",
+                      })
+                    }
+                  />
 
-              {/* ── Advisory / Staff Units + Vertical Stem Layout ── */}
-              {/* Container: Advisory cards on sides, CEO stem passes through center */}
-              <div className="relative w-full flex flex-col items-center">
-                {/* Vertical stem from CEO going down through the advisory zone */}
-                <div className="w-0.5 bg-border absolute start-1/2 -translate-x-1/2 top-0 bottom-0 z-0" />
+                  {/* ── Lateral Advisory Units: Connected to the RIGHT side of CEO in English/LTR ── */}
+                  <div
+                    className={cn(
+                      "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
+                      isRtl
+                        ? "right-full flex-row-reverse pe-0"
+                        : "left-full flex-row ps-0"
+                    )}
+                  >
+                    {/* Horizontal connection stem directly from the CEO card side */}
+                    <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
 
-                {/* Advisory cards row: 3 separate cards with dashed lines to center stem */}
-                <div className="relative z-10 w-full max-w-5xl py-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 sm:px-8">
-                    {ADVISORY_STAFF_UNITS.map((unit) => {
-                      const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
-                      const tStyle = getTierStyle(unit.tier);
-                      return (
-                        <div
-                          key={unit.id}
-                          className="relative"
-                        >
-                          {/* Dashed connection line from card to center stem */}
-                          <div className="hidden sm:block absolute top-1/2 -translate-y-1/2 h-[1px] border-t-2 border-dashed border-slate-400/50 dark:border-slate-600/50 z-0"
-                            style={{
-                              /* first card: line goes right to center; last: line goes left to center; middle: no line (is at center) */
-                            }}
-                          />
-                          <div
-                            onClick={() =>
-                              handleOpenAssignModal({
-                                department: "مدیریت ارشد و هیئت مدیره",
-                                position: unit.titleFa,
-                              })
-                            }
-                            className="relative z-10 p-3 rounded-2xl bg-background/95 hover:bg-background border-2 border-slate-300/70 dark:border-slate-700/60 shadow-xs transition-all cursor-pointer flex flex-col justify-between"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between gap-1 mb-1">
-                                <span className="text-[11px] font-bold text-foreground truncate">
-                                  {isRtl ? unit.titleFa : unit.titleEn}
-                                </span>
-                                <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
-                                  {tStyle.short}
-                                </Badge>
-                              </div>
-                              <p className="text-[10px] text-muted-foreground line-clamp-2">
-                                {isRtl ? unit.subtitleFa : unit.subtitleEn}
-                              </p>
-                            </div>
+                    {/* Vertical distributor bus & 3 advisory cards */}
+                    <div className="relative flex flex-col justify-between gap-2.5 py-1">
+                      {/* Vertical bus line connecting the 3 advisory cards */}
+                      <div
+                        className={cn(
+                          "absolute top-[28px] bottom-[28px] w-0 border-s-2 border-dashed border-slate-400 dark:border-slate-500",
+                          isRtl ? "end-0" : "start-0"
+                        )}
+                      />
 
-                            <div className="mt-2 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
-                              {matched.length > 0 ? (
-                                <div
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenAssignModal({
-                                      user: matched[0],
-                                      department: "مدیریت ارشد و هیئت مدیره",
-                                      position: unit.titleFa,
-                                    });
-                                  }}
-                                  className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-6 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
-                                  title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
-                                >
-                                  <Avatar className="size-4 rounded-full shrink-0">
-                                    {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
-                                    <AvatarFallback
-                                      className="text-[8px] font-bold text-white uppercase"
-                                      style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
-                                    >
-                                      {getChartUserInitial(matched[0], isRtl)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="truncate max-w-[130px] font-bold">
-                                    {formatChartPersonName(matched[0], locale, isRtl)}
+                      {ADVISORY_STAFF_UNITS.map((unit) => {
+                        const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
+                        const tStyle = getTierStyle(unit.tier);
+                        return (
+                          <div key={unit.id} className="relative flex items-center">
+                            {/* Horizontal branch line from vertical bus to card */}
+                            <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+
+                            <div
+                              onClick={() =>
+                                handleOpenAssignModal({
+                                  department: "مدیریت ارشد و هیئت مدیره",
+                                  position: unit.titleFa,
+                                })
+                              }
+                              className="w-[225px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-1 mb-0.5">
+                                  <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
+                                    {isRtl ? unit.titleFa : unit.titleEn}
                                   </span>
+                                  <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                                    {tStyle.short}
+                                  </Badge>
                                 </div>
-                              ) : (
-                                <span className="text-muted-foreground/60 italic">{isRtl ? "خالی" : "Vacant"}</span>
-                              )}
-                              <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary" />
+                                <p className="text-[10px] text-muted-foreground line-clamp-1">
+                                  {isRtl ? unit.subtitleFa : unit.subtitleEn}
+                                </p>
+                              </div>
+
+                              <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
+                                {matched.length > 0 ? (
+                                  <div
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleOpenAssignModal({
+                                        user: matched[0],
+                                        department: "مدیریت ارشد و هیئت مدیره",
+                                        position: unit.titleFa,
+                                      });
+                                    }}
+                                    className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                                    title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
+                                  >
+                                    <Avatar className="size-4 rounded-full shrink-0">
+                                      {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                      <AvatarFallback
+                                        className="text-[8px] font-bold text-white uppercase"
+                                        style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
+                                      >
+                                        {getChartUserInitial(matched[0], isRtl)}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <span className="truncate max-w-[120px] font-bold">
+                                      {formatChartPersonName(matched[0], locale, isRtl)}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
+                                )}
+                                <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Small label for advisory context */}
-                  <div className="flex justify-center mt-2">
-                    <Badge variant="outline" className="text-[9px] font-semibold bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20">
-                      {isRtl ? "واحدهای ستادی و مشاوره‌ای متصل به مدیرعامل" : "Advisory & Staff Units (Connected to CEO)"}
-                    </Badge>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
 
+              {/* Mobile-only Advisory block when screen < lg so mobile users can view and assign */}
+              <div className="flex lg:hidden flex-col items-center py-3 w-full max-w-md px-2">
+                <Badge variant="outline" className="text-[9px] font-semibold bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20 mb-2">
+                  {isRtl ? "واحدهای ستادی و مشاوره‌ای مدیرعامل" : "Advisory & Staff Units (Connected to CEO)"}
+                </Badge>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+                  {ADVISORY_STAFF_UNITS.map((unit) => {
+                    const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
+                    const tStyle = getTierStyle(unit.tier);
+                    return (
+                      <div
+                        key={unit.id}
+                        onClick={() =>
+                          handleOpenAssignModal({
+                            department: "مدیریت ارشد و هیئت مدیره",
+                            position: unit.titleFa,
+                          })
+                        }
+                        className="p-2.5 rounded-2xl bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs cursor-pointer flex flex-col justify-between"
+                      >
+                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                          <span className="text-[11px] font-bold text-foreground truncate">
+                            {isRtl ? unit.titleFa : unit.titleEn}
+                          </span>
+                          <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                            {tStyle.short}
+                          </Badge>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground line-clamp-1 mb-1">
+                          {isRtl ? unit.subtitleFa : unit.subtitleEn}
+                        </p>
+                        <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px]">
+                          {matched.length > 0 ? (
+                            <span className="truncate max-w-[120px] font-bold text-primary">
+                              {formatChartPersonName(matched[0], locale, isRtl)}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground/60 italic">{isRtl ? "خالی" : "Vacant"}</span>
+                          )}
+                          <UserPlus className="size-3 text-muted-foreground/40" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* ── Horizontal branching bar to direct reports ── */}
-              <div className="w-0.5 h-4 bg-border" />
+              <div className="w-0.5 h-8 bg-border" />
               <div className="w-[95%] h-0.5 bg-border mx-auto" />
 
               {/* ── Direct Reports Level: 10 Uniform Manager Cards ── */}
@@ -1326,10 +1376,15 @@ export function AdminOrgChart() {
                       return (
                         <div
                           key={dr.id}
-                          className="flex flex-col items-center shrink-0 w-[148px]"
+                          className="group flex flex-col items-center shrink-0 w-[148px]"
                         >
                           {/* Stem line from horizontal bar */}
-                          <div className={cn("w-0.5 h-4 transition-colors", isSelected ? "bg-primary" : "bg-border")} />
+                          <div
+                            className={cn(
+                              "w-0.5 h-4 transition-colors duration-200",
+                              isSelected ? "bg-primary" : "bg-border group-hover:bg-primary/50"
+                            )}
+                          />
 
                           {/* Card: Exactly equal size for all 10 managers */}
                           <div
@@ -1338,16 +1393,20 @@ export function AdminOrgChart() {
                               setViewAllDepts(false);
                             }}
                             className={cn(
-                              "w-full h-[155px] p-2.5 rounded-2xl border-2 shadow-xs cursor-pointer transition-all flex flex-col justify-between text-center relative select-none",
+                              "w-full h-[155px] p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between text-center relative select-none",
+                              "transition-all duration-200 ease-out",
                               colorStyle.border,
                               isSelected
-                                ? "ring-2 ring-primary ring-offset-2 bg-primary/10 border-primary shadow-md scale-[1.03] z-10 font-bold"
-                                : "bg-card/90 hover:bg-card hover:border-primary/50 opacity-90 hover:opacity-100"
+                                ? "ring-2 ring-primary ring-offset-1 ring-offset-background bg-primary/10 border-primary shadow-md -translate-y-1 z-10 font-bold"
+                                : "bg-card hover:bg-card/90 hover:border-primary/60 hover:shadow-md hover:-translate-y-1 shadow-2xs"
                             )}
                           >
                             {/* Top: Department Name */}
                             <div className="w-full pb-1 border-b border-border/40">
-                              <span className="text-[9px] font-bold text-muted-foreground uppercase truncate block" title={isRtl ? dr.deptNameFa : dr.deptNameEn}>
+                              <span
+                                className="text-[9px] font-bold text-muted-foreground uppercase truncate block group-hover:text-foreground transition-colors"
+                                title={isRtl ? dr.deptNameFa : dr.deptNameEn}
+                              >
                                 {isRtl ? dr.deptNameFa : dr.deptNameEn}
                               </span>
                             </div>
