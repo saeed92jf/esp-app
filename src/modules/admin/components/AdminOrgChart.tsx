@@ -809,8 +809,8 @@ export function AdminOrgChart() {
 
       {/* 7. Assign Corporate Position Modal */}
       <Dialog open={isAssignModalOpen} onOpenChange={(open) => !open && setIsAssignModalOpen(false)}>
-        <DialogContent className="w-[calc(100vw-2rem)] sm:w-full max-w-xl max-h-[calc(100vh-3rem)] p-0 rounded-3xl border border-border/60 bg-background shadow-2xl flex flex-col">
-          <DialogHeader className="p-5 pb-4 border-b border-border/40 bg-muted/20">
+        <DialogContent className="w-[calc(100vw-2rem)] sm:w-full max-w-xl max-h-[calc(100vh-3rem)] p-0 rounded-3xl border border-border/60 bg-background shadow-2xl flex flex-col overflow-hidden">
+          <DialogHeader className="px-5 py-4 border-b border-border/40 bg-muted/20 shrink-0">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
                 <Network className="size-5" />
@@ -828,7 +828,7 @@ export function AdminOrgChart() {
             </div>
           </DialogHeader>
 
-          <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div className="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-foreground">
                 {isRtl ? "پرسنل مورد نظر" : "Selected Employee"}
@@ -919,13 +919,13 @@ export function AdminOrgChart() {
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t border-border/40 bg-muted/10 gap-2 sm:gap-0">
+          <DialogFooter className="px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0 flex flex-row items-center justify-end gap-2.5">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => setIsAssignModalOpen(false)}
-              className="rounded-xl text-xs"
+              className="rounded-xl text-xs px-4 cursor-pointer"
             >
               {isRtl ? "انصراف" : "Cancel"}
             </Button>
@@ -934,7 +934,7 @@ export function AdminOrgChart() {
               size="sm"
               disabled={isSubmitting || !assignUser}
               onClick={handleConfirmAssignment}
-              className="rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm cursor-pointer"
+              className="rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground px-4 gap-1.5 shadow-sm cursor-pointer"
             >
               {isSubmitting ? <RefreshCw className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
               <span>{isSubmitting ? (isRtl ? "در حال ثبت..." : "Saving...") : (isRtl ? "تأیید و ثبت جایگاه" : "Confirm Position")}</span>
