@@ -85,6 +85,10 @@ interface ColumnFilterState {
   emailFilter: "all" | "with_email" | "without_email";
   hasEmailOnly: boolean;
   hasPhoneOnly: boolean;
+  phoneFilter: "all" | "with_phone" | "without_phone";
+
+  // Column: Extension (EXT)
+  extFilter: "all" | "with_ext" | "without_ext";
 
   // Column 4: Projects
   projectRanges: string[];
@@ -113,12 +117,14 @@ const initialFilters: ColumnFilterState = {
   emailFilter: "all",
   hasEmailOnly: false,
   hasPhoneOnly: false,
+  phoneFilter: "all",
+  extFilter: "all",
   projectRanges: [],
   tenureRanges: [],
   salaryRanges: [],
   workingFormats: [],
   workLocations: [],
-  statuses: []
+  statuses: ["active"]
 };
 
 const AVATAR_PALETTE = ['#0284c7', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#14b8a6', '#6366f1'];
@@ -899,7 +905,8 @@ export function AdminUsersTable({
     if (colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0) count++;
     if (colFilters.departments.length > 0) count++;
     if (colFilters.companies.length > 0) count++;
-    if (colFilters.emailFilter !== "all" || colFilters.hasPhoneOnly || colFilters.hasEmailOnly) count++;
+    if (colFilters.emailFilter !== "all" || colFilters.phoneFilter !== "all" || colFilters.hasPhoneOnly || colFilters.hasEmailOnly) count++;
+    if (colFilters.extFilter !== "all") count++;
     if (colFilters.projectRanges.length > 0) count++;
     if (colFilters.tenureRanges.length > 0) count++;
     if (colFilters.salaryRanges.length > 0) count++;
@@ -962,6 +969,7 @@ export function AdminUsersTable({
     let withEmail = 0;
     let withoutEmail = 0;
     let withPhone = 0;
+    let withoutPhone = 0;
 
     users.forEach((u) => {
       if (isPlaceholderOrMissingEmail(u.email)) {
@@ -971,10 +979,29 @@ export function AdminUsersTable({
       }
       if ((u.phone || u.mobile) && formatPhoneNumber(u.phone || u.mobile) !== "-") {
         withPhone++;
+      } else {
+        withoutPhone++;
       }
     });
 
-    return { withEmail, withoutEmail, withPhone };
+    return { withEmail, withoutEmail, withPhone, withoutPhone };
+  }, [users]);
+
+  // Extension (EXT) metrics: With EXT vs Without EXT
+  const extMetrics = useMemo(() => {
+    let withExt = 0;
+    let withoutExt = 0;
+
+    users.forEach((u) => {
+      const rawExt = u.extensionNumber ? String(u.extensionNumber).trim() : "";
+      if (rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none") {
+        withExt++;
+      } else {
+        withoutExt++;
+      }
+    });
+
+    return { withExt, withoutExt };
   }, [users]);
 
   const handleToggleStatusMetricFilter = (statusKey: 'active' | 'inactive' | 'online' | 'offline') => {
@@ -1069,6 +1096,19 @@ export function AdminUsersTable({
       if (colFilters.emailFilter === "without_email" && !isPlaceholderOrMissingEmail(user.email)) return false;
       if (colFilters.hasEmailOnly && isPlaceholderOrMissingEmail(user.email)) return false;
       if (colFilters.hasPhoneOnly && (!user.phone && !user.mobile || formatPhoneNumber(user.phone || user.mobile) === "-")) return false;
+      if (colFilters.phoneFilter === "with_phone" && (!user.phone && !user.mobile || formatPhoneNumber(user.phone || user.mobile) === "-")) return false;
+      if (colFilters.phoneFilter === "without_phone" && ((user.phone || user.mobile) && formatPhoneNumber(user.phone || user.mobile) !== "-")) return false;
+
+      // Column: Extension (EXT)
+      if (colFilters.extFilter === "with_ext") {
+        const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
+        const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
+        if (!hasExt) return false;
+      } else if (colFilters.extFilter === "without_ext") {
+        const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
+        const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
+        if (hasExt) return false;
+      }
 
       // 4. Column 4: Projects Range
       if (colFilters.projectRanges.length > 0) {
@@ -1732,7 +1772,7 @@ export function AdminUsersTable({
 
     return (
       <th className={cn(
-        "py-3.5 px-3 text-xs font-bold select-none group text-slate-800 dark:text-slate-100 first:rounded-ts-2xl first:rounded-bs-none last:rounded-te-2xl last:rounded-be-none rounded-b-none",
+        "py-2.5 px-2.5 text-xs font-bold select-none group text-slate-800 dark:text-slate-100 first:rounded-ts-2xl first:rounded-bs-none last:rounded-te-2xl last:rounded-be-none rounded-b-none",
         align === "start" ? "text-start" : "text-center",
         isFiltered && "bg-primary/10 text-primary",
         className
@@ -2056,42 +2096,10 @@ export function AdminUsersTable({
         </div>
       </div>
 
-      {/* ── Summary KPI Metric Cards (اطلاعات کلی پرسنل: کل، فعال، غیرفعال، آنلاین، آفلاین) ── */}
+      {/* ── Summary KPI Metric Cards (اطلاعات کلی پرسنل: فعال، آنلاین، آفلاین، غیرفعال، کل) ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-3 shrink-0">
         
-        {/* 1. کل پرسنل */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={handleClearStatusFilters}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClearStatusFilters(); }}
-          className={cn(
-            "flex items-center justify-between p-2 sm:px-3 sm:py-2 rounded-2xl border transition-all cursor-pointer select-none shadow-2xs",
-            colFilters.statuses.length === 0
-              ? "bg-primary/10 border-primary/40 ring-1 ring-primary/30"
-              : "bg-background/80 hover:bg-background border-border/50 hover:border-border"
-          )}
-          title={isRtl ? "کل پرسنل ثبت‌شده در سامانه (کلیک برای نمایش همه)" : "Total registered personnel (Click to show all)"}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-              <Users className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-[11px] font-semibold text-muted-foreground truncate">
-                {isRtl ? "کل پرسنل" : "Total Staff"}
-              </span>
-              <span className="block text-[10px] text-foreground/70 font-medium truncate">
-                {isRtl ? "تمام حساب‌ها" : "All Accounts"}
-              </span>
-            </div>
-          </div>
-          <span className="text-base sm:text-lg font-extrabold text-foreground fa-num ms-2">
-            {userMetrics.total}
-          </span>
-        </div>
-
-        {/* 2. پرسنل شاغل (فعال) */}
+        {/* 1. پرسنل شاغل (فعال) */}
         <div
           role="button"
           tabIndex={0}
@@ -2126,42 +2134,7 @@ export function AdminUsersTable({
           </span>
         </div>
 
-        {/* 3. قطع همکاری (غیرفعال) */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleToggleStatusMetricFilter('inactive')}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleToggleStatusMetricFilter('inactive'); }}
-          className={cn(
-            "flex items-center justify-between p-2 sm:px-3 sm:py-2 rounded-2xl border transition-all cursor-pointer select-none shadow-2xs",
-            colFilters.statuses.includes('inactive')
-              ? "bg-rose-500/15 border-rose-500/50 ring-1 ring-rose-500/30"
-              : "bg-background/80 hover:bg-background border-border/50 hover:border-rose-500/30"
-          )}
-          title={isRtl ? "پرسنل غیرفعال و قطع همکاری (کلیک برای فیلتر)" : "Terminated / Inactive (Click to filter)"}
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <UserX className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
-                <span className="text-[11px] font-semibold text-muted-foreground truncate">
-                  {isRtl ? "قطع همکاری" : "Inactive"}
-                </span>
-              </div>
-              <span className="block text-[10px] text-foreground/70 font-medium truncate">
-                {isRtl ? "غیرفعال" : "Terminated"}
-              </span>
-            </div>
-          </div>
-          <span className="text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 fa-num ms-2">
-            {userMetrics.inactive}
-          </span>
-        </div>
-
-        {/* 4. آنلاین در سامانه */}
+        {/* 2. آنلاین در سامانه */}
         <div
           role="button"
           tabIndex={0}
@@ -2196,7 +2169,7 @@ export function AdminUsersTable({
           </span>
         </div>
 
-        {/* 5. آفلاین (شاغل و در حال همکاری) */}
+        {/* 3. آفلاین (شاغل و در حال همکاری) */}
         <div
           role="button"
           tabIndex={0}
@@ -2231,11 +2204,78 @@ export function AdminUsersTable({
           </span>
         </div>
 
+        {/* 4. قطع همکاری (غیرفعال) */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleToggleStatusMetricFilter('inactive')}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleToggleStatusMetricFilter('inactive'); }}
+          className={cn(
+            "flex items-center justify-between p-2 sm:px-3 sm:py-2 rounded-2xl border transition-all cursor-pointer select-none shadow-2xs",
+            colFilters.statuses.includes('inactive')
+              ? "bg-rose-500/15 border-rose-500/50 ring-1 ring-rose-500/30"
+              : "bg-background/80 hover:bg-background border-border/50 hover:border-rose-500/30"
+          )}
+          title={isRtl ? "پرسنل غیرفعال و قطع همکاری (کلیک برای فیلتر)" : "Terminated / Inactive (Click to filter)"}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <UserX className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
+                <span className="text-[11px] font-semibold text-muted-foreground truncate">
+                  {isRtl ? "قطع همکاری" : "Inactive"}
+                </span>
+              </div>
+              <span className="block text-[10px] text-foreground/70 font-medium truncate">
+                {isRtl ? "غیرفعال" : "Terminated"}
+              </span>
+            </div>
+          </div>
+          <span className="text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400 fa-num ms-2">
+            {userMetrics.inactive}
+          </span>
+        </div>
+
+        {/* 5. کل پرسنل */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={handleClearStatusFilters}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClearStatusFilters(); }}
+          className={cn(
+            "flex items-center justify-between p-2 sm:px-3 sm:py-2 rounded-2xl border transition-all cursor-pointer select-none shadow-2xs",
+            colFilters.statuses.length === 0
+              ? "bg-primary/10 border-primary/40 ring-1 ring-primary/30"
+              : "bg-background/80 hover:bg-background border-border/50 hover:border-border"
+          )}
+          title={isRtl ? "کل پرسنل ثبت‌شده در سامانه (کلیک برای نمایش همه)" : "Total registered personnel (Click to show all)"}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <Users className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-semibold text-muted-foreground truncate">
+                {isRtl ? "کل پرسنل" : "Total Staff"}
+              </span>
+              <span className="block text-[10px] text-foreground/70 font-medium truncate">
+                {isRtl ? "تمام حساب‌ها" : "All Accounts"}
+              </span>
+            </div>
+          </div>
+          <span className="text-base sm:text-lg font-extrabold text-foreground fa-num ms-2">
+            {userMetrics.total}
+          </span>
+        </div>
+
       </div>
 
       {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
       <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-3.5 fa-num isolate">
-        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[1080px]">
+        <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[940px]">
           
           {/* Distinct, High-Contrast Table Header */}
           <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-10 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
@@ -2293,7 +2333,7 @@ export function AdminUsersTable({
                 title: isRtl ? "کد پرسنلی" : "ID",
                 field: "personnelCode" as any,
                 align: "center",
-                className: "w-[100px]",
+                className: "w-[85px]",
                 isFiltered: false,
                 onClear: () => {},
                 children: null,
@@ -2304,10 +2344,52 @@ export function AdminUsersTable({
                 title: isRtl ? "داخلی" : "EXT.",
                 field: "extensionNumber" as any,
                 align: "center",
-                className: "w-[80px]",
-                isFiltered: false,
-                onClear: () => {},
-                children: null,
+                className: "w-[65px]",
+                isFiltered: colFilters.extFilter !== "all",
+                onClear: () => setColFilters(prev => ({ ...prev, extFilter: "all" })),
+                children: (
+                  <div className="flex flex-col gap-2 min-w-[170px]">
+                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono">
+                      {isRtl ? "شماره داخلی" : "Extension (EXT)"}
+                    </span>
+                    <div className="space-y-1">
+                      {[
+                        { key: "all" as const, label: isRtl ? "همه کاربران" : "All Users", count: users.length },
+                        { key: "with_ext" as const, label: isRtl ? "دارای داخلی" : "With Extension", count: extMetrics.withExt },
+                        { key: "without_ext" as const, label: isRtl ? "ندارد (بدون داخلی)" : "No Extension", count: extMetrics.withoutExt },
+                      ].map((item) => {
+                        const isSelected = colFilters.extFilter === item.key;
+                        return (
+                          <label
+                            key={item.key}
+                            onClick={() => setColFilters(prev => ({ ...prev, extFilter: item.key }))}
+                            className={cn(
+                              "flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl text-xs transition-colors",
+                              isSelected
+                                ? "bg-primary/10 text-primary font-bold border border-primary/25"
+                                : "hover:bg-muted/60 text-foreground"
+                            )}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={cn(
+                                  "size-3.5 rounded-full border flex items-center justify-center shrink-0",
+                                  isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                                )}
+                              >
+                                {isSelected && <div className="size-1.5 rounded-full bg-background" />}
+                              </div>
+                              <span className="truncate">{item.label}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                              {item.count}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ),
               })}
 
               {/* ── Column 4: Department & Title (دپارتمان و سمت) ── */}
@@ -2396,8 +2478,8 @@ export function AdminUsersTable({
                 title: t("contactCol"),
                 field: "phone",
                 align: "start",
-                isFiltered: colFilters.hasPhoneOnly || colFilters.emailFilter !== "all",
-                onClear: () => setColFilters(prev => ({ ...prev, hasPhoneOnly: false, emailFilter: "all", hasEmailOnly: false })),
+                isFiltered: colFilters.phoneFilter !== "all" || colFilters.emailFilter !== "all" || colFilters.hasPhoneOnly,
+                onClear: () => setColFilters(prev => ({ ...prev, phoneFilter: "all", hasPhoneOnly: false, emailFilter: "all", hasEmailOnly: false })),
                 children: (
                   <div className="flex flex-col gap-2 min-w-[210px]">
                     <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono">
@@ -2444,18 +2526,42 @@ export function AdminUsersTable({
                       <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono block">
                         {isRtl ? "شماره تماس" : "Phone Number"}
                       </span>
-                      <label className="flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl hover:bg-muted/60 transition-colors text-xs">
-                        <div className="flex items-center gap-2">
-                          <Checkbox
-                            checked={colFilters.hasPhoneOnly}
-                            onCheckedChange={(c) => setColFilters(prev => ({ ...prev, hasPhoneOnly: Boolean(c) }))}
-                          />
-                          <span>{t("hasPhone")}</span>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
-                          {contactMetrics.withPhone}
-                        </span>
-                      </label>
+                      <div className="space-y-1">
+                        {[
+                          { key: "all" as const, label: isRtl ? "همه کاربران" : "All Users", count: users.length },
+                          { key: "with_phone" as const, label: isRtl ? "دارای شماره تماس" : "With Phone Number", count: contactMetrics.withPhone },
+                          { key: "without_phone" as const, label: isRtl ? "بدون شماره تماس" : "No Phone Number", count: contactMetrics.withoutPhone },
+                        ].map((item) => {
+                          const isSelected = colFilters.phoneFilter === item.key;
+                          return (
+                            <label
+                              key={item.key}
+                              onClick={() => setColFilters(prev => ({ ...prev, phoneFilter: item.key }))}
+                              className={cn(
+                                "flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl text-xs transition-colors",
+                                isSelected
+                                  ? "bg-primary/10 text-primary font-bold border border-primary/25"
+                                  : "hover:bg-muted/60 text-foreground"
+                              )}
+                            >
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className={cn(
+                                    "size-3.5 rounded-full border flex items-center justify-center shrink-0",
+                                    isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                                  )}
+                                >
+                                  {isSelected && <div className="size-1.5 rounded-full bg-background" />}
+                                </div>
+                                <span className="truncate">{item.label}</span>
+                              </div>
+                              <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                                {item.count}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 )
@@ -2463,9 +2569,10 @@ export function AdminUsersTable({
 
               {/* ── Column 7: Tenure (روزهای سابقه) ── */}
               {renderExcelHeader({
-                title: t("tenureCol"),
+                title: isRtl ? "سابقه" : "Tenure",
                 field: "daysInCompany",
-                align: "start",
+                align: "center",
+                className: "w-[65px]",
                 isFiltered: colFilters.tenureRanges.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, tenureRanges: [] })),
                 children: (
@@ -2656,7 +2763,7 @@ export function AdminUsersTable({
                       )}
                     >
                       {/* Column 1: User (خط اول: نام بولد / خط دوم: مدرک تحصیلی) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2.5 text-start align-middle">
                         <div className="flex items-center gap-2.5">
                           {/* Avatar with unclipped location tag (ring removed) */}
                           <div className="relative size-9 shrink-0 rounded-full flex items-center justify-center">
@@ -2687,11 +2794,11 @@ export function AdminUsersTable({
                             </span>
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="font-bold text-xs text-foreground truncate max-w-[170px] leading-snug">
+                            <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
                               {userDisplayName}
                             </span>
                             <span 
-                              className="text-[11px] text-muted-foreground truncate max-w-[170px] font-normal leading-tight mt-0.5"
+                              className="text-[11px] text-muted-foreground truncate max-w-[160px] font-normal leading-tight mt-0.5"
                               title={educationText}
                             >
                               {educationText}
@@ -2701,11 +2808,11 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 2: Personnel Code (شماره پرسنلی) */}
-                      <td className="py-3 px-2 text-center align-middle w-[100px]">
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[85px]">
                         {((user as any).personnelCode || user.employeeId) ? (
                           <span 
                             className={cn(
-                              "inline-flex items-center justify-center font-mono font-bold text-xs px-2.5 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
+                              "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
                               isRtl && "fa-num"
                             )}
                             dir="ltr"
@@ -2718,64 +2825,68 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 3: EXT (داخلی) */}
-                      <td className="py-3 px-2 text-center align-middle w-[80px]">
-                        {user.extensionNumber ? (
-                          <span 
-                            className={cn(
-                              "inline-flex items-center justify-center font-mono font-bold text-xs px-2.5 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
-                              isRtl && "fa-num"
-                            )}
-                            dir="ltr"
-                          >
-                            {user.extensionNumber}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/40 font-mono">-</span>
-                        )}
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[65px]">
+                        {(() => {
+                          const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
+                          const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
+                          if (hasExt) {
+                            return (
+                              <span 
+                                className={cn(
+                                  "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
+                                  isRtl && "fa-num"
+                                )}
+                                dir="ltr"
+                              >
+                                {rawExt}
+                              </span>
+                            );
+                          }
+                          return (
+                            <span className="text-[10px] text-muted-foreground/60 font-medium">
+                              {isRtl ? "ندارد" : "None"}
+                            </span>
+                          );
+                        })()}
                       </td>
 
                       {/* Column 4: Department & Title (دپارتمان و سمت - کاملا دو زبانه) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[170px] leading-snug" title={departmentDisplayName}>
+                          <span className="text-xs font-bold text-foreground truncate max-w-[150px] leading-snug" title={departmentDisplayName}>
                             {departmentDisplayName}
                           </span>
-                          <span className="text-[11px] text-muted-foreground truncate max-w-[170px] font-normal leading-tight mt-0.5" title={jobTitleDisplayName}>
+                          <span className="text-[11px] text-muted-foreground truncate max-w-[150px] font-normal leading-tight mt-0.5" title={jobTitleDisplayName}>
                             {jobTitleDisplayName}
                           </span>
                         </div>
                       </td>
 
                       {/* Column 5: Direct Manager (مدیر مستقیم - نام انگلیسی و بدون عدد کد پرسنلی) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-bold text-foreground truncate max-w-[160px] leading-snug" title={directManagerDisplayName}>
+                          <span className="text-xs font-bold text-foreground truncate max-w-[140px] leading-snug" title={directManagerDisplayName}>
                             {directManagerDisplayName}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground font-normal leading-tight mt-0.5">
-                            {isRtl ? "مدیر مستقیم" : "Direct Manager"}
                           </span>
                         </div>
                       </td>
 
                       {/* Column 6: Work Location (لوکیشن کار) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2 text-start align-middle">
                         {(() => {
                           const locKey = normalizeWorkLocationKey(user.workLocation);
                           const opt = workLocationOptions.find(o => o.key === locKey) || workLocationOptions[workLocationOptions.length - 1];
-                          const Icon = opt.icon;
                           const displayLabel = user.workLocation
                             ? formatWorkLocation(user.workLocation, locale)
                             : (isRtl ? "ثبت نشده" : "Not Set");
                           return (
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[160px]",
+                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
                                 opt.badgeClass
                               )}
                               title={user.workLocation || displayLabel}
                             >
-                              <Icon className="size-3 shrink-0" />
                               <span className="truncate">{displayLabel}</span>
                             </span>
                           );
@@ -2783,7 +2894,7 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 6: Contact (تلفن و ایمیل) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2.5 text-start align-middle">
                         <div className="flex flex-col min-w-0">
                           {(() => {
                             const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
@@ -2801,7 +2912,9 @@ export function AdminUsersTable({
                                     {formattedPhone}
                                   </span>
                                 ) : (
-                                  <span className="text-xs text-muted-foreground/50 font-normal leading-snug">-</span>
+                                  <span className="text-[10px] text-muted-foreground/60 italic font-normal leading-snug">
+                                    {isRtl ? "بدون شماره تماس" : "No Phone Number"}
+                                  </span>
                                 )}
 
                                 {!emailDisplay.isPlaceholder ? (
@@ -2809,14 +2922,14 @@ export function AdminUsersTable({
                                     href={`mailto:${user.email}`}
                                     onClick={(e) => e.stopPropagation()}
                                     dir="ltr"
-                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[170px] font-normal leading-tight mt-0.5"
+                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[160px] font-normal leading-tight mt-0.5"
                                     title={user.email}
                                   >
                                     {user.email}
                                   </a>
                                 ) : (
                                   <span
-                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[170px]"
+                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[160px]"
                                     title={emailDisplay.displayText}
                                   >
                                     {emailDisplay.displayText}
@@ -2829,19 +2942,14 @@ export function AdminUsersTable({
                       </td>
 
                       {/* Column 7: Tenure (روزهای سابقه) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
-                        <div className="flex flex-col min-w-0">
-                          <span className={cn("text-xs font-bold text-foreground font-mono leading-snug", isRtl && "fa-num")}>
-                            {user.daysInCompany || 0}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground font-normal leading-tight mt-0.5">
-                            {isRtl ? "روز سابقه" : t("daysUnit")}
-                          </span>
-                        </div>
+                      <td className="py-2.5 px-1.5 text-center align-middle w-[65px]">
+                        <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
+                          {user.daysInCompany || 0}
+                        </span>
                       </td>
 
                       {/* Column 8: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
-                      <td className="py-3 px-3.5 text-start align-middle">
+                      <td className="py-2.5 px-2 text-start align-middle">
                         {(() => {
                           const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
                           if (isInactive) {
