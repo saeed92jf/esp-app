@@ -20,6 +20,7 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   vp_engineering: ["معاونت مهندسی و پژوهش", "معاون مهندسی و پژوهش", "vp of engineering"],
   vp_projects: ["معاونت اجرایی پروژه‌ها", "vp of projects"],
   ceo_office_head: ["رئیس دفتر مدیر عامل", "مسئول دفتر", "head of ceo office", "ceo office"],
+  ceo_assistant: ["دستیار مدیرعامل", "دستیار مدیر عامل", "ceo assistant", "executive assistant"],
   auditing_firm: ["موسسه حسابرسی", "حسابرسی", "auditing firm", "audit"],
   consultants: ["مشاوران", "مشاور", "consultants", "consultant", "advisor"],
   eng_manager: ["مدیر مهندسی", "مدیر دپارتمان مهندسی", "engineering manager"],
@@ -246,7 +247,9 @@ export function adaptOrganizationToD3Tree(
       if (role.id === "ceo") {
         // Tier 3: مدیرعامل (CEO) directly under Board of Directors
         parentId = BOARD_ID;
-      } else if (dept.id === "ceo_office") {
+      } else if (role.id === "ceo_assistant") {
+        parentId = deptRoleIds.has("ceo_office_head") ? "ceo_office_head" : BOARD_ID;
+      } else if (dept.id === "ceo_office" || dept.id === "deputies") {
         // CEO Office, Consultants, Auditing, and Deputies sit alongside CEO at Tier 3
         parentId = BOARD_ID;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {

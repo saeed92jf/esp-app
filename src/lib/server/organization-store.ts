@@ -38,6 +38,61 @@ function getPrimaryWritePath(): string {
   return path.join(fallbackDir, "organization_departments.json");
 }
 
+function normalizeLoadedDepartments(
+  departments: OrganizationDepartmentDefinition[]
+): OrganizationDepartmentDefinition[] {
+  const result = departments.map((d) => ({ ...d, roles: [...(d.roles || [])] }));
+  const ceoOffice = result.find((d) => d.id === "ceo_office");
+  const deputyRoleIds = new Set(["executive_deputy", "vp_engineering", "vp_projects"]);
+
+  if (ceoOffice && !ceoOffice.roles.some((r) => r.id === "ceo_assistant")) {
+    const headIdx = ceoOffice.roles.findIndex((r) => r.id === "ceo_office_head");
+    const assistantRole: OrganizationRoleDefinition = {
+      id: "ceo_assistant",
+      departmentId: "ceo_office",
+      titleFa: "دستیار مدیرعامل",
+      titleEn: "CEO Assistant",
+      level: "specialist",
+      parentRoleId: headIdx >= 0 ? "ceo_office_head" : "ceo",
+    };
+    if (headIdx >= 0) {
+      ceoOffice.roles.splice(headIdx + 1, 0, assistantRole);
+    } else {
+      ceoOffice.roles.push(assistantRole);
+    }
+  }
+
+  if (!result.some((d) => d.id === "deputies")) {
+    const movedRoles: OrganizationRoleDefinition[] = [];
+    if (ceoOffice) {
+      ceoOffice.roles = ceoOffice.roles.filter((r) => {
+        if (deputyRoleIds.has(r.id)) {
+          movedRoles.push({ ...r, departmentId: "deputies" });
+          return false;
+        }
+        return true;
+      });
+    }
+    const defaultDeputies = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "deputies");
+    const deputiesDept: OrganizationDepartmentDefinition = {
+      id: "deputies",
+      code: "DEP",
+      nameFa: "معاونت‌ها",
+      nameEn: "Executive Deputies",
+      badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+      roles: movedRoles.length > 0 ? movedRoles : [...(defaultDeputies?.roles || [])],
+    };
+    const ceoIdx = result.findIndex((d) => d.id === "ceo_office");
+    if (ceoIdx >= 0) {
+      result.splice(ceoIdx + 1, 0, deputiesDept);
+    } else {
+      result.push(deputiesDept);
+    }
+  }
+
+  return result;
+}
+
 function loadDiskDepartments(): OrganizationDepartmentDefinition[] {
   try {
     for (const filePath of getCandidatePaths()) {
@@ -45,7 +100,7 @@ function loadDiskDepartments(): OrganizationDepartmentDefinition[] {
         const raw = fs.readFileSync(filePath, "utf-8");
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return normalizeLoadedDepartments(parsed);
         }
       }
     }
