@@ -28,6 +28,8 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   auditing_firm: ["موسسه حسابرسی", "حسابرسی", "auditing firm", "audit"],
   consultants: ["مشاوران", "مشاور", "consultants", "consultant", "advisor"],
   eng_manager: ["مدیر مهندسی", "مدیر دپارتمان مهندسی", "engineering manager"],
+  eng_mech_manager: ["مدیر مهندسی مکانیک", "mechanical engineering manager"],
+  eng_proc_manager: ["مدیر مهندسی فرآیند", "مدیر مهندسی فرایند", "process engineering manager"],
   factory_manager: ["مدیر کارخانه", "مدیر کارخانه و تولید", "factory manager"],
   project_manager: ["مدیر پروژه", "مدیر کنترل پروژه و برنامه ریزی", "مدیر کنترل پروژه", "project manager"],
   finance_sup: ["سرپرست اداری و مالی", "سرپرست امور مالی و اداری", "finance & admin supervisor"],

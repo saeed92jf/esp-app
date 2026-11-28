@@ -114,6 +114,8 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     roles: [
       { id: "eng_manager", departmentId: "engineering", titleFa: "مدیر مهندسی", titleEn: "Engineering Manager", level: "management", isManagerial: true },
       { id: "eng_assistant", departmentId: "engineering", titleFa: "دستیار مدیر مهندسی", titleEn: "Engineering Manager Assistant", level: "specialist", parentRoleId: "eng_manager" },
+      { id: "eng_mech_manager", departmentId: "engineering", titleFa: "مدیر مهندسی مکانیک", titleEn: "Mechanical Engineering Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "eng_proc_manager", departmentId: "engineering", titleFa: "مدیر مهندسی فرآیند", titleEn: "Process Engineering Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
 
       // Unit 1: Package (پکیج)
       { id: "eng_package", departmentId: "engineering", titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
