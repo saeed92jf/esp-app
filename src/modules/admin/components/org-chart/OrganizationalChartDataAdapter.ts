@@ -34,6 +34,7 @@ function getKeywordsForRole(role: OrganizationRoleDefinition): string[] {
 const CONSOLIDATED_GOVERNANCE_ROLE_IDS = new Set([
   "major_shareholder",
   "shareholder",
+  "chairman",
   "vice_chairman",
   "board_member",
 ]);
@@ -100,13 +101,25 @@ export function adaptOrganizationToD3Tree(
       matchUsersForKeywords(activeUsers, getKeywordsForRole(r))
     )
   );
-  const boardUsers = dedupeUsersById(
-    (boardDept?.roles || [])
-      .filter((r) => r.id !== "chairman")
-      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)))
-  );
 
-  const hasChairman = targetDepts.some((d) => d.roles?.some((r) => r.id === "chairman"));
+  const chairmanRole = boardDept?.roles?.find((r) => r.id === "chairman");
+  const viceChairmanRole = boardDept?.roles?.find((r) => r.id === "vice_chairman");
+  const chairmanUsers = chairmanRole
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole))
+    : [];
+  const viceChairmanUsers = viceChairmanRole
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole))
+    : [];
+  const otherBoardUsers = (boardDept?.roles || [])
+    .filter((r) => r.id !== "chairman" && r.id !== "vice_chairman")
+    .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)));
+
+  const boardUsers = dedupeUsersById([
+    ...chairmanUsers,
+    ...viceChairmanUsers,
+    ...otherBoardUsers,
+  ]);
+
   const hasCeo = targetDepts.some((d) => d.roles?.some((r) => r.id === "ceo"));
 
   const SHAREHOLDERS_ID = "__gov_shareholders__";
@@ -116,6 +129,22 @@ export function adaptOrganizationToD3Tree(
 
   const primaryShareholder = shareholderUsers[0];
   const primaryBoardMember = boardUsers[0];
+
+  const boardDisplayParts: string[] = [];
+  if (chairmanUsers[0]) {
+    const chairName = formatNodePersonName(chairmanUsers[0], locale, isRtl);
+    boardDisplayParts.push(isRtl ? `رئیس: ${chairName}` : `Chair: ${chairName}`);
+  }
+  if (viceChairmanUsers[0]) {
+    const viceName = formatNodePersonName(viceChairmanUsers[0], locale, isRtl);
+    boardDisplayParts.push(isRtl ? `نایب رئیس: ${viceName}` : `Vice: ${viceName}`);
+  }
+  const boardSummaryName =
+    boardDisplayParts.length > 0
+      ? boardDisplayParts.join(" • ")
+      : primaryBoardMember
+      ? formatNodePersonName(primaryBoardMember, locale, isRtl)
+      : "";
 
   // Tier 1: مجمع عمومی سهامداران
   seenIds.add(SHAREHOLDERS_ID);
@@ -165,7 +194,7 @@ export function adaptOrganizationToD3Tree(
     isVacant: boardUsers.length === 0,
     isGovernanceSpine: true,
     isStructuralGroup: true,
-    fullName: primaryBoardMember ? formatNodePersonName(primaryBoardMember, locale, isRtl) : "",
+    fullName: boardSummaryName,
     fullNameFa: primaryBoardMember?.fullNameFa,
     fullNameEn: primaryBoardMember?.fullName || primaryBoardMember?.name,
     avatarUrl: primaryBoardMember?.avatar,
@@ -177,8 +206,8 @@ export function adaptOrganizationToD3Tree(
     departmentDef: boardDept,
   });
 
-  // Tier 5: مدیران ارشد و مدیران واحدها (parented to CEO if present, else Chairman, else Board)
-  const seniorMgmtParent = hasCeo ? "ceo" : hasChairman ? "chairman" : BOARD_ID;
+  // Tier 4: مدیران ارشد و مدیران واحدها (parented to CEO if present, else Board)
+  const seniorMgmtParent = hasCeo ? "ceo" : BOARD_ID;
   seenIds.add(SENIOR_MGMT_ID);
   rawNodes.push({
     id: SENIOR_MGMT_ID,
@@ -230,12 +259,9 @@ export function adaptOrganizationToD3Tree(
       const primaryUser = matched[0];
 
       let parentId: string | null = null;
-      if (role.id === "chairman") {
-        // Tier 3: رئیس هیئت‌مدیره
+      if (role.id === "ceo") {
+        // Tier 3: مدیرعامل (CEO) directly under Board of Directors
         parentId = BOARD_ID;
-      } else if (role.id === "ceo") {
-        // Tier 4: مدیرعامل (CEO)
-        parentId = hasChairman ? "chairman" : BOARD_ID;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {
         parentId =
           role.parentRoleId === "ceo" ? SENIOR_MGMT_ID : role.parentRoleId;
