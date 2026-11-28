@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Search, X, Eye, EyeOff, Copy, LayoutDashboard,
+  Search, X, Eye, EyeOff, Copy, LayoutDashboard, Plus,
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
   TableProperties, Mail, Phone, 
   FolderKanban, Award, Filter,
@@ -61,6 +61,7 @@ import {
   resolveOrganizationDepartment,
   resolveOrganizationRole,
 } from "@/config/organization";
+import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
 import {
   ESP_LOCATIONS,
@@ -104,6 +105,9 @@ interface ColumnFilterState {
   // Column: Extension (EXT)
   extFilter: "all" | "with_ext" | "without_ext";
 
+  // Column: Organizational Position (سمت سازمانی)
+  positionFilter: "all" | "with_pos" | "without_pos";
+
   // Column 4: Projects
   projectRanges: string[];
 
@@ -137,6 +141,7 @@ const initialFilters: ColumnFilterState = {
   hasPhoneOnly: false,
   phoneFilter: "all",
   extFilter: "all",
+  positionFilter: "all",
   projectRanges: [],
   tenureRanges: [],
   salaryRanges: [],
@@ -773,8 +778,60 @@ export function AdminUsersTable({
   const [showSalaries, setShowSalaries] = useState(false);
 
   const { confirm } = useConfirm();
+  const { departments: liveDepartments } = useOrganizationStructure();
   const [selectedRoleForUser, setSelectedRoleForUser] = useState<UserRole>('user');
   const [isSavingRole, setIsSavingRole] = useState(false);
+
+  // Quick Organizational Position Assignment Modal
+  const [posModalUser, setPosModalUser] = useState<User | null>(null);
+  const [posDept, setPosDept] = useState<string>("");
+  const [posRole, setPosRole] = useState<string>("");
+  const [isSavingPos, setIsSavingPos] = useState(false);
+
+  const openQuickPositionModal = (u: User) => {
+    setPosModalUser(u);
+    const curDept = (u.department || "").trim();
+    setPosDept(curDept);
+    setPosRole((u.jobTitle || u.jobPosition || "").trim());
+  };
+
+  const handleSaveQuickPosition = async (clearPosition: boolean = false) => {
+    if (!posModalUser) return;
+    setIsSavingPos(true);
+    try {
+      const deptObj = posDept
+        ? resolveOrganizationDepartment(posDept, liveDepartments)
+        : null;
+      const finalDept = clearPosition ? "" : deptObj?.nameFa || posDept.trim();
+      const finalPos = clearPosition ? "" : posRole.trim();
+
+      const updates = {
+        department: finalDept,
+        jobTitle: finalPos,
+        jobPosition: finalPos,
+        ...(clearPosition ? { extraPositions: [], manager: "", directManager: "" } : {}),
+      };
+
+      await api.admin.updateUser(posModalUser.id, updates);
+      setUsers((prev) =>
+        prev.map((u) => (u.id === posModalUser.id ? { ...u, ...updates } : u))
+      );
+      toast.success(
+        isRtl
+          ? clearPosition
+            ? "سمت سازمانی کاربر پاک شد."
+            : `سمت سازمانی «${finalPos || "-"}» با موفقیت ثبت شد.`
+          : clearPosition
+          ? "Position cleared."
+          : "Position updated successfully."
+      );
+      setPosModalUser(null);
+    } catch {
+      toast.error(isRtl ? "خطا در ذخیره سمت سازمانی" : "Failed to save position");
+    } finally {
+      setIsSavingPos(false);
+    }
+  };
 
   const isSaeed = Boolean(
     currentUser?.id === "u-saeed" ||
@@ -1033,6 +1090,7 @@ export function AdminUsersTable({
     if (colFilters.companies.length > 0) count++;
     if (colFilters.emailFilter !== "all" || colFilters.phoneFilter !== "all" || colFilters.hasPhoneOnly || colFilters.hasEmailOnly) count++;
     if (colFilters.extFilter !== "all") count++;
+    if (colFilters.positionFilter !== "all") count++;
     if (colFilters.projectRanges.length > 0) count++;
     if (colFilters.tenureRanges.length > 0) count++;
     if (colFilters.salaryRanges.length > 0) count++;
@@ -1057,6 +1115,7 @@ export function AdminUsersTable({
       !colFilters.hasPhoneOnly &&
       colFilters.phoneFilter === "all" &&
       colFilters.extFilter === "all" &&
+      colFilters.positionFilter === "all" &&
       colFilters.projectRanges.length === 0 &&
       colFilters.tenureRanges.length === 0 &&
       colFilters.salaryRanges.length === 0 &&
@@ -1169,6 +1228,23 @@ export function AdminUsersTable({
     return { withExt, withoutExt };
   }, [users]);
 
+  // Organizational Position metrics: With Position vs Without Position
+  const positionMetrics = useMemo(() => {
+    let withPos = 0;
+    let withoutPos = 0;
+
+    users.forEach((u) => {
+      const pos = (u.jobTitle || u.jobPosition || "").trim();
+      if (pos) {
+        withPos++;
+      } else {
+        withoutPos++;
+      }
+    });
+
+    return { withPos, withoutPos };
+  }, [users]);
+
   const handleToggleStatusMetricFilter = (statusKey: 'active' | 'inactive' | 'online' | 'offline') => {
     setColFilters((prev) => ({
       ...prev,
@@ -1278,6 +1354,15 @@ export function AdminUsersTable({
         const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
         const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
         if (hasExt) return false;
+      }
+
+      // Column: Organizational Position (سمت سازمانی)
+      if (colFilters.positionFilter === "with_pos") {
+        const hasPos = Boolean((user.jobTitle || user.jobPosition || "").trim());
+        if (!hasPos) return false;
+      } else if (colFilters.positionFilter === "without_pos") {
+        const hasPos = Boolean((user.jobTitle || user.jobPosition || "").trim());
+        if (hasPos) return false;
       }
 
       // 4. Column 4: Projects Range
@@ -2690,6 +2775,59 @@ export function AdminUsersTable({
                 )
               })}
 
+              {/* ── Column 5b: Organizational Position (سمت سازمانی) ── */}
+              {renderExcelHeader({
+                title: isRtl ? "سمت سازمانی" : "Position",
+                field: "jobTitle" as any,
+                align: "start",
+                className: "w-[150px]",
+                isFiltered: colFilters.positionFilter !== "all",
+                onClear: () => setColFilters(prev => ({ ...prev, positionFilter: "all" })),
+                children: (
+                  <div className="flex flex-col gap-2 min-w-[185px]">
+                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider">
+                      {isRtl ? "وضعیت سمت سازمانی" : "Position Status"}
+                    </span>
+                    <div className="space-y-1">
+                      {[
+                        { key: "all" as const, label: isRtl ? "همه کاربران" : "All Users", count: users.length },
+                        { key: "with_pos" as const, label: isRtl ? "دارای سمت" : "Has Position", count: positionMetrics.withPos },
+                        { key: "without_pos" as const, label: isRtl ? "بدون سمت (تعریف‌نشده)" : "No Position", count: positionMetrics.withoutPos },
+                      ].map((item) => {
+                        const isSelected = colFilters.positionFilter === item.key;
+                        return (
+                          <label
+                            key={item.key}
+                            onClick={() => setColFilters(prev => ({ ...prev, positionFilter: item.key }))}
+                            className={cn(
+                              "flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl text-xs transition-colors",
+                              isSelected
+                                ? "bg-primary/10 text-primary font-bold border border-primary/25"
+                                : "hover:bg-muted/60 text-foreground"
+                            )}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={cn(
+                                  "size-3.5 rounded-full border flex items-center justify-center shrink-0",
+                                  isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                                )}
+                              >
+                                {isSelected && <div className="size-1.5 rounded-full bg-background" />}
+                              </div>
+                              <span className="truncate">{item.label}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                              {item.count}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ),
+              })}
+
               {/* ── Column 6: Location (لوکیشن: کارخانه و دفتر) ── */}
               {renderExcelHeader({
                 title: isRtl ? "لوکیشن" : "Location",
@@ -2892,7 +3030,7 @@ export function AdminUsersTable({
           {filteredUsers.length === 0 ? (
             <tbody className="divide-y divide-border/20">
               <tr>
-                <td colSpan={9} className="py-16 text-center text-muted-foreground text-xs">
+                <td colSpan={10} className="py-16 text-center text-muted-foreground text-xs">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <AlertCircle className="size-6 text-muted-foreground/60" />
                     <span>{t("noUsersFound")}</span>
@@ -3131,6 +3269,49 @@ export function AdminUsersTable({
                         </div>
                       </td>
 
+                      {/* Column 5b: Organizational Position (سمت سازمانی + تعریف/ویرایش سریع) */}
+                      <td
+                        className="py-2.5 px-2 text-start align-middle w-[150px]"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openQuickPositionModal(user);
+                        }}
+                      >
+                        {(() => {
+                          const rawPos = (user.jobTitle || user.jobPosition || "").trim();
+                          const extraCount = user.extraPositions?.length || 0;
+                          if (!rawPos) {
+                            return (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                className="h-6 px-2 rounded-lg text-[10px] font-semibold border-dashed border-amber-500/50 text-amber-700 dark:text-amber-300 bg-amber-500/5 hover:bg-amber-500/15 gap-1 cursor-pointer"
+                              >
+                                <Plus className="size-3" />
+                                <span>{isRtl ? "تعریف سمت" : "Assign Role"}</span>
+                              </Button>
+                            );
+                          }
+                          const localizedPos = getLocalizedJobTitle(rawPos, user.department, locale);
+                          return (
+                            <div
+                              className="inline-flex items-center gap-1 max-w-[145px] px-2 py-0.5 rounded-lg bg-muted/40 hover:bg-primary/10 border border-border/50 hover:border-primary/40 transition-colors cursor-pointer"
+                              title={isRtl ? `${localizedPos} (کلیک برای ویرایش)` : `${localizedPos} (Click to edit)`}
+                            >
+                              <span className="text-[11px] font-medium text-foreground truncate">
+                                {localizedPos}
+                              </span>
+                              {extraCount > 0 && (
+                                <span className="text-[9px] font-bold text-primary shrink-0 fa-num">
+                                  +{extraCount}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </td>
+
                       {/* Column 6: Location (لوکیشن: کارخانه و دفتر - فشرده و کم‌عرض) */}
                       <td className="py-2.5 px-1.5 text-start align-middle w-[75px]">
                         {(() => {
@@ -3269,7 +3450,7 @@ export function AdminUsersTable({
 
                     {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
                     <tr className="border-0 relative z-0">
-                      <td colSpan={9} className="p-0 border-0">
+                      <td colSpan={10} className="p-0 border-0">
                         <div 
                           className={cn(
                             "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
@@ -4806,6 +4987,100 @@ export function AdminUsersTable({
                 </>
               )}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Quick Organizational Position Assignment Dialog */}
+      <Dialog open={Boolean(posModalUser)} onOpenChange={(open) => { if (!open) setPosModalUser(null); }}>
+        <DialogContent
+          dir={isRtl ? "rtl" : "ltr"}
+          className="w-[95vw] max-w-md p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
+        >
+          <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/15">
+            <DialogTitle className="text-sm font-bold text-foreground">
+              {isRtl ? "تعیین سمت سازمانی" : "Assign Organizational Position"}
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+              {posModalUser
+                ? formatPersonName(posModalUser.fullNameFa || posModalUser.fullName || posModalUser.name, locale)
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="p-5 space-y-3.5">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "دپارتمان / بخش" : "Department"}
+              </Label>
+              <Combobox
+                options={getOrganizationDepartmentOptions(isRtl, liveDepartments)}
+                value={posDept}
+                onChange={(val) => {
+                  const nextDept = val || "";
+                  setPosDept(nextDept);
+                  const dObj = resolveOrganizationDepartment(nextDept, liveDepartments);
+                  if (dObj.roles.length > 0 && !dObj.roles.some((r) => r.titleFa === posRole)) {
+                    setPosRole(dObj.roles[0].titleFa);
+                  }
+                }}
+                allowClear={true}
+                size="sm"
+                placeholder={isRtl ? "انتخاب دپارتمان..." : "Select department..."}
+                searchPlaceholder={isRtl ? "جستجوی دپارتمان..." : "Search department..."}
+                triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-foreground">
+                {isRtl ? "سمت سازمانی" : "Organizational Position"}
+              </Label>
+              <Combobox
+                options={getOrganizationRoleOptions(posDept || undefined, isRtl, liveDepartments)}
+                value={posRole}
+                onChange={(val) => setPosRole(val || "")}
+                allowClear={true}
+                size="sm"
+                placeholder={isRtl ? "انتخاب سمت..." : "Select position..."}
+                searchPlaceholder={isRtl ? "جستجوی سمت..." : "Search position..."}
+                triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="m-0 p-4 border-t border-border/40 bg-muted/15 flex flex-row items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSavingPos}
+              onClick={() => handleSaveQuickPosition(true)}
+              className="rounded-xl text-xs h-8.5 border-rose-500/40 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+            >
+              {isRtl ? "حذف سمت" : "Clear"}
+            </Button>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isSavingPos}
+                onClick={() => setPosModalUser(null)}
+                className="rounded-xl text-xs h-8.5 cursor-pointer"
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isSavingPos || !posRole.trim()}
+                onClick={() => handleSaveQuickPosition(false)}
+                className="rounded-xl text-xs h-8.5 font-bold cursor-pointer"
+              >
+                {isSavingPos ? (isRtl ? "در حال ذخیره..." : "Saving...") : (isRtl ? "ذخیره سمت" : "Save Position")}
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
