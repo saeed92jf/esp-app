@@ -45,6 +45,7 @@ import {
   FolderPlus,
   UserCog,
   SlidersHorizontal,
+  GripVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdmin } from "../hooks/useAdmin";
@@ -351,6 +352,7 @@ export function AdminOrgChart() {
     titleEn: string;
     level: OrgRoleLevel;
     isManagerial: boolean;
+    parentRoleId: string;
   }>({
     id: "",
     departmentId: "engineering",
@@ -358,7 +360,9 @@ export function AdminOrgChart() {
     titleEn: "",
     level: "specialist",
     isManagerial: false,
+    parentRoleId: "",
   });
+  const [modalDropTargetId, setModalDropTargetId] = useState<string | null>(null);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -439,7 +443,7 @@ export function AdminOrgChart() {
   };
 
   // CRUD Handlers for Role
-  const handleOpenAddRoleModal = (deptId?: string) => {
+  const handleOpenAddRoleModal = (deptId?: string, parentRoleId?: string) => {
     setRoleModalMode("add");
     setEditingRoleId("");
     const targetDeptId = deptId || (selectedLiveDeptId !== "all" ? selectedLiveDeptId : liveDepartments[0]?.id || "engineering");
@@ -450,7 +454,9 @@ export function AdminOrgChart() {
       titleEn: "",
       level: "specialist",
       isManagerial: false,
+      parentRoleId: parentRoleId || "",
     });
+    setModalDropTargetId(null);
     setOrgActionError(null);
     setIsRoleModalOpen(true);
   };
@@ -465,7 +471,9 @@ export function AdminOrgChart() {
       titleEn: role.titleEn,
       level: role.level,
       isManagerial: Boolean(role.isManagerial),
+      parentRoleId: role.parentRoleId || "",
     });
+    setModalDropTargetId(null);
     setOrgActionError(null);
     setIsRoleModalOpen(true);
   };
@@ -489,6 +497,7 @@ export function AdminOrgChart() {
           titleEn: (roleFormData.titleEn || roleFormData.titleFa).trim(),
           level: roleFormData.level,
           isManagerial: roleFormData.isManagerial,
+          parentRoleId: roleFormData.parentRoleId || undefined,
         });
       } else {
         await updateRole(roleFormData.departmentId, editingRoleId, {
@@ -496,6 +505,7 @@ export function AdminOrgChart() {
           titleEn: (roleFormData.titleEn || roleFormData.titleFa).trim(),
           level: roleFormData.level,
           isManagerial: roleFormData.isManagerial,
+          parentRoleId: roleFormData.parentRoleId || undefined,
         });
       }
       setIsRoleModalOpen(false);
@@ -503,6 +513,19 @@ export function AdminOrgChart() {
       setOrgActionError(err.message || "خطا در ذخیره سمت سازمانی");
     } finally {
       setIsSubmittingOrg(false);
+    }
+  };
+
+  const handleMoveRoleParent = async (deptId: string, roleId: string, newParentRoleId?: string) => {
+    try {
+      await updateRole(deptId, roleId, {
+        parentRoleId: newParentRoleId || undefined,
+      });
+      toast.success(
+        isRtl ? "جایگاه نقش در درخت سازمانی به‌روزرسانی شد." : "Role hierarchy position updated."
+      );
+    } catch (err: any) {
+      toast.error(err.message || (isRtl ? "خطا در جابجایی نقش" : "Failed to move role"));
     }
   };
 
@@ -2092,9 +2115,10 @@ export function AdminOrgChart() {
                             searchFilter={registrySearch}
                             onEditDept={handleOpenEditDeptModal}
                             onDeleteDept={(d) => handleOpenDeleteModal({ type: "department", deptId: d.id, title: isRtl ? d.nameFa : d.nameEn })}
-                            onAddRole={(d) => handleOpenAddRoleModal(d.id)}
+                            onAddRole={(d, parentRoleId) => handleOpenAddRoleModal(d.id, parentRoleId)}
                             onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
                             onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                            onMoveRole={handleMoveRoleParent}
                           />
                         ))}
                       </div>
@@ -2108,9 +2132,10 @@ export function AdminOrgChart() {
                           searchFilter={registrySearch}
                           onEditDept={handleOpenEditDeptModal}
                           onDeleteDept={(d) => handleOpenDeleteModal({ type: "department", deptId: d.id, title: isRtl ? d.nameFa : d.nameEn })}
-                          onAddRole={(d) => handleOpenAddRoleModal(d.id)}
+                          onAddRole={(d, parentRoleId) => handleOpenAddRoleModal(d.id, parentRoleId)}
                           onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
                           onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                          onMoveRole={handleMoveRoleParent}
                         />
                       </div>
                     ) : null}
@@ -2458,13 +2483,13 @@ export function AdminOrgChart() {
         </DialogContent>
       </Dialog>
 
-      {/* ── 7. Add/Edit Role Modal ── */}
+      {/* ── 7. Add/Edit Role Modal (with Drag & Drop Tree Placement) ── */}
       <Dialog open={isRoleModalOpen} onOpenChange={setIsRoleModalOpen}>
         <DialogContent
           dir={isRtl ? "rtl" : "ltr"}
-          className="w-[95vw] max-w-md p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
+          className="w-[95vw] max-w-2xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
         >
-          <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/10">
+          <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0">
             <div className="flex items-center gap-3">
               <div className="size-9 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
                 <Briefcase className="size-5" />
@@ -2476,13 +2501,13 @@ export function AdminOrgChart() {
                     : (isRtl ? "ویرایش سمت سازمانی" : "Edit Corporate Role")}
                 </DialogTitle>
                 <DialogDescription className="text-[11px] text-muted-foreground mt-0.5">
-                  {isRtl ? "تعیین عنوان رسمی، دپارتمان و سطح سازمانی" : "Set role title, department and organizational tier"}
+                  {isRtl ? "تعیین عنوان، سطح سازمانی و جایگاه در درخت دپارتمان با درگ اند دراپ" : "Set role title, tier and position in department tree via drag & drop"}
                 </DialogDescription>
               </div>
             </div>
           </DialogHeader>
 
-          <div className="p-5 space-y-3.5">
+          <div className="p-5 overflow-y-auto custom-scrollbar flex-1 space-y-4">
             {orgActionError && (
               <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
@@ -2490,73 +2515,211 @@ export function AdminOrgChart() {
               </div>
             )}
 
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">{isRtl ? "دپارتمان مربوطه" : "Target Department"}</Label>
-              <Combobox
-                options={liveDepartments.map((d) => ({
-                  value: d.id,
-                  label: isRtl ? d.nameFa : d.nameEn,
-                  hint: d.code,
-                }))}
-                value={roleFormData.departmentId}
-                onChange={(val) => setRoleFormData((p) => ({ ...p, departmentId: val }))}
-                allowClear={false}
-                size="sm"
-                triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs bg-background"
-              />
-            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Left Column: Role Form Fields */}
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">{isRtl ? "دپارتمان مربوطه" : "Target Department"}</Label>
+                  <Combobox
+                    options={liveDepartments.map((d) => ({
+                      value: d.id,
+                      label: isRtl ? d.nameFa : d.nameEn,
+                      hint: d.code,
+                    }))}
+                    value={roleFormData.departmentId}
+                    onChange={(val) => setRoleFormData((p) => ({ ...p, departmentId: val, parentRoleId: "" }))}
+                    allowClear={false}
+                    size="sm"
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs bg-background"
+                  />
+                </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">{isRtl ? "عنوان رسمی فارسی سمت" : "Persian Role Title"}</Label>
-              <Input
-                value={roleFormData.titleFa}
-                onChange={(e) => setRoleFormData((p) => ({ ...p, titleFa: e.target.value }))}
-                placeholder="مثال: کارشناس برنامه‌ریزی و شبیه‌سازی"
-                className="h-8.5 rounded-xl text-xs bg-background"
-              />
-            </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">{isRtl ? "عنوان رسمی فارسی سمت" : "Persian Role Title"}</Label>
+                  <Input
+                    value={roleFormData.titleFa}
+                    onChange={(e) => setRoleFormData((p) => ({ ...p, titleFa: e.target.value }))}
+                    placeholder="مثال: کارشناس برنامه‌ریزی و شبیه‌سازی"
+                    className="h-8.5 rounded-xl text-xs bg-background"
+                  />
+                </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">{isRtl ? "عنوان انگلیسی سمت" : "English Role Title"}</Label>
-              <Input
-                value={roleFormData.titleEn}
-                onChange={(e) => setRoleFormData((p) => ({ ...p, titleEn: e.target.value }))}
-                placeholder="e.g. Planning & Simulation Specialist"
-                dir="ltr"
-                className="h-8.5 rounded-xl text-xs bg-background"
-              />
-            </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">{isRtl ? "عنوان انگلیسی سمت" : "English Role Title"}</Label>
+                  <Input
+                    value={roleFormData.titleEn}
+                    onChange={(e) => setRoleFormData((p) => ({ ...p, titleEn: e.target.value }))}
+                    placeholder="e.g. Planning & Simulation Specialist"
+                    dir="ltr"
+                    className="h-8.5 rounded-xl text-xs bg-background"
+                  />
+                </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">{isRtl ? "سطح رده سازمانی" : "Organizational Level"}</Label>
-              <Combobox
-                options={ROLE_LEVEL_OPTIONS.map((lvl) => ({
-                  value: lvl.value,
-                  label: isRtl ? lvl.labelFa : lvl.labelEn,
-                }))}
-                value={roleFormData.level}
-                onChange={(val) => setRoleFormData((p) => ({ ...p, level: val as OrgRoleLevel }))}
-                allowClear={false}
-                size="sm"
-                triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs bg-background"
-              />
-            </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">{isRtl ? "سطح رده سازمانی" : "Organizational Level"}</Label>
+                  <Combobox
+                    options={ROLE_LEVEL_OPTIONS.map((lvl) => ({
+                      value: lvl.value,
+                      label: isRtl ? lvl.labelFa : lvl.labelEn,
+                    }))}
+                    value={roleFormData.level}
+                    onChange={(val) => setRoleFormData((p) => ({ ...p, level: val as OrgRoleLevel }))}
+                    allowClear={false}
+                    size="sm"
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs bg-background"
+                  />
+                </div>
 
-            <div className="pt-1">
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/40">
-                <Checkbox
-                  id="role_is_managerial"
-                  checked={roleFormData.isManagerial}
-                  onCheckedChange={(c) => setRoleFormData((p) => ({ ...p, isManagerial: Boolean(c) }))}
-                />
-                <label htmlFor="role_is_managerial" className="text-xs text-foreground cursor-pointer select-none">
-                  {isRtl ? "سمت مدیریتی / سرپرستی مستقیم (دارای تیم و پرسنل زیرمجموعه)" : "Managerial position (oversees direct subordinates)"}
-                </label>
+                <div className="pt-1">
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/40">
+                    <Checkbox
+                      id="role_is_managerial"
+                      checked={roleFormData.isManagerial}
+                      onCheckedChange={(c) => setRoleFormData((p) => ({ ...p, isManagerial: Boolean(c) }))}
+                    />
+                    <label htmlFor="role_is_managerial" className="text-xs text-foreground cursor-pointer select-none">
+                      {isRtl ? "سمت مدیریتی / سرپرستی مستقیم" : "Managerial position"}
+                    </label>
+                  </div>
+                </div>
               </div>
+
+              {/* Right Column: Interactive Drag & Drop Tree Placement */}
+              {(() => {
+                const targetDept = liveDepartments.find((d) => d.id === roleFormData.departmentId);
+                const deptRoles = targetDept?.roles || [];
+
+                // Exclude the role being edited and its descendants to prevent cycles
+                const excludedIds = new Set<string>();
+                if (roleModalMode === "edit" && editingRoleId) {
+                  const collectDesc = (id: string) => {
+                    excludedIds.add(id);
+                    deptRoles.filter((r) => r.parentRoleId === id).forEach((c) => collectDesc(c.id));
+                  };
+                  collectDesc(editingRoleId);
+                }
+                const availableRoles = deptRoles.filter((r) => !excludedIds.has(r.id));
+                const availableIds = new Set(availableRoles.map((r) => r.id));
+                const rootRoles = availableRoles.filter((r) => !r.parentRoleId || !availableIds.has(r.parentRoleId));
+                const selectedParent = availableRoles.find((r) => r.id === roleFormData.parentRoleId);
+
+                const renderModalTreeNode = (node: OrganizationRoleDefinition, depth: number): React.ReactNode => {
+                  const children = availableRoles.filter((r) => r.parentRoleId === node.id);
+                  const isParentSelected = roleFormData.parentRoleId === node.id;
+                  const isDropHovered = modalDropTargetId === node.id;
+
+                  return (
+                    <div key={node.id} className="space-y-1">
+                      <div
+                        onClick={() => setRoleFormData((p) => ({ ...p, parentRoleId: node.id }))}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setModalDropTargetId(node.id);
+                        }}
+                        onDragLeave={() => setModalDropTargetId((prev) => (prev === node.id ? null : prev))}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setModalDropTargetId(null);
+                          setRoleFormData((p) => ({ ...p, parentRoleId: node.id }));
+                        }}
+                        className={cn(
+                          "px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between gap-2",
+                          isDropHovered
+                            ? "border-primary bg-primary/15 ring-2 ring-primary/30 scale-[1.01]"
+                            : isParentSelected
+                            ? "border-primary bg-primary/10 text-primary font-semibold"
+                            : "border-border/50 bg-background/80 hover:border-primary/40 text-foreground"
+                        )}
+                      >
+                        <span className="truncate">{isRtl ? node.titleFa : node.titleEn}</span>
+                        {isParentSelected && <Check className="size-3.5 text-primary shrink-0" />}
+                      </div>
+
+                      {children.length > 0 && (
+                        <div className="ms-3 ps-2.5 border-s-2 border-border/50 space-y-1">
+                          {children.map((c) => renderModalTreeNode(c, depth + 1))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                };
+
+                return (
+                  <div className="p-3 rounded-2xl bg-muted/20 border border-border/50 flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                        <GitFork className="size-3.5 text-primary" />
+                        <span>{isRtl ? "تعیین جایگاه در درخت (درگ اند دراپ)" : "Tree Position (Drag & Drop)"}</span>
+                      </Label>
+                    </div>
+
+                    {/* Draggable Role Pill */}
+                    <div
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", "__modal_role__");
+                        e.dataTransfer.effectAllowed = "move";
+                      }}
+                      className="px-3 py-2 rounded-xl bg-primary text-primary-foreground shadow-xs text-xs font-semibold flex items-center gap-2 cursor-grab active:cursor-grabbing select-none"
+                    >
+                      <GripVertical className="size-3.5 opacity-80 shrink-0" />
+                      <span className="truncate">
+                        {roleFormData.titleFa.trim() || (isRtl ? "این نقش را بکشید و رها کنید..." : "Drag this role onto a parent...")}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-muted-foreground flex items-center justify-between px-1">
+                      <span>{isRtl ? "جایگاه فعلی:" : "Reports to:"}</span>
+                      <span className="font-semibold text-primary truncate max-w-[170px]">
+                        {selectedParent
+                          ? (isRtl ? selectedParent.titleFa : selectedParent.titleEn)
+                          : (isRtl ? "سطح اول (ریشه دپارتمان)" : "Top Level (Root)")}
+                      </span>
+                    </div>
+
+                    {/* Dropzone: Root Level */}
+                    <div
+                      onClick={() => setRoleFormData((p) => ({ ...p, parentRoleId: "" }))}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setModalDropTargetId("__root__");
+                      }}
+                      onDragLeave={() => setModalDropTargetId((prev) => (prev === "__root__" ? null : prev))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setModalDropTargetId(null);
+                        setRoleFormData((p) => ({ ...p, parentRoleId: "" }));
+                      }}
+                      className={cn(
+                        "px-2.5 py-1.5 rounded-xl border border-dashed text-[11px] cursor-pointer transition-all flex items-center justify-between",
+                        modalDropTargetId === "__root__"
+                          ? "border-primary bg-primary/15 text-primary font-semibold"
+                          : !roleFormData.parentRoleId
+                          ? "border-primary/60 bg-primary/10 text-primary font-semibold"
+                          : "border-border/60 text-muted-foreground hover:border-primary/40"
+                      )}
+                    >
+                      <span>{isRtl ? "سطح اول دپارتمان (بدون بالادستی)" : "Top Level (No Parent)"}</span>
+                      {!roleFormData.parentRoleId && <Check className="size-3.5 shrink-0" />}
+                    </div>
+
+                    {/* Interactive Tree Drop Targets */}
+                    <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-1 pe-1">
+                      {rootRoles.length === 0 ? (
+                        <p className="text-[11px] text-muted-foreground text-center py-3">
+                          {isRtl ? "نقش بالادستی دیگری در این بخش نیست." : "No other roles in this department."}
+                        </p>
+                      ) : (
+                        rootRoles.map((r) => renderModalTreeNode(r, 0))
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
-          <DialogFooter className="m-0 p-4 border-t border-border/40 bg-muted/15 flex flex-row items-center justify-end gap-2">
+          <DialogFooter className="m-0 p-4 border-t border-border/40 bg-muted/15 flex flex-row items-center justify-end gap-2 shrink-0">
             <Button
               type="button"
               variant="outline"
@@ -3148,7 +3311,7 @@ const ROLE_LEVEL_OPTIONS: Array<{ value: OrgRoleLevel; labelFa: string; labelEn:
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Subcomponent: Live Source Corporate Department Registry Studio Card (Roles Only)
+// Subcomponent: Live Source Corporate Department Registry Studio Card (Tree + Drag & Drop)
 // ─────────────────────────────────────────────────────────────────────────────
 function CorporateDepartmentRegistryCard({
   dept,
@@ -3160,6 +3323,7 @@ function CorporateDepartmentRegistryCard({
   onAddRole,
   onEditRole,
   onDeleteRole,
+  onMoveRole,
 }: {
   dept: OrganizationDepartmentDefinition;
   isRtl: boolean;
@@ -3167,11 +3331,14 @@ function CorporateDepartmentRegistryCard({
   searchFilter: string;
   onEditDept: (dept: OrganizationDepartmentDefinition) => void;
   onDeleteDept: (dept: OrganizationDepartmentDefinition) => void;
-  onAddRole: (dept: OrganizationDepartmentDefinition) => void;
+  onAddRole: (dept: OrganizationDepartmentDefinition, parentRoleId?: string) => void;
   onEditRole: (deptId: string, role: OrganizationRoleDefinition) => void;
   onDeleteRole: (deptId: string, role: OrganizationRoleDefinition) => void;
+  onMoveRole: (deptId: string, roleId: string, newParentRoleId?: string) => Promise<void>;
 }) {
   const roles = useMemo(() => dept.roles || [], [dept.roles]);
+  const [draggingRoleId, setDraggingRoleId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
 
   const filteredRoles = useMemo(() => {
     if (!searchFilter.trim()) return roles;
@@ -3181,68 +3348,187 @@ function CorporateDepartmentRegistryCard({
     );
   }, [roles, searchFilter]);
 
-  // Group roles into 4 distinct organizational levels
-  const roleGroups = useMemo(() => {
-    const managerial = filteredRoles.filter(
-      (r) =>
-        r.isManagerial ||
-        r.level === "executive" ||
-        r.level === "management" ||
-        r.level === "supervisor"
-    );
-    const specialists = filteredRoles.filter(
-      (r) => !managerial.some((m) => m.id === r.id) && r.level === "specialist"
-    );
-    const technical = filteredRoles.filter(
-      (r) =>
-        !managerial.some((m) => m.id === r.id) &&
-        !specialists.some((s) => s.id === r.id) &&
-        (r.level === "technician" || r.level === "operator")
-    );
-    const general = filteredRoles.filter(
-      (r) =>
-        !managerial.some((m) => m.id === r.id) &&
-        !specialists.some((s) => s.id === r.id) &&
-        !technical.some((t) => t.id === r.id)
-    );
+  // Build effective parent map (uses explicit parentRoleId, or infers clean hierarchy when none are set)
+  const effectiveParentMap = useMemo(() => {
+    const map = new Map<string, string | undefined>();
+    const roleIds = new Set(filteredRoles.map((r) => r.id));
+    const hasExplicitHierarchy = filteredRoles.some((r) => r.parentRoleId && roleIds.has(r.parentRoleId));
 
-    return [
-      {
-        key: "managerial",
-        titleFa: "مدیریت و سرپرستی",
-        titleEn: "Management & Supervision",
-        icon: Briefcase,
-        badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
-        roles: managerial,
-      },
-      {
-        key: "specialists",
-        titleFa: "کارشناسی و مهندسی",
-        titleEn: "Specialists & Engineering",
-        icon: Layers,
-        badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
-        roles: specialists,
-      },
-      {
-        key: "technical",
-        titleFa: "تکنسین و عملیاتی",
-        titleEn: "Technicians & Operations",
-        icon: SlidersHorizontal,
-        badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-        roles: technical,
-      },
-      {
-        key: "general",
-        titleFa: "عمومی و پشتیبانی",
-        titleEn: "General & Support",
-        icon: Tag,
-        badgeClass: "bg-stone-500/10 text-stone-700 dark:text-stone-300 border-stone-500/25",
-        roles: general,
-      },
-    ].filter((g) => g.roles.length > 0);
+    if (hasExplicitHierarchy) {
+      for (const r of filteredRoles) {
+        map.set(r.id, r.parentRoleId && roleIds.has(r.parentRoleId) ? r.parentRoleId : undefined);
+      }
+      return map;
+    }
+
+    // Smart default inference when no parentRoleId is set yet
+    const topMgr = filteredRoles.find((r) => r.level === "management" || r.level === "executive");
+    const supervisors = filteredRoles.filter((r) => r.level === "supervisor");
+    for (const r of filteredRoles) {
+      if (r.id === topMgr?.id) {
+        map.set(r.id, undefined);
+      } else if (r.level === "supervisor" && topMgr) {
+        map.set(r.id, topMgr.id);
+      } else if (supervisors.length === 1 && r.level !== "management" && r.level !== "executive") {
+        map.set(r.id, supervisors[0].id);
+      } else if (topMgr && r.level !== "management" && r.level !== "executive") {
+        map.set(r.id, topMgr.id);
+      } else {
+        map.set(r.id, undefined);
+      }
+    }
+    return map;
   }, [filteredRoles]);
 
+  const isDescendant = (potentialDescendantId: string, ancestorId: string): boolean => {
+    let curr = effectiveParentMap.get(potentialDescendantId);
+    const visited = new Set<string>();
+    while (curr && !visited.has(curr)) {
+      if (curr === ancestorId) return true;
+      visited.add(curr);
+      curr = effectiveParentMap.get(curr);
+    }
+    return false;
+  };
+
+  const rootRoles = useMemo(
+    () => filteredRoles.filter((r) => !effectiveParentMap.get(r.id)),
+    [filteredRoles, effectiveParentMap]
+  );
+
   const isProtectedDept = dept.id === "executive_board";
+
+  const renderTreeRole = (role: OrganizationRoleDefinition, depth: number): React.ReactNode => {
+    const children = filteredRoles.filter((r) => effectiveParentMap.get(r.id) === role.id);
+    const lvlBadge = getRoleLevelBadge(role.level, isRtl);
+    const isBeingDragged = draggingRoleId === role.id;
+    const isDropOver = dropTargetId === role.id && draggingRoleId !== role.id && !isDescendant(role.id, draggingRoleId || "");
+
+    return (
+      <div key={role.id} className="space-y-1.5">
+        <div
+          draggable
+          onDragStart={(e) => {
+            setDraggingRoleId(role.id);
+            e.dataTransfer.setData("text/plain", role.id);
+            e.dataTransfer.effectAllowed = "move";
+          }}
+          onDragEnd={() => {
+            setDraggingRoleId(null);
+            setDropTargetId(null);
+          }}
+          onDragOver={(e) => {
+            if (!draggingRoleId || draggingRoleId === role.id || isDescendant(role.id, draggingRoleId)) return;
+            e.preventDefault();
+            setDropTargetId(role.id);
+          }}
+          onDragLeave={() => setDropTargetId((prev) => (prev === role.id ? null : prev))}
+          onDrop={async (e) => {
+            e.preventDefault();
+            const sourceId = e.dataTransfer.getData("text/plain") || draggingRoleId;
+            setDraggingRoleId(null);
+            setDropTargetId(null);
+            if (!sourceId || sourceId === role.id || isDescendant(role.id, sourceId)) return;
+            await onMoveRole(dept.id, sourceId, role.id);
+          }}
+          className={cn(
+            "group relative p-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2",
+            isBeingDragged && "opacity-45 scale-[0.98]",
+            isDropOver
+              ? "border-primary bg-primary/10 ring-2 ring-primary/30 shadow-sm"
+              : depth === 0
+              ? "bg-primary/5 border-primary/30 hover:border-primary/60"
+              : role.isManagerial || role.level === "supervisor"
+              ? "bg-muted/30 border-border/60 hover:border-primary/50"
+              : "bg-card/80 border-border/40 hover:border-primary/40 hover:bg-muted/20"
+          )}
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span
+              className="text-muted-foreground/45 group-hover:text-muted-foreground cursor-grab active:cursor-grabbing shrink-0"
+              title={isRtl ? "بکشید و روی نقش بالادستی رها کنید" : "Drag onto parent role"}
+            >
+              <GripVertical className="size-3.5" />
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span
+                  className={cn(
+                    "truncate block",
+                    depth === 0 ? "text-xs sm:text-[13px] font-bold text-foreground" : "text-xs font-semibold text-foreground"
+                  )}
+                  title={isRtl ? (role.titleEn ? `${role.titleFa} | ${role.titleEn}` : role.titleFa) : (role.titleEn || role.titleFa)}
+                >
+                  {isRtl ? role.titleFa : (role.titleEn || role.titleFa)}
+                </span>
+                <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 py-0 font-normal", lvlBadge.color)}>
+                  {lvlBadge.label}
+                </Badge>
+                {children.length > 0 && (
+                  <Badge variant="secondary" className="text-[9px] h-4 px-1.5 py-0 font-normal fa-num">
+                    {children.length} {isRtl ? "زیرمجموعه" : "sub"}
+                  </Badge>
+                )}
+              </div>
+              {isRtl && role.titleEn && (
+                <span className="text-[10px] text-muted-foreground font-normal truncate block mt-0.5 font-sans" dir="ltr" title={role.titleEn}>
+                  {role.titleEn}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Action buttons on role */}
+          <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 shrink-0">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => onAddRole(dept, role.id)}
+              title={isRtl ? "افزودن زیرمجموعه برای این سمت" : "Add subordinate role"}
+              className="size-6 rounded-md text-primary hover:bg-primary/10 cursor-pointer"
+            >
+              <Plus className="size-3" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => onEditRole(dept.id, role)}
+              title={isRtl ? "ویرایش سمت و جایگاه" : "Edit role"}
+              className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+            >
+              <Edit3 className="size-3" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => onDeleteRole(dept.id, role)}
+              title={isRtl ? "حذف سمت" : "Delete role"}
+              className="size-6 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+            >
+              <Trash2 className="size-3" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Recursive Child Sub-tree */}
+        {children.length > 0 && (
+          <div className="ms-4 sm:ms-6 ps-3 sm:ps-4 border-s-2 border-border/60 space-y-1.5 pt-0.5">
+            {children.map((child) => (
+              <div key={child.id} className="relative">
+                {/* Horizontal branch stem */}
+                <div className="absolute -start-3 sm:-start-4 top-5 w-3 sm:w-4 h-0.5 bg-border/60 pointer-events-none" />
+                {renderTreeRole(child, depth + 1)}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="rounded-3xl border border-border/60 bg-card shadow-xs overflow-hidden flex flex-col justify-between transition-all hover:border-primary/40">
@@ -3312,83 +3598,41 @@ function CorporateDepartmentRegistryCard({
         </div>
       </div>
 
-      {/* Body: Pure Role Hierarchy by Level */}
-      <div className="p-4 flex-1 flex flex-col gap-3.5">
-        {roleGroups.length === 0 ? (
+      {/* Body: Hierarchical Department Tree with Drag & Drop */}
+      <div className="p-4 flex-1 flex flex-col gap-2.5">
+        {draggingRoleId && (
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDropTargetId("__root__");
+            }}
+            onDragLeave={() => setDropTargetId((prev) => (prev === "__root__" ? null : prev))}
+            onDrop={async (e) => {
+              e.preventDefault();
+              const sourceId = e.dataTransfer.getData("text/plain") || draggingRoleId;
+              setDraggingRoleId(null);
+              setDropTargetId(null);
+              if (sourceId) await onMoveRole(dept.id, sourceId, undefined);
+            }}
+            className={cn(
+              "p-2 rounded-xl border border-dashed text-[11px] text-center transition-all",
+              dropTargetId === "__root__"
+                ? "border-primary bg-primary/15 text-primary font-semibold"
+                : "border-border/70 bg-muted/20 text-muted-foreground"
+            )}
+          >
+            {isRtl ? "برای انتقال به سطح اول دپارتمان، اینجا رها کنید" : "Drop here to move role to top level"}
+          </div>
+        )}
+
+        {rootRoles.length === 0 ? (
           <div className="py-8 text-center text-xs text-muted-foreground">
             {searchFilter ? (isRtl ? "سمتی مطابق عبارت جستجو یافت نشد." : "No roles match your search.") : (isRtl ? "هنوز سمتی برای این دپارتمان ثبت نشده است." : "No roles registered yet.")}
           </div>
         ) : (
-          roleGroups.map((group) => {
-            const GroupIcon = group.icon;
-            return (
-              <div key={group.key} className="space-y-1.5">
-                <div className="flex items-center justify-between px-1">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-foreground/80">
-                    <GroupIcon className="size-3.5 text-primary" />
-                    <span>{isRtl ? group.titleFa : group.titleEn}</span>
-                  </div>
-                  <span className="text-[10px] text-muted-foreground font-medium fa-num">
-                    {group.roles.length}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {group.roles.map((role) => (
-                    <div
-                      key={role.id}
-                      className="group p-2.5 rounded-2xl bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-primary/40 transition-all flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className="text-xs font-bold text-foreground truncate block"
-                            title={isRtl ? (role.titleEn ? `${role.titleFa} | ${role.titleEn}` : role.titleFa) : (role.titleEn || role.titleFa)}
-                          >
-                            {isRtl ? role.titleFa : (role.titleEn || role.titleFa)}
-                          </span>
-                          {role.isManagerial && (
-                            <Badge variant="outline" className="text-[8px] h-3.5 px-1 py-0 font-normal bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30">
-                              {isRtl ? "مدیریتی" : "Managerial"}
-                            </Badge>
-                          )}
-                        </div>
-                        {isRtl && role.titleEn && (
-                          <span className="text-[10px] text-muted-foreground font-normal truncate block mt-0.5 font-sans" dir="ltr" title={role.titleEn}>
-                            {role.titleEn}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Action buttons on role */}
-                      <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 shrink-0">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => onEditRole(dept.id, role)}
-                          title={isRtl ? "ویرایش عنوان سمت" : "Edit role title"}
-                          className="size-6 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-                        >
-                          <Edit3 className="size-3" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => onDeleteRole(dept.id, role)}
-                          title={isRtl ? "حذف سمت" : "Delete role"}
-                          className="size-6 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
-                        >
-                          <Trash2 className="size-3" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })
+          <div className="space-y-2.5">
+            {rootRoles.map((rootRole) => renderTreeRole(rootRole, 0))}
+          </div>
         )}
       </div>
 

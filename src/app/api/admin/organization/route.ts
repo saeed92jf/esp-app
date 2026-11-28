@@ -99,6 +99,7 @@ export async function POST(req: NextRequest) {
           titleEn: (role.titleEn || role.titleFa).trim(),
           level: role.level || "specialist",
           isManagerial: Boolean(role.isManagerial),
+          ...(role.parentRoleId ? { parentRoleId: String(role.parentRoleId).trim() } : {}),
         };
         const addedRole = addServerRole(departmentId, newRole);
         return NextResponse.json({ success: true, role: addedRole, departments: getServerOrganizationDepartments() });

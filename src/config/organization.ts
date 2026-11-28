@@ -22,6 +22,7 @@ export interface OrganizationRoleDefinition {
   titleEn: string;
   level: OrgRoleLevel;
   isManagerial?: boolean;
+  parentRoleId?: string;
 }
 
 export interface OrganizationDepartmentDefinition {
@@ -61,18 +62,18 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     roles: [
       { id: "eng_manager", departmentId: "engineering", titleFa: "مدیر مهندسی", titleEn: "Engineering Manager", level: "management", isManagerial: true },
       // Mechanics Sub-section (سرپرستی مکانیک)
-      { id: "mech_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی مکانیک", titleEn: "Mechanical Engineering Supervisor", level: "supervisor", isManagerial: true },
-      { id: "sr_mech_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد مهندسی مکانیک", titleEn: "Senior Mechanical Engineer", level: "specialist" },
-      { id: "mech_engineer", departmentId: "engineering", titleFa: "کارشناس مهندسی مکانیک", titleEn: "Mechanical Engineer", level: "specialist" },
-      { id: "cad_designer", departmentId: "engineering", titleFa: "طراح و نقشه‌کش صنعتی", titleEn: "Industrial Design & CAD Specialist", level: "specialist" },
-      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist" },
-      { id: "graphic_designer", departmentId: "engineering", titleFa: "طراح و گرافیست", titleEn: "Graphic Designer", level: "specialist" },
+      { id: "mech_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی مکانیک", titleEn: "Mechanical Engineering Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "sr_mech_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد مهندسی مکانیک", titleEn: "Senior Mechanical Engineer", level: "specialist", parentRoleId: "mech_supervisor" },
+      { id: "mech_engineer", departmentId: "engineering", titleFa: "کارشناس مهندسی مکانیک", titleEn: "Mechanical Engineer", level: "specialist", parentRoleId: "mech_supervisor" },
+      { id: "cad_designer", departmentId: "engineering", titleFa: "طراح و نقشه‌کش صنعتی", titleEn: "Industrial Design & CAD Specialist", level: "specialist", parentRoleId: "mech_supervisor" },
+      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist", parentRoleId: "mech_supervisor" },
+      { id: "graphic_designer", departmentId: "engineering", titleFa: "طراح و گرافیست", titleEn: "Graphic Designer", level: "specialist", parentRoleId: "mech_supervisor" },
       // Process Sub-section (سرپرستی پروسس / فرآیند)
-      { id: "proc_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی فرآیند", titleEn: "Process Engineering Supervisor", level: "supervisor", isManagerial: true },
-      { id: "sr_proc_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد فرآیند", titleEn: "Senior Process Engineer", level: "specialist" },
-      { id: "proc_engineer", departmentId: "engineering", titleFa: "مهندس فرآیند", titleEn: "Process Engineer", level: "specialist" },
-      { id: "proc_specialist", departmentId: "engineering", titleFa: "کارشناس فرآیند", titleEn: "Process Specialist", level: "specialist" },
-      { id: "filtration_specialist", departmentId: "engineering", titleFa: "کارشناس فیلتراسیون", titleEn: "Filtration Specialist", level: "specialist" },
+      { id: "proc_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی فرآیند", titleEn: "Process Engineering Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "sr_proc_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد فرآیند", titleEn: "Senior Process Engineer", level: "specialist", parentRoleId: "proc_supervisor" },
+      { id: "proc_engineer", departmentId: "engineering", titleFa: "مهندس فرآیند", titleEn: "Process Engineer", level: "specialist", parentRoleId: "proc_supervisor" },
+      { id: "proc_specialist", departmentId: "engineering", titleFa: "کارشناس فرآیند", titleEn: "Process Specialist", level: "specialist", parentRoleId: "proc_supervisor" },
+      { id: "filtration_specialist", departmentId: "engineering", titleFa: "کارشناس فیلتراسیون", titleEn: "Filtration Specialist", level: "specialist", parentRoleId: "proc_supervisor" },
     ],
   },
   {
