@@ -1133,7 +1133,6 @@ export function AdminOrgChart() {
               departments={liveDepartments}
               users={users}
               onAssignPosition={handleOpenAssignModal}
-              onOpenSourceEditor={() => setViewMode("live")}
             />
           )}
 
@@ -1416,6 +1415,7 @@ export function AdminOrgChart() {
                           <CorporateDepartmentRegistryCard
                             key={dept.id}
                             dept={dept}
+                            users={activeUsers}
                             isRtl={isRtl}
                             locale={locale}
                             searchFilter={registrySearch}
@@ -1433,6 +1433,7 @@ export function AdminOrgChart() {
                         <CorporateDepartmentRegistryCard
                           key={activeLiveDept.id}
                           dept={activeLiveDept}
+                          users={activeUsers}
                           isRtl={isRtl}
                           locale={locale}
                           searchFilter={registrySearch}
@@ -2653,6 +2654,7 @@ const ROLE_LEVEL_OPTIONS: Array<{ value: OrgRoleLevel; labelFa: string; labelEn:
 // ─────────────────────────────────────────────────────────────────────────────
 function CorporateDepartmentRegistryCard({
   dept,
+  users = [],
   isRtl,
   locale,
   searchFilter,
@@ -2664,6 +2666,7 @@ function CorporateDepartmentRegistryCard({
   onMoveRole,
 }: {
   dept: OrganizationDepartmentDefinition;
+  users?: User[];
   isRtl: boolean;
   locale: string;
   searchFilter: string;
@@ -2738,7 +2741,13 @@ function CorporateDepartmentRegistryCard({
 
   const renderTreeRole = (role: OrganizationRoleDefinition, depth: number): React.ReactNode => {
     const children = filteredRoles.filter((r) => effectiveParentMap.get(r.id) === role.id);
-    const lvlBadge = getRoleLevelBadge(role.level, isRtl);
+    const matchedRoleUsers = matchUsersForKeywords(
+      users,
+      [role.titleFa, role.titleEn].filter(Boolean)
+    );
+    const isMultiMemberGov =
+      dept.id === "shareholders" ||
+      (dept.id === "executive_board" && role.id !== "chairman");
     const isBeingDragged = draggingRoleId === role.id;
     const isDropOver = dropTargetId === role.id && draggingRoleId !== role.id && !isDescendant(role.id, draggingRoleId || "");
 
@@ -2805,10 +2814,25 @@ function CorporateDepartmentRegistryCard({
                     {children.length} {isRtl ? "زیرمجموعه" : "sub"}
                   </Badge>
                 )}
+                {isMultiMemberGov && (
+                  <Badge variant="outline" className="text-[9px] h-4 px-1.5 py-0 font-medium bg-primary/10 text-primary border-primary/25">
+                    {isRtl ? "چندعضوی" : "Multi-member"}
+                  </Badge>
+                )}
+                {matchedRoleUsers.length > 0 && (
+                  <Badge variant="outline" className="text-[9px] h-4 px-1.5 py-0 font-medium fa-num bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
+                    {matchedRoleUsers.length} {isRtl ? "عضو" : "member(s)"}
+                  </Badge>
+                )}
               </div>
               {isRtl && role.titleEn && (
                 <span className="text-[10px] text-muted-foreground font-normal truncate block mt-0.5 font-sans" dir="ltr" title={role.titleEn}>
                   {role.titleEn}
+                </span>
+              )}
+              {matchedRoleUsers.length > 0 && (
+                <span className="text-[10px] text-primary/90 font-medium truncate block mt-0.5">
+                  {matchedRoleUsers.map((u) => formatChartPersonName(u, locale, isRtl)).join("، ")}
                 </span>
               )}
             </div>

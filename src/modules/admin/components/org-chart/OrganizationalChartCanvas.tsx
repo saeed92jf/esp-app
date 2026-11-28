@@ -36,17 +36,67 @@ export interface OrganizationalChartCanvasProps {
   compact: boolean;
   density: OrgChartDensity;
   isRtl: boolean;
-  isFullscreen: boolean;
   nodeLabels: OrgChartNodeRenderLabels;
   emptyLabel: string;
   onSelectNode: (node: OrgChartNodeData) => void;
+}
+
+function injectComputedExportStyles(container: HTMLElement | null): (() => void) | null {
+  if (!container || typeof window === "undefined") return null;
+  const svg = container.querySelector("svg");
+  if (!svg) return null;
+
+  const rootStyle = window.getComputedStyle(document.documentElement);
+  const bg = rootStyle.getPropertyValue("--background").trim() || "#ffffff";
+  const card = rootStyle.getPropertyValue("--card").trim() || "#ffffff";
+  const fg = rootStyle.getPropertyValue("--foreground").trim() || "#0f172a";
+  const muted = rootStyle.getPropertyValue("--muted").trim() || "#f1f5f9";
+  const mutedFg = rootStyle.getPropertyValue("--muted-foreground").trim() || "#64748b";
+  const border = rootStyle.getPropertyValue("--border").trim() || "#e2e8f0";
+  const primary = rootStyle.getPropertyValue("--primary").trim() || "#2563eb";
+  const fontBase =
+    rootStyle.getPropertyValue("--font-base").trim() ||
+    "'Shabnam', 'Inter', system-ui, -apple-system, sans-serif";
+  const fontMono =
+    rootStyle.getPropertyValue("--font-mono").trim() || "ui-monospace, SFMono-Regular, monospace";
+
+  const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  styleEl.setAttribute("data-export-vars", "true");
+  styleEl.textContent = `
+    svg, :root {
+      --background: ${bg};
+      --card: ${card};
+      --foreground: ${fg};
+      --muted: ${muted};
+      --muted-foreground: ${mutedFg};
+      --border: ${border};
+      --primary: ${primary};
+      --font-base: ${fontBase};
+      --font-mono: ${fontMono};
+      font-family: ${fontBase};
+      background-color: ${bg};
+    }
+    path.link {
+      fill: none !important;
+      stroke: ${mutedFg};
+    }
+    foreignObject, foreignObject * {
+      font-family: ${fontBase};
+    }
+  `;
+
+  svg.insertBefore(styleEl, svg.firstChild);
+
+  return () => {
+    styleEl.remove();
+  };
 }
 
 export const OrganizationalChartCanvas = forwardRef<
   OrgChartCanvasHandle,
   OrganizationalChartCanvasProps
 >(function OrganizationalChartCanvas(
-  { data, layout, compact, density, isRtl, isFullscreen, nodeLabels, emptyLabel, onSelectNode },
+  { data, layout, compact, density, isRtl, nodeLabels, emptyLabel, onSelectNode },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -129,10 +179,20 @@ export const OrganizationalChartCanvas = forwardRef<
         chartRef.current?.clearHighlighting();
       },
       exportPng: () => {
-        chartRef.current?.exportImg({ full: true, scale: 3, save: true });
+        if (!chartRef.current) return;
+        const cleanup = injectComputedExportStyles(containerRef.current);
+        chartRef.current.exportImg({
+          full: true,
+          scale: 3,
+          save: true,
+        });
+        setTimeout(() => cleanup?.(), 1500);
       },
       exportSvg: () => {
-        chartRef.current?.exportSvg();
+        if (!chartRef.current) return;
+        const cleanup = injectComputedExportStyles(containerRef.current);
+        chartRef.current.exportSvg();
+        cleanup?.();
       },
     }),
     []
@@ -342,13 +402,7 @@ export const OrganizationalChartCanvas = forwardRef<
   }, [data, dataSignature, layout, compact, density, isRtl, nodeLabels, labelsSignature]);
 
   return (
-    <div
-      className={
-        isFullscreen
-          ? "relative w-full flex-1 min-h-0 rounded-2xl border border-border/60 bg-card/70 shadow-inner overflow-hidden"
-          : "relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden"
-      }
-    >
+    <div className="relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">
       {data.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground pointer-events-none">
           {emptyLabel}

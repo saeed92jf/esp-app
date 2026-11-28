@@ -10,9 +10,11 @@ import {
 } from "./OrganizationalChartUtils";
 
 const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
+  major_shareholder: ["سهامدار عمده", "مجمع سهامداران", "مجمع عمومی سهامداران", "major shareholder"],
+  shareholder: ["سهامدار", "عضو مجمع", "مجمع سهامداران", "مجمع عمومی سهامداران", "shareholder"],
   chairman: ["رئیس هیئت مدیره", "رئیس هیئت", "chairman of the board", "chairman"],
   vice_chairman: ["نایب رئیس هیئت مدیره", "vice chairman"],
-  board_member: ["عضو هیئت مدیره", "سهامدار و عضو هیئت مدیره", "board member"],
+  board_member: ["عضو هیئت مدیره", "هیئت مدیره", "هیئت‌مدیره", "سهامدار و عضو هیئت مدیره", "board member"],
   ceo: ["مدیر عامل", "مدیرعامل", "managing director", "ceo", "chief executive officer"],
   executive_deputy: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
   vp_engineering: ["معاونت مهندسی و پژوهش", "معاون مهندسی و پژوهش", "vp of engineering"],

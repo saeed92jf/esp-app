@@ -14,7 +14,6 @@ import { adaptOrganizationToD3Tree } from "./OrganizationalChartDataAdapter";
 import { findMatchingChartNodes } from "./OrganizationalChartUtils";
 import { OrganizationalChartSearch } from "./OrganizationalChartSearch";
 import { OrganizationalChartToolbar } from "./OrganizationalChartToolbar";
-import { OrganizationalChartSettingsPanel } from "./OrganizationalChartSettingsPanel";
 import { OrganizationalChartCanvas } from "./OrganizationalChartCanvas";
 import { OrganizationalChartDetails } from "./OrganizationalChartDetails";
 
@@ -33,14 +32,12 @@ export interface OrganizationalChartProps {
   departments: OrganizationDepartmentDefinition[];
   users: User[];
   onAssignPosition: (opts: { user?: User; department: string; position: string }) => void;
-  onOpenSourceEditor?: () => void;
 }
 
 export function OrganizationalChart({
   departments,
   users,
   onAssignPosition,
-  onOpenSourceEditor,
 }: OrganizationalChartProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -65,8 +62,6 @@ export function OrganizationalChart({
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeMatchIndex, setActiveMatchIndex] = useState<number>(0);
-  const [showSettings, setShowSettings] = useState<boolean>(false);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   const [detailsNode, setDetailsNode] = useState<OrgChartNodeData | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState<boolean>(false);
@@ -81,15 +76,6 @@ export function OrganizationalChart({
       }
       return next;
     });
-  }, []);
-
-  const resetPreferences = useCallback(() => {
-    setPreferences(DEFAULT_PREFERENCES);
-    try {
-      window.localStorage.removeItem(PREFS_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
   }, []);
 
   const treeData = useMemo(
@@ -111,11 +97,6 @@ export function OrganizationalChart({
     const vacant = total - occupied;
     return { total, occupied, vacant };
   }, [treeData]);
-
-  const totalRolesCount = useMemo(
-    () => departments.reduce((sum, d) => sum + (d.roles?.length || 0), 0),
-    [departments]
-  );
 
   const departmentOptions = useMemo(
     () => [
@@ -205,13 +186,7 @@ export function OrganizationalChart({
   }, [detailsNode, treeData]);
 
   return (
-    <div
-      className={
-        isFullscreen
-          ? "fixed inset-0 z-50 bg-background p-4 flex flex-col gap-3 overflow-hidden animate-in fade-in duration-150"
-          : "w-full space-y-3 animate-in fade-in duration-150"
-      }
-    >
+    <div className="w-full space-y-3 animate-in fade-in duration-150">
       {/* Search, Stats & Controls Bar */}
       <div className="p-3.5 rounded-2xl bg-card border border-border/60 flex flex-col gap-2.5 shadow-2xs shrink-0">
         <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
@@ -244,10 +219,6 @@ export function OrganizationalChart({
             selectedDepartmentId={selectedDepartmentId}
             onDepartmentChange={setSelectedDepartmentId}
             departmentOptions={departmentOptions}
-            showSettings={showSettings}
-            onToggleSettings={() => setShowSettings((prev) => !prev)}
-            isFullscreen={isFullscreen}
-            onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
             onZoomIn={() => canvasRef.current?.zoomIn()}
             onZoomOut={() => canvasRef.current?.zoomOut()}
             onFit={() => canvasRef.current?.fit()}
@@ -270,11 +241,8 @@ export function OrganizationalChart({
               compactMode: t("compactMode"),
               spreadMode: t("spreadMode"),
               filterDepartment: t("filterDepartment"),
-              layoutSettingsBtn: t("layoutSettingsBtn"),
               exportPng: t("exportPng"),
               exportSvg: t("exportSvg"),
-              fullscreen: t("fullscreen"),
-              exitFullscreen: t("exitFullscreen"),
             }}
           />
         </div>
@@ -293,38 +261,6 @@ export function OrganizationalChart({
         </div>
       </div>
 
-      {/* Collapsible Layout & Source Settings Panel */}
-      {showSettings && (
-        <OrganizationalChartSettingsPanel
-          preferences={preferences}
-          onUpdatePreferences={updatePreferences}
-          onResetDefaults={resetPreferences}
-          onOpenSourceEditor={onOpenSourceEditor}
-          departmentsCount={departments.length}
-          rolesCount={totalRolesCount}
-          labels={{
-            title: t("layoutSettingsTitle"),
-            sourceLocationLabel: t("sourceLocationLabel"),
-            sourceLocationDesc: t("sourceLocationDesc"),
-            openSourceEditorBtn: t("openSourceEditorBtn"),
-            layoutTop: t("layoutTop"),
-            layoutBottom: t("layoutBottom"),
-            layoutLeft: t("layoutLeft"),
-            layoutRight: t("layoutRight"),
-            densityLabel: t("densityLabel"),
-            densityTight: t("densityTight"),
-            densityBalanced: t("densityBalanced"),
-            densitySpacious: t("densitySpacious"),
-            compactMode: t("compactMode"),
-            spreadMode: t("spreadMode"),
-            showDeptCodeLabel: t("showDeptCodeLabel"),
-            showLocationLabel: t("showLocationLabel"),
-            hideVacantLabel: t("hideVacantLabel"),
-            resetLayoutBtn: t("resetLayoutBtn"),
-          }}
-        />
-      )}
-
       {/* d3-org-chart Interactive Canvas */}
       <OrganizationalChartCanvas
         ref={canvasRef}
@@ -333,7 +269,6 @@ export function OrganizationalChart({
         compact={preferences.compact}
         density={preferences.density}
         isRtl={isRtl}
-        isFullscreen={isFullscreen}
         nodeLabels={nodeLabels}
         emptyLabel={t("emptyChart")}
         onSelectNode={handleSelectNode}
