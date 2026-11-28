@@ -279,8 +279,8 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
   const resolvedDept = resolvedDeptDef ? resolvedDeptDef.nameFa : (u.department || "مهندسی و طراحی");
 
   // تطبیق نقش سازمانی با کاتالوگ نقش‌ها
-  const resolvedRoleDef = resolveOrganizationRole(u.jobTitle || raw.jobPosition || raw.jobPositionEn, resolvedDept);
-  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || "");
+  const resolvedRoleDef = resolveOrganizationRole(u.orgPositionId || u.jobTitle || raw.jobPosition || raw.jobPositionEn, resolvedDept);
+  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || (locale === "en" ? "Not Defined" : "تعریف نشده"));
 
   // مقاطع و رشته تحصیلی با استانداردهای دوزبانه
   const resolvedDegree = resolveDegreeLabel(u.educationDegree || raw.education, locale) || u.educationDegree || raw.education || "کارشناسی";

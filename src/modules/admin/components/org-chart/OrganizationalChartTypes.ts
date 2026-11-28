@@ -23,6 +23,7 @@ export interface OrgChartNodeData {
   departmentNameFa: string;
   departmentNameEn: string;
   departmentCode: string;
+  roleCode?: string;
   level: OrgRoleLevel;
   isManagerial: boolean;
   isVacant: boolean;

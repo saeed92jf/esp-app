@@ -5,7 +5,7 @@ import {
   batchUpdateServerAdminUsers,
 } from "@/lib/server/admin-store";
 import { getServerOrganizationDepartments } from "@/lib/server/organization-store";
-import { resolveOrganizationRole, resolveOrganizationDepartment } from "@/config/organization";
+import { resolveOrganizationRole, getOrganizationRoleCode } from "@/config/organization";
 import type { User } from "@/modules/admin/types/admin.types";
 
 export const dynamic = "force-dynamic";
@@ -43,10 +43,10 @@ export async function POST(req: NextRequest) {
     const liveDepts = getServerOrganizationDepartments();
     const roleDef = resolveOrganizationRole(jobTitle, department, liveDepts);
     const isManagerial =
-      roleDef.isManagerial ||
-      roleDef.level === "management" ||
-      roleDef.level === "supervisor" ||
-      roleDef.level === "executive" ||
+      roleDef?.isManagerial ||
+      roleDef?.level === "management" ||
+      roleDef?.level === "supervisor" ||
+      roleDef?.level === "executive" ||
       jobTitle.includes("مدیر") ||
       jobTitle.includes("سرپرست");
 
@@ -86,7 +86,10 @@ export async function POST(req: NextRequest) {
         updates: {
           department,
           jobTitle,
-          role: role || (roleDef.level === "executive" ? "admin" : "manager"),
+          jobPosition: jobTitle,
+          orgPositionId: roleDef?.id || "",
+          orgPositionCode: roleDef ? getOrganizationRoleCode(roleDef, liveDepts) : "",
+          role: role || (roleDef?.level === "executive" ? "admin" : "manager"),
           manager: manager || targetUser.manager || "مدیر عامل",
           directManager: directManager || manager || targetUser.directManager || "مدیر عامل",
           managerId: managerId || targetUser.managerId,
@@ -121,6 +124,9 @@ export async function POST(req: NextRequest) {
         updates: {
           department,
           jobTitle,
+          jobPosition: jobTitle,
+          orgPositionId: roleDef?.id || "",
+          orgPositionCode: roleDef ? getOrganizationRoleCode(roleDef, liveDepts) : "",
           role: role || targetUser.role || "user",
           manager: effectiveManagerName,
           directManager: effectiveManagerName,

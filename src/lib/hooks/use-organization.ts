@@ -82,7 +82,7 @@ export function useOrganizationStructure() {
   );
 
   const resolveRole = useCallback(
-    (rawTitle?: string, deptHint?: string): OrganizationRoleDefinition => {
+    (rawTitle?: string, deptHint?: string): OrganizationRoleDefinition | undefined => {
       return resolveOrganizationRole(rawTitle, deptHint, departments);
     },
     [departments]

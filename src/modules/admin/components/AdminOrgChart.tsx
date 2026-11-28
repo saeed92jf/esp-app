@@ -59,6 +59,7 @@ import {
   type OrgRoleLevel,
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
+  getOrganizationRoleCode,
   resolveOrganizationDepartment,
   resolveOrganizationRole,
 } from "@/config/organization";
@@ -807,11 +808,11 @@ export function AdminOrgChart() {
 
   const currentDeptManagers = useMemo(() => {
     return currentDeptPersonnel.filter((u) => {
-      const r = resolveOrganizationRole(u.jobTitle, currentDeptObj.nameFa);
+      const r = resolveOrganizationRole(u.orgPositionId || u.jobTitle, currentDeptObj.nameFa);
       return (
-        r.isManagerial ||
-        r.level === "management" ||
-        r.level === "executive" ||
+        r?.isManagerial ||
+        r?.level === "management" ||
+        r?.level === "executive" ||
         Boolean(u.jobTitle?.includes("مدیر")) ||
         Boolean(u.jobTitle?.includes("معاون"))
       );
@@ -833,14 +834,14 @@ export function AdminOrgChart() {
       "consultants",
       "auditing_firm",
     ]);
-    if (multiIds.has(selectedRoleDef.id)) return true;
+    if (selectedRoleDef?.id && multiIds.has(selectedRoleDef.id)) return true;
     return (
-      selectedRoleDef.level === "specialist" ||
-      selectedRoleDef.level === "technician" ||
-      selectedRoleDef.level === "operator" ||
-      selectedRoleDef.level === "general"
+      selectedRoleDef?.level === "specialist" ||
+      selectedRoleDef?.level === "technician" ||
+      selectedRoleDef?.level === "operator" ||
+      selectedRoleDef?.level === "general"
     );
-  }, [selectedRoleDef.id, selectedRoleDef.level]);
+  }, [selectedRoleDef?.id, selectedRoleDef?.level]);
 
   const requiresDirectManager = useMemo(() => {
     const noManagerDepts = new Set(["shareholders", "executive_board"]);
@@ -853,16 +854,16 @@ export function AdminOrgChart() {
       "ceo",
     ]);
     if (noManagerDepts.has(currentDeptObj.id)) return false;
-    if (noManagerRoles.has(selectedRoleDef.id)) return false;
+    if (selectedRoleDef?.id && noManagerRoles.has(selectedRoleDef.id)) return false;
     return true;
-  }, [currentDeptObj.id, selectedRoleDef.id]);
+  }, [currentDeptObj.id, selectedRoleDef?.id]);
 
   const isTargetManagerial = useMemo(() => {
     return (
-      selectedRoleDef.isManagerial ||
-      selectedRoleDef.level === "management" ||
-      selectedRoleDef.level === "supervisor" ||
-      selectedRoleDef.level === "executive" ||
+      selectedRoleDef?.isManagerial ||
+      selectedRoleDef?.level === "management" ||
+      selectedRoleDef?.level === "supervisor" ||
+      selectedRoleDef?.level === "executive" ||
       targetPosition.includes("مدیر") ||
       targetPosition.includes("سرپرست") ||
       targetPosition.includes("معاون") ||
@@ -1002,6 +1003,8 @@ export function AdminOrgChart() {
         department: primaryEntry.department,
         jobTitle: primaryEntry.position,
         jobPosition: primaryEntry.position,
+        orgPositionId: selectedRoleDef?.id || "",
+        orgPositionCode: selectedRoleDef ? getOrganizationRoleCode(selectedRoleDef, liveDepartments) : "",
         extraPositions: preservedOtherPositions,
         manager: finalManager,
         directManager: finalManager,
@@ -1024,10 +1027,12 @@ export function AdminOrgChart() {
           if (!posTrim) return false;
           if (posTrim.toLowerCase() === targetPosNorm) return true;
           const resolved = resolveOrganizationRole(posTrim, deptStr, liveDepartments);
-          return (
-            selectedRoleDef.id !== "custom" &&
-            resolved.id === selectedRoleDef.id &&
-            resolved.departmentId === currentDeptObj.id
+          return Boolean(
+            selectedRoleDef &&
+              resolved &&
+              selectedRoleDef.id !== "custom" &&
+              resolved.id === selectedRoleDef.id &&
+              resolved.departmentId === currentDeptObj.id
           );
         };
 
@@ -1067,10 +1072,15 @@ export function AdminOrgChart() {
               }
               const nextPrimary = remaining[0];
               const nextExtra = remaining.slice(1);
+              const nextPrimaryRole = nextPrimary
+                ? resolveOrganizationRole(nextPrimary.position, nextPrimary.department, liveDepartments)
+                : undefined;
               const clearedFields = {
                 department: nextPrimary?.department || "",
                 jobTitle: nextPrimary?.position || "",
                 jobPosition: nextPrimary?.position || "",
+                orgPositionId: nextPrimaryRole?.id || "",
+                orgPositionCode: nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : "",
                 extraPositions: nextExtra,
                 manager: nextPrimary ? prevUser.manager || "" : "",
                 directManager: nextPrimary ? prevUser.directManager || "" : "",

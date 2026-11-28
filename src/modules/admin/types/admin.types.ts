@@ -105,7 +105,9 @@ export interface User {
   subUnit?: string;
   jobPosition?: string;
   jobPositionEn?: string;
-  extraPositions?: Array<{ department: string; position: string }>;
+  orgPositionId?: string;
+  orgPositionCode?: string;
+  extraPositions?: Array<{ department: string; position: string; roleId?: string; roleCode?: string }>;
   directManager?: string;
   floor?: string;
   unit?: string;
@@ -292,7 +294,9 @@ export interface PendingRequest {
   subUnit?: string;
   jobPosition?: string;
   jobPositionEn?: string;
-  extraPositions?: Array<{ department: string; position: string }>;
+  orgPositionId?: string;
+  orgPositionCode?: string;
+  extraPositions?: Array<{ department: string; position: string; roleId?: string; roleCode?: string }>;
   personnelCode?: string;
   employmentDate?: string;
   fieldOfStudy?: string;

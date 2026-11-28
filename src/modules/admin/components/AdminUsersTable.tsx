@@ -60,6 +60,8 @@ import {
   getOrganizationRoleOptions,
   resolveOrganizationDepartment,
   resolveOrganizationRole,
+  getOrganizationRoleByIdOrCode,
+  getOrganizationRoleCode,
 } from "@/config/organization";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
@@ -283,28 +285,39 @@ export function getLocalizedDepartmentName(deptRaw?: string, locale: string = "f
   return deptRaw;
 }
 
-export function getLocalizedJobTitle(titleRaw?: string, deptRaw?: string, locale: string = "fa"): string {
+export function getLocalizedJobTitle(
+  titleRaw?: string,
+  deptRaw?: string,
+  locale: string = "fa",
+  orgPositionId?: string
+): string {
+  const isEn = locale === "en";
+  if (orgPositionId && orgPositionId.trim()) {
+    const byId = getOrganizationRoleByIdOrCode(orgPositionId);
+    if (byId) {
+      return isEn ? byId.titleEn : byId.titleFa;
+    }
+  }
   if (!titleRaw || !titleRaw.trim()) {
-    return locale === "en" ? "Specialist" : "کارشناس";
+    return isEn ? "Not Defined" : "تعریف نشده";
   }
   const clean = titleRaw.trim();
-  const isEn = locale === "en";
 
   // If already pure Latin/English and locale is en, return directly
   if (isEn && !/[\u0600-\u06FF]/.test(clean)) {
     return clean;
   }
 
+  // Organization catalog lookup (strict, never falls back to department manager)
+  const roleDef = resolveOrganizationRole(clean, deptRaw);
+  if (roleDef) {
+    return isEn ? roleDef.titleEn : roleDef.titleFa;
+  }
+
   // Check specific formatJobTitle mapping
   const formatted = formatJobTitle(clean, locale);
   if (isEn && !/[\u0600-\u06FF]/.test(formatted)) {
     return formatted;
-  }
-
-  // Organization catalog lookup
-  const roleDef = resolveOrganizationRole(clean, deptRaw);
-  if (roleDef) {
-    return isEn ? roleDef.titleEn : roleDef.titleFa;
   }
 
   return clean;
@@ -842,22 +855,23 @@ export function AdminUsersTable({
 
       // Auto-resolve direct manager name from role hierarchy when assigning
       let autoManager = posModalUser.directManager || posModalUser.manager || "";
+      const roleDef = clearPosition ? undefined : resolveOrganizationRole(finalPos, finalDept, liveDepartments);
       if (clearPosition) {
         autoManager = "";
       } else if (deptObj) {
         const noManagerDepts = new Set(["shareholders", "executive_board"]);
-        const roleDef = resolveOrganizationRole(finalPos, finalDept, liveDepartments);
-        if (noManagerDepts.has(deptObj.id) || roleDef.id === "ceo") {
+        if (noManagerDepts.has(deptObj.id) || roleDef?.id === "ceo") {
           autoManager = "";
         } else {
           const allRoles = liveDepartments.flatMap((d) => d.roles || []);
-          const parentRole = roleDef.parentRoleId
+          const parentRole = roleDef?.parentRoleId
             ? allRoles.find((r) => r.id === roleDef.parentRoleId)
-            : deptObj.roles?.find((r) => r.id !== roleDef.id && (r.level === "management" || r.level === "executive"));
+            : deptObj.roles?.find((r) => r.id !== roleDef?.id && (r.level === "management" || r.level === "executive"));
           const parentTitle = parentRole?.titleFa || "مدیر عامل";
           const parentHolder = users.find((u) => {
+            if (parentRole && u.orgPositionId === parentRole.id) return true;
             const t1 = (u.jobTitle || u.jobPosition || "").trim();
-            const hasExtra = (u.extraPositions || []).some((ep) => ep.position?.trim() === parentTitle);
+            const hasExtra = (u.extraPositions || []).some((ep) => (parentRole && ep.roleId === parentRole.id) || ep.position?.trim() === parentTitle);
             return t1 === parentTitle || hasExtra;
           });
           autoManager = parentHolder
@@ -870,6 +884,8 @@ export function AdminUsersTable({
         department: finalDept,
         jobTitle: finalPos,
         jobPosition: finalPos,
+        orgPositionId: clearPosition ? "" : (roleDef?.id || ""),
+        orgPositionCode: clearPosition ? "" : (roleDef ? getOrganizationRoleCode(roleDef, liveDepartments) : ""),
         manager: autoManager,
         directManager: autoManager,
         ...(clearPosition ? { extraPositions: [] } : {}),
@@ -3108,7 +3124,7 @@ export function AdminUsersTable({
               const isSelected = selectedUser?.id === user.id;
               const wf = user.workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
               const departmentDisplayName = getLocalizedDepartmentName(user.department, locale);
-              const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale);
+              const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale, user.orgPositionId);
               const directManagerDisplayName = getLocalizedDirectManagerName((user as any).directManager || user.manager, users, locale);
 
               const isAccordionOpen = activeAccordion?.userId === user.id;
@@ -3239,11 +3255,11 @@ export function AdminUsersTable({
                               const allRoleLabels = Array.from(
                                 new Set(
                                   [
-                                    ...(rawPos ? [getLocalizedJobTitle(rawPos, user.department, locale)] : []),
+                                    ...(rawPos || user.orgPositionId ? [getLocalizedJobTitle(rawPos, user.department, locale, user.orgPositionId)] : []),
                                     ...extraList
-                                      .filter((ep) => ep?.position?.trim())
-                                      .map((ep) => getLocalizedJobTitle(ep.position, ep.department, locale)),
-                                  ].filter((lbl) => lbl && lbl !== "-")
+                                      .filter((ep) => ep?.position?.trim() || ep?.roleId)
+                                      .map((ep) => getLocalizedJobTitle(ep.position, ep.department, locale, ep.roleId)),
+                                  ].filter((lbl) => lbl && lbl !== "-" && lbl !== "تعریف نشده" && lbl !== "Not Defined")
                                 )
                               );
 
@@ -3258,7 +3274,7 @@ export function AdminUsersTable({
                                     className="inline-flex items-center gap-1 self-start text-[10px] font-semibold text-amber-700 dark:text-amber-300 hover:underline mt-0.5 cursor-pointer"
                                   >
                                     <Plus className="size-2.5" />
-                                    <span>{isRtl ? "بدون سمت • تعریف" : "No Position • Assign"}</span>
+                                    <span>{isRtl ? "تعریف نشده • تعریف سمت" : "Not Defined • Assign"}</span>
                                   </button>
                                 );
                               }

@@ -1756,21 +1756,39 @@ export function isOrgUserActive(u: User | undefined | null): boolean {
 }
 
 /**
- * Matches users strictly by their organizational jobTitle / jobPosition (never system role).
- * Handles direct matches, token-based stem matching (e.g. 'کارشناس مهندسی مکانیک' matching 'کارشناس مکانیک'),
- * and department alignment.
+ * Matches users strictly by their unique orgPositionId (when present) or exact/safe organizational jobTitle / jobPosition.
  * Inactive/terminated users are strictly excluded.
  */
-export function matchUsersForKeywords(users: User[], keywords: string[], requiredDept?: string): User[] {
+export function matchUsersForKeywords(
+  users: User[],
+  keywords: string[],
+  requiredDept?: string,
+  roleId?: string
+): User[] {
   if (!keywords || !keywords.length) return [];
   return users.filter((u) => {
     // Only active employees appear in the organizational chart
     if (!isOrgUserActive(u)) return false;
 
+    // 1. If roleId is provided and user has explicit unique orgPositionId / extraPositions[].roleId,
+    //    match strictly by unique ID so roles are never cross-assigned by fuzzy text.
+    if (roleId) {
+      if (u.orgPositionId && u.orgPositionId === roleId) return true;
+      if (Array.isArray(u.extraPositions) && u.extraPositions.some((ep) => ep?.roleId === roleId)) {
+        return true;
+      }
+      // If user already has an explicit orgPositionId and none of their IDs match roleId,
+      // only check extraPositions that lack a roleId.
+      if (u.orgPositionId) {
+        const legacyExtras = (u.extraPositions || []).filter((ep) => ep?.position?.trim() && !ep.roleId);
+        if (legacyExtras.length === 0) return false;
+      }
+    }
+
     // Build candidate (title, department) pairs from primary role + extraPositions
     const candidates: Array<{ title: string; dept: string }> = [];
     const rawPrimary = (u.jobTitle || u.jobPosition || "").trim();
-    if (rawPrimary) {
+    if (rawPrimary && (!roleId || !u.orgPositionId)) {
       candidates.push({
         title: `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
           .toLowerCase()
@@ -1782,7 +1800,7 @@ export function matchUsersForKeywords(users: User[], keywords: string[], require
     }
     if (Array.isArray(u.extraPositions)) {
       for (const ep of u.extraPositions) {
-        if (ep?.position?.trim()) {
+        if (ep?.position?.trim() && (!roleId || !ep.roleId)) {
           candidates.push({
             title: ep.position
               .toLowerCase()
@@ -1822,16 +1840,8 @@ export function matchUsersForKeywords(users: User[], keywords: string[], require
           .trim();
         if (!normKw) return false;
 
-        // 1. Direct continuous substring match in either direction
-        if (title.includes(normKw) || normKw.includes(title)) return true;
-
-        // 2. Tokenized match: all significant words of keyword appear in user's title
-        const kwTokens = normKw.split(" ").filter((w) => w.length >= 3);
-        if (kwTokens.length >= 2 && kwTokens.every((token) => title.includes(token))) {
-          return true;
-        }
-
-        return false;
+        // Exact or full-keyword-contained match only (never normKw.includes(title) which causes short titles to match specific roles)
+        return title === normKw || title.includes(normKw);
       });
     });
   });

@@ -17,6 +17,7 @@ export type OrgRoleLevel =
 
 export interface OrganizationRoleDefinition {
   id: string;
+  code?: string;
   departmentId: string;
   titleFa: string;
   titleEn: string;
@@ -476,32 +477,76 @@ export function resolveOrganizationDepartment(
 }
 
 /**
- * بازیابی شیء مشخصات نقش شغلی بر اساس هر رشته خام
+ * تولید یا بازیابی کد یکتای سمت سازمانی (مثلاً ENG-01)
+ */
+export function getOrganizationRoleCode(
+  roleOrId: OrganizationRoleDefinition | string,
+  customDepartments?: OrganizationDepartmentDefinition[]
+): string {
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  const roleId = typeof roleOrId === "string" ? roleOrId : roleOrId.id;
+  if (typeof roleOrId !== "string" && roleOrId.code) {
+    return roleOrId.code;
+  }
+  for (const dept of depts) {
+    const idx = (dept.roles || []).findIndex((r) => r.id === roleId);
+    if (idx !== -1) {
+      const found = dept.roles[idx];
+      if (found.code) return found.code;
+      const prefix = (dept.code || dept.id.slice(0, 3)).toUpperCase();
+      return `${prefix}-${String(idx + 1).padStart(2, "0")}`;
+    }
+  }
+  return roleId.toUpperCase();
+}
+
+/**
+ * بازیابی قطعی سمت سازمانی فقط بر اساس شناسه یکتا (id) یا کد یکتا (code)
+ */
+export function getOrganizationRoleByIdOrCode(
+  idOrCode?: string | null,
+  customDepartments?: OrganizationDepartmentDefinition[]
+): OrganizationRoleDefinition | undefined {
+  if (!idOrCode || !idOrCode.trim()) return undefined;
+  const clean = idOrCode.trim().toLowerCase();
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  for (const dept of depts) {
+    for (let i = 0; i < (dept.roles || []).length; i++) {
+      const r = dept.roles[i];
+      if (r.id.toLowerCase() === clean) return r;
+      const code = getOrganizationRoleCode(r, depts).toLowerCase();
+      if (code === clean) return r;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * بازیابی شیء مشخصات نقش شغلی بر اساس رشته خام یا کد یکتا (بدون انتصاب اشتباه به اولین نقش دپارتمان)
  */
 export function resolveOrganizationRole(
   rawTitle?: string,
   departmentHint?: string,
   customDepartments?: OrganizationDepartmentDefinition[]
-): OrganizationRoleDefinition {
+): OrganizationRoleDefinition | undefined {
   const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
   const allRoles = depts.flatMap((d) => d.roles);
 
   if (!rawTitle || !rawTitle.trim()) {
-    return (
-      allRoles.find((r) => r.id === "eng_specialist") ||
-      allRoles[0] ||
-      ORGANIZATION_ROLES[0]
-    );
+    return undefined;
   }
   const clean = rawTitle.trim().toLowerCase();
 
-  // 1. Direct titleFa or titleEn match
+  // 1. Exact match by unique id, unique code, titleFa, or titleEn
+  const byIdOrCode = getOrganizationRoleByIdOrCode(clean, depts);
+  if (byIdOrCode) return byIdOrCode;
+
   const exact = allRoles.find(
-    (r) => r.titleFa.toLowerCase() === clean || r.titleEn.toLowerCase() === clean || r.id === clean
+    (r) => r.titleFa.toLowerCase() === clean || r.titleEn.toLowerCase() === clean
   );
   if (exact) return exact;
 
-  // 2. Fuzzy match within department if departmentHint is provided
+  // 2. Safe partial match within department if departmentHint is provided (only when user title contains the full role title)
   let pool = allRoles;
   if (departmentHint) {
     const dept = resolveOrganizationDepartment(departmentHint, depts);
@@ -509,18 +554,12 @@ export function resolveOrganizationRole(
   }
 
   const partial = pool.find(
-    (r) => clean.includes(r.titleFa.toLowerCase()) || r.titleFa.toLowerCase().includes(clean)
+    (r) => r.titleFa.trim().length >= 4 && clean.includes(r.titleFa.toLowerCase())
   );
   if (partial) return partial;
 
-  // 3. Fallback across all roles
-  const globalPartial = allRoles.find(
-    (r) => clean.includes(r.titleFa.toLowerCase()) || r.titleFa.toLowerCase().includes(clean)
-  );
-  return (
-    globalPartial ||
-    pool[0] ||
-    allRoles[0] ||
-    ORGANIZATION_ROLES[0]
+  // 3. Safe fallback across all roles (only when user title contains the full role title)
+  return allRoles.find(
+    (r) => r.titleFa.trim().length >= 4 && clean.includes(r.titleFa.toLowerCase())
   );
 }
