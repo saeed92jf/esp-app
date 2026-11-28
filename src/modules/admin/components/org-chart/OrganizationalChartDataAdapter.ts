@@ -94,7 +94,6 @@ export function adaptOrganizationToD3Tree(
   // Gather consolidated users for General Assembly of Shareholders & Board of Directors
   const shareholdersDept = departments.find((d) => d.id === "shareholders");
   const boardDept = departments.find((d) => d.id === "executive_board");
-  const ceoOfficeDept = departments.find((d) => d.id === "ceo_office");
 
   const shareholderUsers = dedupeUsersById(
     (shareholdersDept?.roles || []).flatMap((r) =>
@@ -124,20 +123,30 @@ export function adaptOrganizationToD3Tree(
 
   const SHAREHOLDERS_ID = "__gov_shareholders__";
   const BOARD_ID = "__gov_board__";
-  const SENIOR_MGMT_ID = "__gov_senior_mgmt__";
   const rootId = SHAREHOLDERS_ID;
 
   const primaryShareholder = shareholderUsers[0];
   const primaryBoardMember = boardUsers[0];
 
+  const shareholdersSummaryName =
+    shareholderUsers.length > 0
+      ? shareholderUsers
+          .map((u) => formatNodePersonName(u, locale, isRtl))
+          .join(isRtl ? "، " : ", ")
+      : "";
+
   const boardDisplayParts: string[] = [];
-  if (chairmanUsers[0]) {
-    const chairName = formatNodePersonName(chairmanUsers[0], locale, isRtl);
+  for (const u of chairmanUsers) {
+    const chairName = formatNodePersonName(u, locale, isRtl);
     boardDisplayParts.push(isRtl ? `رئیس: ${chairName}` : `Chair: ${chairName}`);
   }
-  if (viceChairmanUsers[0]) {
-    const viceName = formatNodePersonName(viceChairmanUsers[0], locale, isRtl);
+  for (const u of viceChairmanUsers) {
+    const viceName = formatNodePersonName(u, locale, isRtl);
     boardDisplayParts.push(isRtl ? `نایب رئیس: ${viceName}` : `Vice: ${viceName}`);
+  }
+  for (const u of otherBoardUsers) {
+    const memberName = formatNodePersonName(u, locale, isRtl);
+    boardDisplayParts.push(isRtl ? `عضو: ${memberName}` : `Member: ${memberName}`);
   }
   const boardSummaryName =
     boardDisplayParts.length > 0
@@ -164,7 +173,7 @@ export function adaptOrganizationToD3Tree(
     isVacant: shareholderUsers.length === 0,
     isGovernanceSpine: true,
     isStructuralGroup: true,
-    fullName: primaryShareholder ? formatNodePersonName(primaryShareholder, locale, isRtl) : "",
+    fullName: shareholdersSummaryName,
     fullNameFa: primaryShareholder?.fullNameFa,
     fullNameEn: primaryShareholder?.fullName || primaryShareholder?.name,
     avatarUrl: primaryShareholder?.avatar,
@@ -206,32 +215,7 @@ export function adaptOrganizationToD3Tree(
     departmentDef: boardDept,
   });
 
-  // Tier 4: مدیران ارشد و مدیران واحدها (parented to CEO if present, else Board)
-  const seniorMgmtParent = hasCeo ? "ceo" : BOARD_ID;
-  seenIds.add(SENIOR_MGMT_ID);
-  rawNodes.push({
-    id: SENIOR_MGMT_ID,
-    parentId: seniorMgmtParent,
-    titleFa: "مدیران ارشد و مدیران واحدها",
-    titleEn: "Senior Managers & Unit Heads",
-    subtitleFa: "معاونت‌ها و مدیران دپارتمان‌های تخصصی",
-    subtitleEn: "Executive deputies & department heads",
-    departmentId: "ceo_office",
-    departmentNameFa: ceoOfficeDept?.nameFa || "مدیریت اجرایی",
-    departmentNameEn: ceoOfficeDept?.nameEn || "Executive Management",
-    departmentCode: "EXEC",
-    level: "executive",
-    isManagerial: true,
-    isVacant: false,
-    isGovernanceSpine: true,
-    isStructuralGroup: true,
-    fullName: "",
-    avatarColor: "#059669",
-    avatarInitial: isRtl ? "م" : "M",
-    accentColor: "#059669",
-    matchedUsers: [],
-    departmentDef: ceoOfficeDept,
-  });
+  const directUnderCeoParent = hasCeo ? "ceo" : BOARD_ID;
 
   for (const dept of targetDepts) {
     const roles = dept.roles || [];
@@ -264,15 +248,15 @@ export function adaptOrganizationToD3Tree(
         parentId = BOARD_ID;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {
         parentId =
-          role.parentRoleId === "ceo" ? SENIOR_MGMT_ID : role.parentRoleId;
+          role.parentRoleId === "ceo" ? directUnderCeoParent : role.parentRoleId;
       } else if (dept.id === "ceo_office") {
-        parentId = SENIOR_MGMT_ID;
+        parentId = directUnderCeoParent;
       } else if (deptHead && role.id === deptHead.id) {
-        parentId = SENIOR_MGMT_ID;
+        parentId = directUnderCeoParent;
       } else if (deptHead && deptRoleIds.has(deptHead.id)) {
         parentId = deptHead.id;
       } else {
-        parentId = SENIOR_MGMT_ID;
+        parentId = directUnderCeoParent;
       }
 
       const fullName = primaryUser
@@ -318,7 +302,7 @@ export function adaptOrganizationToD3Tree(
 
   // Validate all parentIds exist and break any circular references
   const nodeMap = new Map(rawNodes.map((n) => [n.id, n]));
-  const fallbackParent = SENIOR_MGMT_ID;
+  const fallbackParent = directUnderCeoParent;
 
   for (const node of rawNodes) {
     if (node.id === rootId) {
