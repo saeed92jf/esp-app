@@ -148,6 +148,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
     roles: [
       { id: "mkt_manager", departmentId: "market_development", titleFa: "مدیر توسعه بازار و فروش", titleEn: "Market Development & Sales Manager", level: "management", isManagerial: true },
+      { id: "mkt_secretary", departmentId: "market_development", titleFa: "منشی مدیر توسعه بازار", titleEn: "Market Development Manager Secretary", level: "specialist", parentRoleId: "mkt_manager" },
       { id: "mkt_sup_sep", departmentId: "market_development", titleFa: "سرپرست توسعه بازار - بخش جداکننده‌ها", titleEn: "Market Dev Supervisor - Separators", level: "supervisor", isManagerial: true },
       { id: "mkt_sup_reactor", departmentId: "market_development", titleFa: "سرپرست توسعه بازار - بخش راکتور", titleEn: "Market Dev Supervisor - Reactors", level: "supervisor", isManagerial: true },
       { id: "mkt_sup_filter", departmentId: "market_development", titleFa: "سرپرست توسعه بازار - بخش فیلتر", titleEn: "Market Dev Supervisor - Filters", level: "supervisor", isManagerial: true },

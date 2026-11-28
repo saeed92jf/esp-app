@@ -161,6 +161,24 @@ function normalizeLoadedDepartments(
     rndDept.nameEn = "Head Office R&D";
   }
 
+  const mktDept = result.find((d) => d.id === "market_development");
+  if (mktDept && !mktDept.roles.some((r) => r.id === "mkt_secretary")) {
+    const mgrIdx = mktDept.roles.findIndex((r) => r.id === "mkt_manager");
+    const secRole: OrganizationRoleDefinition = {
+      id: "mkt_secretary",
+      departmentId: "market_development",
+      titleFa: "منشی مدیر توسعه بازار",
+      titleEn: "Market Development Manager Secretary",
+      level: "specialist",
+      parentRoleId: "mkt_manager",
+    };
+    if (mgrIdx >= 0) {
+      mktDept.roles.splice(mgrIdx + 1, 0, secRole);
+    } else {
+      mktDept.roles.push(secRole);
+    }
+  }
+
   return result;
 }
 
