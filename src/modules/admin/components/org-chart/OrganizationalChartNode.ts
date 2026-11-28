@@ -92,7 +92,20 @@ export function renderOrganizationalChartNodeHtml(
               ${title}
             </div>
             ${
-              data.memberLines && data.memberLines.length > 0
+              data.memberEntries && data.memberEntries.length > 0
+                ? `<div style="display:flex;flex-direction:column;gap:1px;margin-top:1px;">
+                    ${data.memberEntries
+                      .map(
+                        (entry) =>
+                          `<div style="font-size:10px;font-weight:500;color:${
+                            entry.isInactive ? "#dc2626" : "#2563eb"
+                          };overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
+                            entry.text
+                          )}">${escapeHtml(entry.text)}</div>`
+                      )
+                      .join("")}
+                  </div>`
+                : data.memberLines && data.memberLines.length > 0
                 ? `<div style="display:flex;flex-direction:column;gap:1px;margin-top:1px;">
                     ${data.memberLines
                       .map(
@@ -106,7 +119,7 @@ export function renderOrganizationalChartNodeHtml(
                 : `<div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${data.isVacant ? "400" : "500"};font-style:${
                     data.isVacant ? "italic" : "normal"
                   };color:${
-                    data.isVacant ? "var(--muted-foreground)" : "#2563eb"
+                    data.isVacant ? "var(--muted-foreground)" : data.isInactive ? "#dc2626" : "#2563eb"
                   };${
                     data.isStructuralGroup
                       ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"

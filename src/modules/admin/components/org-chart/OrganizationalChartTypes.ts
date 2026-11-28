@@ -4,6 +4,7 @@ import type { User } from "../../types/admin.types";
 
 export type OrgChartLayoutDirection = OrgChartLayout;
 export type OrgChartDensity = "tight" | "balanced" | "spacious";
+export type OrgChartStatusFilter = "active" | "all" | "inactive";
 
 export interface OrgChartPreferences {
   layout: OrgChartLayoutDirection;
@@ -27,6 +28,7 @@ export interface OrgChartNodeData {
   level: OrgRoleLevel;
   isManagerial: boolean;
   isVacant: boolean;
+  isInactive?: boolean;
   fullName: string;
   fullNameFa?: string;
   fullNameEn?: string;
@@ -47,6 +49,10 @@ export interface OrgChartNodeData {
   subtitleFa?: string;
   subtitleEn?: string;
   memberLines?: string[];
+  memberEntries?: Array<{
+    text: string;
+    isInactive: boolean;
+  }>;
   memberDetails?: Array<{
     user: User;
     roleTitleFa: string;

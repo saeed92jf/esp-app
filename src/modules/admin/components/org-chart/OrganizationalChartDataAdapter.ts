@@ -5,7 +5,7 @@ import {
 } from "@/config/organization";
 import type { User } from "../../types/admin.types";
 import { isOrgUserActive, matchUsersForKeywords } from "../../data/corporate-org-chart";
-import type { OrgChartNodeData } from "./OrganizationalChartTypes";
+import type { OrgChartNodeData, OrgChartStatusFilter } from "./OrganizationalChartTypes";
 import {
   formatNodePersonName,
   getDepartmentAccentHex,
@@ -86,11 +86,18 @@ export function adaptOrganizationToD3Tree(
   isRtl: boolean,
   locale: string,
   departmentFilterId: string = "all",
-  hideVacant: boolean = false
+  hideVacant: boolean = false,
+  statusFilter: OrgChartStatusFilter = "active"
 ): OrgChartNodeData[] {
   if (!departments || departments.length === 0) return [];
 
-  const activeUsers = users.filter(isOrgUserActive);
+  const includeInactive = statusFilter !== "active";
+  const activeUsers =
+    statusFilter === "active"
+      ? users.filter(isOrgUserActive)
+      : statusFilter === "inactive"
+      ? users.filter((u) => !isOrgUserActive(u))
+      : users;
   const rawNodes: OrgChartNodeData[] = [];
   const seenIds = new Set<string>();
 
@@ -113,13 +120,13 @@ export function adaptOrganizationToD3Tree(
 
   const majorShareholderRole = shareholdersDept?.roles?.find((r) => r.id === "major_shareholder");
   const majorShareholderUsers = majorShareholderRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(majorShareholderRole), undefined, majorShareholderRole.id)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(majorShareholderRole), undefined, majorShareholderRole.id, includeInactive)
     : [];
   const majorShareholderIds = new Set(majorShareholderUsers.map((u) => u.id));
   const otherShareholderUsers = dedupeUsersById(
     (shareholdersDept?.roles || [])
       .filter((r) => r.id !== "major_shareholder")
-      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id))
+      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id, includeInactive))
   ).filter((u) => !majorShareholderIds.has(u.id));
 
   const shareholderUsers = dedupeUsersById([
@@ -145,7 +152,7 @@ export function adaptOrganizationToD3Tree(
   };
 
   const chairmanUsers = chairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole), undefined, chairmanRole.id)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole), undefined, chairmanRole.id, includeInactive)
         .filter((u) => {
           if (u.orgPositionId === chairmanRole.id) return true;
           const titles = getUserTitlesList(u);
@@ -160,7 +167,7 @@ export function adaptOrganizationToD3Tree(
     : [];
   const chairmanIds = new Set(chairmanUsers.map((u) => u.id));
   const viceChairmanUsers = viceChairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole), undefined, viceChairmanRole.id)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole), undefined, viceChairmanRole.id, includeInactive)
         .filter((u) => !chairmanIds.has(u.id))
         .slice(0, 1)
     : [];
@@ -171,7 +178,7 @@ export function adaptOrganizationToD3Tree(
   const otherBoardUsers = dedupeUsersById(
     (boardDept?.roles || [])
       .filter((r) => r.id !== "chairman" && r.id !== "vice_chairman")
-      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id))
+      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id, includeInactive))
   ).filter((u) => !boardLeadershipIds.has(u.id));
 
   const boardUsers = dedupeUsersById([
@@ -326,10 +333,10 @@ export function adaptOrganizationToD3Tree(
   const ceoOfficeHeadRole = ceoOfficeDept?.roles?.find((r) => r.id === "ceo_office_head");
   const ceoAssistantRole = ceoOfficeDept?.roles?.find((r) => r.id === "ceo_assistant");
   const ceoOfficeHeadUsers = ceoOfficeHeadRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(ceoOfficeHeadRole), undefined, ceoOfficeHeadRole.id)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(ceoOfficeHeadRole), undefined, ceoOfficeHeadRole.id, includeInactive)
     : [];
   const ceoAssistantUsers = ceoAssistantRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(ceoAssistantRole), undefined, ceoAssistantRole.id)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(ceoAssistantRole), undefined, ceoAssistantRole.id, includeInactive)
     : [];
   const ceoOfficeStaffUsers = dedupeUsersById([...ceoOfficeHeadUsers, ...ceoAssistantUsers]);
   const ceoOfficeLines: string[] = [
@@ -385,7 +392,7 @@ export function adaptOrganizationToD3Tree(
     const deputyDetails: Array<{ user: User; roleTitleFa: string; roleTitleEn: string }> = [];
     for (const r of deputiesDept.roles) {
       seenIds.add(r.id);
-      const rUsers = matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id);
+      const rUsers = matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id, includeInactive);
       deputyAllUsers.push(...rUsers);
       for (const u of rUsers) {
         deputyDetails.push({
@@ -451,7 +458,7 @@ export function adaptOrganizationToD3Tree(
       const keywords = getKeywordsForRole(role);
       const isAssistantRole =
         role.id.includes("assistant") || role.titleFa.includes("دستیار");
-      const rawMatched = matchUsersForKeywords(activeUsers, keywords, undefined, role.id);
+      const rawMatched = matchUsersForKeywords(activeUsers, keywords, undefined, role.id, includeInactive);
       const matched =
         role.id === "ceo"
           ? rawMatched.filter((u) => {
@@ -514,6 +521,13 @@ export function adaptOrganizationToD3Tree(
         (role.id === "consultants" || matched.length > 1) && matched.length > 0
           ? matched.map((u) => formatNodePersonName(u, locale, isRtl))
           : undefined;
+      const multiMemberEntries =
+        multiMemberLines && matched.length > 0
+          ? matched.map((u) => ({
+              text: formatNodePersonName(u, locale, isRtl),
+              isInactive: !isOrgUserActive(u),
+            }))
+          : undefined;
 
       rawNodes.push({
         id: role.id,
@@ -523,6 +537,7 @@ export function adaptOrganizationToD3Tree(
         subtitleFa: govSubtitle?.fa,
         subtitleEn: govSubtitle?.en,
         memberLines: multiMemberLines,
+        memberEntries: multiMemberEntries,
         departmentId: dept.id,
         departmentNameFa: dept.nameFa,
         departmentNameEn: dept.nameEn || dept.nameFa,
@@ -531,6 +546,7 @@ export function adaptOrganizationToD3Tree(
         level: role.level,
         isManagerial: Boolean(role.isManagerial),
         isVacant: !primaryUser,
+        isInactive: primaryUser ? !isOrgUserActive(primaryUser) : false,
         isGovernanceSpine: role.id === "chairman" || role.id === "ceo",
         isStructuralGroup: false,
         fullName,

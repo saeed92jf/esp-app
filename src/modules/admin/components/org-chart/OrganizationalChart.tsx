@@ -9,6 +9,7 @@ import type {
   OrgChartCanvasHandle,
   OrgChartNodeData,
   OrgChartPreferences,
+  OrgChartStatusFilter,
 } from "./OrganizationalChartTypes";
 import { adaptOrganizationToD3Tree } from "./OrganizationalChartDataAdapter";
 import { findMatchingChartNodes } from "./OrganizationalChartUtils";
@@ -60,6 +61,7 @@ export function OrganizationalChart({
   });
 
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<OrgChartStatusFilter>("active");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeMatchIndex, setActiveMatchIndex] = useState<number>(0);
 
@@ -86,9 +88,10 @@ export function OrganizationalChart({
         isRtl,
         locale,
         selectedDepartmentId,
-        preferences.hideVacant
+        preferences.hideVacant,
+        statusFilter
       ),
-    [departments, users, isRtl, locale, selectedDepartmentId, preferences.hideVacant]
+    [departments, users, isRtl, locale, selectedDepartmentId, preferences.hideVacant, statusFilter]
   );
 
   const stats = useMemo(() => {
@@ -229,6 +232,8 @@ export function OrganizationalChart({
             selectedDepartmentId={selectedDepartmentId}
             onDepartmentChange={setSelectedDepartmentId}
             departmentOptions={departmentOptions}
+            statusFilter={statusFilter}
+            onStatusFilterChange={setStatusFilter}
             onZoomIn={() => canvasRef.current?.zoomIn()}
             onZoomOut={() => canvasRef.current?.zoomOut()}
             onFit={() => canvasRef.current?.fit()}
@@ -253,6 +258,9 @@ export function OrganizationalChart({
               filterDepartment: t("filterDepartment"),
               exportPng: t("exportPng"),
               exportSvg: t("exportSvg"),
+              statusActiveOnly: isRtl ? "فقط فعال" : "Active Only",
+              statusAll: isRtl ? "همه پرسنل" : "All Staff",
+              statusInactiveOnly: isRtl ? "قطع همکاری" : "Inactive",
             }}
           />
         </div>

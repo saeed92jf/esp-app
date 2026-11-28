@@ -2613,7 +2613,7 @@ export function AdminUsersTable({
             <tr>
               {/* ── Column 1: User ── */}
               {renderExcelHeader({
-                title: t("userCol"),
+                title: `${t("userCol")} (${filteredUsers.length})`,
                 field: "name",
                 align: "start",
                 isFiltered:
@@ -2717,9 +2717,9 @@ export function AdminUsersTable({
                       </span>
                       <div className="grid grid-cols-3 gap-1">
                         {[
-                          { key: "all" as const, label: isRtl ? "همه" : "All", count: users.length },
-                          { key: "with_pos" as const, label: isRtl ? "دارای سمت" : "Assigned", count: positionMetrics.withPos },
-                          { key: "without_pos" as const, label: isRtl ? "بدون سمت" : "None", count: positionMetrics.withoutPos },
+                          { key: "all" as const, label: isRtl ? "همه" : "All" },
+                          { key: "with_pos" as const, label: isRtl ? "دارای سمت" : "Assigned" },
+                          { key: "without_pos" as const, label: isRtl ? "بدون سمت" : "None" },
                         ].map((item) => {
                           const isSelected = colFilters.positionFilter === item.key;
                           return (
@@ -2728,14 +2728,13 @@ export function AdminUsersTable({
                               type="button"
                               onClick={() => setColFilters(prev => ({ ...prev, positionFilter: item.key }))}
                               className={cn(
-                                "px-1.5 py-1 rounded-lg text-[10px] font-semibold flex items-center justify-between gap-1 border transition-colors cursor-pointer",
+                                "px-1.5 py-1 rounded-lg text-[10px] font-semibold flex items-center justify-center gap-1 border transition-colors cursor-pointer",
                                 isSelected
                                   ? "bg-primary/10 text-primary border-primary/35"
                                   : "bg-background/70 hover:bg-muted/60 text-foreground border-border/40"
                               )}
                             >
                               <span className="truncate">{item.label}</span>
-                              <span className="text-[9px] text-muted-foreground font-mono fa-num">{item.count}</span>
                             </button>
                           );
                         })}

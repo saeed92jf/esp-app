@@ -24,7 +24,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { OrgChartLayoutDirection } from "./OrganizationalChartTypes";
+import type { OrgChartLayoutDirection, OrgChartStatusFilter } from "./OrganizationalChartTypes";
 
 export interface OrganizationalChartToolbarProps {
   layout: OrgChartLayoutDirection;
@@ -34,6 +34,8 @@ export interface OrganizationalChartToolbarProps {
   selectedDepartmentId: string;
   onDepartmentChange: (deptId: string) => void;
   departmentOptions: ComboboxOption[];
+  statusFilter: OrgChartStatusFilter;
+  onStatusFilterChange: (status: OrgChartStatusFilter) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
@@ -58,6 +60,9 @@ export interface OrganizationalChartToolbarProps {
     filterDepartment: string;
     exportPng: string;
     exportSvg: string;
+    statusActiveOnly: string;
+    statusAll: string;
+    statusInactiveOnly: string;
   };
 }
 
@@ -86,6 +91,8 @@ export function OrganizationalChartToolbar({
   selectedDepartmentId,
   onDepartmentChange,
   departmentOptions,
+  statusFilter,
+  onStatusFilterChange,
   onZoomIn,
   onZoomOut,
   onFit,
@@ -110,6 +117,35 @@ export function OrganizationalChartToolbar({
           searchPlaceholder={labels.filterDepartment}
           triggerClassName="w-44 sm:w-52 justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
         />
+
+        {/* Personnel Status Filter (Active Only / All / Inactive) */}
+        <div className="flex items-center gap-0.5 p-0.5 bg-background border border-border/60 rounded-xl h-9">
+          {(
+            [
+              { key: "active" as const, label: labels.statusActiveOnly, activeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+              { key: "all" as const, label: labels.statusAll, activeClass: "bg-primary/15 text-primary" },
+              { key: "inactive" as const, label: labels.statusInactiveOnly, activeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300" },
+            ]
+          ).map((item) => {
+            const isSelected = statusFilter === item.key;
+            return (
+              <Button
+                key={item.key}
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => onStatusFilterChange(item.key)}
+                className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
+                  isSelected
+                    ? item.activeClass
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </Button>
+            );
+          })}
+        </div>
 
         {/* Zoom & Viewport Controls */}
         <div className="flex items-center gap-0.5 p-0.5 bg-background border border-border/60 rounded-xl">

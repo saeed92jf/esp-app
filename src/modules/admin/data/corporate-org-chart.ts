@@ -1763,12 +1763,13 @@ export function matchUsersForKeywords(
   users: User[],
   keywords: string[],
   requiredDept?: string,
-  roleId?: string
+  roleId?: string,
+  includeInactive: boolean = false
 ): User[] {
   if (!keywords || !keywords.length) return [];
   return users.filter((u) => {
-    // Only active employees appear in the organizational chart
-    if (!isOrgUserActive(u)) return false;
+    // Only active employees appear in the organizational chart unless includeInactive is true
+    if (!includeInactive && !isOrgUserActive(u)) return false;
 
     // 1. If roleId is provided and user has explicit unique orgPositionId / extraPositions[].roleId,
     //    match strictly by unique ID so roles are never cross-assigned by fuzzy text.
