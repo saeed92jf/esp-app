@@ -193,6 +193,32 @@ function normalizeLoadedDepartments(
       engDept.roles = engDept.roles.map((r) =>
         unitTitleUpdates[r.id] ? { ...r, ...unitTitleUpdates[r.id] } : r
       );
+      if (!engDept.roles.some((r) => r.id === "pkg_piping_sup")) {
+        const extraPkgRoles = defaultEng.roles.filter((r) =>
+          [
+            "pkg_rotary_sup",
+            "pkg_instrument_sup",
+            "pkg_piping_sup",
+            "pkg_electrical_sup",
+            "pkg_civil_sup",
+            "pkg_structural_sup",
+            "pkg_plc_sup",
+          ].includes(r.id)
+        );
+        const otherIdx = engDept.roles.findIndex((r) => r.id === "pkg_other_dep");
+        if (otherIdx >= 0) {
+          engDept.roles[otherIdx] = {
+            ...engDept.roles[otherIdx],
+            titleFa: "سایر دیسیپلین‌های پکیج",
+            titleEn: "Other Disciplines (Package)",
+            level: "supervisor",
+            isManagerial: true,
+          };
+          engDept.roles.splice(otherIdx + 1, 0, ...extraPkgRoles);
+        } else {
+          engDept.roles.push(...extraPkgRoles);
+        }
+      }
     }
   }
 

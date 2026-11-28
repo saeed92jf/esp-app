@@ -463,9 +463,7 @@ export function adaptOrganizationToD3Tree(
         : "";
       const govSubtitle = GOVERNANCE_SUBTITLES[role.id];
       const multiMemberLines =
-        role.id === "pkg_other_dep"
-          ? ["Rotary • Instrument • Piping (Stress)", "Electrical • Civil • Structural • PLC"]
-          : (role.id === "consultants" || matched.length > 1) && matched.length > 0
+        (role.id === "consultants" || matched.length > 1) && matched.length > 0
           ? matched.map((u) => formatNodePersonName(u, locale, isRtl))
           : undefined;
 
