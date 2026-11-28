@@ -423,8 +423,34 @@ export function getLocalizedDirectManagerName(
 
   const norm = cleaned.toLowerCase().replace(/[\u200c\s]/g, "");
 
-  // 2. Corporate Executive Roles
+  // 2. If rawManager references a corporate role title (e.g. "مدیر عامل", "مدیر مهندسی"),
+  // resolve the actual active person holding that role first for 100% consistent display!
+  const findHolderByRoleKeyword = (kwList: string[]): User | undefined => {
+    return allUsers.find((u) => {
+      if (u.status === "inactive" || u.accountStatus === "deactivated") return false;
+      const titles: string[] = [];
+      if (u.jobTitle) titles.push(u.jobTitle);
+      if (u.jobPosition) titles.push(u.jobPosition);
+      if (Array.isArray(u.extraPositions)) {
+        for (const ep of u.extraPositions) {
+          if (ep?.position) titles.push(ep.position);
+        }
+      }
+      return titles.some((t) => {
+        const tn = t.toLowerCase().replace(/[\u200c\s]/g, "");
+        return kwList.some((kw) => tn === kw || tn.includes(kw));
+      });
+    });
+  };
+
   if (norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector") {
+    const ceoUser = findHolderByRoleKeyword(["مدیرعامل", "ceo"]);
+    if (ceoUser) {
+      return formatPersonName(
+        isEn ? ceoUser.fullName || ceoUser.name : ceoUser.fullNameFa || ceoUser.name,
+        locale
+      );
+    }
     return isEn ? "CEO" : "مدیرعامل";
   }
   if (norm.includes("هیئتمدیره") || norm === "board" || norm === "boardofdirectors") {
@@ -432,6 +458,15 @@ export function getLocalizedDirectManagerName(
   }
   if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
     return isEn ? "Department Manager" : "مدیر دپارتمان";
+  }
+
+  // Try resolving any other role title (e.g. "مدیر مهندسی", "مدیر کارخانه", "سرپرست ...") to its active holder
+  const roleHolder = findHolderByRoleKeyword([norm]);
+  if (roleHolder) {
+    return formatPersonName(
+      isEn ? roleHolder.fullName || roleHolder.name : roleHolder.fullNameFa || roleHolder.name,
+      locale
+    );
   }
 
   // 3. Match against allUsers
@@ -805,11 +840,39 @@ export function AdminUsersTable({
       const finalDept = clearPosition ? "" : deptObj?.nameFa || posDept.trim();
       const finalPos = clearPosition ? "" : posRole.trim();
 
+      // Auto-resolve direct manager name from role hierarchy when assigning
+      let autoManager = posModalUser.directManager || posModalUser.manager || "";
+      if (clearPosition) {
+        autoManager = "";
+      } else if (deptObj) {
+        const noManagerDepts = new Set(["shareholders", "executive_board"]);
+        const roleDef = resolveOrganizationRole(finalPos, finalDept, liveDepartments);
+        if (noManagerDepts.has(deptObj.id) || roleDef.id === "ceo") {
+          autoManager = "";
+        } else {
+          const allRoles = liveDepartments.flatMap((d) => d.roles || []);
+          const parentRole = roleDef.parentRoleId
+            ? allRoles.find((r) => r.id === roleDef.parentRoleId)
+            : deptObj.roles?.find((r) => r.id !== roleDef.id && (r.level === "management" || r.level === "executive"));
+          const parentTitle = parentRole?.titleFa || "مدیر عامل";
+          const parentHolder = users.find((u) => {
+            const t1 = (u.jobTitle || u.jobPosition || "").trim();
+            const hasExtra = (u.extraPositions || []).some((ep) => ep.position?.trim() === parentTitle);
+            return t1 === parentTitle || hasExtra;
+          });
+          autoManager = parentHolder
+            ? formatPersonName(parentHolder.fullNameFa || parentHolder.name, locale)
+            : parentTitle;
+        }
+      }
+
       const updates = {
         department: finalDept,
         jobTitle: finalPos,
         jobPosition: finalPos,
-        ...(clearPosition ? { extraPositions: [], manager: "", directManager: "" } : {}),
+        manager: autoManager,
+        directManager: autoManager,
+        ...(clearPosition ? { extraPositions: [] } : {}),
       };
 
       await api.admin.updateUser(posModalUser.id, updates);
@@ -3172,8 +3235,19 @@ export function AdminUsersTable({
                             </span>
                             {(() => {
                               const rawPos = (user.jobTitle || user.jobPosition || "").trim();
-                              const extraCount = user.extraPositions?.length || 0;
-                              if (!rawPos) {
+                              const extraList = Array.isArray(user.extraPositions) ? user.extraPositions : [];
+                              const allRoleLabels = Array.from(
+                                new Set(
+                                  [
+                                    ...(rawPos ? [getLocalizedJobTitle(rawPos, user.department, locale)] : []),
+                                    ...extraList
+                                      .filter((ep) => ep?.position?.trim())
+                                      .map((ep) => getLocalizedJobTitle(ep.position, ep.department, locale)),
+                                  ].filter((lbl) => lbl && lbl !== "-")
+                                )
+                              );
+
+                              if (allRoleLabels.length === 0) {
                                 return (
                                   <button
                                     type="button"
@@ -3188,6 +3262,7 @@ export function AdminUsersTable({
                                   </button>
                                 );
                               }
+                              const combinedRolesText = allRoleLabels.join(" / ");
                               return (
                                 <button
                                   type="button"
@@ -3195,13 +3270,10 @@ export function AdminUsersTable({
                                     e.stopPropagation();
                                     openQuickPositionModal(user);
                                   }}
-                                  className="inline-flex items-center gap-1 self-start text-start text-[11px] text-muted-foreground hover:text-primary truncate max-w-[165px] font-normal leading-tight mt-0.5 cursor-pointer transition-colors"
-                                  title={isRtl ? `${jobTitleDisplayName} (کلیک برای تغییر سمت)` : `${jobTitleDisplayName} (Click to change)`}
+                                  className="inline-flex items-center gap-1 self-start text-start text-[11px] text-muted-foreground hover:text-primary truncate max-w-[185px] font-normal leading-tight mt-0.5 cursor-pointer transition-colors"
+                                  title={isRtl ? `${combinedRolesText} (کلیک برای تغییر سمت)` : `${combinedRolesText} (Click to change)`}
                                 >
-                                  <span className="truncate">{jobTitleDisplayName}</span>
-                                  {extraCount > 0 && (
-                                    <span className="text-[9px] font-bold text-primary shrink-0 fa-num">+{extraCount}</span>
-                                  )}
+                                  <span className="truncate">{combinedRolesText}</span>
                                 </button>
                               );
                             })()}
