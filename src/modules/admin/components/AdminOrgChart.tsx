@@ -3123,60 +3123,22 @@ function DepartmentTreeCard({
         )}
       </div>
 
-      {/* Expandable Sub-units & Positions */}
+      {/* Expandable Hierarchical Tree: Manager -> Sub-Unit Leads -> Specialists/Staff */}
       {open && (
-        <div className="p-3 space-y-3 text-xs animate-in fade-in duration-150 flex-1">
-          {/* Direct Positions / Units */}
-          {division.directPositions.length > 0 && (
-            <div className="space-y-1.5">
-              <span className="text-[10px] font-bold text-muted-foreground block px-1">
-                {isRtl ? "واحدها و جایگاه‌های مستقیم:" : "Direct Positions & Units:"}
-              </span>
-              <div className="space-y-1">
-                {division.directPositions.map((pos) => (
-                  <PositionRow
-                    key={pos.id}
-                    position={pos}
-                    users={users}
-                    isRtl={isRtl}
-                    locale={locale}
-                    onAssign={() => onAssignPosition(pos)}
-                    onSelectUser={(u) => onSelectUser(u, pos)}
-                  />
-                ))}
-              </div>
+        <div className="p-4 space-y-2.5 text-xs animate-in fade-in duration-150 flex-1">
+          {division.directPositions.length === 0 && division.subUnits.length === 0 ? (
+            <div className="py-6 text-center text-xs text-muted-foreground">
+              {isRtl ? "زیربخش یا جایگاه دیگری تعریف نشده است." : "No sub-units or positions defined."}
             </div>
-          )}
-
-          {/* Sub-unit Sections */}
-          {division.subUnits.map((sub) => {
-            const isMatrix = sub.isMatrixPool;
-            return (
-              <div
-                key={sub.id}
-                className={cn(
-                  "p-2.5 rounded-2xl border space-y-1.5 transition-all",
-                  isMatrix
-                    ? "border-dashed border-2 border-primary/50 bg-primary/5 shadow-2xs"
-                    : "bg-muted/30 border-border/40"
-                )}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] font-extrabold text-foreground flex items-center gap-1.5 truncate">
-                    <span className={cn("size-1.5 rounded-full shrink-0", isMatrix ? "bg-primary" : styles.accent)} />
-                    <span>{isRtl ? sub.titleFa : sub.titleEn}</span>
-                  </span>
-                  {isMatrix && (
-                    <Badge variant="outline" className="text-[8px] font-bold bg-primary/10 text-primary border-primary/30 shrink-0">
-                      {isRtl ? "واحد ماتریسی (Dashed)" : "Matrix Pool (Dashed)"}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  {sub.positions.map((pos) => (
+          ) : (
+            <div className="space-y-2">
+              {/* Root Tree Branch Stem from Manager */}
+              <div className="ms-3 sm:ms-5 ps-3 sm:ps-4 border-s-2 border-border/60 space-y-2.5 pt-0.5">
+                {/* Direct Positions under Manager */}
+                {division.directPositions.map((pos) => (
+                  <div key={pos.id} className="relative">
+                    <div className="absolute -start-3 sm:-start-4 top-5 w-3 sm:w-4 h-0.5 bg-border/60 pointer-events-none" />
                     <PositionRow
-                      key={pos.id}
                       position={pos}
                       users={users}
                       isRtl={isRtl}
@@ -3184,11 +3146,87 @@ function DepartmentTreeCard({
                       onAssign={() => onAssignPosition(pos)}
                       onSelectUser={(u) => onSelectUser(u, pos)}
                     />
-                  ))}
-                </div>
+                  </div>
+                ))}
+
+                {/* Sub-Units as Nested Tree Branches */}
+                {division.subUnits.map((sub) => {
+                  const isMatrix = sub.isMatrixPool;
+                  const leadPos = sub.positions[0];
+                  const childPositions = sub.positions.slice(1);
+
+                  return (
+                    <div key={sub.id} className="relative space-y-1.5">
+                      {/* Horizontal branch stem from Manager */}
+                      <div
+                        className={cn(
+                          "absolute -start-3 sm:-start-4 top-5 w-3 sm:w-4 h-0.5 pointer-events-none",
+                          isMatrix ? "border-t-2 border-dashed border-primary/50" : "bg-border/60"
+                        )}
+                      />
+
+                      {/* Sub-unit Lead Node (Supervisor / Unit Head) */}
+                      {leadPos ? (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="flex-1 min-w-0">
+                              <PositionRow
+                                position={leadPos}
+                                users={users}
+                                isRtl={isRtl}
+                                locale={locale}
+                                onAssign={() => onAssignPosition(leadPos)}
+                                onSelectUser={(u) => onSelectUser(u, leadPos)}
+                              />
+                            </div>
+                            {childPositions.length > 0 && (
+                              <Badge variant="secondary" className="text-[9px] h-4 px-1.5 py-0 font-normal fa-num shrink-0">
+                                {childPositions.length} {isRtl ? "زیرمجموعه" : "sub"}
+                              </Badge>
+                            )}
+                            {isMatrix && (
+                              <Badge variant="outline" className="text-[8px] font-bold bg-primary/10 text-primary border-primary/30 shrink-0">
+                                {isRtl ? "ماتریسی" : "Matrix"}
+                              </Badge>
+                            )}
+                          </div>
+
+                          {/* Depth 2: Child Positions under this Sub-unit Lead */}
+                          {childPositions.length > 0 && (
+                            <div
+                              className={cn(
+                                "ms-4 sm:ms-6 ps-3 sm:ps-4 space-y-1.5 pt-0.5",
+                                isMatrix ? "border-s-2 border-dashed border-primary/40" : "border-s-2 border-border/60"
+                              )}
+                            >
+                              {childPositions.map((pos) => (
+                                <div key={pos.id} className="relative">
+                                  <div
+                                    className={cn(
+                                      "absolute -start-3 sm:-start-4 top-5 w-3 sm:w-4 h-0.5 pointer-events-none",
+                                      isMatrix ? "border-t-2 border-dashed border-primary/40" : "bg-border/60"
+                                    )}
+                                  />
+                                  <PositionRow
+                                    position={pos}
+                                    users={users}
+                                    isRtl={isRtl}
+                                    locale={locale}
+                                    onAssign={() => onAssignPosition(pos)}
+                                    onSelectUser={(u) => onSelectUser(u, pos)}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       )}
     </div>
