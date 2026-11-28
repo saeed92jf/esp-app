@@ -297,7 +297,7 @@ export function AdminOrgChart() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>("engineering");
   const [viewAllDepts, setViewAllDepts] = useState<boolean>(false);
-  const [selectedLiveDeptId, setSelectedLiveDeptId] = useState<string>("all");
+  const [selectedLiveDeptId, setSelectedLiveDeptId] = useState<string>("engineering");
   const [viewMode, setViewMode] = useState<"tree" | "live">("tree");
   const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
     planning_control: true,
@@ -1902,39 +1902,221 @@ export function AdminOrgChart() {
                 </div>
               </div>
 
-              {/* Departments Grid - PURE ROLES (NO USERS / ASSIGNMENTS) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 items-stretch">
-                {liveDepartments
-                  .filter((dept) => {
-                    if (selectedLiveDeptId !== "all" && dept.id !== selectedLiveDeptId) return false;
-                    if (registrySearch.trim()) {
-                      const q = registrySearch.trim().toLowerCase();
-                      const matchesDept =
-                        dept.nameFa.toLowerCase().includes(q) ||
-                        dept.nameEn.toLowerCase().includes(q) ||
-                        dept.code.toLowerCase().includes(q);
-                      const matchesRole = dept.roles?.some(
-                        (r) => r.titleFa.toLowerCase().includes(q) || r.titleEn.toLowerCase().includes(q)
-                      );
-                      if (!matchesDept && !matchesRole) return false;
-                    }
-                    return true;
-                  })
-                  .map((dept) => (
-                    <CorporateDepartmentRegistryCard
-                      key={dept.id}
-                      dept={dept}
-                      isRtl={isRtl}
-                      locale={locale}
-                      searchFilter={registrySearch}
-                      onEditDept={handleOpenEditDeptModal}
-                      onDeleteDept={(d) => handleOpenDeleteModal({ type: "department", deptId: d.id, title: isRtl ? d.nameFa : d.nameEn })}
-                      onAddRole={(d) => handleOpenAddRoleModal(d.id)}
-                      onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
-                      onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
-                    />
-                  ))}
-              </div>
+              {/* Side-by-Side Animated Department Accordion Strip + Active Department Details */}
+              {(() => {
+                const filteredLiveDepts = liveDepartments.filter((dept) => {
+                  if (registrySearch.trim()) {
+                    const q = registrySearch.trim().toLowerCase();
+                    const matchesDept =
+                      dept.nameFa.toLowerCase().includes(q) ||
+                      dept.nameEn.toLowerCase().includes(q) ||
+                      dept.code.toLowerCase().includes(q);
+                    const matchesRole = dept.roles?.some(
+                      (r) => r.titleFa.toLowerCase().includes(q) || r.titleEn.toLowerCase().includes(q)
+                    );
+                    if (!matchesDept && !matchesRole) return false;
+                  }
+                  return true;
+                });
+
+                const activeLiveDept =
+                  filteredLiveDepts.find((d) => d.id === selectedLiveDeptId) || filteredLiveDepts[0] || null;
+
+                const getLiveDeptIcon = (deptId: string): React.ComponentType<{ className?: string }> => {
+                  switch (deptId) {
+                    case "executive_board": return Crown;
+                    case "engineering": return Cpu;
+                    case "project_control": return Layers;
+                    case "admin_hr": return Users;
+                    case "finance": return Building2;
+                    case "commercial": return Briefcase;
+                    case "production": return Factory;
+                    case "factory_eng": return Wrench;
+                    case "warehouse": return FolderTree;
+                    case "maintenance": return SlidersHorizontal;
+                    case "qc": return FileSearch;
+                    case "qa": return ShieldCheck;
+                    case "hse": return HardHat;
+                    case "sales": return Compass;
+                    case "it": return Network;
+                    default: return Sparkles;
+                  }
+                };
+
+                if (filteredLiveDepts.length === 0) {
+                  return (
+                    <div className="p-10 rounded-3xl bg-card border border-border/60 text-center text-xs text-muted-foreground">
+                      {isRtl ? "دپارتمانی مطابق جستجو یافت نشد." : "No departments match your search."}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="flex flex-col gap-4">
+                    {/* Desktop & Tablet: Scroll-free Accordion Flex Strip */}
+                    <div className="hidden md:flex items-stretch w-full gap-1.5 px-0.5">
+                      {filteredLiveDepts.map((dept) => {
+                        const isSelected = selectedLiveDeptId !== "all" && activeLiveDept?.id === dept.id;
+                        const IconComp = getLiveDeptIcon(dept.id);
+                        const rolesCount = dept.roles?.length || 0;
+                        const mgrCount = (dept.roles || []).filter(
+                          (r) => r.isManagerial || r.level === "executive" || r.level === "management" || r.level === "supervisor"
+                        ).length;
+
+                        return (
+                          <motion.div
+                            key={dept.id}
+                            initial="initial"
+                            animate={isSelected ? "active" : "animate"}
+                            whileHover="hover"
+                            variants={{
+                              initial: { flex: 1 },
+                              animate: { flex: 1 },
+                              active: { flex: 3.5 },
+                              hover: { flex: 4 },
+                            }}
+                            transition={{ duration: 0.3, ease: "easeOut" }}
+                            onClick={() => setSelectedLiveDeptId(dept.id)}
+                            className={cn(
+                              "group h-[138px] rounded-2xl border-2 relative overflow-hidden cursor-pointer select-none transition-colors duration-200 flex flex-col justify-center",
+                              isSelected
+                                ? "border-primary/60 bg-primary/5 shadow-sm"
+                                : "border-border/60 bg-card/85 hover:bg-card hover:border-primary/40"
+                            )}
+                          >
+                            {/* Top accent strip */}
+                            <div
+                              className={cn(
+                                "absolute top-0 inset-x-0 h-1 transition-opacity",
+                                isSelected ? "bg-primary opacity-100" : "bg-primary/40 opacity-50 group-hover:opacity-100"
+                              )}
+                            />
+
+                            {/* Active Check Indicator */}
+                            {isSelected && (
+                              <div className="absolute top-2 end-2 size-4 rounded-full bg-background/90 border border-border/60 flex items-center justify-center shadow-xs z-20">
+                                <Check className="size-2.5 text-primary" />
+                              </div>
+                            )}
+
+                            {/* Collapsed minimal state: Icon + Code */}
+                            {!isSelected && (
+                              <motion.div
+                                variants={{
+                                  initial: { opacity: 1 },
+                                  animate: { opacity: 1 },
+                                  hover: { opacity: 0, transition: { duration: 0.12 } },
+                                }}
+                                className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-1.5 px-1"
+                              >
+                                <div className={cn("size-8 rounded-xl border flex items-center justify-center", dept.badgeClass)}>
+                                  <IconComp className="size-4" />
+                                </div>
+                                <span className="text-[11px] font-medium text-foreground/80 truncate max-w-full px-1 font-mono">
+                                  {dept.code}
+                                </span>
+                              </motion.div>
+                            )}
+
+                            {/* Expanded Active / Hovered Preview Details */}
+                            <motion.div
+                              variants={{
+                                initial: { opacity: 0 },
+                                animate: { opacity: 0 },
+                                active: { opacity: 1, transition: { delay: 0.08, duration: 0.2 } },
+                                hover: { opacity: 1, transition: { delay: 0.1, duration: 0.2 } },
+                              }}
+                              className="w-full h-full p-3 pt-3.5 flex flex-col justify-between text-center overflow-hidden"
+                            >
+                              <div className="w-full pb-1.5 border-b border-border/40 flex items-center justify-center gap-1.5">
+                                <Badge variant="outline" className={cn("text-[9px] font-medium px-1.5 py-0 h-4 rounded-full shrink-0", dept.badgeClass)}>
+                                  {dept.code}
+                                </Badge>
+                              </div>
+
+                              <div className="flex flex-col items-center gap-1 my-auto px-1">
+                                <span className="text-xs sm:text-[13px] font-medium text-foreground leading-snug line-clamp-2">
+                                  {isRtl ? dept.nameFa : dept.nameEn}
+                                </span>
+                              </div>
+
+                              <div className="pt-1.5 border-t border-border/40 w-full flex justify-center items-center gap-2 text-[11px] font-medium text-muted-foreground fa-num whitespace-nowrap">
+                                <span>{rolesCount} {isRtl ? "سمت" : "roles"}</span>
+                                {mgrCount > 0 && (
+                                  <>
+                                    <span className="text-border">•</span>
+                                    <span className="text-primary">{mgrCount} {isRtl ? "مدیریتی" : "lead"}</span>
+                                  </>
+                                )}
+                              </div>
+                            </motion.div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Mobile (< md): Clean Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:hidden gap-2">
+                      {filteredLiveDepts.map((dept) => {
+                        const isSelected = selectedLiveDeptId !== "all" && activeLiveDept?.id === dept.id;
+                        const IconComp = getLiveDeptIcon(dept.id);
+                        return (
+                          <div
+                            key={dept.id}
+                            onClick={() => setSelectedLiveDeptId(dept.id)}
+                            className={cn(
+                              "p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col items-center justify-center text-center gap-1.5 transition-all",
+                              isSelected ? "border-primary/60 bg-primary/5 shadow-sm" : "border-border/60 bg-card opacity-85"
+                            )}
+                          >
+                            <div className={cn("size-7 rounded-lg border flex items-center justify-center", dept.badgeClass)}>
+                              <IconComp className="size-3.5" />
+                            </div>
+                            <span className="text-[11px] font-medium text-foreground truncate max-w-full">
+                              {isRtl ? dept.nameFa : dept.nameEn}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Active Department Full Details Card(s) */}
+                    {selectedLiveDeptId === "all" ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4 items-stretch animate-in fade-in duration-150">
+                        {filteredLiveDepts.map((dept) => (
+                          <CorporateDepartmentRegistryCard
+                            key={dept.id}
+                            dept={dept}
+                            isRtl={isRtl}
+                            locale={locale}
+                            searchFilter={registrySearch}
+                            onEditDept={handleOpenEditDeptModal}
+                            onDeleteDept={(d) => handleOpenDeleteModal({ type: "department", deptId: d.id, title: isRtl ? d.nameFa : d.nameEn })}
+                            onAddRole={(d) => handleOpenAddRoleModal(d.id)}
+                            onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
+                            onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                          />
+                        ))}
+                      </div>
+                    ) : activeLiveDept ? (
+                      <div className="animate-in fade-in duration-150">
+                        <CorporateDepartmentRegistryCard
+                          key={activeLiveDept.id}
+                          dept={activeLiveDept}
+                          isRtl={isRtl}
+                          locale={locale}
+                          searchFilter={registrySearch}
+                          onEditDept={handleOpenEditDeptModal}
+                          onDeleteDept={(d) => handleOpenDeleteModal({ type: "department", deptId: d.id, title: isRtl ? d.nameFa : d.nameEn })}
+                          onAddRole={(d) => handleOpenAddRoleModal(d.id)}
+                          onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
+                          onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </div>
           )}
         </div>
