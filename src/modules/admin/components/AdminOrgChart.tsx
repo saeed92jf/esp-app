@@ -824,6 +824,21 @@ export function AdminOrgChart() {
     [targetPosition, currentDeptObj.nameFa, liveDepartments]
   );
 
+  const requiresDirectManager = useMemo(() => {
+    const noManagerDepts = new Set(["shareholders", "executive_board"]);
+    const noManagerRoles = new Set([
+      "major_shareholder",
+      "shareholder",
+      "chairman",
+      "vice_chairman",
+      "board_member",
+      "ceo",
+    ]);
+    if (noManagerDepts.has(currentDeptObj.id)) return false;
+    if (noManagerRoles.has(selectedRoleDef.id)) return false;
+    return true;
+  }, [currentDeptObj.id, selectedRoleDef.id]);
+
   const isTargetManagerial = useMemo(() => {
     return (
       selectedRoleDef.isManagerial ||
@@ -929,7 +944,9 @@ export function AdminOrgChart() {
 
     setIsSubmitting(true);
     try {
-      const finalManager = customManagerName.trim() || suggestedManager;
+      const finalManager = requiresDirectManager
+        ? customManagerName.trim() || suggestedManager
+        : "";
       const updatedUser: User = {
         ...assignUser,
         department: currentDeptObj.nameFa,
@@ -955,7 +972,7 @@ export function AdminOrgChart() {
 
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
 
-      if (autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
+      if (requiresDirectManager && autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
         const managerDisplayName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);
         const subUpdates = affectedSubordinates.map((sub) =>
           fetch(`/api/admin/users/${sub.id}`, {
@@ -1571,45 +1588,56 @@ export function AdminOrgChart() {
             </div>
 
             {/* 3. Direct Manager & Auto Cascade Option */}
-            <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2.5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
-                <div className="space-y-1">
-                  <Label className="text-xs font-semibold text-foreground">{isRtl ? "مدیر مستقیم (پیشنهادی)" : "Direct Manager"}</Label>
-                  <Combobox
-                    options={directManagerRoleOptions}
-                    value={customManagerName}
-                    onChange={(val) => setCustomManagerName(val || "")}
-                    allowClear={true}
-                    size="sm"
-                    placeholder={suggestedManager}
-                    searchPlaceholder={isRtl ? "جستجوی نقش سازمانی..." : "Search corporate role..."}
-                    triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1 pt-1 md:pt-4">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="auto-cascade"
-                      checked={autoCascade}
-                      onCheckedChange={(c) => setAutoCascade(Boolean(c))}
+            {requiresDirectManager ? (
+              <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 space-y-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-foreground">{isRtl ? "مدیر مستقیم (پیشنهادی)" : "Direct Manager"}</Label>
+                    <Combobox
+                      options={directManagerRoleOptions}
+                      value={customManagerName}
+                      onChange={(val) => setCustomManagerName(val || "")}
+                      allowClear={true}
+                      size="sm"
+                      placeholder={suggestedManager}
+                      searchPlaceholder={isRtl ? "جستجوی نقش سازمانی..." : "Search corporate role..."}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                     />
-                    <Label htmlFor="auto-cascade" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
-                      {isRtl
-                        ? "بروزرسانی خودکار مدیر مستقیم برای پرسنل زیرمجموعه این دپارتمان"
-                        : "Auto-update direct manager for department subordinates"}
-                    </Label>
                   </div>
-                  {isTargetManagerial && affectedSubordinates.length > 0 && (
-                    <p className="text-[11px] text-muted-foreground font-normal ps-6">
-                      {isRtl
-                        ? `این انتصاب بر ${affectedSubordinates.length} نفر از پرسنل زیرمجموعه اثرگذار است.`
-                        : `This assignment impacts ${affectedSubordinates.length} subordinate staff.`}
-                    </p>
-                  )}
+
+                  <div className="flex flex-col gap-1 pt-1 md:pt-4">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="auto-cascade"
+                        checked={autoCascade}
+                        onCheckedChange={(c) => setAutoCascade(Boolean(c))}
+                      />
+                      <Label htmlFor="auto-cascade" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
+                        {isRtl
+                          ? "بروزرسانی خودکار مدیر مستقیم برای پرسنل زیرمجموعه این دپارتمان"
+                          : "Auto-update direct manager for department subordinates"}
+                      </Label>
+                    </div>
+                    {isTargetManagerial && affectedSubordinates.length > 0 && (
+                      <p className="text-[11px] text-muted-foreground font-normal ps-6">
+                        {isRtl
+                          ? `این انتصاب بر ${affectedSubordinates.length} نفر از پرسنل زیرمجموعه اثرگذار است.`
+                          : `This assignment impacts ${affectedSubordinates.length} subordinate staff.`}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/20 flex items-center gap-2.5 text-xs text-muted-foreground">
+                <ShieldCheck className="size-4 text-primary shrink-0" />
+                <span>
+                  {isRtl
+                    ? "این جایگاه در سطح حاکمیتی / عالی سازمان قرار دارد و نیازی به تعریف مدیر مستقیم ندارد."
+                    : "This top-level governance position does not require a direct manager."}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Footer */}
