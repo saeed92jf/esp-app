@@ -90,6 +90,35 @@ function normalizeLoadedDepartments(
     }
   }
 
+  if (!result.some((d) => d.id === "advisory_audit")) {
+    const advisoryIds = new Set(["consultants", "auditing_firm"]);
+    const movedAdvisory: OrganizationRoleDefinition[] = [];
+    if (ceoOffice) {
+      ceoOffice.roles = ceoOffice.roles.filter((r) => {
+        if (advisoryIds.has(r.id)) {
+          movedAdvisory.push({ ...r, departmentId: "advisory_audit" });
+          return false;
+        }
+        return true;
+      });
+    }
+    const defaultAdv = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "advisory_audit");
+    const advDept: OrganizationDepartmentDefinition = {
+      id: "advisory_audit",
+      code: "ADV",
+      nameFa: "مشاوران و حسابرسی",
+      nameEn: "Advisory & Audit",
+      badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+      roles: movedAdvisory.length > 0 ? movedAdvisory : [...(defaultAdv?.roles || [])],
+    };
+    const depIdx = result.findIndex((d) => d.id === "deputies");
+    if (depIdx >= 0) {
+      result.splice(depIdx + 1, 0, advDept);
+    } else {
+      result.push(advDept);
+    }
+  }
+
   return result;
 }
 

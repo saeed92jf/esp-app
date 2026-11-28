@@ -18,6 +18,7 @@ const DEPT_ACCENT_COLORS: Record<string, string> = {
   executive_board: "#e11d48",
   ceo_office: "#1d4ed8",
   deputies: "#0284c7",
+  advisory_audit: "#6366f1",
   engineering: "#2563eb",
   project_control: "#4f46e5",
   market_development: "#0d9488",

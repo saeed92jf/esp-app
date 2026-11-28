@@ -70,8 +70,6 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "ceo", departmentId: "ceo_office", titleFa: "مدیر عامل", titleEn: "Chief Executive Officer (CEO)", level: "executive", isManagerial: true },
       { id: "ceo_office_head", departmentId: "ceo_office", titleFa: "رئیس دفتر مدیر عامل", titleEn: "Head of CEO Office", level: "specialist", parentRoleId: "ceo" },
       { id: "ceo_assistant", departmentId: "ceo_office", titleFa: "دستیار مدیرعامل", titleEn: "CEO Assistant", level: "specialist", parentRoleId: "ceo_office_head" },
-      { id: "auditing_firm", departmentId: "ceo_office", titleFa: "موسسه حسابرسی", titleEn: "Auditing Firm", level: "management", isManagerial: true, parentRoleId: "ceo" },
-      { id: "consultants", departmentId: "ceo_office", titleFa: "مشاوران", titleEn: "Consultants", level: "management", isManagerial: true, parentRoleId: "ceo" },
     ],
   },
   {
@@ -84,6 +82,17 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "executive_deputy", departmentId: "deputies", titleFa: "معاونت اجرایی", titleEn: "Executive Deputy (COO)", level: "executive", isManagerial: true, parentRoleId: "ceo" },
       { id: "vp_engineering", departmentId: "deputies", titleFa: "معاونت مهندسی و پژوهش", titleEn: "VP of Engineering & Research", level: "executive", isManagerial: true, parentRoleId: "ceo" },
       { id: "vp_projects", departmentId: "deputies", titleFa: "معاونت اجرایی پروژه‌ها", titleEn: "Executive VP of Projects", level: "executive", isManagerial: true, parentRoleId: "ceo" },
+    ],
+  },
+  {
+    id: "advisory_audit",
+    code: "ADV",
+    nameFa: "مشاوران و حسابرسی",
+    nameEn: "Advisory & Audit",
+    badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+    roles: [
+      { id: "consultants", departmentId: "advisory_audit", titleFa: "مشاوران", titleEn: "Consultants", level: "management", isManagerial: true, parentRoleId: "ceo" },
+      { id: "auditing_firm", departmentId: "advisory_audit", titleFa: "موسسه حسابرسی", titleEn: "Auditing Firm", level: "management", isManagerial: true, parentRoleId: "ceo" },
     ],
   },
   {

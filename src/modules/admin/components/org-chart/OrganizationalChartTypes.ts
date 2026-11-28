@@ -45,6 +45,7 @@ export interface OrgChartNodeData {
   isStructuralGroup?: boolean;
   subtitleFa?: string;
   subtitleEn?: string;
+  memberLines?: string[];
 }
 
 export interface OrgChartNodeRenderLabels {

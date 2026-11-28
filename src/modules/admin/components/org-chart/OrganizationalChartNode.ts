@@ -2,8 +2,8 @@ import type { OrgChartHierarchyNode } from "d3-org-chart";
 import type { OrgChartNodeData, OrgChartNodeRenderLabels } from "./OrganizationalChartTypes";
 import { escapeHtml } from "./OrganizationalChartUtils";
 
-export const ORG_CHART_NODE_WIDTH = 264;
-export const ORG_CHART_NODE_HEIGHT = 126;
+export const ORG_CHART_NODE_WIDTH = 268;
+export const ORG_CHART_NODE_HEIGHT = 136;
 
 const CHART_FONT_FAMILY = "var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)";
 const CHART_MONO_FAMILY = "var(--font-mono, ui-monospace, monospace)";
@@ -90,17 +90,31 @@ export function renderOrganizationalChartNodeHtml(
             <div style="font-size:12px;font-weight:600;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;" title="${title}">
               ${title}
             </div>
-            <div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${data.isVacant ? "400" : "500"};font-style:${
-    data.isVacant ? "italic" : "normal"
-  };color:${
-    data.isVacant ? "var(--muted-foreground)" : "#2563eb"
-  };${
-    data.isStructuralGroup
-      ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
-      : "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;"
-  }" title="${displayName}">
-              ${displayName}
-            </div>
+            ${
+              data.memberLines && data.memberLines.length > 0
+                ? `<div style="display:flex;flex-direction:column;gap:1px;margin-top:1px;">
+                    ${data.memberLines
+                      .slice(0, 4)
+                      .map(
+                        (line) =>
+                          `<div style="font-size:10px;font-weight:500;color:#2563eb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
+                            line
+                          )}">${escapeHtml(line)}</div>`
+                      )
+                      .join("")}
+                  </div>`
+                : `<div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${data.isVacant ? "400" : "500"};font-style:${
+                    data.isVacant ? "italic" : "normal"
+                  };color:${
+                    data.isVacant ? "var(--muted-foreground)" : "#2563eb"
+                  };${
+                    data.isStructuralGroup
+                      ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
+                      : "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;"
+                  }" title="${displayName}">
+                    ${displayName}
+                  </div>`
+            }
           </div>
         </div>
 
