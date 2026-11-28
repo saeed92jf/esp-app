@@ -1301,7 +1301,7 @@ export function AdminOrgChart() {
                     tier: OrgTierLevel;
                     keywords: string[];
                     color: OrgCategoryColor;
-                    icon: React.ElementType;
+                    icon: React.ComponentType<{ className?: string }>;
                   }> = [
                     {
                       id: "coo",
