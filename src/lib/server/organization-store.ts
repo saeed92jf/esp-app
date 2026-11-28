@@ -196,6 +196,19 @@ function normalizeLoadedDepartments(
     }
   }
 
+  const detailDept = result.find((d) => d.id === "factory_detail");
+  if (detailDept) {
+    detailDept.roles = detailDept.roles.map((r) =>
+      r.id === "tech_office_sup" && !r.parentRoleId ? { ...r, parentRoleId: "factory_manager" } : r
+    );
+  }
+  const whDept = result.find((d) => d.id === "warehouse_logistics");
+  if (whDept) {
+    whDept.roles = whDept.roles.map((r) =>
+      r.id === "warehouse_sup" && !r.parentRoleId ? { ...r, parentRoleId: "factory_manager" } : r
+    );
+  }
+
   return result;
 }
 

@@ -222,7 +222,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     nameEn: "Factory Detail Engineering",
     badgeClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
     roles: [
-      { id: "tech_office_sup", departmentId: "factory_detail", titleFa: "سرپرست دفتر فنی", titleEn: "Technical Office Supervisor", level: "supervisor", isManagerial: true },
+      { id: "tech_office_sup", departmentId: "factory_detail", titleFa: "سرپرست دفتر فنی", titleEn: "Technical Office Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "factory_manager" },
       { id: "tech_office_specialist", departmentId: "factory_detail", titleFa: "کارشناس دفتر فنی", titleEn: "Technical Office Specialist", level: "specialist" },
       { id: "shop_drawing_specialist", departmentId: "factory_detail", titleFa: "کارشناس شاپ دراوینگ و دیتیل", titleEn: "Shop Drawing Specialist", level: "specialist" },
     ],
@@ -325,7 +325,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     nameEn: "Warehouse & Logistics",
     badgeClass: "bg-stone-500/10 text-stone-700 dark:text-stone-300 border-stone-500/25",
     roles: [
-      { id: "warehouse_sup", departmentId: "warehouse_logistics", titleFa: "سرپرست انبار", titleEn: "Warehouse Supervisor", level: "supervisor", isManagerial: true },
+      { id: "warehouse_sup", departmentId: "warehouse_logistics", titleFa: "سرپرست انبار", titleEn: "Warehouse Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "factory_manager" },
       { id: "warehouse_keeper", departmentId: "warehouse_logistics", titleFa: "انباردار", titleEn: "Warehouse Keeper", level: "specialist" },
       { id: "warehouse_asst", departmentId: "warehouse_logistics", titleFa: "کمک انباردار", titleEn: "Assistant Warehouse Keeper", level: "operator" },
       { id: "warehouse_clerk", departmentId: "warehouse_logistics", titleFa: "کارمند انبار", titleEn: "Warehouse Clerk", level: "specialist" },
