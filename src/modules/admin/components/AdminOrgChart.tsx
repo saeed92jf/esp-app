@@ -2613,7 +2613,7 @@ export function AdminOrgChart() {
       <Dialog open={isRoleModalOpen} onOpenChange={setIsRoleModalOpen}>
         <DialogContent
           dir={isRtl ? "rtl" : "ltr"}
-          className="w-[95vw] max-w-2xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          className="w-[95vw] max-w-4xl sm:max-w-4xl lg:max-w-5xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
         >
           <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/10 shrink-0">
             <div className="flex items-center gap-3">
@@ -2830,7 +2830,7 @@ export function AdminOrgChart() {
                     </div>
 
                     {/* Interactive Tree Drop Targets */}
-                    <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-1 pe-1">
+                    <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-1 pe-1">
                       {rootRoles.length === 0 ? (
                         <p className="text-[11px] text-muted-foreground text-center py-3">
                           {isRtl ? "نقش بالادستی دیگری در این بخش نیست." : "No other roles in this department."}
