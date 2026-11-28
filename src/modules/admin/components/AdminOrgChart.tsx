@@ -1239,91 +1239,20 @@ export function AdminOrgChart() {
                     }
                   />
 
-                  {/* ── Physical LEFT side of CEO: Head of CEO Office (مسئول دفتر) ── */}
+                  {/* ── Physical LEFT side of CEO: Head of CEO Office + Auditing Firm + Consultants ── */}
                   {(() => {
-                    const ceoOfficeUnit = ADVISORY_STAFF_UNITS.find((u) => u.id === "head_of_ceo_office");
-                    if (!ceoOfficeUnit) return null;
-                    const matched = matchUsersForKeywords(activeUsers, ceoOfficeUnit.matchKeywords);
-                    const tStyle = getTierStyle(ceoOfficeUnit.tier);
+                    const leftUnits = ADVISORY_STAFF_UNITS;
                     return (
                       <div
                         dir="ltr"
                         className="hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 right-full z-20 select-none"
                       >
-                        <div
-                          dir={isRtl ? "rtl" : "ltr"}
-                          onClick={() =>
-                            handleOpenAssignModal({
-                              department: "دفتر مدیر عامل",
-                              position: ceoOfficeUnit.titleFa,
-                            })
-                          }
-                          className="w-[215px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
-                        >
-                          <div>
-                            <div className="flex items-center justify-between gap-1 mb-0.5">
-                              <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}>
-                                {isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}
-                              </span>
-                            </div>
-                            <p className="text-[10px] text-muted-foreground line-clamp-1">
-                              {isRtl ? ceoOfficeUnit.subtitleFa : ceoOfficeUnit.subtitleEn}
-                            </p>
-                          </div>
-                          <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
-                            {matched.length > 0 ? (
-                              <div
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleOpenAssignModal({
-                                    user: matched[0],
-                                    department: "دفتر مدیر عامل",
-                                    position: ceoOfficeUnit.titleFa,
-                                  });
-                                }}
-                                className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
-                              >
-                                <Avatar className="size-4 rounded-full shrink-0">
-                                  {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
-                                  <AvatarFallback className="text-[8px] font-bold text-white uppercase" style={{ backgroundColor: getUserAvatarColor(matched[0]) }}>
-                                    {getChartUserInitial(matched[0], isRtl)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span className="truncate max-w-[125px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
-                              </div>
-                            ) : (
-                              <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
-                            )}
-                            <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
-                          </div>
-                        </div>
-                        {/* Horizontal stem connecting card to CEO left edge */}
-                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
-                      </div>
-                    );
-                  })()}
-
-                  {/* ── Physical RIGHT side of CEO: Auditing Firm + Consultants ── */}
-                  {(() => {
-                    const rightUnits = ADVISORY_STAFF_UNITS.filter((u) => u.id !== "head_of_ceo_office");
-                    return (
-                      <div
-                        dir="ltr"
-                        className="hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 left-full z-20 select-none"
-                      >
-                        {/* Horizontal connection stem from CEO right edge */}
-                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
-
-                        {/* Vertical distributor bus & 2 advisory cards */}
-                        <div className="relative flex flex-col justify-between gap-2.5 py-1">
-                          {/* Vertical bus line aligned to card centers */}
-                          <div className="absolute top-[46px] bottom-[46px] left-0 w-0 border-l-2 border-dashed border-slate-400 dark:border-slate-500" />
-                          {rightUnits.map((unit) => {
+                        <div className="relative flex flex-col justify-between gap-2 py-1">
+                          <div className="absolute top-[42px] bottom-[42px] right-0 w-0 border-r-2 border-dashed border-slate-400 dark:border-slate-500" />
+                          {leftUnits.map((unit) => {
                             const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
-                            const tStyle = getTierStyle(unit.tier);
                             return (
                               <div key={unit.id} className="relative flex items-center">
-                                <div className="w-5 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
                                 <div
                                   dir={isRtl ? "rtl" : "ltr"}
                                   onClick={() =>
@@ -1332,7 +1261,102 @@ export function AdminOrgChart() {
                                       position: unit.titleFa,
                                     })
                                   }
-                                  className="w-[215px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                  className="w-[210px] p-2 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                >
+                                  <div>
+                                    <div className="flex items-center justify-between gap-1 mb-0.5">
+                                      <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
+                                        {isRtl ? unit.titleFa : unit.titleEn}
+                                      </span>
+                                    </div>
+                                    <p className="text-[10px] text-muted-foreground line-clamp-1">
+                                      {isRtl ? unit.subtitleFa : unit.subtitleEn}
+                                    </p>
+                                  </div>
+                                  <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
+                                    {matched.length > 0 ? (
+                                      <div
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleOpenAssignModal({
+                                            user: matched[0],
+                                            department: "دفتر مدیر عامل",
+                                            position: unit.titleFa,
+                                          });
+                                        }}
+                                        className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                                      >
+                                        <Avatar className="size-4 rounded-full shrink-0">
+                                          {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                          <AvatarFallback className="text-[8px] font-bold text-white uppercase" style={{ backgroundColor: getUserAvatarColor(matched[0]) }}>
+                                            {getChartUserInitial(matched[0], isRtl)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        <span className="truncate max-w-[125px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
+                                      </div>
+                                    ) : (
+                                      <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
+                                    )}
+                                    <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
+                                  </div>
+                                </div>
+                                <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {/* Horizontal stem connecting bus to CEO left edge */}
+                        <div className="w-7 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                      </div>
+                    );
+                  })()}
+
+                  {/* ── Physical RIGHT side of CEO: Executive Deputy (COO) + VP of Engineering & Research ── */}
+                  {(() => {
+                    const executiveDeputies: OrgPositionNode[] = [
+                      COO_NODE,
+                      {
+                        id: "vp_engineering",
+                        titleFa: "معاونت مهندسی و پژوهش",
+                        titleEn: "VP of Engineering & Research",
+                        subtitleFa: "راهبری مهندسی، طراحی و تحقیق و توسعه",
+                        subtitleEn: "Engineering, Design & R&D Leadership",
+                        tier: 1,
+                        reportingLine: "solid",
+                        matchKeywords: [
+                          "معاونت مهندسی و پژوهش",
+                          "معاون مهندسی و پژوهش",
+                          "معاون مهندسی",
+                          "vp of engineering",
+                          "vp engineering",
+                        ],
+                      },
+                    ];
+                    return (
+                      <div
+                        dir="ltr"
+                        className="hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 left-full z-20 select-none"
+                      >
+                        {/* Horizontal connection stem from CEO right edge */}
+                        <div className="w-7 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+
+                        {/* Vertical distributor bus & 2 deputy cards */}
+                        <div className="relative flex flex-col justify-between gap-2.5 py-1">
+                          <div className="absolute top-[42px] bottom-[42px] left-0 w-0 border-l-2 border-dashed border-slate-400 dark:border-slate-500" />
+                          {executiveDeputies.map((unit) => {
+                            const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
+                            return (
+                              <div key={unit.id} className="relative flex items-center">
+                                <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                                <div
+                                  dir={isRtl ? "rtl" : "ltr"}
+                                  onClick={() =>
+                                    handleOpenAssignModal({
+                                      department: "دفتر مدیر عامل",
+                                      position: unit.titleFa,
+                                    })
+                                  }
+                                  className="w-[215px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-rose-500/35 dark:border-rose-500/30 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
                                 >
                                   <div>
                                     <div className="flex items-center justify-between gap-1 mb-0.5">
@@ -1381,15 +1405,26 @@ export function AdminOrgChart() {
                 </div>
               </div>
 
-              {/* Mobile-only Advisory block when screen < lg so mobile users can view and assign */}
+              {/* Mobile-only Advisory & Executive Deputies block when screen < lg */}
               <div className="flex lg:hidden flex-col items-center py-3 w-full max-w-md px-2">
                 <Badge variant="outline" className="text-[9px] font-semibold bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20 mb-2">
-                  {isRtl ? "واحدهای ستادی و مشاوره‌ای مدیرعامل" : "Advisory & Staff Units (Connected to CEO)"}
+                  {isRtl ? "معاونت‌ها و واحدهای ستادی مدیرعامل" : "Deputies & Advisory Units (Connected to CEO)"}
                 </Badge>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
-                  {ADVISORY_STAFF_UNITS.map((unit) => {
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                  {[
+                    COO_NODE,
+                    {
+                      id: "vp_engineering",
+                      titleFa: "معاونت مهندسی و پژوهش",
+                      titleEn: "VP of Engineering & Research",
+                      subtitleFa: "راهبری مهندسی، طراحی و تحقیق و توسعه",
+                      subtitleEn: "Engineering, Design & R&D Leadership",
+                      tier: 1 as OrgTierLevel,
+                      matchKeywords: ["معاونت مهندسی و پژوهش", "معاون مهندسی و پژوهش", "vp of engineering"],
+                    },
+                    ...ADVISORY_STAFF_UNITS,
+                  ].map((unit) => {
                     const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
-                    const tStyle = getTierStyle(unit.tier);
                     return (
                       <div
                         key={unit.id}
@@ -1449,18 +1484,18 @@ export function AdminOrgChart() {
                     icon: React.ComponentType<{ className?: string }>;
                   }> = [
                       {
-                        id: "coo",
+                        id: "dr_fact",
                         divisionId: "plant_operations",
-                        deptNameFa: "تولید و عملیات کارخانه",
-                        deptNameEn: "Plant & Operations",
-                        shortFa: "تولید",
-                        shortEn: "COO",
-                        titleFa: "معاونت اجرایی (COO)",
-                        titleEn: "Executive Deputy (COO)",
-                        department: "دفتر مدیر عامل",
-                        position: "معاونت اجرایی",
-                        tier: 1,
-                        keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
+                        deptNameFa: "کارخانه و تولید",
+                        deptNameEn: "Factory & Production",
+                        shortFa: "کارخانه",
+                        shortEn: "FACT",
+                        titleFa: "مدیر کارخانه و تولید",
+                        titleEn: "Factory & Production Manager",
+                        department: "تولید و عملیات کارخانه",
+                        position: "مدیر کارخانه",
+                        tier: 2,
+                        keywords: ["مدیر کارخانه", "factory manager", "مدیر تولید", "production manager", "مدیر کارخانه و تولید"],
                         color: "rose",
                         icon: Factory,
                       },

@@ -68,8 +68,9 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
     roles: [
       { id: "ceo", departmentId: "ceo_office", titleFa: "مدیر عامل", titleEn: "Chief Executive Officer (CEO)", level: "executive", isManagerial: true },
-      { id: "vp_projects", departmentId: "ceo_office", titleFa: "معاونت اجرایی پروژه‌ها", titleEn: "Executive VP of Projects", level: "executive", isManagerial: true, parentRoleId: "ceo" },
+      { id: "executive_deputy", departmentId: "ceo_office", titleFa: "معاونت اجرایی", titleEn: "Executive Deputy (COO)", level: "executive", isManagerial: true, parentRoleId: "ceo" },
       { id: "vp_engineering", departmentId: "ceo_office", titleFa: "معاونت مهندسی و پژوهش", titleEn: "VP of Engineering & Research", level: "executive", isManagerial: true, parentRoleId: "ceo" },
+      { id: "vp_projects", departmentId: "ceo_office", titleFa: "معاونت اجرایی پروژه‌ها", titleEn: "Executive VP of Projects", level: "executive", isManagerial: true, parentRoleId: "ceo" },
       { id: "ceo_office_head", departmentId: "ceo_office", titleFa: "رئیس دفتر مدیر عامل", titleEn: "Head of CEO Office", level: "specialist", parentRoleId: "ceo" },
       { id: "auditing_firm", departmentId: "ceo_office", titleFa: "موسسه حسابرسی", titleEn: "Auditing Firm", level: "management", isManagerial: true, parentRoleId: "ceo" },
       { id: "consultants", departmentId: "ceo_office", titleFa: "مشاوران", titleEn: "Consultants", level: "management", isManagerial: true, parentRoleId: "ceo" },
