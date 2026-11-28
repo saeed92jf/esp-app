@@ -483,7 +483,7 @@ export function adaptOrganizationToD3Tree(
         isManagerial: Boolean(role.isManagerial),
         isVacant: !primaryUser,
         isGovernanceSpine: role.id === "chairman" || role.id === "ceo",
-        isStructuralGroup: role.id === "pkg_other_dep",
+        isStructuralGroup: false,
         fullName,
         fullNameFa: primaryUser?.fullNameFa,
         fullNameEn: primaryUser?.fullName || primaryUser?.name,
