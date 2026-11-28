@@ -427,7 +427,7 @@ export function getLocalizedDirectManagerName(
   // resolve the actual active person holding that role first for 100% consistent display!
   const findHolderByRoleKeyword = (kwList: string[]): User | undefined => {
     return allUsers.find((u) => {
-      if (u.status === "inactive" || u.accountStatus === "deactivated") return false;
+      if (u.status === "inactive") return false;
       const titles: string[] = [];
       if (u.jobTitle) titles.push(u.jobTitle);
       if (u.jobPosition) titles.push(u.jobPosition);
