@@ -2535,10 +2535,21 @@ export function AdminUsersTable({
                 title: t("userCol"),
                 field: "name",
                 align: "start",
-                isFiltered: colFilters.userRoles.length > 0 || colFilters.userNameQuery.trim().length > 0 || Boolean(colFilters.alphabetLetter),
-                onClear: () => setColFilters(prev => ({ ...prev, userRoles: [], userNameQuery: "", alphabetLetter: "" })),
+                isFiltered:
+                  colFilters.userRoles.length > 0 ||
+                  colFilters.userNameQuery.trim().length > 0 ||
+                  Boolean(colFilters.alphabetLetter) ||
+                  colFilters.positionFilter !== "all",
+                onClear: () =>
+                  setColFilters(prev => ({
+                    ...prev,
+                    userRoles: [],
+                    userNameQuery: "",
+                    alphabetLetter: "",
+                    positionFilter: "all",
+                  })),
                 children: (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 min-w-[272px]">
                     {/* Alphabetical Sort & Letter Filter */}
                     <div className="flex flex-col gap-1.5 pb-2 border-b border-border/40">
                       <div className="flex items-center justify-between">
@@ -2556,8 +2567,8 @@ export function AdminUsersTable({
                         )}
                       </div>
 
-                      {/* Alphabet Letters Grid */}
-                      <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto custom-scrollbar p-1.5 bg-muted/40 rounded-xl border border-border/30">
+                      {/* Alphabet Letters Grid (All letters visible without scroll) */}
+                      <div className="grid grid-cols-8 gap-1 p-1.5 bg-muted/40 rounded-xl border border-border/30">
                         {(isRtl ? PERSIAN_ALPHABET : ENGLISH_ALPHABET).map((char) => {
                           const isCharSelected = colFilters.alphabetLetter === char;
                           return (
@@ -2618,7 +2629,41 @@ export function AdminUsersTable({
                       />
                     </div>
 
-                    <span className="font-semibold text-foreground/80 text-[10px] mt-1">{t("role")}</span>
+                    {/* Organizational Position Filter (نقش سازمانی) */}
+                    <div className="flex flex-col gap-1 pb-2 border-b border-border/40">
+                      <span className="font-semibold text-foreground/80 text-[10px]">
+                        {isRtl ? "نقش سازمانی" : "Organizational Position"}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {[
+                          { key: "all" as const, label: isRtl ? "همه" : "All", count: users.length },
+                          { key: "with_pos" as const, label: isRtl ? "دارای سمت" : "Assigned", count: positionMetrics.withPos },
+                          { key: "without_pos" as const, label: isRtl ? "بدون سمت" : "None", count: positionMetrics.withoutPos },
+                        ].map((item) => {
+                          const isSelected = colFilters.positionFilter === item.key;
+                          return (
+                            <button
+                              key={item.key}
+                              type="button"
+                              onClick={() => setColFilters(prev => ({ ...prev, positionFilter: item.key }))}
+                              className={cn(
+                                "px-1.5 py-1 rounded-lg text-[10px] font-semibold flex items-center justify-between gap-1 border transition-colors cursor-pointer",
+                                isSelected
+                                  ? "bg-primary/10 text-primary border-primary/35"
+                                  : "bg-background/70 hover:bg-muted/60 text-foreground border-border/40"
+                              )}
+                            >
+                              <span className="truncate">{item.label}</span>
+                              <span className="text-[9px] text-muted-foreground font-mono fa-num">{item.count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <span className="font-semibold text-foreground/80 text-[10px]">
+                      {isRtl ? "نقش سیستمی" : "System Role"}
+                    </span>
                     {(['superadmin', 'admin', 'dept_admin', 'office_admin', 'manager', 'engineer', 'staff', 'customer', 'user'] as const)
                       .filter(r => {
                         if (currentUser?.role === 'superadmin') return true;
@@ -2773,59 +2818,6 @@ export function AdminUsersTable({
                     })}
                   </div>
                 )
-              })}
-
-              {/* ── Column 5b: Organizational Position (سمت سازمانی) ── */}
-              {renderExcelHeader({
-                title: isRtl ? "سمت سازمانی" : "Position",
-                field: "jobTitle" as any,
-                align: "start",
-                className: "w-[150px]",
-                isFiltered: colFilters.positionFilter !== "all",
-                onClear: () => setColFilters(prev => ({ ...prev, positionFilter: "all" })),
-                children: (
-                  <div className="flex flex-col gap-2 min-w-[185px]">
-                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider">
-                      {isRtl ? "وضعیت سمت سازمانی" : "Position Status"}
-                    </span>
-                    <div className="space-y-1">
-                      {[
-                        { key: "all" as const, label: isRtl ? "همه کاربران" : "All Users", count: users.length },
-                        { key: "with_pos" as const, label: isRtl ? "دارای سمت" : "Has Position", count: positionMetrics.withPos },
-                        { key: "without_pos" as const, label: isRtl ? "بدون سمت (تعریف‌نشده)" : "No Position", count: positionMetrics.withoutPos },
-                      ].map((item) => {
-                        const isSelected = colFilters.positionFilter === item.key;
-                        return (
-                          <label
-                            key={item.key}
-                            onClick={() => setColFilters(prev => ({ ...prev, positionFilter: item.key }))}
-                            className={cn(
-                              "flex items-center justify-between gap-2.5 cursor-pointer py-1.5 px-2 rounded-xl text-xs transition-colors",
-                              isSelected
-                                ? "bg-primary/10 text-primary font-bold border border-primary/25"
-                                : "hover:bg-muted/60 text-foreground"
-                            )}
-                          >
-                            <div className="flex items-center gap-2">
-                              <div
-                                className={cn(
-                                  "size-3.5 rounded-full border flex items-center justify-center shrink-0",
-                                  isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border"
-                                )}
-                              >
-                                {isSelected && <div className="size-1.5 rounded-full bg-background" />}
-                              </div>
-                              <span className="truncate">{item.label}</span>
-                            </div>
-                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
-                              {item.count}
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ),
               })}
 
               {/* ── Column 6: Location (لوکیشن: کارخانه و دفتر) ── */}
@@ -3030,7 +3022,7 @@ export function AdminUsersTable({
           {filteredUsers.length === 0 ? (
             <tbody className="divide-y divide-border/20">
               <tr>
-                <td colSpan={10} className="py-16 text-center text-muted-foreground text-xs">
+                <td colSpan={9} className="py-16 text-center text-muted-foreground text-xs">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <AlertCircle className="size-6 text-muted-foreground/60" />
                     <span>{t("noUsersFound")}</span>
@@ -3178,12 +3170,41 @@ export function AdminUsersTable({
                             <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
                               {userDisplayName}
                             </span>
-                            <span 
-                              className="text-[11px] text-muted-foreground truncate max-w-[160px] font-normal leading-tight mt-0.5"
-                              title={jobTitleDisplayName}
-                            >
-                              {jobTitleDisplayName}
-                            </span>
+                            {(() => {
+                              const rawPos = (user.jobTitle || user.jobPosition || "").trim();
+                              const extraCount = user.extraPositions?.length || 0;
+                              if (!rawPos) {
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openQuickPositionModal(user);
+                                    }}
+                                    className="inline-flex items-center gap-1 self-start text-[10px] font-semibold text-amber-700 dark:text-amber-300 hover:underline mt-0.5 cursor-pointer"
+                                  >
+                                    <Plus className="size-2.5" />
+                                    <span>{isRtl ? "بدون سمت • تعریف" : "No Position • Assign"}</span>
+                                  </button>
+                                );
+                              }
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openQuickPositionModal(user);
+                                  }}
+                                  className="inline-flex items-center gap-1 self-start text-start text-[11px] text-muted-foreground hover:text-primary truncate max-w-[165px] font-normal leading-tight mt-0.5 cursor-pointer transition-colors"
+                                  title={isRtl ? `${jobTitleDisplayName} (کلیک برای تغییر سمت)` : `${jobTitleDisplayName} (Click to change)`}
+                                >
+                                  <span className="truncate">{jobTitleDisplayName}</span>
+                                  {extraCount > 0 && (
+                                    <span className="text-[9px] font-bold text-primary shrink-0 fa-num">+{extraCount}</span>
+                                  )}
+                                </button>
+                              );
+                            })()}
                           </div>
                         </div>
                       </td>
@@ -3267,49 +3288,6 @@ export function AdminUsersTable({
                             {departmentDisplayName}
                           </span>
                         </div>
-                      </td>
-
-                      {/* Column 5b: Organizational Position (سمت سازمانی + تعریف/ویرایش سریع) */}
-                      <td
-                        className="py-2.5 px-2 text-start align-middle w-[150px]"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openQuickPositionModal(user);
-                        }}
-                      >
-                        {(() => {
-                          const rawPos = (user.jobTitle || user.jobPosition || "").trim();
-                          const extraCount = user.extraPositions?.length || 0;
-                          if (!rawPos) {
-                            return (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="h-6 px-2 rounded-lg text-[10px] font-semibold border-dashed border-amber-500/50 text-amber-700 dark:text-amber-300 bg-amber-500/5 hover:bg-amber-500/15 gap-1 cursor-pointer"
-                              >
-                                <Plus className="size-3" />
-                                <span>{isRtl ? "تعریف سمت" : "Assign Role"}</span>
-                              </Button>
-                            );
-                          }
-                          const localizedPos = getLocalizedJobTitle(rawPos, user.department, locale);
-                          return (
-                            <div
-                              className="inline-flex items-center gap-1 max-w-[145px] px-2 py-0.5 rounded-lg bg-muted/40 hover:bg-primary/10 border border-border/50 hover:border-primary/40 transition-colors cursor-pointer"
-                              title={isRtl ? `${localizedPos} (کلیک برای ویرایش)` : `${localizedPos} (Click to edit)`}
-                            >
-                              <span className="text-[11px] font-medium text-foreground truncate">
-                                {localizedPos}
-                              </span>
-                              {extraCount > 0 && (
-                                <span className="text-[9px] font-bold text-primary shrink-0 fa-num">
-                                  +{extraCount}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })()}
                       </td>
 
                       {/* Column 6: Location (لوکیشن: کارخانه و دفتر - فشرده و کم‌عرض) */}
@@ -3450,7 +3428,7 @@ export function AdminUsersTable({
 
                     {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
                     <tr className="border-0 relative z-0">
-                      <td colSpan={10} className="p-0 border-0">
+                      <td colSpan={9} className="p-0 border-0">
                         <div 
                           className={cn(
                             "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
