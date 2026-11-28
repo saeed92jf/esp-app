@@ -83,12 +83,12 @@ export function adaptOrganizationToD3Tree(
   const targetDepts =
     departmentFilterId && departmentFilterId !== "all"
       ? departments.filter(
-          (d) =>
-            d.id === departmentFilterId ||
-            d.id === "shareholders" ||
-            d.id === "executive_board" ||
-            d.id === "ceo_office"
-        )
+        (d) =>
+          d.id === departmentFilterId ||
+          d.id === "shareholders" ||
+          d.id === "executive_board" ||
+          d.id === "ceo_office"
+      )
       : departments;
 
   // Gather consolidated users for General Assembly of Shareholders & Board of Directors
@@ -131,8 +131,8 @@ export function adaptOrganizationToD3Tree(
   const shareholdersSummaryName =
     shareholderUsers.length > 0
       ? shareholderUsers
-          .map((u) => formatNodePersonName(u, locale, isRtl))
-          .join(isRtl ? "، " : ", ")
+        .map((u) => formatNodePersonName(u, locale, isRtl))
+        .join(isRtl ? "، " : ", ")
       : "";
 
   const boardDisplayParts: string[] = [];
@@ -152,8 +152,8 @@ export function adaptOrganizationToD3Tree(
     boardDisplayParts.length > 0
       ? boardDisplayParts.join(" • ")
       : primaryBoardMember
-      ? formatNodePersonName(primaryBoardMember, locale, isRtl)
-      : "";
+        ? formatNodePersonName(primaryBoardMember, locale, isRtl)
+        : "";
 
   // Tier 1: مجمع عمومی سهامداران
   seenIds.add(SHAREHOLDERS_ID);
@@ -246,11 +246,12 @@ export function adaptOrganizationToD3Tree(
       if (role.id === "ceo") {
         // Tier 3: مدیرعامل (CEO) directly under Board of Directors
         parentId = BOARD_ID;
+      } else if (dept.id === "ceo_office") {
+        // CEO Office, Consultants, Auditing, and Deputies sit alongside CEO at Tier 3
+        parentId = BOARD_ID;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {
         parentId =
           role.parentRoleId === "ceo" ? directUnderCeoParent : role.parentRoleId;
-      } else if (dept.id === "ceo_office") {
-        parentId = directUnderCeoParent;
       } else if (deptHead && role.id === deptHead.id) {
         parentId = directUnderCeoParent;
       } else if (deptHead && deptRoleIds.has(deptHead.id)) {
