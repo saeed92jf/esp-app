@@ -244,7 +244,9 @@ export function adaptOrganizationToD3Tree(
     departmentDef: boardDept,
   });
 
-  // Consolidated Card: دفتر مدیر عامل (رئیس دفتر + دستیار مدیرعامل) alongside CEO
+  const directUnderCeoParent = hasCeo ? "ceo" : BOARD_ID;
+
+  // Consolidated Card: دفتر مدیر عامل (رئیس دفتر + دستیار مدیرعامل) directly under CEO
   const ceoOfficeHeadRole = ceoOfficeDept?.roles?.find((r) => r.id === "ceo_office_head");
   const ceoAssistantRole = ceoOfficeDept?.roles?.find((r) => r.id === "ceo_assistant");
   const ceoOfficeHeadUsers = ceoOfficeHeadRole
@@ -265,7 +267,7 @@ export function adaptOrganizationToD3Tree(
   seenIds.add(CEO_OFFICE_ID);
   rawNodes.push({
     id: CEO_OFFICE_ID,
-    parentId: BOARD_ID,
+    parentId: directUnderCeoParent,
     titleFa: "دفتر مدیر عامل",
     titleEn: "CEO Office",
     departmentId: "ceo_office",
@@ -304,7 +306,7 @@ export function adaptOrganizationToD3Tree(
     seenIds.add(DEPUTIES_ID);
     rawNodes.push({
       id: DEPUTIES_ID,
-      parentId: BOARD_ID,
+      parentId: directUnderCeoParent,
       titleFa: "معاونت‌ها",
       titleEn: "Executive Deputies",
       departmentId: "deputies",
@@ -327,8 +329,6 @@ export function adaptOrganizationToD3Tree(
       departmentDef: deputiesDept,
     });
   }
-
-  const directUnderCeoParent = hasCeo ? "ceo" : BOARD_ID;
 
   for (const dept of targetDepts) {
     const roles = dept.roles || [];
@@ -368,8 +368,8 @@ export function adaptOrganizationToD3Tree(
         role.id === "consultants" ||
         role.id === "auditing_firm"
       ) {
-        // CEO Office, Consultants, Auditing, and Deputies sit alongside CEO at Tier 3
-        parentId = BOARD_ID;
+        // CEO Office, Consultants, Auditing, and Deputies report directly to CEO
+        parentId = directUnderCeoParent;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {
         parentId =
           role.parentRoleId === "ceo" ? directUnderCeoParent : role.parentRoleId;
