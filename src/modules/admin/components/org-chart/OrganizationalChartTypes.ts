@@ -3,6 +3,16 @@ import type { OrganizationDepartmentDefinition, OrganizationRoleDefinition, OrgR
 import type { User } from "../../types/admin.types";
 
 export type OrgChartLayoutDirection = OrgChartLayout;
+export type OrgChartDensity = "tight" | "balanced" | "spacious";
+
+export interface OrgChartPreferences {
+  layout: OrgChartLayoutDirection;
+  compact: boolean;
+  density: OrgChartDensity;
+  showDeptCode: boolean;
+  showLocation: boolean;
+  hideVacant: boolean;
+}
 
 export interface OrgChartNodeData {
   id: string;
@@ -36,6 +46,8 @@ export interface OrgChartNodeData {
 export interface OrgChartNodeRenderLabels {
   vacantLabel: string;
   additionalLabel: (count: number) => string;
+  showDeptCode: boolean;
+  showLocation: boolean;
 }
 
 export interface OrgChartCanvasHandle {
@@ -49,4 +61,6 @@ export interface OrgChartCanvasHandle {
   highlightPath: (nodeId: string) => void;
   highlightNode: (nodeId: string) => void;
   clearHighlight: () => void;
+  exportPng: () => void;
+  exportSvg: () => void;
 }

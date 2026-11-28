@@ -38,7 +38,8 @@ export function adaptOrganizationToD3Tree(
   users: User[],
   isRtl: boolean,
   locale: string,
-  departmentFilterId: string = "all"
+  departmentFilterId: string = "all",
+  hideVacant: boolean = false
 ): OrgChartNodeData[] {
   if (!departments || departments.length === 0) return [];
 
@@ -170,5 +171,24 @@ export function adaptOrganizationToD3Tree(
     }
   }
 
-  return rawNodes;
+  if (!hideVacant) {
+    return rawNodes;
+  }
+
+  // Safely filter out vacant non-root nodes and re-parent their children to nearest visible ancestor
+  const visibleNodes = rawNodes.filter((n) => n.id === rootId || !n.isVacant);
+  const visibleSet = new Set(visibleNodes.map((n) => n.id));
+
+  for (const node of visibleNodes) {
+    if (node.id === rootId) continue;
+    let curr = node.parentId;
+    const visited = new Set<string>([node.id]);
+    while (curr && !visibleSet.has(curr) && !visited.has(curr)) {
+      visited.add(curr);
+      curr = nodeMap.get(curr)?.parentId ?? null;
+    }
+    node.parentId = curr && visibleSet.has(curr) ? curr : rootId;
+  }
+
+  return visibleNodes;
 }

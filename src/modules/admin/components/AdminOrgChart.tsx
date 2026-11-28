@@ -1133,6 +1133,7 @@ export function AdminOrgChart() {
               departments={liveDepartments}
               users={users}
               onAssignPosition={handleOpenAssignModal}
+              onOpenSourceEditor={() => setViewMode("live")}
             />
           )}
 

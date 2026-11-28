@@ -2,8 +2,11 @@ import type { OrgChartHierarchyNode } from "d3-org-chart";
 import type { OrgChartNodeData, OrgChartNodeRenderLabels } from "./OrganizationalChartTypes";
 import { escapeHtml } from "./OrganizationalChartUtils";
 
-export const ORG_CHART_NODE_WIDTH = 264;
-export const ORG_CHART_NODE_HEIGHT = 128;
+export const ORG_CHART_NODE_WIDTH = 256;
+export const ORG_CHART_NODE_HEIGHT = 114;
+
+const CHART_FONT_FAMILY = "var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)";
+const CHART_MONO_FAMILY = "var(--font-mono, ui-monospace, monospace)";
 
 export function renderOrganizationalChartNodeHtml(
   node: OrgChartHierarchyNode<OrgChartNodeData>,
@@ -25,24 +28,28 @@ export function renderOrganizationalChartNodeHtml(
 
   const borderColor = isHighlighted || isCentered ? "#2563eb" : "var(--border)";
   const boxShadow = isHighlighted
-    ? "0 0 0 3px rgba(37, 99, 235, 0.25), 0 10px 24px -6px rgba(37, 99, 235, 0.25)"
+    ? "0 0 0 2px rgba(37, 99, 235, 0.25), 0 6px 18px -4px rgba(37, 99, 235, 0.2)"
     : isCentered
-    ? "0 0 0 2px rgba(37, 99, 235, 0.2), 0 8px 20px -6px rgba(0, 0, 0, 0.12)"
-    : "0 2px 8px -2px rgba(0, 0, 0, 0.08)";
+    ? "0 0 0 2px rgba(37, 99, 235, 0.16)"
+    : "0 1px 3px rgba(0, 0, 0, 0.05)";
 
   const avatarHtml = data.avatarUrl
-    ? `<img src="${escapeHtml(data.avatarUrl)}" alt="${displayName}" style="width:38px;height:38px;border-radius:9999px;object-fit:cover;border:2px solid var(--background);flex-shrink:0;" />`
-    : `<div style="width:38px;height:38px;border-radius:9999px;background:${
+    ? `<img src="${escapeHtml(data.avatarUrl)}" alt="${displayName}" style="width:34px;height:34px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" />`
+    : `<div style="width:34px;height:34px;border-radius:10px;background:${
         data.isVacant ? "var(--muted)" : escapeHtml(data.avatarColor)
       };color:${
         data.isVacant ? "var(--muted-foreground)" : "#ffffff"
-      };display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;border:2px solid var(--background);">${
+      };display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0;border:1px solid var(--border);">${
         data.isVacant ? "?" : escapeHtml(data.avatarInitial)
       }</div>`;
 
+  const deptCodeHtml = labels.showDeptCode
+    ? `<span style="font-family:${CHART_MONO_FAMILY};font-size:9px;font-weight:600;padding:1px 5px;border-radius:5px;background:var(--muted);color:var(--muted-foreground);flex-shrink:0;letter-spacing:0.04em;">${deptCode}</span>`
+    : "";
+
   const extraBadgeHtml =
     extraCount > 0
-      ? `<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:9999px;background:rgba(37,99,235,0.1);color:#2563eb;border:1px solid rgba(37,99,235,0.25);white-space:nowrap;">${escapeHtml(
+      ? `<span style="font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:5px;background:rgba(37,99,235,0.08);color:#2563eb;border:1px solid rgba(37,99,235,0.2);white-space:nowrap;">${escapeHtml(
           labels.additionalLabel(extraCount)
         )}</span>`
       : "";
@@ -50,45 +57,51 @@ export function renderOrganizationalChartNodeHtml(
   const subCount = data._directSubordinates || 0;
   const subBadgeHtml =
     subCount > 0
-      ? `<span style="font-size:10px;font-weight:600;color:var(--muted-foreground);white-space:nowrap;">${subCount}</span>`
+      ? `<span style="font-family:${CHART_MONO_FAMILY};font-size:10px;font-weight:600;color:var(--muted-foreground);white-space:nowrap;">${subCount}</span>`
       : "";
 
-  return `
-    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${ORG_CHART_NODE_HEIGHT}px;padding-top:4px;box-sizing:border-box;font-family:inherit;">
-      <div style="width:100%;height:100%;border-radius:16px;background:var(--card);border:1.5px solid ${borderColor};box-shadow:${boxShadow};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;transition:all 0.2s ease;">
-        <div style="height:4px;width:100%;background:${escapeHtml(data.accentColor)};opacity:${data.isVacant ? "0.55" : "1"};flex-shrink:0;"></div>
-        <div style="padding:10px 12px 10px 12px;display:flex;flex-direction:column;justify-content:space-between;flex:1;min-height:0;box-sizing:border-box;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:10px;font-weight:600;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deptName}</span>
-            <span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:9999px;background:var(--muted);color:var(--foreground);flex-shrink:0;letter-spacing:0.03em;">${deptCode}</span>
-          </div>
+  const footerText = labels.showLocation ? escapeHtml(data.workLocation || data.employeeId || "") : "";
+  const showFooter = Boolean(footerText || extraBadgeHtml || subBadgeHtml);
 
-          <div style="display:flex;align-items:center;gap:10px;margin:4px 0;">
-            ${avatarHtml}
-            <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
-              <div style="font-size:12.5px;font-weight:700;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${title}">
-                ${title}
-              </div>
-              <div style="font-size:11px;font-weight:${data.isVacant ? "400" : "600"};font-style:${
+  const sideAccentStyle = isRtl
+    ? `border-right:3px solid ${escapeHtml(data.accentColor)};`
+    : `border-left:3px solid ${escapeHtml(data.accentColor)};`;
+
+  return `
+    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${ORG_CHART_NODE_HEIGHT}px;padding-top:2px;box-sizing:border-box;font-family:${CHART_FONT_FAMILY};">
+      <div style="width:100%;height:100%;border-radius:12px;background:var(--card);border:1px solid ${borderColor};${sideAccentStyle}box-shadow:${boxShadow};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;box-sizing:border-box;transition:border-color 0.2s ease, box-shadow 0.2s ease;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-size:10px;font-weight:500;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deptName}</span>
+          ${deptCodeHtml}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:9px;margin:2px 0;">
+          ${avatarHtml}
+          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
+            <div style="font-size:12px;font-weight:600;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;" title="${title}">
+              ${title}
+            </div>
+            <div style="font-size:11px;font-weight:${data.isVacant ? "400" : "500"};font-style:${
     data.isVacant ? "italic" : "normal"
   };color:${
     data.isVacant ? "var(--muted-foreground)" : "#2563eb"
-  };overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${displayName}">
-                ${displayName}
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:5px;border-top:1px solid var(--border);">
-            <span style="font-size:10px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-              ${escapeHtml(data.workLocation || data.employeeId || "")}
-            </span>
-            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
-              ${extraBadgeHtml}
-              ${subBadgeHtml}
+  };overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;" title="${displayName}">
+              ${displayName}
             </div>
           </div>
         </div>
+
+        ${
+          showFooter
+            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px solid var(--border);">
+                <span style="font-size:9.5px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${footerText}</span>
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                  ${extraBadgeHtml}
+                  ${subBadgeHtml}
+                </div>
+              </div>`
+            : ""
+        }
       </div>
     </div>
   `;

@@ -76,6 +76,8 @@ declare module "d3-org-chart" {
     clearHighlighting(): this;
     expandAll(): this;
     collapseAll(): this;
+    exportImg(options?: { full?: boolean; scale?: number; save?: boolean; backgroundColor?: string }): this;
+    exportSvg(): this;
     getChartState(): OrgChartState<T>;
   }
 }

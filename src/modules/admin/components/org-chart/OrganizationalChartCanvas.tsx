@@ -10,6 +10,7 @@ import React, {
 import type { OrgChart, OrgChartHierarchyNode } from "d3-org-chart";
 import type {
   OrgChartCanvasHandle,
+  OrgChartDensity,
   OrgChartLayoutDirection,
   OrgChartNodeData,
   OrgChartNodeRenderLabels,
@@ -20,11 +21,22 @@ import {
   renderOrganizationalChartNodeHtml,
 } from "./OrganizationalChartNode";
 
+const DENSITY_CONFIG: Record<
+  OrgChartDensity,
+  { childrenMargin: number; siblingsMargin: number; neighbourMargin: number; compactBetween: number; compactPair: number }
+> = {
+  tight: { childrenMargin: 40, siblingsMargin: 14, neighbourMargin: 40, compactBetween: 16, compactPair: 52 },
+  balanced: { childrenMargin: 56, siblingsMargin: 24, neighbourMargin: 64, compactBetween: 24, compactPair: 72 },
+  spacious: { childrenMargin: 76, siblingsMargin: 36, neighbourMargin: 88, compactBetween: 36, compactPair: 96 },
+};
+
 export interface OrganizationalChartCanvasProps {
   data: OrgChartNodeData[];
   layout: OrgChartLayoutDirection;
   compact: boolean;
+  density: OrgChartDensity;
   isRtl: boolean;
+  isFullscreen: boolean;
   nodeLabels: OrgChartNodeRenderLabels;
   emptyLabel: string;
   onSelectNode: (node: OrgChartNodeData) => void;
@@ -34,7 +46,7 @@ export const OrganizationalChartCanvas = forwardRef<
   OrgChartCanvasHandle,
   OrganizationalChartCanvasProps
 >(function OrganizationalChartCanvas(
-  { data, layout, compact, isRtl, nodeLabels, emptyLabel, onSelectNode },
+  { data, layout, compact, density, isRtl, isFullscreen, nodeLabels, emptyLabel, onSelectNode },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -46,6 +58,8 @@ export const OrganizationalChartCanvas = forwardRef<
   const lastDataSigRef = useRef<string>("");
   const lastLayoutRef = useRef<OrgChartLayoutDirection>(layout);
   const lastCompactRef = useRef<boolean>(compact);
+  const lastDensityRef = useRef<OrgChartDensity>(density);
+  const lastLabelsSigRef = useRef<string>("");
   const hasFittedInitialRef = useRef(false);
 
   onSelectNodeRef.current = onSelectNode;
@@ -63,6 +77,8 @@ export const OrganizationalChartCanvas = forwardRef<
         .join("|"),
     [data]
   );
+
+  const labelsSignature = `${isRtl}:${nodeLabels.showDeptCode}:${nodeLabels.showLocation}:${nodeLabels.vacantLabel}`;
 
   useImperativeHandle(
     ref,
@@ -112,6 +128,12 @@ export const OrganizationalChartCanvas = forwardRef<
       clearHighlight: () => {
         chartRef.current?.clearHighlighting();
       },
+      exportPng: () => {
+        chartRef.current?.exportImg({ full: true, scale: 3, save: true });
+      },
+      exportSvg: () => {
+        chartRef.current?.exportSvg();
+      },
     }),
     []
   );
@@ -128,24 +150,26 @@ export const OrganizationalChartCanvas = forwardRef<
       const { OrgChart: D3OrgChart } = await import("d3-org-chart");
       if (!isMounted || !containerRef.current) return;
 
+      const spacing = DENSITY_CONFIG[density];
+
       const chart = new D3OrgChart<OrgChartNodeData>()
         .container(containerRef.current)
         .nodeId((d) => d.id)
         .parentNodeId((d) => d.parentId)
         .nodeWidth(() => ORG_CHART_NODE_WIDTH)
         .nodeHeight(() => ORG_CHART_NODE_HEIGHT)
-        .childrenMargin(() => 56)
-        .siblingsMargin(() => 24)
-        .neighbourMargin(() => 64)
-        .compactMarginBetween(() => 24)
-        .compactMarginPair(() => 72)
+        .childrenMargin(() => spacing.childrenMargin)
+        .siblingsMargin(() => spacing.siblingsMargin)
+        .neighbourMargin(() => spacing.neighbourMargin)
+        .compactMarginBetween(() => spacing.compactBetween)
+        .compactMarginPair(() => spacing.compactPair)
         .rootMargin(36)
         .duration(300)
         .initialExpandLevel(2)
         .setActiveNodeCentered(false)
-        .defaultFont("inherit")
+        .defaultFont("var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)")
         .svgWidth(containerRef.current.clientWidth || 1000)
-        .svgHeight(containerRef.current.clientHeight || 620)
+        .svgHeight(containerRef.current.clientHeight || 640)
         .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
           renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
         )
@@ -156,7 +180,7 @@ export const OrganizationalChartCanvas = forwardRef<
           const color = isExpanded ? "#ffffff" : "var(--foreground)";
           const border = isExpanded ? "#2563eb" : "var(--border)";
           return `
-            <div style="display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:22px;padding:0 7px;border-radius:9999px;background:${bg};color:${color};border:1.5px solid ${border};font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.12);cursor:pointer;">
+            <div style="font-family:var(--font-mono, monospace);display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:22px;padding:0 7px;border-radius:9999px;background:${bg};color:${color};border:1px solid ${border};font-size:10px;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,0.1);cursor:pointer;">
               <span>${isExpanded ? "−" : "+"}</span>
               <span>${count}</span>
             </div>
@@ -183,6 +207,7 @@ export const OrganizationalChartCanvas = forwardRef<
               `${d.id}:${d.parentId || ""}:${d.fullName}:${d.titleFa}:${d.titleEn}:${d.matchedUsers.length}`
           )
           .join("|");
+        lastLabelsSigRef.current = labelsSignature;
         chart
           .data(initialData.map((d) => ({ ...d })))
           .layout(layout)
@@ -222,7 +247,7 @@ export const OrganizationalChartCanvas = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Controlled updates: preserve expanded branches & only re-render when structure/layout changes
+  // Controlled updates: preserve expanded branches & only re-render when structure/layout/display changes
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
@@ -237,14 +262,18 @@ export const OrganizationalChartCanvas = forwardRef<
 
     const dataChanged = dataSignature !== lastDataSigRef.current;
     const layoutChanged =
-      layout !== lastLayoutRef.current || compact !== lastCompactRef.current;
+      layout !== lastLayoutRef.current ||
+      compact !== lastCompactRef.current ||
+      density !== lastDensityRef.current;
+    const labelsChanged = labelsSignature !== lastLabelsSigRef.current;
 
-    if (!dataChanged && !layoutChanged) {
+    if (!dataChanged && !layoutChanged && !labelsChanged) {
       return;
     }
 
+    const spacing = DENSITY_CONFIG[density];
+
     if (dataChanged) {
-      // Preserve currently expanded node IDs so user's open branches never collapse
       const expandedIds = new Set<string>();
       const state = chart.getChartState();
       const allNodes = state?.allNodes as Array<OrgChartHierarchyNode<OrgChartNodeData>> | undefined;
@@ -264,11 +293,18 @@ export const OrganizationalChartCanvas = forwardRef<
       lastDataSigRef.current = dataSignature;
       lastLayoutRef.current = layout;
       lastCompactRef.current = compact;
+      lastDensityRef.current = density;
+      lastLabelsSigRef.current = labelsSignature;
 
       chart
         .data(nextData)
         .layout(layout)
         .compact(compact)
+        .childrenMargin(() => spacing.childrenMargin)
+        .siblingsMargin(() => spacing.siblingsMargin)
+        .neighbourMargin(() => spacing.neighbourMargin)
+        .compactMarginBetween(() => spacing.compactBetween)
+        .compactMarginPair(() => spacing.compactPair)
         .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
           renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
         )
@@ -280,15 +316,39 @@ export const OrganizationalChartCanvas = forwardRef<
           chartRef.current?.fit({ animate: false, scale: true });
         }, 100);
       }
-    } else if (layoutChanged) {
+    } else {
       lastLayoutRef.current = layout;
       lastCompactRef.current = compact;
-      chart.layout(layout).compact(compact).render().fit({ animate: true, scale: true });
+      lastDensityRef.current = density;
+      lastLabelsSigRef.current = labelsSignature;
+
+      chart
+        .layout(layout)
+        .compact(compact)
+        .childrenMargin(() => spacing.childrenMargin)
+        .siblingsMargin(() => spacing.siblingsMargin)
+        .neighbourMargin(() => spacing.neighbourMargin)
+        .compactMarginBetween(() => spacing.compactBetween)
+        .compactMarginPair(() => spacing.compactPair)
+        .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
+          renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
+        )
+        .render();
+
+      if (layoutChanged) {
+        chart.fit({ animate: true, scale: true });
+      }
     }
-  }, [data, dataSignature, layout, compact, isRtl, nodeLabels]);
+  }, [data, dataSignature, layout, compact, density, isRtl, nodeLabels, labelsSignature]);
 
   return (
-    <div className="relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">
+    <div
+      className={
+        isFullscreen
+          ? "relative w-full flex-1 min-h-0 rounded-2xl border border-border/60 bg-card/70 shadow-inner overflow-hidden"
+          : "relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden"
+      }
+    >
       {data.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground pointer-events-none">
           {emptyLabel}
@@ -297,6 +357,7 @@ export const OrganizationalChartCanvas = forwardRef<
       <div
         ref={containerRef}
         dir="ltr"
+        style={{ fontFamily: "var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)" }}
         className="w-full h-full cursor-grab active:cursor-grabbing [&_.svg-chart-container]:w-full [&_.svg-chart-container]:h-full"
       />
     </div>
