@@ -1292,6 +1292,8 @@ export function AdminOrgChart() {
                     divisionId: string;
                     deptNameFa: string;
                     deptNameEn: string;
+                    shortFa: string;
+                    shortEn: string;
                     titleFa: string;
                     titleEn: string;
                     department: string;
@@ -1299,12 +1301,15 @@ export function AdminOrgChart() {
                     tier: OrgTierLevel;
                     keywords: string[];
                     color: OrgCategoryColor;
+                    icon: React.ElementType;
                   }> = [
                     {
                       id: "coo",
                       divisionId: "plant_operations",
                       deptNameFa: "تولید و عملیات کارخانه",
                       deptNameEn: "Plant & Operations",
+                      shortFa: "تولید",
+                      shortEn: "COO",
                       titleFa: "معاونت اجرایی (COO)",
                       titleEn: "Executive Deputy (COO)",
                       department: "مدیریت ارشد و هیئت مدیره",
@@ -1312,12 +1317,15 @@ export function AdminOrgChart() {
                       tier: 1,
                       keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
                       color: "rose",
+                      icon: Factory,
                     },
                     {
                       id: "dr_mkt",
                       divisionId: "market_development",
                       deptNameFa: "توسعه بازار و فروش",
                       deptNameEn: "Market Development",
+                      shortFa: "فروش",
+                      shortEn: "MKT",
                       titleFa: "مدیر توسعه بازار",
                       titleEn: "Market Dev. Manager",
                       department: "توسعه بازار و فروش",
@@ -1325,12 +1333,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر توسعه بازار", "market development manager", "مدیر فروش"],
                       color: "teal",
+                      icon: Compass,
                     },
                     {
                       id: "dr_eng",
                       divisionId: "engineering",
                       deptNameFa: "مهندسی و طراحی",
                       deptNameEn: "Engineering & Design",
+                      shortFa: "مهندسی",
+                      shortEn: "ENG",
                       titleFa: "مدیر مهندسی",
                       titleEn: "Engineering Manager",
                       department: "مهندسی و طراحی",
@@ -1338,12 +1349,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر مهندسی", "engineering manager", "مدیر مهندسی و طراحی"],
                       color: "blue",
+                      icon: Cpu,
                     },
                     {
                       id: "dr_rnd",
                       divisionId: "rnd",
                       deptNameFa: "تحقیق و توسعه",
                       deptNameEn: "Research & Development",
+                      shortFa: "تحقیق",
+                      shortEn: "R&D",
                       titleFa: "مدیر تحقیق و توسعه",
                       titleEn: "R&D Manager",
                       department: "مهندسی و طراحی",
@@ -1351,12 +1365,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر تحقیق و توسعه", "r&d manager", "مدیر پژوهش"],
                       color: "violet",
+                      icon: Sparkles,
                     },
                     {
                       id: "dr_com",
                       divisionId: "commercial",
                       deptNameFa: "بازرگانی و تدارکات",
                       deptNameEn: "Commercial & Sourcing",
+                      shortFa: "بازرگانی",
+                      shortEn: "COM",
                       titleFa: "مدیر بازرگانی",
                       titleEn: "Commercial Manager",
                       department: "تدارکات، ساخت و خرید",
@@ -1364,12 +1381,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر بازرگانی", "commercial manager", "مدیر تدارکات"],
                       color: "orange",
+                      icon: Briefcase,
                     },
                     {
                       id: "dr_adm",
                       divisionId: "admin_finance",
                       deptNameFa: "اداری و مالی",
                       deptNameEn: "Admin & Finance",
+                      shortFa: "اداری",
+                      shortEn: "ADM",
                       titleFa: "مدیر اداری و مالی",
                       titleEn: "Admin & Finance Manager",
                       department: "مالی و اداری",
@@ -1377,12 +1397,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر اداری و مالی", "admin & finance manager", "مدیر مالی"],
                       color: "slate",
+                      icon: Building2,
                     },
                     {
                       id: "dr_pco",
                       divisionId: "planning_control",
                       deptNameFa: "برنامه‌ریزی و کنترل پروژه",
                       deptNameEn: "Project Planning",
+                      shortFa: "برنامه‌ریزی",
+                      shortEn: "PCO",
                       titleFa: "مدیر برنامه‌ریزی و کنترل پروژه",
                       titleEn: "Planning & Control Manager",
                       department: "برنامه‌ریزی و کنترل پروژه",
@@ -1390,12 +1413,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["مدیر برنامه‌ریزی و کنترل پروژه", "مدیر برنامه ریزی", "planning manager"],
                       color: "yellow",
+                      icon: Layers,
                     },
                     {
                       id: "dr_hse",
                       divisionId: "hse",
                       deptNameFa: "ایمنی و بهداشت",
                       deptNameEn: "Health & Safety (HSE)",
+                      shortFa: "ایمنی",
+                      shortEn: "HSE",
                       titleFa: "سرپرست ایمنی و بهداشت",
                       titleEn: "HSE Supervisor",
                       department: "ایمنی، بهداشت و محیط زیست",
@@ -1403,12 +1429,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["سرپرست ایمنی", "hse supervisor", "سرپرست ایمنی و بهداشت"],
                       color: "emerald",
+                      icon: HardHat,
                     },
                     {
                       id: "dr_qa",
                       divisionId: "quality_assurance",
                       deptNameFa: "تضمین کیفیت",
                       deptNameEn: "Quality Assurance (QA)",
+                      shortFa: "تضمین",
+                      shortEn: "QA",
                       titleFa: "سرپرست تضمین کیفیت",
                       titleEn: "QA Supervisor",
                       department: "تضمین کیفیت",
@@ -1416,12 +1445,15 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["سرپرست تضمین کیفیت", "qa supervisor", "تضمین کیفیت"],
                       color: "indigo",
+                      icon: ShieldCheck,
                     },
                     {
                       id: "dr_qc",
                       divisionId: "quality_control",
                       deptNameFa: "کنترل کیفیت",
                       deptNameEn: "Quality Control (QC)",
+                      shortFa: "کیفیت",
+                      shortEn: "QC",
                       titleFa: "سرپرست کنترل کیفیت",
                       titleEn: "QC Supervisor",
                       department: "کنترل کیفیت کارخانه",
@@ -1429,6 +1461,7 @@ export function AdminOrgChart() {
                       tier: 2,
                       keywords: ["سرپرست کنترل کیفیت", "qc supervisor", "کنترل کیفیت"],
                       color: "cyan",
+                      icon: FileSearch,
                     },
                   ];
 
@@ -1441,6 +1474,7 @@ export function AdminOrgChart() {
                           const colorStyle = DIVISION_COLOR_STYLES[dr.color];
                           const tStyle = getTierStyle(dr.tier);
                           const isSelected = selectedDivisionId === dr.divisionId && !viewAllDepts;
+                          const IconComp = dr.icon;
 
                           return (
                             <motion.div
@@ -1472,7 +1506,7 @@ export function AdminOrgChart() {
                               {/* Card */}
                               <div
                                 className={cn(
-                                  "w-full h-[146px] rounded-2xl border-2 relative overflow-hidden transition-colors duration-200 flex flex-col justify-center",
+                                  "w-full h-[156px] rounded-2xl border-2 relative overflow-hidden transition-colors duration-200 flex flex-col justify-center",
                                   colorStyle.border,
                                   isSelected
                                     ? cn(colorStyle.bg, "shadow-sm")
@@ -1489,7 +1523,7 @@ export function AdminOrgChart() {
                                   </div>
                                 )}
 
-                                {/* Collapsed minimal indicator (only visible when NOT active and NOT hovered) */}
+                                {/* Collapsed minimal indicator: Icon + Short Name (visible when NOT active and NOT hovered) */}
                                 {!isSelected && (
                                   <motion.div
                                     variants={{
@@ -1497,9 +1531,14 @@ export function AdminOrgChart() {
                                       animate: { opacity: 1 },
                                       hover: { opacity: 0, transition: { duration: 0.12 } },
                                     }}
-                                    className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-1.5 px-1"
+                                    className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-2 px-1"
                                   >
-                                    <div className={cn("size-2.5 rounded-full opacity-80", colorStyle.accent)} />
+                                    <div className={cn("size-8 rounded-xl border flex items-center justify-center", colorStyle.badge)}>
+                                      <IconComp className="size-4" />
+                                    </div>
+                                    <span className="text-[11px] font-medium text-foreground/80 truncate max-w-full px-1">
+                                      {isRtl ? dr.shortFa : dr.shortEn}
+                                    </span>
                                   </motion.div>
                                 )}
 
@@ -1511,12 +1550,12 @@ export function AdminOrgChart() {
                                     active: { opacity: 1, transition: { delay: 0.08, duration: 0.2 } },
                                     hover: { opacity: 1, transition: { delay: 0.1, duration: 0.2 } },
                                   }}
-                                  className="w-full h-full p-2.5 pt-3 flex flex-col justify-between text-center overflow-hidden"
+                                  className="w-full h-full p-3 pt-3.5 flex flex-col justify-between text-center overflow-hidden"
                                 >
                                   {/* Top: Department Name */}
-                                  <div className="w-full pb-1 border-b border-border/40">
+                                  <div className="w-full pb-1.5 border-b border-border/40">
                                     <span
-                                      className="text-[9px] font-bold text-muted-foreground uppercase truncate block whitespace-nowrap"
+                                      className="text-[11px] font-medium text-muted-foreground truncate block whitespace-nowrap"
                                       title={isRtl ? dr.deptNameFa : dr.deptNameEn}
                                     >
                                       {isRtl ? dr.deptNameFa : dr.deptNameEn}
@@ -1524,17 +1563,17 @@ export function AdminOrgChart() {
                                   </div>
 
                                   {/* Center: Tier badge & Role Title */}
-                                  <div className="flex flex-col items-center gap-1 my-auto px-1">
-                                    <Badge variant="outline" className={cn("text-[7px] font-bold px-1.5 py-0 whitespace-nowrap", tStyle.badge)}>
+                                  <div className="flex flex-col items-center gap-1.5 my-auto px-1">
+                                    <Badge variant="outline" className={cn("text-[9px] font-medium px-2 py-0 whitespace-nowrap", tStyle.badge)}>
                                       Tier {dr.tier}
                                     </Badge>
-                                    <span className="text-[11px] font-extrabold text-foreground leading-tight line-clamp-2">
+                                    <span className="text-xs sm:text-[13px] font-medium text-foreground leading-snug line-clamp-2">
                                       {isRtl ? dr.titleFa : dr.titleEn}
                                     </span>
                                   </div>
 
                                   {/* Bottom: Assigned person or Vacant */}
-                                  <div className="pt-1 border-t border-border/40 w-full flex justify-center items-center">
+                                  <div className="pt-1.5 border-t border-border/40 w-full flex justify-center items-center">
                                     {matched.length > 0 ? (
                                       <div
                                         onClick={(e) => {
@@ -1545,19 +1584,19 @@ export function AdminOrgChart() {
                                             position: dr.position,
                                           });
                                         }}
-                                        className="inline-flex items-center gap-1 ps-0.5 pe-1.5 py-0.5 h-5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[9px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                                        className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-6 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[11px] font-medium text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
                                         title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
                                       >
-                                        <Avatar className="size-3.5 rounded-full shrink-0">
+                                        <Avatar className="size-4 rounded-full shrink-0">
                                           {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
                                           <AvatarFallback
-                                            className="text-[7px] font-bold text-white uppercase"
+                                            className="text-[8px] font-medium text-white uppercase"
                                             style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
                                           >
                                             {getChartUserInitial(matched[0], isRtl)}
                                           </AvatarFallback>
                                         </Avatar>
-                                        <span className="truncate max-w-[110px] font-bold whitespace-nowrap">
+                                        <span className="truncate max-w-[120px] font-medium whitespace-nowrap">
                                           {formatChartPersonName(matched[0], locale, isRtl)}
                                         </span>
                                       </div>
@@ -1571,9 +1610,9 @@ export function AdminOrgChart() {
                                             position: dr.position,
                                           });
                                         }}
-                                        className="text-[9px] text-muted-foreground/60 hover:text-primary italic inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                                        className="text-[11px] font-normal text-muted-foreground/70 hover:text-primary inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                                       >
-                                        <UserPlus className="size-2.5" />
+                                        <UserPlus className="size-3" />
                                         <span>{isRtl ? "جایگاه خالی" : "Vacant"}</span>
                                       </button>
                                     )}
@@ -1591,6 +1630,7 @@ export function AdminOrgChart() {
                           const matched = matchUsersForKeywords(activeUsers, dr.keywords);
                           const colorStyle = DIVISION_COLOR_STYLES[dr.color];
                           const isSelected = selectedDivisionId === dr.divisionId && !viewAllDepts;
+                          const IconComp = dr.icon;
 
                           return (
                             <div
@@ -1600,20 +1640,29 @@ export function AdminOrgChart() {
                                 setViewAllDepts(false);
                               }}
                               className={cn(
-                                "p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between text-center relative transition-all",
+                                "p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between items-center text-center relative transition-all",
                                 colorStyle.border,
                                 isSelected ? cn(colorStyle.bg, "shadow-sm") : "bg-card opacity-85"
                               )}
                             >
-                              <span className="text-[9px] font-bold text-muted-foreground truncate">
-                                {isRtl ? dr.deptNameFa : dr.deptNameEn}
-                              </span>
-                              {isSelected && (
+                              {!isSelected ? (
+                                <div className="flex flex-col items-center gap-1.5 py-1">
+                                  <div className={cn("size-7 rounded-lg border flex items-center justify-center", colorStyle.badge)}>
+                                    <IconComp className="size-3.5" />
+                                  </div>
+                                  <span className="text-[11px] font-medium text-foreground/80 truncate">
+                                    {isRtl ? dr.shortFa : dr.shortEn}
+                                  </span>
+                                </div>
+                              ) : (
                                 <>
-                                  <span className="text-[11px] font-extrabold text-foreground leading-tight mt-1">
+                                  <span className="text-[11px] font-medium text-muted-foreground truncate max-w-full">
+                                    {isRtl ? dr.deptNameFa : dr.deptNameEn}
+                                  </span>
+                                  <span className="text-xs font-medium text-foreground leading-snug mt-1">
                                     {isRtl ? dr.titleFa : dr.titleEn}
                                   </span>
-                                  <div className="mt-1.5 pt-1 border-t border-border/30 text-[9px] font-bold text-primary truncate">
+                                  <div className="mt-1.5 pt-1 border-t border-border/30 w-full text-[11px] font-medium text-primary truncate">
                                     {matched.length > 0
                                       ? formatChartPersonName(matched[0], locale, isRtl)
                                       : isRtl ? "جایگاه خالی" : "Vacant"}
