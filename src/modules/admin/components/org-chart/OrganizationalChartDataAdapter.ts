@@ -14,7 +14,7 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   shareholder: ["سهامدار", "عضو مجمع", "مجمع سهامداران", "مجمع عمومی سهامداران", "shareholder"],
   chairman: ["رئیس هیئت مدیره", "رئیس هیئت", "chairman of the board", "chairman"],
   vice_chairman: ["نایب رئیس هیئت مدیره", "vice chairman"],
-  board_member: ["عضو هیئت مدیره", "هیئت مدیره", "هیئت‌مدیره", "سهامدار و عضو هیئت مدیره", "board member"],
+  board_member: ["عضو هیئت مدیره", "سهامدار و عضو هیئت مدیره", "board member"],
   ceo: ["مدیر عامل", "مدیرعامل", "managing director", "ceo", "chief executive officer"],
   executive_deputy: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
   vp_engineering: ["معاونت مهندسی و پژوهش", "معاون مهندسی و پژوهش", "vp of engineering"],
@@ -104,9 +104,12 @@ export function adaptOrganizationToD3Tree(
   const majorShareholderUsers = majorShareholderRole
     ? matchUsersForKeywords(activeUsers, getKeywordsForRole(majorShareholderRole))
     : [];
-  const otherShareholderUsers = (shareholdersDept?.roles || [])
-    .filter((r) => r.id !== "major_shareholder")
-    .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)));
+  const majorShareholderIds = new Set(majorShareholderUsers.map((u) => u.id));
+  const otherShareholderUsers = dedupeUsersById(
+    (shareholdersDept?.roles || [])
+      .filter((r) => r.id !== "major_shareholder")
+      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)))
+  ).filter((u) => !majorShareholderIds.has(u.id));
 
   const shareholderUsers = dedupeUsersById([
     ...majorShareholderUsers,
@@ -116,16 +119,28 @@ export function adaptOrganizationToD3Tree(
   const chairmanRole = boardDept?.roles?.find((r) => r.id === "chairman");
   const viceChairmanRole = boardDept?.roles?.find((r) => r.id === "vice_chairman");
   const chairmanUsers = chairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole)).slice(0, 1)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole))
+        .filter((u) => {
+          const t = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""}`.toLowerCase();
+          return !t.includes("نایب") && !t.includes("vice");
+        })
+        .slice(0, 1)
     : [];
+  const chairmanIds = new Set(chairmanUsers.map((u) => u.id));
   const viceChairmanUsers = viceChairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole)).slice(0, 1)
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole))
+        .filter((u) => !chairmanIds.has(u.id))
+        .slice(0, 1)
     : [];
+  const boardLeadershipIds = new Set([
+    ...chairmanUsers.map((u) => u.id),
+    ...viceChairmanUsers.map((u) => u.id),
+  ]);
   const otherBoardUsers = dedupeUsersById(
     (boardDept?.roles || [])
       .filter((r) => r.id !== "chairman" && r.id !== "vice_chairman")
       .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)))
-  );
+  ).filter((u) => !boardLeadershipIds.has(u.id));
 
   const boardUsers = dedupeUsersById([
     ...chairmanUsers,

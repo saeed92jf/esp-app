@@ -48,6 +48,7 @@ import {
   GripVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { api } from "@/services";
 import { useAdmin } from "../hooks/useAdmin";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { User } from "../types/admin.types";
@@ -964,28 +965,19 @@ export function AdminOrgChart() {
       const finalManager = requiresDirectManager
         ? customManagerName.trim() || suggestedManager
         : "";
-      const updatedUser: User = {
-        ...assignUser,
+      const updatePayload = {
         department: currentDeptObj.nameFa,
         jobTitle: targetPosition,
+        jobPosition: targetPosition,
         manager: finalManager,
         directManager: finalManager,
       };
+      const updatedUser: User = {
+        ...assignUser,
+        ...updatePayload,
+      };
 
-      const res = await fetch(`/api/admin/users/${assignUser.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          department: updatedUser.department,
-          jobTitle: updatedUser.jobTitle,
-          manager: updatedUser.manager,
-          directManager: updatedUser.directManager,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error(isRtl ? "خطا در برقراری ارتباط با سرور" : "Server response failed");
-      }
+      await api.admin.updateUser(assignUser.id, updatePayload);
 
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
 
@@ -995,7 +987,7 @@ export function AdminOrgChart() {
         const targetPosNorm = targetPosition.trim().toLowerCase();
         const previousHolders = activeUsers.filter((u) => {
           if (u.id === assignUser.id) return false;
-          const uJob = (u.jobTitle || "").trim();
+          const uJob = (u.jobTitle || u.jobPosition || "").trim();
           if (!uJob) return false;
           if (uJob.toLowerCase() === targetPosNorm) return true;
           const resolved = resolveOrganizationRole(uJob, u.department || "", liveDepartments);
@@ -1007,28 +999,24 @@ export function AdminOrgChart() {
         });
 
         if (previousHolders.length > 0) {
+          const clearedFields = {
+            department: "",
+            jobTitle: "",
+            jobPosition: "",
+            manager: "",
+            directManager: "",
+          };
           await Promise.allSettled(
             previousHolders.map((prevUser) =>
-              fetch(`/api/admin/users/${prevUser.id}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  department: "",
-                  jobTitle: "",
-                  manager: "",
-                  directManager: "",
-                }),
-              }).catch((err) => console.error("Clearing previous role holder failed:", err))
+              api.admin
+                .updateUser(prevUser.id, clearedFields)
+                .catch((err: unknown) => console.error("Clearing previous role holder failed:", err))
             )
           );
 
           const clearedIds = new Set(previousHolders.map((p) => p.id));
           setUsers((prev) =>
-            prev.map((u) =>
-              clearedIds.has(u.id)
-                ? { ...u, department: "", jobTitle: "", manager: "", directManager: "" }
-                : u
-            )
+            prev.map((u) => (clearedIds.has(u.id) ? { ...u, ...clearedFields } : u))
           );
         }
       }
@@ -1036,14 +1024,12 @@ export function AdminOrgChart() {
       if (requiresDirectManager && autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
         const managerDisplayName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);
         const subUpdates = affectedSubordinates.map((sub) =>
-          fetch(`/api/admin/users/${sub.id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
+          api.admin
+            .updateUser(sub.id, {
               manager: managerDisplayName,
               directManager: managerDisplayName,
-            }),
-          }).catch((err) => console.error("Subordinate cascade update failed:", err))
+            })
+            .catch((err: unknown) => console.error("Subordinate cascade update failed:", err))
         );
         await Promise.allSettled(subUpdates);
 
@@ -1087,19 +1073,12 @@ export function AdminOrgChart() {
       const updatedFields = {
         department: "",
         jobTitle: "",
+        jobPosition: "",
         manager: "",
         directManager: "",
       };
 
-      const res = await fetch(`/api/admin/users/${assignUser.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedFields),
-      });
-
-      if (!res.ok) {
-        throw new Error(isRtl ? "خطا در برقراری ارتباط با سرور" : "Server response failed");
-      }
+      await api.admin.updateUser(assignUser.id, updatedFields);
 
       const clearedUser: User = { ...assignUser, ...updatedFields };
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? clearedUser : u)));
