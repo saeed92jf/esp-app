@@ -7,7 +7,7 @@
     "dev:local": "next dev -H 0.0.0.0 -p 3000",
     "dev:network": "next dev -H 0.0.0.0 -p 3000",
     "dev:network:hmr": "next dev -H 0.0.0.0 -p 3000 --experimental-https",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start -H 0.0.0.0 -p 4000",
     "start:local": "next start -p 4000",
     "lint": "eslint",
