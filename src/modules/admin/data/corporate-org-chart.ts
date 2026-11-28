@@ -1767,51 +1767,72 @@ export function matchUsersForKeywords(users: User[], keywords: string[], require
     // Only active employees appear in the organizational chart
     if (!isOrgUserActive(u)) return false;
 
-    // If the user's jobTitle and jobPosition are both empty, they hold no position
-    const rawTitle = (u.jobTitle || u.jobPosition || "").trim();
-    if (!rawTitle) return false;
-
-    // If requiredDept is passed, verify user department alignment
-    if (requiredDept && u.department) {
-      const uDeptNorm = u.department.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
-      const reqDeptNorm = requiredDept.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
-      if (
-        uDeptNorm &&
-        reqDeptNorm &&
-        !uDeptNorm.includes(reqDeptNorm) &&
-        !reqDeptNorm.includes(uDeptNorm) &&
-        !reqDeptNorm.includes("مدیریت") &&
-        !uDeptNorm.includes("مدیریت")
-      ) {
-        return false;
+    // Build candidate (title, department) pairs from primary role + extraPositions
+    const candidates: Array<{ title: string; dept: string }> = [];
+    const rawPrimary = (u.jobTitle || u.jobPosition || "").trim();
+    if (rawPrimary) {
+      candidates.push({
+        title: `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
+          .toLowerCase()
+          .replace(/\s*\(x\d+\)/gi, "")
+          .replace(/[\u200c\s]+/g, " ")
+          .trim(),
+        dept: u.department || "",
+      });
+    }
+    if (Array.isArray(u.extraPositions)) {
+      for (const ep of u.extraPositions) {
+        if (ep?.position?.trim()) {
+          candidates.push({
+            title: ep.position
+              .toLowerCase()
+              .replace(/\s*\(x\d+\)/gi, "")
+              .replace(/[\u200c\s]+/g, " ")
+              .trim(),
+            dept: ep.department || "",
+          });
+        }
       }
     }
+    if (candidates.length === 0) return false;
 
-    const title = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""} ${u.jobPositionEn || ""}`
-      .toLowerCase()
-      .replace(/\s*\(x\d+\)/gi, "")
-      .replace(/[\u200c\s]+/g, " ")
-      .trim();
-    if (!title) return false;
+    return candidates.some(({ title, dept }) => {
+      if (!title) return false;
 
-    return keywords.some((kw) => {
-      const normKw = kw
-        .toLowerCase()
-        .replace(/\s*\(x\d+\)/gi, "")
-        .replace(/[\u200c\s]+/g, " ")
-        .trim();
-      if (!normKw) return false;
-
-      // 1. Direct continuous substring match in either direction
-      if (title.includes(normKw) || normKw.includes(title)) return true;
-
-      // 2. Tokenized match: all significant words of keyword appear in user's title
-      const kwTokens = normKw.split(" ").filter((w) => w.length >= 3);
-      if (kwTokens.length >= 2 && kwTokens.every((token) => title.includes(token))) {
-        return true;
+      if (requiredDept && dept) {
+        const uDeptNorm = dept.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
+        const reqDeptNorm = requiredDept.trim().toLowerCase().replace(/[\u200c\s]+/g, "");
+        if (
+          uDeptNorm &&
+          reqDeptNorm &&
+          !uDeptNorm.includes(reqDeptNorm) &&
+          !reqDeptNorm.includes(uDeptNorm) &&
+          !reqDeptNorm.includes("مدیریت") &&
+          !uDeptNorm.includes("مدیریت")
+        ) {
+          return false;
+        }
       }
 
-      return false;
+      return keywords.some((kw) => {
+        const normKw = kw
+          .toLowerCase()
+          .replace(/\s*\(x\d+\)/gi, "")
+          .replace(/[\u200c\s]+/g, " ")
+          .trim();
+        if (!normKw) return false;
+
+        // 1. Direct continuous substring match in either direction
+        if (title.includes(normKw) || normKw.includes(title)) return true;
+
+        // 2. Tokenized match: all significant words of keyword appear in user's title
+        const kwTokens = normKw.split(" ").filter((w) => w.length >= 3);
+        if (kwTokens.length >= 2 && kwTokens.every((token) => title.includes(token))) {
+          return true;
+        }
+
+        return false;
+      });
     });
   });
 }

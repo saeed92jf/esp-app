@@ -965,10 +965,44 @@ export function AdminOrgChart() {
       const finalManager = requiresDirectManager
         ? customManagerName.trim() || suggestedManager
         : "";
+      // Preserve dual-hatting roles across different departments (e.g. Shareholder + Board Member)
+      const allPositions: Array<{ department: string; position: string }> = [];
+      const existingPrimaryDept = (assignUser.department || "").trim();
+      const existingPrimaryPos = (assignUser.jobTitle || assignUser.jobPosition || "").trim();
+      if (existingPrimaryDept && existingPrimaryPos) {
+        allPositions.push({ department: existingPrimaryDept, position: existingPrimaryPos });
+      }
+      if (Array.isArray(assignUser.extraPositions)) {
+        for (const ep of assignUser.extraPositions) {
+          if (ep?.department?.trim() && ep?.position?.trim()) {
+            allPositions.push({
+              department: ep.department.trim(),
+              position: ep.position.trim(),
+            });
+          }
+        }
+      }
+
+      const targetDeptResolvedId = currentDeptObj.id;
+      const isDualHatTarget =
+        targetDeptResolvedId === "shareholders" || targetDeptResolvedId === "executive_board";
+
+      const preservedOtherPositions = allPositions.filter((p) => {
+        const pDeptId = resolveOrganizationDepartment(p.department, liveDepartments).id;
+        if (pDeptId === targetDeptResolvedId) return false;
+        // If assigning to a normal operational department, only preserve governance roles (shareholders/board)
+        if (!isDualHatTarget) {
+          return pDeptId === "shareholders" || pDeptId === "executive_board";
+        }
+        return true;
+      });
+
+      const primaryEntry = { department: currentDeptObj.nameFa, position: targetPosition };
       const updatePayload = {
-        department: currentDeptObj.nameFa,
-        jobTitle: targetPosition,
-        jobPosition: targetPosition,
+        department: primaryEntry.department,
+        jobTitle: primaryEntry.position,
+        jobPosition: primaryEntry.position,
+        extraPositions: preservedOtherPositions,
         manager: finalManager,
         directManager: finalManager,
       };
@@ -982,41 +1016,72 @@ export function AdminOrgChart() {
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
 
       // For single-holder roles (e.g. Chairman, Vice Chairman, CEO, Managers, Supervisors),
-      // clear the previous holder(s) so there are never duplicate holders for a unique role.
+      // clear only the conflicting role from previous holder(s), preserving any unrelated roles in extraPositions.
       if (!isMultiHolderRole && targetPosition.trim()) {
         const targetPosNorm = targetPosition.trim().toLowerCase();
-        const previousHolders = activeUsers.filter((u) => {
-          if (u.id === assignUser.id) return false;
-          const uJob = (u.jobTitle || u.jobPosition || "").trim();
-          if (!uJob) return false;
-          if (uJob.toLowerCase() === targetPosNorm) return true;
-          const resolved = resolveOrganizationRole(uJob, u.department || "", liveDepartments);
+        const matchesTargetRole = (posStr: string, deptStr: string) => {
+          const posTrim = posStr.trim();
+          if (!posTrim) return false;
+          if (posTrim.toLowerCase() === targetPosNorm) return true;
+          const resolved = resolveOrganizationRole(posTrim, deptStr, liveDepartments);
           return (
             selectedRoleDef.id !== "custom" &&
             resolved.id === selectedRoleDef.id &&
             resolved.departmentId === currentDeptObj.id
           );
+        };
+
+        const previousHolders = activeUsers.filter((u) => {
+          if (u.id === assignUser.id) return false;
+          const pPos = (u.jobTitle || u.jobPosition || "").trim();
+          if (matchesTargetRole(pPos, u.department || "")) return true;
+          return (u.extraPositions || []).some((ep) =>
+            matchesTargetRole(ep.position || "", ep.department || "")
+          );
         });
 
         if (previousHolders.length > 0) {
-          const clearedFields = {
-            department: "",
-            jobTitle: "",
-            jobPosition: "",
-            manager: "",
-            directManager: "",
-          };
           await Promise.allSettled(
-            previousHolders.map((prevUser) =>
-              api.admin
+            previousHolders.map((prevUser) => {
+              const remaining: Array<{ department: string; position: string }> = [];
+              const prevPrimaryPos = (prevUser.jobTitle || prevUser.jobPosition || "").trim();
+              if (
+                prevPrimaryPos &&
+                !matchesTargetRole(prevPrimaryPos, prevUser.department || "")
+              ) {
+                remaining.push({
+                  department: prevUser.department || "",
+                  position: prevPrimaryPos,
+                });
+              }
+              for (const ep of prevUser.extraPositions || []) {
+                if (
+                  ep?.position?.trim() &&
+                  !matchesTargetRole(ep.position, ep.department || "")
+                ) {
+                  remaining.push({
+                    department: ep.department || "",
+                    position: ep.position,
+                  });
+                }
+              }
+              const nextPrimary = remaining[0];
+              const nextExtra = remaining.slice(1);
+              const clearedFields = {
+                department: nextPrimary?.department || "",
+                jobTitle: nextPrimary?.position || "",
+                jobPosition: nextPrimary?.position || "",
+                extraPositions: nextExtra,
+                manager: nextPrimary ? prevUser.manager || "" : "",
+                directManager: nextPrimary ? prevUser.directManager || "" : "",
+              };
+              setUsers((prev) =>
+                prev.map((u) => (u.id === prevUser.id ? { ...u, ...clearedFields } : u))
+              );
+              return api.admin
                 .updateUser(prevUser.id, clearedFields)
-                .catch((err: unknown) => console.error("Clearing previous role holder failed:", err))
-            )
-          );
-
-          const clearedIds = new Set(previousHolders.map((p) => p.id));
-          setUsers((prev) =>
-            prev.map((u) => (clearedIds.has(u.id) ? { ...u, ...clearedFields } : u))
+                .catch((err: unknown) => console.error("Clearing previous role holder failed:", err));
+            })
           );
         }
       }
@@ -1070,12 +1135,37 @@ export function AdminOrgChart() {
 
     setIsSubmitting(true);
     try {
+      const removeDeptId = currentDeptObj.id;
+      const remainingPositions: Array<{ department: string; position: string }> = [];
+      const curPrimaryPos = (assignUser.jobTitle || assignUser.jobPosition || "").trim();
+      const curPrimaryDeptId = resolveOrganizationDepartment(
+        assignUser.department || "",
+        liveDepartments
+      ).id;
+      if (curPrimaryPos && curPrimaryDeptId !== removeDeptId) {
+        remainingPositions.push({
+          department: assignUser.department || "",
+          position: curPrimaryPos,
+        });
+      }
+      for (const ep of assignUser.extraPositions || []) {
+        const epDeptId = resolveOrganizationDepartment(ep.department || "", liveDepartments).id;
+        if (ep?.position?.trim() && epDeptId !== removeDeptId) {
+          remainingPositions.push({
+            department: ep.department || "",
+            position: ep.position,
+          });
+        }
+      }
+
+      const nextPrimary = remainingPositions[0];
       const updatedFields = {
-        department: "",
-        jobTitle: "",
-        jobPosition: "",
-        manager: "",
-        directManager: "",
+        department: nextPrimary?.department || "",
+        jobTitle: nextPrimary?.position || "",
+        jobPosition: nextPrimary?.position || "",
+        extraPositions: remainingPositions.slice(1),
+        manager: nextPrimary ? assignUser.manager || "" : "",
+        directManager: nextPrimary ? assignUser.directManager || "" : "",
       };
 
       await api.admin.updateUser(assignUser.id, updatedFields);
