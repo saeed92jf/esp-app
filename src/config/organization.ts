@@ -118,7 +118,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "eng_proc_manager", departmentId: "engineering", titleFa: "مدیر مهندسی فرآیند", titleEn: "Process Engineering Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
 
       // Unit 1: Package (پکیج)
-      { id: "eng_package", departmentId: "engineering", titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "eng_package", departmentId: "engineering", titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_mech_manager" },
       { id: "pkg_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک پکیج", titleEn: "Mech. Dep. Head (Package)", level: "supervisor", isManagerial: true, parentRoleId: "eng_package" },
       { id: "pkg_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک پکیج", titleEn: "Assistant (Package Mech)", level: "specialist", parentRoleId: "pkg_mech_head" },
       { id: "pkg_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک پکیج", titleEn: "Mech. Expert (Package)", level: "specialist", parentRoleId: "pkg_mech_head" },
@@ -133,7 +133,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "pkg_plc_sup", departmentId: "engineering", titleFa: "سرپرست PLC و اتوماسیون", titleEn: "PLC Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "eng_package" },
 
       // Unit 2: Mass Transfer / Separation (انتقال جرم و جداسازی)
-      { id: "eng_mass_transfer", departmentId: "engineering", titleFa: "مدیر واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "eng_mass_transfer", departmentId: "engineering", titleFa: "مدیر واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_mech_manager" },
       { id: "mt_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک انتقال جرم", titleEn: "Mech. Dep. Head (Mass Transfer)", level: "supervisor", isManagerial: true, parentRoleId: "eng_mass_transfer" },
       { id: "mt_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک انتقال جرم", titleEn: "Assistant (Mass Transfer Mech)", level: "specialist", parentRoleId: "mt_mech_head" },
       { id: "mt_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک انتقال جرم", titleEn: "Mech. Expert (Mass Transfer)", level: "specialist", parentRoleId: "mt_mech_head" },
@@ -141,7 +141,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "mt_proc_expert", departmentId: "engineering", titleFa: "کارشناس فرآیند انتقال جرم", titleEn: "Process Expert (Mass Transfer)", level: "specialist", parentRoleId: "mt_proc_head" },
 
       // Unit 3: Reactor Int. / Filtration (تجهیزات داخلی راکتور / فیلتراسیون)
-      { id: "eng_reactor_filtration", departmentId: "engineering", titleFa: "مدیر واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "eng_reactor_filtration", departmentId: "engineering", titleFa: "مدیر واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_mech_manager" },
       { id: "rf_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک راکتور و فیلتراسیون", titleEn: "Mech. Dep. Head (Reactor/Filtration)", level: "supervisor", isManagerial: true, parentRoleId: "eng_reactor_filtration" },
       { id: "rf_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک راکتور و فیلتراسیون", titleEn: "Assistant (Reactor/Filtration Mech)", level: "specialist", parentRoleId: "rf_mech_head" },
       { id: "rf_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک راکتور و فیلتراسیون", titleEn: "Mech. Expert (Reactor/Filtration)", level: "specialist", parentRoleId: "rf_mech_head" },
