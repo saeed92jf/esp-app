@@ -46,6 +46,11 @@ export interface OrgChartNodeData {
   subtitleFa?: string;
   subtitleEn?: string;
   memberLines?: string[];
+  memberDetails?: Array<{
+    user: User;
+    roleTitleFa: string;
+    roleTitleEn: string;
+  }>;
 }
 
 export interface OrgChartNodeRenderLabels {

@@ -171,33 +171,51 @@ export function OrganizationalChartDetails({
                 <Users className="size-3.5 text-primary" />
                 {labels.assignedStaffLabel} ({node.matchedUsers.length})
               </span>
-              <div className="flex flex-wrap gap-2">
-                {node.matchedUsers.map((u) => (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => {
-                      onOpenChange(false);
-                      onAssignPosition({
-                        user: u,
-                        department: node.departmentNameFa,
-                        position: node.titleFa,
-                      });
-                    }}
-                    className="inline-flex items-center gap-2 ps-1.5 pe-3 py-1 rounded-full bg-background border border-border/60 hover:border-primary/60 text-xs font-medium text-foreground cursor-pointer transition-all"
-                  >
-                    <Avatar className="size-5 rounded-full shrink-0">
-                      {u.avatar && <AvatarImage src={u.avatar} />}
-                      <AvatarFallback
-                        className="text-[9px] font-bold text-white"
-                        style={{ backgroundColor: getNodeAvatarColor(u) }}
-                      >
-                        {getNodeUserInitial(u, isRtl)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span>{formatNodePersonName(u, locale, isRtl)}</span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(node.memberDetails && node.memberDetails.length > 0
+                  ? node.memberDetails
+                  : node.matchedUsers.map((u) => ({
+                      user: u,
+                      roleTitleFa: u.jobTitle || node.titleFa,
+                      roleTitleEn: node.titleEn,
+                    }))
+                ).map((item, idx) => {
+                  const u = item.user;
+                  const roleLabel = isRtl ? item.roleTitleFa : item.roleTitleEn;
+                  return (
+                    <button
+                      key={`${u.id}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onAssignPosition({
+                          user: u,
+                          department: node.departmentNameFa,
+                          position: item.roleTitleFa || node.titleFa,
+                        });
+                      }}
+                      className="flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border/60 hover:border-primary/60 text-start cursor-pointer transition-all"
+                    >
+                      <Avatar className="size-8 rounded-lg shrink-0 border border-border/40">
+                        {u.avatar && <AvatarImage src={u.avatar} />}
+                        <AvatarFallback
+                          className="text-[10px] font-bold text-white rounded-lg"
+                          style={{ backgroundColor: getNodeAvatarColor(u) }}
+                        >
+                          {getNodeUserInitial(u, isRtl)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold text-primary truncate">
+                          {roleLabel}
+                        </p>
+                        <p className="text-xs font-medium text-foreground truncate">
+                          {formatNodePersonName(u, locale, isRtl)}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

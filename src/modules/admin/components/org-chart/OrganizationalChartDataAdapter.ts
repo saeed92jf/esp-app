@@ -202,6 +202,18 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: shareholdersSummaryName,
     memberLines: shareholderLines,
+    memberDetails: [
+      ...majorShareholderUsers.map((u) => ({
+        user: u,
+        roleTitleFa: majorShareholderRole?.titleFa || "سهامدار عمده",
+        roleTitleEn: majorShareholderRole?.titleEn || "Major Shareholder",
+      })),
+      ...otherShareholderUsers.map((u) => ({
+        user: u,
+        roleTitleFa: u.jobTitle || "سهامدار",
+        roleTitleEn: "Shareholder",
+      })),
+    ],
     fullNameFa: primaryShareholder?.fullNameFa,
     fullNameEn: primaryShareholder?.fullName || primaryShareholder?.name,
     avatarUrl: primaryShareholder?.avatar,
@@ -233,6 +245,23 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: boardSummaryName,
     memberLines: boardLines,
+    memberDetails: [
+      ...chairmanUsers.map((u) => ({
+        user: u,
+        roleTitleFa: chairmanRole?.titleFa || "رئیس هیئت مدیره",
+        roleTitleEn: chairmanRole?.titleEn || "Chairman of the Board",
+      })),
+      ...viceChairmanUsers.map((u) => ({
+        user: u,
+        roleTitleFa: viceChairmanRole?.titleFa || "نایب رئیس هیئت مدیره",
+        roleTitleEn: viceChairmanRole?.titleEn || "Vice Chairman",
+      })),
+      ...otherBoardUsers.map((u) => ({
+        user: u,
+        roleTitleFa: u.jobTitle || "عضو هیئت مدیره",
+        roleTitleEn: "Board Member",
+      })),
+    ],
     fullNameFa: primaryBoardMember?.fullNameFa,
     fullNameEn: primaryBoardMember?.fullName || primaryBoardMember?.name,
     avatarUrl: primaryBoardMember?.avatar,
@@ -281,6 +310,18 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: ceoOfficeLines.join(" • "),
     memberLines: ceoOfficeLines,
+    memberDetails: [
+      ...ceoOfficeHeadUsers.map((u) => ({
+        user: u,
+        roleTitleFa: ceoOfficeHeadRole?.titleFa || "رئیس دفتر مدیر عامل",
+        roleTitleEn: ceoOfficeHeadRole?.titleEn || "Head of CEO Office",
+      })),
+      ...ceoAssistantUsers.map((u) => ({
+        user: u,
+        roleTitleFa: ceoAssistantRole?.titleFa || "دستیار مدیرعامل",
+        roleTitleEn: ceoAssistantRole?.titleEn || "CEO Assistant",
+      })),
+    ],
     avatarUrl: ceoOfficeStaffUsers[0]?.avatar,
     avatarColor: getNodeAvatarColor(ceoOfficeStaffUsers[0]),
     avatarInitial: ceoOfficeStaffUsers[0] ? getNodeUserInitial(ceoOfficeStaffUsers[0], isRtl) : "د",
@@ -290,14 +331,22 @@ export function adaptOrganizationToD3Tree(
     departmentDef: ceoOfficeDept,
   });
 
-  // Consolidated Card: معاونت‌ها (each deputy role on its own line) alongside CEO
+  // Consolidated Card: معاونت‌ها (each deputy role on its own line) directly under CEO
   if (deputiesDept && deputiesDept.roles.length > 0) {
     const deputyLines: string[] = [];
     const deputyAllUsers: User[] = [];
+    const deputyDetails: Array<{ user: User; roleTitleFa: string; roleTitleEn: string }> = [];
     for (const r of deputiesDept.roles) {
       seenIds.add(r.id);
       const rUsers = matchUsersForKeywords(activeUsers, getKeywordsForRole(r));
       deputyAllUsers.push(...rUsers);
+      for (const u of rUsers) {
+        deputyDetails.push({
+          user: u,
+          roleTitleFa: r.titleFa,
+          roleTitleEn: r.titleEn || r.titleFa,
+        });
+      }
       const roleLabel = isRtl ? r.titleFa : r.titleEn;
       const namesText = rUsers.length > 0 ? joinNames(rUsers) : isRtl ? "بلاتصدی" : "Vacant";
       deputyLines.push(`${roleLabel}: ${namesText}`);
@@ -320,6 +369,7 @@ export function adaptOrganizationToD3Tree(
       isStructuralGroup: true,
       fullName: deputyLines.join(" • "),
       memberLines: deputyLines,
+      memberDetails: deputyDetails,
       avatarUrl: dedupedDeputies[0]?.avatar,
       avatarColor: getNodeAvatarColor(dedupedDeputies[0]),
       avatarInitial: dedupedDeputies[0] ? getNodeUserInitial(dedupedDeputies[0], isRtl) : "م",
