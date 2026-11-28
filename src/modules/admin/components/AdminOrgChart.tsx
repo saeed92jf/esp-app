@@ -1195,14 +1195,14 @@ export function AdminOrgChart() {
                 reportingNote={isRtl ? "خط گزارش‌دهی مستقیم (Solid Line)" : "Direct Reporting (Solid Line)"}
                 onAssign={() =>
                   handleOpenAssignModal({
-                    department: "مدیریت ارشد و هیئت مدیره",
+                    department: "هیئت مدیره",
                     position: "رئیس هیئت مدیره",
                   })
                 }
                 onSelectUser={(u) =>
                   handleOpenAssignModal({
                     user: u,
-                    department: "مدیریت ارشد و هیئت مدیره",
+                    department: "هیئت مدیره",
                     position: "رئیس هیئت مدیره",
                   })
                 }
@@ -1226,14 +1226,14 @@ export function AdminOrgChart() {
                     reportingNote={isRtl ? "گزارش‌دهی مستقیم به رئیس هیئت مدیره" : "Reports to Chairman"}
                     onAssign={() =>
                       handleOpenAssignModal({
-                        department: "مدیریت ارشد و هیئت مدیره",
+                        department: "دفتر مدیر عامل",
                         position: "مدیر عامل",
                       })
                     }
                     onSelectUser={(u) =>
                       handleOpenAssignModal({
                         user: u,
-                        department: "مدیریت ارشد و هیئت مدیره",
+                        department: "دفتر مدیر عامل",
                         position: "مدیر عامل",
                       })
                     }
@@ -1254,7 +1254,7 @@ export function AdminOrgChart() {
                           dir={isRtl ? "rtl" : "ltr"}
                           onClick={() =>
                             handleOpenAssignModal({
-                              department: "مدیریت ارشد و هیئت مدیره",
+                              department: "دفتر مدیر عامل",
                               position: ceoOfficeUnit.titleFa,
                             })
                           }
@@ -1280,7 +1280,7 @@ export function AdminOrgChart() {
                                   e.stopPropagation();
                                   handleOpenAssignModal({
                                     user: matched[0],
-                                    department: "مدیریت ارشد و هیئت مدیره",
+                                    department: "دفتر مدیر عامل",
                                     position: ceoOfficeUnit.titleFa,
                                   });
                                 }}
@@ -1331,7 +1331,7 @@ export function AdminOrgChart() {
                                   dir={isRtl ? "rtl" : "ltr"}
                                   onClick={() =>
                                     handleOpenAssignModal({
-                                      department: "مدیریت ارشد و هیئت مدیره",
+                                      department: "دفتر مدیر عامل",
                                       position: unit.titleFa,
                                     })
                                   }
@@ -1357,7 +1357,7 @@ export function AdminOrgChart() {
                                           e.stopPropagation();
                                           handleOpenAssignModal({
                                             user: matched[0],
-                                            department: "مدیریت ارشد و هیئت مدیره",
+                                            department: "دفتر مدیر عامل",
                                             position: unit.titleFa,
                                           });
                                         }}
@@ -1401,7 +1401,7 @@ export function AdminOrgChart() {
                         key={unit.id}
                         onClick={() =>
                           handleOpenAssignModal({
-                            department: "مدیریت ارشد و هیئت مدیره",
+                            department: "دفتر مدیر عامل",
                             position: unit.titleFa,
                           })
                         }
@@ -1466,7 +1466,7 @@ export function AdminOrgChart() {
                         shortEn: "COO",
                         titleFa: "معاونت اجرایی (COO)",
                         titleEn: "Executive Deputy (COO)",
-                        department: "مدیریت ارشد و هیئت مدیره",
+                        department: "دفتر مدیر عامل",
                         position: "معاونت اجرایی",
                         tier: 1,
                         keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
@@ -2048,7 +2048,9 @@ export function AdminOrgChart() {
 
                 const getLiveDeptIcon = (deptId: string): React.ComponentType<{ className?: string }> => {
                   switch (deptId) {
+                    case "shareholders": return Scale;
                     case "executive_board": return Crown;
+                    case "ceo_office": return ShieldCheck;
                     case "engineering": return Cpu;
                     case "project_control": return Layers;
                     case "admin_hr": return Users;
@@ -3535,7 +3537,7 @@ function CorporateDepartmentRegistryCard({
     [filteredRoles, effectiveParentMap]
   );
 
-  const isProtectedDept = dept.id === "executive_board";
+  const isProtectedDept = ["executive_board", "shareholders", "ceo_office"].includes(dept.id);
 
   const renderTreeRole = (role: OrganizationRoleDefinition, depth: number): React.ReactNode => {
     const children = filteredRoles.filter((r) => effectiveParentMap.get(r.id) === role.id);
