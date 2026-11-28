@@ -1073,97 +1073,162 @@ export function AdminOrgChart() {
                     }
                   />
 
-                  {/* ── Lateral Advisory Units: Connected to the RIGHT side of CEO in English/LTR ── */}
-                  <div
-                    className={cn(
-                      "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
-                      isRtl
-                        ? "right-full flex-row-reverse pe-0"
-                        : "left-full flex-row ps-0"
-                    )}
-                  >
-                    {/* Horizontal connection stem directly from the CEO card side */}
-                    <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
-
-                    {/* Vertical distributor bus & 3 advisory cards */}
-                    <div className="relative flex flex-col justify-between gap-2.5 py-1">
-                      {/* Vertical bus line connecting the 3 advisory cards */}
+                  {/* ── LEFT side: Head of CEO Office (مسئول دفتر) ── */}
+                  {(() => {
+                    const ceoOfficeUnit = ADVISORY_STAFF_UNITS.find((u) => u.id === "head_of_ceo_office");
+                    if (!ceoOfficeUnit) return null;
+                    const matched = matchUsersForKeywords(activeUsers, ceoOfficeUnit.matchKeywords);
+                    const tStyle = getTierStyle(ceoOfficeUnit.tier);
+                    return (
                       <div
                         className={cn(
-                          "absolute top-[28px] bottom-[28px] w-0 border-s-2 border-dashed border-slate-400 dark:border-slate-500",
-                          isRtl ? "end-0" : "start-0"
+                          "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
+                          isRtl
+                            ? "left-full flex-row ps-0"
+                            : "right-full flex-row-reverse pe-0"
                         )}
-                      />
-
-                      {ADVISORY_STAFF_UNITS.map((unit) => {
-                        const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
-                        const tStyle = getTierStyle(unit.tier);
-                        return (
-                          <div key={unit.id} className="relative flex items-center">
-                            {/* Horizontal branch line from vertical bus to card */}
-                            <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
-
-                            <div
-                              onClick={() =>
-                                handleOpenAssignModal({
-                                  department: "مدیریت ارشد و هیئت مدیره",
-                                  position: unit.titleFa,
-                                })
-                              }
-                              className="w-[225px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
-                            >
-                              <div>
-                                <div className="flex items-center justify-between gap-1 mb-0.5">
-                                  <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
-                                    {isRtl ? unit.titleFa : unit.titleEn}
-                                  </span>
-                                  <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
-                                    {tStyle.short}
-                                  </Badge>
-                                </div>
-                                <p className="text-[10px] text-muted-foreground line-clamp-1">
-                                  {isRtl ? unit.subtitleFa : unit.subtitleEn}
-                                </p>
-                              </div>
-
-                              <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
-                                {matched.length > 0 ? (
-                                  <div
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleOpenAssignModal({
-                                        user: matched[0],
-                                        department: "مدیریت ارشد و هیئت مدیره",
-                                        position: unit.titleFa,
-                                      });
-                                    }}
-                                    className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
-                                    title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
-                                  >
-                                    <Avatar className="size-4 rounded-full shrink-0">
-                                      {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
-                                      <AvatarFallback
-                                        className="text-[8px] font-bold text-white uppercase"
-                                        style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
-                                      >
-                                        {getChartUserInitial(matched[0], isRtl)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <span className="truncate max-w-[120px] font-bold">
-                                      {formatChartPersonName(matched[0], locale, isRtl)}
-                                    </span>
-                                  </div>
-                                ) : (
-                                  <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
-                                )}
-                                <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
-                              </div>
+                      >
+                        {/* Horizontal stem */}
+                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                        <div
+                          onClick={() =>
+                            handleOpenAssignModal({
+                              department: "مدیریت ارشد و هیئت مدیره",
+                              position: ceoOfficeUnit.titleFa,
+                            })
+                          }
+                          className="w-[210px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-1 mb-0.5">
+                              <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}>
+                                {isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}
+                              </span>
+                              <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                                {tStyle.short}
+                              </Badge>
                             </div>
+                            <p className="text-[10px] text-muted-foreground line-clamp-1">
+                              {isRtl ? ceoOfficeUnit.subtitleFa : ceoOfficeUnit.subtitleEn}
+                            </p>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+                          <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
+                            {matched.length > 0 ? (
+                              <div
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenAssignModal({
+                                    user: matched[0],
+                                    department: "مدیریت ارشد و هیئت مدیره",
+                                    position: ceoOfficeUnit.titleFa,
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                              >
+                                <Avatar className="size-4 rounded-full shrink-0">
+                                  {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                  <AvatarFallback className="text-[8px] font-bold text-white uppercase" style={{ backgroundColor: getUserAvatarColor(matched[0]) }}>
+                                    {getChartUserInitial(matched[0], isRtl)}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <span className="truncate max-w-[110px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
+                            )}
+                            <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* ── RIGHT side: Auditing Firm + Consultants ── */}
+                  {(() => {
+                    const rightUnits = ADVISORY_STAFF_UNITS.filter((u) => u.id !== "head_of_ceo_office");
+                    return (
+                      <div
+                        className={cn(
+                          "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
+                          isRtl
+                            ? "right-full flex-row-reverse pe-0"
+                            : "left-full flex-row ps-0"
+                        )}
+                      >
+                        {/* Horizontal connection stem */}
+                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+
+                        {/* Vertical distributor bus & 2 advisory cards */}
+                        <div className="relative flex flex-col justify-between gap-2.5 py-1">
+                          {/* Vertical bus line */}
+                          <div
+                            className={cn(
+                              "absolute top-[28px] bottom-[28px] w-0 border-s-2 border-dashed border-slate-400 dark:border-slate-500",
+                              isRtl ? "end-0" : "start-0"
+                            )}
+                          />
+                          {rightUnits.map((unit) => {
+                            const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
+                            const tStyle = getTierStyle(unit.tier);
+                            return (
+                              <div key={unit.id} className="relative flex items-center">
+                                <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                                <div
+                                  onClick={() =>
+                                    handleOpenAssignModal({
+                                      department: "مدیریت ارشد و هیئت مدیره",
+                                      position: unit.titleFa,
+                                    })
+                                  }
+                                  className="w-[210px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                >
+                                  <div>
+                                    <div className="flex items-center justify-between gap-1 mb-0.5">
+                                      <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
+                                        {isRtl ? unit.titleFa : unit.titleEn}
+                                      </span>
+                                      <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                                        {tStyle.short}
+                                      </Badge>
+                                    </div>
+                                    <p className="text-[10px] text-muted-foreground line-clamp-1">
+                                      {isRtl ? unit.subtitleFa : unit.subtitleEn}
+                                    </p>
+                                  </div>
+                                  <div className="mt-1.5 pt-1.5 border-t border-border/30 flex items-center justify-between text-[10px]">
+                                    {matched.length > 0 ? (
+                                      <div
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleOpenAssignModal({
+                                            user: matched[0],
+                                            department: "مدیریت ارشد و هیئت مدیره",
+                                            position: unit.titleFa,
+                                          });
+                                        }}
+                                        className="inline-flex items-center gap-1.5 ps-1 pe-2 py-0.5 h-5.5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[10px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                                      >
+                                        <Avatar className="size-4 rounded-full shrink-0">
+                                          {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                          <AvatarFallback className="text-[8px] font-bold text-white uppercase" style={{ backgroundColor: getUserAvatarColor(matched[0]) }}>
+                                            {getChartUserInitial(matched[0], isRtl)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        <span className="truncate max-w-[110px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
+                                      </div>
+                                    ) : (
+                                      <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
+                                    )}
+                                    <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1382,7 +1447,7 @@ export function AdminOrgChart() {
                           <div
                             className={cn(
                               "w-0.5 h-4 transition-colors duration-200",
-                              isSelected ? "bg-primary" : "bg-border group-hover:bg-primary/50"
+                              isSelected ? colorStyle.accent : "bg-border group-hover:bg-primary/40"
                             )}
                           />
 
@@ -1395,10 +1460,9 @@ export function AdminOrgChart() {
                             className={cn(
                               "w-full h-[155px] p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between text-center relative select-none",
                               "transition-all duration-200 ease-out",
-                              colorStyle.border,
                               isSelected
-                                ? "ring-2 ring-primary ring-offset-1 ring-offset-background bg-primary/10 border-primary shadow-md -translate-y-1 z-10 font-bold"
-                                : "bg-card hover:bg-card/90 hover:border-primary/60 hover:shadow-md hover:-translate-y-1 shadow-2xs"
+                                ? cn(colorStyle.border, colorStyle.bg, "shadow-sm -translate-y-0.5 z-10")
+                                : cn(colorStyle.border, "bg-card hover:bg-card/90 hover:border-primary/50 hover:shadow-sm hover:-translate-y-0.5 shadow-2xs opacity-80 hover:opacity-100")
                             )}
                           >
                             {/* Top: Department Name */}
@@ -1467,9 +1531,9 @@ export function AdminOrgChart() {
                               )}
                             </div>
 
-                            {/* Selected Arrow Indicator */}
+                            {/* Selected Indicator - subtle bottom accent */}
                             {isSelected && (
-                              <div className="absolute -bottom-2 start-1/2 -translate-x-1/2 size-3.5 rotate-45 bg-primary/20 border-e-2 border-b-2 border-primary z-20" />
+                              <div className={cn("absolute bottom-0 start-0 end-0 h-0.5 rounded-b-2xl", colorStyle.accent)} />
                             )}
                           </div>
                         </div>
