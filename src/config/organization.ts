@@ -59,27 +59,20 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     nameEn: "Engineering & Design",
     badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
     roles: [
-      { id: "eng_manager", departmentId: "engineering", titleFa: "مدیر دپارتمان مهندسی", titleEn: "Engineering Department Manager", level: "management", isManagerial: true },
-      { id: "mech_manager", departmentId: "engineering", titleFa: "مدیر مهندسی مکانیک", titleEn: "Mechanical Engineering Manager", level: "management", isManagerial: true },
+      { id: "eng_manager", departmentId: "engineering", titleFa: "مدیر مهندسی", titleEn: "Engineering Manager", level: "management", isManagerial: true },
+      // Mechanics Sub-section (سرپرستی مکانیک)
+      { id: "mech_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی مکانیک", titleEn: "Mechanical Engineering Supervisor", level: "supervisor", isManagerial: true },
       { id: "sr_mech_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد مهندسی مکانیک", titleEn: "Senior Mechanical Engineer", level: "specialist" },
       { id: "mech_engineer", departmentId: "engineering", titleFa: "کارشناس مهندسی مکانیک", titleEn: "Mechanical Engineer", level: "specialist" },
-      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist" },
       { id: "cad_designer", departmentId: "engineering", titleFa: "طراح و نقشه‌کش صنعتی", titleEn: "Industrial Design & CAD Specialist", level: "specialist" },
+      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist" },
       { id: "graphic_designer", departmentId: "engineering", titleFa: "طراح و گرافیست", titleEn: "Graphic Designer", level: "specialist" },
-    ],
-  },
-  {
-    id: "process_engineering",
-    code: "PROC",
-    nameFa: "مهندسی فرآیند",
-    nameEn: "Process Engineering",
-    badgeClass: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
-    roles: [
-      { id: "proc_manager", departmentId: "process_engineering", titleFa: "مدیر مهندسی فرآیند", titleEn: "Process Engineering Manager", level: "management", isManagerial: true },
-      { id: "sr_proc_engineer", departmentId: "process_engineering", titleFa: "کارشناس ارشد فرآیند", titleEn: "Senior Process Engineer", level: "specialist" },
-      { id: "proc_engineer", departmentId: "process_engineering", titleFa: "مهندس فرآیند", titleEn: "Process Engineer", level: "specialist" },
-      { id: "proc_specialist", departmentId: "process_engineering", titleFa: "کارشناس فرآیند", titleEn: "Process Specialist", level: "specialist" },
-      { id: "filtration_specialist", departmentId: "process_engineering", titleFa: "کارشناس فیلتراسیون", titleEn: "Filtration Specialist", level: "specialist" },
+      // Process Sub-section (سرپرستی پروسس / فرآیند)
+      { id: "proc_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی فرآیند", titleEn: "Process Engineering Supervisor", level: "supervisor", isManagerial: true },
+      { id: "sr_proc_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد فرآیند", titleEn: "Senior Process Engineer", level: "specialist" },
+      { id: "proc_engineer", departmentId: "engineering", titleFa: "مهندس فرآیند", titleEn: "Process Engineer", level: "specialist" },
+      { id: "proc_specialist", departmentId: "engineering", titleFa: "کارشناس فرآیند", titleEn: "Process Specialist", level: "specialist" },
+      { id: "filtration_specialist", departmentId: "engineering", titleFa: "کارشناس فیلتراسیون", titleEn: "Filtration Specialist", level: "specialist" },
     ],
   },
   {
@@ -387,7 +380,12 @@ export function resolveOrganizationDepartment(
       clean.includes(d.nameFa.toLowerCase()) ||
       clean.includes(d.id.toLowerCase())
   );
-  return found || depts[1] || depts[0] || ORGANIZATION_DEPARTMENTS[1];
+  if (found) return found;
+  if (clean.includes("فرآیند") || clean.includes("پروسس") || clean.includes("process")) {
+    const eng = depts.find((d) => d.id === "engineering");
+    if (eng) return eng;
+  }
+  return depts[1] || depts[0] || ORGANIZATION_DEPARTMENTS[1];
 }
 
 /**
