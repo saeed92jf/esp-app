@@ -1115,7 +1115,7 @@ export function AdminOrgChart() {
                     }
                   />
 
-                  {/* ── LEFT side: Head of CEO Office (مسئول دفتر) ── */}
+                  {/* ── Physical LEFT side of CEO: Head of CEO Office (مسئول دفتر) ── */}
                   {(() => {
                     const ceoOfficeUnit = ADVISORY_STAFF_UNITS.find((u) => u.id === "head_of_ceo_office");
                     if (!ceoOfficeUnit) return null;
@@ -1123,30 +1123,25 @@ export function AdminOrgChart() {
                     const tStyle = getTierStyle(ceoOfficeUnit.tier);
                     return (
                       <div
-                        className={cn(
-                          "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
-                          isRtl
-                            ? "left-full flex-row ps-0"
-                            : "right-full flex-row-reverse pe-0"
-                        )}
+                        dir="ltr"
+                        className="hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 right-full z-20 select-none"
                       >
-                        {/* Horizontal stem */}
-                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
                         <div
+                          dir={isRtl ? "rtl" : "ltr"}
                           onClick={() =>
                             handleOpenAssignModal({
                               department: "مدیریت ارشد و هیئت مدیره",
                               position: ceoOfficeUnit.titleFa,
                             })
                           }
-                          className="w-[210px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                          className="w-[215px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-1 mb-0.5">
                               <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}>
                                 {isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}
                               </span>
-                              <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                              <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0 shrink-0", tStyle.badge)}>
                                 {tStyle.short}
                               </Badge>
                             </div>
@@ -1173,7 +1168,7 @@ export function AdminOrgChart() {
                                     {getChartUserInitial(matched[0], isRtl)}
                                   </AvatarFallback>
                                 </Avatar>
-                                <span className="truncate max-w-[110px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
+                                <span className="truncate max-w-[125px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
                               </div>
                             ) : (
                               <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
@@ -1181,55 +1176,49 @@ export function AdminOrgChart() {
                             <UserPlus className="size-3 text-muted-foreground/40 hover:text-primary transition-colors" />
                           </div>
                         </div>
+                        {/* Horizontal stem connecting card to CEO left edge */}
+                        <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
                       </div>
                     );
                   })()}
 
-                  {/* ── RIGHT side: Auditing Firm + Consultants ── */}
+                  {/* ── Physical RIGHT side of CEO: Auditing Firm + Consultants ── */}
                   {(() => {
                     const rightUnits = ADVISORY_STAFF_UNITS.filter((u) => u.id !== "head_of_ceo_office");
                     return (
                       <div
-                        className={cn(
-                          "hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 z-20 select-none",
-                          isRtl
-                            ? "right-full flex-row-reverse pe-0"
-                            : "left-full flex-row ps-0"
-                        )}
+                        dir="ltr"
+                        className="hidden lg:flex items-center absolute top-1/2 -translate-y-1/2 left-full z-20 select-none"
                       >
-                        {/* Horizontal connection stem */}
+                        {/* Horizontal connection stem from CEO right edge */}
                         <div className="w-8 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
 
                         {/* Vertical distributor bus & 2 advisory cards */}
                         <div className="relative flex flex-col justify-between gap-2.5 py-1">
-                          {/* Vertical bus line */}
-                          <div
-                            className={cn(
-                              "absolute top-[28px] bottom-[28px] w-0 border-s-2 border-dashed border-slate-400 dark:border-slate-500",
-                              isRtl ? "end-0" : "start-0"
-                            )}
-                          />
+                          {/* Vertical bus line aligned to card centers */}
+                          <div className="absolute top-[46px] bottom-[46px] left-0 w-0 border-l-2 border-dashed border-slate-400 dark:border-slate-500" />
                           {rightUnits.map((unit) => {
                             const matched = matchUsersForKeywords(activeUsers, unit.matchKeywords);
                             const tStyle = getTierStyle(unit.tier);
                             return (
                               <div key={unit.id} className="relative flex items-center">
-                                <div className="w-4 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
+                                <div className="w-5 h-0 border-t-2 border-dashed border-slate-400 dark:border-slate-500 shrink-0" />
                                 <div
+                                  dir={isRtl ? "rtl" : "ltr"}
                                   onClick={() =>
                                     handleOpenAssignModal({
                                       department: "مدیریت ارشد و هیئت مدیره",
                                       position: unit.titleFa,
                                     })
                                   }
-                                  className="w-[210px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                                  className="w-[215px] p-2.5 rounded-2xl bg-card/95 hover:bg-card border-2 border-slate-300/80 dark:border-slate-700/70 shadow-2xs hover:shadow-md hover:border-primary/60 transition-all duration-200 cursor-pointer flex flex-col justify-between"
                                 >
                                   <div>
                                     <div className="flex items-center justify-between gap-1 mb-0.5">
                                       <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
                                         {isRtl ? unit.titleFa : unit.titleEn}
                                       </span>
-                                      <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
+                                      <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0 shrink-0", tStyle.badge)}>
                                         {tStyle.short}
                                       </Badge>
                                     </div>
@@ -1256,7 +1245,7 @@ export function AdminOrgChart() {
                                             {getChartUserInitial(matched[0], isRtl)}
                                           </AvatarFallback>
                                         </Avatar>
-                                        <span className="truncate max-w-[110px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
+                                        <span className="truncate max-w-[125px] font-bold">{formatChartPersonName(matched[0], locale, isRtl)}</span>
                                       </div>
                                     ) : (
                                       <span className="text-muted-foreground/60 italic text-[10px]">{isRtl ? "خالی" : "Vacant"}</span>
@@ -1344,167 +1333,167 @@ export function AdminOrgChart() {
                     color: OrgCategoryColor;
                     icon: React.ComponentType<{ className?: string }>;
                   }> = [
-                    {
-                      id: "coo",
-                      divisionId: "plant_operations",
-                      deptNameFa: "تولید و عملیات کارخانه",
-                      deptNameEn: "Plant & Operations",
-                      shortFa: "تولید",
-                      shortEn: "COO",
-                      titleFa: "معاونت اجرایی (COO)",
-                      titleEn: "Executive Deputy (COO)",
-                      department: "مدیریت ارشد و هیئت مدیره",
-                      position: "معاونت اجرایی",
-                      tier: 1,
-                      keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
-                      color: "rose",
-                      icon: Factory,
-                    },
-                    {
-                      id: "dr_mkt",
-                      divisionId: "market_development",
-                      deptNameFa: "توسعه بازار و فروش",
-                      deptNameEn: "Market Development",
-                      shortFa: "فروش",
-                      shortEn: "MKT",
-                      titleFa: "مدیر توسعه بازار",
-                      titleEn: "Market Dev. Manager",
-                      department: "توسعه بازار و فروش",
-                      position: "مدیر توسعه بازار و فروش",
-                      tier: 2,
-                      keywords: ["مدیر توسعه بازار", "market development manager", "مدیر فروش"],
-                      color: "teal",
-                      icon: Compass,
-                    },
-                    {
-                      id: "dr_eng",
-                      divisionId: "engineering",
-                      deptNameFa: "مهندسی و طراحی",
-                      deptNameEn: "Engineering & Design",
-                      shortFa: "مهندسی",
-                      shortEn: "ENG",
-                      titleFa: "مدیر مهندسی",
-                      titleEn: "Engineering Manager",
-                      department: "مهندسی و طراحی",
-                      position: "مدیر مهندسی",
-                      tier: 2,
-                      keywords: ["مدیر مهندسی", "engineering manager", "مدیر مهندسی و طراحی"],
-                      color: "blue",
-                      icon: Cpu,
-                    },
-                    {
-                      id: "dr_rnd",
-                      divisionId: "rnd",
-                      deptNameFa: "تحقیق و توسعه",
-                      deptNameEn: "Research & Development",
-                      shortFa: "تحقیق",
-                      shortEn: "R&D",
-                      titleFa: "مدیر تحقیق و توسعه",
-                      titleEn: "R&D Manager",
-                      department: "مهندسی و طراحی",
-                      position: "مدیر تحقیق و توسعه",
-                      tier: 2,
-                      keywords: ["مدیر تحقیق و توسعه", "r&d manager", "مدیر پژوهش"],
-                      color: "violet",
-                      icon: Sparkles,
-                    },
-                    {
-                      id: "dr_com",
-                      divisionId: "commercial",
-                      deptNameFa: "بازرگانی و تدارکات",
-                      deptNameEn: "Commercial & Sourcing",
-                      shortFa: "بازرگانی",
-                      shortEn: "COM",
-                      titleFa: "مدیر بازرگانی",
-                      titleEn: "Commercial Manager",
-                      department: "تدارکات، ساخت و خرید",
-                      position: "مدیر بازرگانی",
-                      tier: 2,
-                      keywords: ["مدیر بازرگانی", "commercial manager", "مدیر تدارکات"],
-                      color: "orange",
-                      icon: Briefcase,
-                    },
-                    {
-                      id: "dr_adm",
-                      divisionId: "admin_finance",
-                      deptNameFa: "اداری و مالی",
-                      deptNameEn: "Admin & Finance",
-                      shortFa: "اداری",
-                      shortEn: "ADM",
-                      titleFa: "مدیر اداری و مالی",
-                      titleEn: "Admin & Finance Manager",
-                      department: "مالی و اداری",
-                      position: "مدیر اداری و مالی",
-                      tier: 2,
-                      keywords: ["مدیر اداری و مالی", "admin & finance manager", "مدیر مالی"],
-                      color: "slate",
-                      icon: Building2,
-                    },
-                    {
-                      id: "dr_pco",
-                      divisionId: "planning_control",
-                      deptNameFa: "برنامه‌ریزی و کنترل پروژه",
-                      deptNameEn: "Project Planning",
-                      shortFa: "برنامه‌ریزی",
-                      shortEn: "PCO",
-                      titleFa: "مدیر برنامه‌ریزی و کنترل پروژه",
-                      titleEn: "Planning & Control Manager",
-                      department: "برنامه‌ریزی و کنترل پروژه",
-                      position: "مدیر برنامه‌ریزی و کنترل پروژه",
-                      tier: 2,
-                      keywords: ["مدیر برنامه‌ریزی و کنترل پروژه", "مدیر برنامه ریزی", "planning manager"],
-                      color: "yellow",
-                      icon: Layers,
-                    },
-                    {
-                      id: "dr_hse",
-                      divisionId: "hse",
-                      deptNameFa: "ایمنی و بهداشت",
-                      deptNameEn: "Health & Safety (HSE)",
-                      shortFa: "ایمنی",
-                      shortEn: "HSE",
-                      titleFa: "سرپرست ایمنی و بهداشت",
-                      titleEn: "HSE Supervisor",
-                      department: "ایمنی، بهداشت و محیط زیست",
-                      position: "سرپرست ایمنی، بهداشت و محیط زیست",
-                      tier: 2,
-                      keywords: ["سرپرست ایمنی", "hse supervisor", "سرپرست ایمنی و بهداشت"],
-                      color: "emerald",
-                      icon: HardHat,
-                    },
-                    {
-                      id: "dr_qa",
-                      divisionId: "quality_assurance",
-                      deptNameFa: "تضمین کیفیت",
-                      deptNameEn: "Quality Assurance (QA)",
-                      shortFa: "تضمین",
-                      shortEn: "QA",
-                      titleFa: "سرپرست تضمین کیفیت",
-                      titleEn: "QA Supervisor",
-                      department: "تضمین کیفیت",
-                      position: "سرپرست تضمین کیفیت",
-                      tier: 2,
-                      keywords: ["سرپرست تضمین کیفیت", "qa supervisor", "تضمین کیفیت"],
-                      color: "indigo",
-                      icon: ShieldCheck,
-                    },
-                    {
-                      id: "dr_qc",
-                      divisionId: "quality_control",
-                      deptNameFa: "کنترل کیفیت",
-                      deptNameEn: "Quality Control (QC)",
-                      shortFa: "کیفیت",
-                      shortEn: "QC",
-                      titleFa: "سرپرست کنترل کیفیت",
-                      titleEn: "QC Supervisor",
-                      department: "کنترل کیفیت کارخانه",
-                      position: "سرپرست کنترل کیفیت",
-                      tier: 2,
-                      keywords: ["سرپرست کنترل کیفیت", "qc supervisor", "کنترل کیفیت"],
-                      color: "cyan",
-                      icon: FileSearch,
-                    },
-                  ];
+                      {
+                        id: "coo",
+                        divisionId: "plant_operations",
+                        deptNameFa: "تولید و عملیات کارخانه",
+                        deptNameEn: "Plant & Operations",
+                        shortFa: "تولید",
+                        shortEn: "COO",
+                        titleFa: "معاونت اجرایی (COO)",
+                        titleEn: "Executive Deputy (COO)",
+                        department: "مدیریت ارشد و هیئت مدیره",
+                        position: "معاونت اجرایی",
+                        tier: 1,
+                        keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
+                        color: "rose",
+                        icon: Factory,
+                      },
+                      {
+                        id: "dr_mkt",
+                        divisionId: "market_development",
+                        deptNameFa: "توسعه بازار و فروش",
+                        deptNameEn: "Market Development",
+                        shortFa: "فروش",
+                        shortEn: "MKT",
+                        titleFa: "مدیر توسعه بازار",
+                        titleEn: "Market Dev. Manager",
+                        department: "توسعه بازار و فروش",
+                        position: "مدیر توسعه بازار و فروش",
+                        tier: 2,
+                        keywords: ["مدیر توسعه بازار", "market development manager", "مدیر فروش"],
+                        color: "teal",
+                        icon: Compass,
+                      },
+                      {
+                        id: "dr_eng",
+                        divisionId: "engineering",
+                        deptNameFa: "مهندسی و طراحی",
+                        deptNameEn: "Engineering & Design",
+                        shortFa: "مهندسی",
+                        shortEn: "ENG",
+                        titleFa: "مدیر مهندسی",
+                        titleEn: "Engineering Manager",
+                        department: "مهندسی و طراحی",
+                        position: "مدیر مهندسی",
+                        tier: 2,
+                        keywords: ["مدیر مهندسی", "engineering manager", "مدیر مهندسی و طراحی"],
+                        color: "blue",
+                        icon: Cpu,
+                      },
+                      {
+                        id: "dr_rnd",
+                        divisionId: "rnd",
+                        deptNameFa: "تحقیق و توسعه",
+                        deptNameEn: "Research & Development",
+                        shortFa: "تحقیق",
+                        shortEn: "R&D",
+                        titleFa: "مدیر تحقیق و توسعه",
+                        titleEn: "R&D Manager",
+                        department: "مهندسی و طراحی",
+                        position: "مدیر تحقیق و توسعه",
+                        tier: 2,
+                        keywords: ["مدیر تحقیق و توسعه", "r&d manager", "مدیر پژوهش"],
+                        color: "violet",
+                        icon: Sparkles,
+                      },
+                      {
+                        id: "dr_com",
+                        divisionId: "commercial",
+                        deptNameFa: "بازرگانی و تدارکات",
+                        deptNameEn: "Commercial & Sourcing",
+                        shortFa: "بازرگانی",
+                        shortEn: "COM",
+                        titleFa: "مدیر بازرگانی",
+                        titleEn: "Commercial Manager",
+                        department: "تدارکات، ساخت و خرید",
+                        position: "مدیر بازرگانی",
+                        tier: 2,
+                        keywords: ["مدیر بازرگانی", "commercial manager", "مدیر تدارکات"],
+                        color: "orange",
+                        icon: Briefcase,
+                      },
+                      {
+                        id: "dr_adm",
+                        divisionId: "admin_finance",
+                        deptNameFa: "اداری و مالی",
+                        deptNameEn: "Admin & Finance",
+                        shortFa: "اداری",
+                        shortEn: "ADM",
+                        titleFa: "مدیر اداری و مالی",
+                        titleEn: "Admin & Finance Manager",
+                        department: "مالی و اداری",
+                        position: "مدیر اداری و مالی",
+                        tier: 2,
+                        keywords: ["مدیر اداری و مالی", "admin & finance manager", "مدیر مالی"],
+                        color: "slate",
+                        icon: Building2,
+                      },
+                      {
+                        id: "dr_pco",
+                        divisionId: "planning_control",
+                        deptNameFa: "برنامه‌ریزی و کنترل پروژه",
+                        deptNameEn: "Project Planning",
+                        shortFa: "برنامه‌ریزی",
+                        shortEn: "PCO",
+                        titleFa: "مدیر برنامه‌ریزی و کنترل پروژه",
+                        titleEn: "Planning & Control Manager",
+                        department: "برنامه‌ریزی و کنترل پروژه",
+                        position: "مدیر برنامه‌ریزی و کنترل پروژه",
+                        tier: 2,
+                        keywords: ["مدیر برنامه‌ریزی و کنترل پروژه", "مدیر برنامه ریزی", "planning manager"],
+                        color: "yellow",
+                        icon: Layers,
+                      },
+                      {
+                        id: "dr_hse",
+                        divisionId: "hse",
+                        deptNameFa: "ایمنی و بهداشت",
+                        deptNameEn: "Health & Safety (HSE)",
+                        shortFa: "ایمنی",
+                        shortEn: "HSE",
+                        titleFa: "سرپرست ایمنی و بهداشت",
+                        titleEn: "HSE Supervisor",
+                        department: "ایمنی، بهداشت و محیط زیست",
+                        position: "سرپرست ایمنی، بهداشت و محیط زیست",
+                        tier: 2,
+                        keywords: ["سرپرست ایمنی", "hse supervisor", "سرپرست ایمنی و بهداشت"],
+                        color: "emerald",
+                        icon: HardHat,
+                      },
+                      {
+                        id: "dr_qa",
+                        divisionId: "quality_assurance",
+                        deptNameFa: "تضمین کیفیت",
+                        deptNameEn: "Quality Assurance (QA)",
+                        shortFa: "تضمین",
+                        shortEn: "QA",
+                        titleFa: "سرپرست تضمین کیفیت",
+                        titleEn: "QA Supervisor",
+                        department: "تضمین کیفیت",
+                        position: "سرپرست تضمین کیفیت",
+                        tier: 2,
+                        keywords: ["سرپرست تضمین کیفیت", "qa supervisor", "تضمین کیفیت"],
+                        color: "indigo",
+                        icon: ShieldCheck,
+                      },
+                      {
+                        id: "dr_qc",
+                        divisionId: "quality_control",
+                        deptNameFa: "کنترل کیفیت",
+                        deptNameEn: "Quality Control (QC)",
+                        shortFa: "کیفیت",
+                        shortEn: "QC",
+                        titleFa: "سرپرست کنترل کیفیت",
+                        titleEn: "QC Supervisor",
+                        department: "کنترل کیفیت کارخانه",
+                        position: "سرپرست کنترل کیفیت",
+                        tier: 2,
+                        keywords: ["سرپرست کنترل کیفیت", "qc supervisor", "کنترل کیفیت"],
+                        color: "cyan",
+                        icon: FileSearch,
+                      },
+                    ];
 
                   return (
                     <>
@@ -1772,7 +1761,7 @@ export function AdminOrgChart() {
                         locale={locale}
                         isExpanded={true}
                         alwaysExpanded={true}
-                        onToggle={() => {}}
+                        onToggle={() => { }}
                         onAssignPosition={(pos) =>
                           handleOpenAssignModal({
                             department: activeDivision.departmentNameFa,
@@ -2903,17 +2892,9 @@ function formatChartPersonName(u: User | undefined | null, locale: string, isRtl
     return formatPersonName(enCandidate, "en") || enCandidate || faCandidate;
   }
 
-  // Persian/RTL locale: bilingual e.g. "مرتضی شفیعی (Morteza Shafiee)"
+  // Persian/RTL locale: strictly Persian name only (without English name in parentheses)
   const finalFa = formatPersonName(faCandidate, "fa") || faCandidate;
   const finalEn = formatPersonName(enCandidate, "en") || enCandidate;
-  const isSyntheticUserCode = /^u\d+$/i.test(finalEn.trim());
-
-  if (finalFa && finalEn && !isSyntheticUserCode && finalFa.trim().toLowerCase() !== finalEn.trim().toLowerCase()) {
-    if (finalFa.includes("(") || finalFa.includes("/")) {
-      return finalFa;
-    }
-    return `${finalFa} (${finalEn})`;
-  }
 
   return finalFa || finalEn;
 }
