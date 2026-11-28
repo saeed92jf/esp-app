@@ -2,12 +2,12 @@ import type { UserRole } from '@/types/auth';
 // src/modules/admin/services/admin.real.service.ts
 import type { HttpClient } from "@/services/core/http";
 import { IAdminService } from "./admin.service";
-import { 
-  User, 
-  PendingRequest, 
+import {
+  User,
+  PendingRequest,
   UserModuleAccess,
   ModuleAccessRequest,
-  UserQueryParams, 
+  UserQueryParams,
   RequestQueryParams,
   AccountStatus,
   RequestStatus,
@@ -16,13 +16,13 @@ import {
 } from "../types/admin.types";
 // Direct server communication only - no fake fallback
 
-function normalizeInsurance(rawType?: string, rawPlan?: string): { 
-  insuranceType: 'none' | 'socialSecurity' | 'complementary'; 
+function normalizeInsurance(rawType?: string, rawPlan?: string): {
+  insuranceType: 'none' | 'socialSecurity' | 'complementary';
   supplementaryPlan?: 'golden' | 'silver' | 'special' | 'none';
 } {
   const typeStr = String(rawType || "").trim().toLowerCase();
   let insuranceType: 'none' | 'socialSecurity' | 'complementary' = "complementary";
-  let supplementaryPlan: 'golden' | 'silver' | 'special' | 'none' | undefined = 
+  let supplementaryPlan: 'golden' | 'silver' | 'special' | 'none' | undefined =
     (rawPlan === 'golden' || rawPlan === 'silver' || rawPlan === 'special' || rawPlan === 'none') ? rawPlan : undefined;
 
   if (typeStr) {
@@ -43,7 +43,7 @@ function normalizeInsurance(rawType?: string, rawPlan?: string): {
 }
 
 export class RealAdminService implements IAdminService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   private mapAdminUser(u: any): User {
     if (!u) return null as any;
@@ -147,8 +147,8 @@ export class RealAdminService implements IAdminService {
       extraPositions: Array.isArray(merged.extraPositions)
         ? merged.extraPositions
         : merged.extraPositions && typeof merged.extraPositions === "object"
-        ? [merged.extraPositions]
-        : [],
+          ? [merged.extraPositions]
+          : [],
       company: organizational.company || merged.company || inner.company || "یورو اسلات پارس",
       companyId: organizational.companyId || merged.companyId || inner.companyId || "euroslot",
       joinedAt: merged.createdAt || merged.joinedAt || new Date().toISOString(),
@@ -205,6 +205,8 @@ export class RealAdminService implements IAdminService {
       subUnit: merged.subUnit || inner.subUnit,
       jobPosition: merged.jobPosition ?? organizational.jobPosition ?? inner.jobPosition,
       jobPositionEn: merged.jobPositionEn || inner.jobPositionEn,
+      orgPositionId: merged.orgPositionId ?? organizational.orgPositionId ?? inner.orgPositionId,
+      orgPositionCode: merged.orgPositionCode ?? organizational.orgPositionCode ?? inner.orgPositionCode,
       directManager: merged.directManager ?? organizational.manager ?? merged.manager ?? inner.manager,
       floor: merged.floor || inner.floor,
       unit: merged.unit || inner.unit,
@@ -401,7 +403,7 @@ export class RealAdminService implements IAdminService {
         if (computedFullName) {
           await this.http.patch<any>('/auth/me', { full_name: computedFullName });
         }
-      } catch {}
+      } catch { }
 
       // Persist in localStorage so changes survive reloads even without a dedicated /admin/users/{id} backend route
       if (typeof window !== "undefined") {
@@ -413,7 +415,7 @@ export class RealAdminService implements IAdminService {
           if (idx !== -1) list[idx] = merged;
           else list.push(merged);
           localStorage.setItem("esp_admin_users", JSON.stringify(list));
-        } catch {}
+        } catch { }
       }
 
       return this.mapAdminUser({ id, ...updates } as any);
@@ -472,10 +474,10 @@ export class RealAdminService implements IAdminService {
       const rawList = Array.isArray(raw?.users)
         ? raw.users
         : Array.isArray(raw?.data)
-        ? raw.data
-        : Array.isArray(raw)
-        ? raw
-        : [];
+          ? raw.data
+          : Array.isArray(raw)
+            ? raw
+            : [];
       const mapped = rawList.map((u: any) => this.mapAdminUser(u));
       return {
         success: Boolean(raw?.success ?? true),
@@ -540,7 +542,7 @@ export class RealAdminService implements IAdminService {
   }
 
   async approveManager(
-    requestId: string, 
+    requestId: string,
     options?: { tempPassword?: string; role?: UserRole; modulesAccess?: UserModuleAccess[]; requestData?: Partial<PendingRequest> }
   ): Promise<{ request: PendingRequest; tempPassword?: string; user: User }> {
     try {

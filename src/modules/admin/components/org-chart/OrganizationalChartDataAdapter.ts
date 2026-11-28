@@ -480,7 +480,16 @@ export function adaptOrganizationToD3Tree(
           : isAssistantRole
           ? rawMatched
           : rawMatched.filter((u) => {
+              if (role.id === "eng_manager" && u.orgPositionId && u.orgPositionId !== "eng_manager") {
+                return false;
+              }
               const pTitle = (u.jobTitle || u.jobPosition || "").trim();
+              if (
+                role.id === "eng_manager" &&
+                (pTitle.includes("مکانیک") || pTitle.includes("فرآیند") || pTitle.includes("فرایند"))
+              ) {
+                return false;
+              }
               const hasExactExtra = (u.extraPositions || []).some(
                 (ep) => ep.position?.trim() === role.titleFa
               );
