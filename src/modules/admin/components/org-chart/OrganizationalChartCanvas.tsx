@@ -4,6 +4,7 @@ import React, {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
 } from "react";
 import type { OrgChart, OrgChartHierarchyNode } from "d3-org-chart";
@@ -41,11 +42,27 @@ export const OrganizationalChartCanvas = forwardRef<
   const onSelectNodeRef = useRef(onSelectNode);
   const isRtlRef = useRef(isRtl);
   const nodeLabelsRef = useRef(nodeLabels);
+  const dataRef = useRef(data);
+  const lastDataSigRef = useRef<string>("");
+  const lastLayoutRef = useRef<OrgChartLayoutDirection>(layout);
+  const lastCompactRef = useRef<boolean>(compact);
   const hasFittedInitialRef = useRef(false);
 
   onSelectNodeRef.current = onSelectNode;
   isRtlRef.current = isRtl;
   nodeLabelsRef.current = nodeLabels;
+  dataRef.current = data;
+
+  const dataSignature = useMemo(
+    () =>
+      data
+        .map(
+          (d) =>
+            `${d.id}:${d.parentId || ""}:${d.fullName}:${d.titleFa}:${d.titleEn}:${d.matchedUsers.length}`
+        )
+        .join("|"),
+    [data]
+  );
 
   useImperativeHandle(
     ref,
@@ -60,7 +77,7 @@ export const OrganizationalChartCanvas = forwardRef<
         chartRef.current?.fit({ animate: true, scale: true });
       },
       centerChart: () => {
-        const rootId = data[0]?.id;
+        const rootId = dataRef.current[0]?.id;
         if (rootId && chartRef.current) {
           chartRef.current.setCentered(rootId).render();
         } else {
@@ -96,7 +113,7 @@ export const OrganizationalChartCanvas = forwardRef<
         chartRef.current?.clearHighlighting();
       },
     }),
-    [data]
+    []
   );
 
   // Initialize d3-org-chart once on mount in browser environment & clean up on unmount
@@ -123,9 +140,9 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginBetween(() => 24)
         .compactMarginPair(() => 72)
         .rootMargin(36)
-        .duration(350)
+        .duration(300)
         .initialExpandLevel(2)
-        .setActiveNodeCentered(true)
+        .setActiveNodeCentered(false)
         .defaultFont("inherit")
         .svgWidth(containerRef.current.clientWidth || 1000)
         .svgHeight(containerRef.current.clientHeight || 620)
@@ -135,11 +152,11 @@ export const OrganizationalChartCanvas = forwardRef<
         .buttonContent(({ node }) => {
           const count = node.data._directSubordinates || 0;
           const isExpanded = Boolean(node._expanded);
-          const bg = isExpanded ? "#2563eb" : "hsl(var(--card))";
-          const color = isExpanded ? "#ffffff" : "hsl(var(--foreground))";
-          const border = isExpanded ? "#2563eb" : "hsl(var(--border))";
+          const bg = isExpanded ? "#2563eb" : "var(--card)";
+          const color = isExpanded ? "#ffffff" : "var(--foreground)";
+          const border = isExpanded ? "#2563eb" : "var(--border)";
           return `
-            <div style="display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:22px;padding:0 7px;border-radius:9999px;background:${bg};color:${color};border:1.5px solid ${border};font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.1);cursor:pointer;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:22px;padding:0 7px;border-radius:9999px;background:${bg};color:${color};border:1.5px solid ${border};font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.12);cursor:pointer;">
               <span>${isExpanded ? "−" : "+"}</span>
               <span>${count}</span>
             </div>
@@ -147,9 +164,10 @@ export const OrganizationalChartCanvas = forwardRef<
         })
         .linkUpdate(function (d: OrgChartHierarchyNode<OrgChartNodeData>) {
           const isPath = Boolean(d._upToTheRootHighlighted);
-          this.setAttribute("stroke", isPath ? "#2563eb" : "hsl(var(--border))");
+          this.setAttribute("stroke", isPath ? "#2563eb" : "var(--muted-foreground)");
           this.setAttribute("stroke-width", isPath ? "2.5" : "1.5");
-          this.setAttribute("stroke-opacity", isPath ? "0.95" : "0.85");
+          this.setAttribute("stroke-opacity", isPath ? "0.95" : "0.45");
+          this.setAttribute("fill", "none");
         })
         .onNodeClick((d: OrgChartHierarchyNode<OrgChartNodeData>) => {
           onSelectNodeRef.current(d.data);
@@ -157,13 +175,25 @@ export const OrganizationalChartCanvas = forwardRef<
 
       chartRef.current = chart;
 
-      if (data.length > 0) {
-        chart.data(data).layout(layout).compact(compact).render();
+      const initialData = dataRef.current;
+      if (initialData.length > 0) {
+        lastDataSigRef.current = initialData
+          .map(
+            (d) =>
+              `${d.id}:${d.parentId || ""}:${d.fullName}:${d.titleFa}:${d.titleEn}:${d.matchedUsers.length}`
+          )
+          .join("|");
+        chart
+          .data(initialData.map((d) => ({ ...d })))
+          .layout(layout)
+          .compact(compact)
+          .render();
+
         if (!hasFittedInitialRef.current) {
           hasFittedInitialRef.current = true;
           setTimeout(() => {
             chartRef.current?.fit({ animate: false, scale: true });
-          }, 80);
+          }, 100);
         }
       }
 
@@ -192,27 +222,70 @@ export const OrganizationalChartCanvas = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Controlled updates when data, layout, compact, or locale labels change
+  // Controlled updates: preserve expanded branches & only re-render when structure/layout changes
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
 
     if (data.length === 0) {
+      lastDataSigRef.current = "";
       if (containerRef.current) {
         containerRef.current.innerHTML = "";
       }
       return;
     }
 
-    chart
-      .data(data)
-      .layout(layout)
-      .compact(compact)
-      .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
-        renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
-      )
-      .render();
-  }, [data, layout, compact, isRtl, nodeLabels]);
+    const dataChanged = dataSignature !== lastDataSigRef.current;
+    const layoutChanged =
+      layout !== lastLayoutRef.current || compact !== lastCompactRef.current;
+
+    if (!dataChanged && !layoutChanged) {
+      return;
+    }
+
+    if (dataChanged) {
+      // Preserve currently expanded node IDs so user's open branches never collapse
+      const expandedIds = new Set<string>();
+      const state = chart.getChartState();
+      const allNodes = state?.allNodes as Array<OrgChartHierarchyNode<OrgChartNodeData>> | undefined;
+      if (Array.isArray(allNodes)) {
+        for (const n of allNodes) {
+          if (n.data?._expanded || n._expanded) {
+            if (n.data?.id) expandedIds.add(n.data.id);
+          }
+        }
+      }
+
+      const nextData = data.map((item) => ({
+        ...item,
+        ...(expandedIds.has(item.id) ? { _expanded: true } : {}),
+      }));
+
+      lastDataSigRef.current = dataSignature;
+      lastLayoutRef.current = layout;
+      lastCompactRef.current = compact;
+
+      chart
+        .data(nextData)
+        .layout(layout)
+        .compact(compact)
+        .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
+          renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
+        )
+        .render();
+
+      if (!hasFittedInitialRef.current) {
+        hasFittedInitialRef.current = true;
+        setTimeout(() => {
+          chartRef.current?.fit({ animate: false, scale: true });
+        }, 100);
+      }
+    } else if (layoutChanged) {
+      lastLayoutRef.current = layout;
+      lastCompactRef.current = compact;
+      chart.layout(layout).compact(compact).render().fit({ animate: true, scale: true });
+    }
+  }, [data, dataSignature, layout, compact, isRtl, nodeLabels]);
 
   return (
     <div className="relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">

@@ -6,6 +6,7 @@ declare module "d3-org-chart" {
     data: T & {
       _centered?: boolean;
       _centeredWithDescendants?: boolean;
+      _expanded?: boolean;
       _directSubordinates?: number;
       _totalSubordinates?: number;
       _directSubordinatesPaging?: number;
@@ -31,6 +32,7 @@ declare module "d3-org-chart" {
     svgWidth?: number;
     svgHeight?: number;
     root?: OrgChartHierarchyNode<T>;
+    allNodes?: Array<OrgChartHierarchyNode<T>>;
     [key: string]: unknown;
   }
 
