@@ -563,15 +563,116 @@ export function AdminOrgChart() {
     }));
   };
 
+  // Single Source of Truth: Sync 4-Tier Org Chart divisions dynamically from liveDepartments
+  const syncedCorporateDivisions = useMemo<OrgDivision[]>(() => {
+    if (!liveDepartments || liveDepartments.length === 0) return CORPORATE_DIVISIONS;
+
+    const DIVISION_TO_LIVE_IDS: Record<string, string[]> = {
+      planning_control: ["project_control"],
+      admin_finance: ["admin_hr", "finance"],
+      commercial: ["procurement"],
+      rnd: ["rnd"],
+      plant_operations: ["factory_manufacturing", "factory_detail", "warehouse_logistics"],
+      engineering: ["engineering"],
+      quality_control: ["factory_qc"],
+      market_development: ["market_development"],
+      hse: ["hseq"],
+      quality_assurance: ["qa"],
+    };
+
+    const roleLevelToTier = (level: OrgRoleLevel): OrgTierLevel => {
+      if (level === "executive") return 1;
+      if (level === "management" || level === "supervisor") return 2;
+      if (level === "specialist") return 3;
+      return 4;
+    };
+
+    const toPosNode = (role: OrganizationRoleDefinition, existingNodes: OrgPositionNode[]): OrgPositionNode => {
+      const existing = existingNodes.find(
+        (n) => n.id === role.id || n.titleFa === role.titleFa || n.titleEn.toLowerCase() === (role.titleEn || "").toLowerCase()
+      );
+      const baseKeywords = [role.titleFa, role.titleEn].filter(Boolean);
+      const mergedKeywords = Array.from(new Set([...(existing?.matchKeywords || []), ...baseKeywords]));
+      return {
+        id: role.id,
+        titleFa: role.titleFa,
+        titleEn: role.titleEn || role.titleFa,
+        subtitleFa: existing?.subtitleFa,
+        subtitleEn: existing?.subtitleEn,
+        tier: roleLevelToTier(role.level),
+        reportingLine: existing?.reportingLine || "solid",
+        matchKeywords: mergedKeywords,
+      };
+    };
+
+    return CORPORATE_DIVISIONS.map((div) => {
+      const targetIds = DIVISION_TO_LIVE_IDS[div.id] || [div.id];
+      const matchedLiveDepts = liveDepartments.filter((ld) => targetIds.includes(ld.id));
+      const allLiveRoles = matchedLiveDepts.flatMap((ld) => ld.roles || []);
+      if (allLiveRoles.length === 0) return div;
+
+      const existingNodes: OrgPositionNode[] = [
+        ...(div.managerNode ? [div.managerNode] : []),
+        ...div.directPositions,
+        ...div.subUnits.flatMap((su) => su.positions),
+      ];
+
+      const primaryMgrRole =
+        allLiveRoles.find((r) => r.level === "management" && !r.parentRoleId) ||
+        allLiveRoles.find((r) => r.level === "management");
+      const managerNode = primaryMgrRole ? toPosNode(primaryMgrRole, existingNodes) : div.managerNode;
+
+      const roleIds = new Set(allLiveRoles.map((r) => r.id));
+      const subUnitLeadRoles = allLiveRoles.filter(
+        (r) =>
+          r.id !== primaryMgrRole?.id &&
+          (r.level === "supervisor" || (r.level === "management" && allLiveRoles.some((c) => c.parentRoleId === r.id)))
+      );
+
+      const assignedRoleIds = new Set<string>(primaryMgrRole ? [primaryMgrRole.id] : []);
+      const subUnits = subUnitLeadRoles.map((lead) => {
+        assignedRoleIds.add(lead.id);
+        const collectDescendants = (parentId: string): OrganizationRoleDefinition[] => {
+          const direct = allLiveRoles.filter((r) => r.parentRoleId === parentId && r.id !== primaryMgrRole?.id);
+          return direct.flatMap((c) => [c, ...collectDescendants(c.id)]);
+        };
+        const descendants = collectDescendants(lead.id);
+        descendants.forEach((d) => assignedRoleIds.add(d.id));
+        const unitPositions = [lead, ...descendants].map((r) => toPosNode(r, existingNodes));
+        return {
+          id: `${lead.id}_sub`,
+          titleFa: lead.titleFa,
+          titleEn: lead.titleEn || lead.titleFa,
+          tier: roleLevelToTier(lead.level),
+          reportingLine: "solid" as const,
+          positions: unitPositions,
+        };
+      });
+
+      const directPositions = allLiveRoles
+        .filter((r) => !assignedRoleIds.has(r.id) && (!r.parentRoleId || !roleIds.has(r.parentRoleId) || r.parentRoleId === primaryMgrRole?.id))
+        .map((r) => toPosNode(r, existingNodes));
+
+      return {
+        ...div,
+        departmentNameFa: matchedLiveDepts[0]?.nameFa || div.departmentNameFa,
+        departmentNameEn: matchedLiveDepts[0]?.nameEn || div.departmentNameEn,
+        managerNode,
+        directPositions,
+        subUnits,
+      };
+    });
+  }, [liveDepartments]);
+
   const allExpanded = useMemo(
-    () => CORPORATE_DIVISIONS.every((d) => expandedDivisions[d.id] ?? true),
-    [expandedDivisions]
+    () => syncedCorporateDivisions.every((d) => expandedDivisions[d.id] ?? true),
+    [expandedDivisions, syncedCorporateDivisions]
   );
 
   const toggleAllExpanded = () => {
     const nextState = !allExpanded;
     const next: Record<string, boolean> = {};
-    CORPORATE_DIVISIONS.forEach((d) => {
+    syncedCorporateDivisions.forEach((d) => {
       next[d.id] = nextState;
     });
     setExpandedDivisions(next);
@@ -585,8 +686,8 @@ export function AdminOrgChart() {
 
   // Active selected division for focused view
   const activeDivision = useMemo(() => {
-    return CORPORATE_DIVISIONS.find((d) => d.id === selectedDivisionId) || CORPORATE_DIVISIONS[0];
-  }, [selectedDivisionId]);
+    return syncedCorporateDivisions.find((d) => d.id === selectedDivisionId) || syncedCorporateDivisions[0];
+  }, [selectedDivisionId, syncedCorporateDivisions]);
 
   // Filter divisions by searchQuery
   const matchesDivisionFilter = (div: OrgDivision) => {
@@ -624,8 +725,8 @@ export function AdminOrgChart() {
   };
 
   const filteredCorporateDivisions = useMemo(
-    () => CORPORATE_DIVISIONS.filter(matchesDivisionFilter),
-    [searchQuery, activeUsers]
+    () => syncedCorporateDivisions.filter(matchesDivisionFilter),
+    [searchQuery, activeUsers, syncedCorporateDivisions]
   );
 
   // Open Assign Position Modal
@@ -1042,7 +1143,7 @@ export function AdminOrgChart() {
           <Combobox
             options={[
               { value: "all", label: isRtl ? "همه دپارتمان‌های عملیاتی" : "All Departments" },
-              ...CORPORATE_DIVISIONS.map((d) => ({
+              ...syncedCorporateDivisions.map((d) => ({
                 value: d.id,
                 label: `[${d.letter}] ${isRtl ? d.titleFa : d.titleEn}`,
                 hint: d.code,
