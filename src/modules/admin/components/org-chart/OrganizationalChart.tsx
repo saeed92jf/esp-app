@@ -140,6 +140,16 @@ export function OrganizationalChart({
     }
   }, [searchQuery, matchingNodes, activeMatchIndex]);
 
+  // Auto-expand filtered department subtree so all roles are immediately visible
+  useEffect(() => {
+    if (selectedDepartmentId !== "all") {
+      const timer = setTimeout(() => {
+        canvasRef.current?.expandAll();
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedDepartmentId]);
+
   const handlePrevMatch = useCallback(() => {
     if (matchingNodes.length === 0) return;
     setActiveMatchIndex((prev) => (prev - 1 + matchingNodes.length) % matchingNodes.length);

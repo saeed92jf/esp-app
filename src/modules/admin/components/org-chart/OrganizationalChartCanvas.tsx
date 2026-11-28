@@ -225,7 +225,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginPair(() => spacing.compactPair)
         .rootMargin(36)
         .duration(300)
-        .initialExpandLevel(3)
+        .initialExpandLevel(6)
         .setActiveNodeCentered(false)
         .defaultFont("var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)")
         .svgWidth(containerRef.current.clientWidth || 1000)
