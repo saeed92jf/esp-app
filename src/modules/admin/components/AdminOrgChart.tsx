@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
+import { motion } from "framer-motion";
 import {
   Network,
   Users,
@@ -1283,264 +1284,349 @@ export function AdminOrgChart() {
               <div className="w-0.5 h-8 bg-border" />
               <div className="w-[95%] h-0.5 bg-border mx-auto" />
 
-              {/* ── Direct Reports Level: 10 Uniform Manager Cards ── */}
-              <div className="w-full overflow-x-auto pb-4 pt-1 custom-scrollbar">
-                <div className="flex items-stretch justify-start xl:justify-center gap-3 min-w-max px-3">
-                  {(() => {
-                    const directReportDefs: Array<{
-                      id: string;
-                      divisionId: string;
-                      deptNameFa: string;
-                      deptNameEn: string;
-                      titleFa: string;
-                      titleEn: string;
-                      department: string;
-                      position: string;
-                      tier: OrgTierLevel;
-                      keywords: string[];
-                      color: OrgCategoryColor;
-                    }> = [
-                      {
-                        id: "coo",
-                        divisionId: "plant_operations",
-                        deptNameFa: "تولید و عملیات کارخانه",
-                        deptNameEn: "Plant & Operations",
-                        titleFa: "معاونت اجرایی (COO)",
-                        titleEn: "Executive Deputy (COO)",
-                        department: "مدیریت ارشد و هیئت مدیره",
-                        position: "معاونت اجرایی",
-                        tier: 1,
-                        keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
-                        color: "rose",
-                      },
-                      {
-                        id: "dr_mkt",
-                        divisionId: "market_development",
-                        deptNameFa: "توسعه بازار و فروش",
-                        deptNameEn: "Market Development",
-                        titleFa: "مدیر توسعه بازار",
-                        titleEn: "Market Dev. Manager",
-                        department: "توسعه بازار و فروش",
-                        position: "مدیر توسعه بازار و فروش",
-                        tier: 2,
-                        keywords: ["مدیر توسعه بازار", "market development manager", "مدیر فروش"],
-                        color: "teal",
-                      },
-                      {
-                        id: "dr_eng",
-                        divisionId: "engineering",
-                        deptNameFa: "مهندسی و طراحی",
-                        deptNameEn: "Engineering & Design",
-                        titleFa: "مدیر مهندسی",
-                        titleEn: "Engineering Manager",
-                        department: "مهندسی و طراحی",
-                        position: "مدیر مهندسی",
-                        tier: 2,
-                        keywords: ["مدیر مهندسی", "engineering manager", "مدیر مهندسی و طراحی"],
-                        color: "blue",
-                      },
-                      {
-                        id: "dr_rnd",
-                        divisionId: "rnd",
-                        deptNameFa: "تحقیق و توسعه",
-                        deptNameEn: "Research & Development",
-                        titleFa: "مدیر تحقیق و توسعه",
-                        titleEn: "R&D Manager",
-                        department: "مهندسی و طراحی",
-                        position: "مدیر تحقیق و توسعه",
-                        tier: 2,
-                        keywords: ["مدیر تحقیق و توسعه", "r&d manager", "مدیر پژوهش"],
-                        color: "violet",
-                      },
-                      {
-                        id: "dr_com",
-                        divisionId: "commercial",
-                        deptNameFa: "بازرگانی و تدارکات",
-                        deptNameEn: "Commercial & Sourcing",
-                        titleFa: "مدیر بازرگانی",
-                        titleEn: "Commercial Manager",
-                        department: "تدارکات، ساخت و خرید",
-                        position: "مدیر بازرگانی",
-                        tier: 2,
-                        keywords: ["مدیر بازرگانی", "commercial manager", "مدیر تدارکات"],
-                        color: "orange",
-                      },
-                      {
-                        id: "dr_adm",
-                        divisionId: "admin_finance",
-                        deptNameFa: "اداری و مالی",
-                        deptNameEn: "Admin & Finance",
-                        titleFa: "مدیر اداری و مالی",
-                        titleEn: "Admin & Finance Manager",
-                        department: "مالی و اداری",
-                        position: "مدیر اداری و مالی",
-                        tier: 2,
-                        keywords: ["مدیر اداری و مالی", "admin & finance manager", "مدیر مالی"],
-                        color: "slate",
-                      },
-                      {
-                        id: "dr_pco",
-                        divisionId: "planning_control",
-                        deptNameFa: "برنامه‌ریزی و کنترل پروژه",
-                        deptNameEn: "Project Planning",
-                        titleFa: "مدیر برنامه‌ریزی و کنترل پروژه",
-                        titleEn: "Planning & Control Manager",
-                        department: "برنامه‌ریزی و کنترل پروژه",
-                        position: "مدیر برنامه‌ریزی و کنترل پروژه",
-                        tier: 2,
-                        keywords: ["مدیر برنامه‌ریزی و کنترل پروژه", "مدیر برنامه ریزی", "planning manager"],
-                        color: "yellow",
-                      },
-                      {
-                        id: "dr_hse",
-                        divisionId: "hse",
-                        deptNameFa: "ایمنی و بهداشت",
-                        deptNameEn: "Health & Safety (HSE)",
-                        titleFa: "سرپرست ایمنی و بهداشت",
-                        titleEn: "HSE Supervisor",
-                        department: "ایمنی، بهداشت و محیط زیست",
-                        position: "سرپرست ایمنی، بهداشت و محیط زیست",
-                        tier: 2,
-                        keywords: ["سرپرست ایمنی", "hse supervisor", "سرپرست ایمنی و بهداشت"],
-                        color: "emerald",
-                      },
-                      {
-                        id: "dr_qa",
-                        divisionId: "quality_assurance",
-                        deptNameFa: "تضمین کیفیت",
-                        deptNameEn: "Quality Assurance (QA)",
-                        titleFa: "سرپرست تضمین کیفیت",
-                        titleEn: "QA Supervisor",
-                        department: "تضمین کیفیت",
-                        position: "سرپرست تضمین کیفیت",
-                        tier: 2,
-                        keywords: ["سرپرست تضمین کیفیت", "qa supervisor", "تضمین کیفیت"],
-                        color: "indigo",
-                      },
-                      {
-                        id: "dr_qc",
-                        divisionId: "quality_control",
-                        deptNameFa: "کنترل کیفیت",
-                        deptNameEn: "Quality Control (QC)",
-                        titleFa: "سرپرست کنترل کیفیت",
-                        titleEn: "QC Supervisor",
-                        department: "کنترل کیفیت کارخانه",
-                        position: "سرپرست کنترل کیفیت",
-                        tier: 2,
-                        keywords: ["سرپرست کنترل کیفیت", "qc supervisor", "کنترل کیفیت"],
-                        color: "cyan",
-                      },
-                    ];
+              {/* ── Direct Reports Level: 10 Manager Cards (No Scroll, Accordion Hover/Active like Primary Color Picker) ── */}
+              <div className="w-full pb-3 pt-1 px-1 sm:px-2">
+                {(() => {
+                  const directReportDefs: Array<{
+                    id: string;
+                    divisionId: string;
+                    deptNameFa: string;
+                    deptNameEn: string;
+                    titleFa: string;
+                    titleEn: string;
+                    department: string;
+                    position: string;
+                    tier: OrgTierLevel;
+                    keywords: string[];
+                    color: OrgCategoryColor;
+                  }> = [
+                    {
+                      id: "coo",
+                      divisionId: "plant_operations",
+                      deptNameFa: "تولید و عملیات کارخانه",
+                      deptNameEn: "Plant & Operations",
+                      titleFa: "معاونت اجرایی (COO)",
+                      titleEn: "Executive Deputy (COO)",
+                      department: "مدیریت ارشد و هیئت مدیره",
+                      position: "معاونت اجرایی",
+                      tier: 1,
+                      keywords: ["معاونت اجرایی", "معاون اجرایی", "executive deputy", "coo", "قائم مقام"],
+                      color: "rose",
+                    },
+                    {
+                      id: "dr_mkt",
+                      divisionId: "market_development",
+                      deptNameFa: "توسعه بازار و فروش",
+                      deptNameEn: "Market Development",
+                      titleFa: "مدیر توسعه بازار",
+                      titleEn: "Market Dev. Manager",
+                      department: "توسعه بازار و فروش",
+                      position: "مدیر توسعه بازار و فروش",
+                      tier: 2,
+                      keywords: ["مدیر توسعه بازار", "market development manager", "مدیر فروش"],
+                      color: "teal",
+                    },
+                    {
+                      id: "dr_eng",
+                      divisionId: "engineering",
+                      deptNameFa: "مهندسی و طراحی",
+                      deptNameEn: "Engineering & Design",
+                      titleFa: "مدیر مهندسی",
+                      titleEn: "Engineering Manager",
+                      department: "مهندسی و طراحی",
+                      position: "مدیر مهندسی",
+                      tier: 2,
+                      keywords: ["مدیر مهندسی", "engineering manager", "مدیر مهندسی و طراحی"],
+                      color: "blue",
+                    },
+                    {
+                      id: "dr_rnd",
+                      divisionId: "rnd",
+                      deptNameFa: "تحقیق و توسعه",
+                      deptNameEn: "Research & Development",
+                      titleFa: "مدیر تحقیق و توسعه",
+                      titleEn: "R&D Manager",
+                      department: "مهندسی و طراحی",
+                      position: "مدیر تحقیق و توسعه",
+                      tier: 2,
+                      keywords: ["مدیر تحقیق و توسعه", "r&d manager", "مدیر پژوهش"],
+                      color: "violet",
+                    },
+                    {
+                      id: "dr_com",
+                      divisionId: "commercial",
+                      deptNameFa: "بازرگانی و تدارکات",
+                      deptNameEn: "Commercial & Sourcing",
+                      titleFa: "مدیر بازرگانی",
+                      titleEn: "Commercial Manager",
+                      department: "تدارکات، ساخت و خرید",
+                      position: "مدیر بازرگانی",
+                      tier: 2,
+                      keywords: ["مدیر بازرگانی", "commercial manager", "مدیر تدارکات"],
+                      color: "orange",
+                    },
+                    {
+                      id: "dr_adm",
+                      divisionId: "admin_finance",
+                      deptNameFa: "اداری و مالی",
+                      deptNameEn: "Admin & Finance",
+                      titleFa: "مدیر اداری و مالی",
+                      titleEn: "Admin & Finance Manager",
+                      department: "مالی و اداری",
+                      position: "مدیر اداری و مالی",
+                      tier: 2,
+                      keywords: ["مدیر اداری و مالی", "admin & finance manager", "مدیر مالی"],
+                      color: "slate",
+                    },
+                    {
+                      id: "dr_pco",
+                      divisionId: "planning_control",
+                      deptNameFa: "برنامه‌ریزی و کنترل پروژه",
+                      deptNameEn: "Project Planning",
+                      titleFa: "مدیر برنامه‌ریزی و کنترل پروژه",
+                      titleEn: "Planning & Control Manager",
+                      department: "برنامه‌ریزی و کنترل پروژه",
+                      position: "مدیر برنامه‌ریزی و کنترل پروژه",
+                      tier: 2,
+                      keywords: ["مدیر برنامه‌ریزی و کنترل پروژه", "مدیر برنامه ریزی", "planning manager"],
+                      color: "yellow",
+                    },
+                    {
+                      id: "dr_hse",
+                      divisionId: "hse",
+                      deptNameFa: "ایمنی و بهداشت",
+                      deptNameEn: "Health & Safety (HSE)",
+                      titleFa: "سرپرست ایمنی و بهداشت",
+                      titleEn: "HSE Supervisor",
+                      department: "ایمنی، بهداشت و محیط زیست",
+                      position: "سرپرست ایمنی، بهداشت و محیط زیست",
+                      tier: 2,
+                      keywords: ["سرپرست ایمنی", "hse supervisor", "سرپرست ایمنی و بهداشت"],
+                      color: "emerald",
+                    },
+                    {
+                      id: "dr_qa",
+                      divisionId: "quality_assurance",
+                      deptNameFa: "تضمین کیفیت",
+                      deptNameEn: "Quality Assurance (QA)",
+                      titleFa: "سرپرست تضمین کیفیت",
+                      titleEn: "QA Supervisor",
+                      department: "تضمین کیفیت",
+                      position: "سرپرست تضمین کیفیت",
+                      tier: 2,
+                      keywords: ["سرپرست تضمین کیفیت", "qa supervisor", "تضمین کیفیت"],
+                      color: "indigo",
+                    },
+                    {
+                      id: "dr_qc",
+                      divisionId: "quality_control",
+                      deptNameFa: "کنترل کیفیت",
+                      deptNameEn: "Quality Control (QC)",
+                      titleFa: "سرپرست کنترل کیفیت",
+                      titleEn: "QC Supervisor",
+                      department: "کنترل کیفیت کارخانه",
+                      position: "سرپرست کنترل کیفیت",
+                      tier: 2,
+                      keywords: ["سرپرست کنترل کیفیت", "qc supervisor", "کنترل کیفیت"],
+                      color: "cyan",
+                    },
+                  ];
 
-                    return directReportDefs.map((dr) => {
-                      const matched = matchUsersForKeywords(activeUsers, dr.keywords);
-                      const colorStyle = DIVISION_COLOR_STYLES[dr.color];
-                      const tStyle = getTierStyle(dr.tier);
-                      const isSelected = selectedDivisionId === dr.divisionId && !viewAllDepts;
+                  return (
+                    <>
+                      {/* Desktop & Tablet: Scroll-free Accordion Flex Strip (exact Primary Color Picker animation) */}
+                      <div className="hidden md:flex items-stretch w-full gap-1.5 px-1">
+                        {directReportDefs.map((dr) => {
+                          const matched = matchUsersForKeywords(activeUsers, dr.keywords);
+                          const colorStyle = DIVISION_COLOR_STYLES[dr.color];
+                          const tStyle = getTierStyle(dr.tier);
+                          const isSelected = selectedDivisionId === dr.divisionId && !viewAllDepts;
 
-                      return (
-                        <div
-                          key={dr.id}
-                          className="group flex flex-col items-center shrink-0 w-[148px]"
-                        >
-                          {/* Stem line from horizontal bar */}
-                          <div
-                            className={cn(
-                              "w-0.5 h-4 transition-colors duration-200",
-                              isSelected ? colorStyle.accent : "bg-border group-hover:bg-primary/40"
-                            )}
-                          />
+                          return (
+                            <motion.div
+                              key={dr.id}
+                              initial="initial"
+                              animate={isSelected ? "active" : "animate"}
+                              whileHover="hover"
+                              variants={{
+                                initial: { flex: 1 },
+                                animate: { flex: 1 },
+                                active: { flex: 3.5 },
+                                hover: { flex: 4 },
+                              }}
+                              transition={{ duration: 0.3, ease: "easeOut" }}
+                              onClick={() => {
+                                setSelectedDivisionId(dr.divisionId);
+                                setViewAllDepts(false);
+                              }}
+                              className="group flex flex-col items-center min-w-0 cursor-pointer select-none"
+                            >
+                              {/* Stem line from horizontal bar */}
+                              <div
+                                className={cn(
+                                  "w-0.5 h-4 transition-colors duration-200",
+                                  isSelected ? colorStyle.accent : "bg-border group-hover:bg-primary/50"
+                                )}
+                              />
 
-                          {/* Card: Exactly equal size for all 10 managers */}
-                          <div
-                            onClick={() => {
-                              setSelectedDivisionId(dr.divisionId);
-                              setViewAllDepts(false);
-                            }}
-                            className={cn(
-                              "w-full h-[155px] p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between text-center relative select-none",
-                              "transition-all duration-200 ease-out",
-                              isSelected
-                                ? cn(colorStyle.border, colorStyle.bg, "shadow-sm -translate-y-0.5 z-10")
-                                : cn(colorStyle.border, "bg-card hover:bg-card/90 hover:border-primary/50 hover:shadow-sm hover:-translate-y-0.5 shadow-2xs opacity-80 hover:opacity-100")
-                            )}
-                          >
-                            {/* Top: Department Name */}
-                            <div className="w-full pb-1 border-b border-border/40">
-                              <span
-                                className="text-[9px] font-bold text-muted-foreground uppercase truncate block group-hover:text-foreground transition-colors"
-                                title={isRtl ? dr.deptNameFa : dr.deptNameEn}
+                              {/* Card */}
+                              <div
+                                className={cn(
+                                  "w-full h-[146px] rounded-2xl border-2 relative overflow-hidden transition-colors duration-200 flex flex-col justify-center",
+                                  colorStyle.border,
+                                  isSelected
+                                    ? cn(colorStyle.bg, "shadow-sm")
+                                    : cn("bg-card/85 hover:bg-card", colorStyle.bg)
+                                )}
                               >
+                                {/* Top color accent strip */}
+                                <div className={cn("absolute top-0 inset-x-0 h-1", colorStyle.accent, !isSelected && "opacity-65 group-hover:opacity-100 transition-opacity")} />
+
+                                {/* Active Check Indicator (matches Primary Color Picker) */}
+                                {isSelected && (
+                                  <div className="absolute top-2 end-2 size-4 rounded-full bg-background/90 border border-border/60 flex items-center justify-center shadow-xs z-20">
+                                    <Check className={cn("size-2.5", colorStyle.text)} />
+                                  </div>
+                                )}
+
+                                {/* Collapsed minimal indicator (only visible when NOT active and NOT hovered) */}
+                                {!isSelected && (
+                                  <motion.div
+                                    variants={{
+                                      initial: { opacity: 1 },
+                                      animate: { opacity: 1 },
+                                      hover: { opacity: 0, transition: { duration: 0.12 } },
+                                    }}
+                                    className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none gap-1.5 px-1"
+                                  >
+                                    <div className={cn("size-2.5 rounded-full opacity-80", colorStyle.accent)} />
+                                  </motion.div>
+                                )}
+
+                                {/* Full Card Information (visible ONLY when Active or Hovered Preview) */}
+                                <motion.div
+                                  variants={{
+                                    initial: { opacity: 0 },
+                                    animate: { opacity: 0 },
+                                    active: { opacity: 1, transition: { delay: 0.08, duration: 0.2 } },
+                                    hover: { opacity: 1, transition: { delay: 0.1, duration: 0.2 } },
+                                  }}
+                                  className="w-full h-full p-2.5 pt-3 flex flex-col justify-between text-center overflow-hidden"
+                                >
+                                  {/* Top: Department Name */}
+                                  <div className="w-full pb-1 border-b border-border/40">
+                                    <span
+                                      className="text-[9px] font-bold text-muted-foreground uppercase truncate block whitespace-nowrap"
+                                      title={isRtl ? dr.deptNameFa : dr.deptNameEn}
+                                    >
+                                      {isRtl ? dr.deptNameFa : dr.deptNameEn}
+                                    </span>
+                                  </div>
+
+                                  {/* Center: Tier badge & Role Title */}
+                                  <div className="flex flex-col items-center gap-1 my-auto px-1">
+                                    <Badge variant="outline" className={cn("text-[7px] font-bold px-1.5 py-0 whitespace-nowrap", tStyle.badge)}>
+                                      Tier {dr.tier}
+                                    </Badge>
+                                    <span className="text-[11px] font-extrabold text-foreground leading-tight line-clamp-2">
+                                      {isRtl ? dr.titleFa : dr.titleEn}
+                                    </span>
+                                  </div>
+
+                                  {/* Bottom: Assigned person or Vacant */}
+                                  <div className="pt-1 border-t border-border/40 w-full flex justify-center items-center">
+                                    {matched.length > 0 ? (
+                                      <div
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleOpenAssignModal({
+                                            user: matched[0],
+                                            department: dr.department,
+                                            position: dr.position,
+                                          });
+                                        }}
+                                        className="inline-flex items-center gap-1 ps-0.5 pe-1.5 py-0.5 h-5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[9px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
+                                        title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
+                                      >
+                                        <Avatar className="size-3.5 rounded-full shrink-0">
+                                          {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
+                                          <AvatarFallback
+                                            className="text-[7px] font-bold text-white uppercase"
+                                            style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
+                                          >
+                                            {getChartUserInitial(matched[0], isRtl)}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                        <span className="truncate max-w-[110px] font-bold whitespace-nowrap">
+                                          {formatChartPersonName(matched[0], locale, isRtl)}
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleOpenAssignModal({
+                                            department: dr.department,
+                                            position: dr.position,
+                                          });
+                                        }}
+                                        className="text-[9px] text-muted-foreground/60 hover:text-primary italic inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                                      >
+                                        <UserPlus className="size-2.5" />
+                                        <span>{isRtl ? "جایگاه خالی" : "Vacant"}</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                </motion.div>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Mobile (< md): Clean 2-column grid without horizontal scroll */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:hidden gap-2 px-1">
+                        {directReportDefs.map((dr) => {
+                          const matched = matchUsersForKeywords(activeUsers, dr.keywords);
+                          const colorStyle = DIVISION_COLOR_STYLES[dr.color];
+                          const isSelected = selectedDivisionId === dr.divisionId && !viewAllDepts;
+
+                          return (
+                            <div
+                              key={dr.id}
+                              onClick={() => {
+                                setSelectedDivisionId(dr.divisionId);
+                                setViewAllDepts(false);
+                              }}
+                              className={cn(
+                                "p-2.5 rounded-2xl border-2 cursor-pointer flex flex-col justify-between text-center relative transition-all",
+                                colorStyle.border,
+                                isSelected ? cn(colorStyle.bg, "shadow-sm") : "bg-card opacity-85"
+                              )}
+                            >
+                              <span className="text-[9px] font-bold text-muted-foreground truncate">
                                 {isRtl ? dr.deptNameFa : dr.deptNameEn}
                               </span>
-                            </div>
-
-                            {/* Center: Tier badge & Role Title */}
-                            <div className="flex flex-col items-center gap-1 my-auto">
-                              <Badge variant="outline" className={cn("text-[7px] font-bold px-1.5 py-0", tStyle.badge)}>
-                                Tier {dr.tier}
-                              </Badge>
-                              <span className="text-[11px] font-extrabold text-foreground leading-tight line-clamp-2 px-0.5">
-                                {isRtl ? dr.titleFa : dr.titleEn}
-                              </span>
-                            </div>
-
-                            {/* Bottom: Assigned person or Vacant */}
-                            <div className="pt-1 border-t border-border/40 w-full flex justify-center items-center">
-                              {matched.length > 0 ? (
-                                <div
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenAssignModal({
-                                      user: matched[0],
-                                      department: dr.department,
-                                      position: dr.position,
-                                    });
-                                  }}
-                                  className="inline-flex items-center gap-1 ps-0.5 pe-1.5 py-0.5 h-5 rounded-full bg-background border border-border/60 hover:border-primary/60 text-[9px] font-semibold text-primary shadow-2xs cursor-pointer transition-all hover:scale-[1.02]"
-                                  title={isRtl ? `ویرایش انتصاب ${formatChartPersonName(matched[0], locale, isRtl)}` : `Edit assignment for ${formatChartPersonName(matched[0], locale, isRtl)}`}
-                                >
-                                  <Avatar className="size-3.5 rounded-full shrink-0">
-                                    {matched[0].avatar && <AvatarImage src={matched[0].avatar} />}
-                                    <AvatarFallback
-                                      className="text-[7px] font-bold text-white uppercase"
-                                      style={{ backgroundColor: getUserAvatarColor(matched[0]) }}
-                                    >
-                                      {getChartUserInitial(matched[0], isRtl)}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <span className="truncate max-w-[80px] font-bold">
-                                    {formatChartPersonName(matched[0], locale, isRtl)}
+                              {isSelected && (
+                                <>
+                                  <span className="text-[11px] font-extrabold text-foreground leading-tight mt-1">
+                                    {isRtl ? dr.titleFa : dr.titleEn}
                                   </span>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleOpenAssignModal({
-                                      department: dr.department,
-                                      position: dr.position,
-                                    });
-                                  }}
-                                  className="text-[9px] text-muted-foreground/60 hover:text-primary italic inline-flex items-center gap-1 cursor-pointer transition-colors"
-                                >
-                                  <UserPlus className="size-2.5" />
-                                  <span>{isRtl ? "جایگاه خالی" : "Vacant"}</span>
-                                </button>
+                                  <div className="mt-1.5 pt-1 border-t border-border/30 text-[9px] font-bold text-primary truncate">
+                                    {matched.length > 0
+                                      ? formatChartPersonName(matched[0], locale, isRtl)
+                                      : isRtl ? "جایگاه خالی" : "Vacant"}
+                                  </div>
+                                </>
                               )}
                             </div>
-
-                            {/* Selected Indicator - subtle bottom accent */}
-                            {isSelected && (
-                              <div className={cn("absolute bottom-0 start-0 end-0 h-0.5 rounded-b-2xl", colorStyle.accent)} />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Stem leading to detailed view below */}
