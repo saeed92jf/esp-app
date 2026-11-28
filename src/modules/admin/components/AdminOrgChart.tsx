@@ -1191,7 +1191,7 @@ export function AdminOrgChart() {
                 icon={Crown}
                 accentClass="border-rose-500/50 bg-rose-500/5"
                 badgeClass="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
-                tierLabel={isRtl ? "سطح ۱: رئیس هیئت مدیره" : "TIER 1: CHAIRMAN OF THE BOARD"}
+                tierLabel={isRtl ? "رئیس هیئت مدیره" : "CHAIRMAN OF THE BOARD"}
                 reportingNote={isRtl ? "خط گزارش‌دهی مستقیم (Solid Line)" : "Direct Reporting (Solid Line)"}
                 onAssign={() =>
                   handleOpenAssignModal({
@@ -1222,7 +1222,7 @@ export function AdminOrgChart() {
                     icon={ShieldCheck}
                     accentClass="border-slate-500/50 bg-slate-500/5"
                     badgeClass="bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30"
-                    tierLabel={isRtl ? "سطح ۱: مدیر عامل" : "TIER 1: MANAGING DIRECTOR (CEO)"}
+                    tierLabel={isRtl ? "مدیر عامل" : "MANAGING DIRECTOR (CEO)"}
                     reportingNote={isRtl ? "گزارش‌دهی مستقیم به رئیس هیئت مدیره" : "Reports to Chairman"}
                     onAssign={() =>
                       handleOpenAssignModal({
@@ -1265,9 +1265,6 @@ export function AdminOrgChart() {
                               <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}>
                                 {isRtl ? ceoOfficeUnit.titleFa : ceoOfficeUnit.titleEn}
                               </span>
-                              <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0 shrink-0", tStyle.badge)}>
-                                {tStyle.short}
-                              </Badge>
                             </div>
                             <p className="text-[10px] text-muted-foreground line-clamp-1">
                               {isRtl ? ceoOfficeUnit.subtitleFa : ceoOfficeUnit.subtitleEn}
@@ -1342,9 +1339,6 @@ export function AdminOrgChart() {
                                       <span className="text-[11px] font-bold text-foreground truncate" title={isRtl ? unit.titleFa : unit.titleEn}>
                                         {isRtl ? unit.titleFa : unit.titleEn}
                                       </span>
-                                      <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0 shrink-0", tStyle.badge)}>
-                                        {tStyle.short}
-                                      </Badge>
                                     </div>
                                     <p className="text-[10px] text-muted-foreground line-clamp-1">
                                       {isRtl ? unit.subtitleFa : unit.subtitleEn}
@@ -1411,9 +1405,6 @@ export function AdminOrgChart() {
                           <span className="text-[11px] font-bold text-foreground truncate">
                             {isRtl ? unit.titleFa : unit.titleEn}
                           </span>
-                          <Badge variant="outline" className={cn("text-[8px] font-semibold px-1.5 py-0", tStyle.badge)}>
-                            {tStyle.short}
-                          </Badge>
                         </div>
                         <p className="text-[10px] text-muted-foreground line-clamp-1 mb-1">
                           {isRtl ? unit.subtitleFa : unit.subtitleEn}
@@ -1716,11 +1707,8 @@ export function AdminOrgChart() {
                                     </span>
                                   </div>
 
-                                  {/* Center: Tier badge & Role Title */}
+                                  {/* Center: Role Title */}
                                   <div className="flex flex-col items-center gap-1.5 my-auto px-1">
-                                    <Badge variant="outline" className={cn("text-[9px] font-medium px-2 py-0 whitespace-nowrap", tStyle.badge)}>
-                                      Tier {dr.tier}
-                                    </Badge>
                                     <span className="text-xs sm:text-[13px] font-medium text-foreground leading-snug line-clamp-2">
                                       {isRtl ? dr.titleFa : dr.titleEn}
                                     </span>
@@ -3072,9 +3060,6 @@ function DepartmentTreeCard({
           <div className="mt-3 p-2.5 rounded-2xl bg-background/95 border border-border/60 shadow-2xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Badge variant="outline" className="text-[8px] font-bold px-1.5 py-0 bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 shrink-0">
-                  Tier 2
-                </Badge>
                 <span className="text-[11px] font-bold text-foreground truncate">
                   {isRtl ? division.managerNode.titleFa : division.managerNode.titleEn}
                 </span>
@@ -3286,9 +3271,6 @@ function PositionRow({
     >
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Badge variant="outline" className={cn("text-[8px] px-1.5 py-0 font-bold shrink-0", tStyle.badge)}>
-            {tStyle.short}
-          </Badge>
           <span className="text-[11px] font-semibold text-foreground truncate">
             {isRtl ? position.titleFa : position.titleEn}
           </span>
@@ -3603,9 +3585,6 @@ function CorporateDepartmentRegistryCard({
                 >
                   {isRtl ? role.titleFa : (role.titleEn || role.titleFa)}
                 </span>
-                <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 py-0 font-normal", lvlBadge.color)}>
-                  {lvlBadge.label}
-                </Badge>
                 {children.length > 0 && (
                   <Badge variant="secondary" className="text-[9px] h-4 px-1.5 py-0 font-normal fa-num">
                     {children.length} {isRtl ? "زیرمجموعه" : "sub"}
