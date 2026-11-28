@@ -734,6 +734,47 @@ export function AdminOrgChart() {
     return "مدیر دپارتمان";
   }, [isTargetManagerial, primaryDeptManager, assignUser, locale]);
 
+  const directManagerRoleOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const managerialOpts: Array<{ value: string; label: string; hint: string; searchTerms: string[] }> = [];
+    const otherOpts: Array<{ value: string; label: string; hint: string; searchTerms: string[] }> = [];
+
+    for (const dept of liveDepartments) {
+      for (const role of dept.roles || []) {
+        const val = role.titleFa?.trim();
+        if (!val || seen.has(val)) continue;
+        seen.add(val);
+        const opt = {
+          value: val,
+          label: isRtl ? role.titleFa : role.titleEn || role.titleFa,
+          hint: isRtl ? dept.nameFa : dept.nameEn,
+          searchTerms: [role.titleFa, role.titleEn, dept.nameFa, dept.nameEn].filter(Boolean),
+        };
+        if (
+          role.isManagerial ||
+          role.level === "executive" ||
+          role.level === "management" ||
+          role.level === "supervisor"
+        ) {
+          managerialOpts.push(opt);
+        } else {
+          otherOpts.push(opt);
+        }
+      }
+    }
+
+    const combined = [...managerialOpts, ...otherOpts];
+    if (customManagerName.trim() && !seen.has(customManagerName.trim())) {
+      combined.unshift({
+        value: customManagerName.trim(),
+        label: customManagerName.trim(),
+        hint: isRtl ? "مقدار فعلی" : "Current",
+        searchTerms: [customManagerName.trim()],
+      });
+    }
+    return combined;
+  }, [liveDepartments, isRtl, customManagerName]);
+
   const handleSelectDepartment = (deptNameOrCode: string) => {
     setTargetDept(deptNameOrCode);
     const deptObj = resolveOrganizationDepartment(deptNameOrCode, liveDepartments);
@@ -2031,11 +2072,15 @@ export function AdminOrgChart() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold text-foreground">{isRtl ? "مدیر مستقیم (پیشنهادی)" : "Direct Manager"}</Label>
-                  <Input
+                  <Combobox
+                    options={directManagerRoleOptions}
                     value={customManagerName}
-                    onChange={(e) => setCustomManagerName(e.target.value)}
+                    onChange={(val) => setCustomManagerName(val || "")}
+                    allowClear={true}
+                    size="sm"
                     placeholder={suggestedManager}
-                    className="h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
+                    searchPlaceholder={isRtl ? "جستجوی نقش سازمانی..." : "Search corporate role..."}
+                    triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
                   />
                 </div>
 
