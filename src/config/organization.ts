@@ -112,19 +112,32 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
     roles: [
       { id: "eng_manager", departmentId: "engineering", titleFa: "مدیر مهندسی", titleEn: "Engineering Manager", level: "management", isManagerial: true },
-      // Mechanics Sub-section (سرپرستی مکانیک)
-      { id: "mech_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی مکانیک", titleEn: "Mechanical Engineering Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
-      { id: "sr_mech_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد مهندسی مکانیک", titleEn: "Senior Mechanical Engineer", level: "specialist", parentRoleId: "mech_supervisor" },
-      { id: "mech_engineer", departmentId: "engineering", titleFa: "کارشناس مهندسی مکانیک", titleEn: "Mechanical Engineer", level: "specialist", parentRoleId: "mech_supervisor" },
-      { id: "cad_designer", departmentId: "engineering", titleFa: "طراح و نقشه‌کش صنعتی", titleEn: "Industrial Design & CAD Specialist", level: "specialist", parentRoleId: "mech_supervisor" },
-      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist", parentRoleId: "mech_supervisor" },
-      { id: "graphic_designer", departmentId: "engineering", titleFa: "طراح و گرافیست", titleEn: "Graphic Designer", level: "specialist", parentRoleId: "mech_supervisor" },
-      // Process Sub-section (سرپرستی پروسس / فرآیند)
-      { id: "proc_supervisor", departmentId: "engineering", titleFa: "سرپرست مهندسی فرآیند", titleEn: "Process Engineering Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
-      { id: "sr_proc_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد فرآیند", titleEn: "Senior Process Engineer", level: "specialist", parentRoleId: "proc_supervisor" },
-      { id: "proc_engineer", departmentId: "engineering", titleFa: "مهندس فرآیند", titleEn: "Process Engineer", level: "specialist", parentRoleId: "proc_supervisor" },
-      { id: "proc_specialist", departmentId: "engineering", titleFa: "کارشناس فرآیند", titleEn: "Process Specialist", level: "specialist", parentRoleId: "proc_supervisor" },
-      { id: "filtration_specialist", departmentId: "engineering", titleFa: "کارشناس فیلتراسیون", titleEn: "Filtration Specialist", level: "specialist", parentRoleId: "proc_supervisor" },
+      { id: "eng_assistant", departmentId: "engineering", titleFa: "دستیار مدیر مهندسی", titleEn: "Engineering Manager Assistant", level: "specialist", parentRoleId: "eng_manager" },
+
+      // Unit 1: Package (پکیج)
+      { id: "eng_package", departmentId: "engineering", titleFa: "واحد پکیج", titleEn: "Package", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "pkg_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک پکیج", titleEn: "Mech. Dep. Head (Package)", level: "supervisor", isManagerial: true, parentRoleId: "eng_package" },
+      { id: "pkg_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک پکیج", titleEn: "Assistant (Package Mech)", level: "specialist", parentRoleId: "pkg_mech_head" },
+      { id: "pkg_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک پکیج", titleEn: "Mech. Expert (Package)", level: "specialist", parentRoleId: "pkg_mech_head" },
+      { id: "pkg_proc_head", departmentId: "engineering", titleFa: "سرپرست فرآیند پکیج", titleEn: "Process Dep. Head (Package)", level: "supervisor", isManagerial: true, parentRoleId: "eng_package" },
+      { id: "pkg_proc_expert", departmentId: "engineering", titleFa: "کارشناس فرآیند پکیج", titleEn: "Process Expert (Package)", level: "specialist", parentRoleId: "pkg_proc_head" },
+      { id: "pkg_other_dep", departmentId: "engineering", titleFa: "سایر دیسیپلین‌های پکیج", titleEn: "Other Dep. (Package)", level: "specialist", parentRoleId: "eng_package" },
+
+      // Unit 2: Mass Transfer / Separation (انتقال جرم و جداسازی)
+      { id: "eng_mass_transfer", departmentId: "engineering", titleFa: "واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "mt_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک انتقال جرم", titleEn: "Mech. Dep. Head (Mass Transfer)", level: "supervisor", isManagerial: true, parentRoleId: "eng_mass_transfer" },
+      { id: "mt_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک انتقال جرم", titleEn: "Assistant (Mass Transfer Mech)", level: "specialist", parentRoleId: "mt_mech_head" },
+      { id: "mt_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک انتقال جرم", titleEn: "Mech. Expert (Mass Transfer)", level: "specialist", parentRoleId: "mt_mech_head" },
+      { id: "mt_proc_head", departmentId: "engineering", titleFa: "سرپرست فرآیند انتقال جرم", titleEn: "Process Dep. Head (Mass Transfer)", level: "supervisor", isManagerial: true, parentRoleId: "eng_mass_transfer" },
+      { id: "mt_proc_expert", departmentId: "engineering", titleFa: "کارشناس فرآیند انتقال جرم", titleEn: "Process Expert (Mass Transfer)", level: "specialist", parentRoleId: "mt_proc_head" },
+
+      // Unit 3: Reactor Int. / Filtration (تجهیزات داخلی راکتور / فیلتراسیون)
+      { id: "eng_reactor_filtration", departmentId: "engineering", titleFa: "واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration", level: "supervisor", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "rf_mech_head", departmentId: "engineering", titleFa: "سرپرست مکانیک راکتور و فیلتراسیون", titleEn: "Mech. Dep. Head (Reactor/Filtration)", level: "supervisor", isManagerial: true, parentRoleId: "eng_reactor_filtration" },
+      { id: "rf_mech_assistant", departmentId: "engineering", titleFa: "دستیار سرپرست مکانیک راکتور و فیلتراسیون", titleEn: "Assistant (Reactor/Filtration Mech)", level: "specialist", parentRoleId: "rf_mech_head" },
+      { id: "rf_mech_expert", departmentId: "engineering", titleFa: "کارشناس مکانیک راکتور و فیلتراسیون", titleEn: "Mech. Expert (Reactor/Filtration)", level: "specialist", parentRoleId: "rf_mech_head" },
+      { id: "rf_proc_head", departmentId: "engineering", titleFa: "سرپرست فرآیند راکتور و فیلتراسیون", titleEn: "Process Dep. Head (Reactor/Filtration)", level: "supervisor", isManagerial: true, parentRoleId: "eng_reactor_filtration" },
+      { id: "rf_proc_expert", departmentId: "engineering", titleFa: "کارشناس فرآیند راکتور و فیلتراسیون", titleEn: "Process Expert (Reactor/Filtration)", level: "specialist", parentRoleId: "rf_proc_head" },
     ],
   },
   {

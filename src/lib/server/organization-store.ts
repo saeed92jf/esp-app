@@ -179,6 +179,14 @@ function normalizeLoadedDepartments(
     }
   }
 
+  const engDept = result.find((d) => d.id === "engineering");
+  if (engDept && !engDept.roles.some((r) => r.id === "eng_package")) {
+    const defaultEng = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "engineering");
+    if (defaultEng) {
+      engDept.roles = [...defaultEng.roles];
+    }
+  }
+
   return result;
 }
 

@@ -450,8 +450,14 @@ export function adaptOrganizationToD3Tree(
         ? formatNodePersonName(primaryUser, locale, isRtl)
         : "";
       const govSubtitle = GOVERNANCE_SUBTITLES[role.id];
-      const consultantLines =
-        role.id === "consultants" && matched.length > 0
+      const isEngUnitGroup =
+        role.id === "eng_package" ||
+        role.id === "eng_mass_transfer" ||
+        role.id === "eng_reactor_filtration";
+      const multiMemberLines =
+        role.id === "pkg_other_dep"
+          ? ["Rotary • Instrument • Piping (Stress)", "Electrical • Civil • Structural • PLC"]
+          : (role.id === "consultants" || matched.length > 1) && matched.length > 0
           ? matched.map((u) => formatNodePersonName(u, locale, isRtl))
           : undefined;
 
@@ -462,15 +468,16 @@ export function adaptOrganizationToD3Tree(
         titleEn: role.titleEn || role.titleFa,
         subtitleFa: govSubtitle?.fa,
         subtitleEn: govSubtitle?.en,
-        memberLines: consultantLines,
+        memberLines: multiMemberLines,
         departmentId: dept.id,
         departmentNameFa: dept.nameFa,
         departmentNameEn: dept.nameEn || dept.nameFa,
         departmentCode: dept.code,
         level: role.level,
         isManagerial: Boolean(role.isManagerial),
-        isVacant: !primaryUser,
+        isVacant: isEngUnitGroup ? false : !primaryUser,
         isGovernanceSpine: role.id === "chairman" || role.id === "ceo",
+        isStructuralGroup: isEngUnitGroup || role.id === "pkg_other_dep",
         fullName,
         fullNameFa: primaryUser?.fullNameFa,
         fullNameEn: primaryUser?.fullName || primaryUser?.name,
