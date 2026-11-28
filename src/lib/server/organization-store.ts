@@ -180,10 +180,19 @@ function normalizeLoadedDepartments(
   }
 
   const engDept = result.find((d) => d.id === "engineering");
-  if (engDept && !engDept.roles.some((r) => r.id === "eng_package")) {
+  if (engDept) {
     const defaultEng = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "engineering");
-    if (defaultEng) {
+    if (!engDept.roles.some((r) => r.id === "eng_package") && defaultEng) {
       engDept.roles = [...defaultEng.roles];
+    } else if (defaultEng) {
+      const unitTitleUpdates: Record<string, { titleFa: string; titleEn: string; level: OrganizationRoleDefinition["level"] }> = {
+        eng_package: { titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management" },
+        eng_mass_transfer: { titleFa: "مدیر واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation Unit Manager", level: "management" },
+        eng_reactor_filtration: { titleFa: "مدیر واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration Unit Manager", level: "management" },
+      };
+      engDept.roles = engDept.roles.map((r) =>
+        unitTitleUpdates[r.id] ? { ...r, ...unitTitleUpdates[r.id] } : r
+      );
     }
   }
 

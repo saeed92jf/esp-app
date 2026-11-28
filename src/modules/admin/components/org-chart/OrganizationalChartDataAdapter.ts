@@ -417,7 +417,19 @@ export function adaptOrganizationToD3Tree(
       seenIds.add(role.id);
 
       const keywords = getKeywordsForRole(role);
-      const matched = matchUsersForKeywords(activeUsers, keywords);
+      const isAssistantRole =
+        role.id.includes("assistant") || role.titleFa.includes("دستیار");
+      const rawMatched = matchUsersForKeywords(activeUsers, keywords);
+      const matched = isAssistantRole
+        ? rawMatched
+        : rawMatched.filter((u) => {
+            const pTitle = (u.jobTitle || u.jobPosition || "").trim();
+            const hasExactExtra = (u.extraPositions || []).some(
+              (ep) => ep.position?.trim() === role.titleFa
+            );
+            if (hasExactExtra) return true;
+            return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
+          });
       const primaryUser = matched[0];
 
       let parentId: string | null = null;
@@ -450,10 +462,6 @@ export function adaptOrganizationToD3Tree(
         ? formatNodePersonName(primaryUser, locale, isRtl)
         : "";
       const govSubtitle = GOVERNANCE_SUBTITLES[role.id];
-      const isEngUnitGroup =
-        role.id === "eng_package" ||
-        role.id === "eng_mass_transfer" ||
-        role.id === "eng_reactor_filtration";
       const multiMemberLines =
         role.id === "pkg_other_dep"
           ? ["Rotary • Instrument • Piping (Stress)", "Electrical • Civil • Structural • PLC"]
@@ -475,9 +483,9 @@ export function adaptOrganizationToD3Tree(
         departmentCode: dept.code,
         level: role.level,
         isManagerial: Boolean(role.isManagerial),
-        isVacant: isEngUnitGroup ? false : !primaryUser,
+        isVacant: !primaryUser,
         isGovernanceSpine: role.id === "chairman" || role.id === "ceo",
-        isStructuralGroup: isEngUnitGroup || role.id === "pkg_other_dep",
+        isStructuralGroup: role.id === "pkg_other_dep",
         fullName,
         fullNameFa: primaryUser?.fullNameFa,
         fullNameEn: primaryUser?.fullName || primaryUser?.name,
