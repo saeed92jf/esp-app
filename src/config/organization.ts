@@ -350,10 +350,21 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     nameEn: "Head Office R&D",
     badgeClass: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/25",
     roles: [
-      { id: "rnd_manager", departmentId: "rnd", titleFa: "مدیر تحقیق و توسعه", titleEn: "R&D Manager", level: "management", isManagerial: true },
+      { id: "rnd_manager", departmentId: "rnd", titleFa: "مدیر تحقیق و توسعه", titleEn: "R&D Manager", level: "management", isManagerial: true, parentRoleId: "factory_manager" },
       { id: "rnd_specialist", departmentId: "rnd", titleFa: "کارشناس تحقیق و توسعه", titleEn: "R&D Specialist", level: "specialist" },
       { id: "lab_analyst", departmentId: "rnd", titleFa: "کارشناس آزمایشگاه و آنالیز مواد", titleEn: "Laboratory & Materials Analyst", level: "specialist" },
       { id: "formulation_specialist", departmentId: "rnd", titleFa: "کارشناس فرمولاسیون و فرآوری", titleEn: "Formulation & Processing Specialist", level: "specialist" },
+    ],
+  },
+  {
+    id: "iss",
+    code: "ISS",
+    nameFa: "واحد سیستم‌ها و راهکارهای اطلاعاتی",
+    nameEn: "Information Systems & Solutions",
+    badgeClass: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
+    roles: [
+      { id: "iss_manager", departmentId: "iss", titleFa: "مدیر واحد سیستم‌ها و راهکارهای اطلاعاتی", titleEn: "Information Systems & Solutions Manager", level: "management", isManagerial: true, parentRoleId: "ceo" },
+      { id: "iss_specialist", departmentId: "iss", titleFa: "کارشناس سیستم‌ها و راهکارهای اطلاعاتی", titleEn: "Information Systems & Solutions Specialist", level: "specialist", parentRoleId: "iss_manager" },
     ],
   },
 ];

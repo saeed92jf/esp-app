@@ -34,6 +34,7 @@ const DEPT_ACCENT_COLORS: Record<string, string> = {
   admin_hr: "#64748b",
   warehouse_logistics: "#d97706",
   rnd: "#9333ea",
+  iss: "#0891b2",
 };
 
 export function escapeHtml(value: string | undefined | null): string {
