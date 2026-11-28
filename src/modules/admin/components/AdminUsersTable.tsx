@@ -299,7 +299,7 @@ export function getLocalizedJobTitle(
     }
   }
   if (!titleRaw || !titleRaw.trim()) {
-    return isEn ? "Not Defined" : "تعریف نشده";
+    return isEn ? "No Position" : "بدون سمت";
   }
   const clean = titleRaw.trim();
 
@@ -314,13 +314,7 @@ export function getLocalizedJobTitle(
     return isEn ? roleDef.titleEn : roleDef.titleFa;
   }
 
-  // Check specific formatJobTitle mapping
-  const formatted = formatJobTitle(clean, locale);
-  if (isEn && !/[\u0600-\u06FF]/.test(formatted)) {
-    return formatted;
-  }
-
-  return clean;
+  return isEn ? "No Position" : "بدون سمت";
 }
 
 /**
@@ -1435,13 +1429,21 @@ export function AdminUsersTable({
         if (hasExt) return false;
       }
 
-      // Column: Organizational Position (سمت سازمانی)
-      if (colFilters.positionFilter === "with_pos") {
-        const hasPos = Boolean((user.jobTitle || user.jobPosition || "").trim());
-        if (!hasPos) return false;
-      } else if (colFilters.positionFilter === "without_pos") {
-        const hasPos = Boolean((user.jobTitle || user.jobPosition || "").trim());
-        if (hasPos) return false;
+      // Column: Organizational Position (سمت سازمانی - دارای کد یکتا)
+      if (colFilters.positionFilter === "with_pos" || colFilters.positionFilter === "without_pos") {
+        const rawP = (user.jobTitle || user.jobPosition || "").trim();
+        const hasUniqueCode = Boolean(
+          user.orgPositionId?.trim() ||
+            user.orgPositionCode?.trim() ||
+            (rawP && resolveOrganizationRole(rawP, user.department)) ||
+            (user.extraPositions || []).some(
+              (ep) =>
+                Boolean(ep?.roleId?.trim() || ep?.roleCode?.trim()) ||
+                Boolean(ep?.position?.trim() && resolveOrganizationRole(ep.position, ep.department))
+            )
+        );
+        if (colFilters.positionFilter === "with_pos" && !hasUniqueCode) return false;
+        if (colFilters.positionFilter === "without_pos" && hasUniqueCode) return false;
       }
 
       // 4. Column 4: Projects Range
@@ -3252,14 +3254,27 @@ export function AdminUsersTable({
                             {(() => {
                               const rawPos = (user.jobTitle || user.jobPosition || "").trim();
                               const extraList = Array.isArray(user.extraPositions) ? user.extraPositions : [];
+                              const primaryRole = user.orgPositionId?.trim()
+                                ? getOrganizationRoleByIdOrCode(user.orgPositionId)
+                                : rawPos
+                                ? resolveOrganizationRole(rawPos, user.department)
+                                : undefined;
+
                               const allRoleLabels = Array.from(
                                 new Set(
                                   [
-                                    ...(rawPos || user.orgPositionId ? [getLocalizedJobTitle(rawPos, user.department, locale, user.orgPositionId)] : []),
+                                    ...(primaryRole ? [isRtl ? primaryRole.titleFa : primaryRole.titleEn] : []),
                                     ...extraList
-                                      .filter((ep) => ep?.position?.trim() || ep?.roleId)
-                                      .map((ep) => getLocalizedJobTitle(ep.position, ep.department, locale, ep.roleId)),
-                                  ].filter((lbl) => lbl && lbl !== "-" && lbl !== "تعریف نشده" && lbl !== "Not Defined")
+                                      .map((ep) => {
+                                        const r = ep?.roleId?.trim()
+                                          ? getOrganizationRoleByIdOrCode(ep.roleId)
+                                          : ep?.position?.trim()
+                                          ? resolveOrganizationRole(ep.position, ep.department)
+                                          : undefined;
+                                        return r ? (isRtl ? r.titleFa : r.titleEn) : "";
+                                      })
+                                      .filter(Boolean),
+                                  ].filter((lbl) => lbl && lbl !== "-")
                                 )
                               );
 
@@ -3271,10 +3286,19 @@ export function AdminUsersTable({
                                       e.stopPropagation();
                                       openQuickPositionModal(user);
                                     }}
+                                    title={
+                                      rawPos
+                                        ? isRtl
+                                          ? `بدون کد یکتا (عنوان قبلی: ${rawPos}) • کلیک برای تعریف سمت`
+                                          : `No unique org code (legacy: ${rawPos}) • Click to assign`
+                                        : isRtl
+                                        ? "کلیک برای تعریف سمت"
+                                        : "Click to assign position"
+                                    }
                                     className="inline-flex items-center gap-1 self-start text-[10px] font-semibold text-amber-700 dark:text-amber-300 hover:underline mt-0.5 cursor-pointer"
                                   >
                                     <Plus className="size-2.5" />
-                                    <span>{isRtl ? "تعریف نشده • تعریف سمت" : "Not Defined • Assign"}</span>
+                                    <span>{isRtl ? "بدون سمت" : "No Position"}</span>
                                   </button>
                                 );
                               }
