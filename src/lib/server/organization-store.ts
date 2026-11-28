@@ -226,6 +226,16 @@ function normalizeLoadedDepartments(
       r.id === "warehouse_sup" && !r.parentRoleId ? { ...r, parentRoleId: "factory_manager" } : r
     );
   }
+  const hrDept = result.find((d) => d.id === "admin_hr");
+  const defaultHr = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "admin_hr");
+  if (hrDept && defaultHr) {
+    const defaultParentMap = new Map(defaultHr.roles.map((r) => [r.id, r.parentRoleId]));
+    hrDept.roles = hrDept.roles.map((r) =>
+      !r.parentRoleId && defaultParentMap.get(r.id)
+        ? { ...r, parentRoleId: defaultParentMap.get(r.id) }
+        : r
+    );
+  }
 
   return result;
 }

@@ -144,7 +144,11 @@ export class RealAdminService implements IAdminService {
       nationalId: personal.nationalId || merged.nationalId || inner.nationalId,
       department: merged.department ?? organizational.department ?? inner.department ?? "engineering",
       jobTitle: merged.jobTitle ?? organizational.jobTitle ?? inner.jobTitle,
-      extraPositions: Array.isArray(merged.extraPositions) ? merged.extraPositions : [],
+      extraPositions: Array.isArray(merged.extraPositions)
+        ? merged.extraPositions
+        : merged.extraPositions && typeof merged.extraPositions === "object"
+        ? [merged.extraPositions]
+        : [],
       company: organizational.company || merged.company || inner.company || "یورو اسلات پارس",
       companyId: organizational.companyId || merged.companyId || inner.companyId || "euroslot",
       joinedAt: merged.createdAt || merged.joinedAt || new Date().toISOString(),

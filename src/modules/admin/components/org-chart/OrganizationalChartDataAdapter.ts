@@ -25,6 +25,13 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   consultants: ["مشاوران", "مشاور", "consultants", "consultant", "advisor"],
   eng_manager: ["مدیر مهندسی", "مدیر دپارتمان مهندسی", "engineering manager"],
   factory_manager: ["مدیر کارخانه", "مدیر کارخانه و تولید", "factory manager"],
+  project_manager: ["مدیر پروژه", "مدیر کنترل پروژه و برنامه ریزی", "مدیر کنترل پروژه", "project manager"],
+  finance_sup: ["سرپرست اداری و مالی", "سرپرست امور مالی و اداری", "finance & admin supervisor"],
+  accountant: ["حسابدار", "کارشناس حسابداری و مالی", "accountant"],
+  it_sup: ["سرپرست فناوری اطلاعات", "it supervisor"],
+  it_specialist: ["کارشناس فناوری اطلاعات", "کارمند فناوری اطلاعات", "it specialist"],
+  head_chef: ["سر آشپز", "آشپزخانه", "head chef"],
+  asst_cook: ["کمک آشپز", "assistant cook"],
 };
 
 function getKeywordsForRole(role: OrganizationRoleDefinition): string[] {
@@ -118,11 +125,31 @@ export function adaptOrganizationToD3Tree(
 
   const chairmanRole = boardDept?.roles?.find((r) => r.id === "chairman");
   const viceChairmanRole = boardDept?.roles?.find((r) => r.id === "vice_chairman");
+  const getUserTitlesList = (u: User): string[] => {
+    const list: string[] = [];
+    if (u.jobTitle) list.push(u.jobTitle);
+    if (u.jobPosition) list.push(u.jobPosition);
+    if (u.jobTitleEn) list.push(u.jobTitleEn);
+    if (Array.isArray(u.extraPositions)) {
+      for (const ep of u.extraPositions) {
+        if (ep?.position) list.push(ep.position);
+      }
+    } else if (u.extraPositions && typeof u.extraPositions === "object" && (u.extraPositions as { position?: string }).position) {
+      list.push((u.extraPositions as { position?: string }).position || "");
+    }
+    return list.map((s) => s.trim().toLowerCase()).filter(Boolean);
+  };
+
   const chairmanUsers = chairmanRole
     ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole))
         .filter((u) => {
-          const t = `${u.jobTitle || ""} ${u.jobPosition || ""} ${u.jobTitleEn || ""}`.toLowerCase();
-          return !t.includes("نایب") && !t.includes("vice");
+          const titles = getUserTitlesList(u);
+          return titles.some(
+            (t) =>
+              (t.includes("رئیس هیئت") || t.includes("chairman")) &&
+              !t.includes("نایب") &&
+              !t.includes("vice")
+          );
         })
         .slice(0, 1)
     : [];
@@ -420,16 +447,32 @@ export function adaptOrganizationToD3Tree(
       const isAssistantRole =
         role.id.includes("assistant") || role.titleFa.includes("دستیار");
       const rawMatched = matchUsersForKeywords(activeUsers, keywords);
-      const matched = isAssistantRole
-        ? rawMatched
-        : rawMatched.filter((u) => {
-            const pTitle = (u.jobTitle || u.jobPosition || "").trim();
-            const hasExactExtra = (u.extraPositions || []).some(
-              (ep) => ep.position?.trim() === role.titleFa
-            );
-            if (hasExactExtra) return true;
-            return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
-          });
+      const matched =
+        role.id === "ceo"
+          ? rawMatched.filter((u) => {
+              const titles = getUserTitlesList(u);
+              return titles.some(
+                (t) =>
+                  (t === "مدیر عامل" ||
+                    t === "مدیرعامل" ||
+                    t.includes("chief executive") ||
+                    t === "ceo") &&
+                  !t.includes("رئیس دفتر") &&
+                  !t.includes("دستیار") &&
+                  !t.includes("office") &&
+                  !t.includes("assistant")
+              );
+            })
+          : isAssistantRole
+          ? rawMatched
+          : rawMatched.filter((u) => {
+              const pTitle = (u.jobTitle || u.jobPosition || "").trim();
+              const hasExactExtra = (u.extraPositions || []).some(
+                (ep) => ep.position?.trim() === role.titleFa
+              );
+              if (hasExactExtra) return true;
+              return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
+            });
       const primaryUser = matched[0];
 
       let parentId: string | null = null;
