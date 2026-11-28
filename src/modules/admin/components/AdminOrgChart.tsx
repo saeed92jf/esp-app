@@ -824,6 +824,23 @@ export function AdminOrgChart() {
     [targetPosition, currentDeptObj.nameFa, liveDepartments]
   );
 
+  const isMultiHolderRole = useMemo(() => {
+    const multiIds = new Set([
+      "major_shareholder",
+      "shareholder",
+      "board_member",
+      "consultants",
+      "auditing_firm",
+    ]);
+    if (multiIds.has(selectedRoleDef.id)) return true;
+    return (
+      selectedRoleDef.level === "specialist" ||
+      selectedRoleDef.level === "technician" ||
+      selectedRoleDef.level === "operator" ||
+      selectedRoleDef.level === "general"
+    );
+  }, [selectedRoleDef.id, selectedRoleDef.level]);
+
   const requiresDirectManager = useMemo(() => {
     const noManagerDepts = new Set(["shareholders", "executive_board"]);
     const noManagerRoles = new Set([
@@ -971,6 +988,50 @@ export function AdminOrgChart() {
       }
 
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
+
+      // For single-holder roles (e.g. Chairman, Vice Chairman, CEO, Managers, Supervisors),
+      // clear the previous holder(s) so there are never duplicate holders for a unique role.
+      if (!isMultiHolderRole && targetPosition.trim()) {
+        const targetPosNorm = targetPosition.trim().toLowerCase();
+        const previousHolders = activeUsers.filter((u) => {
+          if (u.id === assignUser.id) return false;
+          const uJob = (u.jobTitle || "").trim();
+          if (!uJob) return false;
+          if (uJob.toLowerCase() === targetPosNorm) return true;
+          const resolved = resolveOrganizationRole(uJob, u.department || "", liveDepartments);
+          return (
+            selectedRoleDef.id !== "custom" &&
+            resolved.id === selectedRoleDef.id &&
+            resolved.departmentId === currentDeptObj.id
+          );
+        });
+
+        if (previousHolders.length > 0) {
+          await Promise.allSettled(
+            previousHolders.map((prevUser) =>
+              fetch(`/api/admin/users/${prevUser.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  department: "",
+                  jobTitle: "",
+                  manager: "",
+                  directManager: "",
+                }),
+              }).catch((err) => console.error("Clearing previous role holder failed:", err))
+            )
+          );
+
+          const clearedIds = new Set(previousHolders.map((p) => p.id));
+          setUsers((prev) =>
+            prev.map((u) =>
+              clearedIds.has(u.id)
+                ? { ...u, department: "", jobTitle: "", manager: "", directManager: "" }
+                : u
+            )
+          );
+        }
+      }
 
       if (requiresDirectManager && autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
         const managerDisplayName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);

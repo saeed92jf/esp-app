@@ -104,10 +104,10 @@ export function adaptOrganizationToD3Tree(
   const chairmanRole = boardDept?.roles?.find((r) => r.id === "chairman");
   const viceChairmanRole = boardDept?.roles?.find((r) => r.id === "vice_chairman");
   const chairmanUsers = chairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole))
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole)).slice(0, 1)
     : [];
   const viceChairmanUsers = viceChairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole))
+    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(viceChairmanRole)).slice(0, 1)
     : [];
   const otherBoardUsers = (boardDept?.roles || [])
     .filter((r) => r.id !== "chairman" && r.id !== "vice_chairman")
