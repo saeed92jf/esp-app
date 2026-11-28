@@ -1,0 +1,52 @@
+import type { OrgChartLayout } from "d3-org-chart";
+import type { OrganizationDepartmentDefinition, OrganizationRoleDefinition, OrgRoleLevel } from "@/config/organization";
+import type { User } from "../../types/admin.types";
+
+export type OrgChartLayoutDirection = OrgChartLayout;
+
+export interface OrgChartNodeData {
+  id: string;
+  parentId: string | null;
+  titleFa: string;
+  titleEn: string;
+  departmentId: string;
+  departmentNameFa: string;
+  departmentNameEn: string;
+  departmentCode: string;
+  level: OrgRoleLevel;
+  isManagerial: boolean;
+  isVacant: boolean;
+  fullName: string;
+  fullNameFa?: string;
+  fullNameEn?: string;
+  employeeId?: string;
+  avatarUrl?: string;
+  avatarColor: string;
+  avatarInitial: string;
+  email?: string;
+  phone?: string;
+  workLocation?: string;
+  accentColor: string;
+  user?: User;
+  matchedUsers: User[];
+  roleDef?: OrganizationRoleDefinition;
+  departmentDef?: OrganizationDepartmentDefinition;
+}
+
+export interface OrgChartNodeRenderLabels {
+  vacantLabel: string;
+  additionalLabel: (count: number) => string;
+}
+
+export interface OrgChartCanvasHandle {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  fit: () => void;
+  centerChart: () => void;
+  centerNode: (nodeId: string) => void;
+  expandAll: () => void;
+  collapseAll: () => void;
+  highlightPath: (nodeId: string) => void;
+  highlightNode: (nodeId: string) => void;
+  clearHighlight: () => void;
+}
