@@ -85,14 +85,23 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     ],
   },
   {
-    id: "advisory_audit",
-    code: "ADV",
-    nameFa: "مشاوران و حسابرسی",
-    nameEn: "Advisory & Audit",
+    id: "consultants_dept",
+    code: "CON",
+    nameFa: "مشاوران",
+    nameEn: "Consultants",
     badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
     roles: [
-      { id: "consultants", departmentId: "advisory_audit", titleFa: "مشاوران", titleEn: "Consultants", level: "management", isManagerial: true, parentRoleId: "ceo" },
-      { id: "auditing_firm", departmentId: "advisory_audit", titleFa: "موسسه حسابرسی", titleEn: "Auditing Firm", level: "management", isManagerial: true, parentRoleId: "ceo" },
+      { id: "consultants", departmentId: "consultants_dept", titleFa: "مشاوران", titleEn: "Consultants", level: "management", isManagerial: true, parentRoleId: "ceo" },
+    ],
+  },
+  {
+    id: "auditing_dept",
+    code: "AUD",
+    nameFa: "موسسه حسابرسی",
+    nameEn: "Auditing Firm",
+    badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+    roles: [
+      { id: "auditing_firm", departmentId: "auditing_dept", titleFa: "موسسه حسابرسی", titleEn: "Auditing Firm", level: "management", isManagerial: true, parentRoleId: "ceo" },
     ],
   },
   {
@@ -314,8 +323,8 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
   {
     id: "rnd",
     code: "RND",
-    nameFa: "تحقیق و توسعه",
-    nameEn: "Research & Development (R&D)",
+    nameFa: "تحقیق و توسعه دفتر",
+    nameEn: "Head Office R&D",
     badgeClass: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/25",
     roles: [
       { id: "rnd_manager", departmentId: "rnd", titleFa: "مدیر تحقیق و توسعه", titleEn: "R&D Manager", level: "management", isManagerial: true },

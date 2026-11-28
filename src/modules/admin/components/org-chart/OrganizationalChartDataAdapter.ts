@@ -362,6 +362,8 @@ export function adaptOrganizationToD3Tree(
       } else if (
         dept.id === "ceo_office" ||
         dept.id === "deputies" ||
+        dept.id === "consultants_dept" ||
+        dept.id === "auditing_dept" ||
         dept.id === "advisory_audit" ||
         role.id === "consultants" ||
         role.id === "auditing_firm"

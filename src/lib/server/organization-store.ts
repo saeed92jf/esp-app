@@ -90,33 +90,75 @@ function normalizeLoadedDepartments(
     }
   }
 
-  if (!result.some((d) => d.id === "advisory_audit")) {
-    const advisoryIds = new Set(["consultants", "auditing_firm"]);
-    const movedAdvisory: OrganizationRoleDefinition[] = [];
-    if (ceoOffice) {
-      ceoOffice.roles = ceoOffice.roles.filter((r) => {
-        if (advisoryIds.has(r.id)) {
-          movedAdvisory.push({ ...r, departmentId: "advisory_audit" });
-          return false;
-        }
-        return true;
-      });
-    }
-    const defaultAdv = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "advisory_audit");
-    const advDept: OrganizationDepartmentDefinition = {
-      id: "advisory_audit",
-      code: "ADV",
-      nameFa: "مشاوران و حسابرسی",
-      nameEn: "Advisory & Audit",
+  // Split advisory_audit (or legacy ceo_office roles) into separate consultants_dept and auditing_dept
+  const advDeptIdx = result.findIndex((d) => d.id === "advisory_audit");
+  let existingConsultants: OrganizationRoleDefinition[] = [];
+  let existingAuditing: OrganizationRoleDefinition[] = [];
+
+  if (advDeptIdx >= 0) {
+    const advDept = result[advDeptIdx];
+    existingConsultants = advDept.roles
+      .filter((r) => r.id === "consultants")
+      .map((r) => ({ ...r, departmentId: "consultants_dept" }));
+    existingAuditing = advDept.roles
+      .filter((r) => r.id === "auditing_firm")
+      .map((r) => ({ ...r, departmentId: "auditing_dept" }));
+    result.splice(advDeptIdx, 1);
+  }
+  if (ceoOffice) {
+    ceoOffice.roles = ceoOffice.roles.filter((r) => {
+      if (r.id === "consultants") {
+        existingConsultants.push({ ...r, departmentId: "consultants_dept" });
+        return false;
+      }
+      if (r.id === "auditing_firm") {
+        existingAuditing.push({ ...r, departmentId: "auditing_dept" });
+        return false;
+      }
+      return true;
+    });
+  }
+
+  if (!result.some((d) => d.id === "consultants_dept")) {
+    const defaultCon = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "consultants_dept");
+    const conDept: OrganizationDepartmentDefinition = {
+      id: "consultants_dept",
+      code: "CON",
+      nameFa: "مشاوران",
+      nameEn: "Consultants",
       badgeClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
-      roles: movedAdvisory.length > 0 ? movedAdvisory : [...(defaultAdv?.roles || [])],
+      roles: existingConsultants.length > 0 ? existingConsultants : [...(defaultCon?.roles || [])],
     };
     const depIdx = result.findIndex((d) => d.id === "deputies");
     if (depIdx >= 0) {
-      result.splice(depIdx + 1, 0, advDept);
+      result.splice(depIdx + 1, 0, conDept);
     } else {
-      result.push(advDept);
+      result.push(conDept);
     }
+  }
+
+  if (!result.some((d) => d.id === "auditing_dept")) {
+    const defaultAud = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "auditing_dept");
+    const audDept: OrganizationDepartmentDefinition = {
+      id: "auditing_dept",
+      code: "AUD",
+      nameFa: "موسسه حسابرسی",
+      nameEn: "Auditing Firm",
+      badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+      roles: existingAuditing.length > 0 ? existingAuditing : [...(defaultAud?.roles || [])],
+    };
+    const conIdx = result.findIndex((d) => d.id === "consultants_dept");
+    if (conIdx >= 0) {
+      result.splice(conIdx + 1, 0, audDept);
+    } else {
+      result.push(audDept);
+    }
+  }
+
+  const rndDept = result.find((d) => d.id === "rnd");
+  if (rndDept && rndDept.nameFa === "تحقیق و توسعه") {
+    rndDept.nameFa = "تحقیق و توسعه دفتر";
+    rndDept.nameEn = "Head Office R&D";
   }
 
   return result;
