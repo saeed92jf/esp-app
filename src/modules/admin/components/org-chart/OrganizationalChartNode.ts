@@ -16,9 +16,18 @@ export function renderOrganizationalChartNodeHtml(
   const data = node.data;
   const dir = isRtl ? "rtl" : "ltr";
   const title = escapeHtml(isRtl ? data.titleFa : data.titleEn);
-  const deptName = escapeHtml(isRtl ? data.departmentNameFa : data.departmentNameEn);
+  const subtitle = isRtl ? data.subtitleFa : data.subtitleEn;
+  const deptName = escapeHtml(subtitle || (isRtl ? data.departmentNameFa : data.departmentNameEn));
   const deptCode = escapeHtml(data.departmentCode);
-  const displayName = data.isVacant
+  const displayName = data.isStructuralGroup
+    ? escapeHtml(
+        data.matchedUsers.length > 0
+          ? data.fullName
+          : isRtl
+          ? data.departmentNameFa
+          : data.departmentNameEn
+      )
+    : data.isVacant
     ? escapeHtml(labels.vacantLabel)
     : escapeHtml(data.fullName);
 

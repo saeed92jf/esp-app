@@ -29,6 +29,36 @@ function getKeywordsForRole(role: OrganizationRoleDefinition): string[] {
   return Array.from(new Set([role.titleFa, role.titleEn, ...extra].filter(Boolean)));
 }
 
+const CONSOLIDATED_GOVERNANCE_ROLE_IDS = new Set([
+  "major_shareholder",
+  "shareholder",
+  "vice_chairman",
+  "board_member",
+]);
+
+const GOVERNANCE_SUBTITLES: Record<string, { fa: string; en: string }> = {
+  chairman: {
+    fa: "رئیس جلسات و دارای اختیارات قانونی و اساسنامه‌ای",
+    en: "Chair of meetings with statutory & legal authority",
+  },
+  ceo: {
+    fa: "مسئول اداره اجرایی شرکت در حدود اختیارات تفویض‌شده",
+    en: "Responsible for executive management within delegated authority",
+  },
+};
+
+function dedupeUsersById(users: User[]): User[] {
+  const seen = new Set<string>();
+  const result: User[] = [];
+  for (const u of users) {
+    if (!seen.has(u.id)) {
+      seen.add(u.id);
+      result.push(u);
+    }
+  }
+  return result;
+}
+
 /**
  * Adapts live corporate departments and active personnel into a valid,
  * cycle-free, single-root hierarchy array compatible with d3-org-chart.
@@ -52,15 +82,125 @@ export function adaptOrganizationToD3Tree(
       ? departments.filter(
           (d) =>
             d.id === departmentFilterId ||
+            d.id === "shareholders" ||
             d.id === "executive_board" ||
             d.id === "ceo_office"
         )
       : departments;
 
-  // Identify top governance anchors
+  // Gather consolidated users for General Assembly of Shareholders & Board of Directors
+  const shareholdersDept = departments.find((d) => d.id === "shareholders");
+  const boardDept = departments.find((d) => d.id === "executive_board");
+  const ceoOfficeDept = departments.find((d) => d.id === "ceo_office");
+
+  const shareholderUsers = dedupeUsersById(
+    (shareholdersDept?.roles || []).flatMap((r) =>
+      matchUsersForKeywords(activeUsers, getKeywordsForRole(r))
+    )
+  );
+  const boardUsers = dedupeUsersById(
+    (boardDept?.roles || [])
+      .filter((r) => r.id !== "chairman")
+      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r)))
+  );
+
   const hasChairman = targetDepts.some((d) => d.roles?.some((r) => r.id === "chairman"));
   const hasCeo = targetDepts.some((d) => d.roles?.some((r) => r.id === "ceo"));
-  const rootId = hasChairman ? "chairman" : hasCeo ? "ceo" : targetDepts[0]?.roles?.[0]?.id || "root";
+
+  const SHAREHOLDERS_ID = "__gov_shareholders__";
+  const BOARD_ID = "__gov_board__";
+  const SENIOR_MGMT_ID = "__gov_senior_mgmt__";
+  const rootId = SHAREHOLDERS_ID;
+
+  const primaryShareholder = shareholderUsers[0];
+  const primaryBoardMember = boardUsers[0];
+
+  // Tier 1: مجمع عمومی سهامداران
+  seenIds.add(SHAREHOLDERS_ID);
+  rawNodes.push({
+    id: SHAREHOLDERS_ID,
+    parentId: null,
+    titleFa: "مجمع عمومی سهامداران",
+    titleEn: "General Assembly of Shareholders",
+    subtitleFa: "بالاترین مرجع تصمیم‌گیری شرکتی در حدود صلاحیت قانونی",
+    subtitleEn: "Highest corporate decision-making authority",
+    departmentId: "shareholders",
+    departmentNameFa: shareholdersDept?.nameFa || "سهامداران",
+    departmentNameEn: shareholdersDept?.nameEn || "Shareholders",
+    departmentCode: shareholdersDept?.code || "SHD",
+    level: "executive",
+    isManagerial: true,
+    isVacant: shareholderUsers.length === 0,
+    isGovernanceSpine: true,
+    isStructuralGroup: true,
+    fullName: primaryShareholder ? formatNodePersonName(primaryShareholder, locale, isRtl) : "",
+    fullNameFa: primaryShareholder?.fullNameFa,
+    fullNameEn: primaryShareholder?.fullName || primaryShareholder?.name,
+    avatarUrl: primaryShareholder?.avatar,
+    avatarColor: getNodeAvatarColor(primaryShareholder),
+    avatarInitial: primaryShareholder ? getNodeUserInitial(primaryShareholder, isRtl) : "م",
+    accentColor: "#2563eb",
+    user: primaryShareholder,
+    matchedUsers: shareholderUsers,
+    departmentDef: shareholdersDept,
+  });
+
+  // Tier 2: هیئت‌مدیره
+  seenIds.add(BOARD_ID);
+  rawNodes.push({
+    id: BOARD_ID,
+    parentId: SHAREHOLDERS_ID,
+    titleFa: "هیئت‌مدیره",
+    titleEn: "Board of Directors",
+    subtitleFa: "منتخب مجمع عمومی",
+    subtitleEn: "Elected by the General Assembly",
+    departmentId: "executive_board",
+    departmentNameFa: boardDept?.nameFa || "هیئت مدیره",
+    departmentNameEn: boardDept?.nameEn || "Board of Directors",
+    departmentCode: boardDept?.code || "BOD",
+    level: "executive",
+    isManagerial: true,
+    isVacant: boardUsers.length === 0,
+    isGovernanceSpine: true,
+    isStructuralGroup: true,
+    fullName: primaryBoardMember ? formatNodePersonName(primaryBoardMember, locale, isRtl) : "",
+    fullNameFa: primaryBoardMember?.fullNameFa,
+    fullNameEn: primaryBoardMember?.fullName || primaryBoardMember?.name,
+    avatarUrl: primaryBoardMember?.avatar,
+    avatarColor: getNodeAvatarColor(primaryBoardMember),
+    avatarInitial: primaryBoardMember ? getNodeUserInitial(primaryBoardMember, isRtl) : "هـ",
+    accentColor: "#2563eb",
+    user: primaryBoardMember,
+    matchedUsers: boardUsers,
+    departmentDef: boardDept,
+  });
+
+  // Tier 5: مدیران ارشد و مدیران واحدها (parented to CEO if present, else Chairman, else Board)
+  const seniorMgmtParent = hasCeo ? "ceo" : hasChairman ? "chairman" : BOARD_ID;
+  seenIds.add(SENIOR_MGMT_ID);
+  rawNodes.push({
+    id: SENIOR_MGMT_ID,
+    parentId: seniorMgmtParent,
+    titleFa: "مدیران ارشد و مدیران واحدها",
+    titleEn: "Senior Managers & Unit Heads",
+    subtitleFa: "معاونت‌ها و مدیران دپارتمان‌های تخصصی",
+    subtitleEn: "Executive deputies & department heads",
+    departmentId: "ceo_office",
+    departmentNameFa: ceoOfficeDept?.nameFa || "مدیریت اجرایی",
+    departmentNameEn: ceoOfficeDept?.nameEn || "Executive Management",
+    departmentCode: "EXEC",
+    level: "executive",
+    isManagerial: true,
+    isVacant: false,
+    isGovernanceSpine: true,
+    isStructuralGroup: true,
+    fullName: "",
+    avatarColor: "#059669",
+    avatarInitial: isRtl ? "م" : "M",
+    accentColor: "#059669",
+    matchedUsers: [],
+    departmentDef: ceoOfficeDept,
+  });
 
   for (const dept of targetDepts) {
     const roles = dept.roles || [];
@@ -78,7 +218,9 @@ export function adaptOrganizationToD3Tree(
       roles[0];
 
     for (const role of roles) {
-      if (!role.id || seenIds.has(role.id)) continue;
+      if (!role.id || seenIds.has(role.id) || CONSOLIDATED_GOVERNANCE_ROLE_IDS.has(role.id)) {
+        continue;
+      }
       seenIds.add(role.id);
 
       const keywords = getKeywordsForRole(role);
@@ -86,34 +228,37 @@ export function adaptOrganizationToD3Tree(
       const primaryUser = matched[0];
 
       let parentId: string | null = null;
-      if (role.id === rootId) {
-        parentId = null;
+      if (role.id === "chairman") {
+        // Tier 3: رئیس هیئت‌مدیره
+        parentId = BOARD_ID;
+      } else if (role.id === "ceo") {
+        // Tier 4: مدیرعامل (CEO)
+        parentId = hasChairman ? "chairman" : BOARD_ID;
       } else if (role.parentRoleId && role.parentRoleId !== role.id) {
-        parentId = role.parentRoleId;
-      } else if (dept.id === "shareholders") {
-        parentId = rootId;
-      } else if (dept.id === "executive_board") {
-        parentId = rootId;
+        parentId =
+          role.parentRoleId === "ceo" ? SENIOR_MGMT_ID : role.parentRoleId;
       } else if (dept.id === "ceo_office") {
-        parentId = role.id === "ceo" ? rootId : hasCeo ? "ceo" : rootId;
+        parentId = SENIOR_MGMT_ID;
       } else if (deptHead && role.id === deptHead.id) {
-        // Top role of each operational department reports to CEO (or root)
-        parentId = hasCeo ? "ceo" : rootId;
+        parentId = SENIOR_MGMT_ID;
       } else if (deptHead && deptRoleIds.has(deptHead.id)) {
         parentId = deptHead.id;
       } else {
-        parentId = hasCeo ? "ceo" : rootId;
+        parentId = SENIOR_MGMT_ID;
       }
 
       const fullName = primaryUser
         ? formatNodePersonName(primaryUser, locale, isRtl)
         : "";
+      const govSubtitle = GOVERNANCE_SUBTITLES[role.id];
 
       rawNodes.push({
         id: role.id,
         parentId,
-        titleFa: role.titleFa,
+        titleFa: role.id === "ceo" ? "مدیرعامل (CEO)" : role.titleFa,
         titleEn: role.titleEn || role.titleFa,
+        subtitleFa: govSubtitle?.fa,
+        subtitleEn: govSubtitle?.en,
         departmentId: dept.id,
         departmentNameFa: dept.nameFa,
         departmentNameEn: dept.nameEn || dept.nameFa,
@@ -121,6 +266,7 @@ export function adaptOrganizationToD3Tree(
         level: role.level,
         isManagerial: Boolean(role.isManagerial),
         isVacant: !primaryUser,
+        isGovernanceSpine: role.id === "chairman" || role.id === "ceo",
         fullName,
         fullNameFa: primaryUser?.fullNameFa,
         fullNameEn: primaryUser?.fullName || primaryUser?.name,
@@ -131,7 +277,7 @@ export function adaptOrganizationToD3Tree(
         email: primaryUser?.email,
         phone: primaryUser?.phone,
         workLocation: primaryUser?.workLocation,
-        accentColor,
+        accentColor: role.id === "ceo" ? "#059669" : accentColor,
         user: primaryUser,
         matchedUsers: matched,
         roleDef: role,
@@ -144,7 +290,7 @@ export function adaptOrganizationToD3Tree(
 
   // Validate all parentIds exist and break any circular references
   const nodeMap = new Map(rawNodes.map((n) => [n.id, n]));
-  const fallbackParent = nodeMap.has("ceo") ? "ceo" : rootId;
+  const fallbackParent = SENIOR_MGMT_ID;
 
   for (const node of rawNodes) {
     if (node.id === rootId) {
@@ -175,8 +321,10 @@ export function adaptOrganizationToD3Tree(
     return rawNodes;
   }
 
-  // Safely filter out vacant non-root nodes and re-parent their children to nearest visible ancestor
-  const visibleNodes = rawNodes.filter((n) => n.id === rootId || !n.isVacant);
+  // Safely filter out vacant non-spine nodes and re-parent their children to nearest visible ancestor
+  const visibleNodes = rawNodes.filter(
+    (n) => n.id === rootId || n.isGovernanceSpine || !n.isVacant
+  );
   const visibleSet = new Set(visibleNodes.map((n) => n.id));
 
   for (const node of visibleNodes) {

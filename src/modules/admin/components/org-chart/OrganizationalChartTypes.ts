@@ -41,6 +41,10 @@ export interface OrgChartNodeData {
   matchedUsers: User[];
   roleDef?: OrganizationRoleDefinition;
   departmentDef?: OrganizationDepartmentDefinition;
+  isGovernanceSpine?: boolean;
+  isStructuralGroup?: boolean;
+  subtitleFa?: string;
+  subtitleEn?: string;
 }
 
 export interface OrgChartNodeRenderLabels {
