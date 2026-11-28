@@ -16,7 +16,7 @@ import type {
   OrgChartNodeRenderLabels,
 } from "./OrganizationalChartTypes";
 import {
-  ORG_CHART_NODE_HEIGHT,
+  getOrgChartNodeHeight,
   ORG_CHART_NODE_WIDTH,
   renderOrganizationalChartNodeHtml,
 } from "./OrganizationalChartNode";
@@ -217,7 +217,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .nodeId((d) => d.id)
         .parentNodeId((d) => d.parentId)
         .nodeWidth(() => ORG_CHART_NODE_WIDTH)
-        .nodeHeight(() => ORG_CHART_NODE_HEIGHT)
+        .nodeHeight((d) => getOrgChartNodeHeight(d.data))
         .childrenMargin(() => spacing.childrenMargin)
         .siblingsMargin(() => spacing.siblingsMargin)
         .neighbourMargin(() => spacing.neighbourMargin)

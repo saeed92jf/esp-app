@@ -5,6 +5,12 @@ import { escapeHtml } from "./OrganizationalChartUtils";
 export const ORG_CHART_NODE_WIDTH = 268;
 export const ORG_CHART_NODE_HEIGHT = 136;
 
+export function getOrgChartNodeHeight(data?: OrgChartNodeData): number {
+  const linesCount = data?.memberLines?.length || 0;
+  if (linesCount <= 2) return ORG_CHART_NODE_HEIGHT;
+  return Math.min(340, 98 + linesCount * 19);
+}
+
 const CHART_FONT_FAMILY = "var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)";
 const CHART_MONO_FAMILY = "var(--font-mono, ui-monospace, monospace)";
 
@@ -14,6 +20,7 @@ export function renderOrganizationalChartNodeHtml(
   labels: OrgChartNodeRenderLabels
 ): string {
   const data = node.data;
+  const nodeHeight = getOrgChartNodeHeight(data);
   const dir = isRtl ? "rtl" : "ltr";
   const title = escapeHtml(isRtl ? data.titleFa : data.titleEn);
   const subtitle = isRtl ? data.subtitleFa : data.subtitleEn;
@@ -33,7 +40,6 @@ export function renderOrganizationalChartNodeHtml(
 
   const isHighlighted = Boolean(node._highlighted || node._upToTheRootHighlighted);
   const isCentered = Boolean(data._centered);
-  const extraCount = Math.max(0, (data.matchedUsers?.length || 0) - 1);
 
   const borderColor = isHighlighted || isCentered ? "#2563eb" : "var(--border)";
   const boxShadow = isHighlighted
@@ -56,12 +62,7 @@ export function renderOrganizationalChartNodeHtml(
     ? `<span style="font-family:${CHART_MONO_FAMILY};font-size:9px;font-weight:600;padding:1px 5px;border-radius:5px;background:var(--muted);color:var(--muted-foreground);flex-shrink:0;letter-spacing:0.04em;">${deptCode}</span>`
     : "";
 
-  const extraBadgeHtml =
-    extraCount > 0
-      ? `<span style="font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:5px;background:rgba(37,99,235,0.08);color:#2563eb;border:1px solid rgba(37,99,235,0.2);white-space:nowrap;">${escapeHtml(
-          labels.additionalLabel(extraCount)
-        )}</span>`
-      : "";
+  const extraBadgeHtml = "";
 
   const subCount = data._directSubordinates || 0;
   const subBadgeHtml =
@@ -77,24 +78,23 @@ export function renderOrganizationalChartNodeHtml(
     : `border-left:3px solid ${escapeHtml(data.accentColor)};`;
 
   return `
-    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${ORG_CHART_NODE_HEIGHT}px;padding-top:2px;box-sizing:border-box;font-family:${CHART_FONT_FAMILY};">
+    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${nodeHeight}px;padding-top:2px;box-sizing:border-box;font-family:${CHART_FONT_FAMILY};">
       <div style="width:100%;height:100%;border-radius:12px;background:var(--card);border:1px solid ${borderColor};${sideAccentStyle}box-shadow:${boxShadow};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;box-sizing:border-box;transition:border-color 0.2s ease, box-shadow 0.2s ease;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;">
           <span style="font-size:10px;font-weight:500;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deptName}</span>
           ${deptCodeHtml}
         </div>
 
-        <div style="display:flex;align-items:center;gap:9px;margin:2px 0;">
+        <div style="display:flex;align-items:flex-start;gap:9px;margin:2px 0;min-height:0;flex:1;">
           ${avatarHtml}
-          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
-            <div style="font-size:12px;font-weight:600;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;" title="${title}">
+          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;max-height:100%;overflow-y:auto;">
+            <div style="font-size:12px;font-weight:600;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;flex-shrink:0;" title="${title}">
               ${title}
             </div>
             ${
               data.memberLines && data.memberLines.length > 0
                 ? `<div style="display:flex;flex-direction:column;gap:1px;margin-top:1px;">
                     ${data.memberLines
-                      .slice(0, 4)
                       .map(
                         (line) =>
                           `<div style="font-size:10px;font-weight:500;color:#2563eb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
