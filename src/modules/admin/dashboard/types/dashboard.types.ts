@@ -13,7 +13,15 @@ export type AdminWidgetId =
   | "chart_education_pyramid"
   | "chart_contract_donut"
   | "chart_cohort_trend"
-  | "table_department_matrix";
+  | "table_department_matrix"
+  | "user_profile_card"
+  | "user_personnel_specs"
+  | "user_tasks_panel"
+  | "user_online_heatmap"
+  | "user_daily_activity_bar"
+  | "user_task_completion_gauge"
+  | "user_modules_access"
+  | "user_work_format_donut";
 
 export type DashboardWidgetCategory = "kpi" | "chart" | "table";
 

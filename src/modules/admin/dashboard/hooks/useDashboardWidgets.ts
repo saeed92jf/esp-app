@@ -2,25 +2,31 @@
 
 import { useMemo } from "react";
 import {
-  ADMIN_WIDGET_LIST,
-  ADMIN_WIDGET_REGISTRY,
   getAuthorizedWidgetIds,
+  getWidgetRegistryForDashboard,
 } from "../components/WidgetRegistry";
 import type { AdminWidgetId, DashboardWidgetDefinition } from "../types/dashboard.types";
 
 export function useDashboardWidgets(
   visibleWidgetIds: AdminWidgetId[],
-  userRole?: string
+  userRole?: string,
+  dashboardId: string = "admin-executive"
 ) {
+  const registry = useMemo(
+    () => getWidgetRegistryForDashboard(dashboardId),
+    [dashboardId]
+  );
+
   const authorizedIds = useMemo(
-    () => getAuthorizedWidgetIds(userRole),
-    [userRole]
+    () => getAuthorizedWidgetIds(userRole, dashboardId),
+    [userRole, dashboardId]
   );
 
   const authorizedWidgets = useMemo<DashboardWidgetDefinition[]>(() => {
-    const authSet = new Set(authorizedIds);
-    return ADMIN_WIDGET_LIST.filter((w) => authSet.has(w.id));
-  }, [authorizedIds]);
+    return authorizedIds
+      .map((id) => registry[id])
+      .filter((w): w is DashboardWidgetDefinition => Boolean(w));
+  }, [authorizedIds, registry]);
 
   const availableToAdd = useMemo<DashboardWidgetDefinition[]>(() => {
     const visibleSet = new Set(visibleWidgetIds);
@@ -31,9 +37,9 @@ export function useDashboardWidgets(
     const authSet = new Set(authorizedIds);
     return visibleWidgetIds
       .filter((id) => authSet.has(id))
-      .map((id) => ADMIN_WIDGET_REGISTRY[id])
+      .map((id) => registry[id])
       .filter((w): w is DashboardWidgetDefinition => Boolean(w));
-  }, [authorizedIds, visibleWidgetIds]);
+  }, [authorizedIds, registry, visibleWidgetIds]);
 
   return {
     authorizedIds,

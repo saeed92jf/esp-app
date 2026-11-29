@@ -34,30 +34,23 @@ export function ChartCard({
         className
       )}
     >
-      <CardHeader className="px-4 py-3 border-b border-border/40 flex flex-row items-center justify-between gap-2 space-y-0 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <CardHeader className="px-3 py-1.5 border-b border-border/40 flex flex-row items-center justify-between gap-2 space-y-0 shrink-0 min-h-0">
+        <div className="flex items-center gap-2 min-w-0" title={subtitle}>
           {Icon && (
-            <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
-              <Icon className="size-4" />
+            <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
+              <Icon className="size-3.5" />
             </div>
           )}
-          <div className="flex flex-col min-w-0">
-            <CardTitle className="text-xs sm:text-sm font-bold text-foreground truncate">
-              {title}
-            </CardTitle>
-            {subtitle && (
-              <span className="text-[10px] text-muted-foreground truncate">
-                {subtitle}
-              </span>
-            )}
-          </div>
+          <CardTitle className="text-xs font-bold text-foreground truncate leading-tight">
+            {title}
+          </CardTitle>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {badge && (
             <Badge
               variant="outline"
-              className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/25 font-semibold fa-num"
+              className="text-[10px] h-4 px-1.5 bg-primary/10 text-primary border-primary/25 font-semibold fa-num"
             >
               {badge}
             </Badge>
@@ -66,7 +59,7 @@ export function ChartCard({
         </div>
       </CardHeader>
 
-      <CardContent className={cn("p-3 sm:p-4 flex-1 min-h-0", contentClassName)}>
+      <CardContent className={cn("p-2 sm:p-2.5 flex-1 min-h-0", contentClassName)}>
         {children}
       </CardContent>
     </Card>

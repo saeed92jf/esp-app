@@ -78,7 +78,7 @@ function resolveAuthContext(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const dashboardId = req.nextUrl.searchParams.get("dashboardId") || "admin-executive";
   const { headers, userKey, userRole } = resolveAuthContext(req);
-  const authorizedIds = getAuthorizedWidgetIds(userRole);
+  const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
 
   // 1. Try existing backend preferences API
   try {
@@ -122,7 +122,7 @@ export async function PUT(req: NextRequest) {
         : "admin-executive";
 
     const { headers, userKey, userRole } = resolveAuthContext(req);
-    const authorizedIds = getAuthorizedWidgetIds(userRole);
+    const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
 
     // Server-side validation & sanitization (never trust client widget IDs or permissions)
     const sanitized = sanitizeDashboardLayoutPayload(body, dashboardId, authorizedIds);
@@ -172,7 +172,7 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const dashboardId = req.nextUrl.searchParams.get("dashboardId") || "admin-executive";
   const { headers, userKey, userRole } = resolveAuthContext(req);
-  const authorizedIds = getAuthorizedWidgetIds(userRole);
+  const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
 
   const store = getLayoutMemoryStore();
   const existing = store.get(userKey);

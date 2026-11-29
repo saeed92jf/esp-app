@@ -7,7 +7,7 @@ export const dashboardLayoutService = {
     dashboardId: string,
     userRole?: string
   ): Promise<SavedDashboardLayoutPayload> {
-    const authorizedIds = getAuthorizedWidgetIds(userRole);
+    const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
     try {
       const res = await fetch(
         `/api/admin/dashboard/layout?dashboardId=${encodeURIComponent(dashboardId)}`,
@@ -30,7 +30,7 @@ export const dashboardLayoutService = {
     payload: SavedDashboardLayoutPayload,
     userRole?: string
   ): Promise<SavedDashboardLayoutPayload> {
-    const authorizedIds = getAuthorizedWidgetIds(userRole);
+    const authorizedIds = getAuthorizedWidgetIds(userRole, payload.dashboardId);
     const res = await fetch("/api/admin/dashboard/layout", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -47,7 +47,7 @@ export const dashboardLayoutService = {
     dashboardId: string,
     userRole?: string
   ): Promise<SavedDashboardLayoutPayload> {
-    const authorizedIds = getAuthorizedWidgetIds(userRole);
+    const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
     const res = await fetch(
       `/api/admin/dashboard/layout?dashboardId=${encodeURIComponent(dashboardId)}`,
       {

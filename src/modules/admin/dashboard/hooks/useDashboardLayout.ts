@@ -23,9 +23,9 @@ export function useDashboardLayout(
   dashboardId: string,
   userRole?: string
 ) {
-  const authorizedIds = getAuthorizedWidgetIds(userRole);
-  const initialVisible = getDefaultVisibleWidgetIds(authorizedIds);
-  const initialLayouts = buildDefaultDashboardLayouts(initialVisible);
+  const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
+  const initialVisible = getDefaultVisibleWidgetIds(authorizedIds, dashboardId);
+  const initialLayouts = buildDefaultDashboardLayouts(initialVisible, dashboardId);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -85,12 +85,12 @@ export function useDashboardLayout(
     setDraftVisibleIds((prevVis) => {
       if (prevVis.includes(widgetId)) return prevVis;
       setDraftLayouts((prevLay) => {
-        const res = addWidgetToLayouts(prevLay, prevVis, widgetId);
+        const res = addWidgetToLayouts(prevLay, prevVis, widgetId, dashboardId);
         return res.layouts;
       });
       return [...prevVis, widgetId];
     });
-  }, []);
+  }, [dashboardId]);
 
   const removeWidget = useCallback((widgetId: AdminWidgetId) => {
     setDraftVisibleIds((prevVis) => {

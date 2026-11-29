@@ -1,8 +1,8 @@
 import type { Layout, LayoutItem, ResponsiveLayouts } from "react-grid-layout";
 import {
-  ADMIN_WIDGET_REGISTRY,
   buildDefaultDashboardLayouts,
   getDefaultVisibleWidgetIds,
+  getWidgetRegistryForDashboard,
 } from "../components/WidgetRegistry";
 import {
   DASHBOARD_COLS,
@@ -24,9 +24,10 @@ export function sanitizeDashboardLayoutPayload(
   dashboardId: string,
   authorizedIds: AdminWidgetId[]
 ): SavedDashboardLayoutPayload {
+  const reg = getWidgetRegistryForDashboard(dashboardId);
   const authSet = new Set<string>(authorizedIds);
-  const defaultVisible = getDefaultVisibleWidgetIds(authorizedIds);
-  const defaultLayouts = buildDefaultDashboardLayouts(defaultVisible);
+  const defaultVisible = getDefaultVisibleWidgetIds(authorizedIds, dashboardId);
+  const defaultLayouts = buildDefaultDashboardLayouts(defaultVisible, dashboardId);
 
   if (!raw || typeof raw !== "object") {
     return {
@@ -75,7 +76,7 @@ export function sanitizeDashboardLayoutPayload(
       const id = typeof rec.i === "string" ? rec.i : "";
       if (!id || !authSet.has(id) || !visibleSet.has(id) || seen.has(id)) continue;
 
-      const def = ADMIN_WIDGET_REGISTRY[id as AdminWidgetId];
+      const def = reg[id as AdminWidgetId];
       if (!def) continue;
 
       seen.add(id);
@@ -103,7 +104,7 @@ export function sanitizeDashboardLayoutPayload(
     // Ensure every visible widget is present in every breakpoint
     for (const wid of effectiveVisible) {
       if (seen.has(wid)) continue;
-      const def = ADMIN_WIDGET_REGISTRY[wid];
+      const def = reg[wid];
       if (!def) continue;
       const pos = def.defaultPositions[bp];
       const minW = Math.min(def.minW, maxCols);
@@ -138,7 +139,8 @@ export function sanitizeDashboardLayoutPayload(
 export function addWidgetToLayouts(
   layouts: ResponsiveLayouts<DashboardBreakpoint>,
   visibleWidgetIds: AdminWidgetId[],
-  widgetId: AdminWidgetId
+  widgetId: AdminWidgetId,
+  dashboardId: string = "admin-executive"
 ): {
   layouts: ResponsiveLayouts<DashboardBreakpoint>;
   visibleWidgetIds: AdminWidgetId[];
@@ -146,7 +148,7 @@ export function addWidgetToLayouts(
   if (visibleWidgetIds.includes(widgetId)) {
     return { layouts, visibleWidgetIds };
   }
-  const def = ADMIN_WIDGET_REGISTRY[widgetId];
+  const def = getWidgetRegistryForDashboard(dashboardId)[widgetId];
   if (!def) return { layouts, visibleWidgetIds };
 
   const nextVisible = [...visibleWidgetIds, widgetId];

@@ -29,7 +29,7 @@ export function WidgetHeader({
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-primary/8 border-b border-primary/20 shrink-0 select-none">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1 bg-primary/8 border-b border-primary/20 shrink-0 select-none">
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="esp-rgl-drag-handle flex items-center gap-1.5 min-w-0 flex-1 cursor-grab active:cursor-grabbing text-primary">

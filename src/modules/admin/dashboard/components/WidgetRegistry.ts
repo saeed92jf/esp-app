@@ -14,7 +14,7 @@ const ADMIN_ALLOWED_ROLES = [
   "hr_manager",
 ];
 
-export const ADMIN_WIDGET_REGISTRY: Record<AdminWidgetId, DashboardWidgetDefinition> = {
+export const EXECUTIVE_WIDGET_REGISTRY: Partial<Record<AdminWidgetId, DashboardWidgetDefinition>> = {
   kpi_active_workforce: {
     id: "kpi_active_workforce",
     type: "kpi",
@@ -226,9 +226,178 @@ export const ADMIN_WIDGET_REGISTRY: Record<AdminWidgetId, DashboardWidgetDefinit
   },
 };
 
+export const USER_INFO_WIDGET_REGISTRY: Partial<Record<AdminWidgetId, DashboardWidgetDefinition>> = {
+  user_profile_card: {
+    id: "user_profile_card",
+    type: "kpi",
+    titleKey: "widgets.userProfileCard.title",
+    descriptionKey: "widgets.userProfileCard.description",
+    minW: 3,
+    minH: 8,
+    maxW: 6,
+    maxH: 14,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 0, y: 0, w: 4, h: 10 },
+      md: { x: 0, y: 0, w: 4, h: 10 },
+      sm: { x: 0, y: 0, w: 6, h: 9 },
+      xs: { x: 0, y: 0, w: 4, h: 9 },
+      xxs: { x: 0, y: 0, w: 2, h: 9 },
+    },
+  },
+  user_personnel_specs: {
+    id: "user_personnel_specs",
+    type: "table",
+    titleKey: "widgets.userPersonnelSpecs.title",
+    descriptionKey: "widgets.userPersonnelSpecs.description",
+    minW: 3,
+    minH: 5,
+    maxW: 8,
+    maxH: 10,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 4, y: 0, w: 4, h: 5 },
+      md: { x: 4, y: 0, w: 6, h: 5 },
+      sm: { x: 0, y: 9, w: 6, h: 5 },
+      xs: { x: 0, y: 9, w: 4, h: 6 },
+      xxs: { x: 0, y: 9, w: 2, h: 6 },
+    },
+  },
+  user_tasks_panel: {
+    id: "user_tasks_panel",
+    type: "table",
+    titleKey: "widgets.userTasksPanel.title",
+    descriptionKey: "widgets.userTasksPanel.description",
+    minW: 3,
+    minH: 5,
+    maxW: 8,
+    maxH: 10,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 8, y: 0, w: 4, h: 5 },
+      md: { x: 4, y: 5, w: 6, h: 5 },
+      sm: { x: 0, y: 14, w: 6, h: 5 },
+      xs: { x: 0, y: 15, w: 4, h: 5 },
+      xxs: { x: 0, y: 15, w: 2, h: 5 },
+    },
+  },
+  user_online_heatmap: {
+    id: "user_online_heatmap",
+    type: "chart",
+    titleKey: "widgets.userOnlineHeatmap.title",
+    descriptionKey: "widgets.userOnlineHeatmap.description",
+    minW: 3,
+    minH: 4,
+    maxW: 8,
+    maxH: 8,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 4, y: 5, w: 4, h: 5 },
+      md: { x: 0, y: 10, w: 5, h: 5 },
+      sm: { x: 0, y: 19, w: 6, h: 5 },
+      xs: { x: 0, y: 20, w: 4, h: 5 },
+      xxs: { x: 0, y: 20, w: 2, h: 5 },
+    },
+  },
+  user_daily_activity_bar: {
+    id: "user_daily_activity_bar",
+    type: "chart",
+    titleKey: "widgets.userDailyActivityBar.title",
+    descriptionKey: "widgets.userDailyActivityBar.description",
+    minW: 3,
+    minH: 4,
+    maxW: 8,
+    maxH: 8,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 8, y: 5, w: 4, h: 5 },
+      md: { x: 5, y: 10, w: 5, h: 5 },
+      sm: { x: 0, y: 24, w: 6, h: 5 },
+      xs: { x: 0, y: 25, w: 4, h: 5 },
+      xxs: { x: 0, y: 25, w: 2, h: 5 },
+    },
+  },
+  user_task_completion_gauge: {
+    id: "user_task_completion_gauge",
+    type: "chart",
+    titleKey: "widgets.userTaskCompletionGauge.title",
+    descriptionKey: "widgets.userTaskCompletionGauge.description",
+    minW: 3,
+    minH: 4,
+    maxW: 8,
+    maxH: 7,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 0, y: 10, w: 4, h: 5 },
+      md: { x: 0, y: 15, w: 5, h: 5 },
+      sm: { x: 0, y: 29, w: 6, h: 5 },
+      xs: { x: 0, y: 30, w: 4, h: 5 },
+      xxs: { x: 0, y: 30, w: 2, h: 5 },
+    },
+  },
+  user_work_format_donut: {
+    id: "user_work_format_donut",
+    type: "chart",
+    titleKey: "widgets.userWorkFormatDonut.title",
+    descriptionKey: "widgets.userWorkFormatDonut.description",
+    minW: 3,
+    minH: 4,
+    maxW: 8,
+    maxH: 7,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 4, y: 10, w: 4, h: 5 },
+      md: { x: 5, y: 15, w: 5, h: 5 },
+      sm: { x: 0, y: 34, w: 6, h: 5 },
+      xs: { x: 0, y: 35, w: 4, h: 5 },
+      xxs: { x: 0, y: 35, w: 2, h: 5 },
+    },
+  },
+  user_modules_access: {
+    id: "user_modules_access",
+    type: "chart",
+    titleKey: "widgets.userModulesAccess.title",
+    descriptionKey: "widgets.userModulesAccess.description",
+    minW: 3,
+    minH: 4,
+    maxW: 8,
+    maxH: 8,
+    defaultVisible: true,
+    requiredRoles: ADMIN_ALLOWED_ROLES,
+    defaultPositions: {
+      lg: { x: 8, y: 10, w: 4, h: 5 },
+      md: { x: 0, y: 20, w: 10, h: 5 },
+      sm: { x: 0, y: 39, w: 6, h: 5 },
+      xs: { x: 0, y: 40, w: 4, h: 5 },
+      xxs: { x: 0, y: 40, w: 2, h: 5 },
+    },
+  },
+};
+
+export const ADMIN_WIDGET_REGISTRY: Partial<Record<AdminWidgetId, DashboardWidgetDefinition>> = {
+  ...EXECUTIVE_WIDGET_REGISTRY,
+  ...USER_INFO_WIDGET_REGISTRY,
+};
+
+export function getWidgetRegistryForDashboard(
+  dashboardId: string = "admin-executive"
+): Partial<Record<AdminWidgetId, DashboardWidgetDefinition>> {
+  if (dashboardId === "admin-user-info") {
+    return USER_INFO_WIDGET_REGISTRY;
+  }
+  return EXECUTIVE_WIDGET_REGISTRY;
+}
+
 export const ADMIN_WIDGET_LIST: DashboardWidgetDefinition[] = Object.values(
   ADMIN_WIDGET_REGISTRY
-);
+).filter((w): w is DashboardWidgetDefinition => Boolean(w));
 
 export function isWidgetAuthorized(
   widget: DashboardWidgetDefinition,
@@ -240,17 +409,29 @@ export function isWidgetAuthorized(
   return widget.requiredRoles.includes(norm);
 }
 
-export function getAuthorizedWidgetIds(userRole?: string): AdminWidgetId[] {
-  return ADMIN_WIDGET_LIST.filter((w) => isWidgetAuthorized(w, userRole)).map((w) => w.id);
+export function getAuthorizedWidgetIds(
+  userRole?: string,
+  dashboardId: string = "admin-executive"
+): AdminWidgetId[] {
+  const reg = getWidgetRegistryForDashboard(dashboardId);
+  return Object.values(reg)
+    .filter((w): w is DashboardWidgetDefinition => Boolean(w) && isWidgetAuthorized(w, userRole))
+    .map((w) => w.id);
 }
 
-export function getDefaultVisibleWidgetIds(authorizedIds: AdminWidgetId[]): AdminWidgetId[] {
-  return authorizedIds.filter((id) => ADMIN_WIDGET_REGISTRY[id]?.defaultVisible);
+export function getDefaultVisibleWidgetIds(
+  authorizedIds: AdminWidgetId[],
+  dashboardId: string = "admin-executive"
+): AdminWidgetId[] {
+  const reg = getWidgetRegistryForDashboard(dashboardId);
+  return authorizedIds.filter((id) => reg[id]?.defaultVisible);
 }
 
 export function buildDefaultDashboardLayouts(
-  visibleIds: AdminWidgetId[]
+  visibleIds: AdminWidgetId[],
+  dashboardId: string = "admin-executive"
 ): ResponsiveLayouts<DashboardBreakpoint> {
+  const reg = getWidgetRegistryForDashboard(dashboardId);
   const breakpoints: DashboardBreakpoint[] = ["lg", "md", "sm", "xs", "xxs"];
   const result: ResponsiveLayouts<DashboardBreakpoint> = {
     lg: [],
@@ -263,7 +444,7 @@ export function buildDefaultDashboardLayouts(
   for (const bp of breakpoints) {
     result[bp] = visibleIds
       .map((id) => {
-        const def = ADMIN_WIDGET_REGISTRY[id];
+        const def = reg[id];
         if (!def) return null;
         const pos = def.defaultPositions[bp];
         return {

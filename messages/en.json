@@ -1976,6 +1976,38 @@
         "tableDepartmentMatrix": {
           "title": "Department Retention Matrix",
           "description": "Sortable table of active headcount, separations, and retention rate."
+        },
+        "userProfileCard": {
+          "title": "User Identity & Role",
+          "description": "User avatar, system role, contact details, and profile status."
+        },
+        "userPersonnelSpecs": {
+          "title": "Personnel & Org Specs",
+          "description": "National ID, hire date, position, manager, education, and insurance."
+        },
+        "userTasksPanel": {
+          "title": "Assigned Tasks",
+          "description": "Task status donut chart and assigned tasks list."
+        },
+        "userOnlineHeatmap": {
+          "title": "Online Hours Heatmap",
+          "description": "7×7 ECharts heatmap of weekly online presence."
+        },
+        "userDailyActivityBar": {
+          "title": "Daily Online Hours",
+          "description": "ECharts bar chart of online hours across the week."
+        },
+        "userTaskCompletionGauge": {
+          "title": "Task Completion Gauge",
+          "description": "ECharts gauge showing task completion percentage."
+        },
+        "userWorkFormatDonut": {
+          "title": "Work Format Split",
+          "description": "ECharts donut chart of office, factory, mission, and leave ratio."
+        },
+        "userModulesAccess": {
+          "title": "Module Access Coverage",
+          "description": "ECharts coverage chart and granted system modules list."
         }
       }
     },

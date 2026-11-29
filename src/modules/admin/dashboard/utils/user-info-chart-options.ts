@@ -1,0 +1,242 @@
+import type { EChartsOption } from "../../components/charts/echarts-registry";
+import {
+  ESP_CHART_PALETTE,
+  ESP_SERIES_COLORS,
+  formatChartNumber,
+  getEChartsThemeTokens,
+} from "../../components/charts/echarts-theme";
+import type { ActivityHeatmapData } from "../../components/AdminActivities";
+
+const DAYS_SHORT_FA = ["شنبه", "یک", "دو", "سه", "چهار", "پنج", "جمعه"];
+const DAYS_SHORT_EN = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+
+export function buildUserDailyActivityBarOption(
+  heatmap: ActivityHeatmapData | null,
+  isDark: boolean,
+  isRtl: boolean
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const dailyMinutes = [0, 0, 0, 0, 0, 0, 0];
+
+  if (heatmap?.matrix) {
+    for (const row of Object.values(heatmap.matrix)) {
+      if (!row || typeof row !== "object") continue;
+      const typedRow = row as Record<number, { isFuture?: boolean; minutes?: number } | undefined>;
+      for (let d = 0; d < 7; d++) {
+        const cell = typedRow[d];
+        if (cell && !cell.isFuture && typeof cell.minutes === "number") {
+          dailyMinutes[d] += cell.minutes;
+        }
+      }
+    }
+  }
+
+  const dailyHours = dailyMinutes.map((m) => Number((m / 60).toFixed(1)));
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow" },
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
+      formatter: (params: unknown) => {
+        const arr = Array.isArray(params) ? params : [params];
+        const first = arr[0] as { name?: string; value?: number } | undefined;
+        if (!first) return "";
+        const val = Number(first.value || 0);
+        return `<strong>${first.name}</strong>: ${formatChartNumber(val, isRtl, 1)} ${
+          isRtl ? "ساعت" : "hrs"
+        }`;
+      },
+    },
+    grid: { top: 14, bottom: 22, left: 12, right: 12, containLabel: true },
+    xAxis: {
+      type: "category",
+      data: isRtl ? DAYS_SHORT_FA : DAYS_SHORT_EN,
+      axisLine: { lineStyle: { color: t.borderColor } },
+      axisTick: { show: false },
+      axisLabel: { color: t.textMuted, fontSize: 10 },
+    },
+    yAxis: {
+      type: "value",
+      splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
+      axisLabel: {
+        color: t.textMuted,
+        fontSize: 10,
+        formatter: (v: number) => `${formatChartNumber(v, isRtl, 1)}h`,
+      },
+    },
+    series: [
+      {
+        name: isRtl ? "ساعات آنلاین" : "Online Hours",
+        type: "bar",
+        barMaxWidth: 22,
+        itemStyle: {
+          color: ESP_CHART_PALETTE.brandBlue,
+          borderRadius: [5, 5, 0, 0],
+        },
+        data: dailyHours,
+      },
+    ],
+  };
+}
+
+export function buildUserTaskCompletionGaugeOption(
+  doneCount: number,
+  totalCount: number,
+  isDark: boolean,
+  isRtl: boolean
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily },
+    series: [
+      {
+        type: "gauge",
+        startAngle: 205,
+        endAngle: -25,
+        min: 0,
+        max: 100,
+        radius: "92%",
+        center: ["50%", "60%"],
+        progress: {
+          show: true,
+          width: 12,
+          roundCap: true,
+          itemStyle: {
+            color:
+              pct >= 70
+                ? ESP_CHART_PALETTE.emerald
+                : pct >= 35
+                ? ESP_CHART_PALETTE.brandBlue
+                : ESP_CHART_PALETTE.amber,
+          },
+        },
+        axisLine: {
+          roundCap: true,
+          lineStyle: { width: 12, color: [[1, t.emptyTrack]] },
+        },
+        pointer: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        title: {
+          offsetCenter: [0, "24%"],
+          fontSize: 10.5,
+          color: t.textMuted,
+          fontFamily: t.fontFamily,
+        },
+        detail: {
+          valueAnimation: true,
+          offsetCenter: [0, "-6%"],
+          fontSize: 22,
+          fontWeight: "bold",
+          fontFamily: t.fontFamily,
+          color: t.textPrimary,
+          formatter: (val: number) => `${formatChartNumber(val, isRtl)}%`,
+        },
+        data: [
+          {
+            value: pct,
+            name: isRtl ? "نرخ تکمیل تسک‌ها" : "Task Completion",
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildUserWorkFormatDonutOption(
+  workingFormat: { office: number; factory: number; mission: number; leave: number } | undefined,
+  isDark: boolean,
+  isRtl: boolean
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const wf = workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
+
+  const items = [
+    { name: isRtl ? "دفتر مرکزی" : "Office", value: wf.office || 0 },
+    { name: isRtl ? "کارخانه" : "Factory", value: wf.factory || 0 },
+    { name: isRtl ? "ماموریت" : "Mission", value: wf.mission || 0 },
+    { name: isRtl ? "مرخصی" : "Leave", value: wf.leave || 0 },
+  ].filter((i) => i.value > 0);
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
+    color: ESP_SERIES_COLORS,
+    tooltip: {
+      trigger: "item",
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
+      formatter: "{b}: {c} ({d}%)",
+    },
+    legend: {
+      bottom: 0,
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 10 },
+      itemWidth: 10,
+      itemHeight: 10,
+    },
+    series: [
+      {
+        name: isRtl ? "فرمت حضور" : "Work Format",
+        type: "pie",
+        radius: ["48%", "74%"],
+        center: ["50%", "42%"],
+        itemStyle: { borderRadius: 5, borderColor: t.cardBg, borderWidth: 2 },
+        label: { show: false },
+        data: items,
+      },
+    ],
+  };
+}
+
+export function buildUserModuleCoverageOption(
+  grantedCount: number,
+  totalCount: number,
+  isDark: boolean,
+  isRtl: boolean
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const restricted = Math.max(0, totalCount - grantedCount);
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
+    tooltip: {
+      trigger: "item",
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
+      formatter: "{b}: {c} ({d}%)",
+    },
+    series: [
+      {
+        type: "pie",
+        radius: ["56%", "84%"],
+        center: ["50%", "50%"],
+        label: { show: false },
+        itemStyle: { borderColor: t.cardBg, borderWidth: 1.5 },
+        data: [
+          {
+            name: isRtl ? "مجاز" : "Granted",
+            value: grantedCount,
+            itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
+          },
+          {
+            name: isRtl ? "محدود" : "Restricted",
+            value: restricted,
+            itemStyle: { color: t.emptyTrack },
+          },
+        ].filter((d) => d.value > 0),
+      },
+    ],
+  };
+}
