@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import {
   isSentinelValue,
-  loadCodingWorkbookFromFile,
   normalizeCodeString,
   parseActiveFlag,
   parseCodingRows,
 } from "../src/lib/coding-parser";
+import { loadCodingWorkbookFromFile } from "../src/lib/server/coding-workbook-loader";
 import {
   assembleCompositeItemCode,
   generateFormMtoCode,

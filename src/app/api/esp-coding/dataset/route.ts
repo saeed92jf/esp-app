@@ -1,6 +1,6 @@
 // src/app/api/esp-coding/dataset/route.ts
 import { NextResponse } from "next/server";
-import { loadCodingWorkbookFromFile } from "@/lib/coding-parser";
+import { loadCodingWorkbookFromFile } from "@/lib/server/coding-workbook-loader";
 import type { CodingDataset } from "@/types/coding";
 
 let cachedDataset: CodingDataset | null = null;

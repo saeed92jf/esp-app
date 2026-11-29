@@ -1,6 +1,4 @@
 // src/lib/coding-parser.ts
-import fs from "fs";
-import path from "path";
 import * as xlsx from "xlsx";
 import type {
   CodingDataset,
@@ -213,18 +211,4 @@ export function parseCodingWorkbookFromBuffer(buffer: Buffer): CodingDataset {
     formRows: toRows("TBL_Material_Coding_New"),
     materialRows: toRows("TBL_Material_New"),
   });
-}
-
-export function loadCodingWorkbookFromFile(filePath?: string): CodingDataset {
-  const resolved =
-    filePath ||
-    [
-      path.join(process.cwd(), "src", "lib", "server", "data", "Coding.xlsx"),
-      path.join(process.cwd(), "esp-app", "src", "lib", "server", "data", "Coding.xlsx"),
-    ].find((p) => fs.existsSync(p));
-
-  if (!resolved || !fs.existsSync(resolved)) {
-    return { products: [], forms: [], materials: [] };
-  }
-  return parseCodingWorkbookFromBuffer(fs.readFileSync(resolved));
 }
