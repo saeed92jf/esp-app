@@ -390,14 +390,11 @@ export function DataGrid<TData>({
             fitWidth
               ? { width: "100%" }
               : {
-                  width: table.getCenterTotalSize(),
+                  width: "100%",
                   minWidth: table.getCenterTotalSize(),
                 }
           }
-          className={cn(
-            "border-collapse table-fixed text-xs",
-            fitWidth ? "w-full" : "min-w-full"
-          )}
+          className="w-full border-collapse table-fixed text-xs"
         >
           <thead className="sticky top-0 z-20 bg-muted/90 backdrop-blur-xs border-b border-border/70">
             {table.getHeaderGroups().map((headerGroup) => (

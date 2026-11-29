@@ -708,6 +708,28 @@ export function EspExperienceView() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
+              {/* All Fields Option */}
+              <label
+                className={cn(
+                  "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer transition-colors select-none",
+                  selectedFields.size === 0
+                    ? "bg-primary/10 border-primary/40 text-primary font-bold"
+                    : "bg-background/60 border-border/40 text-foreground hover:bg-muted/50 font-semibold"
+                )}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Checkbox
+                    checked={selectedFields.size === 0}
+                    onCheckedChange={() => setSelectedFields(new Set())}
+                    className="cursor-pointer"
+                  />
+                  <span className="truncate">{isRtl ? "همه فعالیت‌ها (All)" : "All Fields"}</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                  {isRtl ? totalCount.toLocaleString("fa-IR") : totalCount.toLocaleString()}
+                </span>
+              </label>
+
               {groupedTree.map((group) => {
                 const isExpanded = openGroupId === group.id;
                 const selectedInGroup = group.items.filter((it) => selectedFields.has(it.name)).length;
