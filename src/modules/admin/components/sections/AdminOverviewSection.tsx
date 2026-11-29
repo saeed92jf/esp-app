@@ -89,7 +89,7 @@ export function AdminOverviewSection() {
 
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [activityTab, setActivityTab] = useState<"heatmap" | "daily">("heatmap");
-  const [accessTab, setAccessTab] = useState<"modules" | "workformat">("modules");
+  const [tasksTab, setTasksTab] = useState<"tasks" | "modules" | "workformat">("tasks");
   const [allTasks, setAllTasks] = useState<NewTask[]>([]);
   const [heatmapData, setHeatmapData] = useState<ActivityHeatmapData | null>(null);
   const gridWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -655,83 +655,13 @@ export function AdminOverviewSection() {
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={FolderKanban}
-              title={isRtl ? "کاکپیت تسک‌ها و پیشرفت" : "Tasks & Completion"}
-              badge={`${formatChartNumber(taskStats.done, isRtl)}/${formatChartNumber(
-                taskStats.total,
-                isRtl
-              )}`}
-              headerAction={
-                <Link
-                  href="/tasks"
-                  className="p-1 rounded-md hover:bg-primary/15 text-primary transition-colors esp-rgl-no-drag"
-                >
-                  <ExternalLink className="size-3.5 rtl:rotate-180" />
-                </Link>
-              }
-              contentClassName="p-2 flex items-stretch gap-2 overflow-hidden"
-            >
-              {/* Left: ECharts Completion Gauge + Status Counts */}
-              <div className="w-36 sm:w-40 shrink-0 flex flex-col justify-between border-e border-border/40 pe-2">
-                <div className="flex-1 min-h-0">
-                  <LazyEChart option={taskGaugeOption} height="100%" />
-                </div>
-                <div className="grid grid-cols-2 gap-1 text-[9.5px] fa-num pt-1 border-t border-border/30">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                    {isRtl ? `تکمیل: ${taskStats.done}` : `Done: ${taskStats.done}`}
-                  </span>
-                  <span className="text-amber-600 dark:text-amber-400 font-semibold">
-                    {isRtl ? `جاری: ${taskStats.inProgress}` : `Active: ${taskStats.inProgress}`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Right: Compact Assigned Tasks List */}
-              <div className="flex-1 min-w-0 overflow-y-auto space-y-1.5 custom-scrollbar pe-0.5">
-                {userTasks.length > 0 ? (
-                  userTasks.map((task) => (
-                    <Link
-                      key={task.id}
-                      href={`/tasks/${task.id}`}
-                      className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/25 hover:bg-muted/50 border border-border/40 transition-colors esp-rgl-no-drag"
-                    >
-                      <span className="text-[11px] font-semibold text-foreground truncate">
-                        {task.title}
-                      </span>
-                      {task.deadline && (
-                        <span className="inline-flex items-center gap-1 text-[9.5px] text-muted-foreground fa-num shrink-0">
-                          <Clock className="size-3" />
-                          {task.deadline}
-                        </span>
-                      )}
-                    </Link>
-                  ))
-                ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground gap-1">
-                    <CheckCircle2 className="size-5 text-emerald-500 opacity-80" />
-                    <span className="text-[11px] font-medium">
-                      {isRtl ? "تسکی ثبت نشده است" : "No tasks assigned"}
-                    </span>
-                    <Link
-                      href="/tasks?tab=create"
-                      className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline esp-rgl-no-drag"
-                    >
-                      <PlusCircle className="size-3" />
-                      <span>{isRtl ? "تعریف تسک" : "Create Task"}</span>
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </ChartCard>
-          );
-
-        case "user_access_workformat":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={KeyRound}
+              icon={tasksTab === "tasks" ? FolderKanban : KeyRound}
               title={
-                accessTab === "modules"
+                tasksTab === "tasks"
+                  ? isRtl
+                    ? "تسک‌ها و دسترسی"
+                    : "Tasks & Access"
+                  : tasksTab === "modules"
                   ? isRtl
                     ? "دسترسی ماژول‌ها"
                     : "Module Access"
@@ -739,35 +669,119 @@ export function AdminOverviewSection() {
                   ? "فرمت حضور"
                   : "Work Format"
               }
-              badge={`${formatChartNumber(moduleCoverage.granted, isRtl)}/${formatChartNumber(
-                moduleCoverage.total,
-                isRtl
-              )}`}
+              badge={
+                tasksTab === "tasks"
+                  ? `${formatChartNumber(taskStats.done, isRtl)}/${formatChartNumber(
+                      taskStats.total,
+                      isRtl
+                    )}`
+                  : `${formatChartNumber(moduleCoverage.granted, isRtl)}/${formatChartNumber(
+                      moduleCoverage.total,
+                      isRtl
+                    )}`
+              }
               headerAction={
-                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant={accessTab === "modules" ? "default" : "ghost"}
-                    onClick={() => setAccessTab("modules")}
-                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
-                  >
-                    {isRtl ? "ماژول" : "Access"}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant={accessTab === "workformat" ? "default" : "ghost"}
-                    onClick={() => setAccessTab("workformat")}
-                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
-                  >
-                    {isRtl ? "حضور" : "Format"}
-                  </Button>
+                <div className="flex items-center gap-1 esp-rgl-no-drag">
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60">
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant={tasksTab === "tasks" ? "default" : "ghost"}
+                      onClick={() => setTasksTab("tasks")}
+                      className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                    >
+                      {isRtl ? "تسک‌ها" : "Tasks"}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant={tasksTab === "modules" ? "default" : "ghost"}
+                      onClick={() => setTasksTab("modules")}
+                      className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                    >
+                      {isRtl ? "دسترسی" : "Access"}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant={tasksTab === "workformat" ? "default" : "ghost"}
+                      onClick={() => setTasksTab("workformat")}
+                      className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                    >
+                      {isRtl ? "حضور" : "Format"}
+                    </Button>
+                  </div>
+                  {tasksTab === "tasks" && (
+                    <Link
+                      href="/tasks"
+                      className="p-1 rounded-md hover:bg-primary/15 text-primary transition-colors"
+                    >
+                      <ExternalLink className="size-3.5 rtl:rotate-180" />
+                    </Link>
+                  )}
                 </div>
               }
-              contentClassName="p-2 flex flex-col gap-2 overflow-hidden"
+              contentClassName={
+                tasksTab === "tasks"
+                  ? "p-2 flex items-stretch gap-2 overflow-hidden"
+                  : "p-2 flex flex-col gap-2 overflow-hidden"
+              }
             >
-              {accessTab === "modules" ? (
+              {tasksTab === "tasks" ? (
+                <>
+                  {/* Left: ECharts Completion Gauge + Status Counts */}
+                  <div className="w-36 sm:w-40 shrink-0 flex flex-col justify-between border-e border-border/40 pe-2">
+                    <div className="flex-1 min-h-0">
+                      <LazyEChart option={taskGaugeOption} height="100%" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1 text-[9.5px] fa-num pt-1 border-t border-border/30">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        {isRtl ? `تکمیل: ${taskStats.done}` : `Done: ${taskStats.done}`}
+                      </span>
+                      <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                        {isRtl ? `جاری: ${taskStats.inProgress}` : `Active: ${taskStats.inProgress}`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right: Compact Assigned Tasks List */}
+                  <div className="flex-1 min-w-0 overflow-y-auto space-y-1.5 custom-scrollbar pe-0.5">
+                    {userTasks.length > 0 ? (
+                      userTasks.map((task) => (
+                        <Link
+                          key={task.id}
+                          href={`/tasks/${task.id}`}
+                          className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/25 hover:bg-muted/50 border border-border/40 transition-colors esp-rgl-no-drag"
+                        >
+                          <span className="text-[11px] font-semibold text-foreground truncate">
+                            {task.title}
+                          </span>
+                          {task.deadline && (
+                            <span className="inline-flex items-center gap-1 text-[9.5px] text-muted-foreground fa-num shrink-0">
+                              <Clock className="size-3" />
+                              {task.deadline}
+                            </span>
+                          )}
+                        </Link>
+                      ))
+                    ) : (
+                      <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground gap-1">
+                        <CheckCircle2 className="size-5 text-emerald-500 opacity-80" />
+                        <span className="text-[11px] font-medium">
+                          {isRtl ? "تسکی ثبت نشده است" : "No tasks assigned"}
+                        </span>
+                        <Link
+                          href="/tasks?tab=create"
+                          className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline esp-rgl-no-drag"
+                        >
+                          <PlusCircle className="size-3" />
+                          <span>{isRtl ? "تعریف تسک" : "Create Task"}</span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : tasksTab === "modules" ? (
                 <>
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="size-12 shrink-0">
@@ -786,7 +800,7 @@ export function AdminOverviewSection() {
                   </div>
 
                   <div className="flex-1 min-h-0 overflow-y-auto flex flex-wrap gap-1 content-start custom-scrollbar">
-                    {moduleCoverage.grantedLabels.slice(0, 14).map((lbl) => (
+                    {moduleCoverage.grantedLabels.slice(0, 18).map((lbl) => (
                       <Badge
                         key={lbl}
                         variant="secondary"
@@ -808,7 +822,6 @@ export function AdminOverviewSection() {
       }
     },
     [
-      accessTab,
       activityTab,
       dailyActivityOption,
       heatmapData,
@@ -826,6 +839,7 @@ export function AdminOverviewSection() {
       taskStats.done,
       taskStats.inProgress,
       taskStats.total,
+      tasksTab,
       userTasks,
       workFormatOption,
     ]

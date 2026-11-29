@@ -343,16 +343,20 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
     const orderedSlots = [...TIME_SLOTS].reverse();
     const yLabels = orderedSlots.map((s) => (isRtl ? s.labelFa : s.label));
 
-    const yAxisWidth = 38;
-    const xAxisHeight = 20;
-    const availW = Math.max(120, size.width - yAxisWidth - 16);
-    const availH = Math.max(110, size.height - xAxisHeight - 8);
+    const yAxisWidth = 40;
+    const xAxisHeight = 22;
+    const padX = 8;
+    const padTop = 8;
+    const padBottom = 4;
+    const availW = Math.max(112, size.width - yAxisWidth - padX * 2);
+    const availH = Math.max(112, size.height - xAxisHeight - padTop - padBottom);
     const cellSize = Math.max(14, Math.floor(Math.min(availW / 7, availH / 7)));
     const gridW = cellSize * 7;
     const gridH = cellSize * 7;
-    const extraX = Math.max(0, Math.floor((size.width - yAxisWidth - gridW) / 2));
-    const gridLeft = isRtl ? extraX : yAxisWidth + extraX;
-    const gridTop = Math.max(4, Math.floor((size.height - xAxisHeight - gridH) / 2));
+    const extraX = Math.max(0, Math.floor((size.width - yAxisWidth - padX * 2 - gridW) / 2));
+    const gridLeft = isRtl ? padX + extraX : yAxisWidth + padX + extraX;
+    const gridTop =
+      padTop + Math.max(0, Math.floor((size.height - xAxisHeight - padTop - padBottom - gridH) / 2));
 
     const seriesData: Array<{
       value: [number, number, number];
@@ -401,8 +405,13 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
           slotLabel: isRtl ? slot.labelFa : slot.label,
           itemStyle: {
             color: cellColor,
-            borderColor: cell?.isCurrent && !isFuture ? ESP_CHART_PALETTE.emerald : t.cardBg,
-            borderWidth: cell?.isCurrent && !isFuture ? 2.5 : 3.5,
+            borderColor:
+              cell?.isCurrent && !isFuture
+                ? ESP_CHART_PALETTE.emerald
+                : isDark
+                ? "#1e293b"
+                : "#f1f5f9",
+            borderWidth: cell?.isCurrent && !isFuture ? 1.5 : 3,
           },
         });
       });
@@ -466,11 +475,13 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
           name: isRtl ? "ساعات آنلاین" : "Online Hours",
           type: "heatmap",
           data: seriesData,
-          itemStyle: { borderRadius: 5 },
+          itemStyle: { borderRadius: 4 },
           emphasis: {
             itemStyle: {
-              shadowBlur: 6,
-              shadowColor: "rgba(37, 99, 235, 0.45)",
+              borderColor: ESP_CHART_PALETTE.brandBlue,
+              borderWidth: 1.5,
+              shadowBlur: 3,
+              shadowColor: "rgba(37, 99, 235, 0.28)",
             },
           },
         },
