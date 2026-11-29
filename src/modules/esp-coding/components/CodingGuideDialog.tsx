@@ -103,24 +103,24 @@ export function CodingGuideDialog({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-foreground">
                     {isRtl
-                      ? "آناتومی کد محصول (۸ بخش — شیت TBL_M_Production_Tree_Coding)"
-                      : "Product Code Anatomy (8 Segments — TBL_M_Production_Tree_Coding)"}
+                      ? "آناتومی کد محصول استاندارد (۲۲ کاراکتر — طول ثابت)"
+                      : "Standard Product Code Anatomy (22 Chars — Fixed Length)"}
                   </span>
                   <Badge variant="outline" className="font-mono text-xs" dir="ltr">
-                    E 1 1 01 1 01 01 1
+                    E-01-01-01-01-01-01-00
                   </Badge>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" dir="ltr">
                   {[
-                    { code: "E", title: "ESP Code", desc: "Fixed prefix (EPT..EPP)", color: "bg-primary/10 text-primary border-primary/25" },
-                    { code: "1", title: "Production Cat.", desc: "1:Tower, 2:Sep, 3:Reactor, 4:Filter...", color: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
-                    { code: "1", title: "Internal Product", desc: "1–2 digits (e.g. Tray w/ Downcomer)", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25" },
-                    { code: "01", title: "Product Type", desc: "2 digits padded (e.g. Sieve)", color: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25" },
-                    { code: "1", title: "Shape", desc: "1–2 digits (Geometry shape)", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25" },
-                    { code: "01", title: "Type", desc: "2 digits padded (Sub-type)", color: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
-                    { code: "01", title: "Lift / Hole Size", desc: "2 digits padded", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
-                    { code: "1", title: "Thickness", desc: "1–2 digits (Deck/Wall Thk)", color: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25" },
+                    { code: "E", title: "ESP Code (1)", desc: "Fixed prefix (EPT..EPP)", color: "bg-primary/10 text-primary border-primary/25" },
+                    { code: "01", title: "Production (2d)", desc: "01:Tower .. 08:Vessel .. 09:Package", color: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
+                    { code: "01", title: "Internal Prod (2d)", desc: "01..99 (Vessel Body 01..10)", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25" },
+                    { code: "01", title: "Product Type (2d)", desc: "01..99 zero-padded", color: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25" },
+                    { code: "01", title: "Shape (2d)", desc: "00..99 (00 if N/A)", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25" },
+                    { code: "01", title: "Type (2d)", desc: "00..99 (Unique in Package/Support)", color: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
+                    { code: "01", title: "Lift / Hole (2d)", desc: "00..99 zero-padded", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
+                    { code: "00", title: "Tech Spec (2d)", desc: "00 for MTO Thk/Len; 01..99 for Tech", color: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25" },
                   ].map((seg, i) => (
                     <div key={i} className={cn("p-2.5 rounded-xl border space-y-1", seg.color)}>
                       <div className="font-mono font-black text-sm">{seg.code}</div>
@@ -162,11 +162,11 @@ export function CodingGuideDialog({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-foreground">
                     {isRtl
-                      ? "آناتومی کد فرم (شیت TBL_Material_Coding_New)"
-                      : "Form Code Anatomy (TBL_Material_Coding_New)"}
+                      ? "آناتومی کد فرم استاندارد (۱۲ کاراکتر پایه + کد ابعادی)"
+                      : "Standard Form Code Anatomy (12-Char Base GG-CC-SS-OOO + Dimensions)"}
                   </span>
                   <Badge variant="outline" className="font-mono text-xs" dir="ltr">
-                    R111-100150006000
+                    R01-01-01-000-100150006000
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -210,12 +210,12 @@ export function CodingGuideDialog({
                 <div className="flex flex-wrap gap-1.5" dir="ltr">
                   {[
                     "PL: Plate/Sheet",
-                    "F: Flange",
+                    "FG: Flange",
                     "FI: Fitting",
-                    "P: Pipe",
-                    "C: Connection/Bolt",
-                    "G: Gasket",
-                    "W: Wire/Mesh",
+                    "PP: Pipe",
+                    "CS: Connection/Bolt",
+                    "GS: Gasket",
+                    "WL: Wire/Mesh",
                     "PR: Profile",
                   ].map((item) => (
                     <Badge key={item} variant="secondary" className="text-[11px] font-mono">
@@ -232,21 +232,21 @@ export function CodingGuideDialog({
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-foreground">
                     {isRtl
-                      ? "آناتومی کد متریال (شیت TBL_Material_New)"
-                      : "Material Code Anatomy (TBL_Material_New)"}
+                      ? "آناتومی کد متریال استاندارد (۱۶ کاراکتر — طول ثابت)"
+                      : "Standard Material Code Anatomy (16 Chars — Fixed Length)"}
                   </span>
                   <Badge variant="outline" className="font-mono text-xs" dir="ltr">
-                    M11-101010
+                    1-01-01-01-01-00
                   </Badge>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs" dir="ltr">
                   {[
-                    { code: "M1", title: "Basic Material", desc: "1: Metal-Group, 2: Non-Metal" },
-                    { code: "1", title: "Sub Material", desc: "1:Ferritic, 3:Nickel, 5:Plastics..." },
-                    { code: "1", title: "Material Group", desc: "1:Carbon Steel, 5:Austenitic..." },
-                    { code: "01", title: "SPEC Code (2d)", desc: "e.g. 01 = SA-516" },
-                    { code: "01", title: "GRADE Code (2d)", desc: "e.g. 01 = Grade 70" },
-                    { code: "0", title: "CLASS Code", desc: "0 if '--', else 1, 2..." },
+                    { code: "1", title: "Basic Material (1)", desc: "1: Metal-Group, 2: Non-Metal" },
+                    { code: "01", title: "Sub Material (2d)", desc: "01:Ferritic, 03:Nickel, 05:Plastics..." },
+                    { code: "01", title: "Material Group (2d)", desc: "01:Carbon Steel, 05:Austenitic..." },
+                    { code: "01", title: "SPEC Code (2d)", desc: "01..99 (e.g. 01 = SA-516)" },
+                    { code: "01", title: "GRADE Code (2d)", desc: "00..99 unique per SPEC" },
+                    { code: "00", title: "CLASS Code (2d)", desc: "00 if '--', else 01..99" },
                   ].map((s, i) => (
                     <div key={i} className="p-2.5 rounded-xl bg-background border border-border/50 space-y-0.5">
                       <div className="font-mono font-bold text-primary">{s.code}</div>

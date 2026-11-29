@@ -143,16 +143,23 @@ export function queryProductCascadingOptions(
   };
 }
 
+function padSeg(val: string | undefined | null, len: number): string {
+  const s = (val || "").trim();
+  if (!s || s === "--" || s === "-") return "0".repeat(len);
+  return s.padStart(len, "0").slice(-len);
+}
+
 export function formatProductCode(row: ProductTreeRow): string {
+  if (row.fullProductCode) return row.fullProductCode.trim().toUpperCase();
   const esp = (row.espCode || "E").trim().toUpperCase();
-  const cat = (row.productionCode || "").trim();
-  const ip = (row.internalProductCode || "").trim();
-  const pt = (row.productTypeCode || "").trim().padStart(2, "0");
-  const shape = (row.shapeCode || "").trim();
-  const type = (row.typeCode || "").trim().padStart(2, "0");
-  const lift = (row.liftSizeCode || "").trim().padStart(2, "0");
-  const thk = (row.thkCode || "").trim();
-  return `${esp}${cat}${ip}${pt}${shape}${type}${lift}${thk}`.toUpperCase();
+  const cat = padSeg(row.productionCode, 2);
+  const ip = padSeg(row.internalProductCode, 2);
+  const pt = padSeg(row.productTypeCode, 2);
+  const shape = padSeg(row.shapeCode, 2);
+  const type = padSeg(row.typeCode, 2);
+  const lift = padSeg(row.liftSizeCode, 2);
+  const tech = padSeg(row.techSpecCode || row.thkCode, 2);
+  return `${esp}-${cat}-${ip}-${pt}-${shape}-${type}-${lift}-${tech}`.toUpperCase();
 }
 
 export function generateProductCode(
@@ -181,9 +188,13 @@ export function generateProductCode(
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
-  const pt = (row.productTypeCode || "").trim().padStart(2, "0");
-  const type = (row.typeCode || "").trim().padStart(2, "0");
-  const lift = (row.liftSizeCode || "").trim().padStart(2, "0");
+  const cat = padSeg(row.productionCode, 2);
+  const ip = padSeg(row.internalProductCode, 2);
+  const pt = padSeg(row.productTypeCode, 2);
+  const shape = padSeg(row.shapeCode, 2);
+  const type = padSeg(row.typeCode, 2);
+  const lift = padSeg(row.liftSizeCode, 2);
+  const tech = padSeg(row.techSpecCode || row.thkCode, 2);
 
   const segments: CodeSegment[] = [
     {
@@ -199,7 +210,7 @@ export function generateProductCode(
       labelEn: "Production Category",
       labelFa: "دسته تولید",
       rawValue: row.productionCategory,
-      code: (row.productionCode || "").trim(),
+      code: cat,
       isPlaceholder: isSentinelValue(row.productionCategory),
     },
     {
@@ -207,7 +218,7 @@ export function generateProductCode(
       labelEn: "Internal Product",
       labelFa: "محصول داخلی",
       rawValue: row.internalProduct,
-      code: (row.internalProductCode || "").trim(),
+      code: ip,
       isPlaceholder: isSentinelValue(row.internalProduct),
     },
     {
@@ -223,7 +234,7 @@ export function generateProductCode(
       labelEn: "Shape",
       labelFa: "شکل هندسی",
       rawValue: row.shape,
-      code: (row.shapeCode || "").trim(),
+      code: shape,
       isPlaceholder: isSentinelValue(row.shape) || isSentinelValue(row.shapeCode),
     },
     {
@@ -243,12 +254,12 @@ export function generateProductCode(
       isPlaceholder: isSentinelValue(row.liftHoleSize) || isSentinelValue(row.liftSizeCode),
     },
     {
-      key: "Thk_Code",
-      labelEn: "Thickness",
-      labelFa: "ضخامت",
+      key: "Tech_Spec_Code",
+      labelEn: "Tech Spec / MTO",
+      labelFa: "مشخصه فنی / MTO",
       rawValue: row.thk,
-      code: (row.thkCode || "").trim(),
-      isPlaceholder: isSentinelValue(row.thk) || isSentinelValue(row.thkCode),
+      code: tech,
+      isPlaceholder: isSentinelValue(row.thk) || isSentinelValue(tech),
     },
   ];
 
@@ -280,7 +291,7 @@ export function generateProductCode(
     });
   }
 
-  const code = segments.map((s) => s.code).join("").toUpperCase();
+  const code = formatProductCode(row);
 
   if (allProducts && allProducts.length > 0 && code) {
     const dupCount = allProducts.filter((p) => formatProductCode(p) === code).length;
@@ -434,38 +445,44 @@ export function generateFormMtoCode(
     });
   }
 
+  const gg = padSeg(row.generalFormId, 2);
+  const cc = padSeg(row.categoryFormId, 2);
+  const ss = padSeg(row.subFormId, 2);
+  const ooo = padSeg(row.subFormIdOtherTbl, 3);
+  const baseFormCode = row.fullFormCode || `${gg}-${cc}-${ss}-${ooo}`;
+
   const segments: CodeSegment[] = [
-    {
-      key: "Form_Prefix",
-      labelEn: "Form Prefix",
-      labelFa: "پیشوند فرم",
-      rawValue: "Form",
-      code: "R",
-      isPlaceholder: false,
-    },
     {
       key: "General_Form_ID",
       labelEn: "General Form",
       labelFa: "فرم کلان",
       rawValue: row.generalForm,
-      code: row.generalFormId,
-      isPlaceholder: isSentinelValue(row.generalFormId),
+      code: gg,
+      isPlaceholder: isSentinelValue(gg),
     },
     {
       key: "Category_Form_ID",
       labelEn: "Category Form",
       labelFa: "دسته فرم",
       rawValue: row.categoryForm,
-      code: row.categoryFormId,
-      isPlaceholder: isSentinelValue(row.categoryFormId),
+      code: cc,
+      isPlaceholder: isSentinelValue(cc),
     },
     {
       key: "Sub_Form_ID",
       labelEn: "Sub Form",
       labelFa: "زیرفرم",
       rawValue: row.subForm,
-      code: row.subFormId,
-      isPlaceholder: isSentinelValue(row.subFormId),
+      code: ss,
+      isPlaceholder: isSentinelValue(ss),
+    },
+    {
+      key: "Sub_Form_ID_OtherTbl",
+      labelEn: "Sub Form Variant",
+      labelFa: "کد زیرجدول فرم",
+      rawValue: row.subFormIdOtherTbl || "000",
+      code: ooo,
+      isPlaceholder: false,
     },
     {
       key: "Dimension_Code",
@@ -488,7 +505,7 @@ export function generateFormMtoCode(
     }
   }
 
-  const code = `R${row.generalFormId}${row.categoryFormId}${row.subFormId}-${dimCode}`;
+  const code = `R${baseFormCode}-${dimCode}`;
 
   return {
     domain: "form",
@@ -601,13 +618,14 @@ export function queryMaterialCascadingOptions(
 }
 
 export function formatMaterialCode(row: MaterialRow): string {
-  const bm = (row.basicMaterialCode || "").trim();
-  const sm = (row.subMaterialCode || "").trim();
-  const gm = (row.groupMatCode1 || "").trim();
-  const sp = (row.specCode || "").trim().padStart(2, "0");
-  const gr = (row.gradeCode || "").trim().padStart(2, "0");
-  const cl = (row.classCode || "0").trim();
-  return `M${bm}${sm}-${gm}${sp}${gr}${cl}`.toUpperCase();
+  if (row.fullMaterialCode) return row.fullMaterialCode.trim().toUpperCase();
+  const bm = (row.basicMaterialCode || "1").trim();
+  const sm = padSeg(row.subMaterialCode, 2);
+  const gm = padSeg(row.groupMatCode1, 2);
+  const sp = padSeg(row.specCode, 2);
+  const gr = padSeg(row.gradeCode, 2);
+  const cl = padSeg(row.classCode, 2);
+  return `${bm}-${sm}-${gm}-${sp}-${gr}-${cl}`.toUpperCase();
 }
 
 export function generateMaterialCode(
@@ -636,9 +654,12 @@ export function generateMaterialCode(
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
 
-  const sp = (row.specCode || "").trim().padStart(2, "0");
-  const gr = (row.gradeCode || "").trim().padStart(2, "0");
-  const cl = (row.classCode || "0").trim();
+  const bm = (row.basicMaterialCode || "1").trim();
+  const sm = padSeg(row.subMaterialCode, 2);
+  const gm = padSeg(row.groupMatCode1, 2);
+  const sp = padSeg(row.specCode, 2);
+  const gr = padSeg(row.gradeCode, 2);
+  const cl = padSeg(row.classCode, 2);
 
   const segments: CodeSegment[] = [
     {
@@ -646,24 +667,24 @@ export function generateMaterialCode(
       labelEn: "Basic Material",
       labelFa: "متریال پایه",
       rawValue: row.basicMaterial,
-      code: `M${(row.basicMaterialCode || "").trim()}`,
-      isPlaceholder: isSentinelValue(row.basicMaterialCode),
+      code: bm,
+      isPlaceholder: isSentinelValue(bm),
     },
     {
       key: "Sub_Material_Code",
       labelEn: "Sub Material",
       labelFa: "زیرگروه متریال",
       rawValue: row.subMaterial,
-      code: (row.subMaterialCode || "").trim(),
-      isPlaceholder: isSentinelValue(row.subMaterialCode),
+      code: sm,
+      isPlaceholder: isSentinelValue(sm),
     },
     {
       key: "GROUP_MAT_Code1",
       labelEn: "Material Group",
       labelFa: "گروه متریال",
       rawValue: row.groupMat1 || row.groupMat,
-      code: (row.groupMatCode1 || "").trim(),
-      isPlaceholder: isSentinelValue(row.groupMatCode1),
+      code: gm,
+      isPlaceholder: isSentinelValue(gm),
     },
     {
       key: "SPEC_Code",
@@ -679,7 +700,7 @@ export function generateMaterialCode(
       labelFa: "گرید (GRADE)",
       rawValue: row.grade,
       code: gr,
-      isPlaceholder: isSentinelValue(row.grade) || isSentinelValue(row.gradeCode),
+      isPlaceholder: isSentinelValue(row.grade) || isSentinelValue(gr),
     },
     {
       key: "CLASS_Code",

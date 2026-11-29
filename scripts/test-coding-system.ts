@@ -143,7 +143,8 @@ const unitDataset = parseCodingRows({
 
 test("Product code preserves '01' segments and active form flags", () => {
   const res = generateProductCode(unitDataset.products[0], unitDataset.products);
-  assert.equal(res.code, "E1101101011");
+  assert.equal(res.code, "E-01-01-01-01-01-01-01");
+  assert.equal(res.code.length, 22);
   assert.equal(res.isValid, true);
   assert.equal(unitDataset.products[0].activeForms.geometryForm, true);
   assert.equal(unitDataset.products[0].activeForms.hydraulic, false);
@@ -151,7 +152,8 @@ test("Product code preserves '01' segments and active form flags", () => {
 
 test("Sentinel '--' / '0' / '00' and inactive form flags produce warnings", () => {
   const res = generateProductCode(unitDataset.products[1], unitDataset.products);
-  assert.equal(res.code, "E1101000000");
+  assert.equal(res.code, "E-01-01-01-00-00-00-00");
+  assert.equal(res.code.length, 22);
   assert.ok(res.warnings.length >= 4, "Expected sentinel & inactive form warnings");
 });
 
@@ -163,7 +165,7 @@ test("Missing product/form/material returns structured errors", () => {
 
 test("Form/MTO code generation, Flat Form boundary check & compound FORM linking", () => {
   const formRes = generateFormMtoCode(unitDataset.forms[0]);
-  assert.equal(formRes.code, "R111-100150006000");
+  assert.equal(formRes.code, "R01-01-01-000-100150006000");
   assert.equal(formRes.warnings.length, 0);
 
   const badFlat = validateFlatFormDimensions("Plate", 2.0, 1500);
@@ -175,7 +177,8 @@ test("Form/MTO code generation, Flat Form boundary check & compound FORM linking
 
 test("Material code & Composite Item Code assembly", () => {
   const matRes = generateMaterialCode(unitDataset.materials[0]);
-  assert.equal(matRes.code, "M11-101010");
+  assert.equal(matRes.code, "1-01-01-01-01-00");
+  assert.equal(matRes.code.length, 16);
 
   const comp = assembleCompositeItemCode({
     product: unitDataset.products[0],
@@ -184,14 +187,15 @@ test("Material code & Composite Item Code assembly", () => {
     allProducts: unitDataset.products,
     allMaterials: unitDataset.materials,
   });
-  assert.equal(comp.compositeCode, "E1101101011 / R111-100150006000 / M11-101010");
+  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-100150006000 / 1-01-01-01-01-00");
   assert.equal(comp.isFormMaterialCompatible, true);
 });
 
 // 3. Integration Test against real Coding.xlsx
 test("Integration: loads Coding.xlsx and executes cascading queries across all 3 sheets", () => {
   const ds = loadCodingWorkbookFromFile();
-  assert.equal(ds.products.length, 7217);
+  assert.equal(ds.products.length, 3425);
+  assert.equal(ds.mtoDimensions.length, 4682);
   assert.equal(ds.forms.length, 282);
   assert.equal(ds.materials.length, 1396);
 
@@ -223,9 +227,10 @@ test("Integration: loads Coding.xlsx and executes cascading queries across all 3
     allProducts: ds.products,
     allMaterials: ds.materials,
   });
-  assert.ok(comp.productCode.startsWith("E1"));
-  assert.ok(comp.formCode.startsWith("R111-"));
-  assert.ok(comp.materialCode.startsWith("M1"));
+  assert.equal(comp.productCode.length, 22);
+  assert.ok(comp.productCode.startsWith("E-01-"));
+  assert.ok(comp.formCode.startsWith("R01-01-01-000-"));
+  assert.equal(comp.materialCode.length, 16);
 });
 
 console.log(`\n🎉 All ${passed} Coding System tests passed!`);

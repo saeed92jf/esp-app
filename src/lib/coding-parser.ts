@@ -4,6 +4,7 @@ import type {
   CodingDataset,
   FormMtoRow,
   MaterialRow,
+  MtoDimensionParamRow,
   ProductTreeRow,
 } from "@/types/coding";
 
@@ -74,6 +75,8 @@ export function normalizeProductTreeRow(r: Record<string, unknown>): ProductTree
     liftHoleSizeDescription: normalizeCodeString(r.Lift_Hole_Size_Description),
     thk: normalizeCodeString(r.Thk),
     thkCode: normalizeCodeString(r.Thk_Code),
+    techSpecCode: normalizeCodeString(r.Tech_Spec_Code || r.Thk_Code),
+    fullProductCode: normalizeCodeString(r.Full_Product_Code),
     p1: normalizeCodeString(r.P1),
     p2: normalizeCodeString(r.P2),
     p3: normalizeCodeString(r.P3),
@@ -117,6 +120,7 @@ export function normalizeFormMtoRow(r: Record<string, unknown>): FormMtoRow {
     mtoFormat: normalizeCodeString(r.MtoFormat),
     mtoFormatDescription: normalizeCodeString(r.MtoFormatDescription),
     refPic: normalizePicPath(r.Ref_Pic),
+    fullFormCode: normalizeCodeString(r.Full_Form_Code),
   };
 }
 
@@ -175,11 +179,27 @@ export function normalizeMaterialRow(
     minTemp: normalizeCodeString(r.Min_Temp || r.MIN_TEMP),
     maxTemp: normalizeCodeString(r.Max_Temp || r.MAX_TEMP),
     pic,
+    fullMaterialCode: normalizeCodeString(r.Full_Material_Code),
+  };
+}
+
+export function normalizeMtoDimensionRow(r: Record<string, unknown>): MtoDimensionParamRow {
+  return {
+    mtoParamId: normalizeCodeString(r.MTO_Param_ID),
+    fullProductCode: normalizeCodeString(r.Full_Product_Code),
+    productionCategory: normalizeCodeString(r.Production_Category),
+    internalProduct: normalizeCodeString(r.Internal_Product),
+    productType: normalizeCodeString(r.Product_Type),
+    parameterName: normalizeCodeString(r.Parameter_Name),
+    allowedValue: normalizeCodeString(r.Allowed_Value),
+    originalThkCode: normalizeCodeString(r.Original_Thk_Code),
+    sourceRowId: normalizeCodeString(r.Source_Row_ID),
   };
 }
 
 export function parseCodingRows(input: {
   productRows?: Record<string, unknown>[];
+  mtoDimensionRows?: Record<string, unknown>[];
   formRows?: Record<string, unknown>[];
   materialRows?: Record<string, unknown>[];
 }): CodingDataset {
@@ -195,6 +215,7 @@ export function parseCodingRows(input: {
 
   return {
     products: (input.productRows || []).map(normalizeProductTreeRow),
+    mtoDimensions: (input.mtoDimensionRows || []).map(normalizeMtoDimensionRow),
     forms,
     materials: (input.materialRows || []).map((r) => normalizeMaterialRow(r, formPicLookup)),
   };
@@ -208,6 +229,7 @@ export function parseCodingWorkbookFromBuffer(buffer: Buffer): CodingDataset {
   };
   return parseCodingRows({
     productRows: toRows("TBL_M_Production_Tree_Coding"),
+    mtoDimensionRows: toRows("MTO_Dimension_Parameters"),
     formRows: toRows("TBL_Material_Coding_New"),
     materialRows: toRows("TBL_Material_New"),
   });

@@ -44,6 +44,8 @@ export interface ProductTreeRow {
   liftHoleSizeDescription: string;
   thk: string;
   thkCode: string;
+  techSpecCode: string;
+  fullProductCode: string;
   p1: string;
   p2: string;
   p3: string;
@@ -76,6 +78,7 @@ export interface FormMtoRow {
   mtoFormat: string;
   mtoFormatDescription: string;
   refPic: string;
+  fullFormCode: string;
 }
 
 export interface MaterialRow {
@@ -125,10 +128,24 @@ export interface MaterialRow {
   minTemp: string;
   maxTemp: string;
   pic: string;
+  fullMaterialCode: string;
+}
+
+export interface MtoDimensionParamRow {
+  mtoParamId: string;
+  fullProductCode: string;
+  productionCategory: string;
+  internalProduct: string;
+  productType: string;
+  parameterName: string;
+  allowedValue: string;
+  originalThkCode: string;
+  sourceRowId: string;
 }
 
 export interface CodingDataset {
   products: ProductTreeRow[];
+  mtoDimensions: MtoDimensionParamRow[];
   forms: FormMtoRow[];
   materials: MaterialRow[];
 }

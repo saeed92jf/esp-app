@@ -45,9 +45,11 @@ export function CodingWorkbench() {
 
   const [dataset, setDataset] = useState<CodingDataset>({
     products: [],
+    mtoDimensions: [],
     forms: [],
     materials: [],
   });
+  const [selectedMtoDimValue, setSelectedMtoDimValue] = useState("");
   const [loading, setLoading] = useState(true);
 
   // Product selection
@@ -140,6 +142,21 @@ export function CodingWorkbench() {
   );
 
   const selectedProductRow = prodQuery.matchingRows[0] || null;
+
+  const allowedMtoDimensions = useMemo(() => {
+    if (!selectedProductRow?.fullProductCode || !dataset.mtoDimensions?.length) return [];
+    return dataset.mtoDimensions.filter(
+      (m) => m.fullProductCode === selectedProductRow.fullProductCode
+    );
+  }, [dataset.mtoDimensions, selectedProductRow]);
+
+  useEffect(() => {
+    if (allowedMtoDimensions.length > 0) {
+      setSelectedMtoDimValue(allowedMtoDimensions[0].allowedValue);
+    } else {
+      setSelectedMtoDimValue("");
+    }
+  }, [allowedMtoDimensions]);
 
   // 2. Cascading Form / MTO Options
   const formQuery = useMemo(
@@ -474,6 +491,27 @@ export function CodingWorkbench() {
                   {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4]
                     .filter(Boolean)
                     .join(" • ")}
+                </div>
+              )}
+              {allowedMtoDimensions.length > 0 && (
+                <div className="pt-1.5 space-y-1">
+                  <Label className="text-[10.5px] text-primary font-semibold">
+                    {isRtl
+                      ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
+                      : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
+                  </Label>
+                  <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
+                    <SelectTrigger className="h-7 text-xs rounded-lg">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {allowedMtoDimensions.map((d) => (
+                        <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
+                          {d.allowedValue}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
             </div>

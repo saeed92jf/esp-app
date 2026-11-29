@@ -437,26 +437,37 @@ export function ProductCodingView() {
     thicknessOptions,
   ]);
 
-  // Recalculate code whenever selections change
+  // Recalculate standardized fixed-length code (E-PP-II-TT-SS-YY-LL-XX) whenever selections change
   useEffect(() => {
-    const attributes: Record<string, string> = {
-      ESP_Code: "E",
-      Production_Code: selectedCategory ? activeCodes.catCode : "",
-      Internal_Product_Code: selectedInternalProduct ? activeCodes.ipCode : "",
-      Product_Type_Code: selectedProductType ? activeCodes.ptCode : "",
-      Shape_Code: selectedShape ? activeCodes.shapeCode : "",
-      Type_Code: selectedType ? activeCodes.typeCode : "",
-      Lift_Size_Code: selectedLiftSize ? activeCodes.liftCode : "",
-      Thk_Code: selectedThickness ? activeCodes.thkCode : "",
-    };
+    const pad2 = (v: string) => (v && v !== "--" ? v.trim().padStart(2, "0").slice(-2) : "00");
+    const cat = selectedCategory ? pad2(activeCodes.catCode) : "00";
+    const ip = selectedInternalProduct ? pad2(activeCodes.ipCode) : "00";
+    const pt = selectedProductType ? pad2(activeCodes.ptCode) : "00";
+    const shape = selectedShape ? pad2(activeCodes.shapeCode) : "00";
+    const ty = selectedType ? pad2(activeCodes.typeCode) : "00";
+    const lift = selectedLiftSize ? pad2(activeCodes.liftCode) : "00";
+    const tech = selectedThickness ? pad2(activeCodes.thkCode) : "00";
+    const code = `E-${cat}-${ip}-${pt}-${shape}-${ty}-${lift}-${tech}`;
 
-    EspCodingClientService.generateCode({ attributes })
-      .then((res) => {
-        setGeneratedResult(res);
-      })
-      .catch((err) => {
-        console.error("Auto generation error:", err);
-      });
+    setGeneratedResult({
+      code,
+      segments: [
+        { segmentId: "esp", fieldKey: "ESP_Code", labelEn: "ESP", labelFa: "ESP", rawValue: "E", formattedValue: "E", separator: "" },
+        { segmentId: "cat", fieldKey: "Production_Code", labelEn: "Production", labelFa: "دسته تولید", rawValue: activeCodes.catCode, formattedValue: cat, separator: "-" },
+        { segmentId: "ip", fieldKey: "Internal_Product_Code", labelEn: "Internal Product", labelFa: "محصول داخلی", rawValue: activeCodes.ipCode, formattedValue: ip, separator: "-" },
+        { segmentId: "pt", fieldKey: "Product_Type_Code", labelEn: "Product Type", labelFa: "نوع محصول", rawValue: activeCodes.ptCode, formattedValue: pt, separator: "-" },
+        { segmentId: "sh", fieldKey: "Shape_Code", labelEn: "Shape", labelFa: "شکل", rawValue: activeCodes.shapeCode, formattedValue: shape, separator: "-" },
+        { segmentId: "ty", fieldKey: "Type_Code", labelEn: "Type", labelFa: "تیپ", rawValue: activeCodes.typeCode, formattedValue: ty, separator: "-" },
+        { segmentId: "lf", fieldKey: "Lift_Size_Code", labelEn: "Lift Size", labelFa: "لیفت", rawValue: activeCodes.liftCode, formattedValue: lift, separator: "-" },
+        { segmentId: "th", fieldKey: "Tech_Spec_Code", labelEn: "Tech Spec", labelFa: "مشخصه فنی", rawValue: activeCodes.thkCode, formattedValue: tech, separator: "-" },
+      ],
+      profileId: "prof_general_production",
+      versionId: "ver_prod_2_0",
+      versionNumber: "2.0",
+      isValid: Boolean(selectedCategory && selectedInternalProduct && selectedProductType),
+      errors: [],
+      warnings: [],
+    });
   }, [
     selectedCategory,
     selectedInternalProduct,
@@ -476,27 +487,33 @@ export function ProductCodingView() {
   };
 
   const combinationsWithCodes = useMemo(() => {
+    const pad2 = (v: string | undefined) => (v && v !== "--" ? String(v).trim().padStart(2, "0").slice(-2) : "00");
     return combinations.map((c) => {
-      const pt = String(c.ptCode || "").padStart(2, "0");
-      const ty = String(c.typeCode || "").padStart(2, "0");
-      const lf = String(c.liftCode || "").padStart(2, "0");
-      const code = `E${c.catCode || ""}${c.ipCode || ""}${pt}${c.shapeCode || ""}${ty}${lf}${c.thkCode || ""}`.toUpperCase();
-      return { combo: c, code };
+      const cat = pad2(c.catCode);
+      const ip = pad2(c.ipCode);
+      const pt = pad2(c.ptCode);
+      const sh = pad2(c.shapeCode);
+      const ty = pad2(c.typeCode);
+      const lf = pad2(c.liftCode);
+      const th = pad2(c.thkCode);
+      const code = `E-${cat}-${ip}-${pt}-${sh}-${ty}-${lf}-${th}`.toUpperCase();
+      return { combo: c, code, compactCode: `E${cat}${ip}${pt}${sh}${ty}${lf}${th}`.toUpperCase() };
     });
   }, [combinations]);
 
   const handleReverseLookup = (rawCode: string) => {
-    const clean = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const clean = rawCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    const compact = clean.replace(/-/g, "");
     setReverseCodeInput(clean);
 
-    if (!clean) {
+    if (!compact) {
       setReverseMatchStatus("idle");
       setMatchedCombination(null);
       return;
     }
 
-    // Exact match lookup
-    const found = combinationsWithCodes.find((item) => item.code === clean);
+    // Exact match lookup (supports both E-PP-II-TT-SS-YY-LL-XX and compact form)
+    const found = combinationsWithCodes.find((item) => item.code === clean || item.compactCode === compact);
     if (found) {
       const c = found.combo;
       setMatchedCombination(c);

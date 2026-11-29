@@ -13,7 +13,7 @@ export function loadCodingWorkbookFromFile(filePath?: string): CodingDataset {
     ].find((p) => fs.existsSync(p));
 
   if (!resolved || !fs.existsSync(resolved)) {
-    return { products: [], forms: [], materials: [] };
+    return { products: [], mtoDimensions: [], forms: [], materials: [] };
   }
   return parseCodingWorkbookFromBuffer(fs.readFileSync(resolved));
 }

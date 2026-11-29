@@ -455,19 +455,19 @@ export class CodingExcelProvider {
     const data = this.loadWorkbook().materials;
     const combinations: MaterialCodingCombination[] = data.map((r) => {
       const bm = String(r.basicMaterial || "").trim();
-      const bmCode = String(r.basicMaterialCode || "").trim();
+      const bmCode = String(r.basicMaterialCode || "1").trim();
       const sm = String(r.subMaterial || "").trim();
-      const smCode = String(r.subMaterialCode || "").trim();
+      const smCode = String(r.subMaterialCode || "00").trim().padStart(2, "0");
       const gm = String(r.groupMat || "").trim();
-      const gmCode = String(r.groupMatCode1 || "").trim();
+      const gmCode = String(r.groupMatCode1 || "00").trim().padStart(2, "0");
       const spec = String(r.spec || "").trim();
-      const specCode = String(r.specCode || "").trim().padStart(2, "0");
+      const specCode = String(r.specCode || "00").trim().padStart(2, "0");
       const grade = String(r.grade || "").trim();
-      const gradeCode = String(r.gradeCode || "").trim().padStart(2, "0");
+      const gradeCode = String(r.gradeCode || "00").trim().padStart(2, "0");
       const classVal = String(r.classVal || "").trim();
-      const classCode = String(r.classCode || "").trim();
+      const classCode = String(r.classCode || "00").trim().padStart(2, "0");
 
-      const materialCode = `M${bmCode}${smCode}${gmCode}${specCode}${gradeCode}${classCode}`;
+      const materialCode = `${bmCode}-${smCode}-${gmCode}-${specCode}-${gradeCode}-${classCode}`;
 
       return {
         matId: r.matId,

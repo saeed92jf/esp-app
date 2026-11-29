@@ -499,8 +499,12 @@ export function FormAndMaterialCodingView({
   }, [currentFormRecord, selectedGeneralForm, selectedCategoryForm]);
 
   const generatedFormCode = useMemo(() => {
-    return `R${generalFormCode}${categoryFormCode}${subFormCode}-${formDimensionCode}`;
-  }, [generalFormCode, categoryFormCode, subFormCode, formDimensionCode]);
+    const gg = String(generalFormCode || "01").padStart(2, "0").slice(-2);
+    const cc = String(categoryFormCode || "01").padStart(2, "0").slice(-2);
+    const ss = String(subFormCode || "01").padStart(2, "0").slice(-2);
+    const ooo = String(currentFormRecord?.subFormIdOtherTbl || "000").padStart(3, "0").slice(-3);
+    return `R${gg}-${cc}-${ss}-${ooo}-${formDimensionCode}`;
+  }, [generalFormCode, categoryFormCode, subFormCode, currentFormRecord, formDimensionCode]);
 
   // ==========================================
   // 2. FORM-AWARE MATERIAL FILTERING
@@ -676,14 +680,17 @@ export function FormAndMaterialCodingView({
   ]);
 
   const generatedMaterialCode = useMemo(() => {
-    if (!activeMaterial) return "M11-01010";
+    if (!activeMaterial) return "1-01-01-01-01-00";
+    if (activeMaterial.materialCode && activeMaterial.materialCode.length === 16) {
+      return activeMaterial.materialCode;
+    }
     const bm = activeMaterial.bmCode || "1";
-    const sm = activeMaterial.smCode || "1";
-    const gm = activeMaterial.gmCode || "1";
-    const sp = (activeMaterial.specCode || "01").padStart(2, "0");
-    const gr = (activeMaterial.gradeCode || "01").padStart(2, "0");
-    const cl = activeMaterial.classCode || "0";
-    return `M${bm}${sm}-${gm}${sp}${gr}${cl}`;
+    const sm = (activeMaterial.smCode || "01").padStart(2, "0").slice(-2);
+    const gm = (activeMaterial.gmCode || "01").padStart(2, "0").slice(-2);
+    const sp = (activeMaterial.specCode || "01").padStart(2, "0").slice(-2);
+    const gr = (activeMaterial.gradeCode || "01").padStart(2, "0").slice(-2);
+    const cl = (activeMaterial.classCode || "00").padStart(2, "0").slice(-2);
+    return `${bm}-${sm}-${gm}-${sp}-${gr}-${cl}`;
   }, [activeMaterial]);
 
   const compositeCode = useMemo(() => {
