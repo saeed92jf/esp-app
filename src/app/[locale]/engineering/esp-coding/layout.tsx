@@ -42,6 +42,13 @@ export default function EspCodingLayout({ children }: LayoutProps) {
       icon: Layers,
       isActive: pathname.startsWith("/engineering/esp-coding/material-coding"),
     },
+    {
+      id: "workbench",
+      label: isRtl ? "میزکار یکپارچه" : "Unified Workbench",
+      href: "/engineering/esp-coding/workbench",
+      icon: LayoutDashboard,
+      isActive: pathname.startsWith("/engineering/esp-coding/workbench"),
+    },
   ];
 
   return (

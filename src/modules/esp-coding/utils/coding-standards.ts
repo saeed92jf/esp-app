@@ -330,7 +330,9 @@ export function computeFormDimensionCode(params: {
 /**
  * Parses DefaultDetailForms (e.g., "10,1500,6000") from TBL_Material_Coding_New
  */
-export function parseDefaultDetailForms(formRecord?: MaterialFormRecord | null): string[] {
+export function parseDefaultDetailForms(
+  formRecord?: { defaultDetailForms?: string | null } | null
+): string[] {
   const raw = formRecord?.defaultDetailForms || "";
   if (!raw.trim()) return [];
   return raw
