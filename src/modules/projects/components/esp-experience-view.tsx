@@ -1039,37 +1039,10 @@ export function EspExperienceView() {
           {detailRow && (
             <>
               <DialogHeader className="m-0 p-5 pb-4 border-b border-border/40 bg-muted/20">
-                <div className="flex items-center justify-between gap-3 pe-8">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-                      <FolderKanban className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <DialogTitle className="text-base font-bold text-foreground font-mono">
-                          {String(detailRow.ESP_Job_No || "ESP Project")}
-                        </DialogTitle>
-                        {detailRow.Production && (
-                          <Badge variant="secondary" className="text-[11px]">
-                            {String(detailRow.Production)}
-                          </Badge>
-                        )}
-                        {detailRow.Tag_No && (
-                          <Badge variant="outline" className="text-[11px] font-mono">
-                            {String(detailRow.Tag_No)}
-                          </Badge>
-                        )}
-                      </div>
-                      <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                        {[detailRow.Service, detailRow.End_User, detailRow.Plant]
-                          .filter(Boolean)
-                          .join(" • ")}
-                      </DialogDescription>
-                    </div>
-                  </div>
-                  {endUserLogoUrl && !logoLoadError && (
+                <div className="flex items-center gap-4 pe-8">
+                  {endUserLogoUrl && !logoLoadError ? (
                     <div
-                      className="size-12 sm:size-14 rounded-xl bg-white dark:bg-zinc-900 border border-border/70 p-1.5 flex items-center justify-center shrink-0 shadow-xs overflow-hidden"
+                      className="size-20 sm:size-24 rounded-2xl bg-white dark:bg-zinc-900 border border-border/80 p-2.5 sm:p-3 flex items-center justify-center shrink-0 shadow-md ring-1 ring-black/5 dark:ring-white/10 overflow-hidden"
                       title={String(detailRow.End_User || detailRow.Plant || "")}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1080,7 +1053,33 @@ export function EspExperienceView() {
                         onError={() => setLogoLoadError(true)}
                       />
                     </div>
+                  ) : (
+                    <div className="size-12 sm:size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+                      <FolderKanban className="size-6" />
+                    </div>
                   )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <DialogTitle className="text-base sm:text-lg font-bold text-foreground font-mono">
+                        {String(detailRow.ESP_Job_No || "ESP Project")}
+                      </DialogTitle>
+                      {detailRow.Production && (
+                        <Badge variant="secondary" className="text-[11px]">
+                          {String(detailRow.Production)}
+                        </Badge>
+                      )}
+                      {detailRow.Tag_No && (
+                        <Badge variant="outline" className="text-[11px] font-mono">
+                          {String(detailRow.Tag_No)}
+                        </Badge>
+                      )}
+                    </div>
+                    <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+                      {[detailRow.Service, detailRow.End_User, detailRow.Plant]
+                        .filter(Boolean)
+                        .join(" • ")}
+                    </DialogDescription>
+                  </div>
                 </div>
               </DialogHeader>
 
@@ -1128,6 +1127,8 @@ export function EspExperienceView() {
                           v !== null &&
                           v !== undefined &&
                           String(v).trim() !== "" &&
+                          String(v).trim() !== "--" &&
+                          !/^(id|.*_id)$/i.test(k) &&
                           !k.endsWith("_Ref") &&
                           !k.endsWith("_Ref_Name")
                       )
