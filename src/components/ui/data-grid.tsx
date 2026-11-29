@@ -362,13 +362,16 @@ export function DataGrid<TData>({
         ref={scrollContainerRef}
         style={height === "100%" ? undefined : { height }}
         className={cn(
-          "relative w-full overflow-auto",
+          "relative w-full overflow-x-auto overflow-y-auto",
           height === "100%" && "flex-1 min-h-0"
         )}
       >
         <table
-          style={{ width: table.getCenterTotalSize() }}
-          className="w-full min-w-full border-collapse table-fixed text-xs"
+          style={{
+            width: table.getCenterTotalSize(),
+            minWidth: table.getCenterTotalSize(),
+          }}
+          className="min-w-full border-collapse table-fixed text-xs"
         >
           <thead className="sticky top-0 z-20 bg-muted/90 backdrop-blur-xs border-b border-border/70">
             {table.getHeaderGroups().map((headerGroup) => (
