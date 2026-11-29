@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { ColumnDef, FilterFn } from "@tanstack/react-table";
+import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-table";
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
@@ -47,6 +47,8 @@ interface ExperienceApiResponse {
   fields?: EspFieldDef[];
   headers?: string[];
   fieldCounts?: Record<string, number>;
+  uniqueOrientations?: string[];
+  uniqueProductions?: string[];
   totalCount: number;
   filteredCount: number;
   hasMore: boolean;
@@ -224,6 +226,8 @@ export function EspExperienceView() {
   const [fields, setFields] = useState<EspFieldDef[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
   const [fieldCountsMap, setFieldCountsMap] = useState<Record<string, number>>({});
+  const [uniqueOrientations, setUniqueOrientations] = useState<string[]>([]);
+  const [uniqueProductions, setUniqueProductions] = useState<string[]>([]);
   const [projects, setProjects] = useState<EspProjectRecord[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [filteredCount, setFilteredCount] = useState(0);
@@ -245,6 +249,7 @@ export function EspExperienceView() {
   const [detailRow, setDetailRow] = useState<EspProjectRecord | null>(null);
   const [sendModalOpen, setSendModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Filter loaded rows immediately across all 96 fields while server fetch runs
   const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(
@@ -271,9 +276,10 @@ export function EspExperienceView() {
       if (selectedFields.size > 0) params.set("fields", Array.from(selectedFields).join(","));
       if (diameterTarget.trim()) params.set("diameter", diameterTarget.trim());
       if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
+      if (columnFilters.length > 0) params.set("colFilters", JSON.stringify(columnFilters));
       return params.toString();
     },
-    [searchQuery, selectedFields, diameterTarget, diameterTolerance]
+    [searchQuery, selectedFields, diameterTarget, diameterTolerance, columnFilters]
   );
 
   // Server-side search, filter & initial 200-row pagination (seamless infinite virtualization)
@@ -291,6 +297,8 @@ export function EspExperienceView() {
           if (d.fields) setFields(d.fields);
           if (d.headers) setHeaders(d.headers);
           if (d.fieldCounts) setFieldCountsMap(d.fieldCounts);
+          if (d.uniqueOrientations) setUniqueOrientations(d.uniqueOrientations);
+          if (d.uniqueProductions) setUniqueProductions(d.uniqueProductions);
           setProjects(d.projects || []);
           setTotalCount(d.totalCount ?? 0);
           setFilteredCount(d.filteredCount ?? 0);
@@ -434,6 +442,12 @@ export function EspExperienceView() {
         meta: {
           pinned: isPinned ? "start" : undefined,
           filterVariant: isSelectFilter ? "select" : isNumeric ? "number" : "text",
+          filterOptions:
+            key === "Orientation"
+              ? uniqueOrientations
+              : key === "Production"
+              ? uniqueProductions
+              : undefined,
           align: isNumeric ? "center" : "start",
         } satisfies DataGridColumnMeta,
         cell: ({ getValue, table }) => {
@@ -460,7 +474,7 @@ export function EspExperienceView() {
         },
       };
     });
-  }, [activeColumnKeys]);
+  }, [activeColumnKeys, uniqueOrientations, uniqueProductions]);
 
   const handleExportCsv = useCallback(async () => {
     let target = selectedRows;
@@ -857,6 +871,7 @@ export function EspExperienceView() {
               loading={loading}
               globalFilterFn={allFieldsGlobalFilterFn}
               onGlobalFilterChange={setSearchQuery}
+              onColumnFiltersChange={setColumnFilters}
               onEndReached={handleLoadMore}
               onRowClick={(row) => setDetailRow(row)}
               onSelectionChange={setSelectedRows}

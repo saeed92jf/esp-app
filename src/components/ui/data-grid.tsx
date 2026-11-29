@@ -56,6 +56,7 @@ export interface DataGridProps<TData> {
   onSelectionChange?: (selectedRows: TData[]) => void;
   globalFilterFn?: FilterFn<TData>;
   onGlobalFilterChange?: (value: string) => void;
+  onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
   onEndReached?: () => void;
   getRowId?: (originalRow: TData, index: number) => string;
   className?: string;
@@ -208,6 +209,7 @@ export function DataGrid<TData>({
   onSelectionChange,
   globalFilterFn,
   onGlobalFilterChange: onGlobalFilterChangeExternal,
+  onColumnFiltersChange: onColumnFiltersChangeExternal,
   onEndReached,
   getRowId,
   className,
@@ -282,7 +284,13 @@ export function DataGrid<TData>({
     columnResizeDirection: isRtl ? "rtl" : "ltr",
     globalFilterFn,
     onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    onColumnFiltersChange: (updater) => {
+      setColumnFilters((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        onColumnFiltersChangeExternal?.(next);
+        return next;
+      });
+    },
     onGlobalFilterChange: (updater) => {
       setGlobalFilter((prev) => {
         const next = typeof updater === "function" ? updater(prev) : updater;
