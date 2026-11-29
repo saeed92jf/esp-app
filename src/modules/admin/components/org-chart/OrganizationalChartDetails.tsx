@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Building2, LocateFixed, Mail, MapPin, Phone, UserPlus, Users } from "lucide-react";
+import { Building2, LocateFixed, UserPlus, Users } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -68,19 +68,13 @@ export function OrganizationalChartDetails({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         dir={isRtl ? "rtl" : "ltr"}
-        className="w-[95vw] max-w-xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
+        className="w-[95vw] max-w-3xl sm:max-w-3xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
       >
         <DialogHeader className="m-0 p-5 pb-4 border-b border-border/40 bg-muted/15">
-          <div className="flex items-start gap-3.5">
-            <Avatar className="size-12 rounded-2xl shrink-0 border border-border/60 shadow-xs">
-              {node.avatarUrl && <AvatarImage src={node.avatarUrl} />}
-              <AvatarFallback
-                className="text-base font-bold text-white uppercase rounded-2xl"
-                style={{ backgroundColor: node.isVacant ? "#64748b" : node.avatarColor }}
-              >
-                {node.isVacant ? "?" : node.avatarInitial}
-              </AvatarFallback>
-            </Avatar>
+          <div className="flex items-center gap-3.5">
+            <div className="size-11 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+              <Building2 className="size-5" />
+            </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
@@ -91,15 +85,15 @@ export function OrganizationalChartDetails({
                   {node.departmentCode}
                 </Badge>
               </div>
-              <DialogDescription className="text-xs text-muted-foreground mt-1">
-                {node.isVacant ? labels.vacantLabel : node.fullName}
+              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                {deptName}
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="p-5 space-y-4 max-h-[65vh] overflow-y-auto custom-scrollbar">
-          {/* Core Meta */}
+        <div className="p-5 space-y-4 max-h-[68vh] overflow-y-auto custom-scrollbar">
+          {/* Core Meta: Department & Reports To */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-2xl bg-muted/25 border border-border/40 space-y-1">
               <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
@@ -123,43 +117,6 @@ export function OrganizationalChartDetails({
                   {labels.reportsToLabel}
                 </span>
                 <p className="font-semibold text-primary truncate">{parentTitle}</p>
-              </div>
-            )}
-
-            {node.employeeId && (
-              <div className="p-3 rounded-2xl bg-muted/25 border border-border/40 space-y-1">
-                <span className="text-[11px] text-muted-foreground">{labels.employeeIdLabel}</span>
-                <p className="font-semibold text-foreground font-mono">{node.employeeId}</p>
-              </div>
-            )}
-
-            {node.workLocation && (
-              <div className="p-3 rounded-2xl bg-muted/25 border border-border/40 space-y-1">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <MapPin className="size-3.5 text-primary" />
-                  {labels.workLocationLabel}
-                </span>
-                <p className="font-semibold text-foreground">{node.workLocation}</p>
-              </div>
-            )}
-
-            {node.email && (
-              <div className="p-3 rounded-2xl bg-muted/25 border border-border/40 space-y-1">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <Mail className="size-3.5 text-primary" />
-                  {labels.emailLabel}
-                </span>
-                <p className="font-medium text-foreground truncate" dir="ltr">{node.email}</p>
-              </div>
-            )}
-
-            {node.phone && (
-              <div className="p-3 rounded-2xl bg-muted/25 border border-border/40 space-y-1">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <Phone className="size-3.5 text-primary" />
-                  {labels.phoneLabel}
-                </span>
-                <p className="font-medium text-foreground font-mono" dir="ltr">{node.phone}</p>
               </div>
             )}
           </div>
