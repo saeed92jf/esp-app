@@ -334,16 +334,21 @@ export function EspExperienceView() {
     return new Map<string, number>(Object.entries(fieldCountsMap));
   }, [fieldCountsMap]);
 
-  // Group fields into tree sections + any ungrouped fields
+  // Group fields into tree sections + any ungrouped fields (hide 0-count fields)
   const groupedTree = useMemo(() => {
+    const hasCounts = fieldCounts.size > 0;
+    const isNonZero = (name: string) => !hasCounts || (fieldCounts.get(name) || 0) > 0;
+
     const fieldByName = new Map(fields.map((f) => [f.name.toLowerCase(), f]));
     const assigned = new Set<string>();
     const groups = FIELD_GROUPS.map((g) => {
       const items: EspFieldDef[] = [];
       for (const fn of g.fieldNames) {
         const match = fieldByName.get(fn.toLowerCase());
-        if (match) {
+        if (match && isNonZero(match.name)) {
           items.push(match);
+          assigned.add(match.name.toLowerCase());
+        } else if (match) {
           assigned.add(match.name.toLowerCase());
         }
       }
@@ -351,7 +356,11 @@ export function EspExperienceView() {
     }).filter((g) => g.items.length > 0);
 
     const remaining = fields.filter(
-      (f) => !assigned.has(f.name.toLowerCase()) && f.name && f.name.toUpperCase() !== "NA"
+      (f) =>
+        !assigned.has(f.name.toLowerCase()) &&
+        f.name &&
+        f.name.toUpperCase() !== "NA" &&
+        isNonZero(f.name)
     );
     if (remaining.length > 0) {
       groups.push({
@@ -363,7 +372,7 @@ export function EspExperienceView() {
       });
     }
     return groups;
-  }, [fields]);
+  }, [fields, fieldCounts]);
 
   const toggleField = useCallback((name: string) => {
     setSelectedFields((prev) => {
