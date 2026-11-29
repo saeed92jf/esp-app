@@ -43,5 +43,9 @@ export function ensureEChartsRegistered() {
   isRegistered = true;
 }
 
-export { echarts };
+export function initEChart(el: HTMLElement): echarts.ECharts {
+  ensureEChartsRegistered();
+  return echarts.init(el, undefined, { renderer: "canvas" });
+}
+
 export type { EChartsCoreOption as EChartsOption } from "echarts/core";

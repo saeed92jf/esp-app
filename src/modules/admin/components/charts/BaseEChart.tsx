@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { useLocale } from "next-intl";
 import type { ECharts } from "echarts/core";
 import { cn } from "@/lib/utils";
-import { ensureEChartsRegistered, echarts, type EChartsOption } from "./echarts-registry";
+import { initEChart, type EChartsOption } from "./echarts-registry";
 
 export interface BaseEChartProps {
   option: EChartsOption;
@@ -40,8 +40,7 @@ export function BaseEChart({
     const el = containerRef.current;
     if (!el || empty) return;
 
-    ensureEChartsRegistered();
-    const chart = echarts.init(el, undefined, { renderer: "canvas" });
+    const chart = initEChart(el);
     chartRef.current = chart;
 
     const handleClick = (params: unknown) => {
