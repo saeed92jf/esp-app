@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { useLocale } from "next-intl";
 import type { ECharts } from "echarts/core";
 import { cn } from "@/lib/utils";
 import { initEChart, type EChartsOption } from "./echarts-registry";
 
+export interface ChartContainerSize {
+  width: number;
+  height: number;
+}
+
 export interface BaseEChartProps {
-  option: EChartsOption;
+  option: EChartsOption | ((size: ChartContainerSize) => EChartsOption);
   height?: number | string;
   className?: string;
   loading?: boolean;
@@ -31,17 +36,19 @@ export function BaseEChart({
   const onClickRef = useRef(onChartClick);
   onClickRef.current = onChartClick;
 
+  const [size, setSize] = useState<ChartContainerSize>({ width: 400, height: 240 });
+
   const { resolvedTheme } = useTheme();
   const locale = useLocale();
   const isRtl = locale === "fa";
 
-  // Initialize chart instance once (Canvas renderer) and attach ResizeObserver
   useEffect(() => {
     const el = containerRef.current;
     if (!el || empty) return;
 
     const chart = initEChart(el);
     chartRef.current = chart;
+    setSize({ width: el.clientWidth || 400, height: el.clientHeight || 240 });
 
     const handleClick = (params: unknown) => {
       if (onClickRef.current && params && typeof params === "object") {
@@ -51,9 +58,15 @@ export function BaseEChart({
     chart.on("click", handleClick);
 
     let rafId = 0;
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver((entries) => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
+        const entry = entries[0];
+        if (entry) {
+          const w = Math.round(entry.contentRect.width);
+          const h = Math.round(entry.contentRect.height);
+          setSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        }
         if (chartRef.current && !chartRef.current.isDisposed()) {
           chartRef.current.resize();
         }
@@ -70,7 +83,11 @@ export function BaseEChart({
     };
   }, [empty]);
 
-  // Smoothly update chart option & theme without recreating instance
+  const resolvedOption = useMemo(
+    () => (typeof option === "function" ? option(size) : option),
+    [option, size]
+  );
+
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || chart.isDisposed() || empty) return;
@@ -86,9 +103,9 @@ export function BaseEChart({
       });
     } else {
       chart.hideLoading();
-      chart.setOption(option, { notMerge: true, lazyUpdate: true });
+      chart.setOption(resolvedOption, { notMerge: true, lazyUpdate: true });
     }
-  }, [option, loading, empty, resolvedTheme]);
+  }, [resolvedOption, loading, empty, resolvedTheme]);
 
   if (empty) {
     return (
@@ -109,7 +126,7 @@ export function BaseEChart({
       ref={containerRef}
       dir={isRtl ? "rtl" : "ltr"}
       style={{ height, width: "100%" }}
-      className={cn("select-none", className)}
+      className={cn("select-none overflow-hidden", className)}
     />
   );
 }

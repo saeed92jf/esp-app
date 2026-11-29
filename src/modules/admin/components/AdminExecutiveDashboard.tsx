@@ -150,33 +150,39 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
     });
   }, [analytics.deptMatrix, deptSearch, categoryFilter, sortField, sortAsc, isRtl]);
 
-  const deptComboOption = useMemo(
-    () => buildDepartmentComparisonOption(processedDepts, isDark, isRtl),
+  const deptComboOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildDepartmentComparisonOption(processedDepts, isDark, isRtl, size),
     [processedDepts, isDark, isRtl]
   );
 
-  const retentionGaugeOption = useMemo(
-    () => buildRetentionGaugeOption(analytics.retentionRate, isDark, isRtl),
+  const retentionGaugeOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildRetentionGaugeOption(analytics.retentionRate, isDark, isRtl, size),
     [analytics.retentionRate, isDark, isRtl]
   );
 
-  const degreeBarOption = useMemo(
-    () => buildDegreeBarOption(analytics.degreeData, isDark, isRtl),
+  const degreeBarOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildDegreeBarOption(analytics.degreeData, isDark, isRtl, size),
     [analytics.degreeData, isDark, isRtl]
   );
 
-  const contractDonutOption = useMemo(
-    () => buildContractDonutOption(analytics.contractData, isDark, isRtl),
+  const contractDonutOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildContractDonutOption(analytics.contractData, isDark, isRtl, size),
     [analytics.contractData, isDark, isRtl]
   );
 
-  const campusBarOption = useMemo(
-    () => buildCampusBarOption(analytics.locationData, isDark, isRtl),
+  const campusBarOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildCampusBarOption(analytics.locationData, isDark, isRtl, size),
     [analytics.locationData, isDark, isRtl]
   );
 
-  const cohortTrendOption = useMemo(
-    () => buildCohortTrendOption(analytics.cohortTrend, isDark, isRtl),
+  const cohortTrendOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildCohortTrendOption(analytics.cohortTrend, isDark, isRtl, size),
     [analytics.cohortTrend, isDark, isRtl]
   );
 
@@ -664,46 +670,35 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   );
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-3 p-0.5 sm:p-1.5 animate-in fade-in duration-150">
-      {/* ── 1. Executive Header & RGL Editing Toolbar ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-card/85 backdrop-blur-xl border border-border/60 px-4 py-3 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-              <BarChart3 className="size-5" />
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 p-0.5 sm:p-1 animate-in fade-in duration-150">
+      {/* ── 1. Compact Single-Line Executive Header & Toolbar ── */}
+      <div className="rounded-xl bg-card/85 backdrop-blur-xl border border-border/60 px-3 py-1.5 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+              <BarChart3 className="size-4" />
             </div>
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-base font-bold text-foreground tracking-tight truncate">
-                  {isRtl
-                    ? "داشبورد تحلیلی سرمایه انسانی"
-                    : "Executive HR Analytics Cockpit"}
-                </h1>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/30 fa-num font-semibold"
-                >
-                  {isRtl
-                    ? `${formatChartNumber(analytics.totalHeadcount, true)} رکورد پرسنلی`
-                    : `${formatChartNumber(analytics.totalHeadcount, false)} Records`}
-                </Badge>
-              </div>
-              <p className="text-[11px] text-muted-foreground truncate">
-                {isRtl
-                  ? "تحلیل زنده نرخ ماندگاری، توزیع دپارتمان‌ها، مدارک تحصیلی و ترکیب استخدامی با چیدمان منعطف"
-                  : "Live workforce intelligence with customizable grid layout & Apache ECharts"}
-              </p>
-            </div>
+            <h1 className="text-xs sm:text-sm font-bold text-foreground tracking-tight truncate">
+              {isRtl
+                ? "داشبورد تحلیلی سرمایه انسانی"
+                : "Executive HR Analytics Cockpit"}
+            </h1>
+            <Badge
+              variant="outline"
+              className="text-[10px] h-5 px-1.5 bg-primary/10 text-primary border-primary/30 fa-num font-semibold shrink-0"
+            >
+              {formatChartNumber(analytics.totalHeadcount, isRtl)}
+            </Badge>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <div className="relative w-44 sm:w-52">
-              <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+            <div className="relative w-36 sm:w-44">
+              <Search className="absolute start-2 top-1/2 -translate-y-1/2 size-3 text-muted-foreground pointer-events-none" />
               <Input
                 value={deptSearch}
                 onChange={(e) => setDeptSearch(e.target.value)}
-                placeholder={isRtl ? "جستجوی دپارتمان..." : "Search department..."}
-                className="h-8 text-xs ps-8 pe-7 rounded-xl bg-muted/40 border-border/50"
+                placeholder={isRtl ? "جستجوی دپارتمان..." : "Search dept..."}
+                className="h-7 text-[11px] ps-7 pe-6 rounded-lg bg-muted/40 border-border/50"
               />
               {deptSearch && (
                 <Button
@@ -711,7 +706,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   variant="ghost"
                   size="icon-xs"
                   onClick={() => setDeptSearch("")}
-                  className="absolute end-1.5 top-1/2 -translate-y-1/2 size-5 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute end-1 top-1/2 -translate-y-1/2 size-5 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <X className="size-3" />
                 </Button>
@@ -740,10 +735,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               variant="outline"
               size="sm"
               onClick={() => router.push("/admin/org-chart")}
-              className="h-8 px-3 rounded-xl border-border/60 text-xs font-semibold gap-1.5 cursor-pointer"
+              className="h-7 px-2.5 rounded-lg border-border/60 text-[11px] font-semibold gap-1 cursor-pointer"
             >
               <Network className="size-3.5 text-primary" />
-              <span className="hidden sm:inline">
+              <span className="hidden md:inline">
                 {isRtl ? "چارت سازمانی" : "Org Chart"}
               </span>
             </Button>
@@ -752,7 +747,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               variant="default"
               size="sm"
               onClick={() => router.push("/admin/users")}
-              className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
             >
               <TableProperties className="size-3.5" />
               <span>{isRtl ? "جدول پرسنل" : "Personnel"}</span>

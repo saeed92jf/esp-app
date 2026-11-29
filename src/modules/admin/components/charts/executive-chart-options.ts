@@ -1,3 +1,4 @@
+import type { ChartContainerSize } from "./BaseEChart";
 import type { EChartsOption } from "./echarts-registry";
 import {
   ESP_CHART_PALETTE,
@@ -15,13 +16,21 @@ import type {
 export function buildDepartmentComparisonOption(
   depts: DeptMetric[],
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
-  const topDepts = depts.slice(0, 10);
+  const w = size?.width || 600;
+  const h = size?.height || 260;
+  const isNarrow = w < 440;
+  const isShort = h < 210;
+  const maxItems = isNarrow ? 6 : 10;
+  const topDepts = depts.slice(0, maxItems);
+  const maxLabelLen = isNarrow ? 11 : 16;
+
   const categories = topDepts.map((d) => {
     const raw = isRtl ? d.nameFa : d.nameEn;
-    return raw.length > 20 ? `${raw.slice(0, 18)}…` : raw;
+    return raw.length > maxLabelLen ? `${raw.slice(0, maxLabelLen - 1)}…` : raw;
   });
 
   return {
@@ -30,21 +39,23 @@ export function buildDepartmentComparisonOption(
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 12 },
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
+      type: "scroll",
       top: 0,
-      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 11 },
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: isNarrow ? 10 : 11 },
       itemWidth: 10,
       itemHeight: 10,
     },
     grid: {
-      top: 34,
-      bottom: 48,
-      left: isRtl ? 46 : 42,
-      right: isRtl ? 42 : 46,
+      top: isShort ? 26 : 32,
+      bottom: isShort ? 22 : 30,
+      left: 8,
+      right: 8,
       containLabel: true,
     },
     xAxis: {
@@ -54,33 +65,34 @@ export function buildDepartmentComparisonOption(
       axisTick: { show: false },
       axisLabel: {
         color: t.textMuted,
-        fontSize: 10,
-        interval: 0,
-        rotate: 22,
+        fontSize: isNarrow ? 9 : 10,
+        interval: "auto",
+        hideOverlap: true,
+        rotate: isNarrow ? 25 : 15,
       },
     },
     yAxis: [
       {
         type: "value",
-        name: isRtl ? "نفرات" : "Headcount",
+        name: isNarrow || isShort ? "" : isRtl ? "نفرات" : "Headcount",
         nameTextStyle: { color: t.textMuted, fontSize: 10 },
         splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
         axisLabel: {
           color: t.textMuted,
-          fontSize: 10,
+          fontSize: isNarrow ? 9 : 10,
           formatter: (val: number) => formatChartNumber(val, isRtl),
         },
       },
       {
         type: "value",
-        name: isRtl ? "ماندگاری ٪" : "Retention %",
+        name: isNarrow || isShort ? "" : isRtl ? "ماندگاری ٪" : "Retention %",
         min: 0,
         max: 100,
         nameTextStyle: { color: t.textMuted, fontSize: 10 },
         splitLine: { show: false },
         axisLabel: {
           color: t.textMuted,
-          fontSize: 10,
+          fontSize: isNarrow ? 9 : 10,
           formatter: (val: number) => `${formatChartNumber(val, isRtl)}%`,
         },
       },
@@ -90,15 +102,15 @@ export function buildDepartmentComparisonOption(
         name: isRtl ? "شاغل فعال" : "Active",
         type: "bar",
         stack: "headcount",
-        barMaxWidth: 26,
-        itemStyle: { color: ESP_CHART_PALETTE.brandBlue, borderRadius: [0, 0, 0, 0] },
+        barMaxWidth: isNarrow ? 18 : 26,
+        itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
         data: topDepts.map((d) => d.active),
       },
       {
         name: isRtl ? "قطع همکاری" : "Separated",
         type: "bar",
         stack: "headcount",
-        barMaxWidth: 26,
+        barMaxWidth: isNarrow ? 18 : 26,
         itemStyle: { color: ESP_CHART_PALETTE.rose, borderRadius: [4, 4, 0, 0] },
         data: topDepts.map((d) => d.inactive),
       },
@@ -108,9 +120,9 @@ export function buildDepartmentComparisonOption(
         yAxisIndex: 1,
         smooth: true,
         symbol: "circle",
-        symbolSize: 7,
-        lineStyle: { width: 2.5, color: ESP_CHART_PALETTE.emerald },
-        itemStyle: { color: ESP_CHART_PALETTE.emerald, borderWidth: 2, borderColor: t.cardBg },
+        symbolSize: isNarrow ? 5 : 7,
+        lineStyle: { width: 2, color: ESP_CHART_PALETTE.emerald },
+        itemStyle: { color: ESP_CHART_PALETTE.emerald, borderWidth: 1.5, borderColor: t.cardBg },
         data: topDepts.map((d) => Number(d.retentionRate.toFixed(1))),
       },
     ],
@@ -120,10 +132,13 @@ export function buildDepartmentComparisonOption(
 export function buildRetentionGaugeOption(
   retentionRate: number,
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const rounded = Number(retentionRate.toFixed(1));
+  const minDim = Math.min(size?.width || 280, size?.height || 180);
+  const isTiny = minDim < 165;
 
   return {
     backgroundColor: "transparent",
@@ -135,11 +150,11 @@ export function buildRetentionGaugeOption(
         endAngle: -25,
         min: 0,
         max: 100,
-        radius: "92%",
+        radius: "90%",
         center: ["50%", "60%"],
         progress: {
           show: true,
-          width: 14,
+          width: isTiny ? 8 : 12,
           roundCap: true,
           itemStyle: {
             color:
@@ -152,22 +167,22 @@ export function buildRetentionGaugeOption(
         },
         axisLine: {
           roundCap: true,
-          lineStyle: { width: 14, color: [[1, t.emptyTrack]] },
+          lineStyle: { width: isTiny ? 8 : 12, color: [[1, t.emptyTrack]] },
         },
         pointer: { show: false },
         axisTick: { show: false },
         splitLine: { show: false },
         axisLabel: { show: false },
         title: {
-          offsetCenter: [0, "24%"],
-          fontSize: 11,
+          offsetCenter: [0, "26%"],
+          fontSize: isTiny ? 9 : 11,
           color: t.textMuted,
           fontFamily: t.fontFamily,
         },
         detail: {
           valueAnimation: true,
           offsetCenter: [0, "-6%"],
-          fontSize: 24,
+          fontSize: isTiny ? 16 : 22,
           fontWeight: "bold",
           fontFamily: t.fontFamily,
           color: t.textPrimary,
@@ -187,10 +202,12 @@ export function buildRetentionGaugeOption(
 export function buildDegreeBarOption(
   degreeData: LabelCountShare[],
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const ordered = [...degreeData].reverse();
+  const isNarrow = (size?.width || 320) < 280;
 
   return {
     backgroundColor: "transparent",
@@ -198,15 +215,16 @@ export function buildDegreeBarOption(
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 12 },
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     grid: {
-      top: 10,
-      bottom: 18,
-      left: 12,
-      right: 28,
+      top: 6,
+      bottom: 12,
+      left: 8,
+      right: isNarrow ? 22 : 30,
       containLabel: true,
     },
     xAxis: {
@@ -214,31 +232,35 @@ export function buildDegreeBarOption(
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
-        fontSize: 10,
+        fontSize: isNarrow ? 9 : 10,
+        hideOverlap: true,
         formatter: (val: number) => formatChartNumber(val, isRtl),
       },
     },
     yAxis: {
       type: "category",
-      data: ordered.map((d) => (isRtl ? d.labelFa : d.labelEn)),
+      data: ordered.map((d) => {
+        const lbl = isRtl ? d.labelFa : d.labelEn;
+        return isNarrow && lbl.length > 13 ? `${lbl.slice(0, 12)}…` : lbl;
+      }),
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
-      axisLabel: { color: t.textPrimary, fontSize: 11 },
+      axisLabel: { color: t.textPrimary, fontSize: isNarrow ? 9.5 : 10.5 },
     },
     series: [
       {
         name: isRtl ? "تعداد شاغلین" : "Active Staff",
         type: "bar",
-        barMaxWidth: 18,
+        barMaxWidth: 16,
         itemStyle: {
-          borderRadius: isRtl ? [6, 0, 0, 6] : [0, 6, 6, 0],
+          borderRadius: isRtl ? [5, 0, 0, 5] : [0, 5, 5, 0],
           color: ESP_CHART_PALETTE.brandBlue,
         },
         label: {
           show: true,
           position: isRtl ? "left" : "right",
           color: t.textMuted,
-          fontSize: 10,
+          fontSize: isNarrow ? 9 : 10,
           formatter: (params: { value?: unknown }) =>
             formatChartNumber(Number(params.value || 0), isRtl),
         },
@@ -251,9 +273,11 @@ export function buildDegreeBarOption(
 export function buildContractDonutOption(
   contractData: LabelCountShare[],
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
+  const isCompact = (size?.height || 220) < 190 || (size?.width || 300) < 250;
 
   return {
     backgroundColor: "transparent",
@@ -261,26 +285,28 @@ export function buildContractDonutOption(
     color: ESP_SERIES_COLORS,
     tooltip: {
       trigger: "item",
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 12 },
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
       formatter: "{b}: {c} ({d}%)",
     },
     legend: {
+      type: "scroll",
       bottom: 0,
-      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 10 },
-      itemWidth: 10,
-      itemHeight: 10,
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: isCompact ? 9 : 10 },
+      itemWidth: 9,
+      itemHeight: 9,
     },
     series: [
       {
         name: isRtl ? "نوع قرارداد" : "Contract Type",
         type: "pie",
-        radius: ["50%", "76%"],
-        center: ["50%", "44%"],
+        radius: isCompact ? ["46%", "72%"] : ["50%", "76%"],
+        center: ["50%", "42%"],
         avoidLabelOverlap: true,
         itemStyle: {
-          borderRadius: 6,
+          borderRadius: 5,
           borderColor: t.cardBg,
           borderWidth: 2,
         },
@@ -297,9 +323,11 @@ export function buildContractDonutOption(
 export function buildCampusBarOption(
   locationData: LocationMetric[],
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
+  const isNarrow = (size?.width || 300) < 260;
 
   return {
     backgroundColor: "transparent",
@@ -307,36 +335,42 @@ export function buildCampusBarOption(
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 12 },
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
+      type: "scroll",
       top: 0,
-      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 10 },
-      itemWidth: 10,
-      itemHeight: 10,
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: isNarrow ? 9 : 10 },
+      itemWidth: 9,
+      itemHeight: 9,
     },
     grid: {
-      top: 30,
-      bottom: 18,
-      left: 12,
-      right: 12,
+      top: 26,
+      bottom: 10,
+      left: 8,
+      right: 8,
       containLabel: true,
     },
     xAxis: {
       type: "category",
-      data: locationData.map((l) => (isRtl ? l.nameFa : l.nameEn)),
+      data: locationData.map((l) => {
+        const lbl = isRtl ? l.nameFa : l.nameEn;
+        return isNarrow && lbl.length > 14 ? `${lbl.slice(0, 12)}…` : lbl;
+      }),
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
-      axisLabel: { color: t.textPrimary, fontSize: 10 },
+      axisLabel: { color: t.textPrimary, fontSize: isNarrow ? 9 : 10, hideOverlap: true },
     },
     yAxis: {
       type: "value",
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
-        fontSize: 10,
+        fontSize: isNarrow ? 9 : 10,
+        hideOverlap: true,
         formatter: (val: number) => formatChartNumber(val, isRtl),
       },
     },
@@ -344,14 +378,14 @@ export function buildCampusBarOption(
       {
         name: isRtl ? "شاغل فعال" : "Active",
         type: "bar",
-        barMaxWidth: 24,
+        barMaxWidth: 22,
         itemStyle: { color: ESP_CHART_PALETTE.brandBlue, borderRadius: [4, 4, 0, 0] },
         data: locationData.map((l) => l.active),
       },
       {
         name: isRtl ? "قطع همکاری" : "Separated",
         type: "bar",
-        barMaxWidth: 24,
+        barMaxWidth: 22,
         itemStyle: { color: ESP_CHART_PALETTE.rose, borderRadius: [4, 4, 0, 0] },
         data: locationData.map((l) => l.inactive),
       },
@@ -362,30 +396,34 @@ export function buildCampusBarOption(
 export function buildCohortTrendOption(
   cohortTrend: CohortPoint[],
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
+  const isNarrow = (size?.width || 300) < 260;
 
   return {
     backgroundColor: "transparent",
     textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
     tooltip: {
       trigger: "axis",
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
-      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 12 },
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
+      type: "scroll",
       top: 0,
-      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 10 },
-      itemWidth: 10,
-      itemHeight: 10,
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: isNarrow ? 9 : 10 },
+      itemWidth: 9,
+      itemHeight: 9,
     },
     grid: {
-      top: 30,
-      bottom: 20,
-      left: 12,
-      right: 16,
+      top: 26,
+      bottom: 12,
+      left: 8,
+      right: 12,
       containLabel: true,
     },
     xAxis: {
@@ -393,14 +431,15 @@ export function buildCohortTrendOption(
       boundaryGap: false,
       data: cohortTrend.map((c) => c.label),
       axisLine: { lineStyle: { color: t.borderColor } },
-      axisLabel: { color: t.textMuted, fontSize: 10 },
+      axisLabel: { color: t.textMuted, fontSize: isNarrow ? 9 : 10, hideOverlap: true },
     },
     yAxis: {
       type: "value",
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
-        fontSize: 10,
+        fontSize: isNarrow ? 9 : 10,
+        hideOverlap: true,
         formatter: (val: number) => formatChartNumber(val, isRtl),
       },
     },
@@ -410,8 +449,8 @@ export function buildCohortTrendOption(
         type: "line",
         smooth: true,
         symbol: "circle",
-        symbolSize: 6,
-        lineStyle: { width: 2.5, color: ESP_CHART_PALETTE.brandBlue },
+        symbolSize: 5,
+        lineStyle: { width: 2, color: ESP_CHART_PALETTE.brandBlue },
         itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
         areaStyle: {
           color: isDark ? "rgba(37, 99, 235, 0.22)" : "rgba(37, 99, 235, 0.14)",
@@ -423,8 +462,8 @@ export function buildCohortTrendOption(
         type: "line",
         smooth: true,
         symbol: "circle",
-        symbolSize: 5,
-        lineStyle: { width: 2, color: ESP_CHART_PALETTE.rose, type: "dashed" },
+        symbolSize: 4,
+        lineStyle: { width: 1.8, color: ESP_CHART_PALETTE.rose, type: "dashed" },
         itemStyle: { color: ESP_CHART_PALETTE.rose },
         data: cohortTrend.map((c) => c.inactive),
       },

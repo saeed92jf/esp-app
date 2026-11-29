@@ -35,15 +35,15 @@ export function DashboardToolbar({
 }: DashboardToolbarProps) {
   if (!isEditing) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={onEdit}
-          className="h-8 px-3 rounded-xl border-border/60 text-xs font-semibold gap-1.5 cursor-pointer"
+          className="h-7 px-2.5 rounded-lg border-border/60 text-[11px] font-semibold gap-1 cursor-pointer"
         >
-          <Pencil className="size-3.5 text-primary" />
+          <Pencil className="size-3 text-primary" />
           <span>{labels.editDashboard}</span>
         </Button>
 
@@ -54,9 +54,9 @@ export function DashboardToolbar({
           disabled={isSaving}
           onClick={onReset}
           title={labels.resetLayout}
-          className="h-8 px-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
+          className="h-7 px-2 rounded-lg text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 cursor-pointer"
         >
-          <RotateCcw className="size-3.5" />
+          <RotateCcw className="size-3" />
           <span className="hidden sm:inline">{labels.resetLayout}</span>
         </Button>
       </div>
