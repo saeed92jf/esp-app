@@ -1200,70 +1200,45 @@ export function AdminOrgChart() {
 
   return (
     <div className="max-w-[1360px] mx-auto w-full space-y-4 animate-in fade-in duration-150">
-      {/* ── 1. Document Controlled Metadata Box (شناسنامه مدرک رسمی) ── */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-card border-2 border-primary/20 shadow-xs relative overflow-hidden">
-        <div className="absolute top-0 end-0 size-48 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Title & Organization Meta */}
-          <div className="flex items-start gap-3.5 min-w-0">
-            <div className="size-11 sm:size-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-              <Network className="size-6" />
+      {/* ── 1. Compact Header & View Controls ── */}
+      <div className="px-3.5 py-2.5 rounded-2xl bg-card/85 backdrop-blur-xl border border-border/60 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+              <Network className="size-4" />
             </div>
-            <div className="min-w-0 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                  {ORG_CHART_METADATA.companyNameEn} | {ORG_CHART_METADATA.companyNameFa}
-                </span>
-                <Badge variant="outline" className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
-                  <BadgeCheck className="size-3 me-1" />
-                  <span>{isRtl ? ORG_CHART_METADATA.controlStatusFa : ORG_CHART_METADATA.controlStatusEn}</span>
-                </Badge>
-              </div>
-
-              <h1 className="text-base sm:text-xl font-extrabold text-foreground tracking-tight">
-                {isRtl ? "چارت سازمانی رسمی شرکت یوروسلات پارس" : "Official Organizational Chart & Architecture"}
-              </h1>
-
-              {/* Exact Metadata Grid */}
-              <div className="flex items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground flex-wrap font-medium">
-                <span className="inline-flex items-center gap-1 font-semibold text-foreground/90">
-                  <FileText className="size-3 text-primary" />
-                  <span>Doc. No:</span>
-                  <span className="text-primary font-bold font-mono">{ORG_CHART_METADATA.documentNo}</span>
-                </span>
-                <span className="text-border">•</span>
-                <span>Code No: <strong className="text-foreground font-mono">{ORG_CHART_METADATA.codeNo}</strong></span>
-                <span className="text-border">•</span>
-                <span>Rev: <strong className="text-foreground font-mono">{ORG_CHART_METADATA.revision}</strong></span>
-                <span className="text-border">•</span>
-                <span>Issue Date: <strong className="text-foreground">{ORG_CHART_METADATA.issueDateGregorian}</strong> <span className="opacity-80">({ORG_CHART_METADATA.issueDateJalali})</span></span>
-              </div>
-            </div>
+            <h1 className="text-xs sm:text-sm font-bold text-foreground tracking-tight truncate">
+              {isRtl ? "چارت سازمانی رسمی" : "Organizational Chart"}
+            </h1>
+            <Badge
+              variant="outline"
+              className="hidden sm:inline-flex text-[10px] h-5 px-2 font-mono bg-muted/50 text-muted-foreground border-border/50 shrink-0"
+            >
+              {ORG_CHART_METADATA.documentNo}
+            </Badge>
           </div>
 
-          {/* Action & View Switches */}
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <div className="flex items-center gap-1 p-0.5 bg-background border border-border/60 rounded-2xl shadow-2xs">
+            <div className="flex items-center gap-0.5 p-0.5 bg-muted/50 border border-border/50 rounded-xl">
               <Button
                 type="button"
                 size="xs"
                 variant={viewMode === "tree" ? "default" : "ghost"}
                 onClick={() => setViewMode("tree")}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 cursor-pointer"
               >
                 <GitFork className="size-3.5" />
-                <span>{isRtl ? "نمودار چارت ۴ سطحی" : "4-Tier Org Chart"}</span>
+                <span>{isRtl ? "چارت ۴ سطحی" : "4-Tier Chart"}</span>
               </Button>
               <Button
                 type="button"
                 size="xs"
                 variant={viewMode === "live" ? "default" : "ghost"}
                 onClick={() => setViewMode("live")}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 cursor-pointer"
               >
                 <Network className="size-3.5" />
-                <span>{isRtl ? "گراف دپارتمان‌ها" : "Live Dept Graph"}</span>
+                <span>{isRtl ? "گراف دپارتمان‌ها" : "Dept Graph"}</span>
               </Button>
             </div>
 
@@ -1271,10 +1246,10 @@ export function AdminOrgChart() {
               type="button"
               size="sm"
               onClick={() => handleOpenAssignModal()}
-              className="h-9 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm cursor-pointer"
+              className="h-8 px-3 rounded-xl text-[11px] font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-xs cursor-pointer"
             >
               <UserPlus className="size-3.5" />
-              <span>{isRtl ? "انتصاب جایگاه سازمانی" : "Assign Position"}</span>
+              <span>{isRtl ? "انتصاب جایگاه" : "Assign Position"}</span>
             </Button>
           </div>
         </div>
