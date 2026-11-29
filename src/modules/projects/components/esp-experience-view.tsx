@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import {
   CheckSquare,
   ChevronDown,
-  ChevronRight,
   Copy,
   Database,
   Download,
@@ -230,15 +229,9 @@ export function EspExperienceView() {
   const [filteredCount, setFilteredCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
 
-  // Field Activity selection & tree expand state
+  // Field Activity selection & single-open accordion state
   const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    mass_transfer: true,
-    separation: true,
-    reactor: true,
-    filtration: true,
-    miscellaneous: false,
-  });
+  const [openGroupId, setOpenGroupId] = useState<string | null>("mass_transfer");
 
   // Vessel Diameter / Tolerance filter
   const [diameterTarget, setDiameterTarget] = useState("");
@@ -707,72 +700,114 @@ export function EspExperienceView() {
 
             <div className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
               {groupedTree.map((group) => {
-                const isExpanded = expandedGroups[group.id] ?? true;
+                const isExpanded = openGroupId === group.id;
                 const selectedInGroup = group.items.filter((it) => selectedFields.has(it.name)).length;
                 const allSelected = selectedInGroup === group.items.length && group.items.length > 0;
+                const hasCollapsedSelection = !isExpanded && selectedInGroup > 0;
 
                 return (
-                  <div key={group.id} className="rounded-xl border border-border/40 bg-background/60 overflow-hidden">
-                    <div className="flex items-center justify-between px-2 py-1.5 bg-muted/30">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                  <div
+                    key={group.id}
+                    className={cn(
+                      "rounded-xl border transition-all duration-200 overflow-hidden",
+                      hasCollapsedSelection
+                        ? "border-primary/50 bg-primary/[0.06] ring-1 ring-primary/20"
+                        : isExpanded
+                        ? "border-border/60 bg-background/80 shadow-2xs"
+                        : "border-border/40 bg-background/60"
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "flex items-center justify-between px-2 py-1.5 transition-colors",
+                        hasCollapsedSelection ? "bg-primary/10" : "bg-muted/30"
+                      )}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <Checkbox
-                          checked={allSelected}
+                          checked={allSelected ? true : selectedInGroup > 0 ? "indeterminate" : false}
                           onCheckedChange={() => toggleGroup(group.items)}
-                          className="cursor-pointer"
+                          className="cursor-pointer shrink-0"
                         />
                         <button
                           type="button"
                           onClick={() =>
-                            setExpandedGroups((prev) => ({ ...prev, [group.id]: !isExpanded }))
+                            setOpenGroupId((prev) => (prev === group.id ? null : group.id))
                           }
-                          className="flex items-center gap-1 text-xs font-bold text-foreground truncate cursor-pointer"
+                          className="flex items-center gap-1.5 text-xs font-bold text-foreground truncate cursor-pointer flex-1 text-start py-0.5"
                         >
-                          {isExpanded ? (
-                            <ChevronDown className="size-3.5 text-muted-foreground shrink-0" />
-                          ) : (
-                            <ChevronRight className="size-3.5 text-muted-foreground shrink-0 rtl:rotate-180" />
-                          )}
-                          <span className="truncate">{isRtl ? group.labelFa : group.labelEn}</span>
+                          <ChevronDown
+                            className={cn(
+                              "size-3.5 text-muted-foreground shrink-0 transition-transform duration-200",
+                              !isExpanded && "-rotate-90 rtl:rotate-90"
+                            )}
+                          />
+                          <span
+                            className={cn(
+                              "truncate",
+                              hasCollapsedSelection && "text-primary"
+                            )}
+                          >
+                            {isRtl ? group.labelFa : group.labelEn}
+                          </span>
                         </button>
                       </div>
-                      {selectedInGroup > 0 && (
-                        <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5 tabular-nums">
-                          {selectedInGroup}
-                        </Badge>
-                      )}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {hasCollapsedSelection && (
+                          <span
+                            className="size-2 rounded-full bg-primary animate-pulse shrink-0"
+                            title={isRtl ? "دارای زیرمجموعه انتخاب‌شده" : "Has active selections"}
+                          />
+                        )}
+                        {selectedInGroup > 0 && (
+                          <Badge
+                            variant={hasCollapsedSelection ? "default" : "secondary"}
+                            className="text-[9.5px] h-4 px-1.5 tabular-nums"
+                          >
+                            {selectedInGroup}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
 
-                    {isExpanded && (
-                      <div className="p-1.5 space-y-0.5">
-                        {group.items.map((item) => {
-                          const checked = selectedFields.has(item.name);
-                          const count = fieldCounts.get(item.name) || 0;
-                          return (
-                            <label
-                              key={item.id}
-                              className={cn(
-                                "flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[11px] cursor-pointer transition-colors select-none",
-                                checked
-                                  ? "bg-primary/10 text-primary font-semibold"
-                                  : "text-foreground/90 hover:bg-muted/50"
-                              )}
-                            >
-                              <span className="flex items-center gap-2 min-w-0">
-                                <Checkbox
-                                  checked={checked}
-                                  onCheckedChange={() => toggleField(item.name)}
-                                  className="cursor-pointer"
-                                />
-                                <span className="truncate">{item.name}</span>
-                              </span>
-                              <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
-                                {count}
-                              </span>
-                            </label>
-                          );
-                        })}
+                    <div
+                      className={cn(
+                        "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                        isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      )}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="p-1.5 space-y-0.5">
+                          {group.items.map((item) => {
+                            const checked = selectedFields.has(item.name);
+                            const count = fieldCounts.get(item.name) || 0;
+                            return (
+                              <label
+                                key={item.id}
+                                className={cn(
+                                  "flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[11px] cursor-pointer transition-colors select-none",
+                                  checked
+                                    ? "bg-primary/10 text-primary font-semibold"
+                                    : "text-foreground/90 hover:bg-muted/50"
+                                )}
+                              >
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <Checkbox
+                                    checked={checked}
+                                    onCheckedChange={() => toggleField(item.name)}
+                                    className="cursor-pointer"
+                                  />
+                                  <span className="truncate">{item.name}</span>
+                                </span>
+                                <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                                  {count}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               })}
