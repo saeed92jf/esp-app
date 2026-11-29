@@ -41,6 +41,7 @@ export interface DataGridProps<TData> {
   enableColumnResizing?: boolean;
   enableMultiSort?: boolean;
   zebra?: boolean;
+  fitWidth?: boolean;
   loading?: boolean;
   emptyMessage?: string;
   initialColumnVisibility?: VisibilityState;
@@ -118,6 +119,8 @@ interface VirtualRowProps<TData> {
   zebra: boolean;
   rowIndex: number;
   enableRowSelection: boolean;
+  fitWidth: boolean;
+  nonSelectTotalSize: number;
   pinnedOffsets: Record<string, number>;
   onRowClick?: (row: TData) => void;
 }
@@ -128,6 +131,8 @@ function DataGridRowInner<TData>({
   zebra,
   rowIndex,
   enableRowSelection,
+  fitWidth,
+  nonSelectTotalSize,
   pinnedOffsets,
   onRowClick,
 }: VirtualRowProps<TData>) {
@@ -145,15 +150,19 @@ function DataGridRowInner<TData>({
     >
       {row.getVisibleCells().map((cell) => {
         const meta = cell.column.columnDef.meta as DataGridColumnMeta | undefined;
-        const isPinned =
-          meta?.pinned === "start" || (enableRowSelection && cell.column.id === "__select__");
+        const isSelectCol = enableRowSelection && cell.column.id === "__select__";
+        const isPinned = meta?.pinned === "start" || isSelectCol;
         const pinnedOffset = isPinned ? (pinnedOffsets[cell.column.id] ?? 0) : undefined;
+        const colWidth =
+          fitWidth && !isSelectCol && nonSelectTotalSize > 0
+            ? `${((cell.column.getSize() / nonSelectTotalSize) * 100).toFixed(3)}%`
+            : cell.column.getSize();
 
         return (
           <td
             key={cell.id}
             style={{
-              width: cell.column.getSize(),
+              width: colWidth,
               ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
             }}
             className={cn(
@@ -189,6 +198,7 @@ export function DataGrid<TData>({
   enableColumnResizing = true,
   enableMultiSort = true,
   zebra = true,
+  fitWidth = false,
   loading = false,
   emptyMessage,
   initialColumnVisibility = {},
@@ -322,6 +332,14 @@ export function DataGrid<TData>({
   const visibleLeafColumns = table.getVisibleLeafColumns();
   const visibleColCount = visibleLeafColumns.length;
 
+  const nonSelectTotalSize = useMemo(() => {
+    let sum = 0;
+    for (const col of visibleLeafColumns) {
+      if (col.id !== "__select__") sum += col.getSize();
+    }
+    return sum;
+  }, [visibleLeafColumns]);
+
   const pinnedOffsets = useMemo(() => {
     const map: Record<string, number> = {};
     let acc = 0;
@@ -362,26 +380,37 @@ export function DataGrid<TData>({
         ref={scrollContainerRef}
         style={height === "100%" ? undefined : { height }}
         className={cn(
-          "relative w-full overflow-x-auto overflow-y-auto",
+          "relative w-full overflow-y-auto",
+          fitWidth ? "overflow-x-hidden" : "overflow-x-auto",
           height === "100%" && "flex-1 min-h-0"
         )}
       >
         <table
-          style={{
-            width: table.getCenterTotalSize(),
-            minWidth: table.getCenterTotalSize(),
-          }}
-          className="min-w-full border-collapse table-fixed text-xs"
+          style={
+            fitWidth
+              ? { width: "100%" }
+              : {
+                  width: table.getCenterTotalSize(),
+                  minWidth: table.getCenterTotalSize(),
+                }
+          }
+          className={cn(
+            "border-collapse table-fixed text-xs",
+            fitWidth ? "w-full" : "min-w-full"
+          )}
         >
           <thead className="sticky top-0 z-20 bg-muted/90 backdrop-blur-xs border-b border-border/70">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const meta = header.column.columnDef.meta as DataGridColumnMeta | undefined;
-                  const isPinned =
-                    meta?.pinned === "start" ||
-                    (enableRowSelection && header.column.id === "__select__");
+                  const isSelectCol = enableRowSelection && header.column.id === "__select__";
+                  const isPinned = meta?.pinned === "start" || isSelectCol;
                   const pinnedOffset = isPinned ? (pinnedOffsets[header.column.id] ?? 0) : undefined;
+                  const colWidth =
+                    fitWidth && !isSelectCol && nonSelectTotalSize > 0
+                      ? `${((header.getSize() / nonSelectTotalSize) * 100).toFixed(3)}%`
+                      : header.getSize();
                   const canSort = header.column.getCanSort();
                   const sorted = header.column.getIsSorted();
                   const sortIndex = header.column.getSortIndex();
@@ -390,7 +419,7 @@ export function DataGrid<TData>({
                     <th
                       key={header.id}
                       style={{
-                        width: header.getSize(),
+                        width: colWidth,
                         ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
                       }}
                       className={cn(
@@ -489,6 +518,8 @@ export function DataGrid<TData>({
                       rowIndex={virtualRow.index}
                       zebra={zebra}
                       enableRowSelection={enableRowSelection}
+                      fitWidth={fitWidth}
+                      nonSelectTotalSize={nonSelectTotalSize}
                       pinnedOffsets={pinnedOffsets}
                       onRowClick={onRowClick}
                     />

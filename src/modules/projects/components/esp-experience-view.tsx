@@ -677,9 +677,9 @@ export function EspExperienceView() {
           </div>
 
           {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 lg:overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-2.5 flex-1 min-h-0 lg:overflow-hidden">
             {/* Left Pane: Field Activity Tree */}
-            <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 max-h-[420px] lg:max-h-none">
+            <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 h-full max-h-[420px] lg:max-h-none">
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30">
               <div className="flex items-center gap-1.5">
                 <CheckSquare className="size-3.5 text-primary" />
@@ -815,11 +815,12 @@ export function EspExperienceView() {
           </aside>
 
           {/* Right Pane: Project List DataGrid */}
-          <section className="lg:col-span-9 xl:col-span-10 min-w-0 min-h-0 flex flex-col">
+          <section className="lg:col-span-9 xl:col-span-10 min-w-0 min-h-0 h-full flex flex-col">
             <DataGrid
               data={filteredProjects}
               columns={columns}
               height="100%"
+              fitWidth={columnMode === "essential"}
               className="flex-1 min-h-[420px] lg:min-h-0"
               dir={isRtl ? "rtl" : "ltr"}
               loading={loading}
