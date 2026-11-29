@@ -1,3 +1,4 @@
+import type { ChartContainerSize } from "../../components/charts/BaseEChart";
 import type { EChartsOption } from "../../components/charts/echarts-registry";
 import {
   ESP_CHART_PALETTE,
@@ -19,30 +20,38 @@ export function buildUserPulseRadarOption(
     tenurePct: number;
   },
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
+  const minDim = Math.min(size?.width || 320, size?.height || 220);
+  const isCompact = minDim < 200;
 
   return {
     backgroundColor: "transparent",
     textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
     tooltip: {
       trigger: "item",
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     radar: {
-      radius: "66%",
-      center: ["50%", "52%"],
+      radius: isCompact ? "58%" : "66%",
+      center: ["50%", "53%"],
       indicator: [
-        { name: isRtl ? "حضور آنلاین" : "Presence", max: 100 },
-        { name: isRtl ? "تکمیل تسک" : "Tasks", max: 100 },
-        { name: isRtl ? "دسترسی ماژول" : "Access", max: 100 },
-        { name: isRtl ? "تکمیل پروفایل" : "Profile", max: 100 },
-        { name: isRtl ? "ثبات سازمانی" : "Tenure", max: 100 },
+        { name: isRtl ? "حضور" : "Presence", max: 100 },
+        { name: isRtl ? "تسک‌ها" : "Tasks", max: 100 },
+        { name: isRtl ? "دسترسی" : "Access", max: 100 },
+        { name: isRtl ? "پروفایل" : "Profile", max: 100 },
+        { name: isRtl ? "ثبات" : "Tenure", max: 100 },
       ],
-      axisName: { color: t.textMuted, fontSize: 10, fontFamily: t.fontFamily },
+      axisName: {
+        color: t.textMuted,
+        fontSize: isCompact ? 9 : 10,
+        fontFamily: t.fontFamily,
+      },
       splitArea: {
         areaStyle: {
           color: isDark
@@ -65,9 +74,9 @@ export function buildUserPulseRadarOption(
               scores.profilePct,
               scores.tenurePct,
             ],
-            name: isRtl ? "شاخص ۳۶۰ درجه کاربر" : "360° User Pulse",
+            name: isRtl ? "شاخص ۳۶۰ درجه" : "360° Pulse",
             symbol: "circle",
-            symbolSize: 5,
+            symbolSize: isCompact ? 4 : 5,
             lineStyle: { width: 2, color: ESP_CHART_PALETTE.brandBlue },
             itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
             areaStyle: {
@@ -83,9 +92,11 @@ export function buildUserPulseRadarOption(
 export function buildUserDailyActivityBarOption(
   heatmap: ActivityHeatmapData | null,
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
+  const isNarrow = (size?.width || 300) < 250;
   const dailyMinutes = [0, 0, 0, 0, 0, 0, 0];
 
   if (heatmap?.matrix) {
@@ -109,6 +120,7 @@ export function buildUserDailyActivityBarOption(
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
@@ -122,20 +134,21 @@ export function buildUserDailyActivityBarOption(
         }`;
       },
     },
-    grid: { top: 14, bottom: 22, left: 12, right: 12, containLabel: true },
+    grid: { top: 10, bottom: 16, left: 8, right: 8, containLabel: true },
     xAxis: {
       type: "category",
       data: isRtl ? DAYS_SHORT_FA : DAYS_SHORT_EN,
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
-      axisLabel: { color: t.textMuted, fontSize: 10 },
+      axisLabel: { color: t.textMuted, fontSize: isNarrow ? 9 : 10, hideOverlap: true },
     },
     yAxis: {
       type: "value",
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
-        fontSize: 10,
+        fontSize: isNarrow ? 9 : 10,
+        hideOverlap: true,
         formatter: (v: number) => `${formatChartNumber(v, isRtl, 1)}h`,
       },
     },
@@ -143,10 +156,10 @@ export function buildUserDailyActivityBarOption(
       {
         name: isRtl ? "ساعات آنلاین" : "Online Hours",
         type: "bar",
-        barMaxWidth: 22,
+        barMaxWidth: isNarrow ? 14 : 22,
         itemStyle: {
           color: ESP_CHART_PALETTE.brandBlue,
-          borderRadius: [5, 5, 0, 0],
+          borderRadius: [4, 4, 0, 0],
         },
         data: dailyHours,
       },
@@ -158,10 +171,13 @@ export function buildUserTaskCompletionGaugeOption(
   doneCount: number,
   totalCount: number,
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+  const minDim = Math.min(size?.width || 160, size?.height || 140);
+  const isTiny = minDim < 130;
 
   return {
     backgroundColor: "transparent",
@@ -173,11 +189,11 @@ export function buildUserTaskCompletionGaugeOption(
         endAngle: -25,
         min: 0,
         max: 100,
-        radius: "92%",
+        radius: "90%",
         center: ["50%", "60%"],
         progress: {
           show: true,
-          width: 12,
+          width: isTiny ? 7 : 10,
           roundCap: true,
           itemStyle: {
             color:
@@ -190,22 +206,22 @@ export function buildUserTaskCompletionGaugeOption(
         },
         axisLine: {
           roundCap: true,
-          lineStyle: { width: 12, color: [[1, t.emptyTrack]] },
+          lineStyle: { width: isTiny ? 7 : 10, color: [[1, t.emptyTrack]] },
         },
         pointer: { show: false },
         axisTick: { show: false },
         splitLine: { show: false },
         axisLabel: { show: false },
         title: {
-          offsetCenter: [0, "24%"],
-          fontSize: 10.5,
+          offsetCenter: [0, "28%"],
+          fontSize: isTiny ? 8.5 : 10,
           color: t.textMuted,
           fontFamily: t.fontFamily,
         },
         detail: {
           valueAnimation: true,
           offsetCenter: [0, "-6%"],
-          fontSize: 22,
+          fontSize: isTiny ? 15 : 19,
           fontWeight: "bold",
           fontFamily: t.fontFamily,
           color: t.textPrimary,
@@ -214,7 +230,7 @@ export function buildUserTaskCompletionGaugeOption(
         data: [
           {
             value: pct,
-            name: isRtl ? "نرخ تکمیل تسک‌ها" : "Task Completion",
+            name: isRtl ? "تکمیل" : "Done",
           },
         ],
       },
@@ -225,10 +241,12 @@ export function buildUserTaskCompletionGaugeOption(
 export function buildUserWorkFormatDonutOption(
   workingFormat: { office: number; factory: number; mission: number; leave: number } | undefined,
   isDark: boolean,
-  isRtl: boolean
+  isRtl: boolean,
+  size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const wf = workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
+  const isCompact = (size?.height || 180) < 165 || (size?.width || 240) < 220;
 
   const items = [
     { name: isRtl ? "دفتر مرکزی" : "Office", value: wf.office || 0 },
@@ -243,22 +261,24 @@ export function buildUserWorkFormatDonutOption(
     color: ESP_SERIES_COLORS,
     tooltip: {
       trigger: "item",
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
       formatter: "{b}: {c} ({d}%)",
     },
     legend: {
+      type: "scroll",
       bottom: 0,
-      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: 10 },
-      itemWidth: 10,
-      itemHeight: 10,
+      textStyle: { color: t.textMuted, fontFamily: t.fontFamily, fontSize: isCompact ? 9 : 10 },
+      itemWidth: 9,
+      itemHeight: 9,
     },
     series: [
       {
         name: isRtl ? "فرمت حضور" : "Work Format",
         type: "pie",
-        radius: ["48%", "74%"],
+        radius: isCompact ? ["44%", "70%"] : ["48%", "74%"],
         center: ["50%", "42%"],
         itemStyle: { borderRadius: 5, borderColor: t.cardBg, borderWidth: 2 },
         label: { show: false },
@@ -282,6 +302,7 @@ export function buildUserModuleCoverageOption(
     textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
     tooltip: {
       trigger: "item",
+      confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },

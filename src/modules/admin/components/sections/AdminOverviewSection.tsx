@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -35,6 +35,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { resolveDegreeLabel, resolveStudyFieldLabel } from "@/config/profile-options";
+import { getLocalizedDepartmentName, getLocalizedJobTitle } from "../AdminUsersTable";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { newTasksService, type NewTask } from "@/modules/tasks/services/new-tasks.service";
 import { useAdmin } from "../../hooks/useAdmin";
@@ -92,6 +94,24 @@ export function AdminOverviewSection() {
   const [accessTab, setAccessTab] = useState<"modules" | "workformat">("modules");
   const [allTasks, setAllTasks] = useState<NewTask[]>([]);
   const [heatmapData, setHeatmapData] = useState<ActivityHeatmapData | null>(null);
+  const gridWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [dynamicRowHeight, setDynamicRowHeight] = useState<number>(48);
+
+  useEffect(() => {
+    const el = gridWrapperRef.current;
+    if (!el) return;
+    const updateHeight = () => {
+      const h = el.clientHeight;
+      if (h > 200) {
+        const computed = Math.max(36, Math.floor((h - 9 * 10) / 10));
+        setDynamicRowHeight((prev) => (prev === computed ? prev : computed));
+      }
+    };
+    updateHeight();
+    const obs = new ResizeObserver(updateHeight);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const {
     isEditing,
@@ -271,23 +291,27 @@ export function AdminOverviewSection() {
     taskStats.total,
   ]);
 
-  const radarOption = useMemo(
-    () => buildUserPulseRadarOption(pulseScores, isDark, isRtl),
+  const radarOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildUserPulseRadarOption(pulseScores, isDark, isRtl, size),
     [pulseScores, isDark, isRtl]
   );
 
-  const dailyActivityOption = useMemo(
-    () => buildUserDailyActivityBarOption(heatmapData, isDark, isRtl),
+  const dailyActivityOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildUserDailyActivityBarOption(heatmapData, isDark, isRtl, size),
     [heatmapData, isDark, isRtl]
   );
 
-  const taskGaugeOption = useMemo(
-    () => buildUserTaskCompletionGaugeOption(taskStats.done, taskStats.total, isDark, isRtl),
+  const taskGaugeOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildUserTaskCompletionGaugeOption(taskStats.done, taskStats.total, isDark, isRtl, size),
     [taskStats.done, taskStats.total, isDark, isRtl]
   );
 
-  const workFormatOption = useMemo(
-    () => buildUserWorkFormatDonutOption(selectedUser?.workingFormat, isDark, isRtl),
+  const workFormatOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildUserWorkFormatDonutOption(selectedUser?.workingFormat, isDark, isRtl, size),
     [selectedUser?.workingFormat, isDark, isRtl]
   );
 
@@ -403,9 +427,12 @@ export function AdminOverviewSection() {
 
                   <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-muted-foreground">
                     <span className="font-semibold text-foreground/90 truncate">
-                      {selectedUser.jobPosition ||
-                        selectedUser.jobTitle ||
-                        (isRtl ? "بدون سمت" : "No Position")}
+                      {getLocalizedJobTitle(
+                        selectedUser.jobPosition || selectedUser.jobTitle,
+                        selectedUser.department,
+                        locale,
+                        selectedUser.orgPositionId
+                      )}
                     </span>
                     {selectedUser.orgPositionCode && (
                       <Badge
@@ -442,7 +469,7 @@ export function AdminOverviewSection() {
                     {isRtl ? "دپارتمان" : "Department"}
                   </span>
                   <span className="font-semibold truncate">
-                    {selectedUser.department || "-"}
+                    {getLocalizedDepartmentName(selectedUser.department, locale)}
                   </span>
                 </div>
 
@@ -488,7 +515,15 @@ export function AdminOverviewSection() {
                     {isRtl ? "تحصیلات و رشته" : "Education"}
                   </span>
                   <span className="font-semibold truncate">
-                    {selectedUser.fieldOfStudy || selectedUser.education || "-"}
+                    {(selectedUser.fieldOfStudy
+                      ? resolveStudyFieldLabel(selectedUser.fieldOfStudy, locale)
+                      : "") ||
+                      (selectedUser.education || selectedUser.educationDegree
+                        ? resolveDegreeLabel(
+                            selectedUser.education || selectedUser.educationDegree || "",
+                            locale
+                          )
+                        : "-")}
                   </span>
                 </div>
 
@@ -499,7 +534,19 @@ export function AdminOverviewSection() {
                   </span>
                   <span className="font-semibold fa-num truncate">
                     {selectedUser.extensionNumber || "-"}{" "}
-                    {selectedUser.workLocation ? `• ${selectedUser.workLocation}` : ""}
+                    {selectedUser.workLocation
+                      ? `• ${
+                          isRtl
+                            ? selectedUser.workLocation.toLowerCase().includes("office") ||
+                              selectedUser.workLocation.includes("تهران")
+                              ? "دفتر تهران"
+                              : "کارخانه پرند"
+                            : selectedUser.workLocation.includes("تهران") ||
+                              selectedUser.workLocation.toLowerCase().includes("office")
+                            ? "Tehran HQ"
+                            : "Parand Plant"
+                        }`
+                      : ""}
                   </span>
                 </div>
 
@@ -509,7 +556,16 @@ export function AdminOverviewSection() {
                     {isRtl ? "بیمه" : "Insurance"}
                   </span>
                   <span className="font-semibold fa-num truncate">
-                    {selectedUser.insuranceNumber || selectedUser.insuranceType || "-"}
+                    {selectedUser.insuranceNumber ||
+                      (selectedUser.insuranceType === "none"
+                        ? isRtl
+                          ? "فاقد بیمه"
+                          : "None"
+                        : selectedUser.insuranceType
+                        ? isRtl
+                          ? "تکمیلی"
+                          : "Complementary"
+                        : "-")}
                   </span>
                 </div>
 
@@ -811,16 +867,12 @@ export function AdminOverviewSection() {
 
   return (
     <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
-      {/* Top Search & Avatars + RGL Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2 shrink-0">
-        <div className="flex-1 min-w-0">
-          <AdminUserSearchAvatars
-            users={users}
-            selectedUser={selectedUser}
-            setSelectedUser={setSelectedUser}
-          />
-        </div>
-        <div className="shrink-0 flex items-center justify-end">
+      {/* Unified Search, Carousel & RGL Toolbar */}
+      <AdminUserSearchAvatars
+        users={users}
+        selectedUser={selectedUser}
+        setSelectedUser={setSelectedUser}
+        rightSlot={
           <DashboardToolbar
             isEditing={isEditing}
             isSaving={isSaving}
@@ -838,8 +890,8 @@ export function AdminOverviewSection() {
               resetLayout: tGrid("resetLayout"),
             }}
           />
-        </div>
-      </div>
+        }
+      />
 
       {!selectedUser ? (
         <div className="w-full flex-1 flex flex-col items-center justify-center p-10 bg-card/70 rounded-2xl border border-border/50 text-center">
@@ -857,13 +909,13 @@ export function AdminOverviewSection() {
           </Button>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+        <div ref={gridWrapperRef} className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
           <DashboardGrid
             layouts={layouts}
             activeWidgets={activeWidgets}
             isEditing={isEditing}
             isRtl={isRtl}
-            rowHeight={44}
+            rowHeight={dynamicRowHeight}
             margin={[10, 10]}
             onLayoutsChange={onLayoutsChange}
             onRemoveWidget={removeWidget}
