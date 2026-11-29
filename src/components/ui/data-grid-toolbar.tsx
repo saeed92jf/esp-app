@@ -16,6 +16,8 @@ export interface DataGridToolbarProps<TData> {
   searchPlaceholder?: string;
   bulkActions?: React.ReactNode;
   extraFilters?: React.ReactNode;
+  hasExternalActiveFilters?: boolean;
+  alwaysShowReset?: boolean;
   onResetFilters?: () => void;
   className?: string;
 }
@@ -29,6 +31,8 @@ export function DataGridToolbar<TData>({
   searchPlaceholder,
   bulkActions,
   extraFilters,
+  hasExternalActiveFilters = false,
+  alwaysShowReset = false,
   onResetFilters,
   className,
 }: DataGridToolbarProps<TData>) {
@@ -50,7 +54,9 @@ export function DataGridToolbar<TData>({
   }, [localSearch, globalFilter, onGlobalFilterChange]);
 
   const hasActiveFilters =
-    Boolean(globalFilter) || table.getState().columnFilters.length > 0;
+    Boolean(globalFilter) ||
+    table.getState().columnFilters.length > 0 ||
+    Boolean(hasExternalActiveFilters);
 
   const hideableColumns = table
     .getAllLeafColumns()
@@ -96,19 +102,25 @@ export function DataGridToolbar<TData>({
 
         {extraFilters}
 
-        {hasActiveFilters && (
+        {(hasActiveFilters || alwaysShowReset) && (
           <button
             type="button"
+            disabled={!hasActiveFilters}
             onClick={() => {
               setLocalSearch("");
               onGlobalFilterChange("");
               table.resetColumnFilters();
               onResetFilters?.();
             }}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border/60 bg-background text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+            className={cn(
+              "inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors",
+              hasActiveFilters
+                ? "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 cursor-pointer"
+                : "border-border/50 bg-background/60 text-muted-foreground/50 cursor-not-allowed"
+            )}
           >
             <RotateCcw className="size-3.5" />
-            <span>{isRtl ? "حذف فیلترها" : "Reset"}</span>
+            <span>{isRtl ? "حذف همه فیلترها" : "Clear All Filters"}</span>
           </button>
         )}
       </div>

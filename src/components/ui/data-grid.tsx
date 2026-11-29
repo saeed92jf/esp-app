@@ -374,7 +374,7 @@ export function DataGrid<TData>({
         <DataGridToolbar
           table={table}
           globalFilter={globalFilter}
-          onGlobalFilterChange={setGlobalFilter}
+          onGlobalFilterChange={(val) => table.setGlobalFilter(val)}
           totalRows={stableData.length}
           filteredRows={rows.length}
           selectedCount={selectedCount}

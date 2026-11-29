@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-table";
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -235,6 +235,7 @@ export function EspExperienceView() {
 
   // Field Activity selection & single-open accordion state
   const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
+  const didInitAllFieldsRef = useRef(false);
   const [openGroupId, setOpenGroupId] = useState<string | null>("mass_transfer");
 
   // Vessel Diameter / Tolerance filter
@@ -266,6 +267,69 @@ export function EspExperienceView() {
     []
   );
 
+  // Count projects per Production field (precomputed on server across all 5,705 rows)
+  const fieldCounts = useMemo(() => {
+    return new Map<string, number>(Object.entries(fieldCountsMap));
+  }, [fieldCountsMap]);
+
+  // Group fields into tree sections + any ungrouped fields (hide 0-count fields)
+  const groupedTree = useMemo(() => {
+    const hasCounts = fieldCounts.size > 0;
+    const isNonZero = (name: string) => !hasCounts || (fieldCounts.get(name) || 0) > 0;
+
+    const fieldByName = new Map(fields.map((f) => [f.name.toLowerCase(), f]));
+    const assigned = new Set<string>();
+    const groups = FIELD_GROUPS.map((g) => {
+      const items: EspFieldDef[] = [];
+      for (const fn of g.fieldNames) {
+        const match = fieldByName.get(fn.toLowerCase());
+        if (match && isNonZero(match.name)) {
+          items.push(match);
+          assigned.add(match.name.toLowerCase());
+        } else if (match) {
+          assigned.add(match.name.toLowerCase());
+        }
+      }
+      return { ...g, items };
+    }).filter((g) => g.items.length > 0);
+
+    const remaining = fields.filter(
+      (f) =>
+        !assigned.has(f.name.toLowerCase()) &&
+        f.name &&
+        f.name.toUpperCase() !== "NA" &&
+        isNonZero(f.name)
+    );
+    if (remaining.length > 0) {
+      groups.push({
+        id: "other",
+        labelEn: "Other Fields",
+        labelFa: "سایر حوزه‌ها",
+        fieldNames: remaining.map((r) => r.name),
+        items: remaining,
+      });
+    }
+    return groups;
+  }, [fields, fieldCounts]);
+
+  const allSelectableFieldNames = useMemo(
+    () => groupedTree.flatMap((g) => g.items.map((it) => it.name)),
+    [groupedTree]
+  );
+
+  // Check all Field Activity items by default when metadata first loads ("All" = all checked)
+  useEffect(() => {
+    if (!didInitAllFieldsRef.current && allSelectableFieldNames.length > 0) {
+      didInitAllFieldsRef.current = true;
+      setSelectedFields(new Set(allSelectableFieldNames));
+    }
+  }, [allSelectableFieldNames]);
+
+  const isAllFieldsChecked =
+    allSelectableFieldNames.length > 0 &&
+    allSelectableFieldNames.every((name) => selectedFields.has(name));
+  const isSomeFieldsChecked = selectedFields.size > 0 && !isAllFieldsChecked;
+
   const buildQueryParams = useCallback(
     (offset: number, limit: number, includeMeta: boolean) => {
       const params = new URLSearchParams();
@@ -273,13 +337,15 @@ export function EspExperienceView() {
       params.set("limit", String(limit));
       params.set("meta", includeMeta ? "1" : "0");
       if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      if (selectedFields.size > 0) params.set("fields", Array.from(selectedFields).join(","));
+      if (selectedFields.size > 0 && !isAllFieldsChecked) {
+        params.set("fields", Array.from(selectedFields).join(","));
+      }
       if (diameterTarget.trim()) params.set("diameter", diameterTarget.trim());
       if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
       if (columnFilters.length > 0) params.set("colFilters", JSON.stringify(columnFilters));
       return params.toString();
     },
-    [searchQuery, selectedFields, diameterTarget, diameterTolerance, columnFilters]
+    [searchQuery, selectedFields, isAllFieldsChecked, diameterTarget, diameterTolerance, columnFilters]
   );
 
   // Server-side search, filter & initial 200-row pagination (seamless infinite virtualization)
@@ -337,51 +403,6 @@ export function EspExperienceView() {
       .finally(() => setLoadingMore(false));
   }, [loadingMore, hasMore, buildQueryParams, projects.length]);
 
-  // Count projects per Production field (precomputed on server across all 5,705 rows)
-  const fieldCounts = useMemo(() => {
-    return new Map<string, number>(Object.entries(fieldCountsMap));
-  }, [fieldCountsMap]);
-
-  // Group fields into tree sections + any ungrouped fields (hide 0-count fields)
-  const groupedTree = useMemo(() => {
-    const hasCounts = fieldCounts.size > 0;
-    const isNonZero = (name: string) => !hasCounts || (fieldCounts.get(name) || 0) > 0;
-
-    const fieldByName = new Map(fields.map((f) => [f.name.toLowerCase(), f]));
-    const assigned = new Set<string>();
-    const groups = FIELD_GROUPS.map((g) => {
-      const items: EspFieldDef[] = [];
-      for (const fn of g.fieldNames) {
-        const match = fieldByName.get(fn.toLowerCase());
-        if (match && isNonZero(match.name)) {
-          items.push(match);
-          assigned.add(match.name.toLowerCase());
-        } else if (match) {
-          assigned.add(match.name.toLowerCase());
-        }
-      }
-      return { ...g, items };
-    }).filter((g) => g.items.length > 0);
-
-    const remaining = fields.filter(
-      (f) =>
-        !assigned.has(f.name.toLowerCase()) &&
-        f.name &&
-        f.name.toUpperCase() !== "NA" &&
-        isNonZero(f.name)
-    );
-    if (remaining.length > 0) {
-      groups.push({
-        id: "other",
-        labelEn: "Other Fields",
-        labelFa: "سایر حوزه‌ها",
-        fieldNames: remaining.map((r) => r.name),
-        items: remaining,
-      });
-    }
-    return groups;
-  }, [fields, fieldCounts]);
-
   const toggleField = useCallback((name: string) => {
     setSelectedFields((prev) => {
       const next = new Set(prev);
@@ -437,7 +458,7 @@ export function EspExperienceView() {
       return {
         accessorKey: key,
         header: key.replace(/_/g, " "),
-        size: COLUMN_WIDTH_MAP[key] ?? 135,
+        size: key === "ESP_Job_No" && searchQuery.trim() ? 150 : COLUMN_WIDTH_MAP[key] ?? 135,
         minSize: 75,
         meta: {
           pinned: isPinned ? "start" : undefined,
@@ -450,17 +471,59 @@ export function EspExperienceView() {
               : undefined,
           align: isNumeric ? "center" : "start",
         } satisfies DataGridColumnMeta,
-        cell: ({ getValue, table }) => {
+        cell: ({ getValue, row, table }) => {
           const val = getValue();
           if (val === null || val === undefined || val === "") {
             return <span className="text-muted-foreground/40">—</span>;
           }
-          const q = String(table.getState().globalFilter || "");
+          const q = String(table.getState().globalFilter || "").trim();
           if (key === "ESP_Job_No") {
+            let hiddenBadge: React.ReactNode = null;
+            if (q) {
+              const qLower = q.toLowerCase();
+              const visibleSet = new Set(activeColumnKeys);
+              const hasVisibleMatch = activeColumnKeys.some((colKey) => {
+                const cv = row.original[colKey];
+                return cv !== null && cv !== undefined && String(cv).toLowerCase().includes(qLower);
+              });
+              const hiddenMatches = Object.entries(row.original)
+                .filter(
+                  ([k, v]) =>
+                    k !== "ID" &&
+                    !visibleSet.has(k) &&
+                    !k.endsWith("_Ref") &&
+                    v !== null &&
+                    v !== undefined &&
+                    String(v).toLowerCase().includes(qLower)
+                )
+                .map(([k, v]) => ({ label: k.replace(/_/g, " "), value: String(v) }));
+
+              if (!hasVisibleMatch && hiddenMatches.length > 0) {
+                const tooltipText = hiddenMatches
+                  .map((m) => `${m.label}: ${m.value}`)
+                  .join(" | ");
+                hiddenBadge = (
+                  <span
+                    title={
+                      isRtl
+                        ? `یافت‌شده در ستون مخفی: ${tooltipText}`
+                        : `Found in hidden column: ${tooltipText}`
+                    }
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9.5px] font-medium max-w-[78px] truncate shrink-0"
+                  >
+                    {hiddenMatches[0].label}
+                    {hiddenMatches.length > 1 ? ` +${hiddenMatches.length - 1}` : ""}
+                  </span>
+                );
+              }
+            }
             return (
-              <span className="font-mono font-bold text-primary">
-                <HighlightText text={String(val)} query={q} />
-              </span>
+              <div className="flex items-center gap-1 min-w-0">
+                <span className="font-mono font-bold text-primary shrink-0">
+                  <HighlightText text={String(val)} query={q} />
+                </span>
+                {hiddenBadge}
+              </div>
             );
           }
           if (key === "Production") {
@@ -474,7 +537,7 @@ export function EspExperienceView() {
         },
       };
     });
-  }, [activeColumnKeys, uniqueOrientations, uniqueProductions]);
+  }, [activeColumnKeys, uniqueOrientations, uniqueProductions, searchQuery, isRtl]);
 
   const handleExportCsv = useCallback(async () => {
     let target = selectedRows;
@@ -726,15 +789,19 @@ export function EspExperienceView() {
               <label
                 className={cn(
                   "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-xs cursor-pointer transition-colors select-none",
-                  selectedFields.size === 0
+                  isAllFieldsChecked
                     ? "bg-primary/10 border-primary/40 text-primary font-bold"
                     : "bg-background/60 border-border/40 text-foreground hover:bg-muted/50 font-semibold"
                 )}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Checkbox
-                    checked={selectedFields.size === 0}
-                    onCheckedChange={() => setSelectedFields(new Set())}
+                    checked={isAllFieldsChecked ? true : isSomeFieldsChecked ? "indeterminate" : false}
+                    onCheckedChange={() =>
+                      setSelectedFields(
+                        isAllFieldsChecked ? new Set() : new Set(allSelectableFieldNames)
+                      )
+                    }
                     className="cursor-pointer"
                   />
                   <span className="truncate">{isRtl ? "همه فعالیت‌ها (All)" : "All Fields"}</span>
@@ -880,10 +947,16 @@ export function EspExperienceView() {
                 searchPlaceholder: isRtl
                   ? "جستجو در شماره پروژه، تگ، مشتری، سرویس..."
                   : "Search Job No, Tag No, Service, Client...",
+                alwaysShowReset: true,
+                hasExternalActiveFilters: Boolean(
+                  diameterTarget.trim() ||
+                    diameterTolerance.trim() ||
+                    (!isAllFieldsChecked && allSelectableFieldNames.length > 0)
+                ),
                 onResetFilters: () => {
                   setDiameterTarget("");
                   setDiameterTolerance("");
-                  setSelectedFields(new Set());
+                  setSelectedFields(new Set(allSelectableFieldNames));
                 },
                 bulkActions: (
                   <div className="flex items-center gap-1.5">
