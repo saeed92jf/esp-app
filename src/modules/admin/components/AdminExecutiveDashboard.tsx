@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -85,6 +85,27 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   >("active");
   const [sortAsc, setSortAsc] = useState<boolean>(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [deptTab, setDeptTab] = useState<"chart" | "table">("chart");
+  const [retentionTab, setRetentionTab] = useState<"gauge" | "campus" | "cohort">("gauge");
+  const [compositionTab, setCompositionTab] = useState<"education" | "contract">("education");
+  const gridWrapperRef = useRef<HTMLDivElement | null>(null);
+  const [dynamicRowHeight, setDynamicRowHeight] = useState<number>(52);
+
+  useEffect(() => {
+    const el = gridWrapperRef.current;
+    if (!el) return;
+    const updateHeight = () => {
+      const h = el.clientHeight;
+      if (h > 200) {
+        const computed = Math.max(36, Math.floor((h - 9 * 10 - 6) / 10));
+        setDynamicRowHeight((prev) => (prev === computed ? prev : computed));
+      }
+    };
+    updateHeight();
+    const obs = new ResizeObserver(updateHeight);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const {
     isEditing,
@@ -222,7 +243,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       switch (id) {
         case "kpi_active_workforce":
           return (
-            <div className="p-3.5 h-full flex flex-col justify-between gap-2">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
@@ -260,7 +281,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
         case "kpi_campus_split":
           return (
-            <div className="p-3.5 h-full flex flex-col justify-between gap-2">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="size-8 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 shrink-0">
@@ -296,7 +317,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
         case "kpi_leadership_balance":
           return (
-            <div className="p-3.5 h-full flex flex-col justify-between gap-2">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
@@ -332,7 +353,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
         case "kpi_insurance_stability":
           return (
-            <div className="p-3.5 h-full flex flex-col justify-between gap-2">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="size-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
@@ -370,55 +391,200 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Layers}
+              icon={deptTab === "chart" ? Layers : Users}
               title={
-                isRtl
-                  ? "مقایسه دپارتمان‌ها: شاغلین فعال، قطع همکاری و نرخ ماندگاری"
-                  : "Department Comparison: Active, Separated & Retention %"
-              }
-              subtitle={
-                isRtl
-                  ? "۱۰ دپارتمان برتر بر اساس فیلتر انتخاب‌شده"
-                  : "Top 10 departments matching active filter"
+                deptTab === "chart"
+                  ? isRtl
+                    ? "مقایسه دپارتمان‌ها و ماندگاری"
+                    : "Department Comparison & Retention"
+                  : isRtl
+                  ? "جدول تفصیلی دپارتمان‌ها"
+                  : "Department Retention Matrix"
               }
               badge={`${formatChartNumber(processedDepts.length, isRtl)} ${isRtl ? "واحد" : "Units"}`}
               headerAction={
-                <div className="hidden md:flex items-center gap-1 esp-rgl-no-drag">
-                  {[
-                    { id: "all", fa: "همه", en: "All" },
-                    { id: "factory", fa: "کارخانه", en: "Factory" },
-                    { id: "engineering", fa: "مهندسی", en: "Engineering" },
-                    { id: "admin", fa: "ستاد", en: "Admin" },
-                    { id: "high_retention", fa: "۵۰٪+", en: "50%+" },
-                  ].map((tab) => (
+                <div className="flex items-center gap-1.5 esp-rgl-no-drag">
+                  <div className="hidden lg:flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/50">
+                    {[
+                      { id: "all", fa: "همه", en: "All" },
+                      { id: "factory", fa: "کارخانه", en: "Factory" },
+                      { id: "engineering", fa: "مهندسی", en: "Eng" },
+                      { id: "admin", fa: "ستاد", en: "Admin" },
+                      { id: "high_retention", fa: "۵۰٪+", en: "50%+" },
+                    ].map((tab) => (
+                      <Button
+                        key={tab.id}
+                        type="button"
+                        size="xs"
+                        variant={categoryFilter === tab.id ? "default" : "ghost"}
+                        onClick={() =>
+                          setCategoryFilter(
+                            tab.id as
+                              | "all"
+                              | "factory"
+                              | "engineering"
+                              | "admin"
+                              | "high_retention"
+                          )
+                        }
+                        className="h-5 px-1.5 rounded-md text-[10px] font-semibold cursor-pointer"
+                      >
+                        {isRtl ? tab.fa : tab.en}
+                      </Button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60">
                     <Button
-                      key={tab.id}
                       type="button"
                       size="xs"
-                      variant={categoryFilter === tab.id ? "default" : "outline"}
-                      onClick={() =>
-                        setCategoryFilter(
-                          tab.id as
-                            | "all"
-                            | "factory"
-                            | "engineering"
-                            | "admin"
-                            | "high_retention"
-                        )
-                      }
-                      className="h-6 px-2 rounded-lg text-[10px] font-semibold cursor-pointer"
+                      variant={deptTab === "chart" ? "default" : "ghost"}
+                      onClick={() => setDeptTab("chart")}
+                      className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
                     >
-                      {isRtl ? tab.fa : tab.en}
+                      {isRtl ? "نمودار" : "Chart"}
                     </Button>
-                  ))}
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant={deptTab === "table" ? "default" : "ghost"}
+                      onClick={() => setDeptTab("table")}
+                      className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                    >
+                      {isRtl ? "جدول" : "Table"}
+                    </Button>
+                  </div>
                 </div>
               }
+              contentClassName={deptTab === "table" ? "p-0 overflow-hidden flex flex-col" : undefined}
             >
-              <LazyEChart
-                option={deptComboOption}
-                height="100%"
-                empty={!analytics.hasData || processedDepts.length === 0}
-              />
+              {deptTab === "chart" ? (
+                <LazyEChart
+                  option={deptComboOption}
+                  height="100%"
+                  empty={!analytics.hasData || processedDepts.length === 0}
+                />
+              ) : (
+                <div className="overflow-auto flex-1 min-h-0 custom-scrollbar">
+                  <table className="w-full text-xs text-start border-collapse">
+                    <thead className="bg-muted/80 backdrop-blur-xs sticky top-0 z-10 text-[10px] font-semibold text-muted-foreground border-b border-border/40">
+                      <tr>
+                        <th className="py-2 px-3 text-start w-8">#</th>
+                        <th
+                          className="py-2 px-3 text-start cursor-pointer hover:text-foreground select-none"
+                          onClick={() => handleSort("nameFa")}
+                        >
+                          <div className="inline-flex items-center gap-1">
+                            <span>{isRtl ? "دپارتمان سازمانی" : "Department"}</span>
+                            {sortField === "nameFa" &&
+                              (sortAsc ? (
+                                <ChevronUp className="size-3" />
+                              ) : (
+                                <ChevronDown className="size-3" />
+                              ))}
+                          </div>
+                        </th>
+                        <th
+                          className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none text-emerald-700 dark:text-emerald-400"
+                          onClick={() => handleSort("active")}
+                        >
+                          <div className="inline-flex items-center gap-1 justify-center">
+                            <span>{isRtl ? "شاغلین" : "Active"}</span>
+                            {sortField === "active" &&
+                              (sortAsc ? (
+                                <ChevronUp className="size-3" />
+                              ) : (
+                                <ChevronDown className="size-3" />
+                              ))}
+                          </div>
+                        </th>
+                        <th
+                          className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none text-rose-700 dark:text-rose-400"
+                          onClick={() => handleSort("inactive")}
+                        >
+                          <div className="inline-flex items-center gap-1 justify-center">
+                            <span>{isRtl ? "قطع همکاری" : "Separated"}</span>
+                            {sortField === "inactive" &&
+                              (sortAsc ? (
+                                <ChevronUp className="size-3" />
+                              ) : (
+                                <ChevronDown className="size-3" />
+                              ))}
+                          </div>
+                        </th>
+                        <th
+                          className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none"
+                          onClick={() => handleSort("total")}
+                        >
+                          <div className="inline-flex items-center gap-1 justify-center">
+                            <span>{isRtl ? "کل" : "Total"}</span>
+                            {sortField === "total" &&
+                              (sortAsc ? (
+                                <ChevronUp className="size-3" />
+                              ) : (
+                                <ChevronDown className="size-3" />
+                              ))}
+                          </div>
+                        </th>
+                        <th
+                          className="py-2 px-3 text-start cursor-pointer hover:text-foreground select-none w-44"
+                          onClick={() => handleSort("retentionRate")}
+                        >
+                          <div className="inline-flex items-center gap-1">
+                            <span>{isRtl ? "نرخ ماندگاری" : "Retention"}</span>
+                            {sortField === "retentionRate" &&
+                              (sortAsc ? (
+                                <ChevronUp className="size-3" />
+                              ) : (
+                                <ChevronDown className="size-3" />
+                              ))}
+                          </div>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/30">
+                      {processedDepts.map((d, idx) => (
+                        <tr key={d.nameFa} className="hover:bg-muted/40 transition-colors">
+                          <td className="py-1.5 px-3 text-muted-foreground fa-num text-[10px]">
+                            {formatChartNumber(idx + 1, isRtl)}
+                          </td>
+                          <td className="py-1.5 px-3 font-semibold text-foreground text-[11px]">
+                            {isRtl ? d.nameFa : d.nameEn}
+                          </td>
+                          <td className="py-1.5 px-2 text-center font-bold text-emerald-600 dark:text-emerald-400 fa-num">
+                            {formatChartNumber(d.active, isRtl)}
+                          </td>
+                          <td className="py-1.5 px-2 text-center font-semibold text-rose-600 dark:text-rose-400 fa-num">
+                            {formatChartNumber(d.inactive, isRtl)}
+                          </td>
+                          <td className="py-1.5 px-2 text-center font-semibold text-foreground fa-num">
+                            {formatChartNumber(d.total, isRtl)}
+                          </td>
+                          <td className="py-1.5 px-3">
+                            <div className="flex items-center gap-2">
+                              <Progress
+                                value={d.retentionRate}
+                                className={cn(
+                                  "h-1.5 w-20 rounded-full bg-muted/60",
+                                  d.retentionRate >= 60
+                                    ? "[&>div]:bg-emerald-500"
+                                    : d.retentionRate >= 45
+                                    ? "[&>div]:bg-primary"
+                                    : d.retentionRate >= 35
+                                    ? "[&>div]:bg-amber-500"
+                                    : "[&>div]:bg-rose-500"
+                                )}
+                              />
+                              <span className="font-semibold fa-num text-[11px]">
+                                {formatChartNumber(d.retentionRate, isRtl, 1)}%
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </ChartCard>
           );
 
@@ -426,33 +592,82 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Gauge}
-              title={isRtl ? "شاخص ماندگاری کل" : "Retention Index"}
-              subtitle={
-                isRtl ? "وضعیت نگهداشت سرمایه انسانی" : "Overall workforce retention"
+              icon={
+                retentionTab === "gauge"
+                  ? Gauge
+                  : retentionTab === "campus"
+                  ? Building2
+                  : TrendingUp
+              }
+              title={
+                retentionTab === "gauge"
+                  ? isRtl
+                    ? "شاخص ماندگاری کل"
+                    : "Retention Index"
+                  : retentionTab === "campus"
+                  ? isRtl
+                    ? "تراز پردیس‌ها"
+                    : "Campus Comparison"
+                  : isRtl
+                  ? "روند سوابق استخدامی"
+                  : "Hiring Cohort Trend"
+              }
+              headerAction={
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={retentionTab === "gauge" ? "default" : "ghost"}
+                    onClick={() => setRetentionTab("gauge")}
+                    className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                  >
+                    {isRtl ? "ماندگاری" : "Retention"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={retentionTab === "campus" ? "default" : "ghost"}
+                    onClick={() => setRetentionTab("campus")}
+                    className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                  >
+                    {isRtl ? "پردیس‌ها" : "Campuses"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={retentionTab === "cohort" ? "default" : "ghost"}
+                    onClick={() => setRetentionTab("cohort")}
+                    className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                  >
+                    {isRtl ? "استخدام" : "Cohorts"}
+                  </Button>
+                </div>
               }
             >
-              <LazyEChart
-                option={retentionGaugeOption}
-                height="100%"
-                empty={!analytics.hasData}
-              />
-            </ChartCard>
-          );
-
-        case "chart_campus_bar":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Building2}
-              title={isRtl ? "تراز پردیس‌ها" : "Campus Comparison"}
-              subtitle={isRtl ? "کارخانه پرند و دفتر تهران" : "Parand Plant vs Tehran HQ"}
-            >
-              <LazyEChart
-                option={campusBarOption}
-                height="100%"
-                empty={!analytics.hasData || analytics.locationData.length === 0}
-              />
+              {retentionTab === "gauge" ? (
+                <LazyEChart
+                  option={retentionGaugeOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
+              ) : retentionTab === "campus" ? (
+                <LazyEChart
+                  option={campusBarOption}
+                  height="100%"
+                  empty={!analytics.hasData || analytics.locationData.length === 0}
+                />
+              ) : (
+                <LazyEChart
+                  option={cohortTrendOption}
+                  height="100%"
+                  empty={!analytics.hasData || analytics.cohortTrend.length === 0}
+                  emptyLabel={
+                    isRtl
+                      ? "تاریخ استخدام کافی برای ترسیم روند ثبت نشده است"
+                      : "Insufficient employment date records"
+                  }
+                />
+              )}
             </ChartCard>
           );
 
@@ -460,194 +675,53 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={GraduationCap}
-              title={isRtl ? "هرم تحصیلی شاغلین" : "Education Competency"}
-              subtitle={isRtl ? "توزیع مدارک تحصیلی پرسنل فعال" : "Active staff by degree"}
+              icon={compositionTab === "education" ? GraduationCap : PieChartIcon}
+              title={
+                compositionTab === "education"
+                  ? isRtl
+                    ? "هرم تحصیلی شاغلین"
+                    : "Education Competency"
+                  : isRtl
+                  ? "ترکیب انواع قرارداد"
+                  : "Contract Distribution"
+              }
               badge={`${formatChartNumber(analytics.activeCount, isRtl)} ${isRtl ? "نفر" : "pax"}`}
-            >
-              <LazyEChart
-                option={degreeBarOption}
-                height="100%"
-                empty={!analytics.hasData}
-              />
-            </ChartCard>
-          );
-
-        case "chart_contract_donut":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={PieChartIcon}
-              title={isRtl ? "ترکیب انواع قرارداد" : "Contract Distribution"}
-              subtitle={isRtl ? "سهم قراردادهای فعال پرسنل" : "Active contract share"}
-            >
-              <LazyEChart
-                option={contractDonutOption}
-                height="100%"
-                empty={!analytics.hasData || analytics.contractData.length === 0}
-              />
-            </ChartCard>
-          );
-
-        case "chart_cohort_trend":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={TrendingUp}
-              title={isRtl ? "روند سوابق استخدامی (سالانه)" : "Hiring Cohort Trend"}
-              subtitle={
-                isRtl
-                  ? "پراکندگی سال ورود پرسنل فعال و منفصل"
-                  : "Staff distribution by onboarding year"
+              headerAction={
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={compositionTab === "education" ? "default" : "ghost"}
+                    onClick={() => setCompositionTab("education")}
+                    className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                  >
+                    {isRtl ? "تحصیلات" : "Education"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={compositionTab === "contract" ? "default" : "ghost"}
+                    onClick={() => setCompositionTab("contract")}
+                    className="h-5 px-2 rounded-md text-[10px] font-semibold cursor-pointer"
+                  >
+                    {isRtl ? "قراردادها" : "Contracts"}
+                  </Button>
+                </div>
               }
             >
-              <LazyEChart
-                option={cohortTrendOption}
-                height="100%"
-                empty={!analytics.hasData || analytics.cohortTrend.length === 0}
-                emptyLabel={
-                  isRtl
-                    ? "تاریخ استخدام کافی برای ترسیم روند ثبت نشده است"
-                    : "Insufficient employment date records"
-                }
-              />
-            </ChartCard>
-          );
-
-        case "table_department_matrix":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Users}
-              title={isRtl ? "جدول تفصیلی دپارتمان‌ها" : "Department Retention Matrix"}
-              subtitle={
-                isRtl
-                  ? "مرتب‌سازی بر اساس شاغلین فعال، قطع همکاری و نرخ ماندگاری"
-                  : "Sortable breakdown of active headcount, separations, and retention"
-              }
-              badge={`${formatChartNumber(processedDepts.length, isRtl)} ${isRtl ? "دپارتمان" : "Depts"}`}
-              contentClassName="p-0 overflow-hidden flex flex-col"
-            >
-              <div className="overflow-auto flex-1 min-h-0 custom-scrollbar">
-                <table className="w-full text-xs text-start border-collapse">
-                  <thead className="bg-muted/80 backdrop-blur-xs sticky top-0 z-10 text-[10px] font-semibold text-muted-foreground border-b border-border/40">
-                    <tr>
-                      <th className="py-2 px-3 text-start w-8">#</th>
-                      <th
-                        className="py-2 px-3 text-start cursor-pointer hover:text-foreground select-none"
-                        onClick={() => handleSort("nameFa")}
-                      >
-                        <div className="inline-flex items-center gap-1">
-                          <span>{isRtl ? "دپارتمان سازمانی" : "Department"}</span>
-                          {sortField === "nameFa" &&
-                            (sortAsc ? (
-                              <ChevronUp className="size-3" />
-                            ) : (
-                              <ChevronDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                      <th
-                        className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none text-emerald-700 dark:text-emerald-400"
-                        onClick={() => handleSort("active")}
-                      >
-                        <div className="inline-flex items-center gap-1 justify-center">
-                          <span>{isRtl ? "شاغلین" : "Active"}</span>
-                          {sortField === "active" &&
-                            (sortAsc ? (
-                              <ChevronUp className="size-3" />
-                            ) : (
-                              <ChevronDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                      <th
-                        className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none text-rose-700 dark:text-rose-400"
-                        onClick={() => handleSort("inactive")}
-                      >
-                        <div className="inline-flex items-center gap-1 justify-center">
-                          <span>{isRtl ? "قطع همکاری" : "Separated"}</span>
-                          {sortField === "inactive" &&
-                            (sortAsc ? (
-                              <ChevronUp className="size-3" />
-                            ) : (
-                              <ChevronDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                      <th
-                        className="py-2 px-2 text-center cursor-pointer hover:text-foreground select-none"
-                        onClick={() => handleSort("total")}
-                      >
-                        <div className="inline-flex items-center gap-1 justify-center">
-                          <span>{isRtl ? "کل" : "Total"}</span>
-                          {sortField === "total" &&
-                            (sortAsc ? (
-                              <ChevronUp className="size-3" />
-                            ) : (
-                              <ChevronDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                      <th
-                        className="py-2 px-3 text-start cursor-pointer hover:text-foreground select-none w-44"
-                        onClick={() => handleSort("retentionRate")}
-                      >
-                        <div className="inline-flex items-center gap-1">
-                          <span>{isRtl ? "نرخ ماندگاری" : "Retention"}</span>
-                          {sortField === "retentionRate" &&
-                            (sortAsc ? (
-                              <ChevronUp className="size-3" />
-                            ) : (
-                              <ChevronDown className="size-3" />
-                            ))}
-                        </div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/30">
-                    {processedDepts.map((d, idx) => (
-                      <tr key={d.nameFa} className="hover:bg-muted/40 transition-colors">
-                        <td className="py-1.5 px-3 text-muted-foreground fa-num text-[10px]">
-                          {idx + 1}
-                        </td>
-                        <td className="py-1.5 px-3 font-semibold text-foreground text-[11px]">
-                          {isRtl ? d.nameFa : d.nameEn}
-                        </td>
-                        <td className="py-1.5 px-2 text-center font-bold text-emerald-600 dark:text-emerald-400 fa-num">
-                          {formatChartNumber(d.active, isRtl)}
-                        </td>
-                        <td className="py-1.5 px-2 text-center font-semibold text-rose-600 dark:text-rose-400 fa-num">
-                          {formatChartNumber(d.inactive, isRtl)}
-                        </td>
-                        <td className="py-1.5 px-2 text-center font-semibold text-foreground fa-num">
-                          {formatChartNumber(d.total, isRtl)}
-                        </td>
-                        <td className="py-1.5 px-3">
-                          <div className="flex items-center gap-2">
-                            <Progress
-                              value={d.retentionRate}
-                              className={cn(
-                                "h-1.5 w-20 rounded-full bg-muted/60",
-                                d.retentionRate >= 60
-                                  ? "[&>div]:bg-emerald-500"
-                                  : d.retentionRate >= 45
-                                  ? "[&>div]:bg-primary"
-                                  : d.retentionRate >= 35
-                                  ? "[&>div]:bg-amber-500"
-                                  : "[&>div]:bg-rose-500"
-                              )}
-                            />
-                            <span className="font-semibold fa-num text-[11px]">
-                              {formatChartNumber(d.retentionRate, isRtl, 1)}%
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {compositionTab === "education" ? (
+                <LazyEChart
+                  option={degreeBarOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
+              ) : (
+                <LazyEChart
+                  option={contractDonutOption}
+                  height="100%"
+                  empty={!analytics.hasData || analytics.contractData.length === 0}
+                />
+              )}
             </ChartCard>
           );
       }
@@ -657,20 +731,23 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       campusBarOption,
       categoryFilter,
       cohortTrendOption,
+      compositionTab,
       contractDonutOption,
       degreeBarOption,
       deptComboOption,
+      deptTab,
       handleSort,
       isRtl,
       processedDepts,
       retentionGaugeOption,
+      retentionTab,
       sortAsc,
       sortField,
     ]
   );
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 p-0.5 sm:p-1 animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 p-0.5 sm:p-1 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
       {/* ── 1. Compact Single-Line Executive Header & Toolbar ── */}
       <div className="rounded-xl bg-card/85 backdrop-blur-xl border border-border/60 px-3 py-1.5 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -757,20 +834,24 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       </div>
 
       {/* ── 2. React Grid Layout Responsive Workspace ── */}
-      <DashboardGrid
-        layouts={layouts}
-        activeWidgets={activeWidgets}
-        isEditing={isEditing}
-        isRtl={isRtl}
-        onLayoutsChange={onLayoutsChange}
-        onRemoveWidget={removeWidget}
-        getWidgetTitle={getWidgetTitle}
-        renderWidget={renderWidget}
-        labels={{
-          dragToMove: tGrid("dragToMove"),
-          removeWidget: tGrid("removeWidget"),
-        }}
-      />
+      <div ref={gridWrapperRef} className="flex-1 min-h-0 p-0.5 overflow-y-auto lg:overflow-hidden">
+        <DashboardGrid
+          layouts={layouts}
+          activeWidgets={activeWidgets}
+          isEditing={isEditing}
+          isRtl={isRtl}
+          rowHeight={dynamicRowHeight}
+          margin={[10, 10]}
+          onLayoutsChange={onLayoutsChange}
+          onRemoveWidget={removeWidget}
+          getWidgetTitle={getWidgetTitle}
+          renderWidget={renderWidget}
+          labels={{
+            dragToMove: tGrid("dragToMove"),
+            removeWidget: tGrid("removeWidget"),
+          }}
+        />
+      </div>
 
       {/* ── 3. Add Widget Library Dialog ── */}
       <WidgetLibrary

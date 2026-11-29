@@ -59,7 +59,7 @@ export function DashboardGrid({
   }, []);
 
   return (
-    <div ref={containerRef} dir={isRtl ? "rtl" : "ltr"} className="w-full min-w-0">
+    <div ref={containerRef} dir="ltr" className="w-full min-w-0">
       {mounted && (
         <ResponsiveGridLayout<DashboardBreakpoint>
           width={width}
@@ -77,7 +77,7 @@ export function DashboardGrid({
           }}
           resizeConfig={{
             enabled: isEditing,
-            handles: isRtl ? ["sw", "w", "s"] : ["se", "e", "s"],
+            handles: ["se", "e", "s"],
           }}
           onLayoutChange={(_current, allLayouts) => {
             onLayoutsChange(allLayouts);
@@ -92,6 +92,7 @@ export function DashboardGrid({
               <DashboardWidget
                 title={getWidgetTitle(widget)}
                 isEditing={isEditing}
+                isRtl={isRtl}
                 dragTooltip={labels.dragToMove}
                 removeTooltip={labels.removeWidget}
                 onRemove={() => onRemoveWidget(widget.id)}

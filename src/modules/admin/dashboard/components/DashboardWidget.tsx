@@ -8,6 +8,7 @@ import { WidgetHeader } from "./WidgetHeader";
 export interface DashboardWidgetProps {
   title: string;
   isEditing: boolean;
+  isRtl?: boolean;
   dragTooltip: string;
   removeTooltip: string;
   onRemove?: () => void;
@@ -17,6 +18,7 @@ export interface DashboardWidgetProps {
 export const DashboardWidget = React.memo(function DashboardWidget({
   title,
   isEditing,
+  isRtl = false,
   dragTooltip,
   removeTooltip,
   onRemove,
@@ -24,6 +26,7 @@ export const DashboardWidget = React.memo(function DashboardWidget({
 }: DashboardWidgetProps) {
   return (
     <Card
+      dir={isRtl ? "rtl" : "ltr"}
       className={cn(
         "h-full w-full p-0 gap-0 rounded-2xl border-border/60 bg-card/85 backdrop-blur-md shadow-xs overflow-hidden flex flex-col transition-shadow",
         isEditing &&
