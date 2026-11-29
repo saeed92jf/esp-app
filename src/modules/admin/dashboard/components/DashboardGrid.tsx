@@ -23,6 +23,8 @@ export interface DashboardGridProps {
   activeWidgets: DashboardWidgetDefinition[];
   isEditing: boolean;
   isRtl: boolean;
+  rowHeight?: number;
+  margin?: readonly [number, number];
   onLayoutsChange: (layouts: ResponsiveLayouts<DashboardBreakpoint>) => void;
   onRemoveWidget: (id: AdminWidgetId) => void;
   getWidgetTitle: (w: DashboardWidgetDefinition) => string;
@@ -38,6 +40,8 @@ export function DashboardGrid({
   activeWidgets,
   isEditing,
   isRtl,
+  rowHeight = 56,
+  margin = [12, 12],
   onLayoutsChange,
   onRemoveWidget,
   getWidgetTitle,
@@ -62,8 +66,8 @@ export function DashboardGrid({
           breakpoints={DASHBOARD_BREAKPOINTS}
           cols={DASHBOARD_COLS}
           layouts={layouts}
-          rowHeight={56}
-          margin={[12, 12]}
+          rowHeight={rowHeight}
+          margin={margin}
           containerPadding={[0, 0]}
           compactor={verticalCompactor}
           dragConfig={{

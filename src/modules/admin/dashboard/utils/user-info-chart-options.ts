@@ -10,6 +10,76 @@ import type { ActivityHeatmapData } from "../../components/AdminActivities";
 const DAYS_SHORT_FA = ["شنبه", "یک", "دو", "سه", "چهار", "پنج", "جمعه"];
 const DAYS_SHORT_EN = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 
+export function buildUserPulseRadarOption(
+  scores: {
+    presencePct: number;
+    taskPct: number;
+    accessPct: number;
+    profilePct: number;
+    tenurePct: number;
+  },
+  isDark: boolean,
+  isRtl: boolean
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
+    tooltip: {
+      trigger: "item",
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
+    },
+    radar: {
+      radius: "66%",
+      center: ["50%", "52%"],
+      indicator: [
+        { name: isRtl ? "حضور آنلاین" : "Presence", max: 100 },
+        { name: isRtl ? "تکمیل تسک" : "Tasks", max: 100 },
+        { name: isRtl ? "دسترسی ماژول" : "Access", max: 100 },
+        { name: isRtl ? "تکمیل پروفایل" : "Profile", max: 100 },
+        { name: isRtl ? "ثبات سازمانی" : "Tenure", max: 100 },
+      ],
+      axisName: { color: t.textMuted, fontSize: 10, fontFamily: t.fontFamily },
+      splitArea: {
+        areaStyle: {
+          color: isDark
+            ? ["rgba(37, 99, 235, 0.04)", "rgba(37, 99, 235, 0.08)"]
+            : ["rgba(37, 99, 235, 0.03)", "rgba(37, 99, 235, 0.06)"],
+        },
+      },
+      splitLine: { lineStyle: { color: t.splitLineColor } },
+      axisLine: { lineStyle: { color: t.borderColor } },
+    },
+    series: [
+      {
+        type: "radar",
+        data: [
+          {
+            value: [
+              scores.presencePct,
+              scores.taskPct,
+              scores.accessPct,
+              scores.profilePct,
+              scores.tenurePct,
+            ],
+            name: isRtl ? "شاخص ۳۶۰ درجه کاربر" : "360° User Pulse",
+            symbol: "circle",
+            symbolSize: 5,
+            lineStyle: { width: 2, color: ESP_CHART_PALETTE.brandBlue },
+            itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
+            areaStyle: {
+              color: isDark ? "rgba(37, 99, 235, 0.32)" : "rgba(37, 99, 235, 0.22)",
+            },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export function buildUserDailyActivityBarOption(
   heatmap: ActivityHeatmapData | null,
   isDark: boolean,

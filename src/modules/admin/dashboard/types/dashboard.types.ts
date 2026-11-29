@@ -14,14 +14,11 @@ export type AdminWidgetId =
   | "chart_contract_donut"
   | "chart_cohort_trend"
   | "table_department_matrix"
-  | "user_profile_card"
-  | "user_personnel_specs"
-  | "user_tasks_panel"
-  | "user_online_heatmap"
-  | "user_daily_activity_bar"
-  | "user_task_completion_gauge"
-  | "user_modules_access"
-  | "user_work_format_donut";
+  | "user_identity_dossier"
+  | "user_pulse_radar"
+  | "user_activity_combo"
+  | "user_tasks_cockpit"
+  | "user_access_workformat";
 
 export type DashboardWidgetCategory = "kpi" | "chart" | "table";
 

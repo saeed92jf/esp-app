@@ -4,12 +4,13 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import {
   UserCircle2,
   UserPlus,
-  Briefcase,
+  Mail,
+  Phone,
   IdCard,
   Calendar,
   Building2,
@@ -24,23 +25,23 @@ import {
   PlusCircle,
   ExternalLink,
   BarChart2,
-  Gauge,
-  PieChart as PieChartIcon,
+  Activity,
   KeyRound,
+  Radar,
+  Settings,
 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { formatPersonName } from "@/lib/person-names";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+import { formatPersonName, formatRoleName } from "@/lib/person-names";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { newTasksService, type NewTask } from "@/modules/tasks/services/new-tasks.service";
 import { useAdmin } from "../../hooks/useAdmin";
 import { AdminUserSearchAvatars } from "../AdminUserSearchAvatars";
-import { AdminProfileStats } from "../AdminProfileStats";
 import { AdminActivities, type ActivityHeatmapData } from "../AdminActivities";
-import { AdminHeatmapModules } from "../AdminHeatmapModules";
 import { ChartCard } from "../charts/ChartCard";
-import { ESP_CHART_PALETTE, formatChartNumber, getEChartsThemeTokens } from "../charts/echarts-theme";
-import type { EChartsOption } from "../charts/echarts-registry";
+import { formatChartNumber } from "../charts/echarts-theme";
 import { DashboardGrid } from "../../dashboard/components/DashboardGrid";
 import { DashboardToolbar } from "../../dashboard/components/DashboardToolbar";
 import { WidgetLibrary } from "../../dashboard/components/WidgetLibrary";
@@ -50,6 +51,7 @@ import type { AdminWidgetId, DashboardWidgetDefinition } from "../../dashboard/t
 import {
   buildUserDailyActivityBarOption,
   buildUserModuleCoverageOption,
+  buildUserPulseRadarOption,
   buildUserTaskCompletionGaugeOption,
   buildUserWorkFormatDonutOption,
 } from "../../dashboard/utils/user-info-chart-options";
@@ -59,7 +61,7 @@ const LazyEChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full min-h-[110px] rounded-xl bg-muted/30 animate-pulse" />
+      <div className="w-full h-full min-h-[90px] rounded-xl bg-muted/30 animate-pulse" />
     ),
   }
 );
@@ -83,12 +85,11 @@ export function AdminOverviewSection() {
     setSelectedUser,
     setUserToEdit,
     availableModules,
-    handleToggleModuleAccess,
-    handleToggleAllModulesAccess,
-    handleUpdateUserRole,
   } = useAdmin();
 
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [activityTab, setActivityTab] = useState<"heatmap" | "daily">("heatmap");
+  const [accessTab, setAccessTab] = useState<"modules" | "workformat">("modules");
   const [allTasks, setAllTasks] = useState<NewTask[]>([]);
   const [heatmapData, setHeatmapData] = useState<ActivityHeatmapData | null>(null);
 
@@ -112,7 +113,6 @@ export function AdminOverviewSection() {
     USER_INFO_DASHBOARD_ID
   );
 
-  // Load real tasks
   useEffect(() => {
     let mounted = true;
     newTasksService
@@ -128,7 +128,6 @@ export function AdminOverviewSection() {
     };
   }, [selectedUser?.id]);
 
-  // Load real activity heatmap for daily bar chart
   useEffect(() => {
     let mounted = true;
     const uid = selectedUser?.id;
@@ -194,6 +193,7 @@ export function AdminOverviewSection() {
     const isAdmin = selectedUser?.role === "superadmin" || selectedUser?.role === "admin";
     let total = 0;
     let granted = 0;
+    const grantedLabels: string[] = [];
     for (const mod of availableModules) {
       if (!mod.items || mod.items.length === 0) {
         total++;
@@ -202,6 +202,7 @@ export function AdminOverviewSection() {
           selectedUser?.modulesAccess?.some((m) => m.moduleId === mod.id && m.hasAccess)
         ) {
           granted++;
+          grantedLabels.push(tMenu(`sections.${mod.labelKey}` as never) || mod.labelKey);
         }
       } else {
         for (const item of mod.items) {
@@ -211,12 +212,69 @@ export function AdminOverviewSection() {
             selectedUser?.modulesAccess?.some((m) => m.moduleId === item.href && m.hasAccess)
           ) {
             granted++;
+            grantedLabels.push(tMenu(`items.${item.labelKey}` as never) || item.labelKey);
           }
         }
       }
     }
-    return { granted, total };
-  }, [availableModules, selectedUser]);
+    return { granted, total, grantedLabels };
+  }, [availableModules, selectedUser, tMenu]);
+
+  const profileCompletenessPct = useMemo(() => {
+    if (!selectedUser) return 0;
+    const fields = [
+      selectedUser.nationalId,
+      selectedUser.phone || selectedUser.mobile,
+      selectedUser.email,
+      selectedUser.department,
+      selectedUser.jobTitle || selectedUser.jobPosition,
+      selectedUser.education || selectedUser.educationDegree,
+      selectedUser.employmentDate || selectedUser.joinedAt,
+      selectedUser.shebaNumber || selectedUser.bankAccount,
+      selectedUser.insuranceNumber,
+      selectedUser.directManager || selectedUser.manager,
+    ];
+    const filled = fields.filter((v) => Boolean(v && String(v).trim() && v !== "-")).length;
+    return Math.round((filled / fields.length) * 100);
+  }, [selectedUser]);
+
+  const pulseScores = useMemo(() => {
+    const presencePct = heatmapData
+      ? Math.min(100, Math.round((heatmapData.totalWeeklyHours / 44) * 100))
+      : selectedUser?.isOnline || selectedUser?.status === "online"
+      ? 65
+      : 20;
+    const taskPct =
+      taskStats.total > 0 ? Math.round((taskStats.done / taskStats.total) * 100) : 50;
+    const accessPct =
+      moduleCoverage.total > 0
+        ? Math.round((moduleCoverage.granted / moduleCoverage.total) * 100)
+        : 0;
+    const days = selectedUser?.daysInCompany || 365;
+    const tenurePct = Math.min(100, Math.max(15, Math.round((days / 1095) * 100)));
+    return {
+      presencePct,
+      taskPct,
+      accessPct,
+      profilePct: profileCompletenessPct,
+      tenurePct,
+    };
+  }, [
+    heatmapData,
+    moduleCoverage.granted,
+    moduleCoverage.total,
+    profileCompletenessPct,
+    selectedUser?.daysInCompany,
+    selectedUser?.isOnline,
+    selectedUser?.status,
+    taskStats.done,
+    taskStats.total,
+  ]);
+
+  const radarOption = useMemo(
+    () => buildUserPulseRadarOption(pulseScores, isDark, isRtl),
+    [pulseScores, isDark, isRtl]
+  );
 
   const dailyActivityOption = useMemo(
     () => buildUserDailyActivityBarOption(heatmapData, isDark, isRtl),
@@ -288,67 +346,112 @@ export function AdminOverviewSection() {
     (id: AdminWidgetId) => {
       if (!selectedUser) return null;
 
-      switch (id) {
-        case "user_profile_card":
-          return (
-            <div className="h-full overflow-y-auto custom-scrollbar">
-              <AdminProfileStats
-                selectedUser={selectedUser}
-                onUpdateRole={handleUpdateUserRole}
-              />
-            </div>
-          );
+      const displayName = formatPersonName(
+        isRtl
+          ? selectedUser.fullNameFa || selectedUser.name
+          : selectedUser.fullName || selectedUser.name,
+        locale
+      );
+      const isInactive =
+        selectedUser.accountStatus === "inactive" ||
+        selectedUser.employmentStatus === "قطع همکاری" ||
+        selectedUser.status === "inactive";
+      const isOnline =
+        !isInactive && (selectedUser.isOnline || selectedUser.status === "online");
+      const initials = displayName.trim().charAt(0) || "U";
 
-        case "user_personnel_specs":
+      switch (id) {
+        case "user_identity_dossier":
           return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Briefcase}
-              title={
-                isRtl
-                  ? "مشخصات پرسنلی، تحصیلات و بیمه"
-                  : "Personnel, Education & Insurance"
-              }
-              badge={selectedUser.personnelCode ? `${selectedUser.personnelCode}` : undefined}
-              contentClassName="p-3 overflow-y-auto custom-scrollbar"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <IdCard className="size-3 text-primary" />
-                    {isRtl ? "کد ملی" : "National ID"}
+            <div className="h-full p-3 flex flex-col justify-between gap-2.5 overflow-y-auto custom-scrollbar">
+              {/* Top Identity Header */}
+              <div className="flex items-start gap-3 pb-2.5 border-b border-border/40">
+                <div className="relative size-12 rounded-2xl shrink-0 bg-primary/10 border border-primary/25 flex items-center justify-center overflow-hidden">
+                  {selectedUser.avatar ? (
+                    <img
+                      src={selectedUser.avatar}
+                      alt={displayName}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-base font-bold text-primary">{initials}</span>
+                  )}
+                  <span
+                    className={cn(
+                      "absolute bottom-0.5 end-0.5 size-2.5 rounded-full border-2 border-card",
+                      isInactive
+                        ? "bg-rose-500"
+                        : isOnline
+                        ? "bg-emerald-500"
+                        : "bg-slate-400"
+                    )}
+                  />
+                </div>
+
+                <div className="flex flex-col min-w-0 flex-1 gap-1">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <h2 className="text-sm font-bold text-foreground truncate">
+                      {displayName}
+                    </h2>
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] h-5 px-1.5 bg-primary/10 text-primary border-primary/25 font-semibold shrink-0"
+                    >
+                      {formatRoleName(selectedUser.role, locale)}
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-muted-foreground">
+                    <span className="font-semibold text-foreground/90 truncate">
+                      {selectedUser.jobPosition ||
+                        selectedUser.jobTitle ||
+                        (isRtl ? "بدون سمت" : "No Position")}
+                    </span>
+                    {selectedUser.orgPositionCode && (
+                      <Badge
+                        variant="secondary"
+                        className="text-[9px] h-4 px-1.5 font-mono"
+                      >
+                        {selectedUser.orgPositionCode}
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground truncate">
+                    {selectedUser.email && (
+                      <span className="inline-flex items-center gap-1 truncate">
+                        <Mail className="size-3 text-primary/70 shrink-0" />
+                        <span className="truncate">{selectedUser.email}</span>
+                      </span>
+                    )}
+                    {(selectedUser.phone || selectedUser.mobile) && (
+                      <span className="inline-flex items-center gap-1 fa-num shrink-0">
+                        <Phone className="size-3 text-primary/70 shrink-0" />
+                        <span>{selectedUser.phone || selectedUser.mobile}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Compact 8-Field Key Facts Grid */}
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] flex-1 min-h-0 content-start">
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <Building2 className="size-3 text-primary/75" />
+                    {isRtl ? "دپارتمان" : "Department"}
                   </span>
-                  <span className="font-bold fa-num truncate">
-                    {selectedUser.nationalId || "-"}
+                  <span className="font-semibold truncate">
+                    {selectedUser.department || "-"}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <Calendar className="size-3 text-primary" />
-                    {isRtl ? "تاریخ استخدام" : "Hire Date"}
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <UserCheck className="size-3 text-primary/75" />
+                    {isRtl ? "مدیر مستقیم" : "Manager"}
                   </span>
-                  <span className="font-bold fa-num truncate">
-                    {selectedUser.employmentDate || selectedUser.joinedAt || "-"}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <Building2 className="size-3 text-primary" />
-                    {isRtl ? "سمت / واحد" : "Position / Unit"}
-                  </span>
-                  <span className="font-bold truncate">
-                    {selectedUser.jobPosition ||
-                      selectedUser.jobTitle ||
-                      selectedUser.department ||
-                      "-"}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <UserCheck className="size-3 text-primary" />
-                    {isRtl ? "مدیر مستقیم" : "Direct Manager"}
-                  </span>
-                  <span className="font-bold truncate">
+                  <span className="font-semibold truncate">
                     {selectedUser.directManager || selectedUser.manager
                       ? formatPersonName(
                           selectedUser.directManager || selectedUser.manager,
@@ -357,96 +460,175 @@ export function AdminOverviewSection() {
                       : "-"}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <PhoneCall className="size-3 text-primary" />
-                    {isRtl ? "داخلی / محل" : "Ext / Location"}
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <IdCard className="size-3 text-primary/75" />
+                    {isRtl ? "کد ملی / پرسنلی" : "ID / Code"}
                   </span>
-                  <span className="font-bold fa-num truncate">
-                    {selectedUser.extensionNumber || "-"}
+                  <span className="font-semibold fa-num truncate">
+                    {selectedUser.nationalId || "-"}
+                    {selectedUser.personnelCode ? ` • ${selectedUser.personnelCode}` : ""}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <GraduationCap className="size-3 text-primary" />
-                    {isRtl ? "رشته / دانشگاه" : "Major / University"}
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <Calendar className="size-3 text-primary/75" />
+                    {isRtl ? "تاریخ استخدام" : "Hire Date"}
                   </span>
-                  <span className="font-bold truncate">
+                  <span className="font-semibold fa-num truncate">
+                    {selectedUser.employmentDate || selectedUser.joinedAt || "-"}
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <GraduationCap className="size-3 text-primary/75" />
+                    {isRtl ? "تحصیلات و رشته" : "Education"}
+                  </span>
+                  <span className="font-semibold truncate">
                     {selectedUser.fieldOfStudy || selectedUser.education || "-"}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <ShieldCheck className="size-3 text-primary" />
-                    {isRtl ? "شماره بیمه" : "Insurance No"}
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <PhoneCall className="size-3 text-primary/75" />
+                    {isRtl ? "داخلی / محل" : "Ext / Site"}
                   </span>
-                  <span className="font-bold fa-num truncate">
-                    {selectedUser.insuranceNumber || "-"}
+                  <span className="font-semibold fa-num truncate">
+                    {selectedUser.extensionNumber || "-"}{" "}
+                    {selectedUser.workLocation ? `• ${selectedUser.workLocation}` : ""}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 p-2 rounded-xl bg-muted/30 border border-border/40">
-                  <span className="text-muted-foreground text-[10px] flex items-center gap-1">
-                    <CreditCard className="size-3 text-primary" />
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <ShieldCheck className="size-3 text-primary/75" />
+                    {isRtl ? "بیمه" : "Insurance"}
+                  </span>
+                  <span className="font-semibold fa-num truncate">
+                    {selectedUser.insuranceNumber || selectedUser.insuranceType || "-"}
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-xl bg-muted/30 border border-border/40 flex flex-col gap-0.5">
+                  <span className="text-[9.5px] text-muted-foreground flex items-center gap-1">
+                    <CreditCard className="size-3 text-primary/75" />
                     {isRtl ? "حساب / شبا" : "Bank / Sheba"}
                   </span>
-                  <span className="font-bold font-mono text-[11px] fa-num truncate">
+                  <span className="font-mono text-[10px] font-semibold fa-num truncate">
                     {selectedUser.shebaNumber || selectedUser.bankAccount || "-"}
                   </span>
                 </div>
               </div>
+
+              {/* Profile Completeness & Quick Action */}
+              <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="text-muted-foreground font-medium">
+                      {isRtl ? "تکمیل پرونده" : "Profile Completeness"}
+                    </span>
+                    <span className="font-bold text-primary fa-num">
+                      {formatChartNumber(profileCompletenessPct, isRtl)}%
+                    </span>
+                  </div>
+                  <Progress value={profileCompletenessPct} className="h-1.5" />
+                </div>
+
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={handleNavigateToUserAccess}
+                  className="h-7 px-2.5 rounded-lg text-[10px] font-semibold gap-1 shrink-0 cursor-pointer"
+                >
+                  <Settings className="size-3 text-primary" />
+                  <span>{isRtl ? "پیکربندی" : "Config"}</span>
+                </Button>
+              </div>
+            </div>
+          );
+
+        case "user_pulse_radar":
+          return (
+            <ChartCard
+              className="h-full border-0 shadow-none rounded-none bg-transparent"
+              icon={Radar}
+              title={isRtl ? "رادار ۳۶۰ درجه عملکرد" : "360° Employee Pulse"}
+              badge={`${formatChartNumber(
+                Math.round(
+                  (pulseScores.presencePct +
+                    pulseScores.taskPct +
+                    pulseScores.accessPct +
+                    pulseScores.profilePct +
+                    pulseScores.tenurePct) /
+                    5
+                ),
+                isRtl
+              )}%`}
+            >
+              <LazyEChart option={radarOption} height="100%" />
             </ChartCard>
           );
 
-        case "user_tasks_panel": {
-          const tokens = getEChartsThemeTokens(isDark, isRtl);
-          const taskDonutOption: EChartsOption = {
-            backgroundColor: "transparent",
-            textStyle: { fontFamily: tokens.fontFamily },
-            tooltip: {
-              trigger: "item",
-              backgroundColor: tokens.tooltipBg,
-              borderColor: tokens.tooltipBorder,
-              textStyle: { color: tokens.tooltipText, fontSize: 11 },
-            },
-            series: [
-              {
-                type: "pie",
-                radius: ["55%", "85%"],
-                center: ["50%", "50%"],
-                label: { show: false },
-                itemStyle: { borderColor: tokens.cardBg, borderWidth: 1.5 },
-                data: [
-                  {
-                    name: isRtl ? "انجام‌شده" : "Done",
-                    value: taskStats.done,
-                    itemStyle: { color: ESP_CHART_PALETTE.emerald },
-                  },
-                  {
-                    name: isRtl ? "در حال انجام" : "Active",
-                    value: taskStats.inProgress,
-                    itemStyle: { color: ESP_CHART_PALETTE.amber },
-                  },
-                  {
-                    name: isRtl ? "بازبینی" : "Review",
-                    value: taskStats.review,
-                    itemStyle: { color: ESP_CHART_PALETTE.brandBlue },
-                  },
-                  {
-                    name: isRtl ? "برای انجام" : "To Do",
-                    value: taskStats.todo,
-                    itemStyle: { color: ESP_CHART_PALETTE.slate },
-                  },
-                ].filter((d) => d.value > 0),
-              },
-            ],
-          };
+        case "user_activity_combo":
+          return (
+            <ChartCard
+              className="h-full border-0 shadow-none rounded-none bg-transparent"
+              icon={activityTab === "heatmap" ? Activity : BarChart2}
+              title={isRtl ? "فعالیت هفتگی" : "Weekly Activity"}
+              badge={
+                heatmapData
+                  ? `${formatChartNumber(heatmapData.totalWeeklyHours, isRtl, 1)}h`
+                  : undefined
+              }
+              headerAction={
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={activityTab === "heatmap" ? "default" : "ghost"}
+                    onClick={() => setActivityTab("heatmap")}
+                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                  >
+                    {isRtl ? "هیت‌مپ" : "Heatmap"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={activityTab === "daily" ? "default" : "ghost"}
+                    onClick={() => setActivityTab("daily")}
+                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                  >
+                    {isRtl ? "روزانه" : "Daily"}
+                  </Button>
+                </div>
+              }
+              contentClassName={activityTab === "heatmap" ? "p-1.5 overflow-hidden" : undefined}
+            >
+              {activityTab === "heatmap" ? (
+                <div className="h-full overflow-hidden">
+                  <AdminActivities selectedUser={selectedUser} />
+                </div>
+              ) : (
+                <LazyEChart option={dailyActivityOption} height="100%" />
+              )}
+            </ChartCard>
+          );
 
+        case "user_tasks_cockpit":
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
               icon={FolderKanban}
-              title={isRtl ? "تسک‌های محوله" : "Assigned Tasks"}
-              badge={formatChartNumber(userTasks.length, isRtl)}
+              title={isRtl ? "کاکپیت تسک‌ها و پیشرفت" : "Tasks & Completion"}
+              badge={`${formatChartNumber(taskStats.done, isRtl)}/${formatChartNumber(
+                taskStats.total,
+                isRtl
+              )}`}
               headerAction={
                 <Link
                   href="/tasks"
@@ -455,43 +637,37 @@ export function AdminOverviewSection() {
                   <ExternalLink className="size-3.5 rtl:rotate-180" />
                 </Link>
               }
-              contentClassName="p-3 flex flex-col gap-2 overflow-hidden"
+              contentClassName="p-2 flex items-stretch gap-2 overflow-hidden"
             >
-              {userTasks.length > 0 && (
-                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-muted/30 border border-border/40 shrink-0">
-                  <div className="size-12 shrink-0">
-                    <LazyEChart option={taskDonutOption} height={48} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] flex-1 min-w-0 fa-num">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold truncate">
-                      {isRtl ? `تکمیل: ${taskStats.done}` : `Done: ${taskStats.done}`}
-                    </span>
-                    <span className="text-amber-600 dark:text-amber-400 font-semibold truncate">
-                      {isRtl ? `جاری: ${taskStats.inProgress}` : `Active: ${taskStats.inProgress}`}
-                    </span>
-                    <span className="text-primary font-semibold truncate">
-                      {isRtl ? `بازبینی: ${taskStats.review}` : `Review: ${taskStats.review}`}
-                    </span>
-                    <span className="text-muted-foreground font-semibold truncate">
-                      {isRtl ? `انتظار: ${taskStats.todo}` : `To Do: ${taskStats.todo}`}
-                    </span>
-                  </div>
+              {/* Left: ECharts Completion Gauge + Status Counts */}
+              <div className="w-36 sm:w-40 shrink-0 flex flex-col justify-between border-e border-border/40 pe-2">
+                <div className="flex-1 min-h-0">
+                  <LazyEChart option={taskGaugeOption} height="100%" />
                 </div>
-              )}
+                <div className="grid grid-cols-2 gap-1 text-[9.5px] fa-num pt-1 border-t border-border/30">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                    {isRtl ? `تکمیل: ${taskStats.done}` : `Done: ${taskStats.done}`}
+                  </span>
+                  <span className="text-amber-600 dark:text-amber-400 font-semibold">
+                    {isRtl ? `جاری: ${taskStats.inProgress}` : `Active: ${taskStats.inProgress}`}
+                  </span>
+                </div>
+              </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 custom-scrollbar">
+              {/* Right: Compact Assigned Tasks List */}
+              <div className="flex-1 min-w-0 overflow-y-auto space-y-1.5 custom-scrollbar pe-0.5">
                 {userTasks.length > 0 ? (
                   userTasks.map((task) => (
                     <Link
                       key={task.id}
                       href={`/tasks/${task.id}`}
-                      className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/20 hover:bg-muted/40 border border-border/40 transition-colors esp-rgl-no-drag"
+                      className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/25 hover:bg-muted/50 border border-border/40 transition-colors esp-rgl-no-drag"
                     >
                       <span className="text-[11px] font-semibold text-foreground truncate">
                         {task.title}
                       </span>
                       {task.deadline && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground fa-num shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] text-muted-foreground fa-num shrink-0">
                           <Clock className="size-3" />
                           {task.deadline}
                         </span>
@@ -499,108 +675,109 @@ export function AdminOverviewSection() {
                     </Link>
                   ))
                 ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground gap-1.5 py-6">
-                    <CheckCircle2 className="size-6 text-emerald-500 opacity-80" />
-                    <span className="text-xs font-medium">
-                      {isRtl ? "تسکی برای این کاربر ثبت نشده است." : "No tasks assigned."}
+                  <div className="h-full flex flex-col items-center justify-center text-center text-muted-foreground gap-1">
+                    <CheckCircle2 className="size-5 text-emerald-500 opacity-80" />
+                    <span className="text-[11px] font-medium">
+                      {isRtl ? "تسکی ثبت نشده است" : "No tasks assigned"}
                     </span>
                     <Link
                       href="/tasks?tab=create"
-                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline esp-rgl-no-drag"
+                      className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline esp-rgl-no-drag"
                     >
                       <PlusCircle className="size-3" />
-                      <span>{isRtl ? "تعریف تسک جدید" : "Create Task"}</span>
+                      <span>{isRtl ? "تعریف تسک" : "Create Task"}</span>
                     </Link>
                   </div>
                 )}
               </div>
             </ChartCard>
           );
-        }
 
-        case "user_online_heatmap":
-          return (
-            <div className="h-full overflow-hidden">
-              <AdminActivities selectedUser={selectedUser} />
-            </div>
-          );
-
-        case "user_daily_activity_bar":
+        case "user_access_workformat":
           return (
             <ChartCard
               className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={BarChart2}
-              title={isRtl ? "ساعات آنلاین روزانه" : "Daily Online Hours"}
-              subtitle={isRtl ? "توزیع حضور آنلاین در هفته جاری" : "Weekly presence by day"}
-              badge={
-                heatmapData
-                  ? `${formatChartNumber(heatmapData.totalWeeklyHours, isRtl, 1)}h`
-                  : undefined
+              icon={KeyRound}
+              title={
+                accessTab === "modules"
+                  ? isRtl
+                    ? "دسترسی ماژول‌ها"
+                    : "Module Access"
+                  : isRtl
+                  ? "فرمت حضور"
+                  : "Work Format"
               }
-            >
-              <LazyEChart option={dailyActivityOption} height="100%" />
-            </ChartCard>
-          );
-
-        case "user_task_completion_gauge":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={Gauge}
-              title={isRtl ? "شاخص تکمیل تسک‌ها" : "Task Completion Gauge"}
-              subtitle={
+              badge={`${formatChartNumber(moduleCoverage.granted, isRtl)}/${formatChartNumber(
+                moduleCoverage.total,
                 isRtl
-                  ? `${formatChartNumber(taskStats.done, true)} از ${formatChartNumber(taskStats.total, true)} تسک`
-                  : `${taskStats.done} of ${taskStats.total} tasks`
+              )}`}
+              headerAction={
+                <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={accessTab === "modules" ? "default" : "ghost"}
+                    onClick={() => setAccessTab("modules")}
+                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                  >
+                    {isRtl ? "ماژول" : "Access"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant={accessTab === "workformat" ? "default" : "ghost"}
+                    onClick={() => setAccessTab("workformat")}
+                    className="h-5 px-2 rounded-md text-[10px] cursor-pointer"
+                  >
+                    {isRtl ? "حضور" : "Format"}
+                  </Button>
+                </div>
               }
+              contentClassName="p-2 flex flex-col gap-2 overflow-hidden"
             >
-              <LazyEChart option={taskGaugeOption} height="100%" />
-            </ChartCard>
-          );
-
-        case "user_work_format_donut":
-          return (
-            <ChartCard
-              className="h-full border-0 shadow-none rounded-none bg-transparent"
-              icon={PieChartIcon}
-              title={isRtl ? "ترکیب فرمت حضور" : "Work Format Split"}
-              subtitle={isRtl ? "نسبت حضور دفتر، کارخانه و ماموریت" : "Office, factory & mission ratio"}
-            >
-              <LazyEChart option={workFormatOption} height="100%" />
-            </ChartCard>
-          );
-
-        case "user_modules_access":
-          return (
-            <div className="h-full flex flex-col overflow-hidden">
-              <div className="px-3 pt-2.5 pb-1 flex items-center justify-between gap-2 border-b border-border/30 shrink-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <KeyRound className="size-3.5 text-primary shrink-0" />
-                  <span className="text-xs font-bold truncate">
-                    {isRtl ? "پوشش دسترسی ماژول‌ها" : "Module Coverage"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="size-8">
-                    <LazyEChart option={moduleCoverageOption} height={32} />
+              {accessTab === "modules" ? (
+                <>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="size-12 shrink-0">
+                      <LazyEChart option={moduleCoverageOption} height={48} />
+                    </div>
+                    <div className="flex flex-col min-w-0 flex-1">
+                      <span className="text-[11px] font-bold text-foreground">
+                        {isRtl ? "ماژول‌های مجاز" : "Granted Modules"}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground fa-num">
+                        {formatChartNumber(moduleCoverage.granted, isRtl)}{" "}
+                        {isRtl ? "از" : "of"}{" "}
+                        {formatChartNumber(moduleCoverage.total, isRtl)}
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={handleNavigateToUserAccess}
+                      className="h-6 px-2 rounded-lg text-[10px] cursor-pointer esp-rgl-no-drag"
+                    >
+                      {isRtl ? "تنظیم" : "Edit"}
+                    </Button>
                   </div>
-                  <span className="text-[10px] font-bold fa-num text-primary">
-                    {formatChartNumber(moduleCoverage.granted, isRtl)}/
-                    {formatChartNumber(moduleCoverage.total, isRtl)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex-1 min-h-0 overflow-hidden">
-                <AdminHeatmapModules
-                  selectedUser={selectedUser}
-                  availableModules={availableModules}
-                  tMenu={tMenu}
-                  handleToggleModuleAccess={handleToggleModuleAccess}
-                  handleToggleAllModulesAccess={handleToggleAllModulesAccess}
-                  onNavigateToAccess={handleNavigateToUserAccess}
-                />
-              </div>
-            </div>
+
+                  <div className="flex-1 min-h-0 overflow-y-auto flex flex-wrap gap-1 content-start custom-scrollbar">
+                    {moduleCoverage.grantedLabels.slice(0, 14).map((lbl) => (
+                      <Badge
+                        key={lbl}
+                        variant="secondary"
+                        className="text-[9.5px] h-5 px-2 font-medium"
+                      >
+                        {lbl}
+                      </Badge>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <LazyEChart option={workFormatOption} height="100%" />
+              )}
+            </ChartCard>
           );
 
         default:
@@ -608,26 +785,24 @@ export function AdminOverviewSection() {
       }
     },
     [
-      availableModules,
+      accessTab,
+      activityTab,
       dailyActivityOption,
       handleNavigateToUserAccess,
-      handleToggleAllModulesAccess,
-      handleToggleModuleAccess,
-      handleUpdateUserRole,
       heatmapData,
-      isDark,
       isRtl,
       locale,
       moduleCoverage.granted,
+      moduleCoverage.grantedLabels,
       moduleCoverage.total,
       moduleCoverageOption,
+      profileCompletenessPct,
+      pulseScores,
+      radarOption,
       selectedUser,
-      tMenu,
       taskGaugeOption,
       taskStats.done,
       taskStats.inProgress,
-      taskStats.review,
-      taskStats.todo,
       taskStats.total,
       userTasks,
       workFormatOption,
@@ -635,9 +810,9 @@ export function AdminOverviewSection() {
   );
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2.5 animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
       {/* Top Search & Avatars + RGL Toolbar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2 shrink-0">
         <div className="flex-1 min-w-0">
           <AdminUserSearchAvatars
             users={users}
@@ -667,7 +842,7 @@ export function AdminOverviewSection() {
       </div>
 
       {!selectedUser ? (
-        <div className="w-full flex flex-col items-center justify-center p-10 bg-card/70 rounded-2xl border border-border/50 text-center">
+        <div className="w-full flex-1 flex flex-col items-center justify-center p-10 bg-card/70 rounded-2xl border border-border/50 text-center">
           <UserCircle2 className="size-12 text-muted-foreground/40 mb-3" />
           <h3 className="text-sm font-bold text-foreground mb-1">
             {t("noResults")}
@@ -682,20 +857,24 @@ export function AdminOverviewSection() {
           </Button>
         </div>
       ) : (
-        <DashboardGrid
-          layouts={layouts}
-          activeWidgets={activeWidgets}
-          isEditing={isEditing}
-          isRtl={isRtl}
-          onLayoutsChange={onLayoutsChange}
-          onRemoveWidget={removeWidget}
-          getWidgetTitle={getWidgetTitle}
-          renderWidget={renderWidget}
-          labels={{
-            dragToMove: tGrid("dragToMove"),
-            removeWidget: tGrid("removeWidget"),
-          }}
-        />
+        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+          <DashboardGrid
+            layouts={layouts}
+            activeWidgets={activeWidgets}
+            isEditing={isEditing}
+            isRtl={isRtl}
+            rowHeight={44}
+            margin={[10, 10]}
+            onLayoutsChange={onLayoutsChange}
+            onRemoveWidget={removeWidget}
+            getWidgetTitle={getWidgetTitle}
+            renderWidget={renderWidget}
+            labels={{
+              dragToMove: tGrid("dragToMove"),
+              removeWidget: tGrid("removeWidget"),
+            }}
+          />
+        </div>
       )}
 
       <WidgetLibrary

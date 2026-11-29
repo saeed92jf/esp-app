@@ -1977,37 +1977,25 @@
           "title": "Department Retention Matrix",
           "description": "Sortable table of active headcount, separations, and retention rate."
         },
-        "userProfileCard": {
-          "title": "User Identity & Role",
-          "description": "User avatar, system role, contact details, and profile status."
+        "userIdentityDossier": {
+          "title": "User Identity & Dossier",
+          "description": "Unified identity, role, contact, org position, education & HR facts."
         },
-        "userPersonnelSpecs": {
-          "title": "Personnel & Org Specs",
-          "description": "National ID, hire date, position, manager, education, and insurance."
+        "userPulseRadar": {
+          "title": "360° Employee Pulse",
+          "description": "5-axis ECharts radar comparing presence, tasks, access, profile & tenure."
         },
-        "userTasksPanel": {
-          "title": "Assigned Tasks",
-          "description": "Task status donut chart and assigned tasks list."
+        "userActivityCombo": {
+          "title": "Weekly Activity & Heatmap",
+          "description": "Switchable ECharts 7×7 presence heatmap and daily online hours bar chart."
         },
-        "userOnlineHeatmap": {
-          "title": "Online Hours Heatmap",
-          "description": "7×7 ECharts heatmap of weekly online presence."
+        "userTasksCockpit": {
+          "title": "Tasks & Completion",
+          "description": "ECharts completion gauge, status breakdown & assigned tasks."
         },
-        "userDailyActivityBar": {
-          "title": "Daily Online Hours",
-          "description": "ECharts bar chart of online hours across the week."
-        },
-        "userTaskCompletionGauge": {
-          "title": "Task Completion Gauge",
-          "description": "ECharts gauge showing task completion percentage."
-        },
-        "userWorkFormatDonut": {
-          "title": "Work Format Split",
-          "description": "ECharts donut chart of office, factory, mission, and leave ratio."
-        },
-        "userModulesAccess": {
-          "title": "Module Access Coverage",
-          "description": "ECharts coverage chart and granted system modules list."
+        "userAccessWorkformat": {
+          "title": "Access & Work Format",
+          "description": "Module access coverage & work format ECharts donuts."
         }
       }
     },
