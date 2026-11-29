@@ -56,6 +56,42 @@ interface ExperienceApiResponse {
   projects: EspProjectRecord[];
 }
 
+const PRODUCTION_BADGE_PALETTE = [
+  "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+  "bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/30",
+  "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/30",
+  "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30",
+  "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
+  "bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/30",
+  "bg-teal-500/12 text-teal-700 dark:text-teal-300 border-teal-500/30",
+  "bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/30",
+  "bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/30",
+  "bg-lime-500/12 text-lime-700 dark:text-lime-300 border-lime-500/30",
+];
+
+function getOrientationBadgeClass(val: string): string {
+  const norm = val.trim().toLowerCase();
+  if (norm === "vertical") {
+    return "bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/30";
+  }
+  if (norm === "horizontal") {
+    return "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30";
+  }
+  return "bg-muted text-muted-foreground border-border/50";
+}
+
+function getProductionBadgeClass(val: string): string {
+  const norm = val.trim();
+  if (!norm || norm === "--" || norm === "-") {
+    return "bg-muted text-muted-foreground border-border/50";
+  }
+  let hash = 0;
+  for (let i = 0; i < norm.length; i++) {
+    hash = (hash * 31 + norm.charCodeAt(i)) >>> 0;
+  }
+  return PRODUCTION_BADGE_PALETTE[hash % PRODUCTION_BADGE_PALETTE.length];
+}
+
 interface FieldGroupDef {
   id: string;
   labelEn: string;
@@ -544,10 +580,29 @@ export function EspExperienceView() {
               </div>
             );
           }
-          if (key === "Production") {
+          if (key === "Orientation") {
+            const strVal = String(val);
             return (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
-                <HighlightText text={String(val)} query={q} />
+              <span
+                className={cn(
+                  "inline-flex items-center px-2 py-0.5 rounded-md border text-[10.5px] font-semibold whitespace-nowrap",
+                  getOrientationBadgeClass(strVal)
+                )}
+              >
+                <HighlightText text={strVal} query={q} />
+              </span>
+            );
+          }
+          if (key === "Production") {
+            const strVal = String(val);
+            return (
+              <span
+                className={cn(
+                  "inline-flex items-center px-2 py-0.5 rounded-md border text-[10.5px] font-semibold whitespace-nowrap",
+                  getProductionBadgeClass(strVal)
+                )}
+              >
+                <HighlightText text={strVal} query={q} />
               </span>
             );
           }
@@ -1042,7 +1097,7 @@ export function EspExperienceView() {
                 <div className="flex items-center gap-4 pe-8">
                   {endUserLogoUrl && !logoLoadError ? (
                     <div
-                      className="size-20 sm:size-24 rounded-2xl bg-white dark:bg-zinc-900 border border-border/80 p-2.5 sm:p-3 flex items-center justify-center shrink-0 shadow-md ring-1 ring-black/5 dark:ring-white/10 overflow-hidden"
+                      className="size-28 sm:size-32 rounded-2xl bg-white dark:bg-zinc-900 border border-border/80 p-3 sm:p-3.5 flex items-center justify-center shrink-0 shadow-md ring-1 ring-black/5 dark:ring-white/10 overflow-hidden"
                       title={String(detailRow.End_User || detailRow.Plant || "")}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1054,8 +1109,8 @@ export function EspExperienceView() {
                       />
                     </div>
                   ) : (
-                    <div className="size-12 sm:size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
-                      <FolderKanban className="size-6" />
+                    <div className="size-14 sm:size-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+                      <FolderKanban className="size-7" />
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
@@ -1063,9 +1118,26 @@ export function EspExperienceView() {
                       <DialogTitle className="text-base sm:text-lg font-bold text-foreground font-mono">
                         {String(detailRow.ESP_Job_No || "ESP Project")}
                       </DialogTitle>
-                      {detailRow.Production && (
-                        <Badge variant="secondary" className="text-[11px]">
+                      {detailRow.Production && String(detailRow.Production).trim() !== "--" && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[11px] font-semibold",
+                            getProductionBadgeClass(String(detailRow.Production))
+                          )}
+                        >
                           {String(detailRow.Production)}
+                        </Badge>
+                      )}
+                      {detailRow.Orientation && String(detailRow.Orientation).trim() !== "--" && (
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[11px] font-semibold",
+                            getOrientationBadgeClass(String(detailRow.Orientation))
+                          )}
+                        >
+                          {String(detailRow.Orientation)}
                         </Badge>
                       )}
                       {detailRow.Tag_No && (
