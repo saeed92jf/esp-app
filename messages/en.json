@@ -1911,6 +1911,74 @@
       "noSubordinates": "No direct subordinates",
       "emptyChart": "No organizational nodes available to display"
     },
+    "dashboardGrid": {
+      "editDashboard": "Edit Dashboard",
+      "addWidget": "Add Widget",
+      "saveLayout": "Save Layout",
+      "cancelChanges": "Cancel Changes",
+      "resetLayout": "Reset Layout",
+      "dragToMove": "Drag to move widget",
+      "removeWidget": "Remove widget",
+      "libraryTitle": "Widget Library",
+      "libraryDescription": "Add authorized analytics widgets to your Admin dashboard.",
+      "addButton": "Add",
+      "allAddedEmpty": "All authorized widgets are already on your dashboard.",
+      "layoutSaved": "Dashboard layout saved.",
+      "layoutSaveError": "Failed to save dashboard layout.",
+      "layoutReset": "Dashboard layout reset to default.",
+      "layoutResetError": "Failed to reset dashboard layout.",
+      "categories": {
+        "kpi": "KPI",
+        "chart": "Chart",
+        "table": "Table"
+      },
+      "widgets": {
+        "kpiActiveWorkforce": {
+          "title": "Active Workforce",
+          "description": "Active staff count, retention rate, and separations."
+        },
+        "kpiCampusSplit": {
+          "title": "Campus Split",
+          "description": "Active personnel distribution between Parand Plant and Tehran HQ."
+        },
+        "kpiLeadershipBalance": {
+          "title": "Leadership & Balance",
+          "description": "Active managers/supervisors count and gender ratio."
+        },
+        "kpiInsuranceStability": {
+          "title": "Insurance & Stability",
+          "description": "Insured active staff and organizational units count."
+        },
+        "chartDepartmentComparison": {
+          "title": "Department Comparison",
+          "description": "ECharts combination stacked bar and retention rate line chart."
+        },
+        "chartRetentionGauge": {
+          "title": "Retention Gauge",
+          "description": "ECharts gauge showing overall workforce retention index."
+        },
+        "chartCampusBar": {
+          "title": "Campus Comparison",
+          "description": "ECharts grouped bar chart comparing Parand Plant and Tehran HQ."
+        },
+        "chartEducationPyramid": {
+          "title": "Education Competency",
+          "description": "ECharts horizontal bar chart of active staff by degree."
+        },
+        "chartContractDonut": {
+          "title": "Contract Distribution",
+          "description": "ECharts donut chart of active employment contract types."
+        },
+        "chartCohortTrend": {
+          "title": "Hiring Cohort Trend",
+          "description": "ECharts trend chart of active and separated staff by join year."
+        },
+        "tableDepartmentMatrix": {
+          "title": "Department Retention Matrix",
+          "description": "Sortable table of active headcount, separations, and retention rate."
+        }
+      }
+    },
     "departments": {
       "Engineering": "Engineering (Mechanical, Process & Package)",
       "Design": "Design",

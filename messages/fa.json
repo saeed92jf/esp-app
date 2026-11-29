@@ -1911,6 +1911,74 @@
       "noSubordinates": "بدون زیرمجموعه مستقیم",
       "emptyChart": "گره‌ای برای نمایش در چارت سازمانی یافت نشد"
     },
+    "dashboardGrid": {
+      "editDashboard": "ویرایش داشبورد",
+      "addWidget": "افزودن ویجت",
+      "saveLayout": "ذخیره چیدمان",
+      "cancelChanges": "لغو تغییرات",
+      "resetLayout": "بازنشانی پیش‌فرض",
+      "dragToMove": "برای جابه‌جایی بکشید",
+      "removeWidget": "حذف ویجت از داشبورد",
+      "libraryTitle": "کتابخانه ویجت‌ها",
+      "libraryDescription": "ویجت‌های مجاز را به داشبورد مدیریتی خود اضافه کنید.",
+      "addButton": "افزودن",
+      "allAddedEmpty": "تمام ویجت‌های مجاز هم‌اکنون در داشبورد شما فعال هستند.",
+      "layoutSaved": "چیدمان داشبورد با موفقیت ذخیره شد.",
+      "layoutSaveError": "خطا در ذخیره چیدمان داشبورد.",
+      "layoutReset": "چیدمان داشبورد به حالت پیش‌فرض بازنشانی شد.",
+      "layoutResetError": "خطا در بازنشانی چیدمان داشبورد.",
+      "categories": {
+        "kpi": "شاخص",
+        "chart": "نمودار",
+        "table": "جدول"
+      },
+      "widgets": {
+        "kpiActiveWorkforce": {
+          "title": "شاغلین فعال و ماندگاری",
+          "description": "تعداد شاغلین فعال، نرخ ماندگاری و سوابق قطع همکاری."
+        },
+        "kpiCampusSplit": {
+          "title": "توزیع محل خدمت",
+          "description": "مقایسه نیروی فعال کارخانه پرند و دفتر مرکزی تهران."
+        },
+        "kpiLeadershipBalance": {
+          "title": "کادر مدیریت و ترکیب",
+          "description": "تعداد مدیران و سرپرستان فعال و نسبت ترکیب جنسیتی."
+        },
+        "kpiInsuranceStability": {
+          "title": "پوشش بیمه و ثبات",
+          "description": "پرسنل تحت پوشش بیمه و تعداد واحدهای سازمانی."
+        },
+        "chartDepartmentComparison": {
+          "title": "مقایسه دپارتمان‌ها",
+          "description": "نمودار ترکیبی میله‌ای و خطی شاغلین، قطع همکاری و نرخ ماندگاری."
+        },
+        "chartRetentionGauge": {
+          "title": "گیج شاخص ماندگاری",
+          "description": "نمودار عقربه‌ای نرخ ماندگاری کل سرمایه انسانی."
+        },
+        "chartCampusBar": {
+          "title": "تراز پردیس‌ها",
+          "description": "نمودار میله‌ای مقایسه کارخانه پرند و دفتر تهران."
+        },
+        "chartEducationPyramid": {
+          "title": "هرم تحصیلی شاغلین",
+          "description": "نمودار میله‌ای افقی توزیع مدارک تحصیلی پرسنل فعال."
+        },
+        "chartContractDonut": {
+          "title": "ترکیب انواع قرارداد",
+          "description": "نمودار حلقه‌ای سهم قراردادهای فعال پرسنل."
+        },
+        "chartCohortTrend": {
+          "title": "روند سوابق استخدامی",
+          "description": "نمودار روند سالانه ورود پرسنل فعال و منفصل."
+        },
+        "tableDepartmentMatrix": {
+          "title": "جدول تفصیلی دپارتمان‌ها",
+          "description": "جدول قابل مرتب‌سازی شاغلین، قطع همکاری و نرخ ماندگاری."
+        }
+      }
+    },
     "departments": {
       "Engineering": "مهندسی (مکانیک، پروسس و پکیج)",
       "Design": "طراحی",
