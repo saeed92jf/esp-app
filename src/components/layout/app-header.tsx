@@ -63,6 +63,8 @@ const HEADER_TAG_PERSIAN_MAP: Record<string, string> = {
   "esp assets": "اموال و دارایی‌ها",
   "projects": "پروژه‌ها",
   "esp projects": "پروژه‌ها",
+  "esp experience": "سوابق پروژه‌ها",
+  "experience": "سوابق پروژه‌ها",
   "tasks": "وظایف",
   "esp tasks": "وظایف",
   "admin": "مدیریت سیستم",

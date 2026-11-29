@@ -428,6 +428,16 @@ export const NAVIGATION: NavGroup[] = [
         icon: ListChecks,
         color: "sky",
       },
+      {
+        labelKey: "espExperience",
+        title: "ESP Experience",
+        titleFa: "ESP Experience",
+        href: "/projects/experience",
+        icon: FileMagnifyingGlass,
+        color: "indigo",
+        public: true,
+        free: false,
+      },
     ],
   },
   {

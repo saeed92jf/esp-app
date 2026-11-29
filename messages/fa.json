@@ -681,6 +681,7 @@
       "customers": "ESP Customers",
       "organization": "ESP Organization",
       "projects": "ESP Projects",
+      "espExperience": "سوابق پروژه‌ها",
       "media": "ESP Media"
     },
     "items": {
@@ -688,6 +689,7 @@
       "ESP-Flow": "ESP Flow",
       "datasheetAI": "ESP Datasheet",
       "projects": "ESP Projects",
+      "espExperience": "سوابق پروژه‌ها",
       "tasks": "ESP Tasks",
       "dictionary": "ESP Dictionary",
       "didYouKnow": "ESP Insights",
@@ -735,6 +737,7 @@
       "warehouse": "انبارداری و مدیریت قطعات کارخانه، پالت‌بندی، موجودی و لجستیک (ESP Warehouse)",
       "customers": "بانک اطلاعات جامع مجتمع‌های پتروشیمی، پالایشگاهی، هلدینگ‌ها و لایسنسورها (ESP Customers)",
       "projects": "تعریف، سازمان‌دهی و پیگیری پروژه‌های مهندسی.",
+      "espExperience": "بانک سوابق پروژه‌های شرکت، مشخصات فنی تجهیزات و مستندات مرجع.",
       "tasks": "مدیریت کارها، بردهای کانبان و رهگیری وظایف.",
       "dictionary": "مرجع واژگان تخصصی مهندسی، متریال و استانداردها.",
       "didYouKnow": "نکات علمی، فرمول‌های تجربی و استانداردهای صنعتی.",

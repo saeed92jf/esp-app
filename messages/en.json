@@ -116,6 +116,7 @@
       "tasks": "ESP Tasks",
       "pending": "ESP Approval",
       "projects": "ESP Projects",
+      "espExperience": "ESP Experience",
       "overview": "Overview",
       "phases": "Phases",
       "boards": "Boards",
@@ -681,6 +682,7 @@
       "customers": "ESP Customers",
       "organization": "ESP Organization",
       "projects": "ESP Projects",
+      "espExperience": "ESP Experience",
       "media": "ESP Media"
     },
     "items": {
@@ -688,6 +690,7 @@
       "ESP-Flow": "ESP Flow",
       "datasheetAI": "ESP Datasheet",
       "projects": "ESP Projects",
+      "espExperience": "ESP Experience",
       "tasks": "ESP Tasks",
       "dictionary": "ESP Dictionary",
       "didYouKnow": "ESP Insights",
@@ -735,6 +738,7 @@
       "warehouse": "Factory warehouse inventory, spare parts storage, SKUs, and supply chain logistics.",
       "customers": "Comprehensive directory of petrochemical complexes, holdings, licensed plants, and licensors.",
       "projects": "Define, organize, and track your engineering projects.",
+      "espExperience": "Company project experience list, technical specs, and reference documents.",
       "tasks": "Manage tasks, Kanban boards, and workflow progress.",
       "dictionary": "Engineering terminology, materials, and standards glossary.",
       "didYouKnow": "Engineering facts, empirical formulas, and design standards.",
