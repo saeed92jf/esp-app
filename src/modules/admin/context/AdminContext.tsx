@@ -32,7 +32,7 @@ export type AdminTab =
   | "settings";
 
 export const ADMIN_TAB_ROUTES: Record<AdminTab, string> = {
-  home: "/admin",
+  home: "/admin/user-info",
   executiveDashboard: "/admin/dashboard",
   usersTable: "/admin/users",
   orgChart: "/admin/org-chart",
@@ -98,7 +98,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   // Compute activeTab from pathname
   const activeTab: AdminTab = useMemo(() => {
-    if (!pathname) return "home";
+    if (!pathname) return "executiveDashboard";
+    if (pathname.includes("/admin/user-info")) return "home";
     if (pathname.includes("/admin/dashboard")) return "executiveDashboard";
     if (pathname.includes("/admin/users")) return "usersTable";
     if (pathname.includes("/admin/org-chart")) return "orgChart";

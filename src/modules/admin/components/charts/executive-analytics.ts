@@ -1,4 +1,5 @@
 import type { User } from "../../types/admin.types";
+import { getLocalizedDepartmentName } from "../AdminUsersTable";
 
 export type DeptCategory = "factory" | "engineering" | "admin" | "sales";
 
@@ -92,12 +93,10 @@ function classifyDeptCategory(deptName: string): DeptCategory {
 function normalizeDepartmentLabel(raw?: string): { fa: string; en: string } {
   const clean = (raw || "").trim();
   if (!clean) return { fa: "سایر واحدها", en: "Other Units" };
-  const lower = clean.toLowerCase();
-  if (lower === "engineering") return { fa: "مهندسی و طراحی", en: "Engineering & Design" };
-  if (lower === "factory" || lower === "production") {
-    return { fa: "تولید و عملیات کارخانه", en: "Factory Production & Operations" };
-  }
-  return { fa: clean, en: clean };
+  return {
+    fa: getLocalizedDepartmentName(clean, "fa"),
+    en: getLocalizedDepartmentName(clean, "en"),
+  };
 }
 
 function extractJoinYear(user: User): number | null {

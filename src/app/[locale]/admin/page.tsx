@@ -1,21 +1,10 @@
-import { getTranslations } from "next-intl/server";
-import { AdminOverviewSection } from "@/modules/admin";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata({
+export default async function AdminHomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const resolvedParams = await params;
-  const t = await getTranslations({
-    locale: resolvedParams.locale,
-    namespace: "Admin",
-  });
-  return {
-    title: `${t("title")} | ${t("userInfo")}`,
-  };
-}
-
-export default function AdminOverviewPage() {
-  return <AdminOverviewSection />;
+  const { locale } = await params;
+  redirect(`/${locale}/admin/dashboard`);
 }

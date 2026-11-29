@@ -59,8 +59,8 @@ export const ADMIN_NAV_ITEMS = [
   },
   {
     id: "home" as const,
-    href: "/admin",
-    exact: true,
+    href: "/admin/user-info",
+    exact: false,
     icon: Briefcase,
     labelKey: "userInfo",
     superAdminOnly: false,
