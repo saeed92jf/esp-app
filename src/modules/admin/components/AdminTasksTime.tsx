@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
+import type { EChartsOption } from "./charts/echarts-registry";
+import { ESP_CHART_PALETTE, getEChartsThemeTokens } from "./charts/echarts-theme";
+
+const LazyEChart = dynamic(
+  () => import("./charts/BaseEChart").then((m) => m.BaseEChart),
+  { ssr: false }
+);
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -92,6 +101,8 @@ export function AdminTasksTime({
   const t = useTranslations("Admin");
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   const [animate, setAnimate] = useState(false);
   const [allTasks, setAllTasks] = useState<NewTask[]>([]);
@@ -334,6 +345,57 @@ export function AdminTasksTime({
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto space-y-2 pe-0.5 custom-scrollbar">
+            {userTasks.length > 0 && (() => {
+              const tokens = getEChartsThemeTokens(isDark, isRtl);
+              const todoCount = userTasks.filter((tk) => tk.status === "todo" || !tk.status).length;
+              const reviewCount = userTasks.filter((tk) => tk.status === "review").length;
+              const taskChartOption: EChartsOption = {
+                backgroundColor: "transparent",
+                textStyle: { fontFamily: tokens.fontFamily },
+                tooltip: {
+                  trigger: "item",
+                  backgroundColor: tokens.tooltipBg,
+                  borderColor: tokens.tooltipBorder,
+                  textStyle: { color: tokens.tooltipText, fontFamily: tokens.fontFamily, fontSize: 11 },
+                },
+                series: [
+                  {
+                    type: "pie",
+                    radius: ["55%", "85%"],
+                    center: ["50%", "50%"],
+                    label: { show: false },
+                    itemStyle: { borderColor: tokens.cardBg, borderWidth: 1.5 },
+                    data: [
+                      { name: isRtl ? "انجام‌شده" : "Done", value: taskStats.done, itemStyle: { color: ESP_CHART_PALETTE.emerald } },
+                      { name: isRtl ? "در حال انجام" : "Active", value: taskStats.inProgress, itemStyle: { color: ESP_CHART_PALETTE.amber } },
+                      { name: isRtl ? "بازبینی" : "Review", value: reviewCount, itemStyle: { color: ESP_CHART_PALETTE.brandBlue } },
+                      { name: isRtl ? "برای انجام" : "To Do", value: todoCount, itemStyle: { color: ESP_CHART_PALETTE.slate } },
+                    ].filter((d) => d.value > 0),
+                  },
+                ],
+              };
+              return (
+                <div className="flex items-center gap-2.5 p-2 rounded-xl bg-background/70 border border-border/40 shrink-0">
+                  <div className="size-12 shrink-0">
+                    <LazyEChart option={taskChartOption} height={48} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] flex-1 min-w-0 fa-num">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold truncate">
+                      {isRtl ? `تکمیل: ${taskStats.done}` : `Done: ${taskStats.done}`}
+                    </span>
+                    <span className="text-amber-600 dark:text-amber-400 font-semibold truncate">
+                      {isRtl ? `جاری: ${taskStats.inProgress}` : `Active: ${taskStats.inProgress}`}
+                    </span>
+                    <span className="text-primary font-semibold truncate">
+                      {isRtl ? `بازبینی: ${reviewCount}` : `Review: ${reviewCount}`}
+                    </span>
+                    <span className="text-muted-foreground font-semibold truncate">
+                      {isRtl ? `انتظار: ${todoCount}` : `To Do: ${todoCount}`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
             {userTasks.length > 0 ? (
               userTasks.map((task) => {
                 const isUrgent = task.priority === "critical" || task.priority === "high";
