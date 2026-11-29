@@ -16,8 +16,6 @@ import {
   FileText,
   Filter,
   FolderKanban,
-  Layers,
-  MailCheck,
   PlusCircle,
   Send,
   SlidersHorizontal,
@@ -217,9 +215,7 @@ export function EspExperienceView() {
   const sideNavItems = useMemo(
     () => [
       { id: "experience", labelFa: "سوابق پروژه‌ها", labelEn: "Experience List", icon: Database, href: "/projects/experience" },
-      { id: "roadmap", labelFa: "نقشه راه کلی پروژه‌ها", labelEn: "Overall Roadmap", icon: Layers, href: "/projects" },
-      { id: "letters", labelFa: "مکاتبات و تایید نامه‌ها", labelEn: "Letters & Approvals", icon: MailCheck, href: "/projects/letters" },
-      { id: "create", labelFa: "ساخت پروژه جدید", labelEn: "New Project", icon: PlusCircle, href: "/projects/new" },
+      { id: "add", labelFa: "افزودن پروژه جدید", labelEn: "Add New", icon: PlusCircle, href: "/projects/new" },
     ],
     []
   );
@@ -517,10 +513,9 @@ export function EspExperienceView() {
         onToggleMenu={() => setSidebarOpen((prev) => !prev)}
         isMenuOpen={sidebarOpen}
         logoHref="/"
-        className="bg-transparent"
       />
 
-      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-0.5rem)] lg:overflow-hidden">
+      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden">
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
