@@ -504,9 +504,14 @@ export function getLocalizedDirectManagerName(
         matchedUser.fullName ||
         `${matchedUser.firstName || ""} ${matchedUser.lastName || ""}`.trim() ||
         matchedUser.name;
-      if (/[a-zA-Z]/.test(enName)) {
-        return enName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
+      const stripped = enName
+        .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
+        .replace(/\b(?:ESP-?)?\d+\b/gi, "")
+        .trim();
+      if (/[a-zA-Z]/.test(stripped)) {
+        return stripped;
       }
+      return formatPersonName(stripped, "en");
     } else {
       const faName = matchedUser.fullNameFa || matchedUser.name;
       if (faName && /[\u0600-\u06FF]/.test(faName)) {
@@ -515,9 +520,9 @@ export function getLocalizedDirectManagerName(
     }
   }
 
-  // 4. If locale is en and already in English, return cleaned
-  if (isEn && /[a-zA-Z]/.test(cleaned)) {
-    return cleaned;
+  // 4. If locale is en, return English or transliterate via formatPersonName
+  if (isEn) {
+    return /[a-zA-Z]/.test(cleaned) ? cleaned : formatPersonName(cleaned, "en");
   }
 
   return cleaned;
@@ -3502,34 +3507,38 @@ export function AdminUsersTable({
                           const isOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
 
                           return (
-                            <div className="flex items-center">
+                            <div className="flex flex-col items-start gap-0.5">
                               {isOnline ? (
-                                <span
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-2xs select-none"
-                                  title={isRtl ? "کاربر هم‌اکنون در سامانه آنلاین و فعال است" : "User is active and online in the system"}
-                                >
-                                  <span className="relative flex size-2 shrink-0">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+                                <>
+                                  <span
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-2xs select-none"
+                                    title={isRtl ? "کاربر هم‌اکنون در سامانه آنلاین و فعال است" : "User is active and online in the system"}
+                                  >
+                                    <span className="relative flex size-2 shrink-0">
+                                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                      <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+                                    </span>
+                                    <span>{t("online")}</span>
                                   </span>
-                                  <span>{t("online")}</span>
-                                  <span className="text-[11px] font-normal opacity-90 fa-num">
-                                    ({formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)})
+                                  <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 fa-num ps-1">
+                                    {formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)}
                                   </span>
-                                </span>
+                                </>
                               ) : (
-                                <span
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-muted/70 text-muted-foreground border border-border/60 select-none"
-                                  title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
-                                >
-                                  <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                                  <span>{t("offline")}</span>
+                                <>
+                                  <span
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-muted/70 text-muted-foreground border border-border/60 select-none"
+                                    title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
+                                  >
+                                    <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
+                                    <span>{t("offline")}</span>
+                                  </span>
                                   {user.lastSeenAt && (
-                                    <span className="text-[11px] opacity-80 fa-num">
-                                      ({formatLastSeen(user.lastSeenAt, isRtl)})
+                                    <span className="text-[10px] text-muted-foreground/80 fa-num ps-1">
+                                      {formatLastSeen(user.lastSeenAt, isRtl)}
                                     </span>
                                   )}
-                                </span>
+                                </>
                               )}
                             </div>
                           );
@@ -3655,121 +3664,6 @@ export function AdminUsersTable({
                                         </span>
                                       </Button>
                                     </div>
-
-                                    {/* Section 2: Set New Password Form */}
-                                    <form 
-                                      onSubmit={(e) => {
-                                        e.preventDefault();
-                                        handleSavePassword(user.id);
-                                      }}
-                                      autoComplete="off"
-                                      className="flex flex-col gap-3 pt-1"
-                                    >
-                                      {/* Hidden dummy inputs to safely absorb browser password manager autofill heuristics */}
-                                      <Input 
-                                        type="text" 
-                                        name="fake_username_prevention" 
-                                        tabIndex={-1} 
-                                        className="sr-only"
-                                        aria-hidden="true"
-                                        autoComplete="username" 
-                                      />
-                                      <Input 
-                                        type="password" 
-                                        name="fake_password_prevention" 
-                                        tabIndex={-1} 
-                                        className="sr-only"
-                                        aria-hidden="true"
-                                        autoComplete="current-password" 
-                                      />
-
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl">
-                                        <div className="space-y-1.5">
-                                          <Label htmlFor={`new_pwd_${user.id}`} className="text-xs font-medium text-foreground">
-                                            {t("newPassword")}
-                                          </Label>
-                                          <PasswordInput
-                                            id={`new_pwd_${user.id}`}
-                                            name={`new_pwd_${user.id}`}
-                                            autoComplete="new-password"
-                                            data-lpignore="true"
-                                            value={newPassword}
-                                            onChange={(e) => setNewPassword(e.target.value)}
-                                            placeholder="••••••••"
-                                            className="h-9 text-xs bg-background rounded-xl border-border/50"
-                                            dir="ltr"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label htmlFor={`confirm_pwd_${user.id}`} className="text-xs font-medium text-foreground">
-                                            {t("confirmPassword")}
-                                          </Label>
-                                          <PasswordInput
-                                            id={`confirm_pwd_${user.id}`}
-                                            name={`confirm_pwd_${user.id}`}
-                                            autoComplete="new-password"
-                                            data-lpignore="true"
-                                            value={confirmPassword}
-                                            onChange={(e) => setConfirmPassword(e.target.value)}
-                                            placeholder="••••••••"
-                                            className="h-9 text-xs bg-background rounded-xl border-border/50"
-                                            dir="ltr"
-                                          />
-                                        </div>
-                                      </div>
-
-                                      {/* Option to also email the new password upon saving */}
-                                      <div className="flex items-center gap-2 pt-1">
-                                        <Checkbox
-                                          id={`email_new_pwd_${user.id}`}
-                                          checked={sendNewPasswordEmail}
-                                          onCheckedChange={(checked) => setSendNewPasswordEmail(Boolean(checked))}
-                                        />
-                                        <label
-                                          htmlFor={`email_new_pwd_${user.id}`}
-                                          className="text-xs text-foreground cursor-pointer select-none font-medium flex items-center gap-1.5"
-                                        >
-                                          <Mail size={13} className="text-muted-foreground" />
-                                          <span>
-                                            {isPlaceholderOrMissingEmail(user.email)
-                                              ? (isRtl ? "ارسال رمز به ایمیل (بدون ایمیل سازمانی)" : "Email credentials (No corporate email)")
-                                              : (isRtl ? `ارسال رمز جدید به ایمیل کاربر (${user.email}) پس از ذخیره` : `Email new credentials to user (${user.email}) upon save`)}
-                                          </span>
-                                        </label>
-                                      </div>
-
-                                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
-                                        <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="sm"
-                                          onClick={() => setActiveAccordion(null)}
-                                          disabled={isSavingPassword || isSendingCurrentPassword}
-                                          className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                                        >
-                                          {t("cancel")}
-                                        </Button>
-                                        <Button
-                                          type="submit"
-                                          size="sm"
-                                          disabled={isSavingPassword || isSendingCurrentPassword || !newPassword.trim()}
-                                          className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white cursor-pointer shadow-xs transition-colors gap-1.5"
-                                        >
-                                          {isSavingPassword ? (
-                                            <>
-                                              <Loader2 size={13} className="animate-spin" />
-                                              <span>{isRtl ? "در حال ذخیره..." : "Saving..."}</span>
-                                            </>
-                                          ) : (
-                                            <>
-                                              <Check size={13} />
-                                              <span>{t("save")}</span>
-                                            </>
-                                          )}
-                                        </Button>
-                                      </div>
-                                    </form>
                                   </div>
                                 )}
 

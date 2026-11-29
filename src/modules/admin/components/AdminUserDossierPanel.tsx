@@ -150,13 +150,13 @@ export function getLocalizedMaritalStatus(status: string | null | undefined, chi
   const s = (status || "").toLowerCase();
   const isMarried = s === "married" || s === "متاهل" || s === "متأهل";
   const count = childrenCount ?? 0;
-  
+
   if (isEn) {
     const statusText = isMarried ? "Married" : "Single";
     const childText = count > 0 ? ` • ${count} ${count === 1 ? "child" : "children"}` : " • No children";
     return `${statusText}${childText}`;
   }
-  
+
   const statusText = isMarried ? "متأهل" : "مجرد";
   const childText = count > 0 ? ` • ${count} فرزند` : " • بدون فرزند";
   return `${statusText}${childText}`;
@@ -470,7 +470,7 @@ export function AdminUserDossierPanel({
     setIsSaving(true);
     try {
       const updates: Partial<User> = { ...formData };
-      
+
       // Auto-compute full names
       if (updates.firstNameFa || updates.lastNameFa) {
         updates.fullNameFa = `${updates.firstNameFa || ""} ${updates.lastNameFa || ""}`.trim();
@@ -535,10 +535,15 @@ export function AdminUserDossierPanel({
             />
           ) : (
             <div
-              className="size-11 rounded-2xl flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-xs"
+              className="size-11 rounded-full flex items-center justify-center font-bold text-sm text-white shrink-0 shadow-xs"
               style={{ backgroundColor: user.avatarColor || "#0284c7" }}
             >
-              {user.name ? user.name.slice(0, 2) : "ESP"}
+              {(() => {
+                const displayStr = isRtl
+                  ? user.fullNameFa || user.name || ""
+                  : user.fullName || formatPersonName(user.fullNameFa || user.name, "en") || user.name || "";
+                return displayStr ? displayStr.trim().slice(0, 2).toUpperCase() : "ESP";
+              })()}
             </div>
           )}
           <div>
