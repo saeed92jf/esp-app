@@ -118,6 +118,7 @@ interface VirtualRowProps<TData> {
   zebra: boolean;
   rowIndex: number;
   enableRowSelection: boolean;
+  pinnedOffsets: Record<string, number>;
   onRowClick?: (row: TData) => void;
 }
 
@@ -127,6 +128,7 @@ function DataGridRowInner<TData>({
   zebra,
   rowIndex,
   enableRowSelection,
+  pinnedOffsets,
   onRowClick,
 }: VirtualRowProps<TData>) {
   return (
@@ -145,20 +147,24 @@ function DataGridRowInner<TData>({
         const meta = cell.column.columnDef.meta as DataGridColumnMeta | undefined;
         const isPinned =
           meta?.pinned === "start" || (enableRowSelection && cell.column.id === "__select__");
+        const pinnedOffset = isPinned ? (pinnedOffsets[cell.column.id] ?? 0) : undefined;
 
         return (
           <td
             key={cell.id}
-            style={{ width: cell.column.getSize() }}
+            style={{
+              width: cell.column.getSize(),
+              ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
+            }}
             className={cn(
               "px-2.5 py-1.5 text-xs text-foreground truncate align-middle border-e border-border/30 last:border-e-0",
               meta?.align === "center" && "text-center",
               meta?.align === "end" && "text-end",
               (!meta?.align || meta.align === "start") && "text-start",
               isPinned &&
-                "sticky start-0 z-10 bg-background shadow-[inset_-1px_0_0_0_rgba(0,0,0,0.06)] dark:shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.08)]",
-              isPinned && zebra && rowIndex % 2 === 1 && !isSelected && "bg-muted/30",
-              isPinned && isSelected && "bg-primary/10"
+                "sticky z-10 bg-background shadow-[inset_-1px_0_0_0_rgba(0,0,0,0.08)] dark:shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.1)]",
+              isPinned && zebra && rowIndex % 2 === 1 && !isSelected && "bg-slate-50 dark:bg-slate-900",
+              isPinned && isSelected && "bg-blue-50 dark:bg-slate-800"
             )}
           >
             {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -313,7 +319,22 @@ export function DataGrid<TData>({
     }
   }, [lastVirtualIndex, rows.length, onEndReached]);
 
-  const visibleColCount = table.getVisibleLeafColumns().length;
+  const visibleLeafColumns = table.getVisibleLeafColumns();
+  const visibleColCount = visibleLeafColumns.length;
+
+  const pinnedOffsets = useMemo(() => {
+    const map: Record<string, number> = {};
+    let acc = 0;
+    for (const col of visibleLeafColumns) {
+      const meta = col.columnDef.meta as DataGridColumnMeta | undefined;
+      const isPinned = meta?.pinned === "start" || (enableRowSelection && col.id === "__select__");
+      if (isPinned) {
+        map[col.id] = acc;
+        acc += col.getSize();
+      }
+    }
+    return map;
+  }, [visibleLeafColumns, enableRowSelection]);
 
   return (
     <div
@@ -357,6 +378,7 @@ export function DataGrid<TData>({
                   const isPinned =
                     meta?.pinned === "start" ||
                     (enableRowSelection && header.column.id === "__select__");
+                  const pinnedOffset = isPinned ? (pinnedOffsets[header.column.id] ?? 0) : undefined;
                   const canSort = header.column.getCanSort();
                   const sorted = header.column.getIsSorted();
                   const sortIndex = header.column.getSortIndex();
@@ -364,13 +386,16 @@ export function DataGrid<TData>({
                   return (
                     <th
                       key={header.id}
-                      style={{ width: header.getSize() }}
+                      style={{
+                        width: header.getSize(),
+                        ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
+                      }}
                       className={cn(
                         "relative select-none px-2.5 py-2 text-[11px] font-semibold text-foreground align-top border-e border-border/40 last:border-e-0",
                         meta?.align === "center" && "text-center",
                         meta?.align === "end" && "text-end",
                         (!meta?.align || meta.align === "start") && "text-start",
-                        isPinned && "sticky start-0 z-30 bg-muted/95"
+                        isPinned && "sticky z-30 bg-slate-100 dark:bg-slate-900 shadow-[inset_-1px_0_0_0_rgba(0,0,0,0.08)] dark:shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.1)]"
                       )}
                     >
                       <div
@@ -461,6 +486,7 @@ export function DataGrid<TData>({
                       rowIndex={virtualRow.index}
                       zebra={zebra}
                       enableRowSelection={enableRowSelection}
+                      pinnedOffsets={pinnedOffsets}
                       onRowClick={onRowClick}
                     />
                   );

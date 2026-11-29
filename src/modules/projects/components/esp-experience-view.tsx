@@ -253,8 +253,20 @@ export function EspExperienceView() {
   const [sendModalOpen, setSendModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Keep globalFilterFn as a pass-through since server already searched all 96 fields
-  const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(() => true, []);
+  // Filter loaded rows immediately across all 96 fields while server fetch runs
+  const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(
+    (row, _columnId, filterValue) => {
+      const q = String(filterValue || "").trim().toLowerCase();
+      if (!q) return true;
+      for (const val of Object.values(row.original)) {
+        if (val !== null && val !== undefined && String(val).toLowerCase().includes(q)) {
+          return true;
+        }
+      }
+      return false;
+    },
+    []
+  );
 
   const buildQueryParams = useCallback(
     (offset: number, limit: number, includeMeta: boolean) => {
@@ -791,6 +803,30 @@ export function EspExperienceView() {
                   setDiameterTolerance("");
                   setSelectedFields(new Set());
                 },
+                bulkActions: (
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={handleExportCsv}
+                      className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
+                    >
+                      <Download className="size-3 text-primary" />
+                      <span>{isRtl ? "خروجی اکسل" : "Export"}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={handleCopySummary}
+                      className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
+                    >
+                      <Copy className="size-3" />
+                      <span>{isRtl ? "کپی" : "Copy"}</span>
+                    </Button>
+                  </div>
+                ),
                 extraFilters: (
                   <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
                     <span className="text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 shrink-0">
