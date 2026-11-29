@@ -47,8 +47,12 @@ export interface EspFieldDef {
 export type EspProjectRecord = Record<string, string | number>;
 
 interface ExperienceApiResponse {
-  fields: EspFieldDef[];
-  headers: string[];
+  fields?: EspFieldDef[];
+  headers?: string[];
+  fieldCounts?: Record<string, number>;
+  totalCount: number;
+  filteredCount: number;
+  hasMore: boolean;
   projects: EspProjectRecord[];
 }
 
@@ -221,9 +225,14 @@ export function EspExperienceView() {
   );
 
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [fields, setFields] = useState<EspFieldDef[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
+  const [fieldCountsMap, setFieldCountsMap] = useState<Record<string, number>>({});
   const [projects, setProjects] = useState<EspProjectRecord[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [filteredCount, setFilteredCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
 
   // Field Activity selection & tree expand state
   const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
@@ -248,51 +257,83 @@ export function EspExperienceView() {
   const [sendModalOpen, setSendModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(
-    (row, _columnId, filterValue) => {
-      const q = String(filterValue || "").trim().toLowerCase();
-      if (!q) return true;
-      for (const val of Object.values(row.original)) {
-        if (val !== null && val !== undefined && String(val).toLowerCase().includes(q)) {
-          return true;
-        }
-      }
-      return false;
+  // Keep globalFilterFn as a pass-through since server already searched all 96 fields
+  const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(() => true, []);
+
+  const buildQueryParams = useCallback(
+    (offset: number, limit: number, includeMeta: boolean) => {
+      const params = new URLSearchParams();
+      params.set("offset", String(offset));
+      params.set("limit", String(limit));
+      params.set("meta", includeMeta ? "1" : "0");
+      if (searchQuery.trim()) params.set("q", searchQuery.trim());
+      if (selectedFields.size > 0) params.set("fields", Array.from(selectedFields).join(","));
+      if (diameterTarget.trim()) params.set("diameter", diameterTarget.trim());
+      if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
+      return params.toString();
     },
-    []
+    [searchQuery, selectedFields, diameterTarget, diameterTolerance]
   );
 
+  // Server-side search, filter & initial 100-row pagination
   useEffect(() => {
-    let mounted = true;
+    const controller = new AbortController();
+    const needMeta = fields.length === 0;
     setLoading(true);
-    fetch("/api/projects/experience")
+
+    const timer = setTimeout(() => {
+      fetch(`/api/projects/experience?${buildQueryParams(0, 100, needMeta)}`, {
+        signal: controller.signal,
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
+        .then((d: ExperienceApiResponse) => {
+          if (d.fields) setFields(d.fields);
+          if (d.headers) setHeaders(d.headers);
+          if (d.fieldCounts) setFieldCountsMap(d.fieldCounts);
+          setProjects(d.projects || []);
+          setTotalCount(d.totalCount ?? 0);
+          setFilteredCount(d.filteredCount ?? 0);
+          setHasMore(Boolean(d.hasMore));
+        })
+        .catch((err) => {
+          if (err?.name === "AbortError") return;
+          toast.error(
+            isRtl
+              ? "خطا در بارگذاری اطلاعات سوابق پروژه"
+              : "Failed to load ESP Project Experience data"
+          );
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }, 120);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [buildQueryParams, fields.length, isRtl]);
+
+  const handleLoadMore = useCallback(() => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    fetch(`/api/projects/experience?${buildQueryParams(projects.length, 100, false)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
       .then((d: ExperienceApiResponse) => {
-        if (!mounted) return;
-        setFields(d.fields || []);
-        setHeaders(d.headers || []);
-        setProjects(d.projects || []);
+        setProjects((prev) => [...prev, ...(d.projects || [])]);
+        setFilteredCount(d.filteredCount ?? 0);
+        setHasMore(Boolean(d.hasMore));
       })
       .catch(() => {
-        toast.error(isRtl ? "خطا در بارگذاری اطلاعات سوابق پروژه" : "Failed to load ESP Project Experience data");
+        toast.error(isRtl ? "خطا در بارگذاری ردیف‌های بیشتر" : "Failed to load more records");
       })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-    return () => {
-      mounted = false;
-    };
-  }, [isRtl]);
+      .finally(() => setLoadingMore(false));
+  }, [loadingMore, hasMore, buildQueryParams, projects.length, isRtl]);
 
-  // Count projects per Production field
+  // Count projects per Production field (precomputed on server across all 5,705 rows)
   const fieldCounts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of projects) {
-      const prod = String(p.Production || "").trim();
-      if (prod) map.set(prod, (map.get(prod) || 0) + 1);
-    }
-    return map;
-  }, [projects]);
+    return new Map<string, number>(Object.entries(fieldCountsMap));
+  }, [fieldCountsMap]);
 
   // Group fields into tree sections + any ungrouped fields
   const groupedTree = useMemo(() => {
@@ -346,29 +387,7 @@ export function EspExperienceView() {
     });
   }, []);
 
-  // Filtered projects by Field Activity + Vessel Diameter / Tolerance
-  const filteredProjects = useMemo(() => {
-    const hasFieldFilter = selectedFields.size > 0;
-    const diaNum = Number(diameterTarget);
-    const tolNum = Number(diameterTolerance);
-    const hasDiaFilter = diameterTarget.trim() !== "" && !Number.isNaN(diaNum);
-    const tol = !Number.isNaN(tolNum) && diameterTolerance.trim() !== "" ? Math.abs(tolNum) : 0;
-
-    if (!hasFieldFilter && !hasDiaFilter) return projects;
-
-    return projects.filter((p) => {
-      if (hasFieldFilter) {
-        const prod = String(p.Production || "").trim();
-        if (!selectedFields.has(prod)) return false;
-      }
-      if (hasDiaFilter) {
-        const vd = Number(p.Vessel_Diameter);
-        if (Number.isNaN(vd)) return false;
-        if (vd < diaNum - tol || vd > diaNum + tol) return false;
-      }
-      return true;
-    });
-  }, [projects, selectedFields, diameterTarget, diameterTolerance]);
+  const filteredProjects = projects;
 
   // Active columns based on Essential mode vs TBL_ESP_Fields Column_No mapping
   const activeColumnKeys = useMemo(() => {
@@ -435,8 +454,23 @@ export function EspExperienceView() {
     });
   }, [activeColumnKeys]);
 
-  const handleExportCsv = useCallback(() => {
-    const target = selectedRows.length > 0 ? selectedRows : filteredProjects;
+  const handleExportCsv = useCallback(async () => {
+    let target = selectedRows;
+    if (target.length === 0) {
+      if (hasMore) {
+        try {
+          const res = await fetch(`/api/projects/experience?${buildQueryParams(0, 10000, false)}`);
+          if (res.ok) {
+            const d = (await res.json()) as ExperienceApiResponse;
+            target = d.projects || [];
+          }
+        } catch {
+          target = filteredProjects;
+        }
+      } else {
+        target = filteredProjects;
+      }
+    }
     if (target.length === 0) {
       toast.error(isRtl ? "رکوردی برای خروجی وجود ندارد" : "No records to export");
       return;
@@ -464,7 +498,7 @@ export function EspExperienceView() {
         ? `${target.length.toLocaleString("fa-IR")} ردیف با موفقیت دانلود شد`
         : `Exported ${target.length.toLocaleString()} records`
     );
-  }, [selectedRows, filteredProjects, activeColumnKeys, isRtl]);
+  }, [selectedRows, filteredProjects, hasMore, buildQueryParams, activeColumnKeys, isRtl]);
 
   const handleCopySummary = useCallback(() => {
     const target = selectedRows.length > 0 ? selectedRows : filteredProjects.slice(0, 50);
@@ -479,7 +513,7 @@ export function EspExperienceView() {
   }, [selectedRows, filteredProjects, isRtl]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
+    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative lg:h-[calc(100dvh-var(--footer-height))] lg:overflow-hidden">
       <AppHeader
         tag="ESP Experience"
         onToggleMenu={() => setSidebarOpen((prev) => !prev)}
@@ -488,7 +522,7 @@ export function EspExperienceView() {
         className="bg-transparent backdrop-blur-none"
       />
 
-      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height))] lg:overflow-hidden">
+      <div className="flex flex-1 min-h-0 w-full relative lg:overflow-hidden">
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -591,9 +625,27 @@ export function EspExperienceView() {
                   </h1>
                   <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
                     {isRtl
-                      ? `${filteredProjects.length.toLocaleString("fa-IR")} از ${projects.length.toLocaleString("fa-IR")} پروژه`
-                      : `${filteredProjects.length.toLocaleString()} / ${projects.length.toLocaleString()} Projects`}
+                      ? `${projects.length.toLocaleString("fa-IR")} از ${filteredCount.toLocaleString("fa-IR")} (کل: ${totalCount.toLocaleString("fa-IR")})`
+                      : `${projects.length.toLocaleString()} / ${filteredCount.toLocaleString()} (Total: ${totalCount.toLocaleString()})`}
                   </Badge>
+                  {hasMore && (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="secondary"
+                      onClick={handleLoadMore}
+                      disabled={loadingMore}
+                      className="h-5 px-2 rounded-full text-[10px] font-semibold cursor-pointer"
+                    >
+                      {loadingMore
+                        ? isRtl
+                          ? "در حال بارگذاری..."
+                          : "Loading..."
+                        : isRtl
+                        ? "بارگذاری ۱۰۰ مورد بعدی"
+                        : "Load +100"}
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -645,7 +697,7 @@ export function EspExperienceView() {
           </div>
 
           {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0 lg:overflow-hidden">
             {/* Left Pane: Field Activity Tree */}
             <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 max-h-[420px] lg:max-h-none">
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30">
