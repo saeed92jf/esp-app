@@ -242,6 +242,7 @@ export function OrganizationalChart({
             onCollapseAll={() => canvasRef.current?.collapseAll()}
             onExportPng={() => canvasRef.current?.exportPng()}
             onExportSvg={() => canvasRef.current?.exportSvg()}
+            isRtl={isRtl}
             labels={{
               zoomIn: t("zoomIn"),
               zoomOut: t("zoomOut"),

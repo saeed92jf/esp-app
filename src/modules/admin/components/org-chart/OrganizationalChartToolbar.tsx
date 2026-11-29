@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Download,
   FileCode2,
+  Image as ImageIcon,
   LocateFixed,
   Maximize2,
   Minimize2,
@@ -18,6 +19,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
@@ -44,6 +50,7 @@ export interface OrganizationalChartToolbarProps {
   onCollapseAll: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;
+  isRtl?: boolean;
   labels: {
     zoomIn: string;
     zoomOut: string;
@@ -101,8 +108,11 @@ export function OrganizationalChartToolbar({
   onCollapseAll,
   onExportPng,
   onExportSvg,
+  isRtl = false,
   labels,
 }: OrganizationalChartToolbarProps) {
+  const [exportOpen, setExportOpen] = useState(false);
+
   return (
     <TooltipProvider delayDuration={150}>
       <div className="flex items-center gap-1.5 flex-wrap">
@@ -226,19 +236,53 @@ export function OrganizationalChartToolbar({
           </Button>
         </ToolbarIconTooltip>
 
-        {/* Export PNG / SVG */}
-        <div className="flex items-center gap-0.5 p-0.5 bg-background border border-border/60 rounded-xl">
-          <ToolbarIconTooltip label={labels.exportPng}>
-            <Button type="button" variant="ghost" size="icon-xs" onClick={onExportPng} aria-label={labels.exportPng} className="size-8 rounded-lg cursor-pointer">
-              <Download className="size-3.5" />
-            </Button>
+        {/* Unified Export PNG / SVG Popover */}
+        <Popover open={exportOpen} onOpenChange={setExportOpen}>
+          <ToolbarIconTooltip label={isRtl ? "خروجی / دانلود" : "Export / Download"}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                aria-label={isRtl ? "خروجی / دانلود" : "Export / Download"}
+                className="h-9 px-2.5 rounded-xl border-border/60 bg-background gap-1 cursor-pointer"
+              >
+                <Download className="size-3.5" />
+                <ChevronDown className="size-3 opacity-60" />
+              </Button>
+            </PopoverTrigger>
           </ToolbarIconTooltip>
-          <ToolbarIconTooltip label={labels.exportSvg}>
-            <Button type="button" variant="ghost" size="icon-xs" onClick={onExportSvg} aria-label={labels.exportSvg} className="size-8 rounded-lg cursor-pointer">
-              <FileCode2 className="size-3.5" />
-            </Button>
-          </ToolbarIconTooltip>
-        </div>
+          <PopoverContent align={isRtl ? "start" : "end"} className="w-44 p-1.5 rounded-2xl">
+            <div className="flex flex-col gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setExportOpen(false);
+                  onExportPng();
+                }}
+                className="justify-start h-8 px-2.5 rounded-xl text-xs font-medium gap-2 cursor-pointer"
+              >
+                <ImageIcon className="size-3.5 text-primary" />
+                <span>{labels.exportPng}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setExportOpen(false);
+                  onExportSvg();
+                }}
+                className="justify-start h-8 px-2.5 rounded-xl text-xs font-medium gap-2 cursor-pointer"
+              >
+                <FileCode2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>{labels.exportSvg}</span>
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </TooltipProvider>
   );

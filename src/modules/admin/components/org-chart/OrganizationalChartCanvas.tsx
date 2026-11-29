@@ -6,7 +6,9 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
 } from "react";
+import { Loader2 } from "lucide-react";
 import type { OrgChart, OrgChartHierarchyNode } from "d3-org-chart";
 import type {
   OrgChartCanvasHandle,
@@ -101,6 +103,8 @@ export const OrganizationalChartCanvas = forwardRef<
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<OrgChart<OrgChartNodeData> | null>(null);
+  const [isChartReady, setIsChartReady] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const onSelectNodeRef = useRef(onSelectNode);
   const isRtlRef = useRef(isRtl);
   const nodeLabelsRef = useRef(nodeLabels);
@@ -179,14 +183,36 @@ export const OrganizationalChartCanvas = forwardRef<
         chartRef.current?.clearHighlighting();
       },
       exportPng: () => {
-        if (!chartRef.current) return;
-        const cleanup = injectComputedExportStyles(containerRef.current);
-        chartRef.current.exportImg({
-          full: true,
-          scale: 3,
-          save: true,
-        });
-        setTimeout(() => cleanup?.(), 1500);
+        if (!chartRef.current || !containerRef.current) return;
+        setIsExporting(true);
+        setTimeout(() => {
+          if (!chartRef.current || !containerRef.current) {
+            setIsExporting(false);
+            return;
+          }
+          const cleanup = injectComputedExportStyles(containerRef.current);
+          const bg =
+            window.getComputedStyle(document.documentElement).getPropertyValue("--background").trim() ||
+            "#ffffff";
+          let finished = false;
+          const finishExport = () => {
+            if (finished) return;
+            finished = true;
+            cleanup?.();
+            setIsExporting(false);
+          };
+          try {
+            chartRef.current.exportImg({
+              full: true,
+              scale: 4,
+              save: true,
+              backgroundColor: bg,
+            });
+          } catch {
+            finishExport();
+          }
+          setTimeout(finishExport, 1600);
+        }, 60);
       },
       exportSvg: () => {
         if (!chartRef.current) return;
@@ -225,7 +251,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginPair(() => spacing.compactPair)
         .rootMargin(36)
         .duration(300)
-        .initialExpandLevel(6)
+        .initialExpandLevel(0)
         .setActiveNodeCentered(false)
         .defaultFont("var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)")
         .svgWidth(containerRef.current.clientWidth || 1000)
@@ -273,6 +299,8 @@ export const OrganizationalChartCanvas = forwardRef<
           .layout(layout)
           .compact(compact)
           .render();
+
+        setIsChartReady(true);
 
         if (!hasFittedInitialRef.current) {
           hasFittedInitialRef.current = true;
@@ -370,6 +398,8 @@ export const OrganizationalChartCanvas = forwardRef<
         )
         .render();
 
+      setIsChartReady(true);
+
       if (!hasFittedInitialRef.current) {
         hasFittedInitialRef.current = true;
         setTimeout(() => {
@@ -403,6 +433,22 @@ export const OrganizationalChartCanvas = forwardRef<
 
   return (
     <div className="relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">
+      {!isChartReady && data.length > 0 && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-card/80 backdrop-blur-xs">
+          <Loader2 className="size-7 animate-spin text-primary" />
+          <span className="text-xs font-medium text-muted-foreground">
+            {isRtl ? "در حال بارگذاری چارت سازمانی..." : "Loading organizational chart..."}
+          </span>
+        </div>
+      )}
+      {isExporting && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 bg-background/70 backdrop-blur-xs">
+          <Loader2 className="size-6 animate-spin text-primary" />
+          <span className="text-xs font-semibold text-foreground">
+            {isRtl ? "در حال آماده‌سازی خروجی باکیفیت..." : "Generating high-resolution PNG..."}
+          </span>
+        </div>
+      )}
       {data.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground pointer-events-none">
           {emptyLabel}
