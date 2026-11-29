@@ -30,7 +30,7 @@ export function ChartCard({
   return (
     <Card
       className={cn(
-        "rounded-2xl border-border/60 bg-card/85 backdrop-blur-md shadow-xs overflow-hidden flex flex-col",
+        "p-0 gap-0 rounded-2xl border-border/60 bg-card/85 backdrop-blur-md shadow-xs overflow-hidden flex flex-col",
         className
       )}
     >

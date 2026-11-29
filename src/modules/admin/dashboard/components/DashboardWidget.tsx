@@ -25,7 +25,7 @@ export const DashboardWidget = React.memo(function DashboardWidget({
   return (
     <Card
       className={cn(
-        "h-full w-full rounded-2xl border-border/60 bg-card/85 backdrop-blur-md shadow-xs overflow-hidden flex flex-col transition-shadow",
+        "h-full w-full p-0 gap-0 rounded-2xl border-border/60 bg-card/85 backdrop-blur-md shadow-xs overflow-hidden flex flex-col transition-shadow",
         isEditing &&
           "ring-1 ring-primary/35 border-primary/40 shadow-md"
       )}

@@ -28,7 +28,6 @@ import {
   Activity,
   KeyRound,
   Radar,
-  Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -85,7 +84,6 @@ export function AdminOverviewSection() {
     users,
     selectedUser,
     setSelectedUser,
-    setUserToEdit,
     availableModules,
   } = useAdmin();
 
@@ -103,7 +101,7 @@ export function AdminOverviewSection() {
     const updateHeight = () => {
       const h = el.clientHeight;
       if (h > 200) {
-        const computed = Math.max(36, Math.floor((h - 9 * 10) / 10));
+        const computed = Math.max(36, Math.floor((h - 9 * 10 - 6) / 10));
         setDynamicRowHeight((prev) => (prev === computed ? prev : computed));
       }
     };
@@ -325,15 +323,6 @@ export function AdminOverviewSection() {
       ),
     [moduleCoverage.granted, moduleCoverage.total, isDark, isRtl]
   );
-
-  const handleNavigateToUserAccess = useCallback(() => {
-    setUserToEdit(selectedUser);
-    if (selectedUser?.id) {
-      router.push(`/admin/config?userId=${selectedUser.id}`);
-    } else {
-      router.push("/admin/config");
-    }
-  }, [router, selectedUser, setUserToEdit]);
 
   const handleSave = useCallback(async () => {
     try {
@@ -580,30 +569,17 @@ export function AdminOverviewSection() {
                 </div>
               </div>
 
-              {/* Profile Completeness & Quick Action */}
-              <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 shrink-0">
-                <div className="flex-1 min-w-0 flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-muted-foreground font-medium">
-                      {isRtl ? "تکمیل پرونده" : "Profile Completeness"}
-                    </span>
-                    <span className="font-bold text-primary fa-num">
-                      {formatChartNumber(profileCompletenessPct, isRtl)}%
-                    </span>
-                  </div>
-                  <Progress value={profileCompletenessPct} className="h-1.5" />
+              {/* Profile Completeness */}
+              <div className="pt-2 border-t border-border/40 flex flex-col gap-1 shrink-0">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-muted-foreground font-medium">
+                    {isRtl ? "تکمیل پرونده" : "Profile Completeness"}
+                  </span>
+                  <span className="font-bold text-primary fa-num">
+                    {formatChartNumber(profileCompletenessPct, isRtl)}%
+                  </span>
                 </div>
-
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  onClick={handleNavigateToUserAccess}
-                  className="h-7 px-2.5 rounded-lg text-[10px] font-semibold gap-1 shrink-0 cursor-pointer"
-                >
-                  <Settings className="size-3 text-primary" />
-                  <span>{isRtl ? "پیکربندی" : "Config"}</span>
-                </Button>
+                <Progress value={profileCompletenessPct} className="h-1.5" />
               </div>
             </div>
           );
@@ -807,15 +783,6 @@ export function AdminOverviewSection() {
                         {formatChartNumber(moduleCoverage.total, isRtl)}
                       </span>
                     </div>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={handleNavigateToUserAccess}
-                      className="h-6 px-2 rounded-lg text-[10px] cursor-pointer esp-rgl-no-drag"
-                    >
-                      {isRtl ? "تنظیم" : "Edit"}
-                    </Button>
                   </div>
 
                   <div className="flex-1 min-h-0 overflow-y-auto flex flex-wrap gap-1 content-start custom-scrollbar">
@@ -844,7 +811,6 @@ export function AdminOverviewSection() {
       accessTab,
       activityTab,
       dailyActivityOption,
-      handleNavigateToUserAccess,
       heatmapData,
       isRtl,
       locale,
@@ -909,7 +875,7 @@ export function AdminOverviewSection() {
           </Button>
         </div>
       ) : (
-        <div ref={gridWrapperRef} className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+        <div ref={gridWrapperRef} className="flex-1 min-h-0 p-0.5 overflow-y-auto lg:overflow-hidden">
           <DashboardGrid
             layouts={layouts}
             activeWidgets={activeWidgets}
