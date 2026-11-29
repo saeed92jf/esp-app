@@ -316,8 +316,11 @@ export function DataGrid<TData>({
       {/* Virtualized Scroll Container */}
       <div
         ref={scrollContainerRef}
-        style={{ height }}
-        className="relative w-full overflow-auto"
+        style={height === "100%" ? undefined : { height }}
+        className={cn(
+          "relative w-full overflow-auto",
+          height === "100%" && "flex-1 min-h-0"
+        )}
       >
         <table
           style={{ width: table.getCenterTotalSize() }}

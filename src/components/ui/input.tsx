@@ -91,6 +91,9 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
       [handleStep, clearHold]
     );
 
+    const isNumber = type === "number";
+    const hasFullWidth = typeof className === "string" && /\bw-full\b/.test(className);
+
     const inputElement = (
       <input
         ref={innerRef}
@@ -99,14 +102,15 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         disabled={disabled}
         readOnly={readOnly}
         data-slot="input"
+        dir={isNumber ? "ltr" : props.dir}
         className={cn(
           "border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-focus-ring focus-visible:ring-1 focus-visible:ring-focus-ring disabled:bg-muted/50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:bg-black dark:disabled:bg-muted/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-10 w-full min-w-0 rounded-lg border bg-white text-foreground px-2.5 py-1 text-sm font-medium transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-          type === "number" &&
-            "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none pe-8 min-w-[4.5rem]",
+          isNumber &&
+            "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none pr-7 min-w-[4.5rem] tabular-nums",
           className
         )}
         onWheel={(e) => {
-          if (type === "number") {
+          if (isNumber) {
             (e.target as HTMLElement).blur();
           }
           onWheel?.(e);
@@ -115,14 +119,20 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
       />
     );
 
-    if (type !== "number") {
+    if (!isNumber) {
       return inputElement;
     }
 
     return (
-      <div className="relative flex items-center w-full min-w-[4.5rem]">
+      <div
+        dir="ltr"
+        className={cn(
+          "relative items-center min-w-[4.5rem]",
+          hasFullWidth ? "flex w-full" : "inline-flex w-fit"
+        )}
+      >
         {inputElement}
-        <div className="absolute end-1 inset-y-0 flex flex-col justify-center items-center w-4 select-none pointer-events-auto py-1">
+        <div className="absolute right-1 inset-y-0 flex flex-col justify-center items-center w-4 select-none pointer-events-auto py-1">
           <button
             type="button"
             tabIndex={-1}

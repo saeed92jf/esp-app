@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useLocale } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import {
   CheckSquare,
@@ -15,11 +16,15 @@ import {
   FileText,
   Filter,
   FolderKanban,
+  Layers,
+  MailCheck,
+  PlusCircle,
   Send,
   SlidersHorizontal,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { DataGrid, type DataGridColumnMeta } from "@/components/ui/data-grid";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -178,6 +183,18 @@ const DOC_REF_KEYS = [
 export function EspExperienceView() {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const router = useRouter();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const sideNavItems = useMemo(
+    () => [
+      { id: "experience", labelFa: "سوابق پروژه‌ها", labelEn: "Experience List", icon: Database, href: "/projects/experience" },
+      { id: "roadmap", labelFa: "نقشه راه کلی پروژه‌ها", labelEn: "Overall Roadmap", icon: Layers, href: "/projects" },
+      { id: "letters", labelFa: "مکاتبات و تایید نامه‌ها", labelEn: "Letters & Approvals", icon: MailCheck, href: "/projects/letters" },
+      { id: "create", labelFa: "ساخت پروژه جدید", labelEn: "New Project", icon: PlusCircle, href: "/projects/new" },
+    ],
+    []
+  );
 
   const [loading, setLoading] = useState(true);
   const [fields, setFields] = useState<EspFieldDef[]>([]);
@@ -418,80 +435,175 @@ export function EspExperienceView() {
   }, [selectedRows, filteredProjects, isRtl]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <AppHeader tag="ESP Experience" />
+    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
+      <AppHeader
+        tag="ESP Experience"
+        onToggleMenu={() => setSidebarOpen((prev) => !prev)}
+        isMenuOpen={sidebarOpen}
+        logoHref="/"
+        className="bg-transparent backdrop-blur-none"
+      />
 
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-3 sm:px-5 py-3 flex flex-col gap-3">
-        {/* Compact Top Heading */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-card/85 border border-border/60 shadow-2xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20">
-              <Database className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
-                  {isRtl ? "بانک سوابق پروژه‌های شرکت (ESP Experience List)" : "ESP Project Experience List"}
-                </h1>
-                <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
-                  {isRtl
-                    ? `${filteredProjects.length.toLocaleString("fa-IR")} از ${projects.length.toLocaleString("fa-IR")} پروژه`
-                    : `${filteredProjects.length.toLocaleString()} / ${projects.length.toLocaleString()} Projects`}
-                </Badge>
+      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height))] lg:overflow-hidden">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Collapsible Side Menu */}
+        <aside
+          className={cn(
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-4",
+            "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
+            sidebarOpen
+              ? "w-60 translate-x-0 opacity-100 shadow-xl md:shadow-none"
+              : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
+          )}
+        >
+          <TooltipProvider>
+            <nav
+              className={cn(
+                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
+                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
+              )}
+            >
+              {sideNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.id === "experience";
+                const label = isRtl ? item.labelFa : item.labelEn;
+
+                const btn = (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onMouseEnter={() => router.prefetch(item.href)}
+                    onFocus={() => router.prefetch(item.href)}
+                    onClick={() => {
+                      if (typeof window !== "undefined" && window.innerWidth < 768) {
+                        setSidebarOpen(false);
+                      }
+                    }}
+                    className={cn(
+                      "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
+                      sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
+                      isActive
+                        ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
+                        : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
+                    )}
+                    aria-label={label}
+                  >
+                    <div className="size-[42px] shrink-0 flex items-center justify-center">
+                      <Icon
+                        className={cn(
+                          "size-5 shrink-0 transition-colors duration-150",
+                          isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
+                        )}
+                      />
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                        isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
+                        sidebarOpen
+                          ? "opacity-100 max-w-[165px] pe-3 ps-1"
+                          : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </Link>
+                );
+
+                if (!sidebarOpen) {
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>{btn}</TooltipTrigger>
+                      <TooltipContent side={isRtl ? "left" : "right"} className="text-xs font-medium">
+                        {label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
+                return btn;
+              })}
+            </nav>
+          </TooltipProvider>
+        </aside>
+
+        <main className="flex-1 min-w-0 min-h-0 w-full max-w-[1680px] mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5 lg:overflow-hidden">
+          {/* Compact Top Heading */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-card/85 border border-border/60 shadow-2xs shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20">
+                <Database className="size-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
+                    {isRtl ? "بانک سوابق پروژه‌های شرکت (ESP Experience List)" : "ESP Project Experience List"}
+                  </h1>
+                  <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
+                    {isRtl
+                      ? `${filteredProjects.length.toLocaleString("fa-IR")} از ${projects.length.toLocaleString("fa-IR")} پروژه`
+                      : `${filteredProjects.length.toLocaleString()} / ${projects.length.toLocaleString()} Projects`}
+                  </Badge>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Mode Switch: Essential (No Horizontal Scroll) vs Field Columns */}
-            <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Mode Switch: Essential (No Horizontal Scroll) vs Field Columns */}
+              <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={columnMode === "essential" ? "default" : "ghost"}
+                  onClick={() => setColumnMode("essential")}
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+                >
+                  {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={columnMode === "field" ? "default" : "ghost"}
+                  onClick={() => setColumnMode("field")}
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+                >
+                  {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
+                </Button>
+              </div>
+
               <Button
                 type="button"
-                size="xs"
-                variant={columnMode === "essential" ? "default" : "ghost"}
-                onClick={() => setColumnMode("essential")}
-                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+                size="sm"
+                variant="outline"
+                onClick={handleExportCsv}
+                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
+                <Download className="size-3.5 text-primary" />
+                <span>{isRtl ? "دریافت لیست سوابق" : "Take Experience List"}</span>
               </Button>
+
               <Button
                 type="button"
-                size="xs"
-                variant={columnMode === "field" ? "default" : "ghost"}
-                onClick={() => setColumnMode("field")}
-                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+                size="sm"
+                onClick={() => setSendModalOpen(true)}
+                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
               >
-                {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
+                <Send className="size-3.5" />
+                <span>{isRtl ? "ارسال لیست سوابق" : "Send Experience List"}</span>
               </Button>
             </div>
-
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleExportCsv}
-              className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-            >
-              <Download className="size-3.5 text-primary" />
-              <span>{isRtl ? "دریافت لیست سوابق" : "Take Experience List"}</span>
-            </Button>
-
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setSendModalOpen(true)}
-              className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-            >
-              <Send className="size-3.5" />
-              <span>{isRtl ? "ارسال لیست سوابق" : "Send Experience List"}</span>
-            </Button>
           </div>
-        </div>
 
-        {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
-          {/* Left Pane: Field Activity Tree */}
-          <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden max-h-[680px]">
+          {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
+            {/* Left Pane: Field Activity Tree */}
+            <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 max-h-[420px] lg:max-h-none">
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30">
               <div className="flex items-center gap-1.5">
                 <CheckSquare className="size-3.5 text-primary" />
@@ -585,11 +697,12 @@ export function EspExperienceView() {
           </aside>
 
           {/* Right Pane: Project List DataGrid */}
-          <section className="lg:col-span-9 xl:col-span-10 min-w-0 flex flex-col">
+          <section className="lg:col-span-9 xl:col-span-10 min-w-0 min-h-0 flex flex-col">
             <DataGrid
               data={filteredProjects}
               columns={columns}
-              height={595}
+              height="100%"
+              className="flex-1 min-h-[420px] lg:min-h-0"
               dir={isRtl ? "rtl" : "ltr"}
               loading={loading}
               onRowClick={(row) => setDetailRow(row)}
@@ -605,27 +718,25 @@ export function EspExperienceView() {
                   setSelectedFields(new Set());
                 },
                 extraFilters: (
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1">
+                  <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
+                    <span className="text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 shrink-0">
                       <SlidersHorizontal className="size-3" />
-                      {isRtl ? "قطر مخزن / تلورانس (mm):" : "Vessel Diameter ± Tol (mm):"}
+                      {isRtl ? "قطر مخزن ± تلورانس (mm):" : "Vessel Diameter ± Tol (mm):"}
                     </span>
                     <Input
                       type="number"
                       value={diameterTarget}
                       onChange={(e) => setDiameterTarget(e.target.value)}
                       placeholder="5000"
-                      className="h-8 w-20 text-xs rounded-lg bg-background"
-                      dir="ltr"
+                      className="h-8 w-24 text-xs rounded-lg bg-background"
                     />
-                    <span className="text-xs text-muted-foreground">±</span>
+                    <span className="text-xs text-muted-foreground shrink-0">±</span>
                     <Input
                       type="number"
                       value={diameterTolerance}
                       onChange={(e) => setDiameterTolerance(e.target.value)}
                       placeholder="500"
-                      className="h-8 w-20 text-xs rounded-lg bg-background"
-                      dir="ltr"
+                      className="h-8 w-24 text-xs rounded-lg bg-background"
                     />
                   </div>
                 ),
@@ -634,6 +745,7 @@ export function EspExperienceView() {
           </section>
         </div>
       </main>
+      </div>
 
       {/* Row Click Modal: Full Project Technical Dossier (All non-empty columns without horizontal scroll) */}
       <Dialog open={Boolean(detailRow)} onOpenChange={(o) => !o && setDetailRow(null)}>
