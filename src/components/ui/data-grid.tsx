@@ -55,6 +55,7 @@ export interface DataGridProps<TData> {
   onSelectionChange?: (selectedRows: TData[]) => void;
   globalFilterFn?: FilterFn<TData>;
   onGlobalFilterChange?: (value: string) => void;
+  onEndReached?: () => void;
   getRowId?: (originalRow: TData, index: number) => string;
   className?: string;
 }
@@ -191,6 +192,7 @@ export function DataGrid<TData>({
   onSelectionChange,
   globalFilterFn,
   onGlobalFilterChange: onGlobalFilterChangeExternal,
+  onEndReached,
   getRowId,
   className,
 }: DataGridProps<TData>) {
@@ -302,6 +304,14 @@ export function DataGrid<TData>({
   const paddingTop = virtualRows.length > 0 ? virtualRows[0].start : 0;
   const paddingBottom =
     virtualRows.length > 0 ? totalSize - virtualRows[virtualRows.length - 1].end : 0;
+
+  const lastVirtualIndex = virtualRows.length > 0 ? virtualRows[virtualRows.length - 1].index : -1;
+  useEffect(() => {
+    if (!onEndReached || rows.length === 0 || lastVirtualIndex < 0) return;
+    if (lastVirtualIndex >= rows.length - 20) {
+      onEndReached();
+    }
+  }, [lastVirtualIndex, rows.length, onEndReached]);
 
   const visibleColCount = table.getVisibleLeafColumns().length;
 

@@ -275,14 +275,14 @@ export function EspExperienceView() {
     [searchQuery, selectedFields, diameterTarget, diameterTolerance]
   );
 
-  // Server-side search, filter & initial 100-row pagination
+  // Server-side search, filter & initial 200-row pagination (seamless infinite virtualization)
   useEffect(() => {
     const controller = new AbortController();
     const needMeta = fields.length === 0;
     setLoading(true);
 
     const timer = setTimeout(() => {
-      fetch(`/api/projects/experience?${buildQueryParams(0, 100, needMeta)}`, {
+      fetch(`/api/projects/experience?${buildQueryParams(0, 200, needMeta)}`, {
         signal: controller.signal,
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
@@ -317,18 +317,16 @@ export function EspExperienceView() {
   const handleLoadMore = useCallback(() => {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
-    fetch(`/api/projects/experience?${buildQueryParams(projects.length, 100, false)}`)
+    fetch(`/api/projects/experience?${buildQueryParams(projects.length, 200, false)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
       .then((d: ExperienceApiResponse) => {
         setProjects((prev) => [...prev, ...(d.projects || [])]);
         setFilteredCount(d.filteredCount ?? 0);
         setHasMore(Boolean(d.hasMore));
       })
-      .catch(() => {
-        toast.error(isRtl ? "خطا در بارگذاری ردیف‌های بیشتر" : "Failed to load more records");
-      })
+      .catch(() => {})
       .finally(() => setLoadingMore(false));
-  }, [loadingMore, hasMore, buildQueryParams, projects.length, isRtl]);
+  }, [loadingMore, hasMore, buildQueryParams, projects.length]);
 
   // Count projects per Production field (precomputed on server across all 5,705 rows)
   const fieldCounts = useMemo(() => {
@@ -513,16 +511,16 @@ export function EspExperienceView() {
   }, [selectedRows, filteredProjects, isRtl]);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative lg:h-[calc(100dvh-var(--footer-height))] lg:overflow-hidden">
+    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
       <AppHeader
         tag="ESP Experience"
         onToggleMenu={() => setSidebarOpen((prev) => !prev)}
         isMenuOpen={sidebarOpen}
         logoHref="/"
-        className="bg-transparent backdrop-blur-none"
+        className="bg-transparent"
       />
 
-      <div className="flex flex-1 min-h-0 w-full relative lg:overflow-hidden">
+      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-0.5rem)] lg:overflow-hidden">
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -625,27 +623,9 @@ export function EspExperienceView() {
                   </h1>
                   <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
                     {isRtl
-                      ? `${projects.length.toLocaleString("fa-IR")} از ${filteredCount.toLocaleString("fa-IR")} (کل: ${totalCount.toLocaleString("fa-IR")})`
-                      : `${projects.length.toLocaleString()} / ${filteredCount.toLocaleString()} (Total: ${totalCount.toLocaleString()})`}
+                      ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} پروژه`
+                      : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Projects`}
                   </Badge>
-                  {hasMore && (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="secondary"
-                      onClick={handleLoadMore}
-                      disabled={loadingMore}
-                      className="h-5 px-2 rounded-full text-[10px] font-semibold cursor-pointer"
-                    >
-                      {loadingMore
-                        ? isRtl
-                          ? "در حال بارگذاری..."
-                          : "Loading..."
-                        : isRtl
-                        ? "بارگذاری ۱۰۰ مورد بعدی"
-                        : "Load +100"}
-                    </Button>
-                  )}
                 </div>
               </div>
             </div>
@@ -803,6 +783,7 @@ export function EspExperienceView() {
               loading={loading}
               globalFilterFn={allFieldsGlobalFilterFn}
               onGlobalFilterChange={setSearchQuery}
+              onEndReached={handleLoadMore}
               onRowClick={(row) => setDetailRow(row)}
               onSelectionChange={setSelectedRows}
               getRowId={(row, idx) => String(row.ID ?? idx)}
