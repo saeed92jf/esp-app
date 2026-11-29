@@ -1,12 +1,13 @@
 // src/modules/admin/components/AdminActivities.tsx
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Activity, Sparkles } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useTheme } from "next-themes";
 import { User } from "../types/admin.types";
+import type { ChartContainerSize } from "./charts/BaseEChart";
 import type { EChartsOption } from "./charts/echarts-registry";
 import {
   ESP_CHART_PALETTE,
@@ -335,12 +336,23 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
 
   const data = serverData || fallbackData;
 
-  const heatmapOption = useMemo<EChartsOption>(() => {
+  const heatmapOption = useCallback((size: ChartContainerSize): EChartsOption => {
     const t = getEChartsThemeTokens(isDark, isRtl);
     const xLabels = DAYS_CONFIG.map((d) => (isRtl ? d.shortFa : d.shortEn));
     // Reverse slots so 06-08 is at the top and 18-06 is at the bottom
     const orderedSlots = [...TIME_SLOTS].reverse();
     const yLabels = orderedSlots.map((s) => (isRtl ? s.labelFa : s.label));
+
+    const yAxisWidth = 38;
+    const xAxisHeight = 20;
+    const availW = Math.max(120, size.width - yAxisWidth - 16);
+    const availH = Math.max(110, size.height - xAxisHeight - 8);
+    const cellSize = Math.max(14, Math.floor(Math.min(availW / 7, availH / 7)));
+    const gridW = cellSize * 7;
+    const gridH = cellSize * 7;
+    const extraX = Math.max(0, Math.floor((size.width - yAxisWidth - gridW) / 2));
+    const gridLeft = isRtl ? extraX : yAxisWidth + extraX;
+    const gridTop = Math.max(4, Math.floor((size.height - xAxisHeight - gridH) / 2));
 
     const seriesData: Array<{
       value: [number, number, number];
@@ -390,7 +402,7 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
           itemStyle: {
             color: cellColor,
             borderColor: cell?.isCurrent && !isFuture ? ESP_CHART_PALETTE.emerald : t.cardBg,
-            borderWidth: cell?.isCurrent && !isFuture ? 2 : 1.5,
+            borderWidth: cell?.isCurrent && !isFuture ? 2.5 : 3.5,
           },
         });
       });
@@ -401,6 +413,7 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
       textStyle: { fontFamily: t.fontFamily, color: t.textPrimary },
       tooltip: {
         position: "top",
+        confine: true,
         backgroundColor: t.tooltipBg,
         borderColor: t.tooltipBorder,
         textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
@@ -426,10 +439,10 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
         },
       },
       grid: {
-        top: 6,
-        bottom: 22,
-        left: isRtl ? 12 : 42,
-        right: isRtl ? 42 : 12,
+        top: gridTop,
+        left: gridLeft,
+        width: gridW,
+        height: gridH,
       },
       xAxis: {
         type: "category",
@@ -437,7 +450,7 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
         splitArea: { show: false },
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: t.textMuted, fontSize: 10 },
+        axisLabel: { color: t.textMuted, fontSize: 9.5, interval: 0 },
       },
       yAxis: {
         type: "category",
@@ -446,14 +459,14 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
         splitArea: { show: false },
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: t.textMuted, fontSize: 9.5 },
+        axisLabel: { color: t.textMuted, fontSize: 9, interval: 0 },
       },
       series: [
         {
           name: isRtl ? "ساعات آنلاین" : "Online Hours",
           type: "heatmap",
           data: seriesData,
-          itemStyle: { borderRadius: 4 },
+          itemStyle: { borderRadius: 5 },
           emphasis: {
             itemStyle: {
               shadowBlur: 6,

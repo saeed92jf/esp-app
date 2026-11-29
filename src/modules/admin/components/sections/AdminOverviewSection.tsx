@@ -379,19 +379,19 @@ export function AdminOverviewSection() {
             <div className="h-full p-3 flex flex-col justify-between gap-2.5 overflow-y-auto custom-scrollbar">
               {/* Top Identity Header */}
               <div className="flex items-start gap-3 pb-2.5 border-b border-border/40">
-                <div className="relative size-12 rounded-2xl shrink-0 bg-primary/10 border border-primary/25 flex items-center justify-center overflow-hidden">
+                <div className="relative size-12 rounded-full shrink-0 bg-primary/10 border border-primary/25 ring-2 ring-primary/15 ring-offset-2 ring-offset-card shadow-sm flex items-center justify-center">
                   {selectedUser.avatar ? (
                     <img
                       src={selectedUser.avatar}
                       alt={displayName}
-                      className="size-full object-cover"
+                      className="size-full rounded-full object-cover"
                     />
                   ) : (
                     <span className="text-base font-bold text-primary">{initials}</span>
                   )}
                   <span
                     className={cn(
-                      "absolute bottom-0.5 end-0.5 size-2.5 rounded-full border-2 border-card",
+                      "absolute bottom-0 end-0 size-3 rounded-full border-2 border-card",
                       isInactive
                         ? "bg-rose-500"
                         : isOnline

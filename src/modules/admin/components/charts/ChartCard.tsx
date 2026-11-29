@@ -34,10 +34,10 @@ export function ChartCard({
         className
       )}
     >
-      <CardHeader className="px-3 py-1.5 border-b border-border/40 flex flex-row items-center justify-between gap-2 space-y-0 shrink-0 min-h-0">
+      <CardHeader className="px-2.5 py-2 border-b border-border/40 flex flex-row items-center justify-between gap-2 space-y-0 shrink-0 min-h-0">
         <div className="flex items-center gap-2 min-w-0" title={subtitle}>
           {Icon && (
-            <div className="size-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
+            <div className="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
               <Icon className="size-3.5" />
             </div>
           )}

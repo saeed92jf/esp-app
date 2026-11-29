@@ -225,7 +225,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-3.5 h-full flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
                     <UserCheck className="size-4" />
                   </div>
                   <div>
@@ -263,7 +263,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-3.5 h-full flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20">
+                  <div className="size-8 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 shrink-0">
                     <MapPin className="size-4" />
                   </div>
                   <div>
@@ -299,7 +299,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-3.5 h-full flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20">
+                  <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
                     <ShieldCheck className="size-4" />
                   </div>
                   <div>
@@ -335,7 +335,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-3.5 h-full flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                  <div className="size-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
                     <Briefcase className="size-4" />
                   </div>
                   <div>
