@@ -77,7 +77,9 @@ export function DashboardGrid({
           }}
           onLayoutChange={(_current, allLayouts) => {
             onLayoutsChange(allLayouts);
+            handleResizeStop();
           }}
+          onResize={handleResizeStop}
           onResizeStop={handleResizeStop}
           className="esp-rgl-grid"
         >
