@@ -2,6 +2,35 @@
 import type { MaterialFormRecord } from "../types";
 
 /**
+ * Unified bilingual combo labels shared across ProductCodingView,
+ * FormAndMaterialCodingView, and CodingWorkbench.
+ */
+export const CODING_COMBO_LABELS = {
+  product: {
+    productionCategory: { en: "Production Category", fa: "دسته تولید (Production Category)" },
+    internalProduct: { en: "Internal Product", fa: "محصول داخلی (Internal Product)" },
+    productType: { en: "Product Type", fa: "نوع محصول (Product Type)" },
+    shape: { en: "Shape", fa: "شکل هندسی (Shape)" },
+    type: { en: "Type", fa: "تیپ ساختار (Type)" },
+    liftHoleSize: { en: "Lift / Hole Size", fa: "سایز سوراخ / لیفت (Lift / Hole Size)" },
+    techSpec: { en: "Tech Spec / MTO", fa: "مشخصه فنی / MTO (Tech Spec)" },
+  },
+  form: {
+    generalForm: { en: "General Form", fa: "فرم کلان (General Form)" },
+    categoryForm: { en: "Category Form", fa: "دسته فرم (Category Form)" },
+    subForm: { en: "Sub Form", fa: "زیرفرم (Sub Form)" },
+  },
+  material: {
+    basicMaterial: { en: "Basic Material", fa: "متریال پایه (Basic Material)" },
+    subMaterial: { en: "Sub Material", fa: "زیرگروه متریال (Sub Material)" },
+    materialGroup: { en: "Material Group", fa: "گروه متریال (Material Group)" },
+    specification: { en: "Specification (SPEC)", fa: "استاندارد (SPEC)" },
+    grade: { en: "Grade", fa: "گرید (GRADE)" },
+    class: { en: "Class", fa: "کلاس (CLASS)" },
+  },
+} as const;
+
+/**
  * Normalizes a material's FORM string (which may be compound, e.g. "Plate, Sheet and Strip")
  * into individual lowercase tokens for accurate Form <-> Material linking.
  */

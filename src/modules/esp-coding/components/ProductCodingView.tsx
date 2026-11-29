@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
 import { CodeGenerationResult, ProductTreeCombination } from "../types";
+import { CODING_COMBO_LABELS } from "../utils/coding-standards";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 
 function naturalCompare(a: string, b: string): number {
@@ -571,30 +572,30 @@ export function ProductCodingView() {
     {
       id: "cat" as const,
       num: 1,
-      labelFa: "رده تولید (Category)",
-      labelEn: "Production Category",
+      labelFa: CODING_COMBO_LABELS.product.productionCategory.fa,
+      labelEn: CODING_COMBO_LABELS.product.productionCategory.en,
       value: selectedCategory,
       options: categoryOptions,
-      placeholderFa: "انتخاب رده تولید...",
-      placeholderEn: "Select Category...",
+      placeholderFa: "انتخاب دسته تولید...",
+      placeholderEn: "Select Production Category...",
       disabled: false,
     },
     {
       id: "ip" as const,
       num: 2,
-      labelFa: "محصول داخلی (Internal Product)",
-      labelEn: "Internal Product",
+      labelFa: CODING_COMBO_LABELS.product.internalProduct.fa,
+      labelEn: CODING_COMBO_LABELS.product.internalProduct.en,
       value: selectedInternalProduct,
       options: internalProductOptions,
-      placeholderFa: selectedCategory ? "انتخاب محصول داخلی..." : "ابتدا رده تولید را انتخاب کنید...",
-      placeholderEn: selectedCategory ? "Select Internal Product..." : "Select Category first...",
+      placeholderFa: selectedCategory ? "انتخاب محصول داخلی..." : "ابتدا دسته تولید را انتخاب کنید...",
+      placeholderEn: selectedCategory ? "Select Internal Product..." : "Select Production Category first...",
       disabled: !selectedCategory || internalProductOptions.length === 0,
     },
     {
       id: "pt" as const,
       num: 3,
-      labelFa: "نوع محصول (Product Type)",
-      labelEn: "Product Type",
+      labelFa: CODING_COMBO_LABELS.product.productType.fa,
+      labelEn: CODING_COMBO_LABELS.product.productType.en,
       value: selectedProductType,
       options: productTypeOptions,
       placeholderFa: selectedInternalProduct ? "انتخاب نوع محصول..." : "ابتدا محصول داخلی را انتخاب کنید...",
@@ -604,60 +605,60 @@ export function ProductCodingView() {
     {
       id: "shape" as const,
       num: 4,
-      labelFa: dynamicTitles.p1 || "شکل هندسی (Shape)",
-      labelEn: dynamicTitles.p1 || "Shape",
+      labelFa: CODING_COMBO_LABELS.product.shape.fa,
+      labelEn: CODING_COMBO_LABELS.product.shape.en,
       value: selectedShape,
       options: shapeOptions,
       placeholderFa: selectedProductType
-        ? dynamicTitles.p1 ? `انتخاب ${dynamicTitles.p1}...` : "انتخاب شکل هندسی..."
+        ? dynamicTitles.p1 ? `انتخاب (${dynamicTitles.p1})...` : "انتخاب شکل هندسی..."
         : "ابتدا نوع محصول را انتخاب کنید...",
       placeholderEn: selectedProductType
-        ? dynamicTitles.p1 ? `Select ${dynamicTitles.p1}...` : "Select Shape..."
+        ? dynamicTitles.p1 ? `Select (${dynamicTitles.p1})...` : "Select Shape..."
         : "Select Product Type first...",
       disabled: !selectedProductType || shapeOptions.length === 0,
     },
     {
       id: "type" as const,
       num: 5,
-      labelFa: dynamicTitles.p2 || "تیپ ساختار (Type)",
-      labelEn: dynamicTitles.p2 || "Type",
+      labelFa: CODING_COMBO_LABELS.product.type.fa,
+      labelEn: CODING_COMBO_LABELS.product.type.en,
       value: selectedType,
       options: typeOptions,
       placeholderFa: selectedShape
-        ? dynamicTitles.p2 ? `انتخاب ${dynamicTitles.p2}...` : "انتخاب تیپ..."
+        ? dynamicTitles.p2 ? `انتخاب (${dynamicTitles.p2})...` : "انتخاب تیپ ساختار..."
         : "ابتدا مرحله قبل را انتخاب کنید...",
       placeholderEn: selectedShape
-        ? dynamicTitles.p2 ? `Select ${dynamicTitles.p2}...` : "Select Type..."
+        ? dynamicTitles.p2 ? `Select (${dynamicTitles.p2})...` : "Select Type..."
         : "Select previous step first...",
       disabled: !selectedShape || typeOptions.length === 0,
     },
     {
       id: "lift" as const,
       num: 6,
-      labelFa: dynamicTitles.p3 || "سایز سوراخکاری / لیفت (Lift)",
-      labelEn: dynamicTitles.p3 || "Lift / Hole Size",
+      labelFa: CODING_COMBO_LABELS.product.liftHoleSize.fa,
+      labelEn: CODING_COMBO_LABELS.product.liftHoleSize.en,
       value: selectedLiftSize,
       options: liftSizeOptions,
       placeholderFa: selectedType
-        ? dynamicTitles.p3 ? `انتخاب ${dynamicTitles.p3}...` : "انتخاب سایز/لیفت..."
+        ? dynamicTitles.p3 ? `انتخاب (${dynamicTitles.p3})...` : "انتخاب سایز سوراخ / لیفت..."
         : "ابتدا مرحله قبل را انتخاب کنید...",
       placeholderEn: selectedType
-        ? dynamicTitles.p3 ? `Select ${dynamicTitles.p3}...` : "Select Lift / Hole Size..."
+        ? dynamicTitles.p3 ? `Select (${dynamicTitles.p3})...` : "Select Lift / Hole Size..."
         : "Select previous step first...",
       disabled: !selectedType || liftSizeOptions.length === 0,
     },
     {
       id: "thk" as const,
       num: 7,
-      labelFa: dynamicTitles.p4 || "ضخامت متریال (Thickness)",
-      labelEn: dynamicTitles.p4 || "Thickness (mm)",
+      labelFa: CODING_COMBO_LABELS.product.techSpec.fa,
+      labelEn: CODING_COMBO_LABELS.product.techSpec.en,
       value: selectedThickness,
       options: thicknessOptions,
       placeholderFa: selectedLiftSize
-        ? dynamicTitles.p4 ? `انتخاب ${dynamicTitles.p4}...` : "انتخاب ضخامت..."
+        ? dynamicTitles.p4 ? `انتخاب (${dynamicTitles.p4})...` : "انتخاب مشخصه فنی / MTO..."
         : "ابتدا مرحله قبل را انتخاب کنید...",
       placeholderEn: selectedLiftSize
-        ? dynamicTitles.p4 ? `Select ${dynamicTitles.p4}...` : "Select Thickness..."
+        ? dynamicTitles.p4 ? `Select (${dynamicTitles.p4})...` : "Select Tech Spec / MTO..."
         : "Select previous step first...",
       disabled: !selectedLiftSize || thicknessOptions.length === 0,
     },

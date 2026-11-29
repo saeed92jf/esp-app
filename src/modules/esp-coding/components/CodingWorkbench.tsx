@@ -35,7 +35,7 @@ import {
   queryMaterialCascadingOptions,
   queryProductCascadingOptions,
 } from "@/lib/coding-engine";
-import { parseDefaultDetailForms, tokenizeMaterialForm } from "@/modules/esp-coding/utils/coding-standards";
+import { CODING_COMBO_LABELS, parseDefaultDetailForms, tokenizeMaterialForm } from "@/modules/esp-coding/utils/coding-standards";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import type { CodingDataset } from "@/types/coding";
 
@@ -447,13 +447,13 @@ export function CodingWorkbench() {
 
           <div className="space-y-2.5">
             {[
-              { label: "Production Category", val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: "Internal Product", val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: "Product Type", val: prodType, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: "Shape", val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: "Type", val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
-              { label: "Lift / Hole Size", val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
-              { label: "Thickness", val: thk, opts: prodQuery.thicknesses, onChange: setThk },
+              { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en, val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en, val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en, val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
@@ -537,9 +537,9 @@ export function CodingWorkbench() {
 
           <div className="space-y-2.5">
             {[
-              { label: "General Form", val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
-              { label: "Category Form", val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
-              { label: "Sub Form", val: subForm, opts: formQuery.subForms, onChange: setSubForm },
+              { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en, val: subForm, opts: formQuery.subForms, onChange: setSubForm },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
@@ -630,12 +630,12 @@ export function CodingWorkbench() {
 
           <div className="space-y-2.5">
             {[
-              { label: "Basic Material", val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: "Sub Material", val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: "Material Group", val: groupMat, opts: matQuery.materialGroups, onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: "Specification (SPEC)", val: spec, opts: matQuery.specs, onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); } },
-              { label: "Grade", val: grade, opts: matQuery.grades, onChange: (v: string) => { setGrade(v); setClassVal(""); } },
-              { label: "Class", val: classVal, opts: matQuery.classes, onChange: setClassVal },
+              { label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en, val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en, val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.materialGroup.fa : CODING_COMBO_LABELS.material.materialGroup.en, val: groupMat, opts: matQuery.materialGroups, onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en, val: spec, opts: matQuery.specs, onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en, val: grade, opts: matQuery.grades, onChange: (v: string) => { setGrade(v); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en, val: classVal, opts: matQuery.classes, onChange: setClassVal },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
