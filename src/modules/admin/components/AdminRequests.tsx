@@ -1114,34 +1114,98 @@ ${req.description || "بدون توضیحات تکمیلی"}
   const PrevArrow = isRtl ? ArrowRight : ArrowLeft;
 
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar p-2 sm:p-4 lg:p-6 w-full max-w-[1720px] 2xl:max-w-[1840px] mx-auto">
-      {/* ─── 2-Column Responsive Workspace (Matches New User Config Layout) ─── */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* ======================================================== */}
-        {/* MAIN COLUMN: STAGES & APPROVAL PIPELINE (LEFT IN EN, RIGHT IN FA) */}
-        {/* ======================================================== */}
-        <div className="xl:col-span-8 flex flex-col gap-5">
-          {/* Header Card */}
-          <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="text-xl sm:text-2xl font-extrabold flex items-center gap-2.5 text-foreground tracking-tight">
-                <div className="size-11 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
-                  <ShieldAlert className="size-6" />
+    <div className="h-full overflow-y-auto custom-scrollbar p-2 sm:p-4 lg:p-6 w-full max-w-[1280px] mx-auto">
+      <div className="flex flex-col gap-5">
+        {/* ─── Unified Top Header & Applicants Queue ─── */}
+        <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
+                <ShieldAlert className="size-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight truncate">
+                    {t("tabReqTitle")}
+                  </h2>
+                  <span
+                    className={cn(
+                      "text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0",
+                      isRtl && "fa-num"
+                    )}
+                  >
+                    {t("requestsQueue")}: {metrics.total}
+                  </span>
                 </div>
-                <span>{t("tabReqTitle")}</span>
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {t("tabReqDesc")}
-              </p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {t("tabReqDesc")}
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Compact 4 Status Filter Pills */}
+              <div className={cn("flex items-center gap-1 p-1 rounded-xl bg-background/60 border border-border/40", isRtl && "fa-num")}>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("all")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
+                    statusFilter === "all"
+                      ? "bg-primary/15 text-primary shadow-2xs ring-1 ring-primary/25"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span>{t("reqFilterAll")}</span>
+                  <span className="font-extrabold">{metrics.total}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("pending")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
+                    statusFilter === "pending"
+                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 shadow-2xs ring-1 ring-amber-500/25"
+                      : "text-amber-600/80 dark:text-amber-400/80 hover:bg-amber-500/10"
+                  )}
+                >
+                  <span>{t("statPendingAdmin")}</span>
+                  <span className="font-extrabold">{metrics.pending}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("active")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
+                    statusFilter === "active"
+                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-2xs ring-1 ring-emerald-500/25"
+                      : "text-emerald-600/80 dark:text-emerald-400/80 hover:bg-emerald-500/10"
+                  )}
+                >
+                  <span>{t("statApproved")}</span>
+                  <span className="font-extrabold">{metrics.active}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("rejected")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
+                    statusFilter === "rejected"
+                      ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 shadow-2xs ring-1 ring-rose-500/25"
+                      : "text-rose-600/80 dark:text-rose-400/80 hover:bg-rose-500/10"
+                  )}
+                >
+                  <span>{t("statRejected")}</span>
+                  <span className="font-extrabold">{metrics.rejected}</span>
+                </button>
+              </div>
+
               {onRefresh && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={onRefresh}
-                  className="h-9 px-3.5 text-xs rounded-xl gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
+                  className="h-8 px-3 text-xs rounded-xl gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
                 >
                   <RotateCw className="size-3.5" />
                   <span>{t("refreshBtn")}</span>
@@ -1149,6 +1213,121 @@ ${req.description || "بدون توضیحات تکمیلی"}
               )}
             </div>
           </div>
+
+          {/* Horizontal Applicants Queue Strip */}
+          {filteredRequests.length === 0 ? (
+            <div className="py-4 text-center text-xs text-muted-foreground italic bg-background/40 rounded-2xl border border-border/30">
+              {t("noRequestsFound")}
+            </div>
+          ) : (
+            <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 custom-scrollbar">
+              {filteredRequests.map((req) => {
+                const isSelected = selectedReqId === req.id;
+                return (
+                  <div
+                    key={req.id}
+                    onClick={() => setSelectedReqId(req.id)}
+                    className={cn(
+                      "min-w-[235px] max-w-[265px] shrink-0 p-2.5 rounded-2xl border transition-all cursor-pointer select-none flex flex-col gap-1.5 relative",
+                      isSelected
+                        ? "bg-background border-primary shadow-xs ring-1 ring-primary/20"
+                        : "bg-background/60 border-border/40 hover:border-border hover:bg-background"
+                    )}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={cn("relative rounded-full flex items-center justify-center p-[2px] shrink-0", getRoleRingClass(req.role))}>
+                        <Avatar className="size-8 rounded-full border border-background">
+                          <AvatarFallback
+                            className="text-white text-[11px] font-bold rounded-full"
+                            style={{ backgroundColor: (req as any).avatarColor || "#0284c7" }}
+                          >
+                            {req.name ? req.name.charAt(0) : "؟"}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <span className="font-bold text-xs text-foreground truncate leading-tight">
+                          {req.requestType === "service_request" && req.title
+                            ? req.title
+                            : getReqDisplayName(req) || req.email.split("@")[0]}
+                        </span>
+                        <span
+                          className="text-[10px] text-muted-foreground font-mono truncate mt-0.5"
+                          dir="ltr"
+                        >
+                          {req.email}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteRequest(req.id, req.name);
+                        }}
+                        className="size-6 rounded-lg text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
+                        title={isRtl ? "حذف کامل از صف" : "Delete from Queue"}
+                      >
+                        <Trash2 className="size-3" />
+                      </Button>
+                    </div>
+
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {req.requestType === "service_request" ? (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0">
+                          <Sparkles className="size-2.5" />
+                          <span>{isRtl ? "درخواست سازمانی" : "Service"}</span>
+                        </span>
+                      ) : req.requestType === "edit_profile" ? (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1 shrink-0">
+                          <UserCog className="size-2.5" />
+                          <span>{isRtl ? "ویرایش" : "Edit"}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[9.5px] font-medium px-1.5 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20 shrink-0">
+                          {isRtl ? "ثبت‌نام" : "Signup"}
+                        </span>
+                      )}
+
+                      {req.status === "pending" && (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                          {t("statusPendingHr")}
+                        </span>
+                      )}
+                      {req.status === "approved" && (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          {isRtl ? "تأیید و ارجاع" : "Dispatched"}
+                        </span>
+                      )}
+                      {req.status === "hr_approved" && (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                          {t("statusHrApproved")}
+                        </span>
+                      )}
+                      {req.status === "active" && (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          {t("statusActive")}
+                        </span>
+                      )}
+                      {req.status === "rejected" && (
+                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                          {t("statusRejected")}
+                        </span>
+                      )}
+
+                      {req.department && (
+                        <span className="text-[9.5px] text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded-md border border-border/30 truncate max-w-[90px]">
+                          {t.has(`departments.${req.department}`) ? t(`departments.${req.department}`) : req.department}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
           {!reviewData ? (
             <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-12 text-center shadow-xs space-y-3">
               <CheckCircle2 className="size-10 text-muted-foreground/50 mx-auto" />
@@ -3669,301 +3848,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
         </div>
       )}
     </div>
-
-        {/* ======================================================== */}
-        {/* SIDE COLUMN: TAGS, SEARCH & APPLICANTS QUEUE (RIGHT IN EN, LEFT IN FA) */}
-        {/* ======================================================== */}
-        <div className="xl:col-span-4 flex flex-col gap-4">
-          {/* Applicants Queue Box with Integrated Status Row */}
-          <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-4 sm:p-5 shadow-xs space-y-3.5">
-            {/* Header: Title & Total Count */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <Users className="size-4 text-primary" />
-                <span className="font-bold text-sm text-foreground">
-                  {t("requestsQueue")}
-                </span>
-              </div>
-              <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20", isRtl && "fa-num")}>
-                {metrics.total}
-              </span>
-            </div>
-
-            {/* Compact 4 Status Cards in a Single Row */}
-            <div className={cn("grid grid-cols-4 gap-1.5", isRtl && "fa-num")}>
-              {/* All */}
-              <div
-                onClick={() => setStatusFilter("all")}
-                className={cn(
-                  "py-2 px-1 rounded-xl border text-center transition-all cursor-pointer select-none flex flex-col items-center justify-center min-w-0",
-                  statusFilter === "all"
-                    ? "bg-primary/15 border-primary/40 shadow-xs ring-1 ring-primary/20"
-                    : "bg-background/60 border-border/40 hover:bg-background"
-                )}
-                title={t("reqFilterAll")}
-              >
-                <span className="text-[10px] text-muted-foreground font-medium truncate w-full px-0.5">
-                  {t("reqFilterAll")}
-                </span>
-                <span className="text-sm sm:text-base font-extrabold text-foreground leading-tight mt-0.5">
-                  {metrics.total}
-                </span>
-              </div>
-
-              {/* Pending */}
-              <div
-                onClick={() => setStatusFilter("pending")}
-                className={cn(
-                  "py-2 px-1 rounded-xl border text-center transition-all cursor-pointer select-none flex flex-col items-center justify-center min-w-0",
-                  statusFilter === "pending"
-                    ? "bg-amber-500/15 border-amber-500/40 shadow-xs ring-1 ring-amber-500/20"
-                    : "bg-amber-500/5 border-amber-500/20 hover:bg-amber-500/10"
-                )}
-                title={t("statPendingAdmin")}
-              >
-                <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium truncate w-full px-0.5">
-                  {t("statPendingAdmin")}
-                </span>
-                <span className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 leading-tight mt-0.5">
-                  {metrics.pending}
-                </span>
-              </div>
-
-              {/* Approved */}
-              <div
-                onClick={() => setStatusFilter("active")}
-                className={cn(
-                  "py-2 px-1 rounded-xl border text-center transition-all cursor-pointer select-none flex flex-col items-center justify-center min-w-0",
-                  statusFilter === "active"
-                    ? "bg-emerald-500/15 border-emerald-500/40 shadow-xs ring-1 ring-emerald-500/20"
-                    : "bg-emerald-500/5 border-emerald-500/20 hover:bg-emerald-500/10"
-                )}
-                title={t("statApproved")}
-              >
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium truncate w-full px-0.5">
-                  {t("statApproved")}
-                </span>
-                <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">
-                  {metrics.active}
-                </span>
-              </div>
-
-              {/* Rejected */}
-              <div
-                onClick={() => setStatusFilter("rejected")}
-                className={cn(
-                  "py-2 px-1 rounded-xl border text-center transition-all cursor-pointer select-none flex flex-col items-center justify-center min-w-0",
-                  statusFilter === "rejected"
-                    ? "bg-rose-500/15 border-rose-500/40 shadow-xs ring-1 ring-rose-500/20"
-                    : "bg-rose-500/5 border-rose-500/20 hover:bg-rose-500/10"
-                )}
-                title={t("statRejected")}
-              >
-                <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium truncate w-full px-0.5">
-                  {t("statRejected")}
-                </span>
-                <span className="text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400 leading-tight mt-0.5">
-                  {metrics.rejected}
-                </span>
-              </div>
-            </div>
-
-            {/* Requests List Cards */}
-            <div className="flex flex-col gap-2.5 max-h-[640px] overflow-y-auto pe-1 scrollbar-thin">
-              {filteredRequests.length === 0 ? (
-                <div className="py-8 text-center text-xs text-muted-foreground italic">
-                  {t("noRequestsFound")}
-                </div>
-              ) : (
-                filteredRequests.map((req) => {
-                  const isSelected = selectedReqId === req.id;
-
-                  return (
-                    <div
-                      key={req.id}
-                      onClick={() => setSelectedReqId(req.id)}
-                      className={cn(
-                        "p-3.5 rounded-2xl border transition-all cursor-pointer select-none flex flex-col gap-2 relative",
-                        isSelected
-                          ? "bg-background border-primary shadow-xs ring-1 ring-primary/20"
-                          : "bg-background/60 border-border/40 hover:border-border hover:bg-background"
-                      )}
-                    >
-                      {/* Top Row: Avatar + Full Name (No truncation or squishing!) */}
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={cn("relative rounded-full flex items-center justify-center p-[2px] shrink-0", getRoleRingClass(req.role))}>
-                          <Avatar className="size-9 rounded-full border border-background">
-                            <AvatarFallback 
-                              className="text-white text-xs font-bold rounded-full"
-                              style={{ backgroundColor: (req as any).avatarColor || "#0284c7" }}
-                            >
-                              {req.name ? req.name.charAt(0) : "؟"}
-                            </AvatarFallback>
-                          </Avatar>
-                        </div>
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <span className="font-bold text-xs sm:text-sm text-foreground break-words leading-tight">
-                            {req.requestType === "service_request" && req.title
-                              ? req.title
-                              : getReqDisplayName(req) || req.email.split("@")[0]}
-                          </span>
-                          <span
-                            className="text-[11px] text-muted-foreground font-mono truncate mt-0.5"
-                            dir="ltr"
-                          >
-                            {req.requestType === "service_request"
-                              ? `${getReqDisplayName(req) || req.name || req.email.split("@")[0]} • ${req.email}`
-                              : req.email}
-                          </span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteRequest(req.id, req.name);
-                          }}
-                          className="size-7 rounded-lg text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
-                          title={isRtl ? "حذف کامل از صف" : "Delete from Queue"}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-
-                      {/* Middle Row: Tags brought DOWN below the name! */}
-                      <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                        {/* Request Type Tag */}
-                        {req.requestType === "service_request" ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0 shadow-2xs">
-                            <Sparkles className="size-3" />
-                            <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
-                          </span>
-                        ) : req.requestType === "edit_profile" ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1 shrink-0 shadow-2xs">
-                            <UserCog className="size-3" />
-                            <span>{isRtl ? "ویرایش مشخصات" : "Profile Edit"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20 flex items-center gap-1 shrink-0">
-                            <span>{isRtl ? "ثبت‌نام جدید" : "Registration"}</span>
-                          </span>
-                        )}
-                        {/* Status Badge */}
-                        {req.status === "pending" && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1 shrink-0">
-                            <UserCheck className="size-3" />
-                            <span>{t("statusPendingHr")}</span>
-                          </span>
-                        )}
-                        {req.status === "approved" && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0">
-                            <CheckCircle2 className="size-3" />
-                            <span>{isRtl ? "تأیید و ارجاع شده" : "Approved & Dispatched"}</span>
-                          </span>
-                        )}
-                        {req.status === "hr_approved" && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center gap-1 shrink-0">
-                            <ShieldCheck className="size-3" />
-                            <span>{t("statusHrApproved")}</span>
-                          </span>
-                        )}
-                        {req.status === "active" && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0">
-                            <CheckCircle2 className="size-3" />
-                            <span>{t("statusActive")}</span>
-                          </span>
-                        )}
-                        {req.status === "rejected" && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center gap-1 shrink-0">
-                            <UserX className="size-3" />
-                            <span>{t("statusRejected")}</span>
-                          </span>
-                        )}
-
-                        {/* Company Badge */}
-                        {(() => {
-                          const comp = getCompanyFromEmail(req.email);
-                          return (
-                            <span
-                              className={cn(
-                                "px-1.5 py-0.5 rounded-full font-bold text-[9px] border shrink-0 flex items-center gap-1",
-                                comp.id === "npceram"
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                  : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
-                              )}
-                            >
-                              <span>{isRtl ? comp.nameFa : comp.nameEn}</span>
-                            </span>
-                          );
-                        })()}
-
-                        {/* Department Tag */}
-                        {req.department && (
-                          <span className="text-[10px] text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/30 truncate max-w-[130px]">
-                            {t.has(`departments.${req.department}`) ? t(`departments.${req.department}`) : req.department}
-                          </span>
-                        )}
-
-                        {/* Role Badge */}
-                        <span
-                          className={cn(
-                            "text-[10px] px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 font-medium",
-                            req.role === "admin"
-                              ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20 font-bold"
-                              : req.role === "manager"
-                              ? "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20 font-bold"
-                              : req.role === "engineer"
-                              ? "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
-                              : req.role === "staff"
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                              : req.role === "customer"
-                              ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                              : "bg-primary/10 text-primary border-primary/20"
-                          )}
-                        >
-                          {req.role === "superadmin" || req.role === "admin" ? (
-                            <ShieldAlert className="size-3 shrink-0" />
-                          ) : req.role === "dept_admin" || req.role === "manager" ? (
-                            <Users className="size-3 shrink-0" />
-                          ) : req.role === "office_admin" ? (
-                            <Building2 className="size-3 shrink-0" />
-                          ) : req.role === "engineer" ? (
-                            <Briefcase className="size-3 shrink-0" />
-                          ) : (
-                            <UserCheck className="size-3 shrink-0" />
-                          )}
-                          <span>
-                            {req.role === "superadmin" ? t("roleSuperadmin") :
-                             req.role === "dept_admin" ? t("roleDeptAdmin") :
-                             req.role === "office_admin" ? t("roleOfficeAdmin") :
-                             req.role === "admin" ? t("roleAdmin") :
-                             req.role === "manager" ? t("roleManager") :
-                             req.role === "engineer" ? t("roleEngineer") :
-                             req.role === "staff" ? t("roleStaff") :
-                             req.role === "customer" ? t("roleCustomer") :
-                             t("roleUser")}
-                          </span>
-                        </span>
-                      </div>
-
-                      {/* Bottom Row: Submission Date */}
-                      <div className={cn("flex items-center justify-between text-[10px] text-muted-foreground pt-1.5 border-t border-border/30", isRtl && "fa-num")}>
-                        <span className="text-[10px] text-muted-foreground">
-                          {isRtl ? "تاریخ ثبت درخواست:" : "Requested:"}
-                        </span>
-                        <span className="font-mono text-[10px]">
-                          {formatRequestSubmissionDate(req.requestedAt, isRtl)}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* ─── Fullscreen Lightbox Modal ─────────────────────────────── */}
       {lightboxDoc && (

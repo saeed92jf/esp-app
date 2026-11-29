@@ -329,7 +329,7 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
   };
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-[1600px] mx-auto pb-8 gap-4 font-sans animate-in fade-in duration-150">
+    <div className="flex flex-col flex-1 w-full max-w-[1280px] mx-auto pb-8 gap-4 font-sans animate-in fade-in duration-150">
       {/* ── Top Header Banner ── */}
       <div className="bg-card border border-border/50 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">

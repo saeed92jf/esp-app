@@ -174,7 +174,7 @@ export function AdminModuleRequestsView({
   }, [requests, activeFilter, searchQuery]);
 
   return (
-    <div className="w-full flex flex-col gap-4">
+    <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-4">
       {/* Top Banner & Header */}
       <div className="bg-background/80 dark:bg-card border border-border/50 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
