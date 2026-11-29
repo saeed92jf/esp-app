@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
 import { CodeGenerationResult, ProductTreeCombination } from "../types";
+import { CodingGuideDialog } from "./CodingGuideDialog";
 
 function naturalCompare(a: string, b: string): number {
   const numA = parseFloat(a);
@@ -700,6 +701,8 @@ export function ProductCodingView() {
               <span>{isRtl ? "رمزگشایی با کد (حالت معکوس)" : "Reverse Lookup"}</span>
             </button>
           </div>
+
+          <CodingGuideDialog defaultTab="product" triggerClassName="h-8 text-xs" />
 
           <Button
             type="button"

@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
 import { CodingAuditLog, RegisteredProduct } from "../types";
+import { CodingGuideDialog } from "./CodingGuideDialog";
 
 export function CodingWorkspace() {
   const router = useRouter();
@@ -112,6 +113,7 @@ export function CodingWorkspace() {
                 <span>{t("workspace.exploreMaterials")}</span>
               </Link>
             </Button>
+            <CodingGuideDialog defaultTab="product" size="default" />
           </div>
         </div>
       </Card>

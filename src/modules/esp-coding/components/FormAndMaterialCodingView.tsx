@@ -43,6 +43,14 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
 import { MaterialFormRecord, MaterialCodingCombination } from "../types";
+import {
+  computeFormDimensionCode,
+  doesMaterialMatchFormTokens,
+  normalizeMaterialCodeForLookup,
+  parseDefaultDetailForms,
+  validateFlatFormDimensions,
+} from "../utils/coding-standards";
+import { CodingGuideDialog } from "./CodingGuideDialog";
 
 function naturalCompare(a: string, b: string): number {
   const numA = parseFloat(a);
@@ -426,64 +434,27 @@ export function FormAndMaterialCodingView({
     };
   }, [selectedGeneralForm, selectedCategoryForm, isLengthMode, isRtl]);
 
-  // Code generation for Form dimensions
+  // Code generation for Form dimensions (dynamic across all 9 General Forms)
   const formDimensionCode = useMemo(() => {
-    const gf = selectedGeneralForm;
-    const cf = selectedCategoryForm;
-
-    if (gf === "Flat Form") {
-      if (cf === "Perforated Sheet") {
-        return `${pitchTypeCode}${holeSizeCode}${pitchSizeCode}`;
-      }
-
-      const t = parseFloat(thkValue) || 10.0;
-      const tCode = String(Math.round(t * 10)).padStart(3, "0");
-      const w = parseInt(widthValue, 10) || 1500;
-      const wCode = String(w).padStart(4, "0");
-      if (!isLengthMode) {
-        return `${tCode}${wCode}C`;
-      }
-      const l = parseInt(lengthValue, 10) || 6000;
-      const lCode = String(l).padStart(5, "0");
-      return `${tCode}${wCode}${lCode}`;
-    }
-
-    if (gf === "Forge Form" && cf === "Standard Flange") {
-      const npsMap: Record<string, string> = {
-        "1/2\"": "04",
-        "3/4\"": "05",
-        "1\"": "06",
-        "1.5\"": "08",
-        "2\"": "10",
-        "3\"": "12",
-        "4\"": "14",
-        "6\"": "16",
-        "8\"": "18",
-        "10\"": "20",
-        "12\"": "22",
-      };
-      const nCode = npsMap[specDim1] || "04";
-      const tCode = specDim2.includes("Welding Neck") ? "16" : "01";
-      const cCode = specDim3.includes("300") ? "13" : specDim3.includes("600") ? "14" : "12";
-      return `${nCode}${tCode}${cCode}`;
-    }
-
-    if (gf === "Cylinder Form" && cf === "Pipe") {
-      return "150506000";
-    }
-
-    if (gf === "Fitting Form") {
-      return "040590";
-    }
-
-    if (gf === "Connection Form") {
-      return "0101080";
-    }
-
-    return "100150006000";
+    return computeFormDimensionCode({
+      generalForm: selectedGeneralForm,
+      categoryForm: selectedCategoryForm,
+      subForm: selectedSubForm,
+      thkValue,
+      widthValue,
+      lengthValue,
+      isLengthMode,
+      pitchTypeCode,
+      holeSizeCode,
+      pitchSizeCode,
+      specDim1,
+      specDim2,
+      specDim3,
+    });
   }, [
     selectedGeneralForm,
     selectedCategoryForm,
+    selectedSubForm,
     pitchTypeCode,
     holeSizeCode,
     pitchSizeCode,
@@ -495,6 +466,37 @@ export function FormAndMaterialCodingView({
     specDim2,
     specDim3,
   ]);
+
+  // Flat Form boundary validation (Plate vs Flat Bar vs Sheet vs Strip)
+  const flatFormValidation = useMemo(() => {
+    if (
+      selectedGeneralForm !== "Flat Form" ||
+      selectedCategoryForm === "Perforated Sheet"
+    ) {
+      return { isValid: true };
+    }
+    return validateFlatFormDimensions(
+      selectedSubForm,
+      parseFloat(thkValue),
+      parseFloat(widthValue)
+    );
+  }, [selectedGeneralForm, selectedCategoryForm, selectedSubForm, thkValue, widthValue]);
+
+  // Auto-prefill DefaultDetailForms when Sub_Form changes
+  useEffect(() => {
+    if (!currentFormRecord) return;
+    const defaults = parseDefaultDetailForms(currentFormRecord);
+    if (defaults.length === 0) return;
+    if (selectedGeneralForm === "Flat Form" && selectedCategoryForm !== "Perforated Sheet") {
+      if (defaults[0]) setThkValue(defaults[0]);
+      if (defaults[1]) setWidthValue(defaults[1]);
+      if (defaults[2]) setLengthValue(defaults[2]);
+    } else if (selectedGeneralForm !== "Flat Form" && selectedCategoryForm !== "Standard Flange") {
+      if (defaults[0]) setSpecDim1(defaults[0]);
+      if (defaults[1]) setSpecDim2(defaults[1]);
+      if (defaults[2]) setSpecDim3(defaults[2]);
+    }
+  }, [currentFormRecord, selectedGeneralForm, selectedCategoryForm]);
 
   const generatedFormCode = useMemo(() => {
     return `R${generalFormCode}${categoryFormCode}${subFormCode}-${formDimensionCode}`;
@@ -517,14 +519,9 @@ export function FormAndMaterialCodingView({
       return materials;
     }
 
-    const filtered = materials.filter((m) => {
-      const mForm = (m.form || "").trim().toLowerCase();
-      if (!mForm || mForm === "--") return true;
-
-      return allowableFormTokens.some(
-        (tok) => mForm.includes(tok) || tok.includes(mForm)
-      );
-    });
+    const filtered = materials.filter((m) =>
+      doesMaterialMatchFormTokens(m.form, allowableFormTokens)
+    );
 
     return filtered.length > 0 ? filtered : materials;
   }, [materials, filterMaterialByForm, allowableFormTokens]);
@@ -1070,9 +1067,9 @@ export function FormAndMaterialCodingView({
     const clean = code.trim().toUpperCase().replace(/[^M0-9\-]/g, "");
     setReverseMatCodeInput(clean);
 
-    const cleanNoHyphen = clean.replace(/-/g, "");
+    const cleanNoHyphen = normalizeMaterialCodeForLookup(clean);
     const match = materials.find((m) => {
-      const mClean = m.materialCode.replace(/-/g, "").toUpperCase();
+      const mClean = normalizeMaterialCodeForLookup(m.materialCode);
       return mClean === cleanNoHyphen;
     });
 
@@ -1396,6 +1393,8 @@ export function FormAndMaterialCodingView({
             </button>
           </div>
 
+          <CodingGuideDialog defaultTab="form" triggerClassName="h-8 text-xs" />
+
           <Button
             type="button"
             variant="outline"
@@ -1478,15 +1477,43 @@ export function FormAndMaterialCodingView({
           {/* ============================================================ */}
           <Card className="p-5 sm:p-6 rounded-2xl border-border/50 bg-card shadow-xs flex flex-col gap-4 relative overflow-hidden group">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-border/30 pb-3">
+            <div className="flex items-center justify-between border-b border-border/30 pb-3 flex-wrap gap-2">
               <span className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
                 <Shapes className="size-4.5 text-primary" />
                 <span>{isRtl ? "کدگذاری فرم قطعه (Form Coding)" : "Form & Geometry Coding"}</span>
               </span>
-              <Badge variant="outline" className="text-[10px] font-mono px-2 py-0.5">
-                {isRtl ? "استاندارد مرجع:" : "Ref:"} {formReference}
-              </Badge>
+              <div className="flex items-center gap-1.5">
+                {currentFormRecord?.mtoFormat && (
+                  <Badge variant="secondary" className="text-[10px] font-mono px-2 py-0.5">
+                    MTO: {currentFormRecord.mtoFormat}
+                  </Badge>
+                )}
+                <Badge variant="outline" className="text-[10px] font-mono px-2 py-0.5">
+                  {isRtl ? "استاندارد مرجع:" : "Ref:"} {formReference}
+                </Badge>
+              </div>
             </div>
+
+            {codingMode === "forward" && !flatFormValidation.isValid && (
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 flex-wrap text-xs">
+                <span className="text-amber-800 dark:text-amber-200 font-medium">
+                  {isRtl ? flatFormValidation.messageFa : flatFormValidation.messageEn}
+                </span>
+                {flatFormValidation.suggestedSubForm && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelectedSubForm(flatFormValidation.suggestedSubForm!)}
+                    className="h-7 px-2.5 text-[11px] rounded-lg border-amber-500/40 bg-background hover:bg-amber-500/10 cursor-pointer"
+                  >
+                    {isRtl
+                      ? `تبدیل به ${flatFormValidation.suggestedSubForm}`
+                      : `Switch to ${flatFormValidation.suggestedSubForm}`}
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* Live Form Code Preview (Character tiles) */}
             {codingMode === "reverse" ? (
