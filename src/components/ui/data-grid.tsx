@@ -11,6 +11,7 @@ import {
   useReactTable,
   type ColumnDef,
   type ColumnFiltersState,
+  type FilterFn,
   type Row,
   type RowSelectionState,
   type SortingState,
@@ -52,6 +53,8 @@ export interface DataGridProps<TData> {
   >;
   onRowClick?: (row: TData) => void;
   onSelectionChange?: (selectedRows: TData[]) => void;
+  globalFilterFn?: FilterFn<TData>;
+  onGlobalFilterChange?: (value: string) => void;
   getRowId?: (originalRow: TData, index: number) => string;
   className?: string;
 }
@@ -110,6 +113,7 @@ function ColumnFilterInput<TData>({
 interface VirtualRowProps<TData> {
   row: Row<TData>;
   isSelected: boolean;
+  globalFilter: string;
   zebra: boolean;
   rowIndex: number;
   enableRowSelection: boolean;
@@ -185,6 +189,8 @@ export function DataGrid<TData>({
   toolbarProps,
   onRowClick,
   onSelectionChange,
+  globalFilterFn,
+  onGlobalFilterChange: onGlobalFilterChangeExternal,
   getRowId,
   className,
 }: DataGridProps<TData>) {
@@ -256,9 +262,16 @@ export function DataGrid<TData>({
     enableMultiSort,
     columnResizeMode: "onChange",
     columnResizeDirection: isRtl ? "rtl" : "ltr",
+    globalFilterFn,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    onGlobalFilterChange: setGlobalFilter,
+    onGlobalFilterChange: (updater) => {
+      setGlobalFilter((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        onGlobalFilterChangeExternal?.(next);
+        return next;
+      });
+    },
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     getCoreRowModel: getCoreRowModel(),
@@ -434,6 +447,7 @@ export function DataGrid<TData>({
                       key={row.id}
                       row={row}
                       isSelected={row.getIsSelected()}
+                      globalFilter={globalFilter}
                       rowIndex={virtualRow.index}
                       zebra={zebra}
                       enableRowSelection={enableRowSelection}

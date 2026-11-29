@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, FilterFn } from "@tanstack/react-table";
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
@@ -180,6 +180,30 @@ const DOC_REF_KEYS = [
   { labelEn: "Mechanical Calc", labelFa: "محاسبات مکانیکی", nameKey: "Mechanical_Cal_Ref_Name", pathKey: "Mechanical_Cal_Ref" },
 ];
 
+function HighlightText({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  if (parts.length <= 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, idx) =>
+        idx % 2 === 1 ? (
+          <mark
+            key={idx}
+            className="bg-amber-300/75 dark:bg-amber-500/40 text-foreground rounded-[3px] px-0.5 font-semibold"
+          >
+            {part}
+          </mark>
+        ) : (
+          <React.Fragment key={idx}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
+
 export function EspExperienceView() {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -222,6 +246,21 @@ export function EspExperienceView() {
   const [selectedRows, setSelectedRows] = useState<EspProjectRecord[]>([]);
   const [detailRow, setDetailRow] = useState<EspProjectRecord | null>(null);
   const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(
+    (row, _columnId, filterValue) => {
+      const q = String(filterValue || "").trim().toLowerCase();
+      if (!q) return true;
+      for (const val of Object.values(row.original)) {
+        if (val !== null && val !== undefined && String(val).toLowerCase().includes(q)) {
+          return true;
+        }
+      }
+      return false;
+    },
+    []
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -370,22 +409,27 @@ export function EspExperienceView() {
           filterVariant: isSelectFilter ? "select" : isNumeric ? "number" : "text",
           align: isNumeric ? "center" : "start",
         } satisfies DataGridColumnMeta,
-        cell: ({ getValue }) => {
+        cell: ({ getValue, table }) => {
           const val = getValue();
           if (val === null || val === undefined || val === "") {
             return <span className="text-muted-foreground/40">—</span>;
           }
+          const q = String(table.getState().globalFilter || "");
           if (key === "ESP_Job_No") {
-            return <span className="font-mono font-bold text-primary">{String(val)}</span>;
+            return (
+              <span className="font-mono font-bold text-primary">
+                <HighlightText text={String(val)} query={q} />
+              </span>
+            );
           }
           if (key === "Production") {
             return (
               <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-semibold">
-                {String(val)}
+                <HighlightText text={String(val)} query={q} />
               </span>
             );
           }
-          return <span>{String(val)}</span>;
+          return <HighlightText text={String(val)} query={q} />;
         },
       };
     });
@@ -705,6 +749,8 @@ export function EspExperienceView() {
               className="flex-1 min-h-[420px] lg:min-h-0"
               dir={isRtl ? "rtl" : "ltr"}
               loading={loading}
+              globalFilterFn={allFieldsGlobalFilterFn}
+              onGlobalFilterChange={setSearchQuery}
               onRowClick={(row) => setDetailRow(row)}
               onSelectionChange={setSelectedRows}
               getRowId={(row, idx) => String(row.ID ?? idx)}
@@ -841,7 +887,7 @@ export function EspExperienceView() {
                             {k.replace(/_/g, " ")}
                           </span>
                           <span className="text-xs font-semibold text-foreground break-words">
-                            {String(v)}
+                            <HighlightText text={String(v)} query={searchQuery} />
                           </span>
                         </div>
                       ))}
