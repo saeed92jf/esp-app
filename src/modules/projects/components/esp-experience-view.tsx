@@ -458,7 +458,7 @@ export function EspExperienceView() {
       return {
         accessorKey: key,
         header: key.replace(/_/g, " "),
-        size: key === "ESP_Job_No" && searchQuery.trim() ? 150 : COLUMN_WIDTH_MAP[key] ?? 135,
+        size: key === "ESP_Job_No" && searchQuery.trim() ? 195 : COLUMN_WIDTH_MAP[key] ?? 135,
         minSize: 75,
         meta: {
           pinned: isPinned ? "start" : undefined,
@@ -509,7 +509,7 @@ export function EspExperienceView() {
                         ? `یافت‌شده در ستون مخفی: ${tooltipText}`
                         : `Found in hidden column: ${tooltipText}`
                     }
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9.5px] font-medium max-w-[78px] truncate shrink-0"
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9.5px] font-medium whitespace-nowrap shrink-0"
                   >
                     {hiddenMatches[0].label}
                     {hiddenMatches.length > 1 ? ` +${hiddenMatches.length - 1}` : ""}

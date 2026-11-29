@@ -164,10 +164,11 @@ function DataGridRowInner<TData>({
             key={cell.id}
             style={{
               width: colWidth,
+              ...(isSelectCol ? { minWidth: 40, maxWidth: 40 } : {}),
               ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
             }}
             className={cn(
-              "px-2.5 py-1.5 text-xs text-foreground truncate align-middle border-e border-border/30 last:border-e-0",
+              "px-2.5 py-1.5 text-xs text-foreground truncate align-middle border-b border-border/40 border-e border-border/30 last:border-e-0",
               meta?.align === "center" && "text-center",
               meta?.align === "end" && "text-end",
               (!meta?.align || meta.align === "start") && "text-start",
@@ -402,9 +403,9 @@ export function DataGrid<TData>({
                   minWidth: table.getCenterTotalSize(),
                 }
           }
-          className="w-full border-collapse table-fixed text-xs"
+          className="w-full border-separate border-spacing-0 table-fixed text-xs"
         >
-          <thead className="sticky top-0 z-20 bg-muted/90 backdrop-blur-xs border-b border-border/70">
+          <thead className="sticky top-0 z-20 bg-muted/95 backdrop-blur-xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
@@ -425,10 +426,11 @@ export function DataGrid<TData>({
                       key={header.id}
                       style={{
                         width: colWidth,
+                        ...(isSelectCol ? { minWidth: 40, maxWidth: 40 } : {}),
                         ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
                       }}
                       className={cn(
-                        "relative select-none px-2.5 py-2 text-[11px] font-semibold text-foreground align-top border-e border-border/40 last:border-e-0",
+                        "relative select-none px-2.5 py-2 text-[11px] font-semibold text-foreground align-top border-b border-border/70 border-e border-border/40 last:border-e-0",
                         meta?.align === "center" && "text-center",
                         meta?.align === "end" && "text-end",
                         (!meta?.align || meta.align === "start") && "text-start",
