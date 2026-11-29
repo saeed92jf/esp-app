@@ -34,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { resolveEndUserLogo } from "../utils/end-user-logo";
 
 export interface EspFieldDef {
   id: number;
@@ -248,7 +249,24 @@ export function EspExperienceView() {
   // Selection & Modals
   const [selectedRows, setSelectedRows] = useState<EspProjectRecord[]>([]);
   const [detailRow, setDetailRow] = useState<EspProjectRecord | null>(null);
+  const [endUserLogoUrl, setEndUserLogoUrl] = useState<string | null>(null);
+  const [logoLoadError, setLogoLoadError] = useState(false);
   const [sendModalOpen, setSendModalOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setEndUserLogoUrl(null);
+    setLogoLoadError(false);
+    if (!detailRow) return;
+
+    resolveEndUserLogo(detailRow.End_User, detailRow.Plant).then((url) => {
+      if (active) setEndUserLogoUrl(url);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [detailRow]);
   const [searchQuery, setSearchQuery] = useState("");
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
@@ -1021,32 +1039,48 @@ export function EspExperienceView() {
           {detailRow && (
             <>
               <DialogHeader className="m-0 p-5 pb-4 border-b border-border/40 bg-muted/20">
-                <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-                    <FolderKanban className="size-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <DialogTitle className="text-base font-bold text-foreground font-mono">
-                        {String(detailRow.ESP_Job_No || "ESP Project")}
-                      </DialogTitle>
-                      {detailRow.Production && (
-                        <Badge variant="secondary" className="text-[11px]">
-                          {String(detailRow.Production)}
-                        </Badge>
-                      )}
-                      {detailRow.Tag_No && (
-                        <Badge variant="outline" className="text-[11px] font-mono">
-                          {String(detailRow.Tag_No)}
-                        </Badge>
-                      )}
+                <div className="flex items-center justify-between gap-3 pe-8">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="size-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+                      <FolderKanban className="size-5" />
                     </div>
-                    <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                      {[detailRow.Service, detailRow.End_User, detailRow.Plant]
-                        .filter(Boolean)
-                        .join(" • ")}
-                    </DialogDescription>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <DialogTitle className="text-base font-bold text-foreground font-mono">
+                          {String(detailRow.ESP_Job_No || "ESP Project")}
+                        </DialogTitle>
+                        {detailRow.Production && (
+                          <Badge variant="secondary" className="text-[11px]">
+                            {String(detailRow.Production)}
+                          </Badge>
+                        )}
+                        {detailRow.Tag_No && (
+                          <Badge variant="outline" className="text-[11px] font-mono">
+                            {String(detailRow.Tag_No)}
+                          </Badge>
+                        )}
+                      </div>
+                      <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                        {[detailRow.Service, detailRow.End_User, detailRow.Plant]
+                          .filter(Boolean)
+                          .join(" • ")}
+                      </DialogDescription>
+                    </div>
                   </div>
+                  {endUserLogoUrl && !logoLoadError && (
+                    <div
+                      className="size-12 sm:size-14 rounded-xl bg-white dark:bg-zinc-900 border border-border/70 p-1.5 flex items-center justify-center shrink-0 shadow-xs overflow-hidden"
+                      title={String(detailRow.End_User || detailRow.Plant || "")}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={endUserLogoUrl}
+                        alt={String(detailRow.End_User || detailRow.Plant || "End User")}
+                        className="max-h-full max-w-full object-contain select-none"
+                        onError={() => setLogoLoadError(true)}
+                      />
+                    </div>
+                  )}
                 </div>
               </DialogHeader>
 
