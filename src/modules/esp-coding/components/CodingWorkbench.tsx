@@ -41,6 +41,7 @@ import {
   explainFormDimensionBase62,
   parseDefaultDetailForms,
   toBase62OneChar,
+  toBase62ThreeChar,
   tokenizeMaterialForm,
   validateAndExplainFlatDimensions,
 } from "@/modules/esp-coding/utils/coding-standards";
@@ -543,6 +544,10 @@ export function CodingWorkbench() {
 
   const productBase62Breakdown = useMemo(() => {
     const parts: string[] = [];
+    if (selectedProductRow) {
+      const idNum = parseInt(String(selectedProductRow.id || "0"), 10) || 0;
+      parts.push(`Product ID: ${idNum}₁₀ → ${toBase62ThreeChar(idNum)}₆₂`);
+    }
     const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
     if (!isAutoMto && thk) {
       const rawCode = prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0";
@@ -559,7 +564,7 @@ export function CodingWorkbench() {
       parts.push(`${item?.parameterName || "MTO"}: ${dec}₁₀ → ${selectedMtoDimCode}₆₂`);
     }
     return parts;
-  }, [prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode]);
+  }, [selectedProductRow, prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode]);
 
   if (loading) {
     return (
@@ -641,34 +646,9 @@ export function CodingWorkbench() {
             segments={[
               { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
               {
-                code: prodCat ? (prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "--").padStart(2, "0") : "--",
-                label: "Production",
-                isEmpty: !prodCat,
-              },
-              {
-                code: intProd ? (prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "--").padStart(2, "0") : "--",
-                label: "Internal Product",
-                isEmpty: !intProd,
-              },
-              {
-                code: prodType ? (prodQuery.productTypes.find((o) => o.value === prodType)?.code || "--").padStart(2, "0") : "--",
-                label: "Product Type",
-                isEmpty: !prodType,
-              },
-              {
-                code: shape ? (prodQuery.shapes.find((o) => o.value === shape)?.code || "--").padStart(2, "0") : "--",
-                label: "Shape",
-                isEmpty: !shape,
-              },
-              {
-                code: subType ? (prodQuery.types.find((o) => o.value === subType)?.code || "--").padStart(2, "0") : "--",
-                label: "Type",
-                isEmpty: !subType,
-              },
-              {
-                code: liftSize ? (prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "--").padStart(2, "0") : "--",
-                label: "Lift / Hole Size",
-                isEmpty: !liftSize,
+                code: selectedProductRow ? toBase62ThreeChar(selectedProductRow.id) : "---",
+                label: "Product ID (Base-62)",
+                isEmpty: !selectedProductRow,
               },
               ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
                 ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
@@ -745,7 +725,7 @@ export function CodingWorkbench() {
             {productBase62Breakdown.length > 0 && (
               <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
                 <div className="font-semibold text-foreground/80 flex items-center justify-between gap-2">
-                  <span>{isRtl ? "تبدیل تک‌رقمی به مبنای ۶۲ (Base-62):" : "Base-62 1-Char Conversion:"}</span>
+                  <span>{isRtl ? "تبدیل شناسه محصول و MTO به مبنای ۶۲ (Base-62):" : "Product ID (3-Char) & MTO (1-Char) Base-62:"}</span>
                   <span className="font-mono text-[9px] opacity-75" dir="ltr">0–9, A–Z, a–z</span>
                 </div>
                 <div className="font-mono flex flex-wrap gap-x-3 gap-y-0.5" dir="ltr">

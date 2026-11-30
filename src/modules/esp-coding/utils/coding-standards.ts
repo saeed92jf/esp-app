@@ -233,17 +233,32 @@ export function toBase62OneChar(value: number | string): string {
 }
 
 /**
- * Encodes a non-negative integer (0..14,776,335) into a fixed 4-character Base-62 string (0-9, A-Z, a-z).
+ * Encodes a non-negative integer into a fixed-width Base-62 string (0-9, A-Z, a-z).
  */
-export function toBase62FourChar(value: number): string {
-  const max = 62 ** 4 - 1; // 14,776,335
-  let n = Math.max(0, Math.min(max, Math.round(value)));
+export function toBase62Fixed(value: number | string, width: number): string {
+  const num = typeof value === "number" ? value : parseInt(String(value || "0").trim(), 10);
+  const max = 62 ** width - 1;
+  let n = Number.isNaN(num) || num <= 0 ? 0 : Math.min(max, Math.round(num));
   let out = "";
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < width; i++) {
     out = BASE62_ALPHABET[n % 62] + out;
     n = Math.floor(n / 62);
   }
   return out;
+}
+
+/**
+ * Encodes a permanent Product ID (0..238,327) into a fixed 3-character Base-62 string.
+ */
+export function toBase62ThreeChar(value: number | string): string {
+  return toBase62Fixed(value, 3);
+}
+
+/**
+ * Encodes a non-negative integer (0..14,776,335) into a fixed 4-character Base-62 string (0-9, A-Z, a-z).
+ */
+export function toBase62FourChar(value: number): string {
+  return toBase62Fixed(value, 4);
 }
 
 /**
