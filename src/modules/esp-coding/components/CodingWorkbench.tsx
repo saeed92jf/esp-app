@@ -587,7 +587,9 @@ export function CodingWorkbench() {
               { label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en, val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en, val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en, val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk },
+              ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
+                ? []
+                : [{ label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk }]),
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
