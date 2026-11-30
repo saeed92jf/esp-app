@@ -328,18 +328,28 @@ export function CodingWorkbench() {
     });
   }, [vesselUiSpec]);
 
-  const vesselDimsBase62 = useMemo(() => {
-    if (!vesselUiSpec || vesselUiSpec.fields.length === 0) return "";
-    const nums = vesselUiSpec.fields
-      .filter((f) => f.kind === "number")
-      .slice(0, 3)
-      .map((f) => {
-        const v = parseFloat(vesselFieldVals[f.key] || f.defaultValue) || 0;
-        return Math.max(0, Math.min(244, Math.round(v / 20)));
-      });
-    while (nums.length < 3) nums.push(0);
-    return packDimsToBase62(nums[0], nums[1], nums[2]);
+  const vesselDimsBreakdown = useMemo(() => {
+    if (!vesselUiSpec || vesselUiSpec.fields.length === 0) return null;
+    const numFields = vesselUiSpec.fields.filter((f) => f.kind === "number").slice(0, 3);
+    const units = numFields.map((f) => {
+      const v = parseFloat(vesselFieldVals[f.key] || f.defaultValue) || 0;
+      return Math.max(0, Math.min(244, Math.round(v / 20)));
+    });
+    while (units.length < 3) units.push(0);
+    const [u1, u2, u3] = units;
+    const packed = (u1 * 245 + u2) * 245 + u3;
+    const base62 = packDimsToBase62(u1, u2, u3);
+    return {
+      u1,
+      u2,
+      u3,
+      packed,
+      base62,
+      formulaText: `((${u1} × 245 + ${u2}) × 245 + ${u3}) = ${packed.toLocaleString("en-US")}₁₀ → ${base62}₆₂`,
+    };
   }, [vesselUiSpec, vesselFieldVals]);
+
+  const vesselDimsBase62 = vesselDimsBreakdown?.base62 || "";
 
   // Auto-select '--' or same-as-parent when downstream combos only have 1 placeholder option
   useEffect(() => {
@@ -758,6 +768,74 @@ export function CodingWorkbench() {
 
     const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
     const techRaw = !isAutoMto && thk ? (prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0";
+
+    if (isVesselBody && intProd !== "Body Flange") {
+      const legacyCode =
+        (selectedProductRow?.fullProductCode || "").replace(/-/g, "") ||
+        `E${pCode.padStart(2, "0")}${ipCode.padStart(2, "0")}${ptCode.padStart(2, "0")}`;
+      const vtChar = prodType
+        ? isSameAsPrev(prodType, intProd)
+          ? "0"
+          : toBase62OneChar(ptCode)
+        : "0";
+      const compactVesselCode = `E${toBase62OneChar(pCode)}${toBase62OneChar(ipCode)}${vtChar}${vesselDimsBase62 || "0000"}`;
+
+      rows.push({
+        key: "vessel-summary",
+        label: isRtl ? "فول کد مخزن ← فشرده ۸ رقمی" : "Vessel Full → Compact 8-Char",
+        from: `${legacyCode} (${legacyCode.length})`,
+        to: `${compactVesselCode} (${compactVesselCode.length})`,
+        dotClass: "bg-indigo-500",
+        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+        toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
+      });
+
+      if (pCode) {
+        rows.push({
+          key: "v-prod",
+          label: "Production (Vessel)",
+          from: pCode.padStart(2, "0"),
+          to: `${toBase62OneChar(pCode)}₆₂`,
+          dotClass: "bg-sky-500",
+          fromClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+      if (ipCode) {
+        rows.push({
+          key: "v-sub",
+          label: "Sub-Group",
+          from: ipCode.padStart(2, "0"),
+          to: `${toBase62OneChar(ipCode)}₆₂`,
+          dotClass: "bg-cyan-500",
+          fromClass: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+      if (prodType) {
+        rows.push({
+          key: "v-type",
+          label: dynamicProdLabels.productType,
+          from: isSameAsPrev(prodType, intProd) ? "00" : ptCode.padStart(2, "0"),
+          to: `${vtChar}₆₂`,
+          dotClass: "bg-teal-500",
+          fromClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+      if (vesselDimsBreakdown) {
+        rows.push({
+          key: "v-dims",
+          label: isRtl ? "ابعاد اصلی (Base-245 → Base-62)" : "Primary Dims (Base-245)",
+          from: `${vesselDimsBreakdown.packed.toLocaleString("en-US")}₁₀`,
+          to: `${vesselDimsBreakdown.base62}₆₂`,
+          dotClass: "bg-amber-500",
+          fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+      return rows;
+    }
 
     if (selectedProductRow) {
       const legacyCode =
@@ -1186,66 +1264,94 @@ export function CodingWorkbench() {
             </span>
           </div>
           <AnimatedCodeTiles
-            segments={[
-              { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
-              {
-                code: prodCat ? toBase62OneChar(prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "-",
-                label: "Production",
-                isEmpty: !prodCat,
-              },
-              {
-                code: intProd ? toBase62OneChar(prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "-",
-                label: "Internal Product",
-                isEmpty: !intProd,
-              },
-              {
-                code: prodType ? toBase62OneChar(prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "-",
-                label: dynamicProdLabels.productType,
-                isEmpty: !prodType,
-              },
-              {
-                code: shape
-                  ? isSameAsPrev(shape, prodType)
-                    ? "0"
-                    : toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0")
-                  : "-",
-                label: dynamicProdLabels.shape,
-                isEmpty: !shape,
-              },
-              {
-                code: subType
-                  ? isSameAsPrev(subType, shape)
-                    ? "00"
-                    : toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2)
-                  : "--",
-                label: dynamicProdLabels.type,
-                isEmpty: !subType,
-              },
-              {
-                code: liftSize
-                  ? isSameAsPrev(liftSize, subType)
-                    ? "0"
-                    : toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0")
-                  : "-",
-                label: dynamicProdLabels.liftHoleSize,
-                isEmpty: !liftSize,
-              },
-              ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
-                ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
-                : [
+            segments={
+              isVesselBody && intProd !== "Body Flange"
+                ? [
+                    { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
                     {
-                      code: thk ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "-",
-                      label: "Tech Spec",
-                      isEmpty: !thk,
+                      code: prodCat ? toBase62OneChar(prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "-",
+                      label: "Vessel",
+                      isEmpty: !prodCat,
                     },
-                  ]),
-              ...(allowedMtoDimensions.length > 0
-                ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "-", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: !selectedMtoDimValue }]
-                : []),
-              ...(vesselDimsBase62
-                ? [{ code: vesselDimsBase62, label: "Vessel Dims (B62)", isEmpty: false }]
-                : []),
-            ]}
+                    {
+                      code: intProd ? toBase62OneChar(prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "-",
+                      label: "Sub-Group",
+                      isEmpty: !intProd,
+                    },
+                    {
+                      code: prodType
+                        ? isSameAsPrev(prodType, intProd)
+                          ? "0"
+                          : toBase62OneChar(prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0")
+                        : "-",
+                      label: dynamicProdLabels.productType,
+                      isEmpty: !prodType,
+                    },
+                    ...(vesselDimsBase62
+                      ? [{ code: vesselDimsBase62, label: "Dims (Base-62)", isEmpty: false }]
+                      : []),
+                  ]
+                : [
+                    { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
+                    {
+                      code: prodCat ? toBase62OneChar(prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "-",
+                      label: "Production",
+                      isEmpty: !prodCat,
+                    },
+                    {
+                      code: intProd ? toBase62OneChar(prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "-",
+                      label: "Internal Product",
+                      isEmpty: !intProd,
+                    },
+                    {
+                      code: prodType ? toBase62OneChar(prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "-",
+                      label: dynamicProdLabels.productType,
+                      isEmpty: !prodType,
+                    },
+                    {
+                      code: shape
+                        ? isSameAsPrev(shape, prodType)
+                          ? "0"
+                          : toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0")
+                        : "-",
+                      label: dynamicProdLabels.shape,
+                      isEmpty: !shape,
+                    },
+                    {
+                      code: subType
+                        ? isSameAsPrev(subType, shape)
+                          ? "00"
+                          : toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2)
+                        : "--",
+                      label: dynamicProdLabels.type,
+                      isEmpty: !subType,
+                    },
+                    {
+                      code: liftSize
+                        ? isSameAsPrev(liftSize, subType)
+                          ? "0"
+                          : toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0")
+                        : "-",
+                      label: dynamicProdLabels.liftHoleSize,
+                      isEmpty: !liftSize,
+                    },
+                    ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
+                      ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
+                      : [
+                          {
+                            code: thk ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "-",
+                            label: "Tech Spec",
+                            isEmpty: !thk,
+                          },
+                        ]),
+                    ...(allowedMtoDimensions.length > 0
+                      ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "-", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: !selectedMtoDimValue }]
+                      : []),
+                    ...(vesselDimsBase62
+                      ? [{ code: vesselDimsBase62, label: "Vessel Dims (B62)", isEmpty: false }]
+                      : []),
+                  ]
+            }
             onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
           />
@@ -1594,10 +1700,19 @@ export function CodingWorkbench() {
                 {openGuideSections.conversion && (
                   <div className="px-2.5 pb-2.5 pt-1.5 border-t border-border/40 space-y-1.5">
                     <div className="px-2 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[10px] text-indigo-800 dark:text-indigo-200 leading-relaxed">
-                      {isRtl
+                      {isVesselBody
+                        ? isRtl
+                          ? "در Vessel Body صفرهای اضافی حذف شده و تنها ۳ بعد اصلی هندسی در ۴ کاراکتر Base-62 پک می‌شوند (کد ۸ کاراکتری)؛ زیرقطعات Support و جزئیات تکمیلی بدون شلوغ کردن کد در مشخصات فنی/BOM ذخیره می‌شوند."
+                          : "Vessel Body omits unused zero-segments and packs the 3 primary dimensions into 4 Base-62 chars (8-char code); Support sub-parts stay in the BOM without inflating the code."
+                        : isRtl
                         ? "هر بخش ۲ رقمی کد کامل در مبنای ۶۲ به ۱ کاراکتر (و بخش Type تا ۸۱ به ۲ کاراکتر) فشرده می‌شود تا کد بدون نیاز به فایل مرجع قابل خواندن بماند."
                         : "Each 2-digit segment of the full code compresses to 1 Base-62 char (and Type up to 81 to 2 chars), keeping the code self-describing without lookup files."}
                     </div>
+                    {isVesselBody && vesselDimsBreakdown && (
+                      <div className="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[9.5px] text-amber-800 dark:text-amber-200 font-mono" dir="ltr">
+                        {vesselDimsBreakdown.formulaText}
+                      </div>
+                    )}
                     <div className="flex flex-col gap-1">
                       {productBase62Breakdown.map((row) => (
                         <div
