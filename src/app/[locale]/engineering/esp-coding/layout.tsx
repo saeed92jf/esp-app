@@ -29,22 +29,8 @@ export default function EspCodingLayout({ children }: LayoutProps) {
 
   const navItems = [
     {
-      id: "products",
-      label: t("products"),
-      href: "/engineering/esp-coding/products",
-      icon: Binary,
-      isActive: pathname.startsWith("/engineering/esp-coding/products"),
-    },
-    {
-      id: "material-coding",
-      label: t("materialCoding"),
-      href: "/engineering/esp-coding/material-coding",
-      icon: Layers,
-      isActive: pathname.startsWith("/engineering/esp-coding/material-coding"),
-    },
-    {
       id: "workbench",
-      label: isRtl ? "میزکار یکپارچه" : "Unified Workbench",
+      label: isRtl ? "میزکار یکپارچه کدگذاری" : "Unified Engineering Coding Workbench",
       href: "/engineering/esp-coding/workbench",
       icon: LayoutDashboard,
       isActive: pathname.startsWith("/engineering/esp-coding/workbench"),

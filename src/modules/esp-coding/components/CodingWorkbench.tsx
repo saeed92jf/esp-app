@@ -7,11 +7,13 @@ import {
   AlertTriangle,
   Atom,
   Binary,
+  BookOpen,
   CheckCircle2,
   Copy,
   Download,
   FileSpreadsheet,
   Filter,
+  ImageIcon,
   Layers,
   RotateCcw,
   Shapes,
@@ -29,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   assembleCompositeItemCode,
@@ -631,6 +634,22 @@ export function CodingWorkbench() {
     return rows;
   }, [selectedProductRow, prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode, isRtl]);
 
+  const [activeTab, setActiveTab] = useState<"product" | "form-material">("product");
+
+  const productPicUrl = useMemo(() => {
+    const raw = selectedProductRow?.pic?.trim() || "";
+    if (!raw) return "";
+    if (raw.startsWith("/coding-docs/")) return raw;
+    const m = raw.match(/Document[\/\\](.+)$/i);
+    return m ? "/coding-docs/" + m[1].replace(/\\/g, "/") : raw;
+  }, [selectedProductRow]);
+
+  const formPicUrl = useMemo(() => {
+    if (catForm === "Perforated Sheet") return "/coding-docs/Production Form/PerfRound.png";
+    if (selectedFormRow?.refPic) return selectedFormRow.refPic;
+    return "/coding-docs/Production Form/Plate2.png";
+  }, [catForm, selectedFormRow]);
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[420px] gap-3">
@@ -697,10 +716,27 @@ export function CodingWorkbench() {
         </Card>
       )}
 
-      {/* 3-Column Interactive Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr_1fr] gap-4 items-stretch lg:flex-1 lg:min-h-0">
-        {/* 1. PRODUCT CODING */}
-        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
+      {/* 2-Tab Interactive Workbench */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as "product" | "form-material")}
+        className="flex flex-col gap-3 lg:flex-1 lg:min-h-0"
+      >
+        <TabsList className="w-fit shrink-0">
+          <TabsTrigger value="product" className="gap-1.5 text-xs">
+            <Binary className="size-3.5" />
+            <span>{isRtl ? "۱. کدگذاری محصول و راهنمای تصویری" : "1. Product Coding & Visual Guide"}</span>
+          </TabsTrigger>
+          <TabsTrigger value="form-material" className="gap-1.5 text-xs">
+            <Shapes className="size-3.5" />
+            <span>{isRtl ? "۲. فرم، متریال و راهنمای تصویری" : "2. Form, Material & Visual Guide"}</span>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="product" className="m-0 lg:flex-1 lg:min-h-0 animate-in fade-in duration-150">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-4 items-stretch lg:h-full lg:min-h-0">
+            {/* 1. PRODUCT CODING */}
+            <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Binary className="size-4 text-primary" />
@@ -824,6 +860,85 @@ export function CodingWorkbench() {
           </div>
         </Card>
 
+        {/* PRODUCT PREVIEW & GUIDE */}
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
+            <span className="text-xs font-bold flex items-center gap-1.5">
+              <ImageIcon className="size-4 text-primary" />
+              <span>{isRtl ? "تصویر و راهنمای مهندسی محصول" : "Product Visual & Engineering Guide"}</span>
+            </span>
+            {selectedProductRow?.espType && (
+              <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
+            )}
+          </div>
+          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
+            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[210px] max-h-[260px] overflow-hidden">
+              {productPicUrl ? (
+                <img
+                  src={productPicUrl}
+                  alt={selectedProductRow?.internalProduct || "Product"}
+                  className="max-h-[230px] w-auto object-contain rounded-lg"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-8">
+                  <ImageIcon className="size-8 opacity-40" />
+                  <span>{isRtl ? "برای نمایش تصویر، محصول را انتخاب کنید" : "Select a product to view technical preview"}</span>
+                </div>
+              )}
+            </div>
+
+            {selectedProductRow && (
+              <div className="space-y-2.5 text-xs">
+                <div className="p-3 rounded-xl bg-muted/30 border border-border/50 space-y-1.5">
+                  <div className="font-bold text-foreground flex items-center gap-1.5">
+                    <BookOpen className="size-3.5 text-primary" />
+                    <span>{isRtl ? "مشخصات و پارامترهای کلیدی" : "Key Specifications & Parameters"}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                    <div><span className="font-semibold text-foreground/80">Category:</span> {selectedProductRow.productionCategory}</div>
+                    <div><span className="font-semibold text-foreground/80">Product:</span> {selectedProductRow.internalProduct}</div>
+                    <div><span className="font-semibold text-foreground/80">Type:</span> {selectedProductRow.productType}</div>
+                    <div><span className="font-semibold text-foreground/80">Shape:</span> {selectedProductRow.shape}</div>
+                    <div><span className="font-semibold text-foreground/80">Sub-Type:</span> {selectedProductRow.type}</div>
+                    <div><span className="font-semibold text-foreground/80">Lift/Hole:</span> {selectedProductRow.liftHoleSize}</div>
+                  </div>
+                  {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4].some(Boolean) && (
+                    <div className="pt-1.5 border-t border-border/40 flex flex-wrap gap-1.5">
+                      {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4]
+                        .filter(Boolean)
+                        .map((p, idx) => (
+                          <Badge key={`${p}-${idx}`} variant="secondary" className="text-[10px]">
+                            P{idx + 1}: {p}
+                          </Badge>
+                        ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 rounded-xl bg-muted/20 border border-border/40 space-y-1.5">
+                  <div className="text-[11px] font-semibold text-foreground/80">
+                    {isRtl ? "فرم‌های مهندسی فعال:" : "Active Engineering Forms:"}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(selectedProductRow.activeForms)
+                      .filter(([, active]) => active)
+                      .map(([key]) => (
+                        <Badge key={key} variant="outline" className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2 className="size-2.5 me-1" />
+                          {key.replace(/Form$/, "")}
+                        </Badge>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="form-material" className="m-0 lg:flex-1 lg:min-h-0 animate-in fade-in duration-150">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.95fr] gap-4 items-stretch lg:h-full lg:min-h-0">
         {/* 2. FORM / MTO CODING */}
         <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
@@ -1094,7 +1209,81 @@ export function CodingWorkbench() {
             </div>
           )}
         </Card>
-      </div>
+
+        {/* FORM & MATERIAL VISUAL GUIDE */}
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
+            <span className="text-xs font-bold flex items-center gap-1.5">
+              <ImageIcon className="size-4 text-primary" />
+              <span>{isRtl ? "راهنمای تصویری فرم و متریال" : "Form & Material Visual Guide"}</span>
+            </span>
+          </div>
+          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
+            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[170px] max-h-[210px] overflow-hidden">
+              {formPicUrl ? (
+                <img
+                  src={formPicUrl}
+                  alt={catForm || genForm || "Form Preview"}
+                  className="max-h-[180px] w-auto object-contain rounded-lg"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-6">
+                  <ImageIcon className="size-7 opacity-40" />
+                  <span>{isRtl ? "تصویر فرم انتخابی" : "Form Technical Preview"}</span>
+                </div>
+              )}
+            </div>
+
+            {selectedFormRow && (
+              <div className="p-3 rounded-xl bg-muted/30 border border-border/50 space-y-1.5 text-[11px]">
+                <div className="font-bold text-foreground flex items-center gap-1.5">
+                  <Shapes className="size-3.5 text-primary" />
+                  <span>{isRtl ? "راهنمای فرم و MTO" : "Form & MTO Guide"}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedFormRow.mtoDoc && <Badge variant="outline" className="font-mono text-[10px]">{selectedFormRow.mtoDoc}</Badge>}
+                  {selectedFormRow.mtoFormat && (
+                    <Badge variant="secondary" className="font-mono text-[10px]">
+                      {selectedFormRow.mtoFormat}
+                    </Badge>
+                  )}
+                </div>
+                {selectedFormRow.referenceName && (
+                  <div className="text-muted-foreground"><span className="font-semibold text-foreground/80">Ref:</span> {selectedFormRow.referenceName}</div>
+                )}
+                {selectedFormRow.titleDetailsForm && (
+                  <div className="text-muted-foreground">{selectedFormRow.titleDetailsForm}</div>
+                )}
+              </div>
+            )}
+
+            {selectedMaterialRow && (
+              <div className="p-3 rounded-xl bg-muted/20 border border-border/40 space-y-1.5 text-[11px]">
+                <div className="font-bold text-foreground flex items-center gap-1.5">
+                  <Atom className="size-3.5 text-primary" />
+                  <span>{isRtl ? "راهنمای متریال انتخابی" : "Selected Material Guide"}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedMaterialRow.spec && (
+                    <Badge variant="outline" className="font-mono text-[10px]">{selectedMaterialRow.spec} {selectedMaterialRow.grade}</Badge>
+                  )}
+                  {selectedMaterialRow.uns && selectedMaterialRow.uns !== "--" && (
+                    <Badge variant="secondary" className="font-mono text-[10px]">UNS: {selectedMaterialRow.uns}</Badge>
+                  )}
+                  {selectedMaterialRow.density && (
+                    <Badge variant="outline" className="font-mono text-[10px]">ρ: {selectedMaterialRow.density}</Badge>
+                  )}
+                </div>
+                {selectedMaterialRow.nominalComposition && (
+                  <div className="text-muted-foreground">{selectedMaterialRow.nominalComposition}</div>
+                )}
+              </div>
+            )}
+          </div>
+        </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

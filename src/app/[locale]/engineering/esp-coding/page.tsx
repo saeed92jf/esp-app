@@ -8,5 +8,5 @@ type Props = {
 export default async function EspCodingWorkspacePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  redirect({ href: "/engineering/esp-coding/products", locale });
+  redirect({ href: "/engineering/esp-coding/workbench", locale });
 }
