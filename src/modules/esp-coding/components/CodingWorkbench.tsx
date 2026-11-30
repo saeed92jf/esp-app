@@ -9,6 +9,7 @@ import {
   Binary,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Download,
   FileSpreadsheet,
@@ -567,20 +568,20 @@ export function CodingWorkbench() {
     const techRaw = !isAutoMto && thk ? (prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0";
 
     if (selectedProductRow) {
-      const legacyCode = (selectedProductRow.fullProductCode || "").replace(/-/g, "");
+      const legacyCode =
+        (selectedProductRow.fullProductCode || "").replace(/-/g, "") ||
+        `E${pCode.padStart(2, "0")}${ipCode.padStart(2, "0")}${ptCode.padStart(2, "0")}${shCode.padStart(2, "0")}${tpCode.padStart(2, "0")}${lfCode.padStart(2, "0")}${techRaw.padStart(2, "0")}`;
       const mtoChar = allowedMtoDimensions.length > 0 && selectedMtoDimValue ? selectedMtoDimCode : "";
       const option1Code = `E${toBase62OneChar(pCode)}${toBase62OneChar(ipCode)}${toBase62OneChar(ptCode)}${toBase62OneChar(shCode)}${toBase62Fixed(tpCode, 2)}${toBase62OneChar(lfCode)}${toBase62OneChar(techRaw)}${mtoChar}`;
-      if (legacyCode) {
-        rows.push({
-          key: "full-summary",
-          label: isRtl ? "کد کامل محصول" : "Full Product Code",
-          from: legacyCode,
-          to: option1Code,
-          dotClass: "bg-indigo-500",
-          fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-          toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
-        });
-      }
+      rows.push({
+        key: "full-summary",
+        label: isRtl ? "فول کد ← کد فشرده Base-62" : "Full Code → Compact Base-62",
+        from: `${legacyCode} (${legacyCode.length})`,
+        to: `${option1Code} (${option1Code.length})`,
+        dotClass: "bg-indigo-500",
+        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+        toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
+      });
     }
 
     const segs: { key: string; label: string; raw: string; conv: string; dot: string; fromCls: string }[] = [
@@ -663,6 +664,15 @@ export function CodingWorkbench() {
   ]);
 
   const [activeTab, setActiveTab] = useState<"product" | "form-material">("product");
+  const [openGuideSections, setOpenGuideSections] = useState({
+    specs: true,
+    forms: false,
+    conversion: true,
+  });
+
+  const toggleGuideSection = (key: "specs" | "forms" | "conversion") => {
+    setOpenGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const productPicUrl = useMemo(() => {
     const raw = selectedProductRow?.pic?.trim() || "";
@@ -905,84 +915,124 @@ export function CodingWorkbench() {
               )}
             </div>
 
-            {productBase62Breakdown.length > 0 && (
-              <div className="p-2.5 rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] space-y-1.5">
-                <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/40">
-                  <span className="font-bold text-foreground/90">
-                    {isRtl ? "راهنمای تبدیل کد (کد اولیه ← کد فشرده Base-62)" : "Code Conversion Guide (Original → Compact Base-62)"}
-                  </span>
-                  <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
-                    0–9, A–Z, a–z
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  {productBase62Breakdown.map((row) => (
-                    <div
-                      key={row.key}
-                      className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40"
-                    >
-                      <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
-                        <span className={cn("size-1.5 rounded-full shrink-0", row.dotClass)} />
-                        <span className="truncate">{row.label}</span>
-                      </span>
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
-                        <span className={cn("px-1.5 py-0.5 rounded border", row.fromClass)}>
-                          {row.from}
-                        </span>
-                        <span className="text-muted-foreground font-bold">→</span>
-                        <span className={cn("px-1.5 py-0.5 rounded border", row.toClass)}>
-                          {row.to}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {selectedProductRow && (
-              <div className="space-y-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-muted/30 border border-border/50 space-y-1.5">
-                  <div className="font-bold text-foreground flex items-center gap-1.5">
-                    <BookOpen className="size-3.5 text-primary" />
-                    <span>{isRtl ? "مشخصات و پارامترهای کلیدی" : "Key Specifications & Parameters"}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                    <div><span className="font-semibold text-foreground/80">Category:</span> {selectedProductRow.productionCategory}</div>
-                    <div><span className="font-semibold text-foreground/80">Product:</span> {selectedProductRow.internalProduct}</div>
-                    <div><span className="font-semibold text-foreground/80">Type:</span> {selectedProductRow.productType}</div>
-                    <div><span className="font-semibold text-foreground/80">Shape:</span> {selectedProductRow.shape}</div>
-                    <div><span className="font-semibold text-foreground/80">Sub-Type:</span> {selectedProductRow.type}</div>
-                    <div><span className="font-semibold text-foreground/80">Lift/Hole:</span> {selectedProductRow.liftHoleSize}</div>
-                  </div>
-                  {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4].some(Boolean) && (
-                    <div className="pt-1.5 border-t border-border/40 flex flex-wrap gap-1.5">
-                      {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4]
-                        .filter(Boolean)
-                        .map((p, idx) => (
-                          <Badge key={`${p}-${idx}`} variant="secondary" className="text-[10px]">
-                            P{idx + 1}: {p}
+              <div className="space-y-2 text-xs">
+                {/* 1. Key Specifications & Parameters (Collapsible) */}
+                <div className="rounded-xl bg-muted/30 border border-border/50 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => toggleGuideSection("specs")}
+                    className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
+                  >
+                    <span className="font-bold text-foreground flex items-center gap-1.5 text-[11px]">
+                      <BookOpen className="size-3.5 text-primary" />
+                      <span>{isRtl ? "مشخصات و پارامترهای کلیدی" : "Key Specifications & Parameters"}</span>
+                    </span>
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openGuideSections.specs && "rotate-180")} />
+                  </button>
+                  {openGuideSections.specs && (
+                    <div className="px-3 pb-3 pt-1 space-y-1.5 border-t border-border/40">
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                        <div><span className="font-semibold text-foreground/80">Category:</span> {selectedProductRow.productionCategory}</div>
+                        <div><span className="font-semibold text-foreground/80">Product:</span> {selectedProductRow.internalProduct}</div>
+                        <div><span className="font-semibold text-foreground/80">Type:</span> {selectedProductRow.productType}</div>
+                        <div><span className="font-semibold text-foreground/80">Shape:</span> {selectedProductRow.shape}</div>
+                        <div><span className="font-semibold text-foreground/80">Sub-Type:</span> {selectedProductRow.type}</div>
+                        <div><span className="font-semibold text-foreground/80">Lift/Hole:</span> {selectedProductRow.liftHoleSize}</div>
+                      </div>
+                      {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4].some(Boolean) && (
+                        <div className="pt-1.5 border-t border-border/40 flex flex-wrap gap-1.5">
+                          {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4]
+                            .filter(Boolean)
+                            .map((p, idx) => (
+                              <Badge key={`${p}-${idx}`} variant="secondary" className="text-[10px]">
+                                P{idx + 1}: {p}
+                              </Badge>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. Active Engineering Forms (Collapsible) */}
+                <div className="rounded-xl bg-muted/20 border border-border/40 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => toggleGuideSection("forms")}
+                    className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/30 transition-colors cursor-pointer"
+                  >
+                    <span className="text-[11px] font-semibold text-foreground/85 flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5 text-emerald-500" />
+                      <span>{isRtl ? "فرم‌های مهندسی فعال" : "Active Engineering Forms"}</span>
+                    </span>
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openGuideSections.forms && "rotate-180")} />
+                  </button>
+                  {openGuideSections.forms && (
+                    <div className="px-3 pb-3 pt-1.5 border-t border-border/40 flex flex-wrap gap-1.5">
+                      {Object.entries(selectedProductRow.activeForms)
+                        .filter(([, active]) => active)
+                        .map(([key]) => (
+                          <Badge key={key} variant="outline" className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 className="size-2.5 me-1" />
+                            {key.replace(/Form$/, "")}
                           </Badge>
                         ))}
                     </div>
                   )}
                 </div>
+              </div>
+            )}
 
-                <div className="p-3 rounded-xl bg-muted/20 border border-border/40 space-y-1.5">
-                  <div className="text-[11px] font-semibold text-foreground/80">
-                    {isRtl ? "فرم‌های مهندسی فعال:" : "Active Engineering Forms:"}
+            {/* 3. Code Conversion Guide (Original -> Compact Base-62) - LAST & Collapsible */}
+            {productBase62Breakdown.length > 0 && (
+              <div className="rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleGuideSection("conversion")}
+                  className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
+                >
+                  <span className="font-bold text-foreground/90">
+                    {isRtl ? "راهنمای تبدیل کد (کد اولیه ← کد فشرده Base-62)" : "Code Conversion Guide (Original → Compact Base-62)"}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
+                      0–9, A–Z, a–z
+                    </span>
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openGuideSections.conversion && "rotate-180")} />
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {Object.entries(selectedProductRow.activeForms)
-                      .filter(([, active]) => active)
-                      .map(([key]) => (
-                        <Badge key={key} variant="outline" className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                          <CheckCircle2 className="size-2.5 me-1" />
-                          {key.replace(/Form$/, "")}
-                        </Badge>
+                </button>
+                {openGuideSections.conversion && (
+                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-border/40 space-y-1.5">
+                    <div className="px-2 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[10px] text-indigo-800 dark:text-indigo-200 leading-relaxed">
+                      {isRtl
+                        ? "هر بخش ۲ رقمی کد کامل در مبنای ۶۲ به ۱ کاراکتر (و بخش Type تا ۸۱ به ۲ کاراکتر) فشرده می‌شود تا کد بدون نیاز به فایل مرجع قابل خواندن بماند."
+                        : "Each 2-digit segment of the full code compresses to 1 Base-62 char (and Type up to 81 to 2 chars), keeping the code self-describing without lookup files."}
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {productBase62Breakdown.map((row) => (
+                        <div
+                          key={row.key}
+                          className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40"
+                        >
+                          <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
+                            <span className={cn("size-1.5 rounded-full shrink-0", row.dotClass)} />
+                            <span className="truncate">{row.label}</span>
+                          </span>
+                          <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
+                            <span className={cn("px-1.5 py-0.5 rounded border", row.fromClass)}>
+                              {row.from}
+                            </span>
+                            <span className="text-muted-foreground font-bold">→</span>
+                            <span className={cn("px-1.5 py-0.5 rounded border", row.toClass)}>
+                              {row.to}
+                            </span>
+                          </div>
+                        </div>
                       ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
