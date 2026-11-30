@@ -503,8 +503,8 @@ export function FormAndMaterialCodingView({
     const gg = String(generalFormCode || "01").padStart(2, "0").slice(-2);
     const cc = String(categoryFormCode || "01").padStart(2, "0").slice(-2);
     const ss = String(subFormCode || "01").padStart(2, "0").slice(-2);
-    const ooo = String(currentFormRecord?.subFormIdOtherTbl || "000").padStart(3, "0").slice(-3);
-    return `R${gg}-${cc}-${ss}-${ooo}-${formDimensionCode}`;
+    const v = String(currentFormRecord?.subFormIdOtherTbl || "0").trim().slice(-1) || "0";
+    return `R${gg}-${cc}-${ss}-${v}-${formDimensionCode}`;
   }, [generalFormCode, categoryFormCode, subFormCode, currentFormRecord, formDimensionCode]);
 
   // ==========================================

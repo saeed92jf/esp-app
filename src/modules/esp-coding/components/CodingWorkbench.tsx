@@ -668,14 +668,14 @@ export function CodingWorkbench() {
                   onChange={(e) => setDim1(e.target.value)}
                   className={cn(
                     "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim1) < 0.5 || parseFloat(dim1) > 127.5 || Number.isNaN(parseFloat(dim1)))
+                    flatDimValidation && (parseFloat(dim1) < 0.5 || parseFloat(dim1) > 122 || Number.isNaN(parseFloat(dim1)))
                       ? "border-amber-500 focus-visible:ring-amber-500"
                       : ""
                   )}
                   dir="ltr"
                 />
                 {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">0.5–127.5 mm</span>
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">0.5–122 mm</span>
                 )}
               </div>
               <div className="space-y-1">
@@ -686,32 +686,32 @@ export function CodingWorkbench() {
                   onChange={(e) => setDim2(e.target.value)}
                   className={cn(
                     "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim2) < 20 || parseFloat(dim2) > 5100 || Number.isNaN(parseFloat(dim2)))
+                    flatDimValidation && (parseFloat(dim2) < 20 || parseFloat(dim2) > 4880 || Number.isNaN(parseFloat(dim2)))
                       ? "border-amber-500 focus-visible:ring-amber-500"
                       : ""
                   )}
                   dir="ltr"
                 />
                 {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">20–5100 mm</span>
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">20–4880 mm</span>
                 )}
               </div>
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d3}</Label>
                 <Input
                   value={dim3}
-                  maxLength={6}
+                  maxLength={5}
                   onChange={(e) => setDim3(e.target.value)}
                   className={cn(
                     "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim3) < 50 || parseFloat(dim3) > 12750 || Number.isNaN(parseFloat(dim3)))
+                    flatDimValidation && (parseFloat(dim3) < 50 || parseFloat(dim3) > 12200 || Number.isNaN(parseFloat(dim3)))
                       ? "border-amber-500 focus-visible:ring-amber-500"
                       : ""
                   )}
                   dir="ltr"
                 />
                 {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">50–12750 mm</span>
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">50–12200 mm</span>
                 )}
               </div>
             </div>
@@ -726,7 +726,7 @@ export function CodingWorkbench() {
                 )}
                 <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
                   <div className="font-semibold text-foreground/80">
-                    {isRtl ? "تبدیل ۲ رقمی به مبنای ۱۶ (Hex):" : "Base-16 (Hex) 2-Char Encoding:"}
+                    {isRtl ? "تبدیل ۴ رقمی به مبنای ۶۲ (Base-62):" : "Base-62 4-Char Compact Encoding:"}
                   </div>
                   <div className="font-mono" dir="ltr">
                     {flatDimValidation.hexBreakdown}

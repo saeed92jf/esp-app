@@ -18,6 +18,7 @@ import {
 } from "../src/lib/coding-engine";
 import {
   doesMaterialMatchFormTokens,
+  packDimsToBase62,
   validateAndExplainFlatDimensions,
   validateFlatFormDimensions,
 } from "../src/modules/esp-coding/utils/coding-standards";
@@ -164,14 +165,16 @@ test("Missing product/form/material returns structured errors", () => {
   assert.equal(generateMaterialCode(null).isValid, false);
 });
 
-test("Form/MTO code generation, Flat Form boundary check, Base-16 Hex & compound FORM linking", () => {
+test("Form/MTO code generation, 1-char variant, Base-62 4-char & compound FORM linking", () => {
+  const expectedB62 = packDimsToBase62(20, 75, 120);
+  assert.equal(expectedB62.length, 4);
   const formRes = generateFormMtoCode(unitDataset.forms[0]);
-  assert.equal(formRes.code, "R01-01-01-000-144B78");
+  assert.equal(formRes.code, `R01-01-01-0-${expectedB62}`);
   assert.equal(formRes.warnings.length, 0);
 
-  const hexCheck = validateAndExplainFlatDimensions("10", "1500", "6000", true);
-  assert.equal(hexCheck.isValid, true);
-  assert.ok(hexCheck.hexBreakdown.includes("14") && hexCheck.hexBreakdown.includes("4B") && hexCheck.hexBreakdown.includes("78"));
+  const b62Check = validateAndExplainFlatDimensions("10", "1500", "6000", true);
+  assert.equal(b62Check.isValid, true);
+  assert.ok(b62Check.hexBreakdown.includes(expectedB62));
 
   const outOfRange = validateAndExplainFlatDimensions("200", "1500", "6000", true);
   assert.equal(outOfRange.isValid, false);
@@ -188,6 +191,7 @@ test("Material code & Composite Item Code assembly", () => {
   assert.equal(matRes.code, "1-01-01-01-01-00");
   assert.equal(matRes.code.length, 16);
 
+  const expectedB62 = packDimsToBase62(20, 75, 120);
   const comp = assembleCompositeItemCode({
     product: unitDataset.products[0],
     form: unitDataset.forms[0],
@@ -195,7 +199,7 @@ test("Material code & Composite Item Code assembly", () => {
     allProducts: unitDataset.products,
     allMaterials: unitDataset.materials,
   });
-  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-144B78 / 1-01-01-01-01-00");
+  assert.equal(comp.compositeCode, `E-01-01-01-01-01-01-01 / R01-01-01-0-${expectedB62} / 1-01-01-01-01-00`);
   assert.equal(comp.isFormMaterialCompatible, true);
 });
 
@@ -237,7 +241,7 @@ test("Integration: loads Coding.xlsx and executes cascading queries across all 3
   });
   assert.equal(comp.productCode.length, 22);
   assert.ok(comp.productCode.startsWith("E-01-"));
-  assert.ok(comp.formCode.startsWith("R01-01-01-000-"));
+  assert.ok(comp.formCode.startsWith("R01-01-01-0-"));
   assert.equal(comp.materialCode.length, 16);
 });
 

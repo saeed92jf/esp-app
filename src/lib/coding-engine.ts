@@ -448,7 +448,7 @@ export function generateFormMtoCode(
   const gg = padSeg(row.generalFormId, 2);
   const cc = padSeg(row.categoryFormId, 2);
   const ss = padSeg(row.subFormId, 2);
-  const ooo = padSeg(row.subFormIdOtherTbl, 3);
+  const ooo = (row.subFormIdOtherTbl || "0").trim().slice(-1) || "0";
   const baseFormCode = row.fullFormCode || `${gg}-${cc}-${ss}-${ooo}`;
 
   const segments: CodeSegment[] = [
