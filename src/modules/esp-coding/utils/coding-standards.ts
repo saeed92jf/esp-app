@@ -220,16 +220,16 @@ export function validateFlatFormDimensions(
 }
 
 /**
- * Encodes a numeric value into a fixed 2-character Base-36 code (00..ZZ, 0..1295),
- * similar to hex color encoding, keeping dimension segments compact and fixed-length.
+ * Encodes a numeric value into a fixed 2-character Base-16 (Hex) code (00..FF, 0..255),
+ * just like hex color codes, keeping dimension segments compact and fixed-length.
  */
-function toBase36TwoChar(value: number, maxUnits = 1295): string {
-  const clamped = Math.max(0, Math.min(maxUnits, Math.round(value)));
-  return clamped.toString(36).toUpperCase().padStart(2, "0");
+export function toHexTwoChar(value: number): string {
+  const clamped = Math.max(0, Math.min(255, Math.round(value)));
+  return clamped.toString(16).toUpperCase().padStart(2, "0");
 }
 
 /**
- * Encodes a numeric or alphanumeric dimension string into a fixed 2-char Base-36 segment.
+ * Encodes a numeric or alphanumeric dimension string into a fixed 2-char Base-16 (Hex) segment.
  */
 function encodeDimToken(raw: string, scaleDivisor = 1): string {
   const clean = (raw || "").trim();
@@ -237,11 +237,64 @@ function encodeDimToken(raw: string, scaleDivisor = 1): string {
   const numMatch = clean.match(/(\d+(?:\.\d+)?)/);
   if (numMatch) {
     const num = parseFloat(numMatch[1]) / scaleDivisor;
-    return toBase36TwoChar(num);
+    return toHexTwoChar(num);
   }
   const alpha = clean.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
   if (!alpha) return "00";
   return alpha.slice(0, 2).padStart(2, "0");
+}
+
+export interface DimensionRangeValidation {
+  isValid: boolean;
+  warningsFa: string[];
+  warningsEn: string[];
+  hexBreakdown: string;
+}
+
+export function validateAndExplainFlatDimensions(
+  thkStr: string,
+  widthStr: string,
+  lengthStr: string,
+  isLengthMode = true
+): DimensionRangeValidation {
+  const warningsFa: string[] = [];
+  const warningsEn: string[] = [];
+
+  const t = parseFloat(thkStr);
+  const w = parseFloat(widthStr);
+  const l = parseFloat(lengthStr);
+
+  if (Number.isNaN(t) || t < 0.5 || t > 127.5) {
+    warningsFa.push("ضخامت مجاز بین 0.5 تا 127.5 mm است.");
+    warningsEn.push("Thickness must be between 0.5 and 127.5 mm.");
+  }
+  if (Number.isNaN(w) || w < 20 || w > 5100) {
+    warningsFa.push("عرض مجاز بین 20 تا 5100 mm است.");
+    warningsEn.push("Width must be between 20 and 5100 mm.");
+  }
+  if (isLengthMode && (Number.isNaN(l) || l < 50 || l > 12750)) {
+    warningsFa.push("طول مجاز بین 50 تا 12750 mm است.");
+    warningsEn.push("Length must be between 50 and 12750 mm.");
+  }
+
+  const tUnits = Math.max(0, Math.min(255, Math.round((Number.isNaN(t) ? 10 : t) * 2)));
+  const wUnits = Math.max(0, Math.min(255, Math.round((Number.isNaN(w) ? 1500 : w) / 20)));
+  const lUnits = Math.max(0, Math.min(255, Math.round((Number.isNaN(l) ? 6000 : l) / 50)));
+
+  const tHex = toHexTwoChar(tUnits);
+  const wHex = toHexTwoChar(wUnits);
+  const lHex = isLengthMode ? toHexTwoChar(lUnits) : "CC";
+
+  const hexBreakdown = isLengthMode
+    ? `${Number.isNaN(t) ? 10 : t}×2=${tUnits}→${tHex} | ${Number.isNaN(w) ? 1500 : w}÷20=${wUnits}→${wHex} | ${Number.isNaN(l) ? 6000 : l}÷50=${lUnits}→${lHex}`
+    : `${Number.isNaN(t) ? 10 : t}×2=${tUnits}→${tHex} | ${Number.isNaN(w) ? 1500 : w}÷20=${wUnits}→${wHex} | Coil→CC`;
+
+  return {
+    isValid: warningsFa.length === 0,
+    warningsFa,
+    warningsEn,
+    hexBreakdown,
+  };
 }
 
 const NPS_CODE_MAP: Record<string, string> = {
@@ -264,8 +317,8 @@ const NPS_CODE_MAP: Record<string, string> = {
 };
 
 /**
- * Computes the compact 2-char-per-dimension Base-36 segment of a Form Code for all 9 General Forms.
- * - Flat Form: Thk (0.1mm units -> 2d), Width (5mm units -> 2d), Length (20mm units -> 2d, or 'CC' for Coil)
+ * Computes the compact 2-char-per-dimension Base-16 (Hex) segment of a Form Code for all 9 General Forms.
+ * - Flat Form: Thk (0.5mm step, 0.5–127.5mm -> 01..FF), Width (20mm step, 20–5100mm -> 01..FF), Length (50mm step, 50–12750mm -> 01..FF or 'CC' for Coil)
  * - Perforated Sheet: PitchType (2d), HoleSize (2d), PitchSize (2d)
  * - Forge / Cylinder / Fitting / Connection / Other: 2d + 2d + 2d (total 6 chars)
  */
@@ -303,15 +356,15 @@ export function computeFormDimensionCode(params: {
     if (cf === "Perforated Sheet") {
       return `${pitchTypeCode.padStart(2, "0")}${holeSizeCode.padStart(2, "0")}${pitchSizeCode.padStart(2, "0")}`;
     }
-    const t = Math.max(0.1, Math.min(129.5, parseFloat(thkValue) || 10.0));
-    const tCode = toBase36TwoChar(t * 10);
-    const w = Math.max(10, Math.min(6475, parseInt(widthValue, 10) || 1500));
-    const wCode = toBase36TwoChar(w / 5);
+    const t = Math.max(0.5, Math.min(127.5, parseFloat(thkValue) || 10.0));
+    const tCode = toHexTwoChar(t * 2);
+    const w = Math.max(20, Math.min(5100, parseFloat(widthValue) || 1500));
+    const wCode = toHexTwoChar(w / 20);
     if (!isLengthMode) {
       return `${tCode}${wCode}CC`;
     }
-    const l = Math.max(10, Math.min(25900, parseInt(lengthValue, 10) || 6000));
-    const lCode = toBase36TwoChar(l / 20);
+    const l = Math.max(50, Math.min(12750, parseFloat(lengthValue) || 6000));
+    const lCode = toHexTwoChar(l / 50);
     return `${tCode}${wCode}${lCode}`;
   }
 
@@ -342,7 +395,7 @@ export function computeFormDimensionCode(params: {
   if (gf === "Cylinder Form") {
     const d1 = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1);
     const d2 = encodeDimToken(specDim2);
-    const d3 = encodeDimToken(specDim3, 20);
+    const d3 = encodeDimToken(specDim3, 50);
     return `${d1}${d2}${d3}`;
   }
 
@@ -361,9 +414,9 @@ export function computeFormDimensionCode(params: {
   }
 
   // Casting, Extrusion, Profile Form, Miscellaneous, non-standard Forge Form
-  const d1 = encodeDimToken(specDim1);
-  const d2 = encodeDimToken(specDim2, 5);
-  const d3 = encodeDimToken(specDim3, 20);
+  const d1 = encodeDimToken(specDim1, 0.5);
+  const d2 = encodeDimToken(specDim2, 20);
+  const d3 = encodeDimToken(specDim3, 50);
   return `${d1}${d2}${d3}`;
 }
 

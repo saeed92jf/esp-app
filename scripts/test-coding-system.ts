@@ -18,6 +18,7 @@ import {
 } from "../src/lib/coding-engine";
 import {
   doesMaterialMatchFormTokens,
+  validateAndExplainFlatDimensions,
   validateFlatFormDimensions,
 } from "../src/modules/esp-coding/utils/coding-standards";
 
@@ -163,10 +164,17 @@ test("Missing product/form/material returns structured errors", () => {
   assert.equal(generateMaterialCode(null).isValid, false);
 });
 
-test("Form/MTO code generation, Flat Form boundary check & compound FORM linking", () => {
+test("Form/MTO code generation, Flat Form boundary check, Base-16 Hex & compound FORM linking", () => {
   const formRes = generateFormMtoCode(unitDataset.forms[0]);
-  assert.equal(formRes.code, "R01-01-01-000-2S8C8C");
+  assert.equal(formRes.code, "R01-01-01-000-144B78");
   assert.equal(formRes.warnings.length, 0);
+
+  const hexCheck = validateAndExplainFlatDimensions("10", "1500", "6000", true);
+  assert.equal(hexCheck.isValid, true);
+  assert.ok(hexCheck.hexBreakdown.includes("14") && hexCheck.hexBreakdown.includes("4B") && hexCheck.hexBreakdown.includes("78"));
+
+  const outOfRange = validateAndExplainFlatDimensions("200", "1500", "6000", true);
+  assert.equal(outOfRange.isValid, false);
 
   const badFlat = validateFlatFormDimensions("Plate", 2.0, 1500);
   assert.equal(badFlat.isValid, false);
@@ -187,7 +195,7 @@ test("Material code & Composite Item Code assembly", () => {
     allProducts: unitDataset.products,
     allMaterials: unitDataset.materials,
   });
-  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-2S8C8C / 1-01-01-01-01-00");
+  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-144B78 / 1-01-01-01-01-00");
   assert.equal(comp.isFormMaterialCompatible, true);
 });
 

@@ -36,56 +36,85 @@ import {
   queryMaterialCascadingOptions,
   queryProductCascadingOptions,
 } from "@/lib/coding-engine";
-import { CODING_COMBO_LABELS, parseDefaultDetailForms, tokenizeMaterialForm } from "@/modules/esp-coding/utils/coding-standards";
+import {
+  CODING_COMBO_LABELS,
+  parseDefaultDetailForms,
+  tokenizeMaterialForm,
+  validateAndExplainFlatDimensions,
+} from "@/modules/esp-coding/utils/coding-standards";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import type { CodingDataset } from "@/types/coding";
 
 function AnimatedCodeTiles({
-  code,
+  segments,
   onCopy,
   copyTitle,
 }: {
-  code: string;
-  onCopy: () => void;
+  segments: Array<{ code: string; label?: string }>;
+  onCopy: (compactCode: string) => void;
   copyTitle: string;
 }) {
-  const chars = (code || "---").split("");
+  const validSegments = segments.filter((s) => s.code);
+  const compactCode = validSegments.map((s) => s.code).join("");
+
+  let globalCharIdx = 0;
+
   return (
     <div className="p-2.5 rounded-xl bg-muted/25 border border-border/50 flex items-center justify-between gap-2 overflow-hidden">
       <div className="flex items-center gap-0.5 overflow-x-auto py-0.5 min-w-0" dir="ltr">
-        {chars.map((char, idx) => (
-          <div
-            key={idx}
-            className="relative h-8 w-4.5 sm:w-5 rounded bg-background border border-border/50 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs"
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={`${idx}-${char}`}
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -16, opacity: 0 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 450,
-                  damping: 28,
-                  delay: idx * 0.012,
-                }}
-                className={cn(
-                  "font-mono font-black text-xs sm:text-sm select-none",
-                  char === "-" ? "text-muted-foreground/40" : "text-primary"
-                )}
+        {validSegments.length === 0 ? (
+          <span className="font-mono text-xs text-muted-foreground px-2">---</span>
+        ) : (
+          validSegments.map((seg, segIdx) => {
+            const isEven = segIdx % 2 === 0;
+            return (
+              <div
+                key={`${segIdx}-${seg.label || segIdx}`}
+                className="flex items-center gap-0.5 shrink-0"
+                title={seg.label}
               >
-                {char}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-        ))}
+                {seg.code.split("").map((char, cIdx) => {
+                  const idx = globalCharIdx++;
+                  return (
+                    <div
+                      key={`${segIdx}-${cIdx}`}
+                      className={cn(
+                        "relative h-8 w-4.5 sm:w-5 rounded border flex items-center justify-center overflow-hidden shrink-0 shadow-2xs",
+                        isEven
+                          ? "bg-primary/10 border-primary/25 text-primary"
+                          : "bg-muted/70 border-border/70 text-foreground"
+                      )}
+                    >
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.span
+                          key={`${idx}-${char}`}
+                          initial={{ y: 16, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={{ y: -16, opacity: 0 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 450,
+                            damping: 28,
+                            delay: idx * 0.012,
+                          }}
+                          className="font-mono font-black text-xs sm:text-sm select-none"
+                        >
+                          {char}
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })
+        )}
       </div>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        onClick={onCopy}
+        onClick={() => onCopy(compactCode)}
         className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
         title={copyTitle}
       >
@@ -446,6 +475,11 @@ export function CodingWorkbench() {
     };
   }, [genForm, catForm, isRtl]);
 
+  const flatDimValidation = useMemo(() => {
+    if (genForm !== "Flat Form" || catForm === "Perforated Sheet") return null;
+    return validateAndExplainFlatDimensions(dim1, dim2, dim3, true);
+  }, [genForm, catForm, dim1, dim2, dim3]);
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[420px] gap-3">
@@ -494,46 +528,23 @@ export function CodingWorkbench() {
         </div>
       </div>
 
-      {/* Composite Code Banner */}
-      <Card className="p-4 sm:p-5 rounded-2xl border-primary/25 bg-gradient-to-br from-primary/5 via-background to-background shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="space-y-1 min-w-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {isRtl ? "کد ترکیبی نهایی قلم مهندسی (Composite Item Code)" : "Composite Engineering Item Code"}
-            </span>
-            <div className="text-base sm:text-xl font-mono font-black text-primary break-all" dir="ltr">
-              {composite.compositeCode || "---"}
+      {/* Compact Validation Alerts (if any) */}
+      {(composite.errors.length > 0 || composite.warnings.length > 0) && (
+        <Card className="p-3 rounded-2xl border-amber-500/30 bg-amber-500/5 flex flex-col gap-1">
+          {composite.errors.map((err, i) => (
+            <div key={`err-${i}`} className="flex items-center gap-2 text-xs text-destructive font-medium">
+              <AlertTriangle className="size-3.5 shrink-0" />
+              <span>{isRtl ? err.messageFa : err.messageEn}</span>
             </div>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => copyText(composite.compositeCode, isRtl ? "کد ترکیبی" : "Composite Code")}
-            className="rounded-xl gap-1.5 shrink-0"
-          >
-            <Copy className="size-3.5" />
-            <span>{isRtl ? "کپی کد کامل" : "Copy Full Code"}</span>
-          </Button>
-        </div>
-
-        {/* Validation Alerts */}
-        {(composite.errors.length > 0 || composite.warnings.length > 0) && (
-          <div className="flex flex-col gap-1.5 pt-2 border-t border-border/40">
-            {composite.errors.map((err, i) => (
-              <div key={`err-${i}`} className="flex items-center gap-2 text-xs text-destructive font-medium">
-                <AlertTriangle className="size-3.5 shrink-0" />
-                <span>{isRtl ? err.messageFa : err.messageEn}</span>
-              </div>
-            ))}
-            {composite.warnings.map((w, i) => (
-              <div key={`warn-${i}`} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
-                <AlertTriangle className="size-3.5 shrink-0" />
-                <span>{isRtl ? w.messageFa : w.messageEn}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+          ))}
+          {composite.warnings.map((w, i) => (
+            <div key={`warn-${i}`} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="size-3.5 shrink-0" />
+              <span>{isRtl ? w.messageFa : w.messageEn}</span>
+            </div>
+          ))}
+        </Card>
+      )}
 
       {/* 3-Column Interactive Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
@@ -546,8 +557,11 @@ export function CodingWorkbench() {
             </span>
           </div>
           <AnimatedCodeTiles
-            code={composite.productCode}
-            onCopy={() => copyText(composite.productCode, "Product Code")}
+            segments={(composite.productResult?.segments || []).map((s) => ({
+              code: s.code,
+              label: isRtl ? s.labelFa : s.labelEn,
+            }))}
+            onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
           />
 
@@ -579,47 +593,25 @@ export function CodingWorkbench() {
             ))}
           </div>
 
-          {selectedProductRow && (
-            <div className="pt-2 border-t border-border/40 space-y-2 text-[11px]">
-              <div className="flex flex-wrap gap-1">
-                {Object.entries(selectedProductRow.activeForms).map(([k, active]) => (
-                  <Badge
-                    key={k}
-                    variant={active ? "default" : "outline"}
-                    className={cn("text-[9.5px] px-1.5 py-0", !active && "opacity-45")}
-                  >
-                    {k.replace(/Form$/i, "")}
-                  </Badge>
-                ))}
-              </div>
-              {(selectedProductRow.p1 || selectedProductRow.p2 || selectedProductRow.p3 || selectedProductRow.p4) && (
-                <div className="text-muted-foreground">
-                  {[selectedProductRow.p1, selectedProductRow.p2, selectedProductRow.p3, selectedProductRow.p4]
-                    .filter(Boolean)
-                    .join(" • ")}
-                </div>
-              )}
-              {allowedMtoDimensions.length > 0 && (
-                <div className="pt-1.5 space-y-1">
-                  <Label className="text-[10.5px] text-primary font-semibold">
-                    {isRtl
-                      ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
-                      : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
-                  </Label>
-                  <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
-                    <SelectTrigger className="h-7 text-xs rounded-lg">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {allowedMtoDimensions.map((d) => (
-                        <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
-                          {d.allowedValue}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+          {selectedProductRow && allowedMtoDimensions.length > 0 && (
+            <div className="pt-2 border-t border-border/40 space-y-1 text-[11px]">
+              <Label className="text-[10.5px] text-primary font-semibold">
+                {isRtl
+                  ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
+                  : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
+              </Label>
+              <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
+                <SelectTrigger className="h-7 text-xs rounded-lg">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {allowedMtoDimensions.map((d) => (
+                    <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
+                      {d.allowedValue}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
         </Card>
@@ -633,8 +625,14 @@ export function CodingWorkbench() {
             </span>
           </div>
           <AnimatedCodeTiles
-            code={composite.formCode}
-            onCopy={() => copyText(composite.formCode, "Form Code")}
+            segments={[
+              { code: "R", label: "Prefix" },
+              ...(composite.formResult?.segments || []).map((s) => ({
+                code: s.code,
+                label: isRtl ? s.labelFa : s.labelEn,
+              })),
+            ]}
+            onCopy={(c) => copyText(c, isRtl ? "کد فرم" : "Form Code")}
             copyTitle={isRtl ? "کپی کد فرم" : "Copy Form Code"}
           />
 
@@ -664,17 +662,78 @@ export function CodingWorkbench() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d1}</Label>
-                <Input value={dim1} maxLength={5} onChange={(e) => setDim1(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input
+                  value={dim1}
+                  maxLength={5}
+                  onChange={(e) => setDim1(e.target.value)}
+                  className={cn(
+                    "h-8 text-xs font-mono",
+                    flatDimValidation && (parseFloat(dim1) < 0.5 || parseFloat(dim1) > 127.5 || Number.isNaN(parseFloat(dim1)))
+                      ? "border-amber-500 focus-visible:ring-amber-500"
+                      : ""
+                  )}
+                  dir="ltr"
+                />
+                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">0.5–127.5 mm</span>
+                )}
               </div>
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d2}</Label>
-                <Input value={dim2} maxLength={5} onChange={(e) => setDim2(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input
+                  value={dim2}
+                  maxLength={5}
+                  onChange={(e) => setDim2(e.target.value)}
+                  className={cn(
+                    "h-8 text-xs font-mono",
+                    flatDimValidation && (parseFloat(dim2) < 20 || parseFloat(dim2) > 5100 || Number.isNaN(parseFloat(dim2)))
+                      ? "border-amber-500 focus-visible:ring-amber-500"
+                      : ""
+                  )}
+                  dir="ltr"
+                />
+                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">20–5100 mm</span>
+                )}
               </div>
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d3}</Label>
-                <Input value={dim3} maxLength={6} onChange={(e) => setDim3(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input
+                  value={dim3}
+                  maxLength={6}
+                  onChange={(e) => setDim3(e.target.value)}
+                  className={cn(
+                    "h-8 text-xs font-mono",
+                    flatDimValidation && (parseFloat(dim3) < 50 || parseFloat(dim3) > 12750 || Number.isNaN(parseFloat(dim3)))
+                      ? "border-amber-500 focus-visible:ring-amber-500"
+                      : ""
+                  )}
+                  dir="ltr"
+                />
+                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
+                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">50–12750 mm</span>
+                )}
               </div>
             </div>
+
+            {flatDimValidation && (
+              <div className="space-y-1.5 pt-1">
+                {!flatDimValidation.isValid && (
+                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
+                    <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
+                    <span>{(isRtl ? flatDimValidation.warningsFa : flatDimValidation.warningsEn).join(" • ")}</span>
+                  </div>
+                )}
+                <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
+                  <div className="font-semibold text-foreground/80">
+                    {isRtl ? "تبدیل ۲ رقمی به مبنای ۱۶ (Hex):" : "Base-16 (Hex) 2-Char Encoding:"}
+                  </div>
+                  <div className="font-mono" dir="ltr">
+                    {flatDimValidation.hexBreakdown}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {selectedFormRow && (
@@ -720,8 +779,11 @@ export function CodingWorkbench() {
             </button>
           </div>
           <AnimatedCodeTiles
-            code={composite.materialCode}
-            onCopy={() => copyText(composite.materialCode, "Material Code")}
+            segments={(composite.materialResult?.segments || []).map((s) => ({
+              code: s.code,
+              label: isRtl ? s.labelFa : s.labelEn,
+            }))}
+            onCopy={(c) => copyText(c, isRtl ? "کد متریال" : "Material Code")}
             copyTitle={isRtl ? "کپی کد متریال" : "Copy Material Code"}
           />
 
