@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -16,8 +16,10 @@ import {
   Filter,
   ImageIcon,
   Layers,
+  Pencil,
   RotateCcw,
   Shapes,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -172,8 +174,29 @@ export function CodingWorkbench() {
   const [grade, setGrade] = useState("");
   const [classVal, setClassVal] = useState("");
 
+  // Image overrides & upload refs
+  const [imageOverrides, setImageOverrides] = useState<{
+    products: Record<string, string>;
+    forms: Record<string, string>;
+  }>({ products: {}, forms: {} });
+  const [uploadingImg, setUploadingImg] = useState<"product" | "form" | null>(null);
+  const productFileInputRef = useRef<HTMLInputElement>(null);
+  const formFileInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     let active = true;
+    fetch("/api/esp-coding/images")
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.overrides) {
+          setImageOverrides({
+            products: data.overrides.products || {},
+            forms: data.overrides.forms || {},
+          });
+        }
+      })
+      .catch(() => {});
+
     fetch("/api/esp-coding/dataset")
       .then((r) => r.json())
       .then((data: CodingDataset) => {
@@ -804,19 +827,79 @@ export function CodingWorkbench() {
     isRtl,
   ]);
 
+  const formImageKey = useMemo(
+    () => (genForm && catForm && subForm ? `${genForm}::${catForm}::${subForm}` : ""),
+    [genForm, catForm, subForm]
+  );
+
+  const hasCustomProductPic = Boolean(selectedProductRow?.id && imageOverrides.products[selectedProductRow.id]);
+  const hasCustomFormPic = Boolean(formImageKey && imageOverrides.forms[formImageKey]);
+
   const productPicUrl = useMemo(() => {
+    if (selectedProductRow?.id && imageOverrides.products[selectedProductRow.id]) {
+      return imageOverrides.products[selectedProductRow.id];
+    }
     const raw = selectedProductRow?.pic?.trim() || "";
     if (!raw) return "";
     if (raw.startsWith("/coding-docs/")) return raw;
     const m = raw.match(/Document[\/\\](.+)$/i);
     return m ? "/coding-docs/" + m[1].replace(/\\/g, "/") : raw;
-  }, [selectedProductRow]);
+  }, [selectedProductRow, imageOverrides.products]);
 
   const formPicUrl = useMemo(() => {
+    if (formImageKey && imageOverrides.forms[formImageKey]) {
+      return imageOverrides.forms[formImageKey];
+    }
     if (catForm === "Perforated Sheet") return "/coding-docs/Production Form/PerfRound.png";
     if (selectedFormRow?.refPic) return selectedFormRow.refPic;
     return "/coding-docs/Production Form/Plate2.png";
-  }, [catForm, selectedFormRow]);
+  }, [formImageKey, imageOverrides.forms, catForm, selectedFormRow]);
+
+  const handleUploadImage = async (targetType: "product" | "form", targetKey: string, file?: File | null) => {
+    if (!file || !targetKey) return;
+    setUploadingImg(targetType);
+    try {
+      const fd = new FormData();
+      fd.append("targetType", targetType);
+      fd.append("targetKey", targetKey);
+      fd.append("file", file);
+      const res = await fetch("/api/esp-coding/images", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Upload failed");
+      if (data?.overrides) {
+        setImageOverrides({
+          products: data.overrides.products || {},
+          forms: data.overrides.forms || {},
+        });
+      }
+      toast.success(isRtl ? "تصویر با موفقیت ذخیره شد" : "Image saved successfully");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : isRtl ? "خطا در آپلود تصویر" : "Failed to upload image");
+    } finally {
+      setUploadingImg(null);
+    }
+  };
+
+  const handleResetImage = async (targetType: "product" | "form", targetKey: string) => {
+    if (!targetKey) return;
+    try {
+      const res = await fetch("/api/esp-coding/images", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetType, targetKey }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.overrides) {
+        setImageOverrides({
+          products: data.overrides.products || {},
+          forms: data.overrides.forms || {},
+        });
+        toast.success(isRtl ? "تصویر به حالت پیش‌فرض برگشت" : "Reverted to default image");
+      }
+    } catch {
+      toast.error(isRtl ? "خطا در بازنشانی تصویر" : "Failed to reset image");
+    }
+  };
 
   if (loading) {
     return (
@@ -1020,14 +1103,60 @@ export function CodingWorkbench() {
 
         {/* PRODUCT PREVIEW & GUIDE */}
         <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px] gap-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <ImageIcon className="size-4 text-primary" />
               <span>{isRtl ? "تصویر و راهنمای مهندسی محصول" : "Product Visual & Engineering Guide"}</span>
             </span>
-            {selectedProductRow?.espType && (
-              <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
-            )}
+            <div className="flex items-center gap-1.5">
+              {selectedProductRow && (
+                <>
+                  <input
+                    ref={productFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      handleUploadImage("product", selectedProductRow.id, f);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploadingImg === "product"}
+                    onClick={() => productFileInputRef.current?.click()}
+                    className="h-7 px-2 text-[10px] rounded-lg gap-1"
+                  >
+                    {productPicUrl ? <Pencil className="size-3" /> : <Upload className="size-3" />}
+                    <span>
+                      {uploadingImg === "product"
+                        ? isRtl ? "در حال ذخیره..." : "Saving..."
+                        : productPicUrl
+                        ? isRtl ? "ویرایش عکس" : "Edit Photo"
+                        : isRtl ? "افزودن عکس" : "Add Photo"}
+                    </span>
+                  </Button>
+                  {hasCustomProductPic && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleResetImage("product", selectedProductRow.id)}
+                      className="h-7 px-1.5 text-[10px] rounded-lg text-muted-foreground hover:text-foreground"
+                      title={isRtl ? "بازگشت به عکس پیش‌فرض" : "Revert to default image"}
+                    >
+                      <RotateCcw className="size-3" />
+                    </Button>
+                  )}
+                </>
+              )}
+              {selectedProductRow?.espType && (
+                <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
+              )}
+            </div>
           </div>
           <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-3">
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[190px] max-h-[230px] overflow-hidden">
@@ -1401,11 +1530,55 @@ export function CodingWorkbench() {
 
         {/* FORM & MATERIAL VISUAL GUIDE */}
         <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px] gap-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <ImageIcon className="size-4 text-primary" />
               <span>{isRtl ? "راهنمای تصویری فرم و متریال" : "Form & Material Visual Guide"}</span>
             </span>
+            {formImageKey && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  ref={formFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    handleUploadImage("form", formImageKey, f);
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={uploadingImg === "form"}
+                  onClick={() => formFileInputRef.current?.click()}
+                  className="h-7 px-2 text-[10px] rounded-lg gap-1"
+                >
+                  {formPicUrl ? <Pencil className="size-3" /> : <Upload className="size-3" />}
+                  <span>
+                    {uploadingImg === "form"
+                      ? isRtl ? "در حال ذخیره..." : "Saving..."
+                      : formPicUrl
+                      ? isRtl ? "ویرایش عکس" : "Edit Photo"
+                      : isRtl ? "افزودن عکس" : "Add Photo"}
+                  </span>
+                </Button>
+                {hasCustomFormPic && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleResetImage("form", formImageKey)}
+                    className="h-7 px-1.5 text-[10px] rounded-lg text-muted-foreground hover:text-foreground"
+                    title={isRtl ? "بازگشت به عکس پیش‌فرض" : "Revert to default image"}
+                  >
+                    <RotateCcw className="size-3" />
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-2.5">
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[160px] max-h-[200px] overflow-hidden">
