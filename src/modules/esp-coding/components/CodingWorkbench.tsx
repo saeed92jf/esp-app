@@ -262,13 +262,40 @@ export function CodingWorkbench() {
   );
 
   const selectedProductRow = prodQuery.matchingRows[0] || null;
+  const activeProductContext = prodQuery.matchingRows[0] || selectedProductRow;
 
   const allowedMtoDimensions = useMemo(() => {
     if (!selectedProductRow?.fullProductCode || !dataset.mtoDimensions?.length) return [];
-    return dataset.mtoDimensions.filter(
-      (m) => m.fullProductCode === selectedProductRow.fullProductCode
-    );
+    const seen = new Set<string>();
+    return dataset.mtoDimensions
+      .filter((m) => m.fullProductCode === selectedProductRow.fullProductCode)
+      .filter((m) => {
+        const key = (m.allowedValue || "").trim().toLowerCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
   }, [dataset.mtoDimensions, selectedProductRow]);
+
+  const dynamicProdLabels = useMemo(() => {
+    const ctx = prodCat || intProd || prodType ? activeProductContext : null;
+    const clean = (v?: string | null) => {
+      const t = (v || "").trim();
+      return t && t !== "--" && t !== "0" ? t : "";
+    };
+    return {
+      shape: clean(ctx?.p1) || (isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en),
+      type: clean(ctx?.p2) || (isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en),
+      liftHoleSize: clean(ctx?.p3) || (isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en),
+      mtoParam:
+        clean(ctx?.p4) ||
+        allowedMtoDimensions[0]?.parameterName ||
+        (isRtl ? "پارامتر ابعادی MTO" : "MTO Parameter"),
+    };
+  }, [prodCat, intProd, prodType, activeProductContext, allowedMtoDimensions, isRtl]);
+
+  const isSameAsPrev = (val: string, prevVal: string) =>
+    Boolean(val && prevVal && val.trim().toLowerCase() === prevVal.trim().toLowerCase());
 
   useEffect(() => {
     if (allowedMtoDimensions.length > 0) {
@@ -629,9 +656,21 @@ export function CodingWorkbench() {
     const pCode = prodCat ? (prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "";
     const ipCode = intProd ? (prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "";
     const ptCode = prodType ? (prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "";
-    const shCode = shape ? (prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "";
-    const tpCode = subType ? (prodQuery.types.find((o) => o.value === subType)?.code || "0") : "";
-    const lfCode = liftSize ? (prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "";
+    const shCode = shape
+      ? isSameAsPrev(shape, prodType)
+        ? "0"
+        : prodQuery.shapes.find((o) => o.value === shape)?.code || "0"
+      : "";
+    const tpCode = subType
+      ? isSameAsPrev(subType, shape)
+        ? "0"
+        : prodQuery.types.find((o) => o.value === subType)?.code || "0"
+      : "";
+    const lfCode = liftSize
+      ? isSameAsPrev(liftSize, subType)
+        ? "0"
+        : prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0"
+      : "";
 
     const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
     const techRaw = !isAutoMto && thk ? (prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0";
@@ -1081,18 +1120,30 @@ export function CodingWorkbench() {
                 isEmpty: !prodType,
               },
               {
-                code: shape ? toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "-",
-                label: "Shape",
+                code: shape
+                  ? isSameAsPrev(shape, prodType)
+                    ? "0"
+                    : toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0")
+                  : "-",
+                label: dynamicProdLabels.shape,
                 isEmpty: !shape,
               },
               {
-                code: subType ? toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2) : "--",
-                label: "Type",
+                code: subType
+                  ? isSameAsPrev(subType, shape)
+                    ? "00"
+                    : toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2)
+                  : "--",
+                label: dynamicProdLabels.type,
                 isEmpty: !subType,
               },
               {
-                code: liftSize ? toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "-",
-                label: "Lift / Hole Size",
+                code: liftSize
+                  ? isSameAsPrev(liftSize, subType)
+                    ? "0"
+                    : toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0")
+                  : "-",
+                label: dynamicProdLabels.liftHoleSize,
                 isEmpty: !liftSize,
               },
               ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
@@ -1114,28 +1165,32 @@ export function CodingWorkbench() {
 
           <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto px-1 py-0.5">
             {[
-              { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en, val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en, val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en, val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
+              { key: "prodCat", label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, prevVal: "", opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { key: "intProd", label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, prevVal: prodCat, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { key: "prodType", label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { key: "shape", label: dynamicProdLabels.shape, val: shape, prevVal: prodType, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
+              { key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: shape, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
+              { key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: subType, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
               ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
                 ? []
-                : [{ label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk }]),
+                : [{ key: "thk", label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, onChange: setThk }]),
             ].map((field) => (
-              <div key={field.label} className="space-y-1">
+              <div key={field.key} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
                   <SelectTrigger className="h-8 w-full text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
-                    {field.opts.map((o) => (
-                      <SelectItem key={o.value} value={o.value} className="text-xs">
-                        {o.value} {o.code ? `[${o.code}]` : ""}
-                      </SelectItem>
-                    ))}
+                    {field.opts.map((o) => {
+                      const sameParent = field.prevVal && isSameAsPrev(o.value, field.prevVal);
+                      const displayCode = sameParent ? "0" : o.code;
+                      return (
+                        <SelectItem key={o.value} value={o.value} className="text-xs">
+                          {o.value} {displayCode ? `[${displayCode}]` : ""}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
@@ -1144,9 +1199,7 @@ export function CodingWorkbench() {
             {selectedProductRow && allowedMtoDimensions.length > 0 && (
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">
-                  {isRtl
-                    ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
-                    : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
+                  {dynamicProdLabels.mtoParam}
                 </Label>
                 <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
                   <SelectTrigger className="h-8 w-full text-xs rounded-lg">
