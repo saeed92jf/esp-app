@@ -354,6 +354,49 @@ export function CodingWorkbench() {
 
   const selectedMaterialRow = matQuery.matchingRows[0] || null;
 
+  // Auto-reconcile selected Material values when Form Filter is ON and Form changes
+  useEffect(() => {
+    if (!linkFormToMat) return;
+    if (basicMat && !matQuery.basicMaterials.some((o) => o.value === basicMat)) {
+      setBasicMat("");
+      setSubMat("");
+      setGroupMat("");
+      setSpec("");
+      setGrade("");
+      setClassVal("");
+      return;
+    }
+    if (subMat && !matQuery.subMaterials.some((o) => o.value === subMat)) {
+      setSubMat("");
+      setGroupMat("");
+      setSpec("");
+      setGrade("");
+      setClassVal("");
+      return;
+    }
+    if (groupMat && !matQuery.materialGroups.some((o) => o.value === groupMat)) {
+      setGroupMat("");
+      setSpec("");
+      setGrade("");
+      setClassVal("");
+      return;
+    }
+    if (spec && !matQuery.specs.some((o) => o.value === spec)) {
+      setSpec("");
+      setGrade("");
+      setClassVal("");
+      return;
+    }
+    if (grade && !matQuery.grades.some((o) => o.value === grade)) {
+      setGrade("");
+      setClassVal("");
+      return;
+    }
+    if (classVal && !matQuery.classes.some((o) => o.value === classVal)) {
+      setClassVal("");
+    }
+  }, [linkFormToMat, matQuery, basicMat, subMat, groupMat, spec, grade, classVal]);
+
   // 4. Composite Code & Validation
   const composite = useMemo(
     () =>
@@ -873,9 +916,10 @@ export function CodingWorkbench() {
     return selectedMaterialRow?.pic || "";
   }, [materialImageKey, imageOverrides.materials, selectedMaterialRow]);
 
-  const activeTab2PicUrl = visualTarget === "material" ? materialPicUrl : formPicUrl;
-  const activeTab2TargetKey = visualTarget === "material" ? materialImageKey : formImageKey;
-  const activeTab2HasCustom = visualTarget === "material" ? hasCustomMaterialPic : hasCustomFormPic;
+  const effectiveVisualTarget = linkFormToMat ? "form" : visualTarget;
+  const activeTab2PicUrl = effectiveVisualTarget === "material" ? materialPicUrl : formPicUrl;
+  const activeTab2TargetKey = effectiveVisualTarget === "material" ? materialImageKey : formImageKey;
+  const activeTab2HasCustom = effectiveVisualTarget === "material" ? hasCustomMaterialPic : hasCustomFormPic;
 
   const handleUploadImage = async (targetType: "product" | "form" | "material", targetKey: string, file?: File | null) => {
     if (!file || !targetKey) return;
@@ -1569,20 +1613,20 @@ export function CodingWorkbench() {
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     e.target.value = "";
-                    handleUploadImage(visualTarget, activeTab2TargetKey, f);
+                    handleUploadImage(effectiveVisualTarget, activeTab2TargetKey, f);
                   }}
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={uploadingImg === visualTarget}
+                  disabled={uploadingImg === effectiveVisualTarget}
                   onClick={() => formFileInputRef.current?.click()}
                   className="h-7 px-2 text-[10px] rounded-lg gap-1"
                 >
                   {activeTab2PicUrl ? <Pencil className="size-3" /> : <Upload className="size-3" />}
                   <span>
-                    {uploadingImg === visualTarget
+                    {uploadingImg === effectiveVisualTarget
                       ? isRtl ? "در حال ذخیره..." : "Saving..."
                       : activeTab2PicUrl
                       ? isRtl ? "ویرایش عکس" : "Edit Photo"
@@ -1594,7 +1638,7 @@ export function CodingWorkbench() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleResetImage(visualTarget, activeTab2TargetKey)}
+                    onClick={() => handleResetImage(effectiveVisualTarget, activeTab2TargetKey)}
                     className="h-7 px-1.5 text-[10px] rounded-lg text-muted-foreground hover:text-foreground"
                     title={isRtl ? "بازگشت به عکس پیش‌فرض" : "Revert to default image"}
                   >
@@ -1604,54 +1648,54 @@ export function CodingWorkbench() {
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex rounded-lg bg-muted/60 p-0.5 border border-border/50">
-              <button
-                type="button"
-                onClick={() => setVisualTarget("form")}
-                className={cn(
-                  "px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center gap-1",
-                  visualTarget === "form"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Shapes className="size-3" />
-                <span>{isRtl ? "عکس فرم" : "Form Photo"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setVisualTarget("material")}
-                className={cn(
-                  "px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center gap-1",
-                  visualTarget === "material"
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Atom className="size-3" />
-                <span>{isRtl ? "عکس متریال" : "Material Photo"}</span>
-              </button>
-            </div>
-            {!linkFormToMat && (
+          {!linkFormToMat && (
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex rounded-lg bg-muted/60 p-0.5 border border-border/50">
+                <button
+                  type="button"
+                  onClick={() => setVisualTarget("form")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center gap-1",
+                    visualTarget === "form"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Shapes className="size-3" />
+                  <span>{isRtl ? "عکس فرم" : "Form Photo"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisualTarget("material")}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer flex items-center gap-1",
+                    visualTarget === "material"
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Atom className="size-3" />
+                  <span>{isRtl ? "عکس متریال" : "Material Photo"}</span>
+                </button>
+              </div>
               <span className="text-[9.5px] text-amber-600 dark:text-amber-400 font-medium">
                 {isRtl ? "فیلتر فرم خاموش" : "Filter OFF"}
               </span>
-            )}
-          </div>
+            </div>
+          )}
           <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-2.5">
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[160px] max-h-[200px] overflow-hidden">
               {activeTab2PicUrl ? (
                 <img
                   src={activeTab2PicUrl}
-                  alt={visualTarget === "material" ? (selectedMaterialRow?.spec || "Material Preview") : (catForm || genForm || "Form Preview")}
+                  alt={effectiveVisualTarget === "material" ? (selectedMaterialRow?.spec || "Material Preview") : (catForm || genForm || "Form Preview")}
                   className="max-h-[175px] w-auto object-contain rounded-lg"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-6">
                   <ImageIcon className="size-7 opacity-40" />
                   <span>
-                    {visualTarget === "material"
+                    {effectiveVisualTarget === "material"
                       ? isRtl ? "عکسی برای این متریال ثبت نشده است" : "No photo set for this material"
                       : isRtl ? "تصویر فرم انتخابی" : "Form Technical Preview"}
                   </span>
