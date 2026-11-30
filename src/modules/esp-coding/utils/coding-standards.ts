@@ -349,10 +349,7 @@ const NPS_UNIT_MAP: Record<string, number> = {
   '24"': 34,
 };
 
-/**
- * Computes the compact 4-char Base-62 dimension code for all 9 General Forms.
- */
-export function computeFormDimensionCode(params: {
+export interface FormDimensionCodeParams {
   generalForm: string;
   categoryForm: string;
   subForm: string;
@@ -366,7 +363,9 @@ export function computeFormDimensionCode(params: {
   specDim1: string;
   specDim2: string;
   specDim3: string;
-}): string {
+}
+
+export function resolveFormDimensionUnits(params: FormDimensionCodeParams): [number, number, number] {
   const {
     generalForm: gf,
     categoryForm: cf,
@@ -387,12 +386,12 @@ export function computeFormDimensionCode(params: {
       const u1 = resolveOptionCodeUnit(specDim1) || parseInt(pitchTypeCode, 10) || 1;
       const u2 = resolveOptionCodeUnit(specDim2) || parseInt(holeSizeCode, 10) || 1;
       const u3 = resolveOptionCodeUnit(specDim3) || parseInt(pitchSizeCode, 10) || 1;
-      return packDimsToBase62(u1, u2, u3);
+      return [u1, u2, u3];
     }
     const t = Math.max(0.5, Math.min(122, parseFloat(thkValue) || 10.0));
     const w = Math.max(20, Math.min(4880, parseFloat(widthValue) || 1500));
     const l = isLengthMode ? Math.max(50, Math.min(12200, parseFloat(lengthValue) || 6000)) : 0;
-    return packDimsToBase62(t * 2, w / 20, l / 50);
+    return [Math.round(t * 2), Math.round(w / 20), Math.round(l / 50)];
   }
 
   if (gf === "Forge Form" && cf === "Standard Flange") {
@@ -418,37 +417,68 @@ export function computeFormDimensionCode(params: {
       : specDim3.includes("2500")
       ? 21
       : resolveOptionCodeUnit(specDim3) || 12;
-    return packDimsToBase62(nUnit, tUnit, cUnit);
+    return [nUnit, tUnit, cUnit];
   }
 
   if (gf === "Cylinder Form") {
     const u1 = resolveOptionCodeUnit(specDim1) || NPS_UNIT_MAP[specDim1] || parseDimUnit(specDim1);
     const u2 = resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2);
     const u3 = resolveOptionCodeUnit(specDim3, 50) || parseDimUnit(specDim3, 50);
-    return packDimsToBase62(u1, u2, u3);
+    return [u1, u2, u3];
   }
 
   if (gf === "Fitting Form") {
     const u1 = resolveOptionCodeUnit(specDim1) || NPS_UNIT_MAP[specDim1] || parseDimUnit(specDim1);
     const u2 = resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2);
     const u3 = resolveOptionCodeUnit(specDim3) || parseDimUnit(specDim3);
-    return packDimsToBase62(u1, u2, u3);
+    return [u1, u2, u3];
   }
 
   if (gf === "Connection Form") {
-    return packDimsToBase62(
+    return [
       resolveOptionCodeUnit(specDim1) || parseDimUnit(specDim1),
       resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2),
-      resolveOptionCodeUnit(specDim3) || parseDimUnit(specDim3)
-    );
+      resolveOptionCodeUnit(specDim3) || parseDimUnit(specDim3),
+    ];
   }
 
-  // Casting, Extrusion, Profile Form, Miscellaneous, non-standard Forge Form
-  return packDimsToBase62(
+  return [
     resolveOptionCodeUnit(specDim1, 0.5) || parseDimUnit(specDim1, 0.5),
     resolveOptionCodeUnit(specDim2, 20) || parseDimUnit(specDim2, 20),
-    resolveOptionCodeUnit(specDim3, 50) || parseDimUnit(specDim3, 50)
-  );
+    resolveOptionCodeUnit(specDim3, 50) || parseDimUnit(specDim3, 50),
+  ];
+}
+
+export function explainFormDimensionBase62(params: FormDimensionCodeParams): {
+  u1: number;
+  u2: number;
+  u3: number;
+  packed: number;
+  base62: string;
+  formulaText: string;
+} {
+  const [raw1, raw2, raw3] = resolveFormDimensionUnits(params);
+  const u1 = Math.max(0, Math.min(244, Math.round(raw1)));
+  const u2 = Math.max(0, Math.min(244, Math.round(raw2)));
+  const u3 = Math.max(0, Math.min(244, Math.round(raw3)));
+  const packed = (u1 * 245 + u2) * 245 + u3;
+  const base62 = toBase62FourChar(packed);
+  return {
+    u1,
+    u2,
+    u3,
+    packed,
+    base62,
+    formulaText: `((${u1} × 245 + ${u2}) × 245 + ${u3}) = ${packed.toLocaleString("en-US")}₁₀ → ${base62}₆₂`,
+  };
+}
+
+/**
+ * Computes the compact 4-char Base-62 dimension code for all 9 General Forms.
+ */
+export function computeFormDimensionCode(params: FormDimensionCodeParams): string {
+  const [u1, u2, u3] = resolveFormDimensionUnits(params);
+  return packDimsToBase62(u1, u2, u3);
 }
 
 /**

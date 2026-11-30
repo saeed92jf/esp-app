@@ -38,6 +38,7 @@ import {
 } from "@/lib/coding-engine";
 import {
   CODING_COMBO_LABELS,
+  explainFormDimensionBase62,
   parseDefaultDetailForms,
   toBase62OneChar,
   tokenizeMaterialForm,
@@ -520,6 +521,46 @@ export function CodingWorkbench() {
     return validateAndExplainFlatDimensions(dim1, dim2, dim3, true);
   }, [genForm, catForm, dim1, dim2, dim3]);
 
+  const formDimBase62Breakdown = useMemo(
+    () =>
+      explainFormDimensionBase62({
+        generalForm: genForm,
+        categoryForm: catForm,
+        subForm,
+        thkValue: dim1,
+        widthValue: dim2,
+        lengthValue: dim3,
+        isLengthMode: true,
+        pitchTypeCode: dim1,
+        holeSizeCode: dim2,
+        pitchSizeCode: dim3,
+        specDim1: dim1,
+        specDim2: dim2,
+        specDim3: dim3,
+      }),
+    [genForm, catForm, subForm, dim1, dim2, dim3]
+  );
+
+  const productBase62Breakdown = useMemo(() => {
+    const parts: string[] = [];
+    const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
+    if (!isAutoMto && thk) {
+      const rawCode = prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0";
+      const dec = parseInt(rawCode, 10) || 0;
+      parts.push(`Tech Spec: ${dec}₁₀ → ${toBase62OneChar(rawCode)}₆₂`);
+    } else if (isAutoMto && liftSize) {
+      parts.push(`MTO_Parameter: 0₁₀ → 0₆₂`);
+    }
+    if (allowedMtoDimensions.length > 0 && selectedMtoDimValue) {
+      const idx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
+      const item = idx >= 0 ? allowedMtoDimensions[idx] : allowedMtoDimensions[0];
+      const rawNum = parseInt(item?.originalThkCode || "", 10);
+      const dec = !Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1;
+      parts.push(`${item?.parameterName || "MTO"}: ${dec}₁₀ → ${selectedMtoDimCode}₆₂`);
+    }
+    return parts;
+  }, [prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode]);
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[420px] gap-3">
@@ -532,9 +573,9 @@ export function CodingWorkbench() {
   }
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full max-w-7xl mx-auto animate-in fade-in duration-150">
+    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-3 w-full max-w-7xl mx-auto lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-4rem)] lg:overflow-hidden animate-in fade-in duration-150">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
         <div>
           <h1 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
             <Layers className="size-5 text-primary" />
@@ -587,9 +628,9 @@ export function CodingWorkbench() {
       )}
 
       {/* 3-Column Interactive Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr_1fr] gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr_1fr] gap-4 items-stretch lg:flex-1 lg:min-h-0">
         {/* 1. PRODUCT CODING */}
-        <Card className="p-4 rounded-2xl border-border/60 space-y-3">
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Binary className="size-4 text-primary" />
@@ -646,7 +687,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
           />
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
@@ -700,11 +741,25 @@ export function CodingWorkbench() {
                 </Select>
               </div>
             )}
+
+            {productBase62Breakdown.length > 0 && (
+              <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
+                <div className="font-semibold text-foreground/80 flex items-center justify-between gap-2">
+                  <span>{isRtl ? "تبدیل تک‌رقمی به مبنای ۶۲ (Base-62):" : "Base-62 1-Char Conversion:"}</span>
+                  <span className="font-mono text-[9px] opacity-75" dir="ltr">0–9, A–Z, a–z</span>
+                </div>
+                <div className="font-mono flex flex-wrap gap-x-3 gap-y-0.5" dir="ltr">
+                  {productBase62Breakdown.map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </Card>
 
         {/* 2. FORM / MTO CODING */}
-        <Card className="p-4 rounded-2xl border-border/60 space-y-3">
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Shapes className="size-4 text-primary" />
@@ -744,7 +799,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد فرم" : "Copy Form Code"}
           />
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
@@ -833,28 +888,26 @@ export function CodingWorkbench() {
               })}
             </div>
 
-            {flatDimValidation && (
-              <div className="space-y-1.5 pt-1">
-                {!flatDimValidation.isValid && (
-                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
-                    <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
-                    <span>{(isRtl ? flatDimValidation.warningsFa : flatDimValidation.warningsEn).join(" • ")}</span>
-                  </div>
-                )}
-                <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
-                  <div className="font-semibold text-foreground/80">
-                    {isRtl ? "تبدیل ۴ رقمی به مبنای ۶۲ (Base-62):" : "Base-62 4-Char Compact Encoding:"}
-                  </div>
-                  <div className="font-mono" dir="ltr">
-                    {flatDimValidation.hexBreakdown}
-                  </div>
-                </div>
+            {flatDimValidation && !flatDimValidation.isValid && (
+              <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-800 dark:text-amber-200 flex items-start gap-1.5">
+                <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
+                <span>{(isRtl ? flatDimValidation.warningsFa : flatDimValidation.warningsEn).join(" • ")}</span>
               </div>
             )}
+
+            <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
+              <div className="font-semibold text-foreground/80 flex items-center justify-between gap-2">
+                <span>{isRtl ? "تبدیل ۴ رقمی به مبنای ۶۲ (Base-62):" : "Base-62 4-Char Packing:"}</span>
+                <span className="font-mono text-[9px] opacity-75" dir="ltr">Base-245 → Base-62</span>
+              </div>
+              <div className="font-mono" dir="ltr">
+                {formDimBase62Breakdown.formulaText}
+              </div>
+            </div>
           </div>
 
           {selectedFormRow && (
-            <div className="pt-2 border-t border-border/40 space-y-1.5 text-[11px]">
+            <div className="pt-2 border-t border-border/40 space-y-1.5 text-[11px] shrink-0">
               <div className="flex flex-wrap gap-1.5">
                 {selectedFormRow.mtoDoc && <Badge variant="outline" className="font-mono text-[10px]">{selectedFormRow.mtoDoc}</Badge>}
                 {selectedFormRow.mtoFormat && (
@@ -874,7 +927,7 @@ export function CodingWorkbench() {
         </Card>
 
         {/* 3. MATERIAL CODING */}
-        <Card className="p-4 rounded-2xl border-border/60 space-y-3">
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px] gap-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Atom className="size-4 text-primary" />
@@ -932,7 +985,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد متریال" : "Copy Material Code"}
           />
 
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en, val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en, val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
