@@ -337,17 +337,6 @@ export function CodingWorkbench() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[420px] gap-3">
-        <div className="size-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs text-muted-foreground">
-          {isRtl ? "در حال بارگذاری میزکار یکپارچه کدگذاری..." : "Loading Engineering Coding Workbench..."}
-        </span>
-      </div>
-    );
-  }
-
   // Dynamic dimension labels for Form & MTO based on selected General/Category Form
   const dynamicFormDimLabels = useMemo(() => {
     const gf = genForm;
@@ -400,6 +389,17 @@ export function CodingWorkbench() {
       d3: isRtl ? "طول (Length mm)" : "Length (mm)",
     };
   }, [genForm, catForm, isRtl]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[420px] gap-3">
+        <div className="size-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs text-muted-foreground">
+          {isRtl ? "در حال بارگذاری میزکار یکپارچه کدگذاری..." : "Loading Engineering Coding Workbench..."}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full max-w-5xl mx-auto animate-in fade-in duration-150">
