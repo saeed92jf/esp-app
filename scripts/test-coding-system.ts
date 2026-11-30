@@ -165,7 +165,7 @@ test("Missing product/form/material returns structured errors", () => {
 
 test("Form/MTO code generation, Flat Form boundary check & compound FORM linking", () => {
   const formRes = generateFormMtoCode(unitDataset.forms[0]);
-  assert.equal(formRes.code, "R01-01-01-000-100150006000");
+  assert.equal(formRes.code, "R01-01-01-000-2S8C8C");
   assert.equal(formRes.warnings.length, 0);
 
   const badFlat = validateFlatFormDimensions("Plate", 2.0, 1500);
@@ -187,7 +187,7 @@ test("Material code & Composite Item Code assembly", () => {
     allProducts: unitDataset.products,
     allMaterials: unitDataset.materials,
   });
-  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-100150006000 / 1-01-01-01-01-00");
+  assert.equal(comp.compositeCode, "E-01-01-01-01-01-01-01 / R01-01-01-000-2S8C8C / 1-01-01-01-01-00");
   assert.equal(comp.isFormMaterialCompatible, true);
 });
 

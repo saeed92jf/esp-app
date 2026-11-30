@@ -220,20 +220,28 @@ export function validateFlatFormDimensions(
 }
 
 /**
- * Encodes a numeric or alphanumeric dimension string into a fixed-width code segment
- * so non-Flat forms (Pipe, Fitting, Connection, Profile, etc.) dynamically reflect user inputs.
+ * Encodes a numeric value into a fixed 2-character Base-36 code (00..ZZ, 0..1295),
+ * similar to hex color encoding, keeping dimension segments compact and fixed-length.
  */
-function encodeDimToken(raw: string, padLen: number, fallback: string): string {
+function toBase36TwoChar(value: number, maxUnits = 1295): string {
+  const clamped = Math.max(0, Math.min(maxUnits, Math.round(value)));
+  return clamped.toString(36).toUpperCase().padStart(2, "0");
+}
+
+/**
+ * Encodes a numeric or alphanumeric dimension string into a fixed 2-char Base-36 segment.
+ */
+function encodeDimToken(raw: string, scaleDivisor = 1): string {
   const clean = (raw || "").trim();
-  if (!clean) return fallback;
+  if (!clean) return "00";
   const numMatch = clean.match(/(\d+(?:\.\d+)?)/);
   if (numMatch) {
-    const num = Math.round(parseFloat(numMatch[1]));
-    return String(num).padStart(padLen, "0").slice(-padLen);
+    const num = parseFloat(numMatch[1]) / scaleDivisor;
+    return toBase36TwoChar(num);
   }
   const alpha = clean.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  if (!alpha) return fallback;
-  return alpha.slice(0, padLen).padStart(padLen, "0");
+  if (!alpha) return "00";
+  return alpha.slice(0, 2).padStart(2, "0");
 }
 
 const NPS_CODE_MAP: Record<string, string> = {
@@ -256,7 +264,10 @@ const NPS_CODE_MAP: Record<string, string> = {
 };
 
 /**
- * Computes the dynamic dimension segment of a Form Code for all 9 General Forms.
+ * Computes the compact 2-char-per-dimension Base-36 segment of a Form Code for all 9 General Forms.
+ * - Flat Form: Thk (0.1mm units -> 2d), Width (5mm units -> 2d), Length (20mm units -> 2d, or 'CC' for Coil)
+ * - Perforated Sheet: PitchType (2d), HoleSize (2d), PitchSize (2d)
+ * - Forge / Cylinder / Fitting / Connection / Other: 2d + 2d + 2d (total 6 chars)
  */
 export function computeFormDimensionCode(params: {
   generalForm: string;
@@ -290,22 +301,22 @@ export function computeFormDimensionCode(params: {
 
   if (gf === "Flat Form") {
     if (cf === "Perforated Sheet") {
-      return `${pitchTypeCode}${holeSizeCode}${pitchSizeCode}`;
+      return `${pitchTypeCode.padStart(2, "0")}${holeSizeCode.padStart(2, "0")}${pitchSizeCode.padStart(2, "0")}`;
     }
-    const t = parseFloat(thkValue) || 10.0;
-    const tCode = String(Math.round(t * 10)).padStart(3, "0");
-    const w = parseInt(widthValue, 10) || 1500;
-    const wCode = String(w).padStart(4, "0");
+    const t = Math.max(0.1, Math.min(129.5, parseFloat(thkValue) || 10.0));
+    const tCode = toBase36TwoChar(t * 10);
+    const w = Math.max(10, Math.min(6475, parseInt(widthValue, 10) || 1500));
+    const wCode = toBase36TwoChar(w / 5);
     if (!isLengthMode) {
-      return `${tCode}${wCode}C`;
+      return `${tCode}${wCode}CC`;
     }
-    const l = parseInt(lengthValue, 10) || 6000;
-    const lCode = String(l).padStart(5, "0");
+    const l = Math.max(10, Math.min(25900, parseInt(lengthValue, 10) || 6000));
+    const lCode = toBase36TwoChar(l / 20);
     return `${tCode}${wCode}${lCode}`;
   }
 
   if (gf === "Forge Form" && cf === "Standard Flange") {
-    const nCode = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1, 2, "04");
+    const nCode = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1);
     const d2 = specDim2.toLowerCase();
     const tCode = d2.includes("welding neck")
       ? "16"
@@ -329,30 +340,30 @@ export function computeFormDimensionCode(params: {
   }
 
   if (gf === "Cylinder Form") {
-    const d1 = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1, 3, "015");
-    const d2 = encodeDimToken(specDim2, 2, "40");
-    const d3 = encodeDimToken(specDim3, 4, "6000");
+    const d1 = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1);
+    const d2 = encodeDimToken(specDim2);
+    const d3 = encodeDimToken(specDim3, 20);
     return `${d1}${d2}${d3}`;
   }
 
   if (gf === "Fitting Form") {
-    const d1 = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1, 2, "04");
-    const d2 = encodeDimToken(specDim2, 2, "40");
-    const d3 = encodeDimToken(specDim3, 2, "90");
+    const d1 = NPS_CODE_MAP[specDim1] || encodeDimToken(specDim1);
+    const d2 = encodeDimToken(specDim2);
+    const d3 = encodeDimToken(specDim3);
     return `${d1}${d2}${d3}`;
   }
 
   if (gf === "Connection Form") {
-    const d1 = encodeDimToken(specDim1, 2, "01");
-    const d2 = encodeDimToken(specDim2, 2, "16");
-    const d3 = encodeDimToken(specDim3, 3, "080");
+    const d1 = encodeDimToken(specDim1);
+    const d2 = encodeDimToken(specDim2);
+    const d3 = encodeDimToken(specDim3);
     return `${d1}${d2}${d3}`;
   }
 
   // Casting, Extrusion, Profile Form, Miscellaneous, non-standard Forge Form
-  const d1 = encodeDimToken(specDim1, 3, "010");
-  const d2 = encodeDimToken(specDim2, 4, "0100");
-  const d3 = encodeDimToken(specDim3, 4, "6000");
+  const d1 = encodeDimToken(specDim1);
+  const d2 = encodeDimToken(specDim2, 5);
+  const d3 = encodeDimToken(specDim3, 20);
   return `${d1}${d2}${d3}`;
 }
 

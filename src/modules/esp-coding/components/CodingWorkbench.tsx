@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Atom,
@@ -38,6 +39,61 @@ import {
 import { CODING_COMBO_LABELS, parseDefaultDetailForms, tokenizeMaterialForm } from "@/modules/esp-coding/utils/coding-standards";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import type { CodingDataset } from "@/types/coding";
+
+function AnimatedCodeTiles({
+  code,
+  onCopy,
+  copyTitle,
+}: {
+  code: string;
+  onCopy: () => void;
+  copyTitle: string;
+}) {
+  const chars = (code || "---").split("");
+  return (
+    <div className="p-2.5 rounded-xl bg-muted/25 border border-border/50 flex items-center justify-between gap-2 overflow-hidden">
+      <div className="flex items-center gap-0.5 overflow-x-auto py-0.5 min-w-0" dir="ltr">
+        {chars.map((char, idx) => (
+          <div
+            key={idx}
+            className="relative h-8 w-4.5 sm:w-5 rounded bg-background border border-border/50 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={`${idx}-${char}`}
+                initial={{ y: 16, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -16, opacity: 0 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 450,
+                  damping: 28,
+                  delay: idx * 0.012,
+                }}
+                className={cn(
+                  "font-mono font-black text-xs sm:text-sm select-none",
+                  char === "-" ? "text-muted-foreground/40" : "text-primary"
+                )}
+              >
+                {char}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        ))}
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={onCopy}
+        className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+        title={copyTitle}
+      >
+        <Copy className="size-3.5" />
+      </Button>
+    </div>
+  );
+}
 
 export function CodingWorkbench() {
   const locale = useLocale();
@@ -402,7 +458,7 @@ export function CodingWorkbench() {
   }
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full max-w-5xl mx-auto animate-in fade-in duration-150">
+    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full max-w-7xl mx-auto animate-in fade-in duration-150">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -480,124 +536,35 @@ export function CodingWorkbench() {
       </Card>
 
       {/* 3-Column Interactive Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* 1. PRODUCT CODING */}
         <Card className="p-4 rounded-2xl border-border/60 space-y-3">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Binary className="size-4 text-primary" />
               <span>{isRtl ? "۱. کدگذاری محصول" : "1. Product Coding"}</span>
             </span>
-            <Badge
-              variant="secondary"
-              className="font-mono text-xs cursor-pointer"
-              onClick={() => copyText(composite.productCode, "Product Code")}
-              dir="ltr"
-            >
-              {composite.productCode || "---"}
-            </Badge>
           </div>
+          <AnimatedCodeTiles
+            code={composite.productCode}
+            onCopy={() => copyText(composite.productCode, "Product Code")}
+            copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
+          />
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {[
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en,
-                val: prodCat,
-                opts: prodQuery.productionCategories,
-                onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? `کد [${selectedProductRow.productionCode}] • نوع سیستم: ${selectedProductRow.espType || "EPT"}`
-                    : `Code [${selectedProductRow.productionCode}] • System: ${selectedProductRow.espType || "EPT"}`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en,
-                val: intProd,
-                opts: prodQuery.internalProducts,
-                onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? selectedProductRow.productionCode === "08"
-                      ? `کد یکتای [${selectedProductRow.internalProductCode}] در Vessel Body (01=Cylinderical, 02=Concentric, 03=E-Centric)`
-                      : `کد [${selectedProductRow.internalProductCode}] — فیلترشده بر اساس «${prodCat}»`
-                    : `Code [${selectedProductRow.internalProductCode}] — filtered by "${prodCat}"`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en,
-                val: prodType,
-                opts: prodQuery.productTypes,
-                onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? `کد ۲ رقمی [${selectedProductRow.productTypeCode}] — یکتاسازی‌شده زیر «${intProd}»`
-                    : `2-digit code [${selectedProductRow.productTypeCode}] under "${intProd}"`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en,
-                val: shape,
-                opts: prodQuery.shapes,
-                onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? selectedProductRow.shapeCode === "00"
-                      ? "کد «00» چون شکل هندسی برای این تجهیز کاربرد ندارد"
-                      : `کد [${selectedProductRow.shapeCode}]${selectedProductRow.p1 ? ` • پارامتر P1: ${selectedProductRow.p1}` : ""}`
-                    : selectedProductRow.shapeCode === "00"
-                    ? "Code '00' (not applicable)"
-                    : `Code [${selectedProductRow.shapeCode}]${selectedProductRow.p1 ? ` • P1: ${selectedProductRow.p1}` : ""}`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en,
-                val: subType,
-                opts: prodQuery.types,
-                onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? selectedProductRow.typeCode === "00"
-                      ? "کد «00» — بدون زیرتیپ مجزا"
-                      : `کد یکتای [${selectedProductRow.typeCode}]${selectedProductRow.p2 ? ` • P2: ${selectedProductRow.p2}` : ""}`
-                    : `Code [${selectedProductRow.typeCode}]${selectedProductRow.p2 ? ` • P2: ${selectedProductRow.p2}` : ""}`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en,
-                val: liftSize,
-                opts: prodQuery.liftSizes,
-                onChange: (v: string) => { setLiftSize(v); setThk(""); },
-                hint: selectedProductRow
-                  ? isRtl
-                    ? selectedProductRow.liftSizeCode === "00"
-                      ? "کد «00» — بدون سایز لیفت/سوراخکاری"
-                      : `کد [${selectedProductRow.liftSizeCode}]${selectedProductRow.liftHoleSizeDescription ? ` • ${selectedProductRow.liftHoleSizeDescription}` : ""}`
-                    : `Code [${selectedProductRow.liftSizeCode}]`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en,
-                val: thk,
-                opts: prodQuery.thicknesses,
-                onChange: setThk,
-                hint: selectedProductRow
-                  ? isRtl
-                    ? selectedProductRow.techSpecCode === "00" && allowedMtoDimensions.length > 0
-                      ? `کد «00» چون ضخامت/طول به MTO منتقل شده (${allowedMtoDimensions.length} مقدار مجاز)`
-                      : selectedProductRow.techSpecCode === "00"
-                      ? "کد «00» — بدون مشخصه فنی اضافه"
-                      : `کد [${selectedProductRow.techSpecCode}] برای ویژگی غیرضخامتی (${selectedProductRow.p4 || "Tech Spec"})`
-                    : selectedProductRow.techSpecCode === "00" && allowedMtoDimensions.length > 0
-                    ? `Code '00': Thickness/Length moved to MTO (${allowedMtoDimensions.length} values)`
-                    : `Tech Spec Code [${selectedProductRow.techSpecCode}]`
-                  : "",
-              },
+              { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en, val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en, val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en, val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -608,9 +575,6 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
-                {field.hint && (
-                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
-                )}
               </div>
             ))}
           </div>
@@ -662,61 +626,28 @@ export function CodingWorkbench() {
 
         {/* 2. FORM / MTO CODING */}
         <Card className="p-4 rounded-2xl border-border/60 space-y-3">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Shapes className="size-4 text-primary" />
               <span>{isRtl ? "۲. کدگذاری فرم و MTO" : "2. Form & MTO Coding"}</span>
             </span>
-            <Badge
-              variant="secondary"
-              className="font-mono text-xs cursor-pointer"
-              onClick={() => copyText(composite.formCode, "Form Code")}
-              dir="ltr"
-            >
-              {composite.formCode || "---"}
-            </Badge>
           </div>
+          <AnimatedCodeTiles
+            code={composite.formCode}
+            onCopy={() => copyText(composite.formCode, "Form Code")}
+            copyTitle={isRtl ? "کپی کد فرم" : "Copy Form Code"}
+          />
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {[
-              {
-                label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en,
-                val: genForm,
-                opts: formQuery.generalForms,
-                onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); },
-                hint: selectedFormRow
-                  ? isRtl
-                    ? `شناسه [${selectedFormRow.generalFormId}] از ۹ فرم کلان استاندارد`
-                    : `ID [${selectedFormRow.generalFormId}] of 9 General Forms`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en,
-                val: catForm,
-                opts: formQuery.categoryForms,
-                onChange: (v: string) => { setCatForm(v); setSubForm(""); },
-                hint: selectedFormRow
-                  ? isRtl
-                    ? `شناسه [${selectedFormRow.categoryFormId}] — فیلترشده زیر «${genForm}»`
-                    : `ID [${selectedFormRow.categoryFormId}] under "${genForm}"`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en,
-                val: subForm,
-                opts: formQuery.subForms,
-                onChange: setSubForm,
-                hint: selectedFormRow
-                  ? isRtl
-                    ? `شناسه [${selectedFormRow.subFormId}] + زیرجدول [${selectedFormRow.subFormIdOtherTbl || "000"}] • MTO: ${selectedFormRow.mtoFormat || "--"}`
-                    : `ID [${selectedFormRow.subFormId}] + Variant [${selectedFormRow.subFormIdOtherTbl || "000"}] • MTO: ${selectedFormRow.mtoFormat || "--"}`
-                  : "",
-              },
+              { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en, val: subForm, opts: formQuery.subForms, onChange: setSubForm },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -727,24 +658,21 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
-                {field.hint && (
-                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
-                )}
               </div>
             ))}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 max-w-[290px] sm:max-w-none">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d1}</Label>
-                <Input value={dim1} onChange={(e) => setDim1(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input value={dim1} maxLength={5} onChange={(e) => setDim1(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d2}</Label>
-                <Input value={dim2} onChange={(e) => setDim2(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input value={dim2} maxLength={5} onChange={(e) => setDim2(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
               <div className="space-y-1">
                 <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d3}</Label>
-                <Input value={dim3} onChange={(e) => setDim3(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
+                <Input value={dim3} maxLength={6} onChange={(e) => setDim3(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
             </div>
           </div>
@@ -771,113 +699,45 @@ export function CodingWorkbench() {
 
         {/* 3. MATERIAL CODING */}
         <Card className="p-4 rounded-2xl border-border/60 space-y-3">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px] gap-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <Atom className="size-4 text-primary" />
               <span>{isRtl ? "۳. کدگذاری متریال" : "3. Material Coding"}</span>
             </span>
-            <Badge
-              variant="secondary"
-              className="font-mono text-xs cursor-pointer"
-              onClick={() => copyText(composite.materialCode, "Material Code")}
-              dir="ltr"
+            <button
+              type="button"
+              onClick={() => setLinkFormToMat((v) => !v)}
+              className={cn(
+                "px-2 py-0.5 rounded-full border text-[10px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shrink-0",
+                linkFormToMat
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                  : "bg-muted/40 border-border/50 text-muted-foreground"
+              )}
+              title={isRtl ? "فیلتر متریال بر اساس فرم انتخابی" : "Filter materials by selected form"}
             >
-              {composite.materialCode || "---"}
-            </Badge>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setLinkFormToMat((v) => !v)}
-            className={cn(
-              "w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-medium flex items-center justify-between cursor-pointer",
-              linkFormToMat
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                : "bg-muted/40 border-border/50 text-muted-foreground"
-            )}
-          >
-            <span className="flex items-center gap-1.5">
               <Filter className="size-3" />
-              <span>{isRtl ? "فیلتر هوشمند بر اساس فرم" : "Filter by Selected Form"}</span>
-            </span>
-            <CheckCircle2 className={cn("size-3.5", !linkFormToMat && "opacity-30")} />
-          </button>
+              <span>{linkFormToMat ? (isRtl ? "فیلتر فرم: فعال" : "Form Filter: ON") : (isRtl ? "فیلتر فرم: خاموش" : "Form Filter: OFF")}</span>
+            </button>
+          </div>
+          <AnimatedCodeTiles
+            code={composite.materialCode}
+            onCopy={() => copyText(composite.materialCode, "Material Code")}
+            copyTitle={isRtl ? "کپی کد متریال" : "Copy Material Code"}
+          />
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {[
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en,
-                val: basicMat,
-                opts: matQuery.basicMaterials,
-                onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); },
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? `کد [${selectedMaterialRow.basicMaterialCode}] — ${selectedMaterialRow.basicMaterialCode === "1" ? "گروه فلزات (Metal)" : "گروه غیرفلزات (Non-Metal)"}`
-                    : `Code [${selectedMaterialRow.basicMaterialCode}]`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en,
-                val: subMat,
-                opts: matQuery.subMaterials,
-                onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); },
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? `کد ۲ رقمی [${selectedMaterialRow.subMaterialCode}] — زیرگروه متالورژیکی در «${basicMat}»`
-                    : `2-digit code [${selectedMaterialRow.subMaterialCode}] under "${basicMat}"`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.materialGroup.fa : CODING_COMBO_LABELS.material.materialGroup.en,
-                val: groupMat,
-                opts: matQuery.materialGroups,
-                onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); },
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? `کد ۲ رقمی [${selectedMaterialRow.groupMatCode1}]${linkFormToMat ? " • فیلترشده با فرم انتخابی" : ""}`
-                    : `2-digit code [${selectedMaterialRow.groupMatCode1}]`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en,
-                val: spec,
-                opts: matQuery.specs,
-                onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); },
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? `کد ۲ رقمی [${selectedMaterialRow.specCode}] — استاندارد مرجع (${selectedMaterialRow.standardGroup || "ASME/ASTM"})`
-                    : `2-digit code [${selectedMaterialRow.specCode}] (${selectedMaterialRow.standardGroup || "ASME/ASTM"})`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en,
-                val: grade,
-                opts: matQuery.grades,
-                onChange: (v: string) => { setGrade(v); setClassVal(""); },
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? `کد ۲ رقمی [${selectedMaterialRow.gradeCode}] — گرید یکتاسازی‌شده در ${spec}`
-                    : `2-digit unique code [${selectedMaterialRow.gradeCode}] in ${spec}`
-                  : "",
-              },
-              {
-                label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en,
-                val: classVal,
-                opts: matQuery.classes,
-                onChange: setClassVal,
-                hint: selectedMaterialRow
-                  ? isRtl
-                    ? selectedMaterialRow.classCode === "00"
-                      ? "کد «00» — این استاندارد/گرید بدون کلاس مجزا («--») است"
-                      : `کد ۲ رقمی [${selectedMaterialRow.classCode}] — کلاس یا تمایز یکتای ردیف`
-                    : `2-digit code [${selectedMaterialRow.classCode}]`
-                  : "",
-              },
+              { label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en, val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en, val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.materialGroup.fa : CODING_COMBO_LABELS.material.materialGroup.en, val: groupMat, opts: matQuery.materialGroups, onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en, val: spec, opts: matQuery.specs, onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en, val: grade, opts: matQuery.grades, onChange: (v: string) => { setGrade(v); setClassVal(""); } },
+              { label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en, val: classVal, opts: matQuery.classes, onChange: setClassVal },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -888,9 +748,6 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
-                {field.hint && (
-                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
-                )}
               </div>
             ))}
           </div>
