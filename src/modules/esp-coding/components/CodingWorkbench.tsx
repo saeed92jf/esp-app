@@ -751,8 +751,8 @@ export function CodingWorkbench() {
     const clCode = classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "0") : "";
 
     if (basicMat && subMat && spec) {
-      const legacyMat = `${bmCode}${smCode.padStart(2, "0")}${gmCode.padStart(2, "0")}${spCode.padStart(2, "0")}${grCode.padStart(2, "0")}${clCode.padStart(2, "0")}`;
-      const compactMat = `${toBase62OneChar(bmCode)}${toBase62OneChar(smCode)}${toBase62OneChar(gmCode)}${toBase62OneChar(spCode)}${toBase62OneChar(grCode)}${toBase62OneChar(clCode)}`;
+      const legacyMat = `M${bmCode}${smCode.padStart(2, "0")}${gmCode.padStart(2, "0")}${spCode.padStart(2, "0")}${grCode.padStart(2, "0")}${clCode.padStart(2, "0")}`;
+      const compactMat = `M${toBase62OneChar(bmCode)}${toBase62OneChar(smCode)}${toBase62OneChar(gmCode)}${toBase62OneChar(spCode)}${toBase62OneChar(grCode)}${toBase62OneChar(clCode)}`;
       rows.push({
         key: "full-mat",
         label: isRtl ? "فول کد متریال ← فشرده Base-62" : "Full Material → Compact Base-62",
@@ -1335,6 +1335,7 @@ export function CodingWorkbench() {
           </div>
           <AnimatedCodeTiles
             segments={[
+              { code: basicMat ? "M" : "-", label: "Prefix", isEmpty: !basicMat },
               {
                 code: basicMat ? toBase62OneChar(matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "0") : "-",
                 label: "Basic Material",
