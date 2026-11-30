@@ -348,8 +348,61 @@ export function CodingWorkbench() {
     );
   }
 
+  // Dynamic dimension labels for Form & MTO based on selected General/Category Form
+  const dynamicFormDimLabels = useMemo(() => {
+    const gf = genForm;
+    const cf = catForm;
+    if (gf === "Flat Form" && cf === "Perforated Sheet") {
+      return {
+        d1: isRtl ? "نوع گام (Pitch Type)" : "Pitch Type",
+        d2: isRtl ? "قطر سوراخ (Hole mm)" : "Hole Size (mm)",
+        d3: isRtl ? "گام سوراخ (Pitch mm)" : "Pitch Size (mm)",
+      };
+    }
+    if (gf === "Flat Form") {
+      return {
+        d1: isRtl ? "ضخامت (Thickness mm)" : "Thickness (mm)",
+        d2: isRtl ? "عرض (Width mm)" : "Width (mm)",
+        d3: isRtl ? "طول (Length mm)" : "Length (mm)",
+      };
+    }
+    if (gf === "Forge Form") {
+      return {
+        d1: isRtl ? "سایز نامی (NPS)" : "Nominal Size (NPS)",
+        d2: isRtl ? "نوع فلنج / فورج" : "Flange / Forge Type",
+        d3: isRtl ? "کلاس فشار (Class)" : "Rating Class",
+      };
+    }
+    if (gf === "Cylinder Form") {
+      return {
+        d1: isRtl ? "سایز / قطر (NPS / OD)" : "Pipe Size (NPS / OD)",
+        d2: isRtl ? "رده ضخامت (Schedule)" : "Wall Schedule",
+        d3: isRtl ? "طول شاخه (Length mm)" : "Length (mm)",
+      };
+    }
+    if (gf === "Fitting Form") {
+      return {
+        d1: isRtl ? "سایز نامی اتصال" : "Nominal Size",
+        d2: isRtl ? "رده ضخامت (Schedule)" : "Schedule",
+        d3: isRtl ? "زاویه / نوع (Angle)" : "Angle / Type",
+      };
+    }
+    if (gf === "Connection Form") {
+      return {
+        d1: isRtl ? "استاندارد پیچ/مهره" : "Fastener Standard",
+        d2: isRtl ? "سایز رزوه (Thread)" : "Thread Size",
+        d3: isRtl ? "طول کارگیر (mm)" : "Bolt Length (mm)",
+      };
+    }
+    return {
+      d1: isRtl ? "ضخامت / بعد اول (mm)" : "Thickness / Dim 1 (mm)",
+      d2: isRtl ? "عرض / قطر (mm)" : "Width / Dia (mm)",
+      d3: isRtl ? "طول (Length mm)" : "Length (mm)",
+    };
+  }, [genForm, catForm, isRtl]);
+
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full animate-in fade-in duration-150">
+    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-5 w-full max-w-5xl mx-auto animate-in fade-in duration-150">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -445,20 +498,106 @@ export function CodingWorkbench() {
             </Badge>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {[
-              { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en, val: shape, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en, val: subType, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en, val: liftSize, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, opts: prodQuery.thicknesses, onChange: setThk },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en,
+                val: prodCat,
+                opts: prodQuery.productionCategories,
+                onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? `کد [${selectedProductRow.productionCode}] • نوع سیستم: ${selectedProductRow.espType || "EPT"}`
+                    : `Code [${selectedProductRow.productionCode}] • System: ${selectedProductRow.espType || "EPT"}`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en,
+                val: intProd,
+                opts: prodQuery.internalProducts,
+                onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? selectedProductRow.productionCode === "08"
+                      ? `کد یکتای [${selectedProductRow.internalProductCode}] در Vessel Body (01=Cylinderical, 02=Concentric, 03=E-Centric)`
+                      : `کد [${selectedProductRow.internalProductCode}] — فیلترشده بر اساس «${prodCat}»`
+                    : `Code [${selectedProductRow.internalProductCode}] — filtered by "${prodCat}"`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en,
+                val: prodType,
+                opts: prodQuery.productTypes,
+                onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? `کد ۲ رقمی [${selectedProductRow.productTypeCode}] — یکتاسازی‌شده زیر «${intProd}»`
+                    : `2-digit code [${selectedProductRow.productTypeCode}] under "${intProd}"`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en,
+                val: shape,
+                opts: prodQuery.shapes,
+                onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? selectedProductRow.shapeCode === "00"
+                      ? "کد «00» چون شکل هندسی برای این تجهیز کاربرد ندارد"
+                      : `کد [${selectedProductRow.shapeCode}]${selectedProductRow.p1 ? ` • پارامتر P1: ${selectedProductRow.p1}` : ""}`
+                    : selectedProductRow.shapeCode === "00"
+                    ? "Code '00' (not applicable)"
+                    : `Code [${selectedProductRow.shapeCode}]${selectedProductRow.p1 ? ` • P1: ${selectedProductRow.p1}` : ""}`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en,
+                val: subType,
+                opts: prodQuery.types,
+                onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? selectedProductRow.typeCode === "00"
+                      ? "کد «00» — بدون زیرتیپ مجزا"
+                      : `کد یکتای [${selectedProductRow.typeCode}]${selectedProductRow.p2 ? ` • P2: ${selectedProductRow.p2}` : ""}`
+                    : `Code [${selectedProductRow.typeCode}]${selectedProductRow.p2 ? ` • P2: ${selectedProductRow.p2}` : ""}`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en,
+                val: liftSize,
+                opts: prodQuery.liftSizes,
+                onChange: (v: string) => { setLiftSize(v); setThk(""); },
+                hint: selectedProductRow
+                  ? isRtl
+                    ? selectedProductRow.liftSizeCode === "00"
+                      ? "کد «00» — بدون سایز لیفت/سوراخکاری"
+                      : `کد [${selectedProductRow.liftSizeCode}]${selectedProductRow.liftHoleSizeDescription ? ` • ${selectedProductRow.liftHoleSizeDescription}` : ""}`
+                    : `Code [${selectedProductRow.liftSizeCode}]`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en,
+                val: thk,
+                opts: prodQuery.thicknesses,
+                onChange: setThk,
+                hint: selectedProductRow
+                  ? isRtl
+                    ? selectedProductRow.techSpecCode === "00" && allowedMtoDimensions.length > 0
+                      ? `کد «00» چون ضخامت/طول به MTO منتقل شده (${allowedMtoDimensions.length} مقدار مجاز)`
+                      : selectedProductRow.techSpecCode === "00"
+                      ? "کد «00» — بدون مشخصه فنی اضافه"
+                      : `کد [${selectedProductRow.techSpecCode}] برای ویژگی غیرضخامتی (${selectedProductRow.p4 || "Tech Spec"})`
+                    : selectedProductRow.techSpecCode === "00" && allowedMtoDimensions.length > 0
+                    ? `Code '00': Thickness/Length moved to MTO (${allowedMtoDimensions.length} values)`
+                    : `Tech Spec Code [${selectedProductRow.techSpecCode}]`
+                  : "",
+              },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -469,6 +608,9 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
+                {field.hint && (
+                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
+                )}
               </div>
             ))}
           </div>
@@ -535,16 +677,46 @@ export function CodingWorkbench() {
             </Badge>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {[
-              { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en, val: subForm, opts: formQuery.subForms, onChange: setSubForm },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en,
+                val: genForm,
+                opts: formQuery.generalForms,
+                onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); },
+                hint: selectedFormRow
+                  ? isRtl
+                    ? `شناسه [${selectedFormRow.generalFormId}] از ۹ فرم کلان استاندارد`
+                    : `ID [${selectedFormRow.generalFormId}] of 9 General Forms`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en,
+                val: catForm,
+                opts: formQuery.categoryForms,
+                onChange: (v: string) => { setCatForm(v); setSubForm(""); },
+                hint: selectedFormRow
+                  ? isRtl
+                    ? `شناسه [${selectedFormRow.categoryFormId}] — فیلترشده زیر «${genForm}»`
+                    : `ID [${selectedFormRow.categoryFormId}] under "${genForm}"`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en,
+                val: subForm,
+                opts: formQuery.subForms,
+                onChange: setSubForm,
+                hint: selectedFormRow
+                  ? isRtl
+                    ? `شناسه [${selectedFormRow.subFormId}] + زیرجدول [${selectedFormRow.subFormIdOtherTbl || "000"}] • MTO: ${selectedFormRow.mtoFormat || "--"}`
+                    : `ID [${selectedFormRow.subFormId}] + Variant [${selectedFormRow.subFormIdOtherTbl || "000"}] • MTO: ${selectedFormRow.mtoFormat || "--"}`
+                  : "",
+              },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -555,20 +727,23 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
+                {field.hint && (
+                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
+                )}
               </div>
             ))}
 
-            <div className="grid grid-cols-3 gap-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 max-w-[290px] sm:max-w-none">
               <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">Dim 1</Label>
+                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d1}</Label>
                 <Input value={dim1} onChange={(e) => setDim1(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">Dim 2</Label>
+                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d2}</Label>
                 <Input value={dim2} onChange={(e) => setDim2(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
               <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">Dim 3</Label>
+                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d3}</Label>
                 <Input value={dim3} onChange={(e) => setDim3(e.target.value)} className="h-8 text-xs font-mono" dir="ltr" />
               </div>
             </div>
@@ -628,19 +803,81 @@ export function CodingWorkbench() {
             <CheckCircle2 className={cn("size-3.5", !linkFormToMat && "opacity-30")} />
           </button>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {[
-              { label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en, val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en, val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.material.materialGroup.fa : CODING_COMBO_LABELS.material.materialGroup.en, val: groupMat, opts: matQuery.materialGroups, onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en, val: spec, opts: matQuery.specs, onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en, val: grade, opts: matQuery.grades, onChange: (v: string) => { setGrade(v); setClassVal(""); } },
-              { label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en, val: classVal, opts: matQuery.classes, onChange: setClassVal },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en,
+                val: basicMat,
+                opts: matQuery.basicMaterials,
+                onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); },
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? `کد [${selectedMaterialRow.basicMaterialCode}] — ${selectedMaterialRow.basicMaterialCode === "1" ? "گروه فلزات (Metal)" : "گروه غیرفلزات (Non-Metal)"}`
+                    : `Code [${selectedMaterialRow.basicMaterialCode}]`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en,
+                val: subMat,
+                opts: matQuery.subMaterials,
+                onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); },
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? `کد ۲ رقمی [${selectedMaterialRow.subMaterialCode}] — زیرگروه متالورژیکی در «${basicMat}»`
+                    : `2-digit code [${selectedMaterialRow.subMaterialCode}] under "${basicMat}"`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.materialGroup.fa : CODING_COMBO_LABELS.material.materialGroup.en,
+                val: groupMat,
+                opts: matQuery.materialGroups,
+                onChange: (v: string) => { setGroupMat(v); setSpec(""); setGrade(""); setClassVal(""); },
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? `کد ۲ رقمی [${selectedMaterialRow.groupMatCode1}]${linkFormToMat ? " • فیلترشده با فرم انتخابی" : ""}`
+                    : `2-digit code [${selectedMaterialRow.groupMatCode1}]`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en,
+                val: spec,
+                opts: matQuery.specs,
+                onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); },
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? `کد ۲ رقمی [${selectedMaterialRow.specCode}] — استاندارد مرجع (${selectedMaterialRow.standardGroup || "ASME/ASTM"})`
+                    : `2-digit code [${selectedMaterialRow.specCode}] (${selectedMaterialRow.standardGroup || "ASME/ASTM"})`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en,
+                val: grade,
+                opts: matQuery.grades,
+                onChange: (v: string) => { setGrade(v); setClassVal(""); },
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? `کد ۲ رقمی [${selectedMaterialRow.gradeCode}] — گرید یکتاسازی‌شده در ${spec}`
+                    : `2-digit unique code [${selectedMaterialRow.gradeCode}] in ${spec}`
+                  : "",
+              },
+              {
+                label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en,
+                val: classVal,
+                opts: matQuery.classes,
+                onChange: setClassVal,
+                hint: selectedMaterialRow
+                  ? isRtl
+                    ? selectedMaterialRow.classCode === "00"
+                      ? "کد «00» — این استاندارد/گرید بدون کلاس مجزا («--») است"
+                      : `کد ۲ رقمی [${selectedMaterialRow.classCode}] — کلاس یا تمایز یکتای ردیف`
+                    : `2-digit code [${selectedMaterialRow.classCode}]`
+                  : "",
+              },
             ].map((field) => (
               <div key={field.label} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                 <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 text-xs rounded-lg">
+                  <SelectTrigger className="h-8 w-full max-w-[290px] text-xs rounded-lg">
                     <SelectValue placeholder={`Select ${field.label}`} />
                   </SelectTrigger>
                   <SelectContent>
@@ -651,6 +888,9 @@ export function CodingWorkbench() {
                     ))}
                   </SelectContent>
                 </Select>
+                {field.hint && (
+                  <p className="text-[10px] text-muted-foreground/85 leading-snug">{field.hint}</p>
+                )}
               </div>
             ))}
           </div>
