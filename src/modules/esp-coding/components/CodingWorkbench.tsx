@@ -669,10 +669,140 @@ export function CodingWorkbench() {
     forms: false,
     conversion: true,
   });
+  const [openFormGuideSections, setOpenFormGuideSections] = useState({
+    form: true,
+    material: false,
+    conversion: true,
+  });
 
   const toggleGuideSection = (key: "specs" | "forms" | "conversion") => {
     setOpenGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
+
+  const toggleFormGuideSection = (key: "form" | "material" | "conversion") => {
+    setOpenFormGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const formMaterialBase62Breakdown = useMemo(() => {
+    const rows: {
+      key: string;
+      label: string;
+      from: string;
+      to: string;
+      dotClass: string;
+      fromClass: string;
+      toClass: string;
+    }[] = [];
+
+    const gfCode = genForm ? (formQuery.generalForms.find((o) => o.value === genForm)?.code || "0") : "";
+    const cfCode = catForm ? (formQuery.categoryForms.find((o) => o.value === catForm)?.code || "0") : "";
+    const sfCode = subForm ? (formQuery.subForms.find((o) => o.value === subForm)?.code || "0") : "";
+    const varCode = subForm && selectedFormRow ? (selectedFormRow.subFormIdOtherTbl || "0").slice(-1) : "";
+
+    if (genForm && catForm && subForm) {
+      const legacyForm = `R${gfCode.padStart(2, "0")}${cfCode.padStart(2, "0")}${sfCode.padStart(2, "0")}${varCode || "0"}`;
+      const compactForm = `R${toBase62OneChar(gfCode)}${toBase62OneChar(cfCode)}${toBase62OneChar(sfCode)}${toBase62OneChar(varCode || "0")}${formDimBase62Breakdown.base62}`;
+      rows.push({
+        key: "full-form",
+        label: isRtl ? "فول کد فرم ← فشرده Base-62" : "Full Form → Compact Base-62",
+        from: legacyForm,
+        to: compactForm,
+        dotClass: "bg-indigo-500",
+        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+        toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
+      });
+    }
+
+    const formSegs = [
+      { key: "gf", label: "General Form", raw: gfCode, dot: "bg-sky-500", cls: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
+      { key: "cf", label: "Category Form", raw: cfCode, dot: "bg-cyan-500", cls: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
+      { key: "sf", label: "Sub Form", raw: sfCode, dot: "bg-teal-500", cls: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25" },
+      { key: "vf", label: "Variant", raw: varCode, dot: "bg-blue-500", cls: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25" },
+    ];
+    for (const s of formSegs) {
+      if (s.raw) {
+        rows.push({
+          key: s.key,
+          label: s.label,
+          from: s.raw.padStart(2, "0"),
+          to: `${toBase62OneChar(s.raw)}₆₂`,
+          dotClass: s.dot,
+          fromClass: s.cls,
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+    }
+
+    rows.push({
+      key: "form-dims",
+      label: isRtl ? "ابعاد (Base-245 → Base-62)" : "Dimensions (Base-245)",
+      from: `${formDimBase62Breakdown.packed.toLocaleString("en-US")}₁₀`,
+      to: `${formDimBase62Breakdown.base62}₆₂`,
+      dotClass: "bg-amber-500",
+      fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+      toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+    });
+
+    const bmCode = basicMat ? (matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "0") : "";
+    const smCode = subMat ? (matQuery.subMaterials.find((o) => o.value === subMat)?.code || "0") : "";
+    const gmCode = groupMat ? (matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "0") : "";
+    const spCode = spec ? (matQuery.specs.find((o) => o.value === spec)?.code || "0") : "";
+    const grCode = grade ? (matQuery.grades.find((o) => o.value === grade)?.code || "0") : "";
+    const clCode = classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "0") : "";
+
+    if (basicMat && subMat && spec) {
+      const legacyMat = `${bmCode}${smCode.padStart(2, "0")}${gmCode.padStart(2, "0")}${spCode.padStart(2, "0")}${grCode.padStart(2, "0")}${clCode.padStart(2, "0")}`;
+      const compactMat = `${toBase62OneChar(bmCode)}${toBase62OneChar(smCode)}${toBase62OneChar(gmCode)}${toBase62OneChar(spCode)}${toBase62OneChar(grCode)}${toBase62OneChar(clCode)}`;
+      rows.push({
+        key: "full-mat",
+        label: isRtl ? "فول کد متریال ← فشرده Base-62" : "Full Material → Compact Base-62",
+        from: legacyMat,
+        to: compactMat,
+        dotClass: "bg-violet-500",
+        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+        toClass: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 font-bold",
+      });
+    }
+
+    const matSegs = [
+      { key: "bm", label: "Basic Material", raw: bmCode, dot: "bg-pink-500", cls: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/25" },
+      { key: "sm", label: "Sub Material", raw: smCode, dot: "bg-rose-500", cls: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
+      { key: "gm", label: "Material Group", raw: gmCode, dot: "bg-fuchsia-500", cls: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25" },
+      { key: "sp", label: "SPEC", raw: spCode, dot: "bg-purple-500", cls: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25" },
+      { key: "gr", label: "Grade", raw: grCode, dot: "bg-orange-500", cls: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25" },
+      { key: "cl", label: "Class", raw: clCode, dot: "bg-lime-500", cls: "bg-lime-500/10 text-lime-700 dark:text-lime-300 border-lime-500/25" },
+    ];
+    for (const s of matSegs) {
+      if (s.raw) {
+        rows.push({
+          key: s.key,
+          label: s.label,
+          from: s.raw.padStart(2, "0"),
+          to: `${toBase62OneChar(s.raw)}₆₂`,
+          dotClass: s.dot,
+          fromClass: s.cls,
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+    }
+
+    return rows;
+  }, [
+    genForm,
+    catForm,
+    subForm,
+    selectedFormRow,
+    formQuery,
+    formDimBase62Breakdown,
+    basicMat,
+    subMat,
+    groupMat,
+    spec,
+    grade,
+    classVal,
+    matQuery,
+    isRtl,
+  ]);
 
   const productPicUrl = useMemo(() => {
     const raw = selectedProductRow?.pic?.trim() || "";
@@ -1054,22 +1184,22 @@ export function CodingWorkbench() {
             segments={[
               { code: genForm ? "R" : "-", label: "Prefix", isEmpty: !genForm },
               {
-                code: genForm ? (formQuery.generalForms.find((o) => o.value === genForm)?.code || "--").padStart(2, "0") : "--",
+                code: genForm ? toBase62OneChar(formQuery.generalForms.find((o) => o.value === genForm)?.code || "0") : "-",
                 label: "General Form",
                 isEmpty: !genForm,
               },
               {
-                code: catForm ? (formQuery.categoryForms.find((o) => o.value === catForm)?.code || "--").padStart(2, "0") : "--",
+                code: catForm ? toBase62OneChar(formQuery.categoryForms.find((o) => o.value === catForm)?.code || "0") : "-",
                 label: "Category Form",
                 isEmpty: !catForm,
               },
               {
-                code: subForm ? (formQuery.subForms.find((o) => o.value === subForm)?.code || "--").padStart(2, "0") : "--",
+                code: subForm ? toBase62OneChar(formQuery.subForms.find((o) => o.value === subForm)?.code || "0") : "-",
                 label: "Sub Form",
                 isEmpty: !subForm,
               },
               {
-                code: subForm && selectedFormRow ? (selectedFormRow.subFormIdOtherTbl || "0").slice(-1) : "-",
+                code: subForm && selectedFormRow ? toBase62OneChar(selectedFormRow.subFormIdOtherTbl || "0") : "-",
                 label: "Variant",
                 isEmpty: !subForm || !selectedFormRow,
               },
@@ -1178,36 +1308,7 @@ export function CodingWorkbench() {
                 <span>{(isRtl ? flatDimValidation.warningsFa : flatDimValidation.warningsEn).join(" • ")}</span>
               </div>
             )}
-
-            <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
-              <div className="font-semibold text-foreground/80 flex items-center justify-between gap-2">
-                <span>{isRtl ? "تبدیل ۴ رقمی به مبنای ۶۲ (Base-62):" : "Base-62 4-Char Packing:"}</span>
-                <span className="font-mono text-[9px] opacity-75" dir="ltr">Base-245 → Base-62</span>
-              </div>
-              <div className="font-mono" dir="ltr">
-                {formDimBase62Breakdown.formulaText}
-              </div>
-            </div>
           </div>
-
-          {selectedFormRow && (
-            <div className="pt-2 border-t border-border/40 space-y-1.5 text-[11px] shrink-0">
-              <div className="flex flex-wrap gap-1.5">
-                {selectedFormRow.mtoDoc && <Badge variant="outline" className="font-mono text-[10px]">{selectedFormRow.mtoDoc}</Badge>}
-                {selectedFormRow.mtoFormat && (
-                  <Badge variant="secondary" className="font-mono text-[10px]">
-                    {selectedFormRow.mtoFormat} ({selectedFormRow.mtoFormatDescription})
-                  </Badge>
-                )}
-              </div>
-              {selectedFormRow.referenceName && (
-                <div className="text-muted-foreground">Ref: {selectedFormRow.referenceName}</div>
-              )}
-              {selectedFormRow.titleDetailsForm && (
-                <div className="text-muted-foreground">{selectedFormRow.titleDetailsForm}</div>
-              )}
-            </div>
-          )}
         </Card>
 
         {/* 3. MATERIAL CODING */}
@@ -1235,32 +1336,32 @@ export function CodingWorkbench() {
           <AnimatedCodeTiles
             segments={[
               {
-                code: basicMat ? (matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "-") : "-",
+                code: basicMat ? toBase62OneChar(matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "0") : "-",
                 label: "Basic Material",
                 isEmpty: !basicMat,
               },
               {
-                code: subMat ? (matQuery.subMaterials.find((o) => o.value === subMat)?.code || "--").padStart(2, "0") : "--",
+                code: subMat ? toBase62OneChar(matQuery.subMaterials.find((o) => o.value === subMat)?.code || "0") : "-",
                 label: "Sub Material",
                 isEmpty: !subMat,
               },
               {
-                code: groupMat ? (matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "--").padStart(2, "0") : "--",
+                code: groupMat ? toBase62OneChar(matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "0") : "-",
                 label: "Material Group",
                 isEmpty: !groupMat,
               },
               {
-                code: spec ? (matQuery.specs.find((o) => o.value === spec)?.code || "--").padStart(2, "0") : "--",
+                code: spec ? toBase62OneChar(matQuery.specs.find((o) => o.value === spec)?.code || "0") : "-",
                 label: "SPEC",
                 isEmpty: !spec,
               },
               {
-                code: grade ? (matQuery.grades.find((o) => o.value === grade)?.code || "--").padStart(2, "0") : "--",
+                code: grade ? toBase62OneChar(matQuery.grades.find((o) => o.value === grade)?.code || "0") : "-",
                 label: "Grade",
                 isEmpty: !grade,
               },
               {
-                code: classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "--").padStart(2, "0") : "--",
+                code: classVal ? toBase62OneChar(matQuery.classes.find((o) => o.value === classVal)?.code || "0") : "-",
                 label: "Class",
                 isEmpty: !classVal,
               },
@@ -1295,22 +1396,6 @@ export function CodingWorkbench() {
               </div>
             ))}
           </div>
-
-          {selectedMaterialRow && (
-            <div className="pt-2 border-t border-border/40 space-y-1 text-[11px] text-muted-foreground">
-              <div className="flex flex-wrap gap-1.5">
-                {selectedMaterialRow.uns && selectedMaterialRow.uns !== "--" && (
-                  <Badge variant="outline" className="font-mono text-[10px]">UNS: {selectedMaterialRow.uns}</Badge>
-                )}
-                {selectedMaterialRow.density && (
-                  <Badge variant="outline" className="font-mono text-[10px]">ρ: {selectedMaterialRow.density}</Badge>
-                )}
-              </div>
-              {selectedMaterialRow.nominalComposition && (
-                <div>{selectedMaterialRow.nominalComposition}</div>
-              )}
-            </div>
-          )}
         </Card>
 
         {/* FORM & MATERIAL VISUAL GUIDE */}
@@ -1321,13 +1406,13 @@ export function CodingWorkbench() {
               <span>{isRtl ? "راهنمای تصویری فرم و متریال" : "Form & Material Visual Guide"}</span>
             </span>
           </div>
-          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
-            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[170px] max-h-[210px] overflow-hidden">
+          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-2.5">
+            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[160px] max-h-[200px] overflow-hidden">
               {formPicUrl ? (
                 <img
                   src={formPicUrl}
                   alt={catForm || genForm || "Form Preview"}
-                  className="max-h-[180px] w-auto object-contain rounded-lg"
+                  className="max-h-[175px] w-auto object-contain rounded-lg"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-6">
@@ -1338,47 +1423,118 @@ export function CodingWorkbench() {
             </div>
 
             {selectedFormRow && (
-              <div className="p-3 rounded-xl bg-muted/30 border border-border/50 space-y-1.5 text-[11px]">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <Shapes className="size-3.5 text-primary" />
-                  <span>{isRtl ? "راهنمای فرم و MTO" : "Form & MTO Guide"}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedFormRow.mtoDoc && <Badge variant="outline" className="font-mono text-[10px]">{selectedFormRow.mtoDoc}</Badge>}
-                  {selectedFormRow.mtoFormat && (
-                    <Badge variant="secondary" className="font-mono text-[10px]">
-                      {selectedFormRow.mtoFormat}
-                    </Badge>
-                  )}
-                </div>
-                {selectedFormRow.referenceName && (
-                  <div className="text-muted-foreground"><span className="font-semibold text-foreground/80">Ref:</span> {selectedFormRow.referenceName}</div>
-                )}
-                {selectedFormRow.titleDetailsForm && (
-                  <div className="text-muted-foreground">{selectedFormRow.titleDetailsForm}</div>
+              <div className="rounded-xl bg-muted/30 border border-border/50 overflow-hidden text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => toggleFormGuideSection("form")}
+                  className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
+                >
+                  <span className="font-bold text-foreground flex items-center gap-1.5">
+                    <Shapes className="size-3.5 text-primary" />
+                    <span>{isRtl ? "راهنمای فرم و MTO" : "Form & MTO Guide"}</span>
+                  </span>
+                  <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.form && "rotate-180")} />
+                </button>
+                {openFormGuideSections.form && (
+                  <div className="px-3 pb-3 pt-1.5 border-t border-border/40 space-y-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedFormRow.mtoDoc && <Badge variant="outline" className="font-mono text-[10px]">{selectedFormRow.mtoDoc}</Badge>}
+                      {selectedFormRow.mtoFormat && (
+                        <Badge variant="secondary" className="font-mono text-[10px]">
+                          {selectedFormRow.mtoFormat}
+                        </Badge>
+                      )}
+                    </div>
+                    {selectedFormRow.referenceName && (
+                      <div className="text-muted-foreground"><span className="font-semibold text-foreground/80">Ref:</span> {selectedFormRow.referenceName}</div>
+                    )}
+                    {selectedFormRow.titleDetailsForm && (
+                      <div className="text-muted-foreground">{selectedFormRow.titleDetailsForm}</div>
+                    )}
+                  </div>
                 )}
               </div>
             )}
 
             {selectedMaterialRow && (
-              <div className="p-3 rounded-xl bg-muted/20 border border-border/40 space-y-1.5 text-[11px]">
-                <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <Atom className="size-3.5 text-primary" />
-                  <span>{isRtl ? "راهنمای متریال انتخابی" : "Selected Material Guide"}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedMaterialRow.spec && (
-                    <Badge variant="outline" className="font-mono text-[10px]">{selectedMaterialRow.spec} {selectedMaterialRow.grade}</Badge>
-                  )}
-                  {selectedMaterialRow.uns && selectedMaterialRow.uns !== "--" && (
-                    <Badge variant="secondary" className="font-mono text-[10px]">UNS: {selectedMaterialRow.uns}</Badge>
-                  )}
-                  {selectedMaterialRow.density && (
-                    <Badge variant="outline" className="font-mono text-[10px]">ρ: {selectedMaterialRow.density}</Badge>
-                  )}
-                </div>
-                {selectedMaterialRow.nominalComposition && (
-                  <div className="text-muted-foreground">{selectedMaterialRow.nominalComposition}</div>
+              <div className="rounded-xl bg-muted/20 border border-border/40 overflow-hidden text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => toggleFormGuideSection("material")}
+                  className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/30 transition-colors cursor-pointer"
+                >
+                  <span className="font-bold text-foreground flex items-center gap-1.5">
+                    <Atom className="size-3.5 text-primary" />
+                    <span>{isRtl ? "راهنمای متریال انتخابی" : "Selected Material Guide"}</span>
+                  </span>
+                  <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.material && "rotate-180")} />
+                </button>
+                {openFormGuideSections.material && (
+                  <div className="px-3 pb-3 pt-1.5 border-t border-border/40 space-y-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedMaterialRow.spec && (
+                        <Badge variant="outline" className="font-mono text-[10px]">{selectedMaterialRow.spec} {selectedMaterialRow.grade}</Badge>
+                      )}
+                      {selectedMaterialRow.uns && selectedMaterialRow.uns !== "--" && (
+                        <Badge variant="secondary" className="font-mono text-[10px]">UNS: {selectedMaterialRow.uns}</Badge>
+                      )}
+                      {selectedMaterialRow.density && (
+                        <Badge variant="outline" className="font-mono text-[10px]">ρ: {selectedMaterialRow.density}</Badge>
+                      )}
+                    </div>
+                    {selectedMaterialRow.nominalComposition && (
+                      <div className="text-muted-foreground">{selectedMaterialRow.nominalComposition}</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {formMaterialBase62Breakdown.length > 0 && (
+              <div className="rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleFormGuideSection("conversion")}
+                  className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
+                >
+                  <span className="font-bold text-foreground/90">
+                    {isRtl ? "راهنمای تبدیل کد (کد اولیه ← کد فشرده Base-62)" : "Code Conversion Guide (Original → Compact Base-62)"}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
+                      0–9, A–Z, a–z
+                    </span>
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.conversion && "rotate-180")} />
+                  </div>
+                </button>
+                {openFormGuideSections.conversion && (
+                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-border/40 space-y-1.5">
+                    <div className="px-2 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[9.5px] text-indigo-800 dark:text-indigo-200 font-mono" dir="ltr">
+                      {formDimBase62Breakdown.formulaText}
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {formMaterialBase62Breakdown.map((row) => (
+                        <div
+                          key={row.key}
+                          className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40"
+                        >
+                          <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
+                            <span className={cn("size-1.5 rounded-full shrink-0", row.dotClass)} />
+                            <span className="truncate">{row.label}</span>
+                          </span>
+                          <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
+                            <span className={cn("px-1.5 py-0.5 rounded border", row.fromClass)}>
+                              {row.from}
+                            </span>
+                            <span className="text-muted-foreground font-bold">→</span>
+                            <span className={cn("px-1.5 py-0.5 rounded border", row.toClass)}>
+                              {row.to}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
               </div>
             )}
