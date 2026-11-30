@@ -43,8 +43,8 @@ import {
   CODING_COMBO_LABELS,
   explainFormDimensionBase62,
   parseDefaultDetailForms,
+  toBase62Fixed,
   toBase62OneChar,
-  toBase62ThreeChar,
   tokenizeMaterialForm,
   validateAndExplainFlatDimensions,
 } from "@/modules/esp-coding/utils/coding-standards";
@@ -556,49 +556,63 @@ export function CodingWorkbench() {
       toClass: string;
     }[] = [];
 
-    if (selectedProductRow) {
-      const idNum = parseInt(String(selectedProductRow.id || "0"), 10) || 0;
-      const b62Id = toBase62ThreeChar(idNum);
-      const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
-      const techChar = !isAutoMto && thk
-        ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0")
-        : "0";
-      const mtoChar = allowedMtoDimensions.length > 0 && selectedMtoDimValue ? selectedMtoDimCode : "";
-      const legacyCode = (selectedProductRow.fullProductCode || "").replace(/-/g, "");
-      const compactCode = `E${b62Id}${techChar}${mtoChar}`;
+    const pCode = prodCat ? (prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "";
+    const ipCode = intProd ? (prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "";
+    const ptCode = prodType ? (prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "";
+    const shCode = shape ? (prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "";
+    const tpCode = subType ? (prodQuery.types.find((o) => o.value === subType)?.code || "0") : "";
+    const lfCode = liftSize ? (prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "";
 
+    const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
+    const techRaw = !isAutoMto && thk ? (prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0";
+
+    if (selectedProductRow) {
+      const legacyCode = (selectedProductRow.fullProductCode || "").replace(/-/g, "");
+      const mtoChar = allowedMtoDimensions.length > 0 && selectedMtoDimValue ? selectedMtoDimCode : "";
+      const option1Code = `E${toBase62OneChar(pCode)}${toBase62OneChar(ipCode)}${toBase62OneChar(ptCode)}${toBase62OneChar(shCode)}${toBase62Fixed(tpCode, 2)}${toBase62OneChar(lfCode)}${toBase62OneChar(techRaw)}${mtoChar}`;
       if (legacyCode) {
         rows.push({
           key: "full-summary",
           label: isRtl ? "کد کامل محصول" : "Full Product Code",
           from: legacyCode,
-          to: compactCode,
+          to: option1Code,
           dotClass: "bg-indigo-500",
           fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
           toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
         });
       }
-
-      rows.push({
-        key: "product-id",
-        label: isRtl ? "شناسه محصول (ID)" : "Product ID",
-        from: `${idNum}₁₀`,
-        to: `${b62Id}₆₂`,
-        dotClass: "bg-sky-500",
-        fromClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
-        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-      });
     }
 
-    const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
+    const segs: { key: string; label: string; raw: string; conv: string; dot: string; fromCls: string }[] = [
+      { key: "prod", label: "Production", raw: pCode, conv: pCode ? toBase62OneChar(pCode) : "", dot: "bg-sky-500", fromCls: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
+      { key: "int", label: "Internal Product", raw: ipCode, conv: ipCode ? toBase62OneChar(ipCode) : "", dot: "bg-cyan-500", fromCls: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
+      { key: "ptype", label: "Product Type", raw: ptCode, conv: ptCode ? toBase62OneChar(ptCode) : "", dot: "bg-teal-500", fromCls: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25" },
+      { key: "shape", label: "Shape", raw: shCode, conv: shCode ? toBase62OneChar(shCode) : "", dot: "bg-blue-500", fromCls: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25" },
+      { key: "type", label: "Type (2-Char)", raw: tpCode, conv: tpCode ? toBase62Fixed(tpCode, 2) : "", dot: "bg-fuchsia-500", fromCls: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25" },
+      { key: "lift", label: "Lift / Hole Size", raw: lfCode, conv: lfCode ? toBase62OneChar(lfCode) : "", dot: "bg-rose-500", fromCls: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
+    ];
+
+    for (const s of segs) {
+      if (s.raw) {
+        rows.push({
+          key: s.key,
+          label: s.label,
+          from: s.raw.padStart(2, "0"),
+          to: `${s.conv}₆₂`,
+          dotClass: s.dot,
+          fromClass: s.fromCls,
+          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+        });
+      }
+    }
+
     if (!isAutoMto && thk) {
-      const rawCode = prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0";
-      const dec = parseInt(rawCode, 10) || 0;
+      const dec = parseInt(techRaw, 10) || 0;
       rows.push({
         key: "tech-spec",
         label: "Tech Spec",
         from: `${dec}₁₀`,
-        to: `${toBase62OneChar(rawCode)}₆₂`,
+        to: `${toBase62OneChar(techRaw)}₆₂`,
         dotClass: "bg-amber-500",
         fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
         toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
@@ -632,7 +646,21 @@ export function CodingWorkbench() {
     }
 
     return rows;
-  }, [selectedProductRow, prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode, isRtl]);
+  }, [
+    selectedProductRow,
+    prodCat,
+    intProd,
+    prodType,
+    shape,
+    subType,
+    liftSize,
+    thk,
+    prodQuery,
+    allowedMtoDimensions,
+    selectedMtoDimValue,
+    selectedMtoDimCode,
+    isRtl,
+  ]);
 
   const [activeTab, setActiveTab] = useState<"product" | "form-material">("product");
 
@@ -747,9 +775,34 @@ export function CodingWorkbench() {
             segments={[
               { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
               {
-                code: selectedProductRow ? toBase62ThreeChar(selectedProductRow.id) : "---",
-                label: "Product ID (Base-62)",
-                isEmpty: !selectedProductRow,
+                code: prodCat ? toBase62OneChar(prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "-",
+                label: "Production",
+                isEmpty: !prodCat,
+              },
+              {
+                code: intProd ? toBase62OneChar(prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "-",
+                label: "Internal Product",
+                isEmpty: !intProd,
+              },
+              {
+                code: prodType ? toBase62OneChar(prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "-",
+                label: "Product Type",
+                isEmpty: !prodType,
+              },
+              {
+                code: shape ? toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "-",
+                label: "Shape",
+                isEmpty: !shape,
+              },
+              {
+                code: subType ? toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2) : "--",
+                label: "Type",
+                isEmpty: !subType,
+              },
+              {
+                code: liftSize ? toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "-",
+                label: "Lift / Hole Size",
+                isEmpty: !liftSize,
               },
               ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
                 ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
@@ -822,6 +875,35 @@ export function CodingWorkbench() {
                 </Select>
               </div>
             )}
+          </div>
+        </Card>
+
+        {/* PRODUCT PREVIEW & GUIDE */}
+        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
+          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
+            <span className="text-xs font-bold flex items-center gap-1.5">
+              <ImageIcon className="size-4 text-primary" />
+              <span>{isRtl ? "تصویر و راهنمای مهندسی محصول" : "Product Visual & Engineering Guide"}</span>
+            </span>
+            {selectedProductRow?.espType && (
+              <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
+            )}
+          </div>
+          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
+            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[190px] max-h-[230px] overflow-hidden">
+              {productPicUrl ? (
+                <img
+                  src={productPicUrl}
+                  alt={selectedProductRow?.internalProduct || "Product"}
+                  className="max-h-[205px] w-auto object-contain rounded-lg"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-8">
+                  <ImageIcon className="size-8 opacity-40" />
+                  <span>{isRtl ? "برای نمایش تصویر، محصول را انتخاب کنید" : "Select a product to view technical preview"}</span>
+                </div>
+              )}
+            </div>
 
             {productBase62Breakdown.length > 0 && (
               <div className="p-2.5 rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] space-y-1.5">
@@ -857,35 +939,6 @@ export function CodingWorkbench() {
                 </div>
               </div>
             )}
-          </div>
-        </Card>
-
-        {/* PRODUCT PREVIEW & GUIDE */}
-        <Card className="p-4 rounded-2xl border-border/60 flex flex-col gap-3 lg:h-full lg:min-h-0">
-          <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
-            <span className="text-xs font-bold flex items-center gap-1.5">
-              <ImageIcon className="size-4 text-primary" />
-              <span>{isRtl ? "تصویر و راهنمای مهندسی محصول" : "Product Visual & Engineering Guide"}</span>
-            </span>
-            {selectedProductRow?.espType && (
-              <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
-            )}
-          </div>
-          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
-            <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[210px] max-h-[260px] overflow-hidden">
-              {productPicUrl ? (
-                <img
-                  src={productPicUrl}
-                  alt={selectedProductRow?.internalProduct || "Product"}
-                  className="max-h-[230px] w-auto object-contain rounded-lg"
-                />
-              ) : (
-                <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs py-8">
-                  <ImageIcon className="size-8 opacity-40" />
-                  <span>{isRtl ? "برای نمایش تصویر، محصول را انتخاب کنید" : "Select a product to view technical preview"}</span>
-                </div>
-              )}
-            </div>
 
             {selectedProductRow && (
               <div className="space-y-2.5 text-xs">
