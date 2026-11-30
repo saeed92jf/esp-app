@@ -51,65 +51,66 @@ function AnimatedCodeTiles({
   onCopy,
   copyTitle,
 }: {
-  segments: Array<{ code: string; label?: string }>;
+  segments: Array<{ code: string; label?: string; isEmpty?: boolean }>;
   onCopy: (compactCode: string) => void;
   copyTitle: string;
 }) {
   const validSegments = segments.filter((s) => s.code);
-  const compactCode = validSegments.map((s) => s.code).join("");
+  const compactCode = validSegments
+    .filter((s) => !s.isEmpty)
+    .map((s) => s.code)
+    .join("");
 
   let globalCharIdx = 0;
 
   return (
     <div className="p-2.5 rounded-xl bg-muted/25 border border-border/50 flex items-center justify-between gap-2 overflow-hidden">
       <div className="flex items-center gap-0.5 overflow-x-auto py-0.5 min-w-0" dir="ltr">
-        {validSegments.length === 0 ? (
-          <span className="font-mono text-xs text-muted-foreground px-2">---</span>
-        ) : (
-          validSegments.map((seg, segIdx) => {
-            const isEven = segIdx % 2 === 0;
-            return (
-              <div
-                key={`${segIdx}-${seg.label || segIdx}`}
-                className="flex items-center gap-0.5 shrink-0"
-                title={seg.label}
-              >
-                {seg.code.split("").map((char, cIdx) => {
-                  const idx = globalCharIdx++;
-                  return (
-                    <div
-                      key={`${segIdx}-${cIdx}`}
-                      className={cn(
-                        "relative h-8 w-4.5 sm:w-5 rounded border flex items-center justify-center overflow-hidden shrink-0 shadow-2xs",
-                        isEven
-                          ? "bg-primary/10 border-primary/25 text-primary"
-                          : "bg-muted/70 border-border/70 text-foreground"
-                      )}
-                    >
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span
-                          key={`${idx}-${char}`}
-                          initial={{ y: 16, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: -16, opacity: 0 }}
-                          transition={{
-                            type: "spring",
-                            stiffness: 450,
-                            damping: 28,
-                            delay: idx * 0.012,
-                          }}
-                          className="font-mono font-black text-xs sm:text-sm select-none"
-                        >
-                          {char}
-                        </motion.span>
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })
-        )}
+        {validSegments.map((seg, segIdx) => {
+          const isEven = segIdx % 2 === 0;
+          return (
+            <div
+              key={`${segIdx}-${seg.label || segIdx}`}
+              className="flex items-center gap-0.5 shrink-0"
+              title={seg.label}
+            >
+              {seg.code.split("").map((char, cIdx) => {
+                const idx = globalCharIdx++;
+                return (
+                  <div
+                    key={`${segIdx}-${cIdx}`}
+                    className={cn(
+                      "relative h-8 w-4 sm:w-[19px] rounded border flex items-center justify-center overflow-hidden shrink-0 shadow-2xs",
+                      seg.isEmpty
+                        ? "bg-background/60 border-border/40 text-muted-foreground/45"
+                        : isEven
+                        ? "bg-primary/10 border-primary/25 text-primary"
+                        : "bg-muted/70 border-border/70 text-foreground"
+                    )}
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.span
+                        key={`${idx}-${char}`}
+                        initial={{ y: 16, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -16, opacity: 0 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 450,
+                          damping: 28,
+                          delay: idx * 0.012,
+                        }}
+                        className="font-mono font-black text-xs select-none"
+                      >
+                        {char}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
       <Button
         type="button"
@@ -556,7 +557,7 @@ export function CodingWorkbench() {
       )}
 
       {/* 3-Column Interactive Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr_1fr] gap-4 items-start">
         {/* 1. PRODUCT CODING */}
         <Card className="p-4 rounded-2xl border-border/60 space-y-3">
           <div className="flex items-center justify-between border-b border-border/40 pb-2.5 min-h-[38px]">
@@ -567,12 +568,48 @@ export function CodingWorkbench() {
           </div>
           <AnimatedCodeTiles
             segments={[
-              ...(composite.productResult?.segments || []).map((s) => ({
-                code: s.key === "Tech_Spec_Code" ? toBase62OneChar(s.code) : s.code,
-                label: isRtl ? s.labelFa : s.labelEn,
-              })),
+              { code: prodCat ? "E" : "-", label: "ESP", isEmpty: !prodCat },
+              {
+                code: prodCat ? (prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "--").padStart(2, "0") : "--",
+                label: "Production",
+                isEmpty: !prodCat,
+              },
+              {
+                code: intProd ? (prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "--").padStart(2, "0") : "--",
+                label: "Internal Product",
+                isEmpty: !intProd,
+              },
+              {
+                code: prodType ? (prodQuery.productTypes.find((o) => o.value === prodType)?.code || "--").padStart(2, "0") : "--",
+                label: "Product Type",
+                isEmpty: !prodType,
+              },
+              {
+                code: shape ? (prodQuery.shapes.find((o) => o.value === shape)?.code || "--").padStart(2, "0") : "--",
+                label: "Shape",
+                isEmpty: !shape,
+              },
+              {
+                code: subType ? (prodQuery.types.find((o) => o.value === subType)?.code || "--").padStart(2, "0") : "--",
+                label: "Type",
+                isEmpty: !subType,
+              },
+              {
+                code: liftSize ? (prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "--").padStart(2, "0") : "--",
+                label: "Lift / Hole Size",
+                isEmpty: !liftSize,
+              },
+              ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
+                ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
+                : [
+                    {
+                      code: thk ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "-",
+                      label: "Tech Spec",
+                      isEmpty: !thk,
+                    },
+                  ]),
               ...(allowedMtoDimensions.length > 0
-                ? [{ code: selectedMtoDimCode, label: allowedMtoDimensions[0].parameterName || "MTO" }]
+                ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "-", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: !selectedMtoDimValue }]
                 : []),
             ]}
             onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
@@ -607,33 +644,33 @@ export function CodingWorkbench() {
                 </Select>
               </div>
             ))}
-          </div>
 
-          {selectedProductRow && allowedMtoDimensions.length > 0 && (
-            <div className="pt-2 border-t border-border/40 space-y-1 text-[11px]">
-              <Label className="text-[10.5px] text-primary font-semibold">
-                {isRtl
-                  ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
-                  : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
-              </Label>
-              <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
-                <SelectTrigger className="h-7 text-xs rounded-lg">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {allowedMtoDimensions.map((d, idx) => {
-                    const rawNum = parseInt(d.originalThkCode || "", 10);
-                    const b62 = toBase62OneChar(!Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1);
-                    return (
-                      <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
-                        {d.allowedValue} [{b62}]
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+            {selectedProductRow && allowedMtoDimensions.length > 0 && (
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  {isRtl
+                    ? `پارامتر ابعادی MTO (${allowedMtoDimensions[0].parameterName})`
+                    : `MTO Parameter (${allowedMtoDimensions[0].parameterName})`}
+                </Label>
+                <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
+                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allowedMtoDimensions.map((d, idx) => {
+                      const rawNum = parseInt(d.originalThkCode || "", 10);
+                      const b62 = toBase62OneChar(!Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1);
+                      return (
+                        <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs">
+                          {d.allowedValue} [{b62}]
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
         </Card>
 
         {/* 2. FORM / MTO CODING */}
@@ -646,11 +683,32 @@ export function CodingWorkbench() {
           </div>
           <AnimatedCodeTiles
             segments={[
-              { code: "R", label: "Prefix" },
-              ...(composite.formResult?.segments || []).map((s) => ({
-                code: s.code,
-                label: isRtl ? s.labelFa : s.labelEn,
-              })),
+              { code: genForm ? "R" : "-", label: "Prefix", isEmpty: !genForm },
+              {
+                code: genForm ? (formQuery.generalForms.find((o) => o.value === genForm)?.code || "--").padStart(2, "0") : "--",
+                label: "General Form",
+                isEmpty: !genForm,
+              },
+              {
+                code: catForm ? (formQuery.categoryForms.find((o) => o.value === catForm)?.code || "--").padStart(2, "0") : "--",
+                label: "Category Form",
+                isEmpty: !catForm,
+              },
+              {
+                code: subForm ? (formQuery.subForms.find((o) => o.value === subForm)?.code || "--").padStart(2, "0") : "--",
+                label: "Sub Form",
+                isEmpty: !subForm,
+              },
+              {
+                code: subForm && selectedFormRow ? (selectedFormRow.subFormIdOtherTbl || "0").slice(-1) : "-",
+                label: "Variant",
+                isEmpty: !subForm || !selectedFormRow,
+              },
+              {
+                code: subForm && composite.formResult?.segments?.[4]?.code ? composite.formResult.segments[4].code : "----",
+                label: "Dimensions (Base-62)",
+                isEmpty: !subForm,
+              },
             ]}
             onCopy={(c) => copyText(c, isRtl ? "کد فرم" : "Form Code")}
             copyTitle={isRtl ? "کپی کد فرم" : "Copy Form Code"}
@@ -799,10 +857,38 @@ export function CodingWorkbench() {
             </button>
           </div>
           <AnimatedCodeTiles
-            segments={(composite.materialResult?.segments || []).map((s) => ({
-              code: s.code,
-              label: isRtl ? s.labelFa : s.labelEn,
-            }))}
+            segments={[
+              {
+                code: basicMat ? (matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "-") : "-",
+                label: "Basic Material",
+                isEmpty: !basicMat,
+              },
+              {
+                code: subMat ? (matQuery.subMaterials.find((o) => o.value === subMat)?.code || "--").padStart(2, "0") : "--",
+                label: "Sub Material",
+                isEmpty: !subMat,
+              },
+              {
+                code: groupMat ? (matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "--").padStart(2, "0") : "--",
+                label: "Material Group",
+                isEmpty: !groupMat,
+              },
+              {
+                code: spec ? (matQuery.specs.find((o) => o.value === spec)?.code || "--").padStart(2, "0") : "--",
+                label: "SPEC",
+                isEmpty: !spec,
+              },
+              {
+                code: grade ? (matQuery.grades.find((o) => o.value === grade)?.code || "--").padStart(2, "0") : "--",
+                label: "Grade",
+                isEmpty: !grade,
+              },
+              {
+                code: classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "--").padStart(2, "0") : "--",
+                label: "Class",
+                isEmpty: !classVal,
+              },
+            ]}
             onCopy={(c) => copyText(c, isRtl ? "کد متریال" : "Material Code")}
             copyTitle={isRtl ? "کپی کد متریال" : "Copy Material Code"}
           />
