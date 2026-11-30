@@ -222,6 +222,16 @@ export function validateFlatFormDimensions(
 const BASE62_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 /**
+ * Encodes a non-negative integer (0..61) into a single Base-62 character (0-9, A-Z, a-z).
+ */
+export function toBase62OneChar(value: number | string): string {
+  const num = typeof value === "number" ? value : parseInt(String(value || "0").trim(), 10);
+  if (Number.isNaN(num) || num <= 0) return "0";
+  const clamped = Math.min(61, Math.round(num));
+  return BASE62_ALPHABET[clamped];
+}
+
+/**
  * Encodes a non-negative integer (0..14,776,335) into a fixed 4-character Base-62 string (0-9, A-Z, a-z).
  */
 export function toBase62FourChar(value: number): string {

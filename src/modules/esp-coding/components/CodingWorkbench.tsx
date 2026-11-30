@@ -39,6 +39,7 @@ import {
 import {
   CODING_COMBO_LABELS,
   parseDefaultDetailForms,
+  toBase62OneChar,
   tokenizeMaterialForm,
   validateAndExplainFlatDimensions,
 } from "@/modules/esp-coding/utils/coding-standards";
@@ -475,6 +476,14 @@ export function CodingWorkbench() {
     };
   }, [genForm, catForm, isRtl]);
 
+  const selectedMtoDimCode = useMemo(() => {
+    if (allowedMtoDimensions.length === 0) return "0";
+    const idx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
+    const item = idx >= 0 ? allowedMtoDimensions[idx] : allowedMtoDimensions[0];
+    const rawNum = parseInt(item?.originalThkCode || "", 10);
+    return toBase62OneChar(!Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1);
+  }, [allowedMtoDimensions, selectedMtoDimValue]);
+
   const flatDimValidation = useMemo(() => {
     if (genForm !== "Flat Form" || catForm === "Perforated Sheet") return null;
     return validateAndExplainFlatDimensions(dim1, dim2, dim3, true);
@@ -557,10 +566,15 @@ export function CodingWorkbench() {
             </span>
           </div>
           <AnimatedCodeTiles
-            segments={(composite.productResult?.segments || []).map((s) => ({
-              code: s.code,
-              label: isRtl ? s.labelFa : s.labelEn,
-            }))}
+            segments={[
+              ...(composite.productResult?.segments || []).map((s) => ({
+                code: s.key === "Tech_Spec_Code" ? toBase62OneChar(s.code) : s.code,
+                label: isRtl ? s.labelFa : s.labelEn,
+              })),
+              ...(allowedMtoDimensions.length > 0
+                ? [{ code: selectedMtoDimCode, label: allowedMtoDimensions[0].parameterName || "MTO" }]
+                : []),
+            ]}
             onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
           />
@@ -605,11 +619,15 @@ export function CodingWorkbench() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {allowedMtoDimensions.map((d) => (
-                    <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
-                      {d.allowedValue}
-                    </SelectItem>
-                  ))}
+                  {allowedMtoDimensions.map((d, idx) => {
+                    const rawNum = parseInt(d.originalThkCode || "", 10);
+                    const b62 = toBase62OneChar(!Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1);
+                    return (
+                      <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs font-mono">
+                        {d.allowedValue} [{b62}]
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>
