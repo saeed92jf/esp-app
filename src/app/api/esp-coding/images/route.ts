@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 interface ImageOverrides {
   products: Record<string, string>;
   forms: Record<string, string>;
+  materials: Record<string, string>;
 }
 
 const MIME_MAP: Record<string, string> = {
@@ -31,15 +32,16 @@ function resolveStoragePaths() {
 function readOverrides(manifestPath: string): ImageOverrides {
   try {
     if (!fs.existsSync(manifestPath)) {
-      return { products: {}, forms: {} };
+      return { products: {}, forms: {}, materials: {} };
     }
     const parsed = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
     return {
       products: parsed?.products && typeof parsed.products === "object" ? parsed.products : {},
       forms: parsed?.forms && typeof parsed.forms === "object" ? parsed.forms : {},
+      materials: parsed?.materials && typeof parsed.materials === "object" ? parsed.materials : {},
     };
   } catch {
-    return { products: {}, forms: {} };
+    return { products: {}, forms: {}, materials: {} };
   }
 }
 
@@ -80,7 +82,7 @@ export async function POST(req: NextRequest) {
     const targetKey = String(formData.get("targetKey") || "").trim();
     const file = formData.get("file");
 
-    if ((targetType !== "product" && targetType !== "form") || !targetKey) {
+    if ((targetType !== "product" && targetType !== "form" && targetType !== "material") || !targetKey) {
       return NextResponse.json({ error: "Invalid targetType or targetKey" }, { status: 400 });
     }
     if (!(file instanceof File) || file.size === 0) {
@@ -108,8 +110,10 @@ export async function POST(req: NextRequest) {
     const overrides = readOverrides(manifestPath);
     if (targetType === "product") {
       overrides.products[targetKey] = url;
-    } else {
+    } else if (targetType === "form") {
       overrides.forms[targetKey] = url;
+    } else {
+      overrides.materials[targetKey] = url;
     }
     writeOverrides(manifestPath, overrides);
 
@@ -128,7 +132,7 @@ export async function DELETE(req: NextRequest) {
     const body = await req.json();
     const targetType = String(body?.targetType || "").trim();
     const targetKey = String(body?.targetKey || "").trim();
-    if ((targetType !== "product" && targetType !== "form") || !targetKey) {
+    if ((targetType !== "product" && targetType !== "form" && targetType !== "material") || !targetKey) {
       return NextResponse.json({ error: "Invalid targetType or targetKey" }, { status: 400 });
     }
 
@@ -136,8 +140,10 @@ export async function DELETE(req: NextRequest) {
     const overrides = readOverrides(manifestPath);
     if (targetType === "product") {
       delete overrides.products[targetKey];
-    } else {
+    } else if (targetType === "form") {
       delete overrides.forms[targetKey];
+    } else {
+      delete overrides.materials[targetKey];
     }
     writeOverrides(manifestPath, overrides);
 
