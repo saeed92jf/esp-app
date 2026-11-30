@@ -961,7 +961,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
           />
 
-          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto px-1 py-0.5">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
@@ -1029,7 +1029,7 @@ export function CodingWorkbench() {
               <Badge variant="outline" className="font-mono text-[10px]">{selectedProductRow.espType}</Badge>
             )}
           </div>
-          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-3">
+          <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-3">
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[190px] max-h-[230px] overflow-hidden">
               {productPicUrl ? (
                 <img
@@ -1213,7 +1213,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد فرم" : "Copy Form Code"}
           />
 
-          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto px-1 py-0.5">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
@@ -1371,7 +1371,7 @@ export function CodingWorkbench() {
             copyTitle={isRtl ? "کپی کد متریال" : "Copy Material Code"}
           />
 
-          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto lg:pe-1">
+          <div className="space-y-2.5 lg:flex-1 lg:overflow-y-auto px-1 py-0.5">
             {[
               { label: isRtl ? CODING_COMBO_LABELS.material.basicMaterial.fa : CODING_COMBO_LABELS.material.basicMaterial.en, val: basicMat, opts: matQuery.basicMaterials, onChange: (v: string) => { setBasicMat(v); setSubMat(""); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.material.subMaterial.fa : CODING_COMBO_LABELS.material.subMaterial.en, val: subMat, opts: matQuery.subMaterials, onChange: (v: string) => { setSubMat(v); setGroupMat(""); setSpec(""); setGrade(""); setClassVal(""); } },
@@ -1407,7 +1407,7 @@ export function CodingWorkbench() {
               <span>{isRtl ? "راهنمای تصویری فرم و متریال" : "Form & Material Visual Guide"}</span>
             </span>
           </div>
-          <div className="flex-1 lg:overflow-y-auto lg:pe-1 space-y-2.5">
+          <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-2.5">
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[160px] max-h-[200px] overflow-hidden">
               {formPicUrl ? (
                 <img
