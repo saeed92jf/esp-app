@@ -284,7 +284,8 @@ export function CodingWorkbench() {
       return t && t !== "--" && t !== "0" ? t : "";
     };
     return {
-      shape: clean(ctx?.p1) || (isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en),
+      productType: clean(ctx?.p1) || (isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en),
+      shape: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en,
       type: clean(ctx?.p2) || (isRtl ? CODING_COMBO_LABELS.product.type.fa : CODING_COMBO_LABELS.product.type.en),
       liftHoleSize: clean(ctx?.p3) || (isRtl ? CODING_COMBO_LABELS.product.liftHoleSize.fa : CODING_COMBO_LABELS.product.liftHoleSize.en),
       mtoParam:
@@ -293,6 +294,16 @@ export function CodingWorkbench() {
         (isRtl ? "پارامتر ابعادی MTO" : "MTO Parameter"),
     };
   }, [prodCat, intProd, prodType, activeProductContext, allowedMtoDimensions, isRtl]);
+
+  const isOnlyPlaceholderShape =
+    prodQuery.shapes.length === 1 && prodQuery.shapes[0]?.value === "--";
+
+  // Auto-select '--' when Shape only has '--' so cascading proceeds smoothly
+  useEffect(() => {
+    if (prodType && isOnlyPlaceholderShape && shape !== "--") {
+      setShape("--");
+    }
+  }, [prodType, isOnlyPlaceholderShape, shape]);
 
   const isSameAsPrev = (val: string, prevVal: string) =>
     Boolean(val && prevVal && val.trim().toLowerCase() === prevVal.trim().toLowerCase());
@@ -1116,7 +1127,7 @@ export function CodingWorkbench() {
               },
               {
                 code: prodType ? toBase62OneChar(prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "-",
-                label: "Product Type",
+                label: dynamicProdLabels.productType,
                 isEmpty: !prodType,
               },
               {
@@ -1167,13 +1178,15 @@ export function CodingWorkbench() {
             {[
               { key: "prodCat", label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, prevVal: "", opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
               { key: "intProd", label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, prevVal: prodCat, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { key: "prodType", label: isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { key: "shape", label: dynamicProdLabels.shape, val: shape, prevVal: prodType, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } },
-              { key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: shape, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
+              { key: "prodType", label: dynamicProdLabels.productType, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              ...(isOnlyPlaceholderShape
+                ? []
+                : [{ key: "shape", label: dynamicProdLabels.shape, val: shape, prevVal: prodType, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } }]),
+              { key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: isOnlyPlaceholderShape ? prodType : shape, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
               { key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: subType, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
               ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
                 ? []
-                : [{ key: "thk", label: isRtl ? CODING_COMBO_LABELS.product.techSpec.fa : CODING_COMBO_LABELS.product.techSpec.en, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, onChange: setThk }]),
+                : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, onChange: setThk }]),
             ].map((field) => (
               <div key={field.key} className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
