@@ -790,50 +790,6 @@ export function CodingWorkbench() {
         toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
       });
 
-      if (pCode) {
-        rows.push({
-          key: "v-prod",
-          label: "Production (Vessel)",
-          from: pCode.padStart(2, "0"),
-          to: `${toBase62OneChar(pCode)}₆₂`,
-          dotClass: "bg-sky-500",
-          fromClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-      if (ipCode) {
-        rows.push({
-          key: "v-sub",
-          label: "Sub-Group",
-          from: ipCode.padStart(2, "0"),
-          to: `${toBase62OneChar(ipCode)}₆₂`,
-          dotClass: "bg-cyan-500",
-          fromClass: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-      if (prodType) {
-        rows.push({
-          key: "v-type",
-          label: dynamicProdLabels.productType,
-          from: isSameAsPrev(prodType, intProd) ? "00" : ptCode.padStart(2, "0"),
-          to: `${vtChar}₆₂`,
-          dotClass: "bg-teal-500",
-          fromClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-      if (vesselDimsBreakdown) {
-        rows.push({
-          key: "v-dims",
-          label: isRtl ? "ابعاد اصلی (Base-245 → Base-62)" : "Primary Dims (Base-245)",
-          from: `${vesselDimsBreakdown.packed.toLocaleString("en-US")}₁₀`,
-          to: `${vesselDimsBreakdown.base62}₆₂`,
-          dotClass: "bg-amber-500",
-          fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
       return rows;
     }
 
@@ -851,68 +807,6 @@ export function CodingWorkbench() {
         dotClass: "bg-indigo-500",
         fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
         toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
-      });
-    }
-
-    const segs: { key: string; label: string; raw: string; conv: string; dot: string; fromCls: string }[] = [
-      { key: "prod", label: "Production", raw: pCode, conv: pCode ? toBase62OneChar(pCode) : "", dot: "bg-sky-500", fromCls: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
-      { key: "int", label: "Internal Product", raw: ipCode, conv: ipCode ? toBase62OneChar(ipCode) : "", dot: "bg-cyan-500", fromCls: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
-      { key: "ptype", label: "Product Type", raw: ptCode, conv: ptCode ? toBase62OneChar(ptCode) : "", dot: "bg-teal-500", fromCls: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25" },
-      { key: "shape", label: "Shape", raw: shCode, conv: shCode ? toBase62OneChar(shCode) : "", dot: "bg-blue-500", fromCls: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25" },
-      { key: "type", label: "Type (2-Char)", raw: tpCode, conv: tpCode ? toBase62Fixed(tpCode, 2) : "", dot: "bg-fuchsia-500", fromCls: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25" },
-      { key: "lift", label: "Lift / Hole Size", raw: lfCode, conv: lfCode ? toBase62OneChar(lfCode) : "", dot: "bg-rose-500", fromCls: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
-    ];
-
-    for (const s of segs) {
-      if (s.raw) {
-        rows.push({
-          key: s.key,
-          label: s.label,
-          from: s.raw.padStart(2, "0"),
-          to: `${s.conv}₆₂`,
-          dotClass: s.dot,
-          fromClass: s.fromCls,
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-    }
-
-    if (!isAutoMto && thk) {
-      const dec = parseInt(techRaw, 10) || 0;
-      rows.push({
-        key: "tech-spec",
-        label: "Tech Spec",
-        from: `${dec}₁₀`,
-        to: `${toBase62OneChar(techRaw)}₆₂`,
-        dotClass: "bg-amber-500",
-        fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-      });
-    } else if (isAutoMto && liftSize) {
-      rows.push({
-        key: "mto-param",
-        label: "MTO_Parameter",
-        from: "00",
-        to: "0₆₂",
-        dotClass: "bg-amber-500",
-        fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-      });
-    }
-
-    if (allowedMtoDimensions.length > 0 && selectedMtoDimValue) {
-      const idx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
-      const item = idx >= 0 ? allowedMtoDimensions[idx] : allowedMtoDimensions[0];
-      const rawNum = parseInt(item?.originalThkCode || "", 10);
-      const dec = !Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1;
-      rows.push({
-        key: "mto-dim",
-        label: item?.parameterName || "MTO",
-        from: `${dec}₁₀`,
-        to: `${selectedMtoDimCode}₆₂`,
-        dotClass: "bg-violet-500",
-        fromClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
-        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
       });
     }
 
@@ -942,137 +836,49 @@ export function CodingWorkbench() {
   const [openFormGuideSections, setOpenFormGuideSections] = useState({
     form: true,
     material: false,
-    conversion: true,
+    formConv: true,
+    matConv: true,
   });
 
   const toggleGuideSection = (key: "specs" | "forms" | "conversion") => {
     setOpenGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const toggleFormGuideSection = (key: "form" | "material" | "conversion") => {
+  const toggleFormGuideSection = (key: "form" | "material" | "formConv" | "matConv") => {
     setOpenFormGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const formMaterialBase62Breakdown = useMemo(() => {
-    const rows: {
-      key: string;
-      label: string;
-      from: string;
-      to: string;
-      dotClass: string;
-      fromClass: string;
-      toClass: string;
-    }[] = [];
+  const formBase62Summary = useMemo(() => {
+    if (!genForm || !catForm || !subForm) return null;
+    const gfCode = formQuery.generalForms.find((o) => o.value === genForm)?.code || "0";
+    const cfCode = formQuery.categoryForms.find((o) => o.value === catForm)?.code || "0";
+    const sfCode = formQuery.subForms.find((o) => o.value === subForm)?.code || "0";
+    const varCode = selectedFormRow ? (selectedFormRow.subFormIdOtherTbl || "0").slice(-1) : "0";
+    const legacyForm = `R${gfCode.padStart(2, "0")}${cfCode.padStart(2, "0")}${sfCode.padStart(2, "0")}${varCode || "0"}`;
+    const compactForm = `R${toBase62OneChar(gfCode)}${toBase62OneChar(cfCode)}${toBase62OneChar(sfCode)}${toBase62OneChar(varCode || "0")}${formDimBase62Breakdown.base62}`;
+    return {
+      label: isRtl ? "فول کد فرم ← کد فشرده Base-62" : "Full Form → Compact Base-62",
+      from: `${legacyForm} (${legacyForm.length})`,
+      to: `${compactForm} (${compactForm.length})`,
+    };
+  }, [genForm, catForm, subForm, selectedFormRow, formQuery, formDimBase62Breakdown, isRtl]);
 
-    const gfCode = genForm ? (formQuery.generalForms.find((o) => o.value === genForm)?.code || "0") : "";
-    const cfCode = catForm ? (formQuery.categoryForms.find((o) => o.value === catForm)?.code || "0") : "";
-    const sfCode = subForm ? (formQuery.subForms.find((o) => o.value === subForm)?.code || "0") : "";
-    const varCode = subForm && selectedFormRow ? (selectedFormRow.subFormIdOtherTbl || "0").slice(-1) : "";
-
-    if (genForm && catForm && subForm) {
-      const legacyForm = `R${gfCode.padStart(2, "0")}${cfCode.padStart(2, "0")}${sfCode.padStart(2, "0")}${varCode || "0"}`;
-      const compactForm = `R${toBase62OneChar(gfCode)}${toBase62OneChar(cfCode)}${toBase62OneChar(sfCode)}${toBase62OneChar(varCode || "0")}${formDimBase62Breakdown.base62}`;
-      rows.push({
-        key: "full-form",
-        label: isRtl ? "فول کد فرم ← فشرده Base-62" : "Full Form → Compact Base-62",
-        from: legacyForm,
-        to: compactForm,
-        dotClass: "bg-indigo-500",
-        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-        toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
-      });
-    }
-
-    const formSegs = [
-      { key: "gf", label: "General Form", raw: gfCode, dot: "bg-sky-500", cls: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
-      { key: "cf", label: "Category Form", raw: cfCode, dot: "bg-cyan-500", cls: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
-      { key: "sf", label: "Sub Form", raw: sfCode, dot: "bg-teal-500", cls: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25" },
-      { key: "vf", label: "Variant", raw: varCode, dot: "bg-blue-500", cls: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25" },
-    ];
-    for (const s of formSegs) {
-      if (s.raw) {
-        rows.push({
-          key: s.key,
-          label: s.label,
-          from: s.raw.padStart(2, "0"),
-          to: `${toBase62OneChar(s.raw)}₆₂`,
-          dotClass: s.dot,
-          fromClass: s.cls,
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-    }
-
-    rows.push({
-      key: "form-dims",
-      label: isRtl ? "ابعاد (Base-245 → Base-62)" : "Dimensions (Base-245)",
-      from: `${formDimBase62Breakdown.packed.toLocaleString("en-US")}₁₀`,
-      to: `${formDimBase62Breakdown.base62}₆₂`,
-      dotClass: "bg-amber-500",
-      fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-      toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-    });
-
-    const bmCode = basicMat ? (matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "0") : "";
-    const smCode = subMat ? (matQuery.subMaterials.find((o) => o.value === subMat)?.code || "0") : "";
-    const gmCode = groupMat ? (matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "0") : "";
-    const spCode = spec ? (matQuery.specs.find((o) => o.value === spec)?.code || "0") : "";
-    const grCode = grade ? (matQuery.grades.find((o) => o.value === grade)?.code || "0") : "";
-    const clCode = classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "0") : "";
-
-    if (basicMat && subMat && spec) {
-      const legacyMat = `M${bmCode}${smCode.padStart(2, "0")}${gmCode.padStart(2, "0")}${spCode.padStart(2, "0")}${grCode.padStart(2, "0")}${clCode.padStart(2, "0")}`;
-      const compactMat = `M${toBase62OneChar(bmCode)}${toBase62OneChar(smCode)}${toBase62OneChar(gmCode)}${toBase62OneChar(spCode)}${toBase62OneChar(grCode)}${toBase62OneChar(clCode)}`;
-      rows.push({
-        key: "full-mat",
-        label: isRtl ? "فول کد متریال ← فشرده Base-62" : "Full Material → Compact Base-62",
-        from: legacyMat,
-        to: compactMat,
-        dotClass: "bg-violet-500",
-        fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-        toClass: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 font-bold",
-      });
-    }
-
-    const matSegs = [
-      { key: "bm", label: "Basic Material", raw: bmCode, dot: "bg-pink-500", cls: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/25" },
-      { key: "sm", label: "Sub Material", raw: smCode, dot: "bg-rose-500", cls: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
-      { key: "gm", label: "Material Group", raw: gmCode, dot: "bg-fuchsia-500", cls: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25" },
-      { key: "sp", label: "SPEC", raw: spCode, dot: "bg-purple-500", cls: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25" },
-      { key: "gr", label: "Grade", raw: grCode, dot: "bg-orange-500", cls: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/25" },
-      { key: "cl", label: "Class", raw: clCode, dot: "bg-lime-500", cls: "bg-lime-500/10 text-lime-700 dark:text-lime-300 border-lime-500/25" },
-    ];
-    for (const s of matSegs) {
-      if (s.raw) {
-        rows.push({
-          key: s.key,
-          label: s.label,
-          from: s.raw.padStart(2, "0"),
-          to: `${toBase62OneChar(s.raw)}₆₂`,
-          dotClass: s.dot,
-          fromClass: s.cls,
-          toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
-        });
-      }
-    }
-
-    return rows;
-  }, [
-    genForm,
-    catForm,
-    subForm,
-    selectedFormRow,
-    formQuery,
-    formDimBase62Breakdown,
-    basicMat,
-    subMat,
-    groupMat,
-    spec,
-    grade,
-    classVal,
-    matQuery,
-    isRtl,
-  ]);
+  const materialBase62Summary = useMemo(() => {
+    if (!basicMat || !subMat || !spec) return null;
+    const bmCode = matQuery.basicMaterials.find((o) => o.value === basicMat)?.code || "0";
+    const smCode = matQuery.subMaterials.find((o) => o.value === subMat)?.code || "0";
+    const gmCode = groupMat ? (matQuery.materialGroups.find((o) => o.value === groupMat)?.code || "0") : "0";
+    const spCode = matQuery.specs.find((o) => o.value === spec)?.code || "0";
+    const grCode = grade ? (matQuery.grades.find((o) => o.value === grade)?.code || "0") : "0";
+    const clCode = classVal ? (matQuery.classes.find((o) => o.value === classVal)?.code || "0") : "0";
+    const legacyMat = `M${bmCode}${smCode.padStart(2, "0")}${gmCode.padStart(2, "0")}${spCode.padStart(2, "0")}${grCode.padStart(2, "0")}${clCode.padStart(2, "0")}`;
+    const compactMat = `M${toBase62OneChar(bmCode)}${toBase62OneChar(smCode)}${toBase62OneChar(gmCode)}${toBase62OneChar(spCode)}${toBase62OneChar(grCode)}${toBase62OneChar(clCode)}`;
+    return {
+      label: isRtl ? "فول کد متریال ← کد فشرده Base-62" : "Full Material → Compact Base-62",
+      from: `${legacyMat} (${legacyMat.length})`,
+      to: `${compactMat} (${compactMat.length})`,
+    };
+  }, [basicMat, subMat, groupMat, spec, grade, classVal, matQuery, isRtl]);
 
   const formImageKey = useMemo(
     () => (genForm && catForm && subForm ? `${genForm}::${catForm}::${subForm}` : ""),
@@ -2148,49 +1954,91 @@ export function CodingWorkbench() {
               </div>
             )}
 
-            {formMaterialBase62Breakdown.length > 0 && (
+            {formBase62Summary && (
               <div className="rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => toggleFormGuideSection("conversion")}
+                  onClick={() => toggleFormGuideSection("formConv")}
                   className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
                 >
                   <span className="font-bold text-foreground/90">
-                    {isRtl ? "راهنمای تبدیل کد (کد اولیه ← کد فشرده Base-62)" : "Code Conversion Guide (Original → Compact Base-62)"}
+                    {isRtl ? "راهنمای تبدیل کد فرم (Base-62)" : "Form Code Conversion Guide (Base-62)"}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
                       0–9, A–Z, a–z
                     </span>
-                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.conversion && "rotate-180")} />
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.formConv && "rotate-180")} />
                   </div>
                 </button>
-                {openFormGuideSections.conversion && (
+                {openFormGuideSections.formConv && (
                   <div className="px-2.5 pb-2.5 pt-1.5 border-t border-border/40 space-y-1.5">
-                    <div className="px-2 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[9.5px] text-indigo-800 dark:text-indigo-200 font-mono" dir="ltr">
+                    <div className="px-2 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[10px] text-indigo-800 dark:text-indigo-200 leading-relaxed">
+                      {isRtl
+                        ? "هر بخش ۲ رقمی کد فرم به ۱ کاراکتر Base-62 تبدیل شده و ابعاد سه‌گانه با فرمول Base-245 در ۴ کاراکتر Base-62 فشرده می‌شوند."
+                        : "Each 2-digit Form segment converts to 1 Base-62 char, and the 3 dimensions pack via Base-245 into 4 Base-62 chars."}
+                    </div>
+                    <div className="px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[9.5px] text-amber-800 dark:text-amber-200 font-mono" dir="ltr">
                       {formDimBase62Breakdown.formulaText}
                     </div>
-                    <div className="flex flex-col gap-1">
-                      {formMaterialBase62Breakdown.map((row) => (
-                        <div
-                          key={row.key}
-                          className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40"
-                        >
-                          <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
-                            <span className={cn("size-1.5 rounded-full shrink-0", row.dotClass)} />
-                            <span className="truncate">{row.label}</span>
-                          </span>
-                          <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
-                            <span className={cn("px-1.5 py-0.5 rounded border", row.fromClass)}>
-                              {row.from}
-                            </span>
-                            <span className="text-muted-foreground font-bold">→</span>
-                            <span className={cn("px-1.5 py-0.5 rounded border", row.toClass)}>
-                              {row.to}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                    <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40">
+                      <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
+                        <span className="size-1.5 rounded-full shrink-0 bg-indigo-500" />
+                        <span className="truncate">{formBase62Summary.label}</span>
+                      </span>
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
+                        <span className="px-1.5 py-0.5 rounded border bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25">
+                          {formBase62Summary.from}
+                        </span>
+                        <span className="text-muted-foreground font-bold">→</span>
+                        <span className="px-1.5 py-0.5 rounded border bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold">
+                          {formBase62Summary.to}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {materialBase62Summary && (
+              <div className="rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-violet-500/5 border border-border/60 text-[10.5px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleFormGuideSection("matConv")}
+                  className="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/40 transition-colors cursor-pointer"
+                >
+                  <span className="font-bold text-foreground/90">
+                    {isRtl ? "راهنمای تبدیل کد متریال (Base-62)" : "Material Code Conversion Guide (Base-62)"}
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
+                      0–9, A–Z, a–z
+                    </span>
+                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openFormGuideSections.matConv && "rotate-180")} />
+                  </div>
+                </button>
+                {openFormGuideSections.matConv && (
+                  <div className="px-2.5 pb-2.5 pt-1.5 border-t border-border/40 space-y-1.5">
+                    <div className="px-2 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-[10px] text-violet-800 dark:text-violet-200 leading-relaxed">
+                      {isRtl
+                        ? "پیشوند M ثابت مانده و هر بخش ۲ رقمی کد کامل متریال به ۱ کاراکتر Base-62 (اعداد ۰–۹، حروف بزرگ A–Z و حروف کوچک a–z) تبدیل می‌شود."
+                        : "The M prefix stays fixed and each 2-digit Material segment converts to 1 Base-62 char (0–9, A–Z, a–z)."}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40">
+                      <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
+                        <span className="size-1.5 rounded-full shrink-0 bg-violet-500" />
+                        <span className="truncate">{materialBase62Summary.label}</span>
+                      </span>
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
+                        <span className="px-1.5 py-0.5 rounded border bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25">
+                          {materialBase62Summary.from}
+                        </span>
+                        <span className="text-muted-foreground font-bold">→</span>
+                        <span className="px-1.5 py-0.5 rounded border bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 font-bold">
+                          {materialBase62Summary.to}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
