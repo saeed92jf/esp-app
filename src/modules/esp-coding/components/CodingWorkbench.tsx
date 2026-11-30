@@ -43,6 +43,7 @@ import {
   tokenizeMaterialForm,
   validateAndExplainFlatDimensions,
 } from "@/modules/esp-coding/utils/coding-standards";
+import { getFormDimensionFields } from "@/modules/esp-coding/utils/form-specs";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import type { CodingDataset } from "@/types/coding";
 
@@ -258,14 +259,43 @@ export function CodingWorkbench() {
 
   const selectedFormRow = formQuery.matchingRows[0] || null;
 
-  // Prefill DefaultDetailForms when Form selection changes
+  const formDimFields = useMemo(
+    () => getFormDimensionFields(genForm, catForm, subForm),
+    [genForm, catForm, subForm]
+  );
+
+  // Sync form dimensions to appropriate defaults/combos when Form selection changes
   useEffect(() => {
-    if (!selectedFormRow) return;
-    const defs = parseDefaultDetailForms(selectedFormRow);
-    if (defs[0]) setDim1(defs[0]);
-    if (defs[1]) setDim2(defs[1]);
-    if (defs[2]) setDim3(defs[2]);
-  }, [selectedFormRow]);
+    const defs = selectedFormRow ? parseDefaultDetailForms(selectedFormRow) : [];
+    const f1 = formDimFields[0];
+    const f2 = formDimFields[1];
+    const f3 = formDimFields[2];
+
+    if (f1) {
+      setDim1((prev) => {
+        if (f1.kind === "select") {
+          return f1.options?.some((o) => o.value === prev) ? prev : f1.defaultValue;
+        }
+        return defs[0] || f1.defaultValue;
+      });
+    }
+    if (f2) {
+      setDim2((prev) => {
+        if (f2.kind === "select") {
+          return f2.options?.some((o) => o.value === prev) ? prev : f2.defaultValue;
+        }
+        return defs[1] || f2.defaultValue;
+      });
+    }
+    if (f3) {
+      setDim3((prev) => {
+        if (f3.kind === "select") {
+          return f3.options?.some((o) => o.value === prev) ? prev : f3.defaultValue;
+        }
+        return defs[2] || f3.defaultValue;
+      });
+    }
+  }, [selectedFormRow, formDimFields]);
 
   // 3. Cascading Material Options
   const formTokens = useMemo(
@@ -737,61 +767,70 @@ export function CodingWorkbench() {
               </div>
             ))}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d1}</Label>
-                <Input
-                  value={dim1}
-                  maxLength={5}
-                  onChange={(e) => setDim1(e.target.value)}
-                  className={cn(
-                    "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim1) < 0.5 || parseFloat(dim1) > 122 || Number.isNaN(parseFloat(dim1)))
-                      ? "border-amber-500 focus-visible:ring-amber-500"
-                      : ""
-                  )}
-                  dir="ltr"
-                />
-                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">0.5–122 mm</span>
-                )}
-              </div>
-              <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d2}</Label>
-                <Input
-                  value={dim2}
-                  maxLength={5}
-                  onChange={(e) => setDim2(e.target.value)}
-                  className={cn(
-                    "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim2) < 20 || parseFloat(dim2) > 4880 || Number.isNaN(parseFloat(dim2)))
-                      ? "border-amber-500 focus-visible:ring-amber-500"
-                      : ""
-                  )}
-                  dir="ltr"
-                />
-                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">20–4880 mm</span>
-                )}
-              </div>
-              <div className="space-y-1">
-                <Label className="text-[10px] text-muted-foreground">{dynamicFormDimLabels.d3}</Label>
-                <Input
-                  value={dim3}
-                  maxLength={5}
-                  onChange={(e) => setDim3(e.target.value)}
-                  className={cn(
-                    "h-8 text-xs font-mono",
-                    flatDimValidation && (parseFloat(dim3) < 50 || parseFloat(dim3) > 12200 || Number.isNaN(parseFloat(dim3)))
-                      ? "border-amber-500 focus-visible:ring-amber-500"
-                      : ""
-                  )}
-                  dir="ltr"
-                />
-                {genForm === "Flat Form" && catForm !== "Perforated Sheet" && (
-                  <span className="text-[9.5px] text-muted-foreground block" dir="ltr">50–12200 mm</span>
-                )}
-              </div>
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-2 pt-1",
+                formDimFields.length === 1
+                  ? "sm:grid-cols-1"
+                  : formDimFields.length === 2
+                  ? "sm:grid-cols-2"
+                  : "sm:grid-cols-3"
+              )}
+            >
+              {formDimFields.map((field) => {
+                const val = field.slot === 1 ? dim1 : field.slot === 2 ? dim2 : dim3;
+                const setVal = field.slot === 1 ? setDim1 : field.slot === 2 ? setDim2 : setDim3;
+                const fieldLabel = isRtl ? field.labelFa : field.labelEn;
+                const readoutText = field.readout ? field.readout(dim1, dim2, dim3) : null;
+                const numVal = parseFloat(val);
+                const isOutOfRange =
+                  field.kind === "number" &&
+                  field.min !== undefined &&
+                  field.max !== undefined &&
+                  (Number.isNaN(numVal) || numVal < field.min || numVal > field.max);
+
+                return (
+                  <div key={`${genForm}-${catForm}-${subForm}-${field.slot}`} className="space-y-1">
+                    <Label className="text-[10px] text-muted-foreground">{fieldLabel}</Label>
+                    {field.kind === "select" && field.options ? (
+                      <Select value={val} onValueChange={setVal}>
+                        <SelectTrigger className="h-8 w-full text-xs rounded-lg font-mono" dir="ltr">
+                          <SelectValue placeholder={fieldLabel} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {field.options.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value} className="text-xs font-mono">
+                              {opt.value} [{opt.code}]
+                              {opt.meta ? ` (${opt.meta} mm)` : ""}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <Input
+                        value={val}
+                        maxLength={6}
+                        onChange={(e) => setVal(e.target.value)}
+                        className={cn(
+                          "h-8 text-xs font-mono",
+                          isOutOfRange ? "border-amber-500 focus-visible:ring-amber-500" : ""
+                        )}
+                        dir="ltr"
+                      />
+                    )}
+                    {readoutText && (
+                      <span className="text-[9.5px] text-emerald-600 dark:text-emerald-400 font-mono block" dir="ltr">
+                        {readoutText}
+                      </span>
+                    )}
+                    {field.rangeHint && !readoutText && (
+                      <span className="text-[9.5px] text-muted-foreground block" dir="ltr">
+                        {field.rangeHint}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {flatDimValidation && (

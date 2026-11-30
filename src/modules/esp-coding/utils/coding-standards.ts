@@ -1,5 +1,6 @@
 // src/modules/esp-coding/utils/coding-standards.ts
 import type { MaterialFormRecord } from "../types";
+import { resolveOptionCodeUnit } from "./form-specs";
 
 /**
  * Unified bilingual combo labels shared across ProductCodingView,
@@ -383,11 +384,10 @@ export function computeFormDimensionCode(params: {
 
   if (gf === "Flat Form") {
     if (cf === "Perforated Sheet") {
-      return packDimsToBase62(
-        parseInt(pitchTypeCode, 10) || 1,
-        parseInt(holeSizeCode, 10) || 1,
-        parseInt(pitchSizeCode, 10) || 1
-      );
+      const u1 = resolveOptionCodeUnit(specDim1) || parseInt(pitchTypeCode, 10) || 1;
+      const u2 = resolveOptionCodeUnit(specDim2) || parseInt(holeSizeCode, 10) || 1;
+      const u3 = resolveOptionCodeUnit(specDim3) || parseInt(pitchSizeCode, 10) || 1;
+      return packDimsToBase62(u1, u2, u3);
     }
     const t = Math.max(0.5, Math.min(122, parseFloat(thkValue) || 10.0));
     const w = Math.max(20, Math.min(4880, parseFloat(widthValue) || 1500));
@@ -396,7 +396,7 @@ export function computeFormDimensionCode(params: {
   }
 
   if (gf === "Forge Form" && cf === "Standard Flange") {
-    const nUnit = NPS_UNIT_MAP[specDim1] ?? parseDimUnit(specDim1);
+    const nUnit = resolveOptionCodeUnit(specDim1) || NPS_UNIT_MAP[specDim1] || parseDimUnit(specDim1);
     const d2 = specDim2.toLowerCase();
     const tUnit = d2.includes("welding neck")
       ? 16
@@ -406,7 +406,7 @@ export function computeFormDimensionCode(params: {
       ? 14
       : d2.includes("socket")
       ? 15
-      : 1;
+      : resolveOptionCodeUnit(specDim2) || 1;
     const cUnit = specDim3.includes("300")
       ? 13
       : specDim3.includes("600")
@@ -415,37 +415,39 @@ export function computeFormDimensionCode(params: {
       ? 15
       : specDim3.includes("1500")
       ? 16
-      : 12;
+      : specDim3.includes("2500")
+      ? 21
+      : resolveOptionCodeUnit(specDim3) || 12;
     return packDimsToBase62(nUnit, tUnit, cUnit);
   }
 
   if (gf === "Cylinder Form") {
-    const u1 = NPS_UNIT_MAP[specDim1] ?? parseDimUnit(specDim1);
-    const u2 = parseDimUnit(specDim2);
-    const u3 = parseDimUnit(specDim3, 50);
+    const u1 = resolveOptionCodeUnit(specDim1) || NPS_UNIT_MAP[specDim1] || parseDimUnit(specDim1);
+    const u2 = resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2);
+    const u3 = resolveOptionCodeUnit(specDim3, 50) || parseDimUnit(specDim3, 50);
     return packDimsToBase62(u1, u2, u3);
   }
 
   if (gf === "Fitting Form") {
-    const u1 = NPS_UNIT_MAP[specDim1] ?? parseDimUnit(specDim1);
-    const u2 = parseDimUnit(specDim2);
-    const u3 = parseDimUnit(specDim3);
+    const u1 = resolveOptionCodeUnit(specDim1) || NPS_UNIT_MAP[specDim1] || parseDimUnit(specDim1);
+    const u2 = resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2);
+    const u3 = resolveOptionCodeUnit(specDim3) || parseDimUnit(specDim3);
     return packDimsToBase62(u1, u2, u3);
   }
 
   if (gf === "Connection Form") {
     return packDimsToBase62(
-      parseDimUnit(specDim1),
-      parseDimUnit(specDim2),
-      parseDimUnit(specDim3)
+      resolveOptionCodeUnit(specDim1) || parseDimUnit(specDim1),
+      resolveOptionCodeUnit(specDim2) || parseDimUnit(specDim2),
+      resolveOptionCodeUnit(specDim3) || parseDimUnit(specDim3)
     );
   }
 
   // Casting, Extrusion, Profile Form, Miscellaneous, non-standard Forge Form
   return packDimsToBase62(
-    parseDimUnit(specDim1, 0.5),
-    parseDimUnit(specDim2, 20),
-    parseDimUnit(specDim3, 50)
+    resolveOptionCodeUnit(specDim1, 0.5) || parseDimUnit(specDim1, 0.5),
+    resolveOptionCodeUnit(specDim2, 20) || parseDimUnit(specDim2, 20),
+    resolveOptionCodeUnit(specDim3, 50) || parseDimUnit(specDim3, 50)
   );
 }
 
