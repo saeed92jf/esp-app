@@ -543,28 +543,93 @@ export function CodingWorkbench() {
   );
 
   const productBase62Breakdown = useMemo(() => {
-    const parts: string[] = [];
+    const rows: {
+      key: string;
+      label: string;
+      from: string;
+      to: string;
+      dotClass: string;
+      fromClass: string;
+      toClass: string;
+    }[] = [];
+
     if (selectedProductRow) {
       const idNum = parseInt(String(selectedProductRow.id || "0"), 10) || 0;
-      parts.push(`Product ID: ${idNum}₁₀ → ${toBase62ThreeChar(idNum)}₆₂`);
+      const b62Id = toBase62ThreeChar(idNum);
+      const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
+      const techChar = !isAutoMto && thk
+        ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0")
+        : "0";
+      const mtoChar = allowedMtoDimensions.length > 0 && selectedMtoDimValue ? selectedMtoDimCode : "";
+      const legacyCode = (selectedProductRow.fullProductCode || "").replace(/-/g, "");
+      const compactCode = `E${b62Id}${techChar}${mtoChar}`;
+
+      if (legacyCode) {
+        rows.push({
+          key: "full-summary",
+          label: isRtl ? "کد کامل محصول" : "Full Product Code",
+          from: legacyCode,
+          to: compactCode,
+          dotClass: "bg-indigo-500",
+          fromClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+          toClass: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 font-bold",
+        });
+      }
+
+      rows.push({
+        key: "product-id",
+        label: isRtl ? "شناسه محصول (ID)" : "Product ID",
+        from: `${idNum}₁₀`,
+        to: `${b62Id}₆₂`,
+        dotClass: "bg-sky-500",
+        fromClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+      });
     }
+
     const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
     if (!isAutoMto && thk) {
       const rawCode = prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0";
       const dec = parseInt(rawCode, 10) || 0;
-      parts.push(`Tech Spec: ${dec}₁₀ → ${toBase62OneChar(rawCode)}₆₂`);
+      rows.push({
+        key: "tech-spec",
+        label: "Tech Spec",
+        from: `${dec}₁₀`,
+        to: `${toBase62OneChar(rawCode)}₆₂`,
+        dotClass: "bg-amber-500",
+        fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+      });
     } else if (isAutoMto && liftSize) {
-      parts.push(`MTO_Parameter: 0₁₀ → 0₆₂`);
+      rows.push({
+        key: "mto-param",
+        label: "MTO_Parameter",
+        from: "00",
+        to: "0₆₂",
+        dotClass: "bg-amber-500",
+        fromClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+      });
     }
+
     if (allowedMtoDimensions.length > 0 && selectedMtoDimValue) {
       const idx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
       const item = idx >= 0 ? allowedMtoDimensions[idx] : allowedMtoDimensions[0];
       const rawNum = parseInt(item?.originalThkCode || "", 10);
       const dec = !Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1;
-      parts.push(`${item?.parameterName || "MTO"}: ${dec}₁₀ → ${selectedMtoDimCode}₆₂`);
+      rows.push({
+        key: "mto-dim",
+        label: item?.parameterName || "MTO",
+        from: `${dec}₁₀`,
+        to: `${selectedMtoDimCode}₆₂`,
+        dotClass: "bg-violet-500",
+        fromClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+        toClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-bold",
+      });
     }
-    return parts;
-  }, [selectedProductRow, prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode]);
+
+    return rows;
+  }, [selectedProductRow, prodQuery.thicknesses, thk, liftSize, allowedMtoDimensions, selectedMtoDimValue, selectedMtoDimCode, isRtl]);
 
   if (loading) {
     return (
@@ -723,14 +788,35 @@ export function CodingWorkbench() {
             )}
 
             {productBase62Breakdown.length > 0 && (
-              <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-[10px] text-muted-foreground space-y-0.5">
-                <div className="font-semibold text-foreground/80 flex items-center justify-between gap-2">
-                  <span>{isRtl ? "تبدیل شناسه محصول و MTO به مبنای ۶۲ (Base-62):" : "Product ID (3-Char) & MTO (1-Char) Base-62:"}</span>
-                  <span className="font-mono text-[9px] opacity-75" dir="ltr">0–9, A–Z, a–z</span>
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-muted/50 via-muted/30 to-primary/5 border border-border/60 text-[10.5px] space-y-1.5">
+                <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/40">
+                  <span className="font-bold text-foreground/90">
+                    {isRtl ? "راهنمای تبدیل کد (کد اولیه ← کد فشرده Base-62)" : "Code Conversion Guide (Original → Compact Base-62)"}
+                  </span>
+                  <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-background/80 border border-border/50 text-muted-foreground" dir="ltr">
+                    0–9, A–Z, a–z
+                  </span>
                 </div>
-                <div className="font-mono flex flex-wrap gap-x-3 gap-y-0.5" dir="ltr">
-                  {productBase62Breakdown.map((item) => (
-                    <span key={item}>{item}</span>
+                <div className="flex flex-col gap-1">
+                  {productBase62Breakdown.map((row) => (
+                    <div
+                      key={row.key}
+                      className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-background/75 border border-border/40"
+                    >
+                      <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground/85 truncate">
+                        <span className={cn("size-1.5 rounded-full shrink-0", row.dotClass)} />
+                        <span className="truncate">{row.label}</span>
+                      </span>
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] shrink-0" dir="ltr">
+                        <span className={cn("px-1.5 py-0.5 rounded border", row.fromClass)}>
+                          {row.from}
+                        </span>
+                        <span className="text-muted-foreground font-bold">→</span>
+                        <span className={cn("px-1.5 py-0.5 rounded border", row.toClass)}>
+                          {row.to}
+                        </span>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
