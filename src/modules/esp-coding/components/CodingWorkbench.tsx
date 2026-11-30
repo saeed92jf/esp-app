@@ -45,6 +45,7 @@ import {
 import {
   CODING_COMBO_LABELS,
   explainFormDimensionBase62,
+  packDimsToBase62,
   parseDefaultDetailForms,
   toBase62Fixed,
   toBase62OneChar,
@@ -52,6 +53,7 @@ import {
   validateAndExplainFlatDimensions,
 } from "@/modules/esp-coding/utils/coding-standards";
 import { getFormDimensionFields } from "@/modules/esp-coding/utils/form-specs";
+import { getVesselUiSpec } from "@/modules/esp-coding/utils/vessel-specs";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import type { CodingDataset } from "@/types/coding";
 
@@ -297,13 +299,84 @@ export function CodingWorkbench() {
 
   const isOnlyPlaceholderShape =
     prodQuery.shapes.length === 1 && prodQuery.shapes[0]?.value === "--";
+  const isOnlyPlaceholderType =
+    prodQuery.types.length === 1 && prodQuery.types[0]?.value === "--";
+  const isOnlyPlaceholderLift =
+    prodQuery.liftSizes.length === 1 && prodQuery.liftSizes[0]?.value === "--";
+  const isOnlyPlaceholderThk =
+    prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "--";
 
-  // Auto-select '--' when Shape only has '--' so cascading proceeds smoothly
+  const isVesselBody = prodCat === "Vessle Body";
+  const vesselUiSpec = useMemo(
+    () => (isVesselBody ? getVesselUiSpec(intProd, prodType) : null),
+    [isVesselBody, intProd, prodType]
+  );
+
+  const [vesselFieldVals, setVesselFieldVals] = useState<Record<string, string>>({});
+  const [vesselFlags, setVesselFlags] = useState<Record<string, boolean>>({});
+  const [vesselSubParts, setVesselSubParts] = useState<Record<string, boolean>>({});
+  const [vesselSubPartVals, setVesselSubPartVals] = useState<Record<string, Record<string, string>>>({});
+
+  useEffect(() => {
+    if (!vesselUiSpec) return;
+    setVesselFieldVals((prev) => {
+      const next: Record<string, string> = {};
+      for (const f of vesselUiSpec.fields) {
+        next[f.key] = prev[f.key] ?? f.defaultValue;
+      }
+      return next;
+    });
+  }, [vesselUiSpec]);
+
+  const vesselDimsBase62 = useMemo(() => {
+    if (!vesselUiSpec || vesselUiSpec.fields.length === 0) return "";
+    const nums = vesselUiSpec.fields
+      .filter((f) => f.kind === "number")
+      .slice(0, 3)
+      .map((f) => {
+        const v = parseFloat(vesselFieldVals[f.key] || f.defaultValue) || 0;
+        return Math.max(0, Math.min(244, Math.round(v / 20)));
+      });
+    while (nums.length < 3) nums.push(0);
+    return packDimsToBase62(nums[0], nums[1], nums[2]);
+  }, [vesselUiSpec, vesselFieldVals]);
+
+  // Auto-select '--' or same-as-parent when downstream combos only have 1 placeholder option
+  useEffect(() => {
+    if (
+      isVesselBody &&
+      intProd &&
+      !prodType &&
+      prodQuery.productTypes.length === 1 &&
+      isSameAsPrev(prodQuery.productTypes[0]?.value || "", intProd)
+    ) {
+      setProdType(prodQuery.productTypes[0].value);
+    }
+  }, [isVesselBody, intProd, prodType, prodQuery.productTypes]);
+
   useEffect(() => {
     if (prodType && isOnlyPlaceholderShape && shape !== "--") {
       setShape("--");
     }
   }, [prodType, isOnlyPlaceholderShape, shape]);
+
+  useEffect(() => {
+    if (shape && isOnlyPlaceholderType && subType !== "--") {
+      setSubType("--");
+    }
+  }, [shape, isOnlyPlaceholderType, subType]);
+
+  useEffect(() => {
+    if (subType && isOnlyPlaceholderLift && liftSize !== "--") {
+      setLiftSize("--");
+    }
+  }, [subType, isOnlyPlaceholderLift, liftSize]);
+
+  useEffect(() => {
+    if (liftSize && isOnlyPlaceholderThk && thk !== "--") {
+      setThk("--");
+    }
+  }, [liftSize, isOnlyPlaceholderThk, thk]);
 
   const isSameAsPrev = (val: string, prevVal: string) =>
     Boolean(val && prevVal && val.trim().toLowerCase() === prevVal.trim().toLowerCase());
@@ -1169,6 +1242,9 @@ export function CodingWorkbench() {
               ...(allowedMtoDimensions.length > 0
                 ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "-", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: !selectedMtoDimValue }]
                 : []),
+              ...(vesselDimsBase62
+                ? [{ code: vesselDimsBase62, label: "Vessel Dims (B62)", isEmpty: false }]
+                : []),
             ]}
             onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
             copyTitle={isRtl ? "کپی کد محصول" : "Copy Product Code"}
@@ -1178,13 +1254,19 @@ export function CodingWorkbench() {
             {[
               { key: "prodCat", label: isRtl ? CODING_COMBO_LABELS.product.productionCategory.fa : CODING_COMBO_LABELS.product.productionCategory.en, val: prodCat, prevVal: "", opts: prodQuery.productionCategories, onChange: (v: string) => { setProdCat(v); setIntProd(""); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
               { key: "intProd", label: isRtl ? CODING_COMBO_LABELS.product.internalProduct.fa : CODING_COMBO_LABELS.product.internalProduct.en, val: intProd, prevVal: prodCat, opts: prodQuery.internalProducts, onChange: (v: string) => { setIntProd(v); setProdType(""); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
-              { key: "prodType", label: dynamicProdLabels.productType, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } },
+              ...(isVesselBody && prodQuery.productTypes.length <= 1 && isSameAsPrev(prodQuery.productTypes[0]?.value || "", intProd)
+                ? []
+                : [{ key: "prodType", label: dynamicProdLabels.productType, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } }]),
               ...(isOnlyPlaceholderShape
                 ? []
                 : [{ key: "shape", label: dynamicProdLabels.shape, val: shape, prevVal: prodType, opts: prodQuery.shapes, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } }]),
-              { key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: isOnlyPlaceholderShape ? prodType : shape, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } },
-              { key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: subType, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } },
-              ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
+              ...(isOnlyPlaceholderType || (isVesselBody && vesselUiSpec && intProd !== "Body Flange")
+                ? []
+                : [{ key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: isOnlyPlaceholderShape ? prodType : shape, opts: prodQuery.types, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } }]),
+              ...(isOnlyPlaceholderLift || (isVesselBody && intProd !== "Body Flange")
+                ? []
+                : [{ key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: subType, opts: prodQuery.liftSizes, onChange: (v: string) => { setLiftSize(v); setThk(""); } }]),
+              ...((prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter") || isOnlyPlaceholderThk || (isVesselBody && intProd !== "Body Flange")
                 ? []
                 : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, onChange: setThk }]),
             ].map((field) => (
@@ -1208,6 +1290,120 @@ export function CodingWorkbench() {
                 </Select>
               </div>
             ))}
+
+            {isVesselBody && vesselUiSpec && vesselUiSpec.fields.length > 0 && (
+              <div className="space-y-2.5 pt-1 border-t border-border/40">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {vesselUiSpec.fields.map((vf) => (
+                    <div key={vf.key} className="space-y-1">
+                      <Label className="text-[10.5px] text-muted-foreground">
+                        {isRtl ? vf.labelFa : vf.labelEn}
+                      </Label>
+                      {vf.kind === "select" && vf.options ? (
+                        <Select
+                          value={vesselFieldVals[vf.key] ?? vf.defaultValue}
+                          onValueChange={(v) => setVesselFieldVals((prev) => ({ ...prev, [vf.key]: v }))}
+                        >
+                          <SelectTrigger className="h-8 w-full text-xs rounded-lg font-mono" dir="ltr">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {vf.options.map((opt) => (
+                              <SelectItem key={opt} value={opt} className="text-xs font-mono">
+                                {opt}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          value={vesselFieldVals[vf.key] ?? vf.defaultValue}
+                          onChange={(e) => setVesselFieldVals((prev) => ({ ...prev, [vf.key]: e.target.value }))}
+                          className="h-8 text-xs font-mono"
+                          dir="ltr"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {vesselUiSpec.flags && vesselUiSpec.flags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {vesselUiSpec.flags.map((flag) => {
+                      const active = Boolean(vesselFlags[flag]);
+                      return (
+                        <button
+                          key={flag}
+                          type="button"
+                          onClick={() => setVesselFlags((prev) => ({ ...prev, [flag]: !prev[flag] }))}
+                          className={cn(
+                            "px-2.5 py-1 rounded-lg border text-[10.5px] font-medium cursor-pointer transition-colors",
+                            active
+                              ? "bg-primary/15 border-primary/40 text-primary"
+                              : "bg-muted/30 border-border/50 text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {flag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {vesselUiSpec.subParts && vesselUiSpec.subParts.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <div className="text-[10.5px] font-semibold text-muted-foreground">
+                      {isRtl ? "اجزای تکمیلی Support:" : "Support Sub-Components:"}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {vesselUiSpec.subParts.map((sp) => {
+                        const checked = Boolean(vesselSubParts[sp.key]);
+                        return (
+                          <button
+                            key={sp.key}
+                            type="button"
+                            onClick={() => setVesselSubParts((prev) => ({ ...prev, [sp.key]: !prev[sp.key] }))}
+                            className={cn(
+                              "px-2 py-1 rounded-lg border text-[10px] font-medium cursor-pointer transition-colors",
+                              checked
+                                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+                                : "bg-muted/30 border-border/50 text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {sp.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {vesselUiSpec.subParts
+                      .filter((sp) => vesselSubParts[sp.key])
+                      .map((sp) => (
+                        <div key={sp.key} className="p-2 rounded-xl bg-muted/25 border border-border/50 space-y-1.5">
+                          <div className="text-[10.5px] font-bold text-foreground/85">{sp.label}</div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                            {sp.fields.map((fld) => (
+                              <div key={fld} className="space-y-0.5">
+                                <Label className="text-[9.5px] text-muted-foreground">{fld}</Label>
+                                <Input
+                                  value={vesselSubPartVals[sp.key]?.[fld] || ""}
+                                  onChange={(e) =>
+                                    setVesselSubPartVals((prev) => ({
+                                      ...prev,
+                                      [sp.key]: { ...(prev[sp.key] || {}), [fld]: e.target.value },
+                                    }))
+                                  }
+                                  className="h-7 text-[11px] font-mono"
+                                  dir="ltr"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {selectedProductRow && allowedMtoDimensions.length > 0 && (
               <div className="space-y-1">
