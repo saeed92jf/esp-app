@@ -442,6 +442,114 @@ export interface DirectManagerResolveOptions {
   departments?: OrganizationDepartmentDefinition[];
 }
 
+interface DirectManagerLookupIndex {
+  activeUsers: User[];
+  holdersByRoleId: Map<string, User[]>;
+  userByNormKey: Map<string, User>;
+  activeUserEntries: Array<{ user: User; normTitles: string[] }>;
+}
+
+const _DEFAULT_DEPT_KEY: OrganizationDepartmentDefinition[] = [];
+const _directManagerIndexCache = new WeakMap<
+  User[],
+  WeakMap<OrganizationDepartmentDefinition[], DirectManagerLookupIndex>
+>();
+
+function getDirectManagerLookupIndex(
+  allUsers: User[],
+  depts?: OrganizationDepartmentDefinition[]
+): DirectManagerLookupIndex {
+  const deptKey = depts && depts.length > 0 ? depts : _DEFAULT_DEPT_KEY;
+  let byDept = _directManagerIndexCache.get(allUsers);
+  if (!byDept) {
+    byDept = new WeakMap();
+    _directManagerIndexCache.set(allUsers, byDept);
+  }
+  const cached = byDept.get(deptKey);
+  if (cached) return cached;
+
+  const activeUsers: User[] = [];
+  const holdersByRoleId = new Map<string, User[]>();
+  const userByNormKey = new Map<string, User>();
+  const activeUserEntries: Array<{ user: User; normTitles: string[] }> = [];
+
+  const pushHolder = (roleId: string | undefined, u: User) => {
+    if (!roleId) return;
+    let list = holdersByRoleId.get(roleId);
+    if (!list) {
+      list = [u];
+      holdersByRoleId.set(roleId, list);
+    } else if (list.length < 3 && list[list.length - 1] !== u) {
+      list.push(u);
+    }
+  };
+
+  for (const u of allUsers) {
+    const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
+    const uEn = (
+      u.fullName ||
+      `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+      u.name ||
+      ""
+    )
+      .toLowerCase()
+      .replace(/[\u200c\s]/g, "");
+    const uId = (u.id || "").toLowerCase();
+    const uEmp = (u.employeeId || (u as any).personnelCode || "").toLowerCase().trim();
+    if (uFa && !userByNormKey.has(uFa)) userByNormKey.set(uFa, u);
+    if (uEn && !userByNormKey.has(uEn)) userByNormKey.set(uEn, u);
+    if (uId && !userByNormKey.has(uId)) userByNormKey.set(uId, u);
+    if (uEmp && !userByNormKey.has(uEmp)) userByNormKey.set(uEmp, u);
+
+    const active =
+      u.status !== "inactive" &&
+      u.accountStatus !== "inactive" &&
+      u.employmentStatus !== "قطع همکاری";
+    if (!active) continue;
+
+    activeUsers.push(u);
+
+    const primaryRoleId = u.orgPositionId?.trim();
+    if (primaryRoleId) {
+      pushHolder(primaryRoleId, u);
+    } else {
+      const primaryTitle = (u.jobTitle || u.jobPosition || "").trim();
+      if (primaryTitle) {
+        pushHolder(resolveOrganizationRole(primaryTitle, u.department, depts)?.id, u);
+      }
+    }
+
+    const normTitles: string[] = [];
+    if (u.jobTitle) normTitles.push(u.jobTitle.toLowerCase().replace(/[\u200c\s]/g, ""));
+    if (u.jobPosition) normTitles.push(u.jobPosition.toLowerCase().replace(/[\u200c\s]/g, ""));
+
+    if (Array.isArray(u.extraPositions)) {
+      for (const ep of u.extraPositions) {
+        if (ep?.roleId?.trim()) {
+          pushHolder(ep.roleId.trim(), u);
+        } else if (ep?.position?.trim()) {
+          pushHolder(resolveOrganizationRole(ep.position, ep.department, depts)?.id, u);
+        }
+        if (ep?.position) {
+          normTitles.push(ep.position.toLowerCase().replace(/[\u200c\s]/g, ""));
+        }
+      }
+    }
+    if (normTitles.length > 0) {
+      activeUserEntries.push({ user: u, normTitles });
+    }
+  }
+
+  const index: DirectManagerLookupIndex = {
+    activeUsers,
+    holdersByRoleId,
+    userByNormKey,
+    activeUserEntries,
+  };
+  byDept.set(deptKey, index);
+  return index;
+}
+
 export function getLocalizedDirectManagerName(
   rawManager: string | undefined | null,
   allUsers: User[] = [],
@@ -451,11 +559,7 @@ export function getLocalizedDirectManagerName(
   const isEn = locale === "en";
   const depts = options?.departments;
   const excludeUserId = options?.targetUser?.id;
-
-  const isUserActive = (u: User) =>
-    u.status !== "inactive" &&
-    u.accountStatus !== "inactive" &&
-    u.employmentStatus !== "قطع همکاری";
+  const index = allUsers.length > 0 ? getDirectManagerLookupIndex(allUsers, depts) : null;
 
   const formatHolderDisplayName = (holder: User): string => {
     const rawName = isEn
@@ -473,32 +577,11 @@ export function getLocalizedDirectManagerName(
   const findActiveUserForRole = (
     role: OrganizationRoleDefinition
   ): User | undefined => {
-    return allUsers.find((u) => {
-      if (!isUserActive(u) || (excludeUserId && u.id === excludeUserId)) {
-        return false;
-      }
-      if (u.orgPositionId?.trim() === role.id) return true;
-      const primaryTitle = (u.jobTitle || u.jobPosition || "").trim();
-      if (
-        primaryTitle &&
-        resolveOrganizationRole(primaryTitle, u.department, depts)?.id === role.id
-      ) {
-        return true;
-      }
-      if (Array.isArray(u.extraPositions)) {
-        return u.extraPositions.some((ep) => {
-          if (ep?.roleId?.trim() === role.id) return true;
-          if (ep?.position?.trim()) {
-            return (
-              resolveOrganizationRole(ep.position, ep.department, depts)?.id ===
-              role.id
-            );
-          }
-          return false;
-        });
-      }
-      return false;
-    });
+    if (!index) return undefined;
+    const candidates = index.holdersByRoleId.get(role.id);
+    if (!candidates || candidates.length === 0) return undefined;
+    if (!excludeUserId) return candidates[0];
+    return candidates.find((u) => u.id !== excludeUserId);
   };
 
   const resolveFromRoleChain = (
@@ -599,23 +682,14 @@ export function getLocalizedDirectManagerName(
 
   // 2b. Fallback keyword search for legacy/custom role labels not in catalog
   const findHolderByRoleKeyword = (kwList: string[]): User | undefined => {
-    return allUsers.find((u) => {
-      if (!isUserActive(u) || (excludeUserId && u.id === excludeUserId)) {
-        return false;
+    if (!index) return undefined;
+    for (const entry of index.activeUserEntries) {
+      if (excludeUserId && entry.user.id === excludeUserId) continue;
+      if (entry.normTitles.some((tn) => kwList.some((kw) => tn === kw || tn.includes(kw)))) {
+        return entry.user;
       }
-      const titles: string[] = [];
-      if (u.jobTitle) titles.push(u.jobTitle);
-      if (u.jobPosition) titles.push(u.jobPosition);
-      if (Array.isArray(u.extraPositions)) {
-        for (const ep of u.extraPositions) {
-          if (ep?.position) titles.push(ep.position);
-        }
-      }
-      return titles.some((t) => {
-        const tn = t.toLowerCase().replace(/[\u200c\s]/g, "");
-        return kwList.some((kw) => tn === kw || tn.includes(kw));
-      });
-    });
+    }
+    return undefined;
   };
 
   if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
@@ -632,26 +706,29 @@ export function getLocalizedDirectManagerName(
   }
 
   // 3. Match against allUsers (when rawManager was saved as a person's name)
-  const matchedUser = allUsers.find((u) => {
-    const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
-    const uEn = (
-      u.fullName ||
-      `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
-      u.name ||
-      ""
-    )
-      .toLowerCase()
-      .replace(/[\u200c\s]/g, "");
-    const uId = (u.id || "").toLowerCase();
-    const uEmp = (u.employeeId || (u as any).personnelCode || "").toLowerCase().trim();
+  const exactMatchedUser = index?.userByNormKey.get(norm);
+  const matchedUser =
+    exactMatchedUser ||
+    allUsers.find((u) => {
+      const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
+      const uEn = (
+        u.fullName ||
+        `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+        u.name ||
+        ""
+      )
+        .toLowerCase()
+        .replace(/[\u200c\s]/g, "");
+      const uId = (u.id || "").toLowerCase();
+      const uEmp = (u.employeeId || (u as any).personnelCode || "").toLowerCase().trim();
 
-    return (
-      (uFa && (uFa === norm || norm.includes(uFa) || uFa.includes(norm))) ||
-      (uEn && (uEn === norm || norm.includes(uEn) || uEn.includes(norm))) ||
-      (uId && (uId === norm || norm.includes(uId))) ||
-      (uEmp && (uEmp === norm || norm.includes(uEmp)))
-    );
-  });
+      return (
+        (uFa && (norm.includes(uFa) || uFa.includes(norm))) ||
+        (uEn && (norm.includes(uEn) || uEn.includes(norm))) ||
+        (uId && norm.includes(uId)) ||
+        (uEmp && norm.includes(uEmp))
+      );
+    });
 
   if (matchedUser) {
     return formatHolderDisplayName(matchedUser);
@@ -1130,9 +1207,13 @@ export function AdminUsersTable({
     return map;
   }, [users, liveDepartments, locale]);
 
-  // Precomputed full-field bilingual search corpus per user (FA + EN + metadata for instant typing)
+  const hasGlobalSearch = deferredGlobalSearch.trim().length > 0;
+
+  // Lazy full-field bilingual search corpus per user (built only when global search is active)
   const searchCorpusByUserId = useMemo(() => {
     const map = new Map<string, string>();
+    if (!hasGlobalSearch) return map;
+
     const otherLocale = locale === "en" ? "fa" : "en";
 
     for (const u of users) {
@@ -1253,7 +1334,7 @@ export function AdminUsersTable({
       push(comp.nameEn);
       push(comp.domain);
 
-      // Contract Type & Status (FA + EN)
+      // Contract Type & Static Employment Status (FA + EN; live online/offline checked dynamically)
       const cKey = normalizeContractTypeKey(u.contractType);
       const cOpt = CONTRACT_TYPE_OPTIONS.find((o) => o.key === cKey);
       push(u.contractType);
@@ -1261,11 +1342,8 @@ export function AdminUsersTable({
         push(cOpt.labelFa);
         push(cOpt.labelEn);
       }
-      const isInactive = u.accountStatus === "inactive" || u.employmentStatus === "قطع همکاری";
-      const isOnline = !isInactive && (checkIsCurrentUser(u) || u.status === "online" || Boolean(u.isOnline));
       push(u.employmentStatus);
       push(u.accountStatus);
-      push(isInactive ? "قطع همکاری غیرفعال inactive terminated" : isOnline ? "آنلاین فعال online active" : "آفلاین فعال شاغل offline active");
 
       // Tenure, Dates, Salary
       push(tenureByUserId.get(u.id) ?? computeTenureDays(u));
@@ -1322,7 +1400,7 @@ export function AdminUsersTable({
       map.set(u.id, normalizeSearchText(parts.join(" ")));
     }
     return map;
-  }, [users, liveDepartments, locale, tenureByUserId, directManagerDisplayMap, checkIsCurrentUser]);
+  }, [hasGlobalSearch, users, liveDepartments, locale, tenureByUserId, directManagerDisplayMap]);
 
   // Extract unique departments with counts
   const departmentCounts = useMemo(() => {
@@ -1595,13 +1673,25 @@ export function AdminUsersTable({
         }
       }
 
-      // 0. Global Search (pre-indexed O(1) per user across all FA/EN fields & dossier info)
+      // 0. Global Search (lazy O(1) per user across all FA/EN fields & dossier info)
       if (deferredGlobalSearch.trim()) {
         const normQ = normalizeSearchText(deferredGlobalSearch);
         if (normQ) {
           const corpus = searchCorpusByUserId.get(user.id) || "";
           const tokens = normQ.split(" ").filter(Boolean);
-          if (!tokens.every((tok) => corpus.includes(tok))) {
+          const isInactiveUser =
+            user.accountStatus === "inactive" ||
+            user.employmentStatus === "قطع همکاری" ||
+            user.status === "inactive";
+          const isOnlineUser =
+            !isInactiveUser &&
+            (checkIsCurrentUser(user) || user.status === "online" || Boolean(user.isOnline));
+          const dynamicStatusText = isInactiveUser
+            ? "قطع همکاری غیرفعال inactive terminated"
+            : isOnlineUser
+              ? "انلاین فعال online active"
+              : "افلاین فعال شاغل offline active";
+          if (!tokens.every((tok) => corpus.includes(tok) || dynamicStatusText.includes(tok))) {
             return false;
           }
         }
@@ -1822,6 +1912,10 @@ export function AdminUsersTable({
       return 0;
     });
   }, [users, deferredGlobalSearch, searchCorpusByUserId, colFilters, sortState, isRtl, tenureByUserId, directManagerDisplayMap]);
+
+  const activeNameOrGlobalQuery = deferredGlobalSearch || colFilters.userNameQuery;
+  const renderHighlight = (text: string, query: string) =>
+    query.trim() ? <HighlightMatch text={text} query={query} /> : text;
 
   // Personnel Export & Import Modals State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -3380,10 +3474,7 @@ export function AdminUsersTable({
                         </div>
                         <div className="flex flex-col min-w-0">
                           <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
-                            <HighlightMatch
-                              text={userDisplayName}
-                              query={deferredGlobalSearch || colFilters.userNameQuery}
-                            />
+                            {renderHighlight(userDisplayName, activeNameOrGlobalQuery)}
                           </span>
                           {(() => {
                             const rawPos = (user.jobTitle || user.jobPosition || "").trim();
@@ -3445,7 +3536,7 @@ export function AdminUsersTable({
                                 className="text-start text-[11px] text-muted-foreground truncate max-w-[185px] font-normal leading-tight mt-0.5"
                                 title={combinedRolesText}
                               >
-                                <HighlightMatch text={combinedRolesText} query={deferredGlobalSearch} />
+                                {renderHighlight(combinedRolesText, deferredGlobalSearch)}
                               </span>
                             );
                           })()}
@@ -3463,10 +3554,7 @@ export function AdminUsersTable({
                           )}
                           dir="ltr"
                         >
-                          <HighlightMatch
-                            text={String((user as any).personnelCode || user.employeeId)}
-                            query={deferredGlobalSearch || colFilters.userNameQuery}
-                          />
+                          {renderHighlight(String((user as any).personnelCode || user.employeeId), activeNameOrGlobalQuery)}
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground/40 font-mono">-</span>
@@ -3487,7 +3575,7 @@ export function AdminUsersTable({
                               )}
                               dir="ltr"
                             >
-                              <HighlightMatch text={rawExt} query={deferredGlobalSearch} />
+                              {renderHighlight(rawExt, deferredGlobalSearch)}
                             </span>
                           );
                         }
@@ -3514,7 +3602,7 @@ export function AdminUsersTable({
                             title={displayLabel}
                           >
                             <span className="truncate">
-                              <HighlightMatch text={displayLabel} query={deferredGlobalSearch} />
+                              {renderHighlight(displayLabel, deferredGlobalSearch)}
                             </span>
                           </span>
                         );
@@ -3528,13 +3616,13 @@ export function AdminUsersTable({
                           className="text-xs font-bold text-foreground truncate max-w-[135px] leading-snug"
                           title={directManagerDisplayName}
                         >
-                          <HighlightMatch text={directManagerDisplayName} query={deferredGlobalSearch} />
+                          {renderHighlight(directManagerDisplayName, deferredGlobalSearch)}
                         </span>
                         <span
                           className="text-[10px] font-medium text-muted-foreground truncate max-w-[135px] leading-tight mt-0.5"
                           title={departmentDisplayName}
                         >
-                          <HighlightMatch text={departmentDisplayName} query={deferredGlobalSearch} />
+                          {renderHighlight(departmentDisplayName, deferredGlobalSearch)}
                         </span>
                       </div>
                     </td>
@@ -3560,7 +3648,7 @@ export function AdminUsersTable({
                             title={displayLabel}
                           >
                             <span className="truncate">
-                              <HighlightMatch text={displayLabel} query={deferredGlobalSearch} />
+                              {renderHighlight(displayLabel, deferredGlobalSearch)}
                             </span>
                           </span>
                         );
@@ -3582,10 +3670,7 @@ export function AdminUsersTable({
                                   className="text-xs font-semibold text-foreground tracking-normal select-all leading-snug"
                                   title={formattedPhone}
                                 >
-                                  <HighlightMatch
-                                    text={formattedPhone}
-                                    query={deferredGlobalSearch || colFilters.userNameQuery}
-                                  />
+                                  {renderHighlight(formattedPhone, activeNameOrGlobalQuery)}
                                 </span>
                               ) : (
                                 <span className="text-[10px] text-muted-foreground/60 italic font-normal leading-snug">
@@ -3600,10 +3685,7 @@ export function AdminUsersTable({
                                   className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[145px] font-normal leading-tight mt-0.5"
                                   title={user.email}
                                 >
-                                  <HighlightMatch
-                                    text={user.email}
-                                    query={deferredGlobalSearch || colFilters.userNameQuery}
-                                  />
+                                  {renderHighlight(user.email, activeNameOrGlobalQuery)}
                                 </a>
                               ) : (
                                 <span
@@ -3622,10 +3704,7 @@ export function AdminUsersTable({
                     {/* Column 8: Tenure (روزهای سابقه) */}
                     <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
                       <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
-                        <HighlightMatch
-                          text={String(tenureByUserId.get(user.id) ?? computeTenureDays(user))}
-                          query={deferredGlobalSearch}
-                        />
+                        {renderHighlight(String(tenureByUserId.get(user.id) ?? computeTenureDays(user)), deferredGlobalSearch)}
                       </span>
                     </td>
 
@@ -3641,10 +3720,7 @@ export function AdminUsersTable({
                                 title={isRtl ? "پرسنل غیرفعال / خاتمه همکاری" : "Terminated / Inactive Staff"}
                               >
                                 <span className="size-2 rounded-full bg-rose-500 shrink-0" />
-                                <HighlightMatch
-                                  text={isRtl ? "قطع همکاری" : "Inactive"}
-                                  query={deferredGlobalSearch}
-                                />
+                                {renderHighlight(isRtl ? "قطع همکاری" : "Inactive", deferredGlobalSearch)}
                               </span>
                             </div>
                           );
@@ -3665,7 +3741,7 @@ export function AdminUsersTable({
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                     <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
                                   </span>
-                                  <HighlightMatch text={t("online")} query={deferredGlobalSearch} />
+                                  {renderHighlight(t("online"), deferredGlobalSearch)}
                                 </span>
                                 <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 fa-num ps-1">
                                   {formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)}
@@ -3678,7 +3754,7 @@ export function AdminUsersTable({
                                   title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
                                 >
                                   <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                                  <HighlightMatch text={t("offline")} query={deferredGlobalSearch} />
+                                  {renderHighlight(t("offline"), deferredGlobalSearch)}
                                 </span>
                                 {user.lastSeenAt && (
                                   <span className="text-[10px] text-muted-foreground/80 fa-num ps-1">
@@ -3694,17 +3770,11 @@ export function AdminUsersTable({
                   </tr>
 
                   {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
-                  <tr className="border-0 relative z-0">
-                    <td colSpan={9} className="p-0 border-0">
-                      <div
-                        className={cn(
-                          "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-                          isAccordionOpen || isTrayOpen
-                            ? "grid-rows-[1fr] opacity-100"
-                            : "grid-rows-[0fr] opacity-0 pointer-events-none"
-                        )}
-                      >
-                        <div className="overflow-hidden min-h-0">
+                  {(isAccordionOpen || isTrayOpen) && (
+                    <tr className="border-0 relative z-0 animate-in fade-in duration-150">
+                      <td colSpan={9} className="p-0 border-0">
+                        <div className="grid grid-rows-[1fr] opacity-100">
+                          <div className="overflow-hidden min-h-0">
                           <div
                             className={cn(
                               "w-full flex flex-col px-3 sm:px-4 relative",
@@ -4677,6 +4747,7 @@ export function AdminUsersTable({
                       </div>
                     </td>
                   </tr>
+                  )}
 
                 </tbody>
               );

@@ -355,7 +355,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         const presenceMap = data.presenceMap || {};
 
         setUsers((prevUsers) => {
-          return prevUsers.map((existing) => {
+          let hasAnyChange = false;
+          const nextUsers = prevUsers.map((existing) => {
             const isCurrent = isCurrentMatch(existing);
             const uidLower = String(existing.id || "").toLowerCase();
             const emailLower = String(existing.email || "").toLowerCase();
@@ -370,15 +371,29 @@ export function AdminProvider({ children }: { children: ReactNode }) {
               : onlineSet.has(uidLower) ||
                 onlineSet.has(emailLower) ||
                 Boolean(pInfo?.isOnline || pInfo?.status === "online");
+            const nextStatus: "online" | "offline" = isOnline ? "online" : "offline";
+            const nextLastSeenAt = pInfo?.lastSeenAt || existing.lastSeenAt;
+            const nextOnlineSince = pInfo?.onlineSince || existing.onlineSince;
 
+            if (
+              Boolean(existing.isOnline) === isOnline &&
+              existing.status === nextStatus &&
+              existing.lastSeenAt === nextLastSeenAt &&
+              existing.onlineSince === nextOnlineSince
+            ) {
+              return existing;
+            }
+
+            hasAnyChange = true;
             return {
               ...existing,
               isOnline,
-              status: isOnline ? "online" : "offline",
-              lastSeenAt: pInfo?.lastSeenAt || existing.lastSeenAt,
-              onlineSince: pInfo?.onlineSince || existing.onlineSince,
+              status: nextStatus,
+              lastSeenAt: nextLastSeenAt,
+              onlineSince: nextOnlineSince,
             };
           });
+          return hasAnyChange ? nextUsers : prevUsers;
         });
       } catch {
         // ignore background errors

@@ -489,6 +489,57 @@ export function resolveOrganizationDepartment(
   return depts[1] || depts[0] || ORGANIZATION_DEPARTMENTS[1];
 }
 
+interface OrgLookupIndex {
+  allRoles: OrganizationRoleDefinition[];
+  codeByRoleId: Map<string, string>;
+  byIdOrCodeLower: Map<string, OrganizationRoleDefinition>;
+  byTitleLower: Map<string, OrganizationRoleDefinition>;
+  byIdExact: Map<string, OrganizationRoleDefinition>;
+  deptById: Map<string, OrganizationDepartmentDefinition>;
+}
+
+const _orgLookupCache = new WeakMap<OrganizationDepartmentDefinition[], OrgLookupIndex>();
+
+function getOrgLookupIndex(depts: OrganizationDepartmentDefinition[]): OrgLookupIndex {
+  const cached = _orgLookupCache.get(depts);
+  if (cached) return cached;
+
+  const allRoles: OrganizationRoleDefinition[] = [];
+  const codeByRoleId = new Map<string, string>();
+  const byIdOrCodeLower = new Map<string, OrganizationRoleDefinition>();
+  const byTitleLower = new Map<string, OrganizationRoleDefinition>();
+  const byIdExact = new Map<string, OrganizationRoleDefinition>();
+  const deptById = new Map<string, OrganizationDepartmentDefinition>();
+
+  for (const dept of depts) {
+    deptById.set(dept.id, dept);
+    const roles = dept.roles || [];
+    const prefix = (dept.code || dept.id.slice(0, 3)).toUpperCase();
+    for (let i = 0; i < roles.length; i++) {
+      const r = roles[i];
+      allRoles.push(r);
+      const code = r.code || `${prefix}-${String(i + 1).padStart(2, "0")}`;
+      codeByRoleId.set(r.id, code);
+      byIdExact.set(r.id, r);
+      byIdOrCodeLower.set(r.id.toLowerCase(), r);
+      byIdOrCodeLower.set(code.toLowerCase(), r);
+      if (r.titleFa) byTitleLower.set(r.titleFa.toLowerCase(), r);
+      if (r.titleEn) byTitleLower.set(r.titleEn.toLowerCase(), r);
+    }
+  }
+
+  const index: OrgLookupIndex = {
+    allRoles,
+    codeByRoleId,
+    byIdOrCodeLower,
+    byTitleLower,
+    byIdExact,
+    deptById,
+  };
+  _orgLookupCache.set(depts, index);
+  return index;
+}
+
 /**
  * تولید یا بازیابی کد یکتای سمت سازمانی (مثلاً ENG-01)
  */
@@ -496,21 +547,12 @@ export function getOrganizationRoleCode(
   roleOrId: OrganizationRoleDefinition | string,
   customDepartments?: OrganizationDepartmentDefinition[]
 ): string {
-  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
-  const roleId = typeof roleOrId === "string" ? roleOrId : roleOrId.id;
   if (typeof roleOrId !== "string" && roleOrId.code) {
     return roleOrId.code;
   }
-  for (const dept of depts) {
-    const idx = (dept.roles || []).findIndex((r) => r.id === roleId);
-    if (idx !== -1) {
-      const found = dept.roles[idx];
-      if (found.code) return found.code;
-      const prefix = (dept.code || dept.id.slice(0, 3)).toUpperCase();
-      return `${prefix}-${String(idx + 1).padStart(2, "0")}`;
-    }
-  }
-  return roleId.toUpperCase();
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  const roleId = typeof roleOrId === "string" ? roleOrId : roleOrId.id;
+  return getOrgLookupIndex(depts).codeByRoleId.get(roleId) || roleId.toUpperCase();
 }
 
 /**
@@ -523,15 +565,7 @@ export function getOrganizationRoleByIdOrCode(
   if (!idOrCode || !idOrCode.trim()) return undefined;
   const clean = idOrCode.trim().toLowerCase();
   const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
-  for (const dept of depts) {
-    for (let i = 0; i < (dept.roles || []).length; i++) {
-      const r = dept.roles[i];
-      if (r.id.toLowerCase() === clean) return r;
-      const code = getOrganizationRoleCode(r, depts).toLowerCase();
-      if (code === clean) return r;
-    }
-  }
-  return undefined;
+  return getOrgLookupIndex(depts).byIdOrCodeLower.get(clean);
 }
 
 /**
@@ -542,21 +576,18 @@ export function resolveOrganizationRole(
   departmentHint?: string,
   customDepartments?: OrganizationDepartmentDefinition[]
 ): OrganizationRoleDefinition | undefined {
-  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
-  const allRoles = depts.flatMap((d) => d.roles);
-
   if (!rawTitle || !rawTitle.trim()) {
     return undefined;
   }
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  const index = getOrgLookupIndex(depts);
   const clean = rawTitle.trim().toLowerCase();
 
-  // 1. Exact match by unique id, unique code, titleFa, or titleEn
-  const byIdOrCode = getOrganizationRoleByIdOrCode(clean, depts);
+  // 1. Exact match by unique id, unique code, titleFa, or titleEn (O(1))
+  const byIdOrCode = index.byIdOrCodeLower.get(clean);
   if (byIdOrCode) return byIdOrCode;
 
-  const exact = allRoles.find(
-    (r) => r.titleFa.toLowerCase() === clean || r.titleEn.toLowerCase() === clean
-  );
+  const exact = index.byTitleLower.get(clean);
   if (exact) return exact;
 
   // Common role title aliases
@@ -566,12 +597,12 @@ export function resolveOrganizationRole(
     clean === "commercial manager" ||
     clean === "procurement manager"
   ) {
-    const procMgr = allRoles.find((r) => r.id === "proc_manager");
+    const procMgr = index.byIdExact.get("proc_manager");
     if (procMgr) return procMgr;
   }
 
   // 2. Safe partial match within department if departmentHint is provided (only when user title contains the full role title)
-  let pool = allRoles;
+  let pool = index.allRoles;
   if (departmentHint) {
     const dept = resolveOrganizationDepartment(departmentHint, depts);
     pool = dept.roles;
@@ -583,7 +614,7 @@ export function resolveOrganizationRole(
   if (partial) return partial;
 
   // 3. Safe fallback across all roles (only when user title contains the full role title)
-  return allRoles.find(
+  return index.allRoles.find(
     (r) => r.titleFa.trim().length >= 4 && clean.includes(r.titleFa.toLowerCase())
   );
 }
