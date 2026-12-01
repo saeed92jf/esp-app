@@ -1,8 +1,47 @@
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { canAccess } from "@/types/auth";
 
 export const dynamic = "force-dynamic";
+
+async function requireAdmin(req: NextRequest): Promise<NextResponse | null> {
+  const authHeader = req.headers.get("authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+  try {
+    const res = await fetch(`${BACKEND_API_URL}/users/me`, {
+      headers: { Authorization: authHeader, Accept: "application/json" },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) {
+      return NextResponse.json({ error: "Invalid or expired session" }, { status: 401 });
+    }
+    const user = await res.json();
+    if (!canAccess(user?.role, "admin")) {
+      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    }
+    return null;
+  } catch {
+    return NextResponse.json({ error: "Authentication service unavailable" }, { status: 401 });
+  }
+}
+
+function tryRemoveUploadedFile(imagesDir: string, url?: string) {
+  if (!url || !url.startsWith("/api/esp-coding/images?file=")) return;
+  try {
+    const fileParam = decodeURIComponent(url.split("file=")[1] || "");
+    const safeName = path.basename(fileParam);
+    const fullPath = path.join(imagesDir, safeName);
+    if (safeName && fs.existsSync(fullPath)) {
+      fs.unlinkSync(fullPath);
+    }
+  } catch {
+    // ignore cleanup failure
+  }
+}
 
 interface ImageOverrides {
   products: Record<string, string>;
@@ -76,6 +115,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const formData = await req.formData();
     const targetType = String(formData.get("targetType") || "").trim();
@@ -128,22 +170,33 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const body = await req.json();
     const targetType = String(body?.targetType || "").trim();
     const targetKey = String(body?.targetKey || "").trim();
+    const mode = body?.mode === "reset" ? "reset" : "delete";
     if ((targetType !== "product" && targetType !== "form" && targetType !== "material") || !targetKey) {
       return NextResponse.json({ error: "Invalid targetType or targetKey" }, { status: 400 });
     }
 
-    const { manifestPath } = resolveStoragePaths();
+    const { imagesDir, manifestPath } = resolveStoragePaths();
     const overrides = readOverrides(manifestPath);
-    if (targetType === "product") {
-      delete overrides.products[targetKey];
-    } else if (targetType === "form") {
-      delete overrides.forms[targetKey];
+    const bucket =
+      targetType === "product"
+        ? overrides.products
+        : targetType === "form"
+        ? overrides.forms
+        : overrides.materials;
+
+    tryRemoveUploadedFile(imagesDir, bucket[targetKey]);
+
+    if (mode === "reset") {
+      delete bucket[targetKey];
     } else {
-      delete overrides.materials[targetKey];
+      bucket[targetKey] = "__DELETED__";
     }
     writeOverrides(manifestPath, overrides);
 

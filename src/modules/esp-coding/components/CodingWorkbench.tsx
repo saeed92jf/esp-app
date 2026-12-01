@@ -8,7 +8,6 @@ import {
   Atom,
   Binary,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   Copy,
   Download,
@@ -19,9 +18,13 @@ import {
   Pencil,
   RotateCcw,
   Shapes,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { getAuthToken } from "@/lib/auth/token-storage";
+import { canAccess } from "@/types/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -140,6 +143,8 @@ function AnimatedCodeTiles({
 export function CodingWorkbench() {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const { user } = useAuth();
+  const isAdmin = canAccess(user?.role, "admin");
 
   const [dataset, setDataset] = useState<CodingDataset>({
     products: [],
@@ -399,6 +404,45 @@ export function CodingWorkbench() {
     }
   }, [allowedMtoDimensions]);
 
+  // Auto-select first valid option for each cascading Product combo
+  useEffect(() => {
+    if (dataset.products.length === 0) return;
+    if (!prodCat || !prodQuery.productionCategories.some((o) => o.value === prodCat)) {
+      const next = prodQuery.productionCategories[0]?.value || "";
+      if (next && prodCat !== next) setProdCat(next);
+      return;
+    }
+    if (!intProd || !prodQuery.internalProducts.some((o) => o.value === intProd)) {
+      const next = prodQuery.internalProducts[0]?.value || "";
+      if (intProd !== next) setIntProd(next);
+      return;
+    }
+    if (!prodType || !prodQuery.productTypes.some((o) => o.value === prodType)) {
+      const next = prodQuery.productTypes[0]?.value || "";
+      if (prodType !== next) setProdType(next);
+      return;
+    }
+    if (!shape || !prodQuery.shapes.some((o) => o.value === shape)) {
+      const next = prodQuery.shapes[0]?.value || "";
+      if (shape !== next) setShape(next);
+      return;
+    }
+    if (!subType || !prodQuery.types.some((o) => o.value === subType)) {
+      const next = prodQuery.types[0]?.value || "";
+      if (subType !== next) setSubType(next);
+      return;
+    }
+    if (!liftSize || !prodQuery.liftSizes.some((o) => o.value === liftSize)) {
+      const next = prodQuery.liftSizes[0]?.value || "";
+      if (liftSize !== next) setLiftSize(next);
+      return;
+    }
+    if (!thk || !prodQuery.thicknesses.some((o) => o.value === thk)) {
+      const next = prodQuery.thicknesses[0]?.value || "";
+      if (thk !== next) setThk(next);
+    }
+  }, [dataset.products.length, prodQuery, prodCat, intProd, prodType, shape, subType, liftSize, thk]);
+
   // 2. Cascading Form / MTO Options
   const formQuery = useMemo(
     () =>
@@ -409,6 +453,25 @@ export function CodingWorkbench() {
       }),
     [dataset.forms, genForm, catForm, subForm]
   );
+
+  // Auto-select first valid option for each cascading Form combo
+  useEffect(() => {
+    if (dataset.forms.length === 0) return;
+    if (!genForm || !formQuery.generalForms.some((o) => o.value === genForm)) {
+      const next = formQuery.generalForms[0]?.value || "";
+      if (next && genForm !== next) setGenForm(next);
+      return;
+    }
+    if (!catForm || !formQuery.categoryForms.some((o) => o.value === catForm)) {
+      const next = formQuery.categoryForms[0]?.value || "";
+      if (catForm !== next) setCatForm(next);
+      return;
+    }
+    if (!subForm || !formQuery.subForms.some((o) => o.value === subForm)) {
+      const next = formQuery.subForms[0]?.value || "";
+      if (subForm !== next) setSubForm(next);
+    }
+  }, [dataset.forms.length, formQuery, genForm, catForm, subForm]);
 
   const selectedFormRow = formQuery.matchingRows[0] || null;
 
@@ -475,48 +538,39 @@ export function CodingWorkbench() {
 
   const selectedMaterialRow = matQuery.matchingRows[0] || null;
 
-  // Auto-reconcile selected Material values when Form Filter is ON and Form changes
+  // Auto-select first valid option for each cascading Material combo (and reconcile when Form Filter is ON)
   useEffect(() => {
-    if (!linkFormToMat) return;
-    if (basicMat && !matQuery.basicMaterials.some((o) => o.value === basicMat)) {
-      setBasicMat("");
-      setSubMat("");
-      setGroupMat("");
-      setSpec("");
-      setGrade("");
-      setClassVal("");
+    if (dataset.materials.length === 0) return;
+    if (!basicMat || !matQuery.basicMaterials.some((o) => o.value === basicMat)) {
+      const next = matQuery.basicMaterials[0]?.value || "";
+      if (basicMat !== next) setBasicMat(next);
       return;
     }
-    if (subMat && !matQuery.subMaterials.some((o) => o.value === subMat)) {
-      setSubMat("");
-      setGroupMat("");
-      setSpec("");
-      setGrade("");
-      setClassVal("");
+    if (!subMat || !matQuery.subMaterials.some((o) => o.value === subMat)) {
+      const next = matQuery.subMaterials[0]?.value || "";
+      if (subMat !== next) setSubMat(next);
       return;
     }
-    if (groupMat && !matQuery.materialGroups.some((o) => o.value === groupMat)) {
-      setGroupMat("");
-      setSpec("");
-      setGrade("");
-      setClassVal("");
+    if (!groupMat || !matQuery.materialGroups.some((o) => o.value === groupMat)) {
+      const next = matQuery.materialGroups[0]?.value || "";
+      if (groupMat !== next) setGroupMat(next);
       return;
     }
-    if (spec && !matQuery.specs.some((o) => o.value === spec)) {
-      setSpec("");
-      setGrade("");
-      setClassVal("");
+    if (!spec || !matQuery.specs.some((o) => o.value === spec)) {
+      const next = matQuery.specs[0]?.value || "";
+      if (spec !== next) setSpec(next);
       return;
     }
-    if (grade && !matQuery.grades.some((o) => o.value === grade)) {
-      setGrade("");
-      setClassVal("");
+    if (!grade || !matQuery.grades.some((o) => o.value === grade)) {
+      const next = matQuery.grades[0]?.value || "";
+      if (grade !== next) setGrade(next);
       return;
     }
-    if (classVal && !matQuery.classes.some((o) => o.value === classVal)) {
-      setClassVal("");
+    if (!classVal || !matQuery.classes.some((o) => o.value === classVal)) {
+      const next = matQuery.classes[0]?.value || "";
+      if (classVal !== next) setClassVal(next);
     }
-  }, [linkFormToMat, matQuery, basicMat, subMat, groupMat, spec, grade, classVal]);
+  }, [dataset.materials.length, matQuery, basicMat, subMat, groupMat, spec, grade, classVal]);
 
   // 4. Composite Code & Validation
   const composite = useMemo(
@@ -830,7 +884,6 @@ export function CodingWorkbench() {
   const [activeTab, setActiveTab] = useState<"product" | "form-material">("product");
   const [openGuideSections, setOpenGuideSections] = useState({
     specs: true,
-    forms: false,
     conversion: true,
   });
   const [openFormGuideSections, setOpenFormGuideSections] = useState({
@@ -840,7 +893,7 @@ export function CodingWorkbench() {
     matConv: true,
   });
 
-  const toggleGuideSection = (key: "specs" | "forms" | "conversion") => {
+  const toggleGuideSection = (key: "specs" | "conversion") => {
     setOpenGuideSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
@@ -898,7 +951,8 @@ export function CodingWorkbench() {
 
   const productPicUrl = useMemo(() => {
     if (selectedProductRow?.id && imageOverrides.products[selectedProductRow.id]) {
-      return imageOverrides.products[selectedProductRow.id];
+      const ov = imageOverrides.products[selectedProductRow.id];
+      return ov === "__DELETED__" ? "" : ov;
     }
     const raw = selectedProductRow?.pic?.trim() || "";
     if (!raw) return "";
@@ -909,7 +963,8 @@ export function CodingWorkbench() {
 
   const formPicUrl = useMemo(() => {
     if (formImageKey && imageOverrides.forms[formImageKey]) {
-      return imageOverrides.forms[formImageKey];
+      const ov = imageOverrides.forms[formImageKey];
+      return ov === "__DELETED__" ? "" : ov;
     }
     if (catForm === "Perforated Sheet") return "/coding-docs/Production Form/PerfRound.png";
     if (selectedFormRow?.refPic) return selectedFormRow.refPic;
@@ -918,7 +973,8 @@ export function CodingWorkbench() {
 
   const materialPicUrl = useMemo(() => {
     if (materialImageKey && imageOverrides.materials[materialImageKey]) {
-      return imageOverrides.materials[materialImageKey];
+      const ov = imageOverrides.materials[materialImageKey];
+      return ov === "__DELETED__" ? "" : ov;
     }
     return selectedMaterialRow?.pic || "";
   }, [materialImageKey, imageOverrides.materials, selectedMaterialRow]);
@@ -929,14 +985,19 @@ export function CodingWorkbench() {
   const activeTab2HasCustom = effectiveVisualTarget === "material" ? hasCustomMaterialPic : hasCustomFormPic;
 
   const handleUploadImage = async (targetType: "product" | "form" | "material", targetKey: string, file?: File | null) => {
-    if (!file || !targetKey) return;
+    if (!isAdmin || !file || !targetKey) return;
     setUploadingImg(targetType);
     try {
       const fd = new FormData();
       fd.append("targetType", targetType);
       fd.append("targetKey", targetKey);
       fd.append("file", file);
-      const res = await fetch("/api/esp-coding/images", { method: "POST", body: fd });
+      const token = getAuthToken();
+      const res = await fetch("/api/esp-coding/images", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: fd,
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Upload failed");
       if (data?.overrides) {
@@ -954,25 +1015,44 @@ export function CodingWorkbench() {
     }
   };
 
-  const handleResetImage = async (targetType: "product" | "form" | "material", targetKey: string) => {
-    if (!targetKey) return;
+  const handleDeleteOrResetImage = async (
+    targetType: "product" | "form" | "material",
+    targetKey: string,
+    mode: "delete" | "reset"
+  ) => {
+    if (!isAdmin || !targetKey) return;
     try {
+      const token = getAuthToken();
       const res = await fetch("/api/esp-coding/images", {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetType, targetKey }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ targetType, targetKey, mode }),
       });
       const data = await res.json();
-      if (res.ok && data?.overrides) {
+      if (!res.ok) throw new Error(data?.error || "Action failed");
+      if (data?.overrides) {
         setImageOverrides({
           products: data.overrides.products || {},
           forms: data.overrides.forms || {},
           materials: data.overrides.materials || {},
         });
-        toast.success(isRtl ? "تصویر به حالت پیش‌فرض برگشت" : "Reverted to default image");
+        toast.success(
+          mode === "delete"
+            ? isRtl ? "تصویر حذف شد" : "Image deleted"
+            : isRtl ? "تصویر به حالت پیش‌فرض برگشت" : "Reverted to default image"
+        );
       }
-    } catch {
-      toast.error(isRtl ? "خطا در بازنشانی تصویر" : "Failed to reset image");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : mode === "delete"
+          ? isRtl ? "خطا در حذف تصویر" : "Failed to delete image"
+          : isRtl ? "خطا در بازنشانی تصویر" : "Failed to reset image"
+      );
     }
   };
 
@@ -1181,27 +1261,41 @@ export function CodingWorkbench() {
               ...((prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter") || isOnlyPlaceholderThk || (isVesselBody && intProd !== "Body Flange")
                 ? []
                 : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, onChange: setThk }]),
-            ].map((field) => (
-              <div key={field.key} className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
-                <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
-                    <SelectValue placeholder={`Select ${field.label}`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {field.opts.map((o) => {
-                      const sameParent = field.prevVal && isSameAsPrev(o.value, field.prevVal);
-                      const displayCode = sameParent ? "0" : o.code;
-                      return (
-                        <SelectItem key={o.value} value={o.value} className="text-xs">
-                          {o.value} {displayCode ? `[${displayCode}]` : ""}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
+            ].map((field) => {
+              const selectedOpt = field.opts.find((o) => o.value === field.val);
+              const sameParent = field.val && field.prevVal && isSameAsPrev(field.val, field.prevVal);
+              const badgeCode = field.val ? (sameParent ? "0" : selectedOpt?.code || "") : "";
+              return (
+                <div key={field.key} className="space-y-1">
+                  <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
+                  <div className="flex items-center gap-1.5">
+                    <Select value={field.val} onValueChange={field.onChange}>
+                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
+                        <SelectValue placeholder={`Select ${field.label}`} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.opts.map((o) => (
+                          <SelectItem key={o.value} value={o.value} className="text-xs">
+                            {o.value}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span
+                      className={cn(
+                        "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
+                        badgeCode
+                          ? "bg-primary/10 border-primary/25 text-primary"
+                          : "bg-muted/40 border-border/50 text-muted-foreground/50"
+                      )}
+                      dir="ltr"
+                    >
+                      {badgeCode || "-"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
 
             {isVesselBody && vesselUiSpec && vesselUiSpec.fields.length > 0 && (
               <div className="space-y-2.5 pt-1 border-t border-border/40">
@@ -1317,29 +1411,45 @@ export function CodingWorkbench() {
               </div>
             )}
 
-            {selectedProductRow && allowedMtoDimensions.length > 0 && (
-              <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">
-                  {dynamicProdLabels.mtoParam}
-                </Label>
-                <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
-                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {allowedMtoDimensions.map((d, idx) => {
-                      const rawNum = parseInt(d.originalThkCode || "", 10);
-                      const b62 = toBase62OneChar(!Number.isNaN(rawNum) && rawNum > 0 ? rawNum : idx + 1);
-                      return (
-                        <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs">
-                          {d.allowedValue} [{b62}]
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
+            {selectedProductRow && allowedMtoDimensions.length > 0 && (() => {
+              const mtoIdx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
+              const mtoItem = mtoIdx >= 0 ? allowedMtoDimensions[mtoIdx] : null;
+              const mtoBadgeNum = mtoItem
+                ? String(!Number.isNaN(parseInt(mtoItem.originalThkCode || "", 10)) && parseInt(mtoItem.originalThkCode || "", 10) > 0 ? parseInt(mtoItem.originalThkCode || "", 10) : mtoIdx + 1)
+                : "";
+              return (
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-muted-foreground">
+                    {dynamicProdLabels.mtoParam}
+                  </Label>
+                  <div className="flex items-center gap-1.5">
+                    <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
+                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {allowedMtoDimensions.map((d) => (
+                          <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs">
+                            {d.allowedValue}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span
+                      className={cn(
+                        "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
+                        mtoBadgeNum
+                          ? "bg-primary/10 border-primary/25 text-primary"
+                          : "bg-muted/40 border-border/50 text-muted-foreground/50"
+                      )}
+                      dir="ltr"
+                    >
+                      {mtoBadgeNum || "-"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </Card>
 
@@ -1351,7 +1461,7 @@ export function CodingWorkbench() {
               <span>{isRtl ? "تصویر و راهنمای مهندسی محصول" : "Product Visual & Engineering Guide"}</span>
             </span>
             <div className="flex items-center gap-1.5">
-              {selectedProductRow && (
+              {isAdmin && selectedProductRow && (
                 <>
                   <input
                     ref={productFileInputRef}
@@ -1381,12 +1491,24 @@ export function CodingWorkbench() {
                         : isRtl ? "افزودن عکس" : "Add Photo"}
                     </span>
                   </Button>
+                  {productPicUrl && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteOrResetImage("product", selectedProductRow.id, "delete")}
+                      className="h-7 px-1.5 text-[10px] rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                      title={isRtl ? "حذف عکس" : "Delete photo"}
+                    >
+                      <Trash2 className="size-3" />
+                    </Button>
+                  )}
                   {hasCustomProductPic && (
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleResetImage("product", selectedProductRow.id)}
+                      onClick={() => handleDeleteOrResetImage("product", selectedProductRow.id, "reset")}
                       className="h-7 px-1.5 text-[10px] rounded-lg text-muted-foreground hover:text-foreground"
                       title={isRtl ? "بازگشت به عکس پیش‌فرض" : "Revert to default image"}
                     >
@@ -1452,33 +1574,6 @@ export function CodingWorkbench() {
                             ))}
                         </div>
                       )}
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Active Engineering Forms (Collapsible) */}
-                <div className="rounded-xl bg-muted/20 border border-border/40 overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => toggleGuideSection("forms")}
-                    className="w-full px-3 py-2 flex items-center justify-between gap-2 text-start hover:bg-muted/30 transition-colors cursor-pointer"
-                  >
-                    <span className="text-[11px] font-semibold text-foreground/85 flex items-center gap-1.5">
-                      <CheckCircle2 className="size-3.5 text-emerald-500" />
-                      <span>{isRtl ? "فرم‌های مهندسی فعال" : "Active Engineering Forms"}</span>
-                    </span>
-                    <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform duration-150", openGuideSections.forms && "rotate-180")} />
-                  </button>
-                  {openGuideSections.forms && (
-                    <div className="px-3 pb-3 pt-1.5 border-t border-border/40 flex flex-wrap gap-1.5">
-                      {Object.entries(selectedProductRow.activeForms)
-                        .filter(([, active]) => active)
-                        .map(([key]) => (
-                          <Badge key={key} variant="outline" className="text-[10px] border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                            <CheckCircle2 className="size-2.5 me-1" />
-                            {key.replace(/Form$/, "")}
-                          </Badge>
-                        ))}
                     </div>
                   )}
                 </div>
@@ -1598,23 +1693,39 @@ export function CodingWorkbench() {
               { label: isRtl ? CODING_COMBO_LABELS.form.generalForm.fa : CODING_COMBO_LABELS.form.generalForm.en, val: genForm, opts: formQuery.generalForms, onChange: (v: string) => { setGenForm(v); setCatForm(""); setSubForm(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.form.categoryForm.fa : CODING_COMBO_LABELS.form.categoryForm.en, val: catForm, opts: formQuery.categoryForms, onChange: (v: string) => { setCatForm(v); setSubForm(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.form.subForm.fa : CODING_COMBO_LABELS.form.subForm.en, val: subForm, opts: formQuery.subForms, onChange: setSubForm },
-            ].map((field) => (
-              <div key={field.label} className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
-                <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
-                    <SelectValue placeholder={`Select ${field.label}`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {field.opts.map((o) => (
-                      <SelectItem key={o.value} value={o.value} className="text-xs">
-                        {o.value} [{o.code}]
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
+            ].map((field) => {
+              const badgeCode = field.val ? (field.opts.find((o) => o.value === field.val)?.code || "") : "";
+              return (
+                <div key={field.label} className="space-y-1">
+                  <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
+                  <div className="flex items-center gap-1.5">
+                    <Select value={field.val} onValueChange={field.onChange}>
+                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
+                        <SelectValue placeholder={`Select ${field.label}`} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.opts.map((o) => (
+                          <SelectItem key={o.value} value={o.value} className="text-xs">
+                            {o.value}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span
+                      className={cn(
+                        "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
+                        badgeCode
+                          ? "bg-primary/10 border-primary/25 text-primary"
+                          : "bg-muted/40 border-border/50 text-muted-foreground/50"
+                      )}
+                      dir="ltr"
+                    >
+                      {badgeCode || "-"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
 
             <div
               className={cn(
@@ -1641,21 +1752,36 @@ export function CodingWorkbench() {
                 return (
                   <div key={`${genForm}-${catForm}-${subForm}-${field.slot}`} className="space-y-1">
                     <Label className="text-[10px] text-muted-foreground">{fieldLabel}</Label>
-                    {field.kind === "select" && field.options ? (
-                      <Select value={val} onValueChange={setVal}>
-                        <SelectTrigger className="h-8 w-full text-xs rounded-lg font-mono" dir="ltr">
-                          <SelectValue placeholder={fieldLabel} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {field.options.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value} className="text-xs font-mono">
-                              {opt.value} [{opt.code}]
-                              {opt.meta ? ` (${opt.meta} mm)` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
+                    {field.kind === "select" && field.options ? (() => {
+                      const optCode = field.options.find((opt) => opt.value === val)?.code ?? "";
+                      return (
+                        <div className="flex items-center gap-1.5">
+                          <Select value={val} onValueChange={setVal}>
+                            <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg font-mono" dir="ltr">
+                              <SelectValue placeholder={fieldLabel} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {field.options.map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value} className="text-xs font-mono">
+                                  {opt.value}{opt.meta ? ` (${opt.meta} mm)` : ""}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <span
+                            className={cn(
+                              "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
+                              optCode !== ""
+                                ? "bg-primary/10 border-primary/25 text-primary"
+                                : "bg-muted/40 border-border/50 text-muted-foreground/50"
+                            )}
+                            dir="ltr"
+                          >
+                            {optCode !== "" ? optCode : "-"}
+                          </span>
+                        </div>
+                      );
+                    })() : (
                       <Input
                         value={val}
                         maxLength={6}
@@ -1759,23 +1885,39 @@ export function CodingWorkbench() {
               { label: isRtl ? CODING_COMBO_LABELS.material.specification.fa : CODING_COMBO_LABELS.material.specification.en, val: spec, opts: matQuery.specs, onChange: (v: string) => { setSpec(v); setGrade(""); setClassVal(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.material.grade.fa : CODING_COMBO_LABELS.material.grade.en, val: grade, opts: matQuery.grades, onChange: (v: string) => { setGrade(v); setClassVal(""); } },
               { label: isRtl ? CODING_COMBO_LABELS.material.class.fa : CODING_COMBO_LABELS.material.class.en, val: classVal, opts: matQuery.classes, onChange: setClassVal },
-            ].map((field) => (
-              <div key={field.label} className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
-                <Select value={field.val} onValueChange={field.onChange}>
-                  <SelectTrigger className="h-8 w-full text-xs rounded-lg">
-                    <SelectValue placeholder={`Select ${field.label}`} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {field.opts.map((o) => (
-                      <SelectItem key={o.value} value={o.value} className="text-xs">
-                        {o.value} [{o.code}]
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
+            ].map((field) => {
+              const badgeCode = field.val ? (field.opts.find((o) => o.value === field.val)?.code || "") : "";
+              return (
+                <div key={field.label} className="space-y-1">
+                  <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
+                  <div className="flex items-center gap-1.5">
+                    <Select value={field.val} onValueChange={field.onChange}>
+                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
+                        <SelectValue placeholder={`Select ${field.label}`} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.opts.map((o) => (
+                          <SelectItem key={o.value} value={o.value} className="text-xs">
+                            {o.value}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <span
+                      className={cn(
+                        "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
+                        badgeCode
+                          ? "bg-primary/10 border-primary/25 text-primary"
+                          : "bg-muted/40 border-border/50 text-muted-foreground/50"
+                      )}
+                      dir="ltr"
+                    >
+                      {badgeCode || "-"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </Card>
 
@@ -1786,7 +1928,7 @@ export function CodingWorkbench() {
               <ImageIcon className="size-4 text-primary" />
               <span>{isRtl ? "راهنمای تصویری فرم و متریال" : "Form & Material Visual Guide"}</span>
             </span>
-            {activeTab2TargetKey && (
+            {isAdmin && activeTab2TargetKey && (
               <div className="flex items-center gap-1.5">
                 <input
                   ref={formFileInputRef}
@@ -1816,12 +1958,24 @@ export function CodingWorkbench() {
                       : isRtl ? "افزودن عکس" : "Add Photo"}
                   </span>
                 </Button>
+                {activeTab2PicUrl && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteOrResetImage(effectiveVisualTarget, activeTab2TargetKey, "delete")}
+                    className="h-7 px-1.5 text-[10px] rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                    title={isRtl ? "حذف عکس" : "Delete photo"}
+                  >
+                    <Trash2 className="size-3" />
+                  </Button>
+                )}
                 {activeTab2HasCustom && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleResetImage(effectiveVisualTarget, activeTab2TargetKey)}
+                    onClick={() => handleDeleteOrResetImage(effectiveVisualTarget, activeTab2TargetKey, "reset")}
                     className="h-7 px-1.5 text-[10px] rounded-lg text-muted-foreground hover:text-foreground"
                     title={isRtl ? "بازگشت به عکس پیش‌فرض" : "Revert to default image"}
                   >
