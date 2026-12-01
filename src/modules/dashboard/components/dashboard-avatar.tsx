@@ -480,7 +480,7 @@ export function DashboardAvatar() {
               {Boolean(user?.role && ['superadmin', 'admin', 'dept_admin', 'office_admin'].includes(user.role)) && (
                 <div className="segmented-item group flex flex-col overflow-hidden rounded-t-[6px] rounded-b-[32px]">
                   <Link 
-                     href="/admin" 
+                     href="/admin/dashboard" 
                      target="_blank"
                      rel="noopener noreferrer"
                      onClick={() => setOpen(false)}

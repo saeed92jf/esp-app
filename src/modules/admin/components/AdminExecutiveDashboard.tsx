@@ -747,7 +747,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   );
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 p-0.5 sm:p-1 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 p-0.5 sm:p-1 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
       {/* ── 1. Compact Single-Line Executive Header & Toolbar ── */}
       <div className="rounded-xl bg-card/85 backdrop-blur-xl border border-border/60 px-3 py-1.5 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-2">

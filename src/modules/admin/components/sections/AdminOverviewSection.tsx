@@ -846,7 +846,7 @@ export function AdminOverviewSection() {
   );
 
   return (
-    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
+    <div className="flex flex-col w-full max-w-[1680px] mx-auto gap-2 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
       {/* Unified Search, Carousel & RGL Toolbar */}
       <AdminUserSearchAvatars
         users={users}

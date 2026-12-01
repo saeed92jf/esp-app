@@ -432,7 +432,7 @@ export const OrganizationalChartCanvas = forwardRef<
   }, [data, dataSignature, layout, compact, density, isRtl, nodeLabels, labelsSignature]);
 
   return (
-    <div className="relative w-full h-[640px] sm:h-[700px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">
+    <div className="relative w-full h-[540px] sm:h-[600px] lg:h-auto lg:flex-1 lg:min-h-[360px] rounded-3xl border border-border/60 bg-card/60 shadow-inner overflow-hidden">
       {!isChartReady && data.length > 0 && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-card/80 backdrop-blur-xs">
           <Loader2 className="size-7 animate-spin text-primary" />

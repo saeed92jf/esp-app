@@ -1199,7 +1199,13 @@ export function AdminOrgChart() {
   };
 
   return (
-    <div className="max-w-[1360px] mx-auto w-full space-y-4 animate-in fade-in duration-150">
+    <div
+      className={cn(
+        "max-w-[1360px] mx-auto w-full flex flex-col gap-3 sm:gap-4 animate-in fade-in duration-150",
+        viewMode === "tree" &&
+          "lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2.25rem)] lg:overflow-hidden"
+      )}
+    >
       {/* ── 1. Compact Header & View Controls ── */}
       <div className="px-3.5 py-2.5 rounded-2xl bg-card/85 backdrop-blur-xl border border-border/60 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -1256,9 +1262,9 @@ export function AdminOrgChart() {
       </div>
 
       {/* ── 3. Main Workspace Canvas ── */}
-      <div className="w-full">
+      <div className={cn("w-full", viewMode === "tree" && "lg:flex-1 lg:min-h-0 flex flex-col")}>
         {/* Main Chart Canvas */}
-        <div className="w-full">
+        <div className={cn("w-full", viewMode === "tree" && "lg:flex-1 lg:min-h-0 flex flex-col")}>
           {/* VIEW A: d3-org-chart Enterprise Organizational Chart */}
           {viewMode === "tree" && (
             <OrganizationalChart
