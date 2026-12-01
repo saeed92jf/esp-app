@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { HighlightMatch } from "@/components/ui/highlight-match";
 import {
   Search, X, Eye, EyeOff, Copy, LayoutDashboard,
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
@@ -70,6 +71,11 @@ import {
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
 import { computeTenureDays } from "../utils/tenure";
+import {
+  resolveDegreeLabel,
+  resolveStudyFieldLabel,
+  resolveUniversityLabel,
+} from "@/config/profile-options";
 import {
   normalizeWorkLocation,
   normalizeContractType,
@@ -163,10 +169,25 @@ function getUserAvatarColor(user: User): string {
   return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
 }
 
+function normalizeSearchText(val: unknown): string {
+  if (val === null || val === undefined) return "";
+  return String(val)
+    .toLowerCase()
+    .replace(/[ي]/g, "ی")
+    .replace(/[ك]/g, "ک")
+    .replace(/[آأإ]/g, "ا")
+    .replace(/[ة]/g, "ه")
+    .replace(/\u200c/g, " ")
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function matchesUserSearch(user: User, rawQuery: string): boolean {
-  if (!rawQuery.trim()) return true;
-  const q = rawQuery.toLowerCase().trim();
-  const cleanQ = q.replace(/[\u200c\s]/g, "");
+  const normQuery = normalizeSearchText(rawQuery);
+  if (!normQuery) return true;
+  const cleanQ = normQuery.replace(/\s+/g, "");
 
   const candidates = [
     user.name,
@@ -181,14 +202,15 @@ function matchesUserSearch(user: User, rawQuery: string): boolean {
     user.phone,
     user.mobile,
     user.employeeId,
-    user.personnelCode,
+    (user as any).personnelCode,
     user.nationalId,
+    (user as any).extensionNumber,
   ].filter(Boolean) as string[];
 
   return candidates.some((c) => {
-    const cl = c.toLowerCase();
-    if (cl.includes(q)) return true;
-    const cleanC = cl.replace(/[\u200c\s]/g, "");
+    const cl = normalizeSearchText(c);
+    if (cl.includes(normQuery)) return true;
+    const cleanC = cl.replace(/\s+/g, "");
     return cleanC.includes(cleanQ);
   });
 }
@@ -896,6 +918,7 @@ export function AdminUsersTable({
 
   // Global search input
   const [globalSearch, setGlobalSearch] = useState("");
+  const deferredGlobalSearch = React.useDeferredValue(globalSearch);
 
   // Column-specific filters
   const [colFilters, setColFilters] = useState<ColumnFilterState>(initialFilters);
@@ -1095,6 +1118,200 @@ export function AdminUsersTable({
     }
     return map;
   }, [users, liveDepartments, locale]);
+
+  // Precomputed full-field bilingual search corpus per user (FA + EN + metadata for instant typing)
+  const searchCorpusByUserId = useMemo(() => {
+    const map = new Map<string, string>();
+    const otherLocale = locale === "en" ? "fa" : "en";
+
+    for (const u of users) {
+      const raw = u as any;
+      const parts: string[] = [];
+      const push = (v: unknown) => {
+        if (v !== null && v !== undefined && String(v).trim()) {
+          parts.push(String(v));
+        }
+      };
+
+      // Identity & names (FA + EN)
+      const faFull = (u.fullNameFa || u.name || "").trim();
+      const enFull = (u.fullName || `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.name || "").trim();
+      push(u.id);
+      push(u.name);
+      push(u.fullName);
+      push(u.fullNameFa);
+      push(u.firstName);
+      push(u.lastName);
+      push(u.firstNameFa);
+      push(u.lastNameFa);
+      if (faFull) push(formatPersonName(faFull, "en"));
+      if (enFull) push(formatPersonName(enFull, "fa"));
+      push(u.email);
+      push(u.phone);
+      push(u.mobile);
+      push(raw.extensionNumber);
+      push(u.employeeId);
+      push(raw.personnelCode);
+      push(u.nationalId);
+      push(raw.fatherName);
+      push(u.birthDate);
+      push(raw.birthPlace);
+      push(u.address);
+
+      const female = isUserFemale(u);
+      push(raw.gender);
+      push(female ? "خانم زن بانوان female woman" : "آقا مرد male man");
+
+      // Organization, Department & Position Roles (FA + EN)
+      const rawDept = (u.department || raw.departmentFa || "").trim();
+      push(rawDept);
+      push(raw.departmentFa);
+      push(raw.departmentEn);
+      if (rawDept) {
+        push(getLocalizedDepartmentName(rawDept, "fa"));
+        push(getLocalizedDepartmentName(rawDept, "en"));
+      }
+      push(raw.positionLevel);
+      push(raw.floor);
+      push(raw.unit);
+      push(raw.subUnit);
+
+      const rawPos = (u.jobTitle || u.jobPosition || "").trim();
+      push(rawPos);
+      push(raw.jobTitleFa);
+      push(raw.jobTitleEn);
+      push(u.jobPositionEn);
+      push(u.orgPositionId);
+      push(u.orgPositionCode);
+      const primaryRole = u.orgPositionId?.trim()
+        ? getOrganizationRoleByIdOrCode(u.orgPositionId, liveDepartments)
+        : rawPos
+          ? resolveOrganizationRole(rawPos, rawDept, liveDepartments)
+          : undefined;
+      if (primaryRole) {
+        push(primaryRole.titleFa);
+        push(primaryRole.titleEn);
+        push(getOrganizationRoleCode(primaryRole, liveDepartments));
+      } else if (!rawPos) {
+        push("بدون سمت no position");
+      }
+      if (Array.isArray(u.extraPositions)) {
+        for (const ep of u.extraPositions) {
+          push(ep?.position);
+          push(ep?.department);
+          const epRole = ep?.roleId?.trim()
+            ? getOrganizationRoleByIdOrCode(ep.roleId, liveDepartments)
+            : ep?.position?.trim()
+              ? resolveOrganizationRole(ep.position, ep.department, liveDepartments)
+              : undefined;
+          if (epRole) {
+            push(epRole.titleFa);
+            push(epRole.titleEn);
+          }
+        }
+      }
+
+      // System role (FA + EN)
+      push(u.role);
+      push(formatRoleName(u.role, "fa"));
+      push(formatRoleName(u.role, "en"));
+      const orderedRoleObj = ORDERED_ROLES.find((r) => r.value === u.role);
+      if (orderedRoleObj) {
+        push(orderedRoleObj.labelFa);
+        push(orderedRoleObj.labelEn);
+      }
+
+      // Direct Manager (FA + EN + raw)
+      push(u.manager);
+      push(raw.directManager);
+      push(directManagerDisplayMap.get(u.id));
+      push(
+        getLocalizedDirectManagerName(raw.directManager || u.manager, users, otherLocale, {
+          targetUser: u,
+          departments: liveDepartments,
+        })
+      );
+
+      // Work Location & Company (FA + EN)
+      const locKey = getSimplifiedLocationKey(u.workLocation);
+      push(u.workLocation);
+      push(raw.location);
+      push(locKey === "factory" ? "کارخانه factory plant" : "دفتر دفتر تهران office");
+      const comp = getCompanyFromEmail(u.email);
+      push(comp.nameFa);
+      push(comp.nameEn);
+      push(comp.domain);
+
+      // Contract Type & Status (FA + EN)
+      const cKey = normalizeContractTypeKey(u.contractType);
+      const cOpt = CONTRACT_TYPE_OPTIONS.find((o) => o.key === cKey);
+      push(u.contractType);
+      if (cOpt) {
+        push(cOpt.labelFa);
+        push(cOpt.labelEn);
+      }
+      const isInactive = u.accountStatus === "inactive" || u.employmentStatus === "قطع همکاری";
+      const isOnline = !isInactive && (checkIsCurrentUser(u) || u.status === "online" || Boolean(u.isOnline));
+      push(u.employmentStatus);
+      push(u.accountStatus);
+      push(isInactive ? "قطع همکاری غیرفعال inactive terminated" : isOnline ? "آنلاین فعال online active" : "آفلاین فعال شاغل offline active");
+
+      // Tenure, Dates, Salary
+      push(tenureByUserId.get(u.id) ?? computeTenureDays(u));
+      push(u.joinedAt);
+      push(raw.employmentDate);
+      push(raw.hireDate);
+      push(raw.separationDate);
+      push(u.salary);
+
+      // Education (FA + EN)
+      const deg = u.educationDegree || raw.education;
+      const fld = u.educationField || raw.fieldOfStudy;
+      const uni = u.university;
+      push(deg);
+      push(raw.educationDegreeEn);
+      if (deg) {
+        push(resolveDegreeLabel(deg, "fa"));
+        push(resolveDegreeLabel(deg, "en"));
+      }
+      push(fld);
+      push(raw.educationFieldEn);
+      if (fld) {
+        push(resolveStudyFieldLabel(fld, "fa"));
+        push(resolveStudyFieldLabel(fld, "en"));
+      }
+      push(uni);
+      push(raw.universityEn);
+      if (uni) {
+        push(resolveUniversityLabel(uni, "fa"));
+        push(resolveUniversityLabel(uni, "en"));
+      }
+      push(raw.graduationYear);
+      push(raw.graduationDate);
+
+      // Personal HR / Insurance / Skills / Duties
+      push(u.maritalStatus);
+      push(raw.maritalStatusFa);
+      push(raw.militaryStatus);
+      push(raw.militaryDuty);
+      push(raw.insuranceProvider);
+      push(u.insuranceCode);
+      push(raw.insuranceNumber);
+      push(raw.supplementaryPlan);
+      push(raw.supplementaryProvider);
+      push(u.shebaNumber);
+      push(raw.bankAccount);
+      if (Array.isArray(raw.duties)) {
+        raw.duties.forEach((d: unknown) => push(d));
+      }
+      if (Array.isArray(u.skills)) {
+        u.skills.forEach((s) => push(s?.name));
+      }
+
+      map.set(u.id, normalizeSearchText(parts.join(" ")));
+    }
+    return map;
+  }, [users, liveDepartments, locale, tenureByUserId, directManagerDisplayMap]);
 
   // Extract unique departments with counts
   const departmentCounts = useMemo(() => {
@@ -1378,20 +1595,15 @@ export function AdminUsersTable({
         }
       }
 
-      // 0. Global Search
-      if (globalSearch.trim()) {
-        const q = globalSearch.toLowerCase().trim();
-        const matchName = matchesUserSearch(user, q);
-        const matchEmail = user.email?.toLowerCase().includes(q);
-        const matchId = user.id?.toLowerCase().includes(q);
-        const matchTitle = user.jobTitle?.toLowerCase().includes(q);
-        const matchDept = user.department?.toLowerCase().includes(q);
-        const matchPhone = user.phone?.includes(q);
-        const matchWorkLoc = user.workLocation?.toLowerCase().includes(q) || formatSimplifiedLocation(user.workLocation, locale).toLowerCase().includes(q);
-        const userComp = getCompanyFromEmail(user.email);
-        const matchCompany = userComp.nameFa.toLowerCase().includes(q) || userComp.nameEn.toLowerCase().includes(q) || userComp.domain.toLowerCase().includes(q);
-        if (!matchName && !matchEmail && !matchId && !matchTitle && !matchDept && !matchPhone && !matchCompany && !matchWorkLoc) {
-          return false;
+      // 0. Global Search (pre-indexed O(1) per user across all FA/EN fields & dossier info)
+      if (deferredGlobalSearch.trim()) {
+        const normQ = normalizeSearchText(deferredGlobalSearch);
+        if (normQ) {
+          const corpus = searchCorpusByUserId.get(user.id) || "";
+          const tokens = normQ.split(" ").filter(Boolean);
+          if (!tokens.every((tok) => corpus.includes(tok))) {
+            return false;
+          }
         }
       }
 
@@ -1609,7 +1821,7 @@ export function AdminUsersTable({
 
       return 0;
     });
-  }, [users, globalSearch, colFilters, sortState, isRtl, tenureByUserId, directManagerDisplayMap]);
+  }, [users, deferredGlobalSearch, searchCorpusByUserId, colFilters, sortState, isRtl, tenureByUserId, directManagerDisplayMap]);
 
   // Personnel Export & Import Modals State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -2208,7 +2420,7 @@ export function AdminUsersTable({
           <div className="relative flex-1 max-w-xs sm:max-w-sm min-w-[180px]">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
-              type="search"
+              type="text"
               name="admin_users_global_search"
               id="admin_users_global_search"
               autoComplete="off"
@@ -3168,7 +3380,10 @@ export function AdminUsersTable({
                         </div>
                         <div className="flex flex-col min-w-0">
                           <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
-                            {userDisplayName}
+                            <HighlightMatch
+                              text={userDisplayName}
+                              query={deferredGlobalSearch || colFilters.userNameQuery}
+                            />
                           </span>
                           {(() => {
                             const rawPos = (user.jobTitle || user.jobPosition || "").trim();
@@ -3230,7 +3445,7 @@ export function AdminUsersTable({
                                 className="text-start text-[11px] text-muted-foreground truncate max-w-[185px] font-normal leading-tight mt-0.5"
                                 title={combinedRolesText}
                               >
-                                {combinedRolesText}
+                                <HighlightMatch text={combinedRolesText} query={deferredGlobalSearch} />
                               </span>
                             );
                           })()}
@@ -3248,7 +3463,10 @@ export function AdminUsersTable({
                           )}
                           dir="ltr"
                         >
-                          {(user as any).personnelCode || user.employeeId}
+                          <HighlightMatch
+                            text={String((user as any).personnelCode || user.employeeId)}
+                            query={deferredGlobalSearch || colFilters.userNameQuery}
+                          />
                         </span>
                       ) : (
                         <span className="text-xs text-muted-foreground/40 font-mono">-</span>
@@ -3269,7 +3487,7 @@ export function AdminUsersTable({
                               )}
                               dir="ltr"
                             >
-                              {rawExt}
+                              <HighlightMatch text={rawExt} query={deferredGlobalSearch} />
                             </span>
                           );
                         }
@@ -3295,7 +3513,9 @@ export function AdminUsersTable({
                             )}
                             title={displayLabel}
                           >
-                            <span className="truncate">{displayLabel}</span>
+                            <span className="truncate">
+                              <HighlightMatch text={displayLabel} query={deferredGlobalSearch} />
+                            </span>
                           </span>
                         );
                       })()}
@@ -3308,13 +3528,13 @@ export function AdminUsersTable({
                           className="text-xs font-bold text-foreground truncate max-w-[135px] leading-snug"
                           title={directManagerDisplayName}
                         >
-                          {directManagerDisplayName}
+                          <HighlightMatch text={directManagerDisplayName} query={deferredGlobalSearch} />
                         </span>
                         <span
                           className="text-[10px] font-medium text-muted-foreground truncate max-w-[135px] leading-tight mt-0.5"
                           title={departmentDisplayName}
                         >
-                          {departmentDisplayName}
+                          <HighlightMatch text={departmentDisplayName} query={deferredGlobalSearch} />
                         </span>
                       </div>
                     </td>
@@ -3339,7 +3559,9 @@ export function AdminUsersTable({
                             )}
                             title={displayLabel}
                           >
-                            <span className="truncate">{displayLabel}</span>
+                            <span className="truncate">
+                              <HighlightMatch text={displayLabel} query={deferredGlobalSearch} />
+                            </span>
                           </span>
                         );
                       })()}
@@ -3360,7 +3582,10 @@ export function AdminUsersTable({
                                   className="text-xs font-semibold text-foreground tracking-normal select-all leading-snug"
                                   title={formattedPhone}
                                 >
-                                  {formattedPhone}
+                                  <HighlightMatch
+                                    text={formattedPhone}
+                                    query={deferredGlobalSearch || colFilters.userNameQuery}
+                                  />
                                 </span>
                               ) : (
                                 <span className="text-[10px] text-muted-foreground/60 italic font-normal leading-snug">
@@ -3375,7 +3600,10 @@ export function AdminUsersTable({
                                   className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[145px] font-normal leading-tight mt-0.5"
                                   title={user.email}
                                 >
-                                  {user.email}
+                                  <HighlightMatch
+                                    text={user.email}
+                                    query={deferredGlobalSearch || colFilters.userNameQuery}
+                                  />
                                 </a>
                               ) : (
                                 <span
@@ -3394,7 +3622,10 @@ export function AdminUsersTable({
                     {/* Column 8: Tenure (روزهای سابقه) */}
                     <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
                       <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
-                        {tenureByUserId.get(user.id) ?? computeTenureDays(user)}
+                        <HighlightMatch
+                          text={String(tenureByUserId.get(user.id) ?? computeTenureDays(user))}
+                          query={deferredGlobalSearch}
+                        />
                       </span>
                     </td>
 
@@ -3410,7 +3641,10 @@ export function AdminUsersTable({
                                 title={isRtl ? "پرسنل غیرفعال / خاتمه همکاری" : "Terminated / Inactive Staff"}
                               >
                                 <span className="size-2 rounded-full bg-rose-500 shrink-0" />
-                                <span>{isRtl ? "قطع همکاری" : "Inactive"}</span>
+                                <HighlightMatch
+                                  text={isRtl ? "قطع همکاری" : "Inactive"}
+                                  query={deferredGlobalSearch}
+                                />
                               </span>
                             </div>
                           );
@@ -3431,7 +3665,7 @@ export function AdminUsersTable({
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                     <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
                                   </span>
-                                  <span>{t("online")}</span>
+                                  <HighlightMatch text={t("online")} query={deferredGlobalSearch} />
                                 </span>
                                 <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 fa-num ps-1">
                                   {formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)}
@@ -3444,7 +3678,7 @@ export function AdminUsersTable({
                                   title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
                                 >
                                   <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                                  <span>{t("offline")}</span>
+                                  <HighlightMatch text={t("offline")} query={deferredGlobalSearch} />
                                 </span>
                                 {user.lastSeenAt && (
                                   <span className="text-[10px] text-muted-foreground/80 fa-num ps-1">

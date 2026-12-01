@@ -19,16 +19,47 @@ function escapeRegExp(string: string): string {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function normalizeCompare(str: string): string {
+  return str
+    .toLowerCase()
+    .replace(/[ي]/g, "ی")
+    .replace(/[ك]/g, "ک")
+    .replace(/[آأإ]/g, "ا")
+    .replace(/[ة]/g, "ه")
+    .replace(/\u200c/g, "")
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+const PERSIAN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
 /**
- * Builds a Persian/Arabic resilient regex pattern for a single token
+ * Builds a Persian/Arabic/Digit resilient regex pattern for a single token
  */
 function buildBilingualPattern(token: string): string {
-  const escaped = escapeRegExp(token);
-  return escaped
+  const escaped = escapeRegExp(token.replace(/\u200c/g, ""));
+  let pattern = escaped
     .replace(/[یي]/g, "[یي]")
     .replace(/[کك]/g, "[کك]")
     .replace(/[آأإا]/g, "[آأإا]")
     .replace(/[هة]/g, "[هة]");
+
+  pattern = pattern.replace(/[0-9۰-۹٠-٩]/g, (ch) => {
+    let digitIdx = ch.charCodeAt(0) - 48;
+    if (digitIdx < 0 || digitIdx > 9) digitIdx = ch.charCodeAt(0) - 0x06f0;
+    if (digitIdx < 0 || digitIdx > 9) digitIdx = ch.charCodeAt(0) - 0x0660;
+    if (digitIdx >= 0 && digitIdx <= 9) {
+      return `[${digitIdx}${PERSIAN_DIGITS[digitIdx]}${ARABIC_DIGITS[digitIdx]}]`;
+    }
+    return ch;
+  });
+
+  // Allow optional ZWNJ between consecutive letters in Persian text
+  if (/[\u0600-\u06FF]/.test(token)) {
+    pattern = pattern.replace(/([\u0600-\u06FF]|\[[^\]]+\])(?=[\u0600-\u06FF\[])/g, "$1\u200c?");
+  }
+  return pattern;
 }
 
 export function HighlightMatch({
@@ -37,17 +68,17 @@ export function HighlightMatch({
   className,
   highlightClassName,
 }: HighlightMatchProps) {
-  const parts = useMemo(() => {
-    if (!text) return [];
+  const tokens = useMemo(() => {
     const trimmed = query.trim();
-    if (!trimmed) return [text];
-
-    // Split query into discrete words/tokens (minimum 1 char)
-    const tokens = trimmed
+    if (!trimmed) return [];
+    return trimmed
       .split(/\s+/)
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
+  }, [query]);
 
+  const parts = useMemo(() => {
+    if (!text) return [];
     if (tokens.length === 0) return [text];
 
     try {
@@ -57,36 +88,27 @@ export function HighlightMatch({
     } catch {
       return [text];
     }
-  }, [text, query]);
+  }, [text, tokens]);
 
-  if (!query.trim()) {
+  if (tokens.length === 0) {
     return <span className={className}>{text}</span>;
   }
 
-  const trimmedTokens = query
-    .toLowerCase()
-    .split(/\s+/)
-    .map((t) => t.trim());
+  const normalizedTokens = tokens.map(normalizeCompare);
 
   return (
     <span className={className}>
       {parts.map((part, index) => {
-        const isMatch = trimmedTokens.some((tok) => {
-          if (!tok) return false;
-          const p = part.toLowerCase();
-          return (
-            p === tok ||
-            p.replace(/[ي]/g, "ی").replace(/[ك]/g, "ک") ===
-              tok.replace(/[ي]/g, "ی").replace(/[ك]/g, "ک")
-          );
-        });
+        if (!part) return null;
+        const pNorm = normalizeCompare(part);
+        const isMatch = normalizedTokens.some((tok) => tok && pNorm === tok);
 
         if (isMatch) {
           return (
             <mark
               key={index}
               className={cn(
-                "rounded-xs bg-primary/15 dark:bg-primary/25 font-bold text-primary dark:text-primary px-0.5 not-italic transition-colors",
+                "rounded-xs bg-amber-300/70 dark:bg-amber-400/35 font-semibold text-foreground px-0.5 not-italic",
                 highlightClassName
               )}
             >
