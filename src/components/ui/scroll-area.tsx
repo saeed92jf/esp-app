@@ -12,6 +12,7 @@ function ScrollArea({
   onViewportScroll,
   viewportClassName,
   showHorizontal = false,
+  ref,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   viewportRef?: React.Ref<HTMLDivElement>;
@@ -19,7 +20,20 @@ function ScrollArea({
   viewportClassName?: string;
   showHorizontal?: boolean;
 }) {
+  const innerRootRef = React.useRef<HTMLDivElement>(null);
   const innerViewportRef = React.useRef<HTMLDivElement>(null);
+
+  const handleRootRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      innerRootRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref && "current" in ref) {
+        (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+      }
+    },
+    [ref]
+  );
 
   const handleViewportRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -35,11 +49,17 @@ function ScrollArea({
 
   const handleWheel = React.useCallback(
     (e: React.WheelEvent<HTMLDivElement>) => {
+      const root = innerRootRef.current;
       const vp = innerViewportRef.current;
-      if (vp && vp.scrollHeight > vp.clientHeight) {
-        if (!vp.contains(e.target as Node) && e.deltaY !== 0) {
-          vp.scrollTop += e.deltaY;
-        }
+      if (
+        root &&
+        vp &&
+        vp.scrollHeight > vp.clientHeight &&
+        root.contains(e.target as Node) &&
+        !vp.contains(e.target as Node) &&
+        e.deltaY !== 0
+      ) {
+        vp.scrollTop += e.deltaY;
       }
     },
     []
@@ -47,6 +67,7 @@ function ScrollArea({
 
   return (
     <ScrollAreaPrimitive.Root
+      ref={handleRootRef}
       data-slot="scroll-area"
       className={cn("relative flex flex-col min-h-0", className)}
       onWheel={handleWheel}

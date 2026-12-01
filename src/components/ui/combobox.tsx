@@ -211,12 +211,13 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent 
         className={cn(
-          "w-[--radix-popover-trigger-width] min-w-[200px] p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-xl data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden",
+          "w-[--radix-popover-trigger-width] min-w-[200px] p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-xl data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",
           popoverClassName
         )} 
         align={align}
         sideOffset={sideOffset ?? 4}
         dir={isRtl ? "rtl" : "ltr"}
+        onWheel={(e) => e.stopPropagation()}
       >
         <Command>
           {shouldShowSearch && (
