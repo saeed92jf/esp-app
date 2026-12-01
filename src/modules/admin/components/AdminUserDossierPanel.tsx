@@ -42,9 +42,11 @@ import { formatPersonName } from "@/lib/person-names";
 import {
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
+  getOrganizationRoleCode,
   resolveOrganizationDepartment,
   resolveOrganizationRole,
 } from "@/config/organization";
+import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import {
   getLocalizedDepartmentName,
   getLocalizedJobTitle,
@@ -88,6 +90,7 @@ export type DossierCategory =
 
 export interface AdminUserDossierPanelProps {
   user: User;
+  allUsers?: User[];
   onUserUpdated: (updatedUser: User) => void;
   onClose?: () => void;
 }
@@ -280,7 +283,7 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
 
   // تطبیق نقش سازمانی با کاتالوگ نقش‌ها
   const resolvedRoleDef = resolveOrganizationRole(u.orgPositionId || u.jobTitle || raw.jobPosition || raw.jobPositionEn, resolvedDept);
-  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || (locale === "en" ? "Not Defined" : "تعریف نشده"));
+  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || raw.jobPosition || "");
 
   // مقاطع و رشته تحصیلی با استانداردهای دوزبانه
   const resolvedDegree = resolveDegreeLabel(u.educationDegree || raw.education, locale) || u.educationDegree || raw.education || "کارشناسی";
@@ -356,16 +359,26 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
 
 export function AdminUserDossierPanel({
   user,
+  allUsers = [],
   onUserUpdated,
   onClose,
 }: AdminUserDossierPanelProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const isFemale = isUserFemale(user);
+  const { departments: liveDepartments } = useOrganizationStructure();
 
   const [activeTab, setActiveTab] = useState<DossierCategory>("personal");
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const resolveEnglishManager = React.useCallback(
+    (rawMgr?: string | null) => {
+      const formatted = formatDirectManagerEnglishName(rawMgr, allUsers, "en");
+      return !formatted || formatted === "-" ? "" : formatted;
+    },
+    [allUsers]
+  );
 
   // Editable Form Data state (populated immediately on mount from user)
   const [formData, setFormData] = useState<Partial<User>>(() => buildUserFormData(user, locale));
@@ -376,26 +389,34 @@ export function AdminUserDossierPanel({
   React.useEffect(() => {
     if (currentUserIdRef.current !== user.id) {
       currentUserIdRef.current = user.id;
-      setFormData(buildUserFormData(user, locale));
+      const next = buildUserFormData(user, locale);
+      const enMgr = resolveEnglishManager(next.manager || next.directManager);
+      setFormData({ ...next, manager: enMgr, directManager: enMgr });
       setIsEditing(false);
     } else if (!isEditing) {
-      setFormData(buildUserFormData(user, locale));
+      const next = buildUserFormData(user, locale);
+      const enMgr = resolveEnglishManager(next.manager || next.directManager);
+      setFormData({ ...next, manager: enMgr, directManager: enMgr });
     }
-  }, [user, locale, isEditing]);
+  }, [user, locale, isEditing, resolveEnglishManager]);
 
   const handleStartEditing = () => {
-    setFormData(buildUserFormData(user, locale));
+    const next = buildUserFormData(user, locale);
+    const enMgr = resolveEnglishManager(next.manager || next.directManager);
+    setFormData({ ...next, manager: enMgr, directManager: enMgr });
     setIsEditing(true);
   };
 
   const handleCancelEdit = () => {
-    setFormData(buildUserFormData(user, locale));
+    const next = buildUserFormData(user, locale);
+    const enMgr = resolveEnglishManager(next.manager || next.directManager);
+    setFormData({ ...next, manager: enMgr, directManager: enMgr });
     setIsEditing(false);
   };
 
   // Safe Options for Comboboxes with Existing Values Preserved
   const currentDeptOptions = React.useMemo(() => {
-    const baseOptions = getOrganizationDepartmentOptions(isRtl);
+    const baseOptions = getOrganizationDepartmentOptions(isRtl, liveDepartments);
     if (formData.department && !baseOptions.some((o) => o.value === formData.department)) {
       return [
         {
@@ -407,10 +428,10 @@ export function AdminUserDossierPanel({
       ];
     }
     return baseOptions;
-  }, [formData.department, isRtl]);
+  }, [formData.department, isRtl, liveDepartments]);
 
   const currentRoleOptions = React.useMemo(() => {
-    const baseOptions = getOrganizationRoleOptions(formData.department, isRtl);
+    const baseOptions = getOrganizationRoleOptions(formData.department, isRtl, liveDepartments);
     if (formData.jobTitle && !baseOptions.some((o) => o.value === formData.jobTitle)) {
       return [
         {
@@ -422,7 +443,57 @@ export function AdminUserDossierPanel({
       ];
     }
     return baseOptions;
-  }, [formData.department, formData.jobTitle, isRtl]);
+  }, [formData.department, formData.jobTitle, isRtl, liveDepartments]);
+
+  const currentManagerOptions = React.useMemo(() => {
+    const seen = new Set<string>();
+    const options: Array<{ value: string; label: string; hint?: string; searchTerms?: string[] }> = [];
+
+    for (const u of allUsers) {
+      if (u.id === user.id) continue;
+      if (u.accountStatus === "inactive" || u.status === "inactive" || u.employmentStatus === "قطع همکاری") {
+        continue;
+      }
+      const rawEn =
+        u.fullName ||
+        `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+        u.fullNameFa ||
+        u.name;
+      const enName = resolveEnglishManager(rawEn);
+      if (!enName || seen.has(enName)) continue;
+      seen.add(enName);
+      const roleHint = getLocalizedJobTitle(
+        u.jobTitle || u.jobPosition,
+        u.department,
+        "en",
+        u.orgPositionId
+      );
+      options.push({
+        value: enName,
+        label: enName,
+        hint: roleHint && roleHint !== "-" ? roleHint : undefined,
+        searchTerms: [
+          enName,
+          u.fullNameFa || "",
+          u.name || "",
+          u.jobTitle || "",
+          u.department || "",
+        ].filter(Boolean),
+      });
+    }
+
+    const currentMgr = (formData.manager || "").trim();
+    if (currentMgr && !seen.has(currentMgr)) {
+      options.unshift({
+        value: currentMgr,
+        label: currentMgr,
+        hint: isRtl ? "مدیر فعلی" : "Current",
+        searchTerms: [currentMgr],
+      });
+    }
+
+    return options;
+  }, [allUsers, user.id, formData.manager, isRtl, resolveEnglishManager]);
 
   const currentDegreeOptions = React.useMemo(() => {
     const baseOptions = getDegreeOptions(locale);
@@ -496,6 +567,22 @@ export function AdminUserDossierPanel({
       }
       if (updates.contractType) {
         updates.contractType = normalizeContractType(updates.contractType);
+      }
+
+      // Sync organizational position code & ID and directManager when editing organizational tab
+      if (activeTab === "organizational") {
+        const deptObj = updates.department
+          ? resolveOrganizationDepartment(updates.department, liveDepartments)
+          : null;
+        const resolvedDeptFa = deptObj?.nameFa || updates.department || "";
+        const roleDef = updates.jobTitle
+          ? resolveOrganizationRole(updates.jobTitle, resolvedDeptFa, liveDepartments)
+          : undefined;
+        updates.department = resolvedDeptFa;
+        updates.jobPosition = updates.jobTitle || "";
+        updates.orgPositionId = roleDef?.id || "";
+        updates.orgPositionCode = roleDef ? getOrganizationRoleCode(roleDef, liveDepartments) : "";
+        updates.directManager = updates.manager ?? "";
       }
 
       await api.admin.updateUser(user.id, updates);
@@ -851,7 +938,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                  <span className="font-semibold text-foreground text-sm">{getLocalizedJobTitle(user.jobTitle, user.department, locale)}</span>
+                  <span className="font-semibold text-foreground text-sm">{getLocalizedJobTitle(user.jobTitle || user.jobPosition, user.department, locale, user.orgPositionId)}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "کد پرسنلی" : "Personnel Code"}</span>
@@ -863,7 +950,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
-                  <span className="font-semibold text-foreground">{formatDirectManagerEnglishName(user.manager || (user as any).directManager, [], locale)}</span>
+                  <span className="font-semibold text-foreground inline-block" dir="ltr">{formatDirectManagerEnglishName(user.manager || (user as any).directManager, allUsers, "en")}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
@@ -880,7 +967,7 @@ export function AdminUserDossierPanel({
                     value={formData.department || "مهندسی و طراحی"}
                     onChange={(val) => {
                       setFormData((p) => {
-                        const roles = getOrganizationRoleOptions(val, isRtl);
+                        const roles = getOrganizationRoleOptions(val, isRtl, liveDepartments);
                         const hasRole = roles.some((r) => r.value === p.jobTitle);
                         return {
                           ...p,
@@ -900,7 +987,7 @@ export function AdminUserDossierPanel({
                     options={currentRoleOptions}
                     value={formData.jobTitle || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, jobTitle: val }))}
-                    allowClear={false}
+                    allowClear={true}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -926,10 +1013,15 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "مدیر مستقیم" : "Manager"}</Label>
-                  <Input
+                  <Combobox
+                    options={currentManagerOptions}
                     value={formData.manager || ""}
-                    onChange={(e) => setFormData((p) => ({ ...p, manager: e.target.value }))}
-                    className="h-8.5 text-xs rounded-xl"
+                    onChange={(val) => setFormData((p) => ({ ...p, manager: val || "", directManager: val || "" }))}
+                    allowClear={true}
+                    size="sm"
+                    placeholder={isRtl ? "انتخاب مدیر مستقیم..." : "Select direct manager..."}
+                    searchPlaceholder={isRtl ? "جستجوی مدیر..." : "Search manager..."}
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
                 </div>
                 <div className="space-y-1.5">

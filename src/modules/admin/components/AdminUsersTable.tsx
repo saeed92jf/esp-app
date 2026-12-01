@@ -23,7 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Search, X, Eye, EyeOff, Copy, LayoutDashboard, Plus,
+  Search, X, Eye, EyeOff, Copy, LayoutDashboard,
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
   TableProperties, Mail, Phone, 
   FolderKanban, Award, Filter,
@@ -828,88 +828,6 @@ export function AdminUsersTable({
   const { departments: liveDepartments } = useOrganizationStructure();
   const [selectedRoleForUser, setSelectedRoleForUser] = useState<UserRole>('user');
   const [isSavingRole, setIsSavingRole] = useState(false);
-
-  // Quick Organizational Position Assignment Modal
-  const [posModalUser, setPosModalUser] = useState<User | null>(null);
-  const [posDept, setPosDept] = useState<string>("");
-  const [posRole, setPosRole] = useState<string>("");
-  const [isSavingPos, setIsSavingPos] = useState(false);
-
-  const openQuickPositionModal = (u: User) => {
-    setPosModalUser(u);
-    const curDept = (u.department || "").trim();
-    setPosDept(curDept);
-    setPosRole((u.jobTitle || u.jobPosition || "").trim());
-  };
-
-  const handleSaveQuickPosition = async (clearPosition: boolean = false) => {
-    if (!posModalUser) return;
-    setIsSavingPos(true);
-    try {
-      const deptObj = posDept
-        ? resolveOrganizationDepartment(posDept, liveDepartments)
-        : null;
-      const finalDept = clearPosition ? "" : deptObj?.nameFa || posDept.trim();
-      const finalPos = clearPosition ? "" : posRole.trim();
-
-      // Auto-resolve direct manager name from role hierarchy when assigning
-      let autoManager = posModalUser.directManager || posModalUser.manager || "";
-      const roleDef = clearPosition ? undefined : resolveOrganizationRole(finalPos, finalDept, liveDepartments);
-      if (clearPosition) {
-        autoManager = "";
-      } else if (deptObj) {
-        const noManagerDepts = new Set(["shareholders", "executive_board"]);
-        if (noManagerDepts.has(deptObj.id) || roleDef?.id === "ceo") {
-          autoManager = "";
-        } else {
-          const allRoles = liveDepartments.flatMap((d) => d.roles || []);
-          const parentRole = roleDef?.parentRoleId
-            ? allRoles.find((r) => r.id === roleDef.parentRoleId)
-            : deptObj.roles?.find((r) => r.id !== roleDef?.id && (r.level === "management" || r.level === "executive"));
-          const parentTitle = parentRole?.titleFa || "مدیر عامل";
-          const parentHolder = users.find((u) => {
-            if (parentRole && u.orgPositionId === parentRole.id) return true;
-            const t1 = (u.jobTitle || u.jobPosition || "").trim();
-            const hasExtra = (u.extraPositions || []).some((ep) => (parentRole && ep.roleId === parentRole.id) || ep.position?.trim() === parentTitle);
-            return t1 === parentTitle || hasExtra;
-          });
-          autoManager = parentHolder
-            ? formatPersonName(parentHolder.fullNameFa || parentHolder.name, locale)
-            : parentTitle;
-        }
-      }
-
-      const updates = {
-        department: finalDept,
-        jobTitle: finalPos,
-        jobPosition: finalPos,
-        orgPositionId: clearPosition ? "" : (roleDef?.id || ""),
-        orgPositionCode: clearPosition ? "" : (roleDef ? getOrganizationRoleCode(roleDef, liveDepartments) : ""),
-        manager: autoManager,
-        directManager: autoManager,
-        ...(clearPosition ? { extraPositions: [] } : {}),
-      };
-
-      await api.admin.updateUser(posModalUser.id, updates);
-      setUsers((prev) =>
-        prev.map((u) => (u.id === posModalUser.id ? { ...u, ...updates } : u))
-      );
-      toast.success(
-        isRtl
-          ? clearPosition
-            ? "سمت سازمانی کاربر پاک شد."
-            : `سمت سازمانی «${finalPos || "-"}» با موفقیت ثبت شد.`
-          : clearPosition
-          ? "Position cleared."
-          : "Position updated successfully."
-      );
-      setPosModalUser(null);
-    } catch {
-      toast.error(isRtl ? "خطا در ذخیره سمت سازمانی" : "Failed to save position");
-    } finally {
-      setIsSavingPos(false);
-    }
-  };
 
   const isSaeed = Boolean(
     currentUser?.id === "u-saeed" ||
@@ -3284,41 +3202,30 @@ export function AdminUsersTable({
 
                               if (allRoleLabels.length === 0) {
                                 return (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      openQuickPositionModal(user);
-                                    }}
+                                  <span
                                     title={
                                       rawPos
                                         ? isRtl
-                                          ? `بدون کد یکتا (عنوان قبلی: ${rawPos}) • کلیک برای تعریف سمت`
-                                          : `No unique org code (legacy: ${rawPos}) • Click to assign`
+                                          ? `بدون کد یکتا (عنوان قبلی: ${rawPos})`
+                                          : `No unique org code (legacy: ${rawPos})`
                                         : isRtl
-                                        ? "کلیک برای تعریف سمت"
-                                        : "Click to assign position"
+                                        ? "بدون سمت"
+                                        : "No Position"
                                     }
-                                    className="inline-flex items-center gap-1 self-start text-[10px] font-semibold text-amber-700 dark:text-amber-300 hover:underline mt-0.5 cursor-pointer"
+                                    className="inline-flex items-center self-start text-[10px] font-medium text-amber-700/80 dark:text-amber-300/80 mt-0.5 select-none"
                                   >
-                                    <Plus className="size-2.5" />
-                                    <span>{isRtl ? "بدون سمت" : "No Position"}</span>
-                                  </button>
+                                    {isRtl ? "بدون سمت" : "No Position"}
+                                  </span>
                                 );
                               }
                               const combinedRolesText = allRoleLabels.join(" / ");
                               return (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    openQuickPositionModal(user);
-                                  }}
-                                  className="inline-flex items-center gap-1 self-start text-start text-[11px] text-muted-foreground hover:text-primary truncate max-w-[185px] font-normal leading-tight mt-0.5 cursor-pointer transition-colors"
-                                  title={isRtl ? `${combinedRolesText} (کلیک برای تغییر سمت)` : `${combinedRolesText} (Click to change)`}
+                                <span
+                                  className="text-start text-[11px] text-muted-foreground truncate max-w-[185px] font-normal leading-tight mt-0.5"
+                                  title={combinedRolesText}
                                 >
-                                  <span className="truncate">{combinedRolesText}</span>
-                                </button>
+                                  {combinedRolesText}
+                                </span>
                               );
                             })()}
                           </div>
@@ -3581,6 +3488,7 @@ export function AdminUsersTable({
                                 {activeAccordion.type === 'view' && (
                                   <AdminUserDossierPanel
                                     user={user}
+                                    allUsers={users}
                                     onUserUpdated={(updatedUser) => {
                                       setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
                                       if (selectedUser?.id === updatedUser.id) {
@@ -4970,100 +4878,6 @@ export function AdminUsersTable({
                 </>
               )}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      {/* Quick Organizational Position Assignment Dialog */}
-      <Dialog open={Boolean(posModalUser)} onOpenChange={(open) => { if (!open) setPosModalUser(null); }}>
-        <DialogContent
-          dir={isRtl ? "rtl" : "ltr"}
-          className="w-[95vw] max-w-md p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
-        >
-          <DialogHeader className="m-0 p-5 pb-3 border-b border-border/40 bg-muted/15">
-            <DialogTitle className="text-sm font-bold text-foreground">
-              {isRtl ? "تعیین سمت سازمانی" : "Assign Organizational Position"}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              {posModalUser
-                ? formatPersonName(posModalUser.fullNameFa || posModalUser.fullName || posModalUser.name, locale)
-                : ""}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="p-5 space-y-3.5">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground">
-                {isRtl ? "دپارتمان / بخش" : "Department"}
-              </Label>
-              <Combobox
-                options={getOrganizationDepartmentOptions(isRtl, liveDepartments)}
-                value={posDept}
-                onChange={(val) => {
-                  const nextDept = val || "";
-                  setPosDept(nextDept);
-                  const dObj = resolveOrganizationDepartment(nextDept, liveDepartments);
-                  if (dObj.roles.length > 0 && !dObj.roles.some((r) => r.titleFa === posRole)) {
-                    setPosRole(dObj.roles[0].titleFa);
-                  }
-                }}
-                allowClear={true}
-                size="sm"
-                placeholder={isRtl ? "انتخاب دپارتمان..." : "Select department..."}
-                searchPlaceholder={isRtl ? "جستجوی دپارتمان..." : "Search department..."}
-                triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-foreground">
-                {isRtl ? "سمت سازمانی" : "Organizational Position"}
-              </Label>
-              <Combobox
-                options={getOrganizationRoleOptions(posDept || undefined, isRtl, liveDepartments)}
-                value={posRole}
-                onChange={(val) => setPosRole(val || "")}
-                allowClear={true}
-                size="sm"
-                placeholder={isRtl ? "انتخاب سمت..." : "Select position..."}
-                searchPlaceholder={isRtl ? "جستجوی سمت..." : "Search position..."}
-                triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs font-medium"
-              />
-            </div>
-          </div>
-
-          <DialogFooter className="m-0 p-4 border-t border-border/40 bg-muted/15 flex flex-row items-center justify-between gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isSavingPos}
-              onClick={() => handleSaveQuickPosition(true)}
-              className="rounded-xl text-xs h-8.5 border-rose-500/40 text-rose-600 hover:bg-rose-500/10 cursor-pointer"
-            >
-              {isRtl ? "حذف سمت" : "Clear"}
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={isSavingPos}
-                onClick={() => setPosModalUser(null)}
-                className="rounded-xl text-xs h-8.5 cursor-pointer"
-              >
-                {t("cancel")}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={isSavingPos || !posRole.trim()}
-                onClick={() => handleSaveQuickPosition(false)}
-                className="rounded-xl text-xs h-8.5 font-bold cursor-pointer"
-              >
-                {isSavingPos ? (isRtl ? "در حال ذخیره..." : "Saving...") : (isRtl ? "ذخیره سمت" : "Save Position")}
-              </Button>
-            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
