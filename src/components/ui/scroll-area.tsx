@@ -11,11 +11,13 @@ function ScrollArea({
   viewportRef,
   onViewportScroll,
   viewportClassName,
+  showHorizontal = false,
   ...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {
   viewportRef?: React.Ref<HTMLDivElement>;
   onViewportScroll?: React.UIEventHandler<HTMLDivElement>;
   viewportClassName?: string;
+  showHorizontal?: boolean;
 }) {
   const innerViewportRef = React.useRef<HTMLDivElement>(null);
 
@@ -62,6 +64,7 @@ function ScrollArea({
         {children}
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
+      {showHorizontal && <ScrollBar orientation="horizontal" />}
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   )

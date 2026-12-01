@@ -22,6 +22,7 @@ import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Search, X, Eye, EyeOff, Copy, LayoutDashboard,
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
@@ -2527,8 +2528,12 @@ export function AdminUsersTable({
 
       </div>
 
-      {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
-      <div className="flex-1 min-h-0 overflow-auto custom-scrollbar table-fillet-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate">
+      {/* ── Table Container with Full-Width Sticky Header & Overlay Bounded Scrollbar ── */}
+      <ScrollArea
+        dir={isRtl ? "rtl" : "ltr"}
+        showHorizontal={true}
+        className="flex-1 min-h-0 table-scroll border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate overflow-hidden"
+      >
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
           
           {/* Distinct, High-Contrast Table Header */}
@@ -4683,7 +4688,7 @@ export function AdminUsersTable({
               })
             )}
         </table>
-      </div>
+      </ScrollArea>
 
       {/* ── Load More & Total Count Footer ── */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 pt-2.5 sm:pt-3.5 mt-2 border-t border-border/40 text-xs text-muted-foreground shrink-0">

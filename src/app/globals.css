@@ -871,8 +871,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Global Radix ScrollArea styling */
-[data-slot="scroll-area-scrollbar"] {
+[data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
   width: 6px !important;
+  background: transparent !important;
+}
+[data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
+  height: 6px !important;
   background: transparent !important;
 }
 [data-slot="scroll-area-thumb"] {
@@ -960,29 +964,36 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Table scrollbar bounded below sticky <thead> (~44px) and above bottom rounded-2xl corner fillet (16px) */
-.table-fillet-scrollbar::-webkit-scrollbar-button:vertical:decrement,
-.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement {
-  display: block !important;
-  height: 48px !important;
-  width: 0 !important;
-  background: transparent !important;
+/* Table ScrollArea: overlay scrollbar bounded below sticky <thead> (~46px) and before bottom corner fillet (16px) */
+[data-slot="scroll-area"].table-scroll {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
 }
-.table-fillet-scrollbar::-webkit-scrollbar-button:vertical:increment,
-.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment {
+
+.table-scroll [data-slot="scroll-area-viewport"] > div {
   display: block !important;
-  height: 18px !important;
-  width: 0 !important;
-  background: transparent !important;
+  min-width: 100% !important;
+  width: fit-content !important;
 }
-.table-fillet-scrollbar::-webkit-scrollbar-button:horizontal:decrement,
-.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
-.table-fillet-scrollbar::-webkit-scrollbar-button:horizontal:increment,
-.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment {
-  display: block !important;
-  width: 16px !important;
-  height: 0 !important;
-  background: transparent !important;
+
+.table-scroll [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
+  top: 48px !important;
+  bottom: 18px !important;
+  height: auto !important;
+  width: 6px !important;
+  inset-inline-end: 4px !important;
+  inset-inline-start: auto !important;
+  z-index: 40;
+}
+
+.table-scroll [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
+  inset-inline-start: 16px !important;
+  inset-inline-end: 16px !important;
+  bottom: 4px !important;
+  width: auto !important;
+  height: 6px !important;
+  z-index: 40;
 }
 
 /* Smooth vertical oscillation animation for inactive edit cards (pure harmonic y-axis movement) */
