@@ -5,6 +5,7 @@
  */
 
 import { resolveOrganizationRole } from "@/config/organization";
+import { PERSON_NAME_CATALOG } from "./person-name-catalog";
 
 export interface PersonNameEntry {
   fa: string;
@@ -118,9 +119,31 @@ function normalizeKey(str: string): string {
   return str
     .trim()
     .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
     .replace(/\u200c/g, " ") // replace zero-width non-joiner with space for matching
     .replace(/\s+/g, " ");
 }
+
+const PERSON_LOOKUP: Map<string, PersonNameEntry> = (() => {
+  const map = new Map<string, PersonNameEntry>();
+  for (const [fa, en] of PERSON_NAME_CATALOG) {
+    const entry: PersonNameEntry = { fa, en };
+    map.set(normalizeKey(fa), entry);
+    map.set(normalizeKey(en), entry);
+  }
+  for (const [key, entry] of Object.entries(KNOWN_PERSON_NAMES)) {
+    map.set(normalizeKey(key), entry);
+  }
+  return map;
+})();
+
+const PERSIAN_HONORIFICS: ReadonlyArray<readonly [prefix: RegExp, enPrefix: string]> = [
+  [/^(?:جناب\s+آقای|آقای)\s+/u, "Mr. "],
+  [/^(?:سرکار\s+خانم|خانم)\s+/u, "Ms. "],
+  [/^مهندس\s+/u, "Eng. "],
+  [/^دکتر\s+/u, "Dr. "],
+];
 
 /**
  * Returns localized name for a person/user based on current locale.
@@ -131,20 +154,49 @@ export function formatPersonName(nameOrId: string | null | undefined, locale?: s
   if (!nameOrId) return "";
   const isEn = locale === "en";
   const clean = nameOrId.trim();
-  const normalized = normalizeKey(clean);
+  if (!clean) return "";
 
-  // Exact lookup
-  if (KNOWN_PERSON_NAMES[clean]) {
-    return isEn ? KNOWN_PERSON_NAMES[clean].en : KNOWN_PERSON_NAMES[clean].fa;
-  }
-  if (KNOWN_PERSON_NAMES[normalized]) {
-    return isEn ? KNOWN_PERSON_NAMES[normalized].en : KNOWN_PERSON_NAMES[normalized].fa;
+  if (clean.includes("|")) {
+    return clean
+      .split("|")
+      .map((part) => formatPersonName(part, locale))
+      .filter(Boolean)
+      .join(" | ");
   }
 
-  // Check case-insensitive / partial match
-  for (const [key, entry] of Object.entries(KNOWN_PERSON_NAMES)) {
-    if (normalizeKey(key) === normalized) {
-      return isEn ? entry.en : entry.fa;
+  // Exact lookup (covers exact casing keys, aliases, and full bilingual personnel catalog)
+  const exact = KNOWN_PERSON_NAMES[clean] ?? PERSON_LOOKUP.get(normalizeKey(clean));
+  if (exact) {
+    return isEn ? exact.en : exact.fa;
+  }
+
+  // Preserve trailing numeric personnel code e.g. "مرتضی سعیدی (18)" -> "Morteza Saeedi (18)"
+  const codeMatch = clean.match(/^(.+?)\s*\((\d+)\)$/);
+  if (codeMatch) {
+    const translatedBase = formatPersonName(codeMatch[1], locale);
+    return `${translatedBase} (${codeMatch[2]})`;
+  }
+
+  // Handle Persian honorific prefixes when translating to English
+  if (isEn && /[\u0600-\u06FF]/.test(clean)) {
+    const normalizedSpaces = clean.replace(/\u200c/g, " ").replace(/\s+/g, " ");
+    for (const [pattern, enPrefix] of PERSIAN_HONORIFICS) {
+      if (pattern.test(normalizedSpaces)) {
+        const rest = normalizedSpaces.replace(pattern, "").trim();
+        const translatedRest = formatPersonName(rest, locale);
+        return `${enPrefix}${translatedRest}`;
+      }
+    }
+
+    // Role title passed as a person/manager string
+    const roleMatch = resolveOrganizationRole(clean);
+    if (roleMatch) {
+      return roleMatch.titleEn;
+    }
+  } else if (!isEn) {
+    const roleMatch = resolveOrganizationRole(clean);
+    if (roleMatch) {
+      return roleMatch.titleFa;
     }
   }
 
@@ -341,6 +393,14 @@ export function formatDirectManager(manager: string | null | undefined, locale?:
   if (!manager) return "-";
   const clean = manager.trim();
   if (clean === "-" || clean === "--") return "-";
+
+  if (clean.includes("|")) {
+    return clean
+      .split("|")
+      .map((part) => formatDirectManager(part, locale))
+      .filter(Boolean)
+      .join(" | ");
+  }
 
   // Parse pattern: "Name (Title)"
   const match = clean.match(/^([^(]+)(?:\(([^)]+)\))?$/);
