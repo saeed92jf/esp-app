@@ -51,7 +51,7 @@ import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import {
   getLocalizedDepartmentName,
   getLocalizedJobTitle,
-  formatDirectManagerEnglishName,
+  getLocalizedDirectManagerName,
   formatPhoneNumber,
   formatCorporateEmailDisplay,
   isPlaceholderOrMissingEmail,
@@ -449,19 +449,16 @@ export function AdminUserDossierPanel({
     }
   }, [user, locale, isEditing, resolveManagerRoleValue]);
 
-  const handleStartEditing = () => {
-    const next = buildUserFormData(user, locale);
-    const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
-    setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
+  const handleStartEditing = React.useCallback(() => {
     setIsEditing(true);
-  };
+  }, []);
 
-  const handleCancelEdit = () => {
+  const handleCancelEdit = React.useCallback(() => {
     const next = buildUserFormData(user, locale);
     const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
     setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
     setIsEditing(false);
-  };
+  }, [user, locale, resolveManagerRoleValue]);
 
   // Safe Options for Comboboxes with Existing Values Preserved
   const currentDeptOptions = React.useMemo(() => {
@@ -494,7 +491,43 @@ export function AdminUserDossierPanel({
     return baseOptions;
   }, [formData.department, formData.jobTitle, isRtl, liveDepartments]);
 
-  const currentManagerOptions = React.useMemo(() => {
+  const activeHoldersByRoleId = React.useMemo(() => {
+    const map = new Map<string, User>();
+    for (const u of allUsers) {
+      if (
+        u.status === "inactive" ||
+        u.accountStatus === "inactive" ||
+        u.employmentStatus === "قطع همکاری"
+      ) {
+        continue;
+      }
+      if (u.orgPositionId?.trim() && !map.has(u.orgPositionId.trim())) {
+        map.set(u.orgPositionId.trim(), u);
+      }
+      const t1 = (u.jobTitle || u.jobPosition || "").trim();
+      if (t1) {
+        const resolvedId = resolveOrganizationRole(t1, u.department, liveDepartments)?.id;
+        if (resolvedId && !map.has(resolvedId)) {
+          map.set(resolvedId, u);
+        }
+      }
+      if (Array.isArray(u.extraPositions)) {
+        for (const ep of u.extraPositions) {
+          const epRoleId = ep?.roleId?.trim()
+            ? ep.roleId.trim()
+            : ep?.position
+              ? resolveOrganizationRole(ep.position, ep.department, liveDepartments)?.id
+              : undefined;
+          if (epRoleId && !map.has(epRoleId)) {
+            map.set(epRoleId, u);
+          }
+        }
+      }
+    }
+    return map;
+  }, [allUsers, liveDepartments]);
+
+  const baseManagerOptions = React.useMemo(() => {
     const seen = new Set<string>();
     const options: Array<{ value: string; label: string; hint?: string; searchTerms?: string[] }> = [];
 
@@ -506,27 +539,7 @@ export function AdminUserDossierPanel({
         if (!val || seen.has(val)) continue;
         seen.add(val);
 
-        const holder = allUsers.find((u) => {
-          if (
-            u.status === "inactive" ||
-            u.accountStatus === "inactive" ||
-            u.employmentStatus === "قطع همکاری"
-          ) {
-            return false;
-          }
-          if (u.orgPositionId?.trim() === role.id) return true;
-          const t1 = (u.jobTitle || u.jobPosition || "").trim();
-          if (t1 && resolveOrganizationRole(t1, u.department, liveDepartments)?.id === role.id) {
-            return true;
-          }
-          return (u.extraPositions || []).some(
-            (ep) =>
-              ep?.roleId?.trim() === role.id ||
-              (ep?.position &&
-                resolveOrganizationRole(ep.position, ep.department, liveDepartments)?.id === role.id)
-          );
-        });
-
+        const holder = activeHoldersByRoleId.get(role.id);
         options.push({
           value: val,
           label: isRtl ? role.titleFa : role.titleEn || role.titleFa,
@@ -544,18 +557,24 @@ export function AdminUserDossierPanel({
       }
     }
 
+    return options;
+  }, [activeHoldersByRoleId, liveDepartments, isRtl]);
+
+  const currentManagerOptions = React.useMemo(() => {
     const currentMgr = (formData.manager || "").trim();
-    if (currentMgr && !seen.has(currentMgr)) {
-      options.unshift({
+    if (!currentMgr || baseManagerOptions.some((o) => o.value === currentMgr)) {
+      return baseManagerOptions;
+    }
+    return [
+      {
         value: currentMgr,
         label: currentMgr,
         hint: isRtl ? "مقدار فعلی" : "Current",
         searchTerms: [currentMgr],
-      });
-    }
-
-    return options;
-  }, [allUsers, liveDepartments, formData.manager, isRtl]);
+      },
+      ...baseManagerOptions,
+    ];
+  }, [baseManagerOptions, formData.manager, isRtl]);
 
   const currentDegreeOptions = React.useMemo(() => {
     const baseOptions = getDegreeOptions(locale);
@@ -1012,8 +1031,8 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
-                  <span className="font-semibold text-foreground inline-block" dir="ltr">
-                    {formatDirectManagerEnglishName(user.manager || (user as any).directManager, allUsers, "en", { targetUser: user, departments: liveDepartments })}
+                  <span className="font-semibold text-foreground inline-block" dir={isRtl ? "rtl" : "ltr"}>
+                    {getLocalizedDirectManagerName(user.manager || (user as any).directManager, allUsers, locale, { targetUser: user, departments: liveDepartments })}
                   </span>
                 </div>
                 <div className="space-y-1">

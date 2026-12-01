@@ -2,6 +2,7 @@ import type { UserRole } from '@/types/auth';
 // src/modules/admin/services/admin.real.service.ts
 import type { HttpClient } from "@/services/core/http";
 import { IAdminService } from "./admin.service";
+import { computeTenureDays } from "../utils/tenure";
 import {
   User,
   PendingRequest,
@@ -152,7 +153,16 @@ export class RealAdminService implements IAdminService {
       company: organizational.company || merged.company || inner.company || "یورو اسلات پارس",
       companyId: organizational.companyId || merged.companyId || inner.companyId || "euroslot",
       joinedAt: merged.createdAt || merged.joinedAt || new Date().toISOString(),
-      daysInCompany: merged.daysInCompany ?? 120,
+      daysInCompany: computeTenureDays({
+        joinedAt: merged.joinedAt || merged.createdAt,
+        employmentDate: merged.employmentDate || organizational.joinDate,
+        hireDate: merged.hireDate,
+        separationDate: merged.separationDate,
+        accountStatus: merged.accountStatus,
+        employmentStatus: merged.employmentStatus,
+        status: merged.status,
+        daysInCompany: merged.daysInCompany,
+      }),
       doneProjects: merged.doneProjects ?? 12,
       salary: merged.salary ?? 350000000,
       hasOvertime: merged.hasOvertime ?? true,

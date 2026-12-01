@@ -29,7 +29,7 @@ import {
   TableProperties, Mail, Phone,
   FolderKanban, Award, Filter,
   ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw, ChevronDown,
-  AlertCircle, KeyRound, Edit2, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
+  AlertCircle, KeyRound, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
   Building, Calendar, Users,
   Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop, Hash,
   Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
@@ -69,12 +69,10 @@ import {
 } from "@/config/organization";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
+import { computeTenureDays } from "../utils/tenure";
 import {
-  ESP_LOCATIONS,
-  ESP_CONTRACT_TYPES,
   normalizeWorkLocation,
   normalizeContractType,
-  toComboboxOptions,
 } from "../data/esp-master-lists";
 import { AdminPersonnelImportModal } from "./AdminPersonnelImportModal";
 import { AdminQuickUserModal } from "./AdminQuickUserModal";
@@ -637,12 +635,12 @@ export function getLocalizedDirectManagerName(
     return formatHolderDisplayName(matchedUser);
   }
 
-  // 4. If locale is en, return English or transliterate via formatPersonName
+  // 4. Localize fallback person names in both Persian and English
   if (isEn) {
     return /[a-zA-Z]/.test(cleaned) ? cleaned : formatPersonName(cleaned, "en");
   }
 
-  return cleaned;
+  return /[\u0600-\u06FF]/.test(cleaned) ? cleaned : formatPersonName(cleaned, "fa");
 }
 
 export function formatDirectManagerEnglishName(
@@ -730,8 +728,6 @@ export const CONTRACT_TYPE_OPTIONS: {
     },
   ];
 
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
-
 interface TableAccordionPanelProps {
   activeType: string;
   isRtl: boolean;
@@ -739,56 +735,27 @@ interface TableAccordionPanelProps {
 }
 
 function TableAccordionPanel({ activeType, isRtl, children }: TableAccordionPanelProps) {
-  const contentRef = React.useRef<HTMLDivElement>(null);
-  const [height, setHeight] = React.useState<number | undefined>(undefined);
-
-  useIsomorphicLayoutEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    const updateHeight = () => {
-      const h = el.offsetHeight;
-      if (h > 0) {
-        setHeight((prev) => (prev === h ? prev : h));
-      }
-    };
-
-    updateHeight();
-
-    const ro = new ResizeObserver(() => {
-      updateHeight();
-    });
-
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [activeType]);
-
   return (
     <motion.div
       initial={{ height: 0, opacity: 0 }}
-      animate={{ height: height ?? "auto", opacity: 1 }}
+      animate={{ height: "auto", opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
       transition={{
-        height: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-        opacity: { duration: 0.22, ease: "easeOut" }
+        height: { duration: 0.16, ease: "easeOut" },
+        opacity: { duration: 0.14, ease: "easeOut" }
       }}
       dir={isRtl ? "rtl" : "ltr"}
       className={cn(
-        "w-full bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md border-x border-b border-border/50 rounded-t-none overflow-hidden",
+        "w-full bg-slate-50 dark:bg-slate-900 border-x border-b border-border/50 rounded-t-none overflow-hidden",
         isRtl ? "rounded-br-none rounded-bl-2xl" : "rounded-bl-none rounded-br-2xl",
         "shadow-[inset_0_4px_8px_-3px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_4px_8px_-3px_rgba(0,0,0,0.4)]"
       )}
     >
-      <div ref={contentRef} className="p-4 sm:p-5">
+      <div className="p-4 sm:p-5">
         <div className="w-full max-w-5xl mx-auto">
-          <motion.div
-            key={activeType}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-          >
+          <div key={activeType} className="animate-in fade-in duration-150">
             {children}
-          </motion.div>
+          </div>
         </div>
       </div>
     </motion.div>
@@ -960,7 +927,7 @@ export function AdminUsersTable({
   // Active accordion per user row
   const [activeAccordion, setActiveAccordion] = useState<{
     userId: string;
-    type: 'view' | 'password' | 'role' | 'edit' | 'access' | 'documents' | 'revoke';
+    type: 'view' | 'password' | 'role' | 'access' | 'documents' | 'revoke';
   } | null>(null);
 
   // Session Revocation States (Individual & Global)
@@ -1106,8 +1073,28 @@ export function AdminUsersTable({
     }
   };
 
-  // State for Quick Edit accordion
-  const [editFormData, setEditFormData] = useState<Partial<User>>({});
+  // Precomputed tenure days & localized direct manager names (avoids O(N^2) per-row work during clicks/scrolls)
+  const tenureByUserId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const u of users) {
+      map.set(u.id, computeTenureDays(u));
+    }
+    return map;
+  }, [users]);
+
+  const directManagerDisplayMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const u of users) {
+      map.set(
+        u.id,
+        getLocalizedDirectManagerName((u as any).directManager || u.manager, users, locale, {
+          targetUser: u,
+          departments: liveDepartments,
+        })
+      );
+    }
+    return map;
+  }, [users, liveDepartments, locale]);
 
   // Extract unique departments with counts
   const departmentCounts = useMemo(() => {
@@ -1166,22 +1153,6 @@ export function AdminUsersTable({
     });
     return map;
   }, [users]);
-
-  const departmentOptions: ComboboxOption[] = useMemo(() => {
-    return uniqueDepartments.map(dep => {
-      return {
-        value: dep,
-        label: getLocalizedDepartmentName(dep, locale),
-      };
-    });
-  }, [uniqueDepartments, locale]);
-
-  const roleOptions: ComboboxOption[] = useMemo(() => {
-    return ORDERED_ROLES.map((r) => ({
-      value: r.value,
-      label: isRtl ? r.labelFa : r.labelEn,
-    }));
-  }, [isRtl]);
 
   const toggleArrayItem = (arr: string[], item: string) => {
     return arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
@@ -1501,8 +1472,9 @@ export function AdminUsersTable({
 
       // 6. Column 6: Tenure Range
       if (colFilters.tenureRanges.length > 0) {
-        const days = user.daysInCompany || 0;
+        const days = tenureByUserId.get(user.id) ?? computeTenureDays(user);
         const matchesTenure = colFilters.tenureRanges.some(r => {
+          if (r === 'ge1500') return days >= 1500;
           if (r === 'ge300') return days >= 300;
           if (r === '100to300') return days >= 100 && days < 300;
           if (r === 'lt100') return days < 100;
@@ -1568,8 +1540,8 @@ export function AdminUsersTable({
       }
 
       if (sortState.field === 'daysInCompany' || sortState.field === 'tenure') {
-        const daysA = Number(a.daysInCompany) || 0;
-        const daysB = Number(b.daysInCompany) || 0;
+        const daysA = tenureByUserId.get(a.id) ?? computeTenureDays(a);
+        const daysB = tenureByUserId.get(b.id) ?? computeTenureDays(b);
         return sortState.direction === 'asc' ? daysA - daysB : daysB - daysA;
       }
 
@@ -1594,8 +1566,8 @@ export function AdminUsersTable({
       }
 
       if (sortState.field === 'directManager' || sortState.field === 'manager') {
-        const mgrA = getLocalizedDirectManagerName((a as any).directManager || a.manager, users, locale, { targetUser: a, departments: liveDepartments });
-        const mgrB = getLocalizedDirectManagerName((b as any).directManager || b.manager, users, locale, { targetUser: b, departments: liveDepartments });
+        const mgrA = directManagerDisplayMap.get(a.id) || "-";
+        const mgrB = directManagerDisplayMap.get(b.id) || "-";
         const cmp = mgrA.localeCompare(mgrB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
@@ -1637,7 +1609,7 @@ export function AdminUsersTable({
 
       return 0;
     });
-  }, [users, globalSearch, colFilters, sortState, isRtl]);
+  }, [users, globalSearch, colFilters, sortState, isRtl, tenureByUserId, directManagerDisplayMap]);
 
   // Personnel Export & Import Modals State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -1663,7 +1635,7 @@ export function AdminUsersTable({
   };
 
   // Accordion Toggle
-  const toggleAccordion = (userId: string, type: 'view' | 'password' | 'role' | 'edit' | 'access' | 'documents' | 'revoke') => {
+  const toggleAccordion = (userId: string, type: 'view' | 'password' | 'role' | 'access' | 'documents' | 'revoke') => {
     const targetUser = users.find(x => x.id === userId);
     if (targetUser) {
       setSelectedUser(targetUser);
@@ -1690,30 +1662,6 @@ export function AdminUsersTable({
             setUsers(users.map((u: User) => u.id === userId ? { ...u, password: freshUser.password } : u));
           }
         }).catch(() => { });
-      }
-      if (type === 'edit') {
-        const u = targetUser || users.find(x => x.id === userId);
-        if (u) {
-          const rawU = u as any;
-          const nameFaParts = (u.fullNameFa || u.name || "").trim().split(/\s+/);
-          const nameEnParts = (u.fullName || "").trim().split(/\s+/);
-          setEditFormData({
-            name: u.name || u.fullNameFa || "",
-            firstNameFa: u.firstNameFa || nameFaParts[0] || "",
-            lastNameFa: u.lastNameFa || nameFaParts.slice(1).join(" ") || "",
-            firstName: u.firstName || nameEnParts[0] || "",
-            lastName: u.lastName || nameEnParts.slice(1).join(" ") || "",
-            email: u.email || "",
-            phone: u.phone || u.mobile || rawU.phone || rawU.mobile || "",
-            extensionNumber: u.extensionNumber || rawU.extensionNumber || "",
-            department: u.department || rawU.departmentFa || "engineering",
-            role: u.role || "user",
-            jobTitle: u.jobTitle || rawU.jobPosition || rawU.jobPositionEn || "",
-            salary: u.salary ?? rawU.monthlySalary ?? 0,
-            workLocation: getSimplifiedLocationKey(u.workLocation || rawU.location),
-            contractType: normalizeContractType(u.contractType || rawU.contractType),
-          });
-        }
       }
     }
   };
@@ -2078,79 +2026,6 @@ export function AdminUsersTable({
       toast.error(err?.message || (isRtl ? "خطا در ارسال ایمیل حاوی کلمه عبور" : "Failed to send password email"));
     } finally {
       setIsSendingCurrentPassword(false);
-    }
-  };
-
-  // Save Quick Edited Info
-  const handleSaveEdit = async (userId: string) => {
-    try {
-      const fn = (editFormData.firstName || "").trim();
-      const ln = (editFormData.lastName || "").trim();
-      const fnFa = (editFormData.firstNameFa || "").trim();
-      const lnFa = (editFormData.lastNameFa || "").trim();
-      const fullNameEn = (fn || ln) ? `${fn} ${ln}`.trim() : (editFormData.fullName || "");
-      const fullNameFa = (fnFa || lnFa) ? `${fnFa} ${lnFa}`.trim() : (editFormData.fullNameFa || "");
-      const finalName = isRtl ? (fullNameFa || editFormData.name || fullNameEn) : (fullNameEn || editFormData.name || fullNameFa);
-
-      const normLoc = getSimplifiedLocationKey(editFormData.workLocation);
-      const normContract = normalizeContractType(editFormData.contractType);
-
-      const payload: Partial<User> = {
-        ...editFormData,
-        name: finalName || editFormData.name,
-        fullName: fullNameEn || editFormData.fullName,
-        fullNameFa: fullNameFa || editFormData.fullNameFa,
-        firstName: fn,
-        lastName: ln,
-        firstNameFa: fnFa,
-        lastNameFa: lnFa,
-        salary: Number(editFormData.salary) || 0,
-        workLocation: normLoc,
-        location: normLoc,
-        contractType: normContract,
-      };
-
-      const updatedUser = await api.admin.updateUser(userId, payload);
-      const updatedUsers = users.map(u => {
-        if (u.id === userId) {
-          const updated = { ...u, ...updatedUser, ...payload };
-          if (selectedUser?.id === userId) {
-            setSelectedUser(updated);
-          }
-          return updated;
-        }
-        return u;
-      });
-      setUsers(updatedUsers);
-      if (onRefresh) await onRefresh();
-
-      // If the edited user is the currently logged in admin, update active session immediately
-      if (currentUser && currentUser.id === userId) {
-        const isSaeed = currentUser.id === "u-saeed";
-        const resolvedRole = isSaeed || currentUser.role === "superadmin" ? "superadmin" : (editFormData.role || currentUser.role);
-        updateUserStore({
-          name: editFormData.name,
-          email: editFormData.email,
-          mobile: editFormData.phone,
-          department: editFormData.department,
-          jobTitle: editFormData.jobTitle,
-          role: resolvedRole,
-        });
-        try {
-          const raw = localStorage.getItem("esp_auth_user");
-          if (raw) {
-            const authObj = JSON.parse(raw);
-            const merged = { ...authObj, ...editFormData, mobile: editFormData.phone || authObj.mobile };
-            localStorage.setItem("esp_auth_user", JSON.stringify(merged));
-            localStorage.setItem("esp-auth-user", JSON.stringify(merged));
-          }
-        } catch { }
-      }
-
-      toast.success(t("userInfoUpdatedSuccess"));
-      setActiveAccordion(null);
-    } catch (err: any) {
-      toast.error(err?.message || "خطا در ذخیره اطلاعات در سرور");
     }
   };
 
@@ -3088,6 +2963,7 @@ export function AdminUsersTable({
                   <div className="flex flex-col gap-1.5">
                     <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
                     {[
+                      { key: 'ge1500', label: t("tenureGe1500") },
                       { key: 'ge300', label: t("tenureGe300") },
                       { key: '100to300', label: t("tenure100to300") },
                       { key: 'lt100', label: t("tenureLt100") }
@@ -3170,8 +3046,7 @@ export function AdminUsersTable({
               const isSelected = selectedUser?.id === user.id;
               const wf = user.workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
               const departmentDisplayName = getLocalizedDepartmentName(user.department, locale);
-              const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale, user.orgPositionId);
-              const directManagerDisplayName = getLocalizedDirectManagerName((user as any).directManager || user.manager, users, locale, { targetUser: user, departments: liveDepartments });
+              const directManagerDisplayName = directManagerDisplayMap.get(user.id) || "-";
 
               const isAccordionOpen = activeAccordion?.userId === user.id;
               const isTrayOpen = openTrayUserId === user.id;
@@ -3519,7 +3394,7 @@ export function AdminUsersTable({
                     {/* Column 8: Tenure (روزهای سابقه) */}
                     <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
                       <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
-                        {user.daysInCompany || 0}
+                        {tenureByUserId.get(user.id) ?? computeTenureDays(user)}
                       </span>
                     </td>
 
@@ -3701,226 +3576,6 @@ export function AdminUsersTable({
                                               ? (isRtl ? "در حال ایجاد و ارسال..." : "Generating & Sending...")
                                               : (isRtl ? "ریست و ارسال رمز جدید به ایمیل کاربر" : "Reset & Email New Password")}
                                           </span>
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  )}
-
-                                  {/* ── Mode C: Quick Edit User Info (ویرایش مشخصات با استفاده از کامپوننت‌های پروژه) ── */}
-                                  {activeAccordion.type === 'edit' && (
-                                    <div className="flex flex-col gap-3.5">
-                                      <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
-                                        <div className="flex items-center gap-2.5">
-                                          <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
-                                            <Edit2 size={16} />
-                                          </div>
-                                          <div>
-                                            <h4 className="text-xs font-bold text-foreground">
-                                              {t("editUserInfo")} - {user.name}
-                                            </h4>
-                                            <p className="text-[10px] text-muted-foreground mt-0.5">
-                                              {t("editUserDesc")}
-                                            </p>
-                                          </div>
-                                        </div>
-                                        <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="icon-xs"
-                                          onClick={() => setActiveAccordion(null)}
-                                          className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
-                                          title={t("cancel")}
-                                          aria-label={t("cancel")}
-                                        >
-                                          <X size={15} />
-                                        </Button>
-                                      </div>
-
-                                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "نام انگلیسی (First Name)" : "First Name"}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.firstName || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, firstName: e.target.value }))}
-                                            dir="ltr"
-                                            placeholder="e.g. Morteza"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "نام خانوادگی انگلیسی (Last Name)" : "Last Name"}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.lastName || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, lastName: e.target.value }))}
-                                            dir="ltr"
-                                            placeholder="e.g. Shafiee"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "نام فارسی" : "First Name (FA)"}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.firstNameFa || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, firstNameFa: e.target.value }))}
-                                            placeholder="مثلاً مرتضی"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "نام خانوادگی فارسی" : "Last Name (FA)"}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.lastNameFa || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, lastNameFa: e.target.value }))}
-                                            placeholder="مثلاً شفیعی"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {t("email")}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.email || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, email: e.target.value }))}
-                                            dir="ltr"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {t("phoneLabel")}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.phone || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, phone: e.target.value }))}
-                                            dir="ltr"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "شماره داخلی (EXT)" : "Extension (EXT)"}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.extensionNumber || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, extensionNumber: e.target.value }))}
-                                            dir="ltr"
-                                            placeholder="101"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "حقوق ماهیانه (ریال)" : "Monthly Salary (IRR)"}
-                                          </Label>
-                                          <Input
-                                            type="number"
-                                            value={editFormData.salary || 0}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, salary: Number(e.target.value) }))}
-                                            dir="ltr"
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {t("department")}
-                                          </Label>
-                                          <Combobox
-                                            options={departmentOptions}
-                                            value={editFormData.department || "engineering"}
-                                            onChange={(val) => setEditFormData(prev => ({ ...prev, department: val }))}
-                                            allowClear={false}
-                                            size="sm"
-                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {t("role")}
-                                          </Label>
-                                          <Combobox
-                                            options={roleOptions}
-                                            value={editFormData.role || "user"}
-                                            onChange={(val) => setEditFormData(prev => ({ ...prev, role: val as any }))}
-                                            allowClear={false}
-                                            size="sm"
-                                            disabled={!canEditModuleAccess}
-                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5 sm:col-span-2">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {t("jobTitle")}
-                                          </Label>
-                                          <Input
-                                            value={editFormData.jobTitle || ""}
-                                            onChange={(e) => setEditFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
-                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "محل کار" : "Work Location"}
-                                          </Label>
-                                          <Combobox
-                                            options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                                            value={getSimplifiedLocationKey(editFormData.workLocation)}
-                                            onChange={(val) => setEditFormData(prev => ({ ...prev, workLocation: val }))}
-                                            allowClear={false}
-                                            size="sm"
-                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                          />
-                                        </div>
-
-                                        <div className="space-y-1.5">
-                                          <Label className="text-xs font-medium text-foreground">
-                                            {isRtl ? "نوع قرارداد" : "Contract Type"}
-                                          </Label>
-                                          <Combobox
-                                            options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
-                                            value={normalizeContractType(editFormData.contractType)}
-                                            onChange={(val) => setEditFormData(prev => ({ ...prev, contractType: val }))}
-                                            allowClear={false}
-                                            size="sm"
-                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                          />
-                                        </div>
-                                      </div>
-
-                                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
-                                        <Button
-                                          variant="ghost"
-                                          size="sm"
-                                          onClick={() => setActiveAccordion(null)}
-                                          className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                                        >
-                                          {t("cancel")}
-                                        </Button>
-                                        <Button
-                                          size="sm"
-                                          onClick={() => handleSaveEdit(user.id)}
-                                          className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs transition-colors"
-                                        >
-                                          {t("save")}
                                         </Button>
                                       </div>
                                     </div>
@@ -4635,26 +4290,6 @@ export function AdminUsersTable({
                                   <Eye size={13} className="shrink-0" />
                                   <span className="hidden sm:inline">{t("viewDetailsBtn")}</span>
                                 </Button>
-
-                                {/* 1.5 Quick Edit User Info (ویرایش سریع مشخصات) */}
-                                {canEditModuleAccess && (
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="xs"
-                                    onClick={() => toggleAccordion(user.id, 'edit')}
-                                    className={cn(
-                                      "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer h-auto",
-                                      isAccordionOpen && activeAccordion?.type === 'edit'
-                                        ? "bg-blue-600 text-white shadow-2xs font-semibold hover:bg-blue-700"
-                                        : "text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 hover:bg-background/80 dark:hover:bg-card"
-                                    )}
-                                    title={isRtl ? "ویرایش سریع مشخصات" : "Quick Edit"}
-                                  >
-                                    <Edit2 size={13} className="shrink-0" />
-                                    <span className="hidden sm:inline">{isRtl ? "ویرایش" : "Edit"}</span>
-                                  </Button>
-                                )}
 
                                 {/* 2. Change Password (تغییر رمز عبور) */}
                                 <Button
