@@ -18,7 +18,7 @@ export function AdminUsersSection() {
   } = useAdmin();
 
   return (
-    <div className="w-full flex flex-col flex-1 min-h-0 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2rem)] xl:h-[calc(100dvh-var(--header-height)-var(--footer-height)-2.25rem)] lg:overflow-hidden animate-in fade-in duration-150">
+    <div className="w-full flex flex-col flex-1 min-h-0 h-full max-h-full overflow-hidden animate-in fade-in duration-150">
       <AdminUsersTable
         users={users}
         setUsers={setUsers}

@@ -9,12 +9,15 @@ import {
   ServerConnectionError,
 } from "@/components/ui/server-connection-error";
 import { usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080/api/v1";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const isViewportLocked =
+    pathname === "/admin/users" || pathname.startsWith("/admin/users/");
   const {
     sidebarOpen,
     setSidebarOpen,
@@ -31,7 +34,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   } = useAdmin();
 
   return (
-    <div className="flex flex-col flex-1 min-h-full bg-background font-sans w-full relative">
+    <div
+      className={cn(
+        "flex flex-col flex-1 min-h-0 bg-background font-sans w-full relative",
+        isViewportLocked &&
+          "h-[calc(100dvh-var(--footer-height))] max-h-[calc(100dvh-var(--footer-height))] overflow-hidden"
+      )}
+    >
       {/* Top Header */}
       <AppHeader
         tag="ESP Admin"
@@ -40,7 +49,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         logoHref="/"
       />
 
-      <div className="flex flex-1 w-full relative">
+      <div className="flex flex-1 min-h-0 w-full relative">
         {/* Sidebar Navigation */}
         <AdminSidebar
           sidebarOpen={sidebarOpen}
@@ -72,7 +81,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           ) : (
             <div
               key={pathname}
-              className="w-full min-h-full flex flex-col flex-1 min-h-0 animate-in fade-in duration-150"
+              className={cn(
+                "w-full flex flex-col flex-1 min-h-0 animate-in fade-in duration-150",
+                isViewportLocked && "overflow-hidden"
+              )}
             >
               {connectionError && (
                 <ServerConnectionError

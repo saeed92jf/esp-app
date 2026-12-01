@@ -2272,13 +2272,13 @@ export function AdminUsersTable({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-3.5 sm:p-5 shadow-xs overflow-hidden max-w-[1440px] w-full mx-auto">
+    <div className="flex flex-col flex-1 h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-2.5 sm:p-4 lg:p-5 shadow-xs overflow-hidden max-w-[1440px] w-full mx-auto">
       
       {/* ── Top Header & Global Search Bar (Unified in 1 Streamlined Row) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-border/40 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 sm:pb-3.5 border-b border-border/40 shrink-0">
         
         {/* Left Side: Title + Total Count + Search Bar directly beside it */}
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 flex-1 min-w-[280px]">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 flex-1 min-w-0">
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="size-9 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
               <TableProperties className="size-4.5" />
@@ -2433,7 +2433,7 @@ export function AdminUsersTable({
       </div>
 
       {/* ── Summary KPI Metric Cards (اطلاعات کلی پرسنل: فعال، آنلاین، آفلاین، غیرفعال، کل) ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mt-3 shrink-0">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 mt-2.5 sm:mt-3 shrink-0">
         
         {/* 1. پرسنل شاغل (فعال) */}
         <div
@@ -2610,7 +2610,7 @@ export function AdminUsersTable({
       </div>
 
       {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
-      <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-3.5 fa-num isolate">
+      <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate">
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
           
           {/* Distinct, High-Contrast Table Header */}
@@ -4778,7 +4778,7 @@ export function AdminUsersTable({
       </div>
 
       {/* ── Load More & Total Count Footer ── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3.5 mt-2 border-t border-border/40 text-xs text-muted-foreground shrink-0">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 pt-2.5 sm:pt-3.5 mt-2 border-t border-border/40 text-xs text-muted-foreground shrink-0">
         <div className="flex items-center gap-2">
           <span className="font-medium">
             {isRtl
