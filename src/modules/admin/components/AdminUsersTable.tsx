@@ -23,10 +23,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
+import {
   Search, X, Eye, EyeOff, Copy, LayoutDashboard,
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
-  TableProperties, Mail, Phone, 
+  TableProperties, Mail, Phone,
   FolderKanban, Award, Filter,
   ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw, ChevronDown,
   AlertCircle, KeyRound, Edit2, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
@@ -63,6 +63,9 @@ import {
   resolveOrganizationRole,
   getOrganizationRoleByIdOrCode,
   getOrganizationRoleCode,
+  getUpstreamRole,
+  type OrganizationDepartmentDefinition,
+  type OrganizationRoleDefinition,
 } from "@/config/organization";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import { exportPersonnelToExcel, exportPersonnelToJson } from "../utils/personnel-excel";
@@ -398,28 +401,129 @@ export function formatPhoneNumber(raw?: string | null): string {
   return clean;
 }
 
+export interface DirectManagerResolveOptions {
+  targetUser?: User;
+  departments?: OrganizationDepartmentDefinition[];
+}
+
 export function getLocalizedDirectManagerName(
   rawManager: string | undefined | null,
   allUsers: User[] = [],
-  locale: string = "fa"
+  locale: string = "fa",
+  options?: DirectManagerResolveOptions
 ): string {
-  if (!rawManager || !rawManager.trim()) {
+  const isEn = locale === "en";
+  const depts = options?.departments;
+  const excludeUserId = options?.targetUser?.id;
+
+  const isUserActive = (u: User) =>
+    u.status !== "inactive" &&
+    u.accountStatus !== "inactive" &&
+    u.employmentStatus !== "قطع همکاری";
+
+  const formatHolderDisplayName = (holder: User): string => {
+    const rawName = isEn
+      ? holder.fullName ||
+        `${holder.firstName || ""} ${holder.lastName || ""}`.trim() ||
+        holder.name
+      : holder.fullNameFa || holder.name;
+    const stripped = (rawName || "")
+      .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
+      .replace(/\b(?:ESP-?)?\d+\b/gi, "")
+      .trim();
+    return formatPersonName(stripped || rawName, locale);
+  };
+
+  const findActiveUserForRole = (
+    role: OrganizationRoleDefinition
+  ): User | undefined => {
+    return allUsers.find((u) => {
+      if (!isUserActive(u) || (excludeUserId && u.id === excludeUserId)) {
+        return false;
+      }
+      if (u.orgPositionId?.trim() === role.id) return true;
+      const primaryTitle = (u.jobTitle || u.jobPosition || "").trim();
+      if (
+        primaryTitle &&
+        resolveOrganizationRole(primaryTitle, u.department, depts)?.id === role.id
+      ) {
+        return true;
+      }
+      if (Array.isArray(u.extraPositions)) {
+        return u.extraPositions.some((ep) => {
+          if (ep?.roleId?.trim() === role.id) return true;
+          if (ep?.position?.trim()) {
+            return (
+              resolveOrganizationRole(ep.position, ep.department, depts)?.id ===
+              role.id
+            );
+          }
+          return false;
+        });
+      }
+      return false;
+    });
+  };
+
+  const resolveFromRoleChain = (
+    startRole: OrganizationRoleDefinition,
+    startAtUpstream: boolean
+  ): string => {
+    const visited = new Set<string>();
+    let curr: OrganizationRoleDefinition | undefined = startAtUpstream
+      ? getUpstreamRole(startRole, depts)
+      : startRole;
+    const fallbackRole = curr;
+
+    let steps = 0;
+    while (curr && !visited.has(curr.id) && steps < 12) {
+      visited.add(curr.id);
+      const holder = findActiveUserForRole(curr);
+      if (holder) {
+        return formatHolderDisplayName(holder);
+      }
+      curr = getUpstreamRole(curr, depts);
+      steps++;
+    }
+
+    if (fallbackRole) {
+      return isEn
+        ? fallbackRole.titleEn || fallbackRole.titleFa
+        : fallbackRole.titleFa;
+    }
     return "-";
+  };
+
+  const resolveDefaultUpstreamForTargetUser = (): string => {
+    const target = options?.targetUser;
+    if (!target) return "-";
+    const primaryTitle = (target.jobTitle || target.jobPosition || "").trim();
+    const userRole = target.orgPositionId?.trim()
+      ? getOrganizationRoleByIdOrCode(target.orgPositionId, depts)
+      : primaryTitle
+      ? resolveOrganizationRole(primaryTitle, target.department, depts)
+      : undefined;
+    if (!userRole) return "-";
+    return resolveFromRoleChain(userRole, true);
+  };
+
+  if (!rawManager || !rawManager.trim()) {
+    return resolveDefaultUpstreamForTargetUser();
   }
 
-  const isEn = locale === "en";
-
-  // If contains delimiter like '|' or '/'
+  // If contains delimiter like '|'
   if (rawManager.includes("|")) {
     return rawManager
       .split("|")
-      .map((part) => getLocalizedDirectManagerName(part.trim(), allUsers, locale))
+      .map((part) =>
+        getLocalizedDirectManagerName(part.trim(), allUsers, locale, options)
+      )
       .filter((p) => p && p !== "-")
       .join(" | ");
   }
 
   // 1. Strip personnel IDs/codes like "(ESP-001)", "(144)", "(3)", "ESP-002", "#123", leading/trailing numbers
-  let cleaned = rawManager
+  const cleaned = rawManager
     .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
     .replace(/\s*\[\s*(?:ESP-?)?\d+\s*\]/gi, "")
     .replace(/^(?:ESP-?)?\d+[\s\-_:]+/i, "")
@@ -427,15 +531,38 @@ export function getLocalizedDirectManagerName(
     .replace(/\b(?:ESP-?)?\d+\b/gi, "")
     .trim();
 
-  if (!cleaned) return "-";
+  if (!cleaned) {
+    return resolveDefaultUpstreamForTargetUser();
+  }
 
   const norm = cleaned.toLowerCase().replace(/[\u200c\s]/g, "");
 
-  // 2. If rawManager references a corporate role title (e.g. "مدیر عامل", "مدیر مهندسی"),
-  // resolve the actual active person holding that role first for 100% consistent display!
+  if (
+    norm.includes("هیئتمدیره") ||
+    norm === "board" ||
+    norm === "boardofdirectors"
+  ) {
+    return isEn ? "Board of Directors" : "هیئت مدیره";
+  }
+
+  // 2. If rawManager references an organizational managerial role (e.g. "سرپرست تولید", "مدیر مهندسی", "مدیر عامل"),
+  // resolve the active holder of that role, or walk up to the first active upstream manager,
+  // or fall back to displaying the role title itself if no one is appointed yet.
+  const matchedRole =
+    norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector"
+      ? getOrganizationRoleByIdOrCode("ceo", depts)
+      : resolveOrganizationRole(cleaned, options?.targetUser?.department, depts);
+
+  if (matchedRole) {
+    return resolveFromRoleChain(matchedRole, false);
+  }
+
+  // 2b. Fallback keyword search for legacy/custom role labels not in catalog
   const findHolderByRoleKeyword = (kwList: string[]): User | undefined => {
     return allUsers.find((u) => {
-      if (u.status === "inactive") return false;
+      if (!isUserActive(u) || (excludeUserId && u.id === excludeUserId)) {
+        return false;
+      }
       const titles: string[] = [];
       if (u.jobTitle) titles.push(u.jobTitle);
       if (u.jobPosition) titles.push(u.jobPosition);
@@ -451,33 +578,16 @@ export function getLocalizedDirectManagerName(
     });
   };
 
-  if (norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector") {
-    const ceoUser = findHolderByRoleKeyword(["مدیرعامل", "ceo"]);
-    if (ceoUser) {
-      return formatPersonName(
-        isEn ? ceoUser.fullName || ceoUser.name : ceoUser.fullNameFa || ceoUser.name,
-        locale
-      );
-    }
-    return isEn ? "CEO" : "مدیرعامل";
-  }
-  if (norm.includes("هیئتمدیره") || norm === "board" || norm === "boardofdirectors") {
-    return isEn ? "Board of Directors" : "هیئت مدیره";
-  }
   if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
     return isEn ? "Department Manager" : "مدیر دپارتمان";
   }
 
-  // Try resolving any other role title (e.g. "مدیر مهندسی", "مدیر کارخانه", "سرپرست ...") to its active holder
   const roleHolder = findHolderByRoleKeyword([norm]);
   if (roleHolder) {
-    return formatPersonName(
-      isEn ? roleHolder.fullName || roleHolder.name : roleHolder.fullNameFa || roleHolder.name,
-      locale
-    );
+    return formatHolderDisplayName(roleHolder);
   }
 
-  // 3. Match against allUsers
+  // 3. Match against allUsers (when rawManager was saved as a person's name)
   const matchedUser = allUsers.find((u) => {
     const uFa = (u.fullNameFa || u.name || "").toLowerCase().replace(/[\u200c\s]/g, "");
     const uEn = (
@@ -500,25 +610,7 @@ export function getLocalizedDirectManagerName(
   });
 
   if (matchedUser) {
-    if (isEn) {
-      const enName =
-        matchedUser.fullName ||
-        `${matchedUser.firstName || ""} ${matchedUser.lastName || ""}`.trim() ||
-        matchedUser.name;
-      const stripped = enName
-        .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
-        .replace(/\b(?:ESP-?)?\d+\b/gi, "")
-        .trim();
-      if (/[a-zA-Z]/.test(stripped)) {
-        return stripped;
-      }
-      return formatPersonName(stripped, "en");
-    } else {
-      const faName = matchedUser.fullNameFa || matchedUser.name;
-      if (faName && /[\u0600-\u06FF]/.test(faName)) {
-        return faName.replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "").replace(/\b(?:ESP-?)?\d+\b/gi, "").trim();
-      }
-    }
+    return formatHolderDisplayName(matchedUser);
   }
 
   // 4. If locale is en, return English or transliterate via formatPersonName
@@ -532,9 +624,10 @@ export function getLocalizedDirectManagerName(
 export function formatDirectManagerEnglishName(
   rawManager: string | undefined | null,
   allUsers: User[] = [],
-  locale: string = "en"
+  locale: string = "en",
+  options?: DirectManagerResolveOptions
 ): string {
-  return getLocalizedDirectManagerName(rawManager, allUsers, locale);
+  return getLocalizedDirectManagerName(rawManager, allUsers, locale, options);
 }
 
 export type SimplifiedWorkLocation = "factory" | "office";
@@ -581,37 +674,37 @@ export const CONTRACT_TYPE_OPTIONS: {
   labelEn: string;
   badgeClass: string;
 }[] = [
-  {
-    key: "full_time",
-    labelFa: "تمام وقت",
-    labelEn: "Full-Time",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-  },
-  {
-    key: "part_time",
-    labelFa: "پاره وقت",
-    labelEn: "Part-Time",
-    badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
-  },
-  {
-    key: "contractual",
-    labelFa: "قراردادی",
-    labelEn: "Contractual",
-    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-  },
-  {
-    key: "project",
-    labelFa: "پروژه‌ای",
-    labelEn: "Project-Based",
-    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
-  },
-  {
-    key: "probation",
-    labelFa: "آزمایشی",
-    labelEn: "Probationary",
-    badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-  },
-];
+    {
+      key: "full_time",
+      labelFa: "تمام وقت",
+      labelEn: "Full-Time",
+      badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    },
+    {
+      key: "part_time",
+      labelFa: "پاره وقت",
+      labelEn: "Part-Time",
+      badgeClass: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+    },
+    {
+      key: "contractual",
+      labelFa: "قراردادی",
+      labelEn: "Contractual",
+      badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+    },
+    {
+      key: "project",
+      labelFa: "پروژه‌ای",
+      labelEn: "Project-Based",
+      badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
+    },
+    {
+      key: "probation",
+      labelFa: "آزمایشی",
+      labelEn: "Probationary",
+      badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+    },
+  ];
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
@@ -688,87 +781,87 @@ export const ORDERED_ROLES: {
   iconBg: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
 }[] = [
-  {
-    value: "superadmin",
-    labelEn: "Super Admin",
-    labelFa: "Super Admin (مدیر ارشد)",
-    descEn: "Full root access to entire system and role configurations",
-    descFa: "دسترسی نامحدود و کامل به تمام بخش‌ها، تنظیمات رول‌ها و سیستم",
-    badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35 font-bold",
-    iconBg: "bg-rose-600",
-    icon: ShieldCheck,
-  },
-  {
-    value: "admin",
-    labelEn: "System Admin",
-    labelFa: "System Admin (مدیر سیستم)",
-    descEn: "Technical administrator, manages personnel, requests and module access",
-    descFa: "مدیریت فنی، نظارت بر پرسنل، درخواست‌ها و تخصیص ماژول‌ها",
-    badgeClass: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35 font-bold",
-    iconBg: "bg-amber-600",
-    icon: Shield,
-  },
-  {
-    value: "office_admin",
-    labelEn: "Office Admin",
-    labelFa: "Office Admin (مدیر اداری)",
-    descEn: "Administrative management, personnel affairs, and employee records",
-    descFa: "مدیریت اداری، کارگزینی، ثبت قراردادها و امور پرسنلی",
-    badgeClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
-    iconBg: "bg-teal-600",
-    icon: Building2,
-  },
-  {
-    value: "manager",
-    labelEn: "Department Manager",
-    labelFa: "Department Manager (مدیر دپارتمان)",
-    descEn: "Departmental oversight, request approvals, and team management",
-    descFa: "تأیید درخواست‌های دپارتمان و نظارت بر پرسنل زیرمجموعه",
-    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
-    iconBg: "bg-purple-600",
-    icon: Users,
-  },
-  {
-    value: "engineer",
-    labelEn: "Engineer",
-    labelFa: "Engineer (مهندس)",
-    descEn: "Specialized engineering tools, assigned projects, and technical workflows",
-    descFa: "دسترسی تخصصی به ماژول‌های فنی، پروژه‌ها و کارتابل مهندسی",
-    badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
-    iconBg: "bg-sky-600",
-    icon: Briefcase,
-  },
-  {
-    value: "staff",
-    labelEn: "Staff",
-    labelFa: "Staff (پرسنل / کارمند)",
-    descEn: "Operational staff access to assigned daily tasks and documents",
-    descFa: "دسترسی به وظایف اداری، کارتابل روزمره و مستندات",
-    badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-    iconBg: "bg-emerald-600",
-    icon: Building,
-  },
-  {
-    value: "customer",
-    labelEn: "Client",
-    labelFa: "Client (مشتری / کارفرما)",
-    descEn: "External client portal to view project milestones and communication",
-    descFa: "مشاهده وضعیت پروژه‌ها، تحویل سفارش‌ها و مکاتبات",
-    badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
-    iconBg: "bg-amber-500",
-    icon: UserCheck,
-  },
-  {
-    value: "user",
-    labelEn: "standard user",
-    labelFa: "standard user (کاربر استاندارد)",
-    descEn: "Default role with basic access and public modules (Knowledge & Media)",
-    descFa: "نقش پیش‌فرض سیستم با دسترسی پایه و باز بودن خودکار ماژول‌های دانش و رسانه",
-    badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
-    iconBg: "bg-slate-600",
-    icon: KeyRound,
-  },
-];
+    {
+      value: "superadmin",
+      labelEn: "Super Admin",
+      labelFa: "Super Admin (مدیر ارشد)",
+      descEn: "Full root access to entire system and role configurations",
+      descFa: "دسترسی نامحدود و کامل به تمام بخش‌ها، تنظیمات رول‌ها و سیستم",
+      badgeClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/35 font-bold",
+      iconBg: "bg-rose-600",
+      icon: ShieldCheck,
+    },
+    {
+      value: "admin",
+      labelEn: "System Admin",
+      labelFa: "System Admin (مدیر سیستم)",
+      descEn: "Technical administrator, manages personnel, requests and module access",
+      descFa: "مدیریت فنی، نظارت بر پرسنل، درخواست‌ها و تخصیص ماژول‌ها",
+      badgeClass: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35 font-bold",
+      iconBg: "bg-amber-600",
+      icon: Shield,
+    },
+    {
+      value: "office_admin",
+      labelEn: "Office Admin",
+      labelFa: "Office Admin (مدیر اداری)",
+      descEn: "Administrative management, personnel affairs, and employee records",
+      descFa: "مدیریت اداری، کارگزینی، ثبت قراردادها و امور پرسنلی",
+      badgeClass: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
+      iconBg: "bg-teal-600",
+      icon: Building2,
+    },
+    {
+      value: "manager",
+      labelEn: "Department Manager",
+      labelFa: "Department Manager (مدیر دپارتمان)",
+      descEn: "Departmental oversight, request approvals, and team management",
+      descFa: "تأیید درخواست‌های دپارتمان و نظارت بر پرسنل زیرمجموعه",
+      badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25",
+      iconBg: "bg-purple-600",
+      icon: Users,
+    },
+    {
+      value: "engineer",
+      labelEn: "Engineer",
+      labelFa: "Engineer (مهندس)",
+      descEn: "Specialized engineering tools, assigned projects, and technical workflows",
+      descFa: "دسترسی تخصصی به ماژول‌های فنی، پروژه‌ها و کارتابل مهندسی",
+      badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25",
+      iconBg: "bg-sky-600",
+      icon: Briefcase,
+    },
+    {
+      value: "staff",
+      labelEn: "Staff",
+      labelFa: "Staff (پرسنل / کارمند)",
+      descEn: "Operational staff access to assigned daily tasks and documents",
+      descFa: "دسترسی به وظایف اداری، کارتابل روزمره و مستندات",
+      badgeClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+      iconBg: "bg-emerald-600",
+      icon: Building,
+    },
+    {
+      value: "customer",
+      labelEn: "Client",
+      labelFa: "Client (مشتری / کارفرما)",
+      descEn: "External client portal to view project milestones and communication",
+      descFa: "مشاهده وضعیت پروژه‌ها، تحویل سفارش‌ها و مکاتبات",
+      badgeClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+      iconBg: "bg-amber-500",
+      icon: UserCheck,
+    },
+    {
+      value: "user",
+      labelEn: "standard user",
+      labelFa: "standard user (کاربر استاندارد)",
+      descEn: "Default role with basic access and public modules (Knowledge & Media)",
+      descFa: "نقش پیش‌فرض سیستم با دسترسی پایه و باز بودن خودکار ماژول‌های دانش و رسانه",
+      badgeClass: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+      iconBg: "bg-slate-600",
+      icon: KeyRound,
+    },
+  ];
 
 export function AdminUsersTable({
   users,
@@ -805,10 +898,10 @@ export function AdminUsersTable({
   const operatorRoleLabel = currentUser?.role === "superadmin"
     ? (isRtl ? "سوپر ادمین" : "Super Admin")
     : currentUser?.role === "dept_admin"
-    ? (isRtl ? "ادمین دپارتمان" : "Dept Admin")
-    : currentUser?.role === "office_admin"
-    ? (isRtl ? "ادمین اداری" : "Office Admin")
-    : (isRtl ? "ادمین سیستم" : "Admin");
+      ? (isRtl ? "ادمین دپارتمان" : "Dept Admin")
+      : currentUser?.role === "office_admin"
+        ? (isRtl ? "ادمین اداری" : "Office Admin")
+        : (isRtl ? "ادمین سیستم" : "Admin");
 
   // Global search input
   const [globalSearch, setGlobalSearch] = useState("");
@@ -901,7 +994,7 @@ export function AdminUsersTable({
     const updatedUser = { ...targetUser, documents: updatedDocs };
     setUsers(users.map((u) => (u.id === userId ? updatedUser : u)));
     if (selectedUser?.id === userId) setSelectedUser(updatedUser);
-    api.admin.updateUser(userId, updatedUser).catch(() => {});
+    api.admin.updateUser(userId, updatedUser).catch(() => { });
   };
 
   const handleVerifyAllUserDocs = (userId: string) => {
@@ -912,7 +1005,7 @@ export function AdminUsersTable({
     const updatedUser = { ...targetUser, documents: updatedDocs };
     setUsers(users.map((u) => (u.id === userId ? updatedUser : u)));
     if (selectedUser?.id === userId) setSelectedUser(updatedUser);
-    api.admin.updateUser(userId, updatedUser).catch(() => {});
+    api.admin.updateUser(userId, updatedUser).catch(() => { });
     toast.success(isRtl ? "تمامی مدارک پرسنل با موفقیت تأیید شدند." : "All personnel documents verified successfully.");
   };
 
@@ -1358,13 +1451,13 @@ export function AdminUsersTable({
         const rawP = (user.jobTitle || user.jobPosition || "").trim();
         const hasUniqueCode = Boolean(
           user.orgPositionId?.trim() ||
-            user.orgPositionCode?.trim() ||
-            (rawP && resolveOrganizationRole(rawP, user.department)) ||
-            (user.extraPositions || []).some(
-              (ep) =>
-                Boolean(ep?.roleId?.trim() || ep?.roleCode?.trim()) ||
-                Boolean(ep?.position?.trim() && resolveOrganizationRole(ep.position, ep.department))
-            )
+          user.orgPositionCode?.trim() ||
+          (rawP && resolveOrganizationRole(rawP, user.department)) ||
+          (user.extraPositions || []).some(
+            (ep) =>
+              Boolean(ep?.roleId?.trim() || ep?.roleCode?.trim()) ||
+              Boolean(ep?.position?.trim() && resolveOrganizationRole(ep.position, ep.department))
+          )
         );
         if (colFilters.positionFilter === "with_pos" && !hasUniqueCode) return false;
         if (colFilters.positionFilter === "without_pos" && hasUniqueCode) return false;
@@ -1477,8 +1570,8 @@ export function AdminUsersTable({
       }
 
       if (sortState.field === 'directManager' || sortState.field === 'manager') {
-        const mgrA = getLocalizedDirectManagerName((a as any).directManager || a.manager, users, locale);
-        const mgrB = getLocalizedDirectManagerName((b as any).directManager || b.manager, users, locale);
+        const mgrA = getLocalizedDirectManagerName((a as any).directManager || a.manager, users, locale, { targetUser: a, departments: liveDepartments });
+        const mgrB = getLocalizedDirectManagerName((b as any).directManager || b.manager, users, locale, { targetUser: b, departments: liveDepartments });
         const cmp = mgrA.localeCompare(mgrB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
@@ -1572,7 +1665,7 @@ export function AdminUsersTable({
           if (freshUser?.password) {
             setUsers(users.map((u: User) => u.id === userId ? { ...u, password: freshUser.password } : u));
           }
-        }).catch(() => {});
+        }).catch(() => { });
       }
       if (type === 'edit') {
         const u = targetUser || users.find(x => x.id === userId);
@@ -2027,7 +2120,7 @@ export function AdminUsersTable({
             localStorage.setItem("esp_auth_user", JSON.stringify(merged));
             localStorage.setItem("esp-auth-user", JSON.stringify(merged));
           }
-        } catch {}
+        } catch { }
       }
 
       toast.success(t("userInfoUpdatedSuccess"));
@@ -2100,8 +2193,8 @@ export function AdminUsersTable({
                   size="icon-xs"
                   className={cn(
                     "size-5.5 rounded-md p-0 flex items-center justify-center transition-all cursor-pointer outline-none",
-                    isFiltered 
-                      ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90" 
+                    isFiltered
+                      ? "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90"
                       : "text-muted-foreground/50 hover:text-foreground hover:bg-background/80"
                   )}
                   title={t("filterTooltip")}
@@ -2160,7 +2253,7 @@ export function AdminUsersTable({
                 </div>
 
                 {/* Custom Filter Body */}
-                <div 
+                <div
                   className="flex flex-col gap-1.5 max-h-60 overflow-y-auto custom-scrollbar px-2.5 py-1"
                   style={{ scrollbarGutter: 'stable' }}
                 >
@@ -2192,10 +2285,10 @@ export function AdminUsersTable({
 
   return (
     <div className="flex flex-col flex-1 h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-2.5 sm:p-4 lg:p-5 shadow-xs overflow-hidden max-w-[1440px] w-full mx-auto">
-      
+
       {/* ── Top Header & Global Search Bar (Unified in 1 Streamlined Row) ── */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 sm:pb-3.5 border-b border-border/40 shrink-0">
-        
+
         {/* Left Side: Title + Total Count + Search Bar directly beside it */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 flex-1 min-w-0">
           <div className="flex items-center gap-2.5 shrink-0">
@@ -2353,7 +2446,7 @@ export function AdminUsersTable({
 
       {/* ── Summary KPI Metric Cards (اطلاعات کلی پرسنل: فعال، آنلاین، آفلاین، غیرفعال، کل) ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 mt-2.5 sm:mt-3 shrink-0">
-        
+
         {/* 1. پرسنل شاغل (فعال) */}
         <div
           role="button"
@@ -2535,7 +2628,7 @@ export function AdminUsersTable({
         className="flex-1 min-h-0 table-scroll border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate overflow-hidden"
       >
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
-          
+
           {/* Distinct, High-Contrast Table Header */}
           <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-30 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
             <tr>
@@ -2679,17 +2772,17 @@ export function AdminUsersTable({
                         return r !== 'superadmin' && r !== 'admin';
                       })
                       .map(role => (
-                      <label key={role} className="flex items-center gap-2 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
-                        <Checkbox
-                          checked={colFilters.userRoles.includes(role)}
-                          onCheckedChange={() => setColFilters(prev => ({
-                            ...prev,
-                            userRoles: toggleArrayItem(prev.userRoles, role)
-                          }))}
-                        />
-                        <span>{getRoleLabel(role)}</span>
-                      </label>
-                    ))}
+                        <label key={role} className="flex items-center gap-2 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                          <Checkbox
+                            checked={colFilters.userRoles.includes(role)}
+                            onCheckedChange={() => setColFilters(prev => ({
+                              ...prev,
+                              userRoles: toggleArrayItem(prev.userRoles, role)
+                            }))}
+                          />
+                          <span>{getRoleLabel(role)}</span>
+                        </label>
+                      ))}
                   </div>
                 )
               })}
@@ -2701,7 +2794,7 @@ export function AdminUsersTable({
                 align: "center",
                 className: "w-[80px]",
                 isFiltered: false,
-                onClear: () => {},
+                onClear: () => { },
                 children: null,
               })}
 
@@ -3054,7 +3147,7 @@ export function AdminUsersTable({
               const wf = user.workingFormat || { office: 25, factory: 25, mission: 25, leave: 25 };
               const departmentDisplayName = getLocalizedDepartmentName(user.department, locale);
               const jobTitleDisplayName = getLocalizedJobTitle(user.jobTitle || (user as any).jobPosition, user.department, locale, user.orgPositionId);
-              const directManagerDisplayName = getLocalizedDirectManagerName((user as any).directManager || user.manager, users, locale);
+              const directManagerDisplayName = getLocalizedDirectManagerName((user as any).directManager || user.manager, users, locale, { targetUser: user, departments: liveDepartments });
 
               const isAccordionOpen = activeAccordion?.userId === user.id;
               const isTrayOpen = openTrayUserId === user.id;
@@ -3126,1361 +3219,1361 @@ export function AdminUsersTable({
                   key={user.id}
                   className="group/row"
                 >
-                    
-                    {/* ── 1. Main User Data Row ── */}
-                    <tr
-                      onClick={() => {
-                        setSelectedUser(user);
-                        setOpenTrayUserId(prev => prev === user.id ? null : user.id);
-                        if (activeAccordion && activeAccordion.userId !== user.id) {
-                          setActiveAccordion(null);
-                        }
-                      }}
-                      className={cn(
-                        "transition-colors duration-150 group cursor-pointer",
-                        isRowActive
-                          ? "bg-primary/[0.08] dark:bg-primary/20 [&>td]:border-b [&>td]:border-primary/25 dark:[&>td]:border-primary/35 [&>td]:relative [&>td]:z-10"
-                          : "bg-card hover:bg-slate-50/80 dark:hover:bg-slate-800/40 [&>td]:border-b [&>td]:border-border/30"
-                      )}
-                    >
-                      {/* Column 1: User (خط اول: نام بولد / خط دوم: مدرک تحصیلی) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle">
-                        <div className="flex items-center gap-2.5">
-                          {/* Avatar with unclipped location tag (ring removed) */}
-                          <div className="relative size-9 shrink-0 rounded-full flex items-center justify-center">
-                            {user.avatar || (user as any).photoUrl || (user as any).imageUrl ? (
-                              <img
-                                src={user.avatar || (user as any).photoUrl || (user as any).imageUrl}
-                                alt={userDisplayName}
-                                className="size-full rounded-full object-cover select-none shadow-xs border border-white/20 dark:border-white/10"
-                              />
-                            ) : (
-                              <div 
-                                className="size-full rounded-full flex items-center justify-center select-none shadow-xs text-white font-bold text-xs border border-white/20 dark:border-white/10"
-                                style={{ backgroundColor: avatarBg }}
-                              >
-                                <span className="leading-none">{userInitial}</span>
-                              </div>
-                            )}
-                            <span
-                              className={cn(
-                                "absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-background z-[1] pointer-events-none shadow-2xs transition-all flex items-center justify-center",
-                                avatarStatusBadge.colorClass
-                              )}
-                              title={avatarStatusBadge.tooltip}
+
+                  {/* ── 1. Main User Data Row ── */}
+                  <tr
+                    onClick={() => {
+                      setSelectedUser(user);
+                      setOpenTrayUserId(prev => prev === user.id ? null : user.id);
+                      if (activeAccordion && activeAccordion.userId !== user.id) {
+                        setActiveAccordion(null);
+                      }
+                    }}
+                    className={cn(
+                      "transition-colors duration-150 group cursor-pointer",
+                      isRowActive
+                        ? "bg-primary/[0.08] dark:bg-primary/20 [&>td]:border-b [&>td]:border-primary/25 dark:[&>td]:border-primary/35 [&>td]:relative [&>td]:z-10"
+                        : "bg-card hover:bg-slate-50/80 dark:hover:bg-slate-800/40 [&>td]:border-b [&>td]:border-border/30"
+                    )}
+                  >
+                    {/* Column 1: User (خط اول: نام بولد / خط دوم: مدرک تحصیلی) */}
+                    <td className="py-2.5 px-2.5 text-start align-middle">
+                      <div className="flex items-center gap-2.5">
+                        {/* Avatar with unclipped location tag (ring removed) */}
+                        <div className="relative size-9 shrink-0 rounded-full flex items-center justify-center">
+                          {user.avatar || (user as any).photoUrl || (user as any).imageUrl ? (
+                            <img
+                              src={user.avatar || (user as any).photoUrl || (user as any).imageUrl}
+                              alt={userDisplayName}
+                              className="size-full rounded-full object-cover select-none shadow-xs border border-white/20 dark:border-white/10"
+                            />
+                          ) : (
+                            <div
+                              className="size-full rounded-full flex items-center justify-center select-none shadow-xs text-white font-bold text-xs border border-white/20 dark:border-white/10"
+                              style={{ backgroundColor: avatarBg }}
                             >
-                              {avatarStatusBadge.isOnline && (
-                                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
-                              )}
-                            </span>
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
-                              {userDisplayName}
-                            </span>
-                            {(() => {
-                              const rawPos = (user.jobTitle || user.jobPosition || "").trim();
-                              const extraList = Array.isArray(user.extraPositions) ? user.extraPositions : [];
-                              const primaryRole = user.orgPositionId?.trim()
-                                ? getOrganizationRoleByIdOrCode(user.orgPositionId)
-                                : rawPos
+                              <span className="leading-none">{userInitial}</span>
+                            </div>
+                          )}
+                          <span
+                            className={cn(
+                              "absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-background z-[1] pointer-events-none shadow-2xs transition-all flex items-center justify-center",
+                              avatarStatusBadge.colorClass
+                            )}
+                            title={avatarStatusBadge.tooltip}
+                          >
+                            {avatarStatusBadge.isOnline && (
+                              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-bold text-xs text-foreground truncate max-w-[160px] leading-snug">
+                            {userDisplayName}
+                          </span>
+                          {(() => {
+                            const rawPos = (user.jobTitle || user.jobPosition || "").trim();
+                            const extraList = Array.isArray(user.extraPositions) ? user.extraPositions : [];
+                            const primaryRole = user.orgPositionId?.trim()
+                              ? getOrganizationRoleByIdOrCode(user.orgPositionId)
+                              : rawPos
                                 ? resolveOrganizationRole(rawPos, user.department)
                                 : undefined;
 
-                              const allRoleLabels = Array.from(
-                                new Set(
-                                  [
-                                    ...(primaryRole ? [isRtl ? primaryRole.titleFa : primaryRole.titleEn] : []),
-                                    ...extraList
-                                      .map((ep) => {
-                                        const r = ep?.roleId?.trim()
-                                          ? getOrganizationRoleByIdOrCode(ep.roleId)
-                                          : ep?.position?.trim()
+                            const allRoleLabels = Array.from(
+                              new Set(
+                                [
+                                  ...(primaryRole ? [isRtl ? primaryRole.titleFa : primaryRole.titleEn] : []),
+                                  ...extraList
+                                    .map((ep) => {
+                                      const r = ep?.roleId?.trim()
+                                        ? getOrganizationRoleByIdOrCode(ep.roleId)
+                                        : ep?.position?.trim()
                                           ? resolveOrganizationRole(ep.position, ep.department)
                                           : undefined;
-                                        return r ? (isRtl ? r.titleFa : r.titleEn) : "";
-                                      })
-                                      .filter(Boolean),
-                                  ].filter((lbl) => lbl && lbl !== "-")
-                                )
-                              );
+                                      return r ? (isRtl ? r.titleFa : r.titleEn) : "";
+                                    })
+                                    .filter(Boolean),
+                                ].filter((lbl) => lbl && lbl !== "-")
+                              )
+                            );
 
-                              if (allRoleLabels.length === 0) {
-                                return (
-                                  <span
-                                    title={
-                                      rawPos
-                                        ? isRtl
-                                          ? `بدون کد یکتا (عنوان قبلی: ${rawPos})`
-                                          : `No unique org code (legacy: ${rawPos})`
-                                        : isRtl
-                                        ? "بدون سمت"
-                                        : "No Position"
-                                    }
-                                    className="inline-flex items-center self-start text-[10px] font-medium text-amber-700/80 dark:text-amber-300/80 mt-0.5 select-none"
-                                  >
-                                    {isRtl ? "بدون سمت" : "No Position"}
-                                  </span>
-                                );
-                              }
-                              const combinedRolesText = allRoleLabels.join(" / ");
+                            if (allRoleLabels.length === 0) {
                               return (
                                 <span
-                                  className="text-start text-[11px] text-muted-foreground truncate max-w-[185px] font-normal leading-tight mt-0.5"
-                                  title={combinedRolesText}
+                                  title={
+                                    rawPos
+                                      ? isRtl
+                                        ? `بدون کد یکتا (عنوان قبلی: ${rawPos})`
+                                        : `No unique org code (legacy: ${rawPos})`
+                                      : isRtl
+                                        ? "بدون سمت"
+                                        : "No Position"
+                                  }
+                                  className="inline-flex items-center self-start text-[10px] font-medium text-amber-700/80 dark:text-amber-300/80 mt-0.5 select-none"
                                 >
-                                  {combinedRolesText}
+                                  {isRtl ? "بدون سمت" : "No Position"}
                                 </span>
                               );
-                            })()}
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Column 2: Personnel Code (شماره پرسنلی) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[80px]">
-                        {((user as any).personnelCode || user.employeeId) ? (
-                          <span 
-                            className={cn(
-                              "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
-                              isRtl && "fa-num"
-                            )}
-                            dir="ltr"
-                          >
-                            {(user as any).personnelCode || user.employeeId}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-muted-foreground/40 font-mono">-</span>
-                        )}
-                      </td>
-
-                      {/* Column 3: EXT (داخلی) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
-                        {(() => {
-                          const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
-                          const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
-                          if (hasExt) {
+                            }
+                            const combinedRolesText = allRoleLabels.join(" / ");
                             return (
-                              <span 
-                                className={cn(
-                                  "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
-                                  isRtl && "fa-num"
-                                )}
-                                dir="ltr"
+                              <span
+                                className="text-start text-[11px] text-muted-foreground truncate max-w-[185px] font-normal leading-tight mt-0.5"
+                                title={combinedRolesText}
                               >
-                                {rawExt}
+                                {combinedRolesText}
                               </span>
-                            );
-                          }
-                          return (
-                            <span className="text-[10px] text-muted-foreground/60 font-medium">
-                              {isRtl ? "ندارد" : "None"}
-                            </span>
-                          );
-                        })()}
-                      </td>
-
-                      {/* Column 4: Contract Type (نوع قرارداد) */}
-                      <td className="py-2.5 px-2 text-start align-middle w-[95px]">
-                        {(() => {
-                          const contractKey = normalizeContractTypeKey(user.contractType);
-                          const opt = CONTRACT_TYPE_OPTIONS.find(o => o.key === contractKey) || CONTRACT_TYPE_OPTIONS[0];
-                          const displayLabel = isRtl ? opt.labelFa : opt.labelEn;
-                          return (
-                            <span
-                              className={cn(
-                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
-                                opt.badgeClass
-                              )}
-                              title={displayLabel}
-                            >
-                              <span className="truncate">{displayLabel}</span>
-                            </span>
-                          );
-                        })()}
-                      </td>
-
-                      {/* Column 5: Direct Manager & Department (بالا اسم مدیر و زیرش دپارتمان) */}
-                      <td className="py-2.5 px-2.5 text-start align-middle w-[130px]">
-                        <div className="flex flex-col min-w-0">
-                          <span 
-                            className="text-xs font-bold text-foreground truncate max-w-[135px] leading-snug" 
-                            title={directManagerDisplayName}
-                          >
-                            {directManagerDisplayName}
-                          </span>
-                          <span 
-                            className="text-[10px] font-medium text-muted-foreground truncate max-w-[135px] leading-tight mt-0.5" 
-                            title={departmentDisplayName}
-                          >
-                            {departmentDisplayName}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Column 6: Location (لوکیشن: کارخانه و دفتر - فشرده و کم‌عرض) */}
-                      <td className="py-2.5 px-1.5 text-start align-middle w-[75px]">
-                        {(() => {
-                          const locKey = getSimplifiedLocationKey(user.workLocation);
-                          const isFactory = locKey === "factory";
-                          const displayLabel = isFactory 
-                            ? (isRtl ? "کارخانه" : "Factory") 
-                            : (isRtl ? "دفتر" : "Office");
-                          const badgeClass = isFactory
-                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
-                            : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25";
-
-                          return (
-                            <span
-                              className={cn(
-                                "inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold border shadow-2xs select-none truncate max-w-[70px]",
-                                badgeClass
-                              )}
-                              title={displayLabel}
-                            >
-                              <span className="truncate">{displayLabel}</span>
-                            </span>
-                          );
-                        })()}
-                      </td>
-
-                      {/* Column 7: Contact (تلفن و ایمیل) */}
-                      <td className="py-2.5 px-2 text-start align-middle w-[145px]">
-                        <div className="flex flex-col items-start text-start min-w-0" dir="ltr">
-                          {(() => {
-                            const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
-                            const hasValidPhone = formattedPhone !== "-";
-                            const emailDisplay = formatCorporateEmailDisplay(user.email, isRtl);
-
-                            return (
-                              <>
-                                {hasValidPhone ? (
-                                  <span
-                                    className="text-xs font-semibold text-foreground tracking-normal select-all leading-snug"
-                                    title={formattedPhone}
-                                  >
-                                    {formattedPhone}
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] text-muted-foreground/60 italic font-normal leading-snug">
-                                    {isRtl ? "بدون شماره تماس" : "No Phone Number"}
-                                  </span>
-                                )}
-
-                                {!emailDisplay.isPlaceholder ? (
-                                  <a
-                                    href={`mailto:${user.email}`}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[145px] font-normal leading-tight mt-0.5"
-                                    title={user.email}
-                                  >
-                                    {user.email}
-                                  </a>
-                                ) : (
-                                  <span
-                                    className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[145px]"
-                                    title={emailDisplay.displayText}
-                                  >
-                                    {emailDisplay.displayText}
-                                  </span>
-                                )}
-                              </>
                             );
                           })()}
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Column 8: Tenure (روزهای سابقه) */}
-                      <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
-                        <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
-                          {user.daysInCompany || 0}
-                        </span>
-                      </td>
-
-                      {/* Column 9: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
-                      <td className="py-2.5 px-2 text-start align-middle w-[95px]">
-                        {(() => {
-                          const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
-                          if (isInactive) {
-                            return (
-                              <div className="flex items-center">
-                                <span
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 select-none shadow-2xs"
-                                  title={isRtl ? "پرسنل غیرفعال / خاتمه همکاری" : "Terminated / Inactive Staff"}
-                                >
-                                  <span className="size-2 rounded-full bg-rose-500 shrink-0" />
-                                  <span>{isRtl ? "قطع همکاری" : "Inactive"}</span>
-                                </span>
-                              </div>
-                            );
-                          }
-
-                          const isCurrent = checkIsCurrentUser(user);
-                          const isOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
-
-                          return (
-                            <div className="flex flex-col items-start gap-0.5">
-                              {isOnline ? (
-                                <>
-                                  <span
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-2xs select-none"
-                                    title={isRtl ? "کاربر هم‌اکنون در سامانه آنلاین و فعال است" : "User is active and online in the system"}
-                                  >
-                                    <span className="relative flex size-2 shrink-0">
-                                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                                      <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
-                                    </span>
-                                    <span>{t("online")}</span>
-                                  </span>
-                                  <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 fa-num ps-1">
-                                    {formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)}
-                                  </span>
-                                </>
-                              ) : (
-                                <>
-                                  <span
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-muted/70 text-muted-foreground border border-border/60 select-none"
-                                    title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
-                                  >
-                                    <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
-                                    <span>{t("offline")}</span>
-                                  </span>
-                                  {user.lastSeenAt && (
-                                    <span className="text-[10px] text-muted-foreground/80 fa-num ps-1">
-                                      {formatLastSeen(user.lastSeenAt, isRtl)}
-                                    </span>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </td>
-                    </tr>
-
-                    {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
-                    <tr className="border-0 relative z-0">
-                      <td colSpan={9} className="p-0 border-0">
-                        <div 
+                    {/* Column 2: Personnel Code (شماره پرسنلی) */}
+                    <td className="py-2.5 px-1.5 text-center align-middle w-[80px]">
+                      {((user as any).personnelCode || user.employeeId) ? (
+                        <span
                           className={cn(
-                            "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-                            isAccordionOpen || isTrayOpen
-                              ? "grid-rows-[1fr] opacity-100" 
-                              : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                            "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
+                            isRtl && "fa-num"
                           )}
+                          dir="ltr"
                         >
-                          <div className="overflow-hidden min-h-0">
-                            <div 
+                          {(user as any).personnelCode || user.employeeId}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/40 font-mono">-</span>
+                      )}
+                    </td>
+
+                    {/* Column 3: EXT (داخلی) */}
+                    <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
+                      {(() => {
+                        const rawExt = user.extensionNumber ? String(user.extensionNumber).trim() : "";
+                        const hasExt = Boolean(rawExt && rawExt !== "--" && rawExt !== "-" && rawExt.toLowerCase() !== "null" && rawExt.toLowerCase() !== "none");
+                        if (hasExt) {
+                          return (
+                            <span
                               className={cn(
-                                "w-full flex flex-col px-3 sm:px-4 relative",
-                                isRtl ? "items-end" : "items-start",
-                                isAccordionOpen ? "pb-4" : "pb-2.5"
-                              )} 
+                                "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
+                                isRtl && "fa-num"
+                              )}
                               dir="ltr"
                             >
-                              {/* ── Fixed Continuous Bottom Shadow across the whole row ── */}
-                              <div className="w-full h-1.5 bg-gradient-to-b from-slate-900/[0.06] dark:from-black/30 to-transparent pointer-events-none absolute top-0 inset-x-0 z-10" />
+                              {rawExt}
+                            </span>
+                          );
+                        }
+                        return (
+                          <span className="text-[10px] text-muted-foreground/60 font-medium">
+                            {isRtl ? "ندارد" : "None"}
+                          </span>
+                        );
+                      })()}
+                    </td>
 
-                          {/* ── A. Content Container on Top (فول واید هم‌اندازه سطر، بدون فیلت در بالا) ── */}
-                          <AnimatePresence initial={false}>
-                            {isAccordionOpen && activeAccordion && (
-                              <TableAccordionPanel
-                                key={`acc-panel-${user.id}`}
-                                activeType={activeAccordion.type}
-                                isRtl={isRtl}
+                    {/* Column 4: Contract Type (نوع قرارداد) */}
+                    <td className="py-2.5 px-2 text-start align-middle w-[95px]">
+                      {(() => {
+                        const contractKey = normalizeContractTypeKey(user.contractType);
+                        const opt = CONTRACT_TYPE_OPTIONS.find(o => o.key === contractKey) || CONTRACT_TYPE_OPTIONS[0];
+                        const displayLabel = isRtl ? opt.labelFa : opt.labelEn;
+                        return (
+                          <span
+                            className={cn(
+                              "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
+                              opt.badgeClass
+                            )}
+                            title={displayLabel}
+                          >
+                            <span className="truncate">{displayLabel}</span>
+                          </span>
+                        );
+                      })()}
+                    </td>
+
+                    {/* Column 5: Direct Manager & Department (بالا اسم مدیر و زیرش دپارتمان) */}
+                    <td className="py-2.5 px-2.5 text-start align-middle w-[130px]">
+                      <div className="flex flex-col min-w-0">
+                        <span
+                          className="text-xs font-bold text-foreground truncate max-w-[135px] leading-snug"
+                          title={directManagerDisplayName}
+                        >
+                          {directManagerDisplayName}
+                        </span>
+                        <span
+                          className="text-[10px] font-medium text-muted-foreground truncate max-w-[135px] leading-tight mt-0.5"
+                          title={departmentDisplayName}
+                        >
+                          {departmentDisplayName}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Column 6: Location (لوکیشن: کارخانه و دفتر - فشرده و کم‌عرض) */}
+                    <td className="py-2.5 px-1.5 text-start align-middle w-[75px]">
+                      {(() => {
+                        const locKey = getSimplifiedLocationKey(user.workLocation);
+                        const isFactory = locKey === "factory";
+                        const displayLabel = isFactory
+                          ? (isRtl ? "کارخانه" : "Factory")
+                          : (isRtl ? "دفتر" : "Office");
+                        const badgeClass = isFactory
+                          ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                          : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25";
+
+                        return (
+                          <span
+                            className={cn(
+                              "inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold border shadow-2xs select-none truncate max-w-[70px]",
+                              badgeClass
+                            )}
+                            title={displayLabel}
+                          >
+                            <span className="truncate">{displayLabel}</span>
+                          </span>
+                        );
+                      })()}
+                    </td>
+
+                    {/* Column 7: Contact (تلفن و ایمیل) */}
+                    <td className="py-2.5 px-2 text-start align-middle w-[145px]">
+                      <div className="flex flex-col items-start text-start min-w-0" dir="ltr">
+                        {(() => {
+                          const formattedPhone = formatPhoneNumber(user.phone || user.mobile);
+                          const hasValidPhone = formattedPhone !== "-";
+                          const emailDisplay = formatCorporateEmailDisplay(user.email, isRtl);
+
+                          return (
+                            <>
+                              {hasValidPhone ? (
+                                <span
+                                  className="text-xs font-semibold text-foreground tracking-normal select-all leading-snug"
+                                  title={formattedPhone}
+                                >
+                                  {formattedPhone}
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground/60 italic font-normal leading-snug">
+                                  {isRtl ? "بدون شماره تماس" : "No Phone Number"}
+                                </span>
+                              )}
+
+                              {!emailDisplay.isPlaceholder ? (
+                                <a
+                                  href={`mailto:${user.email}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="text-[11px] text-muted-foreground hover:text-primary transition-colors truncate max-w-[145px] font-normal leading-tight mt-0.5"
+                                  title={user.email}
+                                >
+                                  {user.email}
+                                </a>
+                              ) : (
+                                <span
+                                  className="text-[10px] text-muted-foreground/70 font-normal italic leading-tight mt-0.5 truncate max-w-[145px]"
+                                  title={emailDisplay.displayText}
+                                >
+                                  {emailDisplay.displayText}
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
+                      </div>
+                    </td>
+
+                    {/* Column 8: Tenure (روزهای سابقه) */}
+                    <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
+                      <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
+                        {user.daysInCompany || 0}
+                      </span>
+                    </td>
+
+                    {/* Column 9: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
+                    <td className="py-2.5 px-2 text-start align-middle w-[95px]">
+                      {(() => {
+                        const isInactive = user.accountStatus === 'inactive' || user.employmentStatus === 'قطع همکاری';
+                        if (isInactive) {
+                          return (
+                            <div className="flex items-center">
+                              <span
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 select-none shadow-2xs"
+                                title={isRtl ? "پرسنل غیرفعال / خاتمه همکاری" : "Terminated / Inactive Staff"}
                               >
-                                {/* ── Mode A: Categorized View & Edit Dossier with Icon Tabs & Comboboxes ── */}
-                                {activeAccordion.type === 'view' && (
-                                  <AdminUserDossierPanel
-                                    user={user}
-                                    allUsers={users}
-                                    onUserUpdated={(updatedUser) => {
-                                      setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
-                                      if (selectedUser?.id === updatedUser.id) {
-                                        setSelectedUser(updatedUser);
-                                      }
-                                    }}
-                                    onClose={() => setActiveAccordion(null)}
-                                  />
+                                <span className="size-2 rounded-full bg-rose-500 shrink-0" />
+                                <span>{isRtl ? "قطع همکاری" : "Inactive"}</span>
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        const isCurrent = checkIsCurrentUser(user);
+                        const isOnline = isCurrent || user.status === 'online' || Boolean(user.isOnline);
+
+                        return (
+                          <div className="flex flex-col items-start gap-0.5">
+                            {isOnline ? (
+                              <>
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-2xs select-none"
+                                  title={isRtl ? "کاربر هم‌اکنون در سامانه آنلاین و فعال است" : "User is active and online in the system"}
+                                >
+                                  <span className="relative flex size-2 shrink-0">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                    <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
+                                  </span>
+                                  <span>{t("online")}</span>
+                                </span>
+                                <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 fa-num ps-1">
+                                  {formatOnlineDuration(user.onlineSince || user.lastSeenAt, isRtl)}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-muted/70 text-muted-foreground border border-border/60 select-none"
+                                  title={user.lastSeenAt ? (isRtl ? `آخرین فعالیت: ${formatLastSeen(user.lastSeenAt, isRtl)}` : `Last active: ${formatLastSeen(user.lastSeenAt, isRtl)}`) : undefined}
+                                >
+                                  <span className="size-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
+                                  <span>{t("offline")}</span>
+                                </span>
+                                {user.lastSeenAt && (
+                                  <span className="text-[10px] text-muted-foreground/80 fa-num ps-1">
+                                    {formatLastSeen(user.lastSeenAt, isRtl)}
+                                  </span>
                                 )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </td>
+                  </tr>
 
-                                {/* ── Mode B: Change Password & Resend Credentials (تغییر رمز عبور و ارسال رمز فعلی) ── */}
-                                {activeAccordion.type === 'password' && (
-                                  <div className="flex flex-col gap-3.5">
-                                    {/* Header */}
-                                    <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
-                                      <div className="flex items-center gap-2.5">
-                                        <div className="size-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
-                                          <KeyRound size={17} />
-                                        </div>
-                                        <div>
-                                          <h4 className="text-xs font-bold text-foreground">
-                                            {isRtl ? "مدیریت و بازنشانی رمز عبور" : "Password Management"} — {userDisplayName}
-                                          </h4>
-                                          <p className="text-[10px] text-muted-foreground mt-0.5">
-                                            {isRtl ? "مشاهده رمز فعلی، ارسال به ایمیل کاربر در قالب سازمانی و یا تعیین رمز جدید" : "View current credentials, dispatch corporate email, or set a new password"}
-                                          </p>
-                                        </div>
-                                      </div>
-                                      <Button 
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        onClick={() => setActiveAccordion(null)}
-                                        className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
-                                        title={t("cancel")}
-                                        aria-label={t("cancel")}
-                                      >
-                                        <X size={15} />
-                                      </Button>
-                                    </div>
+                  {/* ── 2. Paper Pull-out & Folder Tab (سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
+                  <tr className="border-0 relative z-0">
+                    <td colSpan={9} className="p-0 border-0">
+                      <div
+                        className={cn(
+                          "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                          isAccordionOpen || isTrayOpen
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                        )}
+                      >
+                        <div className="overflow-hidden min-h-0">
+                          <div
+                            className={cn(
+                              "w-full flex flex-col px-3 sm:px-4 relative",
+                              isRtl ? "items-end" : "items-start",
+                              isAccordionOpen ? "pb-4" : "pb-2.5"
+                            )}
+                            dir="ltr"
+                          >
+                            {/* ── Fixed Continuous Bottom Shadow across the whole row ── */}
+                            <div className="w-full h-1.5 bg-gradient-to-b from-slate-900/[0.06] dark:from-black/30 to-transparent pointer-events-none absolute top-0 inset-x-0 z-10" />
 
-                                    {/* Section 1: Hashed Password Security Banner & Fresh Credentials Dispatch */}
-                                    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
-                                      <div className="flex items-center gap-3 min-w-0">
-                                        <div className="size-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
-                                          <ShieldCheck size={18} />
-                                        </div>
-                                        <div className="min-w-0">
-                                          <span className="text-[11px] font-bold text-foreground block">
-                                            {isRtl ? "امنیت رمز عبور: محافظت با استاندارد هش یک‌طرفه (Hashed)" : "Password Security: Protected by one-way secure hash"}
-                                          </span>
-                                          <span className="text-[10px] text-muted-foreground block mt-0.5 leading-tight">
-                                            {isRtl
-                                              ? isPlaceholderOrMissingEmail(user.email)
-                                                ? "برای این کاربر ایمیل سازمانی ثبت نشده است؛ در صورت نیاز ابتدا ایمیل سازمانی کاربر را در پرونده پرسنلی ثبت نمایید."
-                                                : `برای ورود کاربر به سامانه، می‌توانید مستقیماً یک رمز عبور جدید امن صادر و به ایمیل سازمانی وی (${user.email}) ارسال نمایید.`
-                                              : isPlaceholderOrMissingEmail(user.email)
-                                                ? "No corporate email registered for this user."
-                                                : `You can generate and email a fresh secure password to ${user.email}.`}
-                                          </span>
-                                        </div>
-                                      </div>
+                            {/* ── A. Content Container on Top (فول واید هم‌اندازه سطر، بدون فیلت در بالا) ── */}
+                            <AnimatePresence initial={false}>
+                              {isAccordionOpen && activeAccordion && (
+                                <TableAccordionPanel
+                                  key={`acc-panel-${user.id}`}
+                                  activeType={activeAccordion.type}
+                                  isRtl={isRtl}
+                                >
+                                  {/* ── Mode A: Categorized View & Edit Dossier with Icon Tabs & Comboboxes ── */}
+                                  {activeAccordion.type === 'view' && (
+                                    <AdminUserDossierPanel
+                                      user={user}
+                                      allUsers={users}
+                                      onUserUpdated={(updatedUser) => {
+                                        setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+                                        if (selectedUser?.id === updatedUser.id) {
+                                          setSelectedUser(updatedUser);
+                                        }
+                                      }}
+                                      onClose={() => setActiveAccordion(null)}
+                                    />
+                                  )}
 
-                                      <Button
-                                        type="button"
-                                        variant="default"
-                                        size="sm"
-                                        onClick={() => handleSendCurrentPassword(user.id)}
-                                        disabled={isSendingCurrentPassword || isSavingPassword}
-                                        className="h-9 px-4 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-2 cursor-pointer shrink-0 w-full sm:w-auto shadow-xs transition-all"
-                                      >
-                                        {isSendingCurrentPassword ? (
-                                          <Loader2 size={14} className="animate-spin text-white" />
-                                        ) : (
-                                          <Mail size={14} className="text-white" />
-                                        )}
-                                        <span>
-                                          {isSendingCurrentPassword
-                                            ? (isRtl ? "در حال ایجاد و ارسال..." : "Generating & Sending...")
-                                            : (isRtl ? "ریست و ارسال رمز جدید به ایمیل کاربر" : "Reset & Email New Password")}
-                                        </span>
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-
-                                {/* ── Mode C: Quick Edit User Info (ویرایش مشخصات با استفاده از کامپوننت‌های پروژه) ── */}
-                                {activeAccordion.type === 'edit' && (
-                                  <div className="flex flex-col gap-3.5">
-                                    <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
-                                      <div className="flex items-center gap-2.5">
-                                        <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
-                                          <Edit2 size={16} />
-                                        </div>
-                                        <div>
-                                          <h4 className="text-xs font-bold text-foreground">
-                                            {t("editUserInfo")} - {user.name}
-                                          </h4>
-                                          <p className="text-[10px] text-muted-foreground mt-0.5">
-                                            {t("editUserDesc")}
-                                          </p>
-                                        </div>
-                                      </div>
-                                      <Button 
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        onClick={() => setActiveAccordion(null)}
-                                        className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
-                                        title={t("cancel")}
-                                        aria-label={t("cancel")}
-                                      >
-                                        <X size={15} />
-                                      </Button>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "نام انگلیسی (First Name)" : "First Name"}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.firstName || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, firstName: e.target.value }))}
-                                          dir="ltr"
-                                          placeholder="e.g. Morteza"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "نام خانوادگی انگلیسی (Last Name)" : "Last Name"}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.lastName || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, lastName: e.target.value }))}
-                                          dir="ltr"
-                                          placeholder="e.g. Shafiee"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "نام فارسی" : "First Name (FA)"}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.firstNameFa || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, firstNameFa: e.target.value }))}
-                                          placeholder="مثلاً مرتضی"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "نام خانوادگی فارسی" : "Last Name (FA)"}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.lastNameFa || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, lastNameFa: e.target.value }))}
-                                          placeholder="مثلاً شفیعی"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {t("email")}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.email || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, email: e.target.value }))}
-                                          dir="ltr"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {t("phoneLabel")}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.phone || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, phone: e.target.value }))}
-                                          dir="ltr"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "شماره داخلی (EXT)" : "Extension (EXT)"}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.extensionNumber || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, extensionNumber: e.target.value }))}
-                                          dir="ltr"
-                                          placeholder="101"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "حقوق ماهیانه (ریال)" : "Monthly Salary (IRR)"}
-                                        </Label>
-                                        <Input
-                                          type="number"
-                                          value={editFormData.salary || 0}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, salary: Number(e.target.value) }))}
-                                          dir="ltr"
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {t("department")}
-                                        </Label>
-                                        <Combobox
-                                          options={departmentOptions}
-                                          value={editFormData.department || "engineering"}
-                                          onChange={(val) => setEditFormData(prev => ({ ...prev, department: val }))}
-                                          allowClear={false}
-                                          size="sm"
-                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {t("role")}
-                                        </Label>
-                                        <Combobox
-                                          options={roleOptions}
-                                          value={editFormData.role || "user"}
-                                          onChange={(val) => setEditFormData(prev => ({ ...prev, role: val as any }))}
-                                          allowClear={false}
-                                          size="sm"
-                                          disabled={!canEditModuleAccess}
-                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5 sm:col-span-2">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {t("jobTitle")}
-                                        </Label>
-                                        <Input
-                                          value={editFormData.jobTitle || ""}
-                                          onChange={(e) => setEditFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
-                                          className="h-8.5 text-xs bg-background rounded-xl border-border/50"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "محل کار" : "Work Location"}
-                                        </Label>
-                                        <Combobox
-                                          options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                                          value={getSimplifiedLocationKey(editFormData.workLocation)}
-                                          onChange={(val) => setEditFormData(prev => ({ ...prev, workLocation: val }))}
-                                          allowClear={false}
-                                          size="sm"
-                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                        />
-                                      </div>
-
-                                      <div className="space-y-1.5">
-                                        <Label className="text-xs font-medium text-foreground">
-                                          {isRtl ? "نوع قرارداد" : "Contract Type"}
-                                        </Label>
-                                        <Combobox
-                                          options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
-                                          value={normalizeContractType(editFormData.contractType)}
-                                          onChange={(val) => setEditFormData(prev => ({ ...prev, contractType: val }))}
-                                          allowClear={false}
-                                          size="sm"
-                                          triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
-                                        />
-                                      </div>
-                                    </div>
-
-                                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setActiveAccordion(null)}
-                                        className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                                      >
-                                        {t("cancel")}
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        onClick={() => handleSaveEdit(user.id)}
-                                        className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs transition-colors"
-                                      >
-                                        {t("save")}
-                                      </Button>
-                                    </div>
-                                  </div>
-                                )}
-
-                                {/* ── Mode R: Role Assignment (تعیین رول - منحصراً سوپر ادمین) ── */}
-                                {activeAccordion.type === 'role' && (() => {
-                                  const currentRoleObj = ORDERED_ROLES.find(r => r.value === (user.role || 'user')) || ORDERED_ROLES[7];
-                                  return (
+                                  {/* ── Mode B: Change Password & Resend Credentials (تغییر رمز عبور و ارسال رمز فعلی) ── */}
+                                  {activeAccordion.type === 'password' && (
                                     <div className="flex flex-col gap-3.5">
+                                      {/* Header */}
                                       <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
                                         <div className="flex items-center gap-2.5">
-                                          <div className="size-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
-                                            <UserCog size={18} />
+                                          <div className="size-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                                            <KeyRound size={17} />
                                           </div>
                                           <div>
-                                            <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
-                                              <span>{isRtl ? "تعیین رول و سطح دسترسی سازمانی" : "Role Assignment & Organization Scope"}</span>
-                                              <span className="text-[11px] font-normal text-muted-foreground">({user.name})</span>
+                                            <h4 className="text-xs font-bold text-foreground">
+                                              {isRtl ? "مدیریت و بازنشانی رمز عبور" : "Password Management"} — {userDisplayName}
                                             </h4>
                                             <p className="text-[10px] text-muted-foreground mt-0.5">
-                                              {isRtl
-                                                ? "تعیین رول فقط توسط مدیر ارشد سیستم (Super Admin) قابل تغییر است و برای بقیه قفل است."
-                                                : "Role assignment is strictly restricted to Super Admin and locked for other roles."}
+                                              {isRtl ? "مشاهده رمز فعلی، ارسال به ایمیل کاربر در قالب سازمانی و یا تعیین رمز جدید" : "View current credentials, dispatch corporate email, or set a new password"}
                                             </p>
                                           </div>
                                         </div>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-xs"
+                                          onClick={() => setActiveAccordion(null)}
+                                          className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
+                                          title={t("cancel")}
+                                          aria-label={t("cancel")}
+                                        >
+                                          <X size={15} />
+                                        </Button>
+                                      </div>
 
-                                        <div className="flex items-center gap-2">
-                                          {!isSuperAdmin && (
-                                            <Badge variant="outline" className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 gap-1">
-                                              <Lock size={11} />
-                                              <span>{isRtl ? "قفل (فقط سوپر ادمین)" : "Locked (Super Admin Only)"}</span>
-                                            </Badge>
+                                      {/* Section 1: Hashed Password Security Banner & Fresh Credentials Dispatch */}
+                                      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                          <div className="size-9 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
+                                            <ShieldCheck size={18} />
+                                          </div>
+                                          <div className="min-w-0">
+                                            <span className="text-[11px] font-bold text-foreground block">
+                                              {isRtl ? "امنیت رمز عبور: محافظت با استاندارد هش یک‌طرفه (Hashed)" : "Password Security: Protected by one-way secure hash"}
+                                            </span>
+                                            <span className="text-[10px] text-muted-foreground block mt-0.5 leading-tight">
+                                              {isRtl
+                                                ? isPlaceholderOrMissingEmail(user.email)
+                                                  ? "برای این کاربر ایمیل سازمانی ثبت نشده است؛ در صورت نیاز ابتدا ایمیل سازمانی کاربر را در پرونده پرسنلی ثبت نمایید."
+                                                  : `برای ورود کاربر به سامانه، می‌توانید مستقیماً یک رمز عبور جدید امن صادر و به ایمیل سازمانی وی (${user.email}) ارسال نمایید.`
+                                                : isPlaceholderOrMissingEmail(user.email)
+                                                  ? "No corporate email registered for this user."
+                                                  : `You can generate and email a fresh secure password to ${user.email}.`}
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        <Button
+                                          type="button"
+                                          variant="default"
+                                          size="sm"
+                                          onClick={() => handleSendCurrentPassword(user.id)}
+                                          disabled={isSendingCurrentPassword || isSavingPassword}
+                                          className="h-9 px-4 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white gap-2 cursor-pointer shrink-0 w-full sm:w-auto shadow-xs transition-all"
+                                        >
+                                          {isSendingCurrentPassword ? (
+                                            <Loader2 size={14} className="animate-spin text-white" />
+                                          ) : (
+                                            <Mail size={14} className="text-white" />
                                           )}
-                                          <Badge variant="secondary" className={cn("text-[11px] font-semibold px-2.5 py-0.5 rounded-full", currentRoleObj.badgeClass)}>
-                                            {isRtl ? currentRoleObj.labelFa : currentRoleObj.labelEn}
-                                          </Badge>
+                                          <span>
+                                            {isSendingCurrentPassword
+                                              ? (isRtl ? "در حال ایجاد و ارسال..." : "Generating & Sending...")
+                                              : (isRtl ? "ریست و ارسال رمز جدید به ایمیل کاربر" : "Reset & Email New Password")}
+                                          </span>
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
 
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-xs"
-                                            onClick={() => setActiveAccordion(null)}
-                                            className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
-                                            title={t("cancel")}
-                                            aria-label={t("cancel")}
-                                          >
-                                            <X size={14} />
-                                          </Button>
+                                  {/* ── Mode C: Quick Edit User Info (ویرایش مشخصات با استفاده از کامپوننت‌های پروژه) ── */}
+                                  {activeAccordion.type === 'edit' && (
+                                    <div className="flex flex-col gap-3.5">
+                                      <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
+                                        <div className="flex items-center gap-2.5">
+                                          <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                                            <Edit2 size={16} />
+                                          </div>
+                                          <div>
+                                            <h4 className="text-xs font-bold text-foreground">
+                                              {t("editUserInfo")} - {user.name}
+                                            </h4>
+                                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                                              {t("editUserDesc")}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-xs"
+                                          onClick={() => setActiveAccordion(null)}
+                                          className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
+                                          title={t("cancel")}
+                                          aria-label={t("cancel")}
+                                        >
+                                          <X size={15} />
+                                        </Button>
+                                      </div>
+
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "نام انگلیسی (First Name)" : "First Name"}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.firstName || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, firstName: e.target.value }))}
+                                            dir="ltr"
+                                            placeholder="e.g. Morteza"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "نام خانوادگی انگلیسی (Last Name)" : "Last Name"}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.lastName || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, lastName: e.target.value }))}
+                                            dir="ltr"
+                                            placeholder="e.g. Shafiee"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "نام فارسی" : "First Name (FA)"}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.firstNameFa || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, firstNameFa: e.target.value }))}
+                                            placeholder="مثلاً مرتضی"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "نام خانوادگی فارسی" : "Last Name (FA)"}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.lastNameFa || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, lastNameFa: e.target.value }))}
+                                            placeholder="مثلاً شفیعی"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {t("email")}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.email || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, email: e.target.value }))}
+                                            dir="ltr"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {t("phoneLabel")}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.phone || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, phone: e.target.value }))}
+                                            dir="ltr"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "شماره داخلی (EXT)" : "Extension (EXT)"}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.extensionNumber || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, extensionNumber: e.target.value }))}
+                                            dir="ltr"
+                                            placeholder="101"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "حقوق ماهیانه (ریال)" : "Monthly Salary (IRR)"}
+                                          </Label>
+                                          <Input
+                                            type="number"
+                                            value={editFormData.salary || 0}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, salary: Number(e.target.value) }))}
+                                            dir="ltr"
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50 text-start fa-num"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {t("department")}
+                                          </Label>
+                                          <Combobox
+                                            options={departmentOptions}
+                                            value={editFormData.department || "engineering"}
+                                            onChange={(val) => setEditFormData(prev => ({ ...prev, department: val }))}
+                                            allowClear={false}
+                                            size="sm"
+                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {t("role")}
+                                          </Label>
+                                          <Combobox
+                                            options={roleOptions}
+                                            value={editFormData.role || "user"}
+                                            onChange={(val) => setEditFormData(prev => ({ ...prev, role: val as any }))}
+                                            allowClear={false}
+                                            size="sm"
+                                            disabled={!canEditModuleAccess}
+                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5 sm:col-span-2">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {t("jobTitle")}
+                                          </Label>
+                                          <Input
+                                            value={editFormData.jobTitle || ""}
+                                            onChange={(e) => setEditFormData(prev => ({ ...prev, jobTitle: e.target.value }))}
+                                            className="h-8.5 text-xs bg-background rounded-xl border-border/50"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "محل کار" : "Work Location"}
+                                          </Label>
+                                          <Combobox
+                                            options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
+                                            value={getSimplifiedLocationKey(editFormData.workLocation)}
+                                            onChange={(val) => setEditFormData(prev => ({ ...prev, workLocation: val }))}
+                                            allowClear={false}
+                                            size="sm"
+                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
+                                          />
+                                        </div>
+
+                                        <div className="space-y-1.5">
+                                          <Label className="text-xs font-medium text-foreground">
+                                            {isRtl ? "نوع قرارداد" : "Contract Type"}
+                                          </Label>
+                                          <Combobox
+                                            options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
+                                            value={normalizeContractType(editFormData.contractType)}
+                                            onChange={(val) => setEditFormData(prev => ({ ...prev, contractType: val }))}
+                                            allowClear={false}
+                                            size="sm"
+                                            triggerClassName="w-full justify-between h-8.5 rounded-xl bg-background border-border/50 text-xs"
+                                          />
                                         </div>
                                       </div>
 
-                                      {!isSuperAdmin ? (
-                                        <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/40 border border-border/60 text-muted-foreground text-xs">
-                                          <Lock size={18} className="text-rose-500 shrink-0" />
-                                          <div className="flex flex-col gap-0.5">
-                                            <span className="font-bold text-foreground">
-                                              {isRtl ? "عدم دسترسی به تعیین رول" : "Access Denied"}
-                                            </span>
-                                            <span>
-                                              {isRtl
-                                                ? "تعیین رول فقط توسط سوپر ادمین قابل تغییر است و برای سایر نقش‌ها قفل می‌باشد."
-                                                : "Role assignment is strictly restricted to Super Admin and locked for other roles."}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        <div className="flex flex-col gap-3">
-                                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                                            {ORDERED_ROLES.map((roleItem) => {
-                                              const isCurrent = (user.role || 'user') === roleItem.value;
-                                              const isSelected = selectedRoleForUser === roleItem.value;
-                                              const RoleIcon = roleItem.icon;
-                                              return (
-                                                <Button
-                                                  key={roleItem.value}
-                                                  type="button"
-                                                  variant="ghost"
-                                                  onClick={() => setSelectedRoleForUser(roleItem.value)}
-                                                  className={cn(
-                                                    "h-auto w-full flex flex-col text-right items-stretch p-3 rounded-xl border transition-all cursor-pointer relative",
-                                                    isSelected
-                                                      ? "bg-purple-500/10 border-purple-500 ring-1 ring-purple-500/30 shadow-xs hover:bg-purple-500/15"
-                                                      : "bg-background/80 hover:bg-muted/50 border-border/60"
-                                                  )}
-                                                >
-                                                  <div className="flex items-center justify-between w-full mb-1.5">
-                                                    <div className="flex items-center gap-2">
-                                                      <div className={cn("size-6 rounded-lg flex items-center justify-center text-white text-[10px]", roleItem.iconBg)}>
-                                                        <RoleIcon size={13} />
-                                                      </div>
-                                                      <span className="text-xs font-bold text-foreground">
-                                                        {isRtl ? roleItem.labelFa : roleItem.labelEn}
-                                                      </span>
-                                                    </div>
-                                                    {isCurrent && (
-                                                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 bg-muted text-muted-foreground">
-                                                        {isRtl ? "فعلی" : "Current"}
-                                                      </Badge>
-                                                    )}
-                                                  </div>
-                                                  <p className="text-[10px] text-muted-foreground line-clamp-2 leading-relaxed text-start">
-                                                    {isRtl ? roleItem.descFa : roleItem.descEn}
-                                                  </p>
-                                                </Button>
-                                              );
-                                            })}
+                                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => setActiveAccordion(null)}
+                                          className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                                        >
+                                          {t("cancel")}
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          onClick={() => handleSaveEdit(user.id)}
+                                          className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs transition-colors"
+                                        >
+                                          {t("save")}
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* ── Mode R: Role Assignment (تعیین رول - منحصراً سوپر ادمین) ── */}
+                                  {activeAccordion.type === 'role' && (() => {
+                                    const currentRoleObj = ORDERED_ROLES.find(r => r.value === (user.role || 'user')) || ORDERED_ROLES[7];
+                                    return (
+                                      <div className="flex flex-col gap-3.5">
+                                        <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
+                                          <div className="flex items-center gap-2.5">
+                                            <div className="size-8 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                                              <UserCog size={18} />
+                                            </div>
+                                            <div>
+                                              <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+                                                <span>{isRtl ? "تعیین رول و سطح دسترسی سازمانی" : "Role Assignment & Organization Scope"}</span>
+                                                <span className="text-[11px] font-normal text-muted-foreground">({user.name})</span>
+                                              </h4>
+                                              <p className="text-[10px] text-muted-foreground mt-0.5">
+                                                {isRtl
+                                                  ? "تعیین رول فقط توسط مدیر ارشد سیستم (Super Admin) قابل تغییر است و برای بقیه قفل است."
+                                                  : "Role assignment is strictly restricted to Super Admin and locked for other roles."}
+                                              </p>
+                                            </div>
                                           </div>
 
-                                          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
+                                          <div className="flex items-center gap-2">
+                                            {!isSuperAdmin && (
+                                              <Badge variant="outline" className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 gap-1">
+                                                <Lock size={11} />
+                                                <span>{isRtl ? "قفل (فقط سوپر ادمین)" : "Locked (Super Admin Only)"}</span>
+                                              </Badge>
+                                            )}
+                                            <Badge variant="secondary" className={cn("text-[11px] font-semibold px-2.5 py-0.5 rounded-full", currentRoleObj.badgeClass)}>
+                                              {isRtl ? currentRoleObj.labelFa : currentRoleObj.labelEn}
+                                            </Badge>
+
                                             <Button
                                               type="button"
                                               variant="ghost"
-                                              size="sm"
+                                              size="icon-xs"
                                               onClick={() => setActiveAccordion(null)}
-                                              className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                                              className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
+                                              title={t("cancel")}
+                                              aria-label={t("cancel")}
                                             >
-                                              {t("cancel")}
+                                              <X size={14} />
                                             </Button>
+                                          </div>
+                                        </div>
+
+                                        {!isSuperAdmin ? (
+                                          <div className="flex items-center gap-3 p-4 rounded-xl bg-muted/40 border border-border/60 text-muted-foreground text-xs">
+                                            <Lock size={18} className="text-rose-500 shrink-0" />
+                                            <div className="flex flex-col gap-0.5">
+                                              <span className="font-bold text-foreground">
+                                                {isRtl ? "عدم دسترسی به تعیین رول" : "Access Denied"}
+                                              </span>
+                                              <span>
+                                                {isRtl
+                                                  ? "تعیین رول فقط توسط سوپر ادمین قابل تغییر است و برای سایر نقش‌ها قفل می‌باشد."
+                                                  : "Role assignment is strictly restricted to Super Admin and locked for other roles."}
+                                              </span>
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="flex flex-col gap-3">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                                              {ORDERED_ROLES.map((roleItem) => {
+                                                const isCurrent = (user.role || 'user') === roleItem.value;
+                                                const isSelected = selectedRoleForUser === roleItem.value;
+                                                const RoleIcon = roleItem.icon;
+                                                return (
+                                                  <Button
+                                                    key={roleItem.value}
+                                                    type="button"
+                                                    variant="ghost"
+                                                    onClick={() => setSelectedRoleForUser(roleItem.value)}
+                                                    className={cn(
+                                                      "h-auto w-full flex flex-col text-right items-stretch p-3 rounded-xl border transition-all cursor-pointer relative",
+                                                      isSelected
+                                                        ? "bg-purple-500/10 border-purple-500 ring-1 ring-purple-500/30 shadow-xs hover:bg-purple-500/15"
+                                                        : "bg-background/80 hover:bg-muted/50 border-border/60"
+                                                    )}
+                                                  >
+                                                    <div className="flex items-center justify-between w-full mb-1.5">
+                                                      <div className="flex items-center gap-2">
+                                                        <div className={cn("size-6 rounded-lg flex items-center justify-center text-white text-[10px]", roleItem.iconBg)}>
+                                                          <RoleIcon size={13} />
+                                                        </div>
+                                                        <span className="text-xs font-bold text-foreground">
+                                                          {isRtl ? roleItem.labelFa : roleItem.labelEn}
+                                                        </span>
+                                                      </div>
+                                                      {isCurrent && (
+                                                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 h-4 bg-muted text-muted-foreground">
+                                                          {isRtl ? "فعلی" : "Current"}
+                                                        </Badge>
+                                                      )}
+                                                    </div>
+                                                    <p className="text-[10px] text-muted-foreground line-clamp-2 leading-relaxed text-start">
+                                                      {isRtl ? roleItem.descFa : roleItem.descEn}
+                                                    </p>
+                                                  </Button>
+                                                );
+                                              })}
+                                            </div>
+
+                                            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/30">
+                                              <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => setActiveAccordion(null)}
+                                                className="h-8.5 px-3.5 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                                              >
+                                                {t("cancel")}
+                                              </Button>
+                                              <Button
+                                                type="button"
+                                                size="sm"
+                                                disabled={isSavingRole || selectedRoleForUser === user.role}
+                                                onClick={() => handleSaveRole(user.id, selectedRoleForUser)}
+                                                className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-xs transition-colors"
+                                              >
+                                                {isSavingRole ? (
+                                                  <RotateCcw className="size-3.5 animate-spin" />
+                                                ) : (
+                                                  <Check className="size-3.5" />
+                                                )}
+                                                <span>{isRtl ? "ذخیره نقش" : "Save Role"}</span>
+                                              </Button>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
+
+                                  {/* ── Mode D: Module Access (دسترسی ماژول‌ها همراه با زیرگزینه‌ها) ── */}
+                                  {activeAccordion.type === 'access' && (() => {
+                                    const availableGroups = NAVIGATION.filter(n => n.id !== "main" && n.id !== "dashboard");
+                                    const totalSubItemsCount = availableGroups.reduce((acc, g) => acc + (g.items?.length || 1), 0);
+                                    const activeSubItemsCount = availableGroups.reduce((acc, g) => {
+                                      if (g.items && g.items.length > 0) {
+                                        return acc + g.items.filter(it => user.modulesAccess?.some(m => m.moduleId === it.href && m.hasAccess)).length;
+                                      }
+                                      return acc + (user.modulesAccess?.some(m => m.moduleId === g.id && m.hasAccess) ? 1 : 0);
+                                    }, 0);
+
+                                    return (
+                                      <div className="flex flex-col gap-3.5">
+                                        <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
+                                          <div className="flex items-center gap-2.5">
+                                            <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                                              <ShieldCheck size={18} />
+                                            </div>
+                                            <div>
+                                              <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+                                                <span>{t("moduleAccess")}</span>
+                                                <span className="text-[11px] font-normal text-muted-foreground">({user.name})</span>
+                                              </h4>
+                                              <p className="text-[10px] text-muted-foreground mt-0.5">
+                                                {t("changeUserAccess")}
+                                              </p>
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-center gap-2">
+                                            {currentUser?.role === 'office_admin' && (
+                                              <Badge variant="outline" className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30">
+                                                {isRtl ? "فقط‌خواندنی (مدیر اداری)" : "Read-Only (Office Admin)"}
+                                              </Badge>
+                                            )}
+                                            {(user.role === 'admin' || user.role === 'superadmin') ? (
+                                              <Badge variant="secondary" className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                                {isRtl ? "دسترسی کامل" : "Full Access"}
+                                              </Badge>
+                                            ) : (
+                                              <Badge variant="secondary" className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 fa-num">
+                                                {activeSubItemsCount} / {totalSubItemsCount} {t("activeStatus")}
+                                              </Badge>
+                                            )}
+
+                                            <Button
+                                              type="button"
+                                              variant="ghost"
+                                              size="icon-xs"
+                                              onClick={() => setActiveAccordion(null)}
+                                              className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
+                                              title={t("cancel")}
+                                              aria-label={t("cancel")}
+                                            >
+                                              <X size={14} />
+                                            </Button>
+                                          </div>
+                                        </div>
+
+                                        {/* Rule: For Admins, show Full Access without checkboxes */}
+                                        {(user.role === 'admin' || user.role === 'superadmin') ? (
+                                          <div className="flex flex-col items-center justify-center py-10 px-6 bg-emerald-500/[0.04] dark:bg-emerald-950/20 border border-emerald-500/25 rounded-2xl text-center shadow-2xs">
+                                            <div className="size-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3.5 shadow-2xs">
+                                              <ShieldCheck size={32} />
+                                            </div>
+                                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs mb-2">
+                                              <Sparkles size={14} />
+                                              <span>{isRtl ? "دسترسی کامل سازمانی" : "Full Organizational Access"}</span>
+                                            </div>
+                                            <h3 className="text-sm font-bold text-foreground mb-1.5">
+                                              {isRtl ? "دسترسی کامل (Full Access)" : "Full System Access"}
+                                            </h3>
+                                            <p className="text-xs text-muted-foreground max-w-lg leading-relaxed">
+                                              {isRtl
+                                                ? "مدیران سیستم به طور پیش‌فرض و نامحدود به تمامی ماژول‌ها، ابزارها و بخش‌های سازمان دسترسی کامل دارند و نیازی به انتخاب موردی ماژول‌ها نیست."
+                                                : "System Administrators have comprehensive and unrestricted access to all organizational modules and tools. Individual module selection is not required."}
+                                            </p>
+                                          </div>
+                                        ) : (
+                                          /* Modern, Clean & Complete Module Cards Grid with All Sub-Items */
+                                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[460px] overflow-y-auto custom-scrollbar p-1">
+                                            {availableGroups.map(group => {
+                                              const items = group.items || [];
+                                              const activeItemsInGroup = items.filter(it =>
+                                                user.modulesAccess?.some(m => m.moduleId === it.href && m.hasAccess)
+                                              );
+                                              const isGroupFullyActive = items.length > 0
+                                                ? activeItemsInGroup.length === items.length
+                                                : Boolean(user.modulesAccess?.find(m => m.moduleId === group.id)?.hasAccess);
+                                              const isGroupPartiallyActive = items.length > 0 && activeItemsInGroup.length > 0 && !isGroupFullyActive;
+
+                                              let label = group.id;
+                                              try {
+                                                label = tMenu(`sections.${group.labelKey}` as any) || group.id;
+                                              } catch {
+                                                label = group.id;
+                                              }
+
+                                              const GroupIcon = group.icon;
+
+                                              return (
+                                                <div
+                                                  key={group.id}
+                                                  className={cn(
+                                                    "flex flex-col justify-between p-3.5 rounded-2xl border transition-colors select-none bg-white dark:bg-card shadow-2xs",
+                                                    isGroupFullyActive || isGroupPartiallyActive
+                                                      ? "border-emerald-500/35 ring-1 ring-emerald-500/15"
+                                                      : "border-border/60 hover:border-border"
+                                                  )}
+                                                >
+                                                  {/* Group Header */}
+                                                  <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-border/40">
+                                                    <div className="flex items-center gap-2.5 min-w-0">
+                                                      <div className={cn(
+                                                        "size-8 rounded-xl flex items-center justify-center shrink-0 transition-colors",
+                                                        isGroupFullyActive || isGroupPartiallyActive
+                                                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                                          : "bg-muted text-muted-foreground"
+                                                      )}>
+                                                        {GroupIcon ? <GroupIcon size={16} weight="duotone" /> : <ShieldCheck size={16} />}
+                                                      </div>
+                                                      <div className="min-w-0">
+                                                        <span className="text-xs font-bold text-foreground block truncate" title={label}>
+                                                          {label}
+                                                        </span>
+                                                        <span className="text-[10px] text-muted-foreground fa-num">
+                                                          {activeItemsInGroup.length} / {items.length} {t("moduleActiveBadge")}
+                                                        </span>
+                                                      </div>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                      <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline">
+                                                        {isGroupFullyActive ? t("revokeAccess") : t("grantAccess")}
+                                                      </span>
+                                                      <Switch
+                                                        size="sm"
+                                                        checked={isGroupFullyActive}
+                                                        disabled={!canEditModuleAccess}
+                                                        onCheckedChange={(checked) => handleToggleUserAccess(user.id, group.id, checked)}
+                                                        className={cn(isGroupPartiallyActive && "opacity-85 ring-1 ring-emerald-500/40")}
+                                                      />
+                                                    </div>
+                                                  </div>
+
+                                                  {/* Sub-Items List */}
+                                                  <div className="flex flex-col gap-1.5 pt-2.5">
+                                                    {items.map((item) => {
+                                                      const ItemIcon = item.icon;
+                                                      const isAlwaysOpenItem = item.href === '/dictionary' || item.href === '/did-you-know' || item.href === '/aparat' || group.id === 'knowledge';
+                                                      const hasItemAccess = isAlwaysOpenItem
+                                                        ? (user.modulesAccess?.find(m => m.moduleId === item.href)?.hasAccess ?? true)
+                                                        : (user.modulesAccess?.some(m => m.moduleId === item.href && m.hasAccess) ?? false);
+
+                                                      let itemLabel = item.labelKey;
+                                                      try {
+                                                        itemLabel = tMenu(`items.${item.labelKey}` as any) || item.labelKey;
+                                                      } catch {
+                                                        itemLabel = item.labelKey;
+                                                      }
+
+                                                      return (
+                                                        <div
+                                                          key={item.href}
+                                                          onClick={() => {
+                                                            if (currentUser?.role === 'office_admin') {
+                                                              toast.error(isRtl ? "مدیر اداری مجاز به تغییر دسترسی‌های ماژول‌ها نمی‌باشد." : "Office admin cannot change module permissions.");
+                                                              return;
+                                                            }
+                                                            handleToggleUserAccess(user.id, item.href, !hasItemAccess);
+                                                          }}
+                                                          className={cn(
+                                                            "flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-colors cursor-pointer select-none text-xs",
+                                                            hasItemAccess
+                                                              ? "bg-emerald-500/[0.05] dark:bg-emerald-500/[0.08] border-emerald-500/25 text-foreground"
+                                                              : "bg-muted/30 dark:bg-muted/15 border-border/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border/60"
+                                                          )}
+                                                        >
+                                                          <div className="flex items-center gap-2 min-w-0">
+                                                            <div className={cn(
+                                                              "size-6 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                                                              hasItemAccess
+                                                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                                                : "bg-muted text-muted-foreground"
+                                                            )}>
+                                                              {ItemIcon ? <ItemIcon size={13} weight="duotone" /> : <Layers size={13} />}
+                                                            </div>
+                                                            <span className="font-medium truncate text-xs" title={itemLabel}>
+                                                              {itemLabel}
+                                                            </span>
+                                                          </div>
+
+                                                          <div onClick={(e) => e.stopPropagation()} className="shrink-0 flex items-center gap-2">
+                                                            <span className={cn(
+                                                              "text-[10px] font-medium hidden sm:inline-block",
+                                                              hasItemAccess ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                                                            )}>
+                                                              {hasItemAccess ? t("activeStatus") : t("inactiveStatus")}
+                                                            </span>
+                                                            <Switch
+                                                              size="sm"
+                                                              checked={hasItemAccess}
+                                                              disabled={!canEditModuleAccess}
+                                                              onCheckedChange={(checked) => handleToggleUserAccess(user.id, item.href, checked)}
+                                                            />
+                                                          </div>
+                                                        </div>
+                                                      );
+                                                    })}
+                                                  </div>
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })()}
+
+                                  {/* ── Mode E: Documents & Verification (مدارک و تأیید مدارک پرسنل - زیر هم و ساده) ── */}
+                                  {activeAccordion.type === 'documents' && (() => {
+                                    const userDocs: UserUploadedDocument[] = user.documents && user.documents.length > 0 ? user.documents : [
+                                      {
+                                        id: `doc-${user.id}-1`,
+                                        category: "national_card_front",
+                                        title: isRtl ? "تصویر روی کارت ملی" : "National ID Card (Front)",
+                                        fileName: "national_card_front.jpg",
+                                        fileSize: "1.4 MB",
+                                        fileType: "image/jpeg",
+                                        fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%230284c7'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - روی کارت ملی")}</text></svg>`,
+                                        uploadedAt: "2026-10-28T07:45:00.000Z",
+                                        verified: true,
+                                      },
+                                      {
+                                        id: `doc-${user.id}-2`,
+                                        category: "national_card_back",
+                                        title: isRtl ? "تصویر پشت کارت ملی" : "National ID Card (Back)",
+                                        fileName: "national_card_back.jpg",
+                                        fileSize: "1.2 MB",
+                                        fileType: "image/jpeg",
+                                        fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%23059669'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - پشت کارت ملی")}</text></svg>`,
+                                        uploadedAt: "2026-10-28T07:46:00.000Z",
+                                        verified: true,
+                                      },
+                                      {
+                                        id: `doc-${user.id}-3`,
+                                        category: "university_degree",
+                                        title: isRtl ? "تصویر آخرین مدرک دانشگاهی" : "Latest University Degree",
+                                        fileName: "degree_certificate.jpg",
+                                        fileSize: "2.3 MB",
+                                        fileType: "image/jpeg",
+                                        fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%237c3aed'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - دانشنامه تحصیلی")}</text></svg>`,
+                                        uploadedAt: "2026-10-28T07:48:00.000Z",
+                                        verified: true,
+                                      },
+                                    ];
+
+                                    const verifiedCount = userDocs.filter(d => d.verified).length;
+
+                                    return (
+                                      <div className="flex flex-col gap-3">
+                                        {/* Header Bar */}
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">
+                                          <div className="flex items-center gap-3">
+                                            <div className="size-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                                              <FileCheck className="size-5" />
+                                            </div>
+                                            <div>
+                                              <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                                                <span>{t("userDocumentsTitle")}</span>
+                                                <span className="text-xs text-muted-foreground font-normal">({user.name})</span>
+                                              </h4>
+                                              <p className="text-xs text-muted-foreground">
+                                                {t("userDocumentsDesc")}
+                                              </p>
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-center gap-2.5 self-end sm:self-auto">
+                                            <Badge
+                                              variant="outline"
+                                              className={cn(
+                                                "text-xs font-semibold px-2.5 py-1 gap-1.5",
+                                                verifiedCount === userDocs.length
+                                                  ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10 dark:text-emerald-400"
+                                                  : "border-amber-500/30 text-amber-600 bg-amber-500/10 dark:text-amber-400",
+                                                isRtl && "fa-num"
+                                              )}
+                                            >
+                                              <CheckCircle2 className="size-3.5" />
+                                              <span>
+                                                {t("docsVerifiedCount", { verified: verifiedCount, total: userDocs.length })}
+                                              </span>
+                                            </Badge>
+
                                             <Button
                                               type="button"
                                               size="sm"
-                                              disabled={isSavingRole || selectedRoleForUser === user.role}
-                                              onClick={() => handleSaveRole(user.id, selectedRoleForUser)}
-                                              className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shadow-xs transition-colors"
+                                              onClick={() => handleVerifyAllUserDocs(user.id)}
+                                              disabled={verifiedCount === userDocs.length}
+                                              className="h-8 px-3 rounded-lg text-xs gap-1.5 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
                                             >
-                                              {isSavingRole ? (
-                                                <RotateCcw className="size-3.5 animate-spin" />
-                                              ) : (
-                                                <Check className="size-3.5" />
-                                              )}
-                                              <span>{isRtl ? "ذخیره نقش" : "Save Role"}</span>
+                                              <CheckCheck className="size-3.5" />
+                                              <span>{t("verifyAllDocs")}</span>
+                                            </Button>
+
+                                            <Button
+                                              type="button"
+                                              variant="ghost"
+                                              size="icon-xs"
+                                              onClick={() => setActiveAccordion(null)}
+                                              className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
+                                              title={t("cancel")}
+                                              aria-label={t("cancel")}
+                                            >
+                                              <X size={15} />
                                             </Button>
                                           </div>
                                         </div>
-                                      )}
-                                    </div>
-                                  );
-                                })()}
 
-                                {/* ── Mode D: Module Access (دسترسی ماژول‌ها همراه با زیرگزینه‌ها) ── */}
-                                {activeAccordion.type === 'access' && (() => {
-                                  const availableGroups = NAVIGATION.filter(n => n.id !== "main" && n.id !== "dashboard");
-                                  const totalSubItemsCount = availableGroups.reduce((acc, g) => acc + (g.items?.length || 1), 0);
-                                  const activeSubItemsCount = availableGroups.reduce((acc, g) => {
-                                    if (g.items && g.items.length > 0) {
-                                      return acc + g.items.filter(it => user.modulesAccess?.some(m => m.moduleId === it.href && m.hasAccess)).length;
-                                    }
-                                    return acc + (user.modulesAccess?.some(m => m.moduleId === g.id && m.hasAccess) ? 1 : 0);
-                                  }, 0);
+                                        {/* Documents List (زیر هم و ساده) */}
+                                        <div className="flex flex-col gap-2">
+                                          {userDocs.map((doc) => {
+                                            const isDocVerified = !!doc.verified;
+                                            const imageSrc = doc.fileData || doc.fileUrl || "";
 
-                                  return (
-                                    <div className="flex flex-col gap-3.5">
-                                      <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
-                                        <div className="flex items-center gap-2.5">
-                                          <div className="size-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-                                            <ShieldCheck size={18} />
-                                          </div>
-                                          <div>
-                                            <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
-                                              <span>{t("moduleAccess")}</span>
-                                              <span className="text-[11px] font-normal text-muted-foreground">({user.name})</span>
-                                            </h4>
-                                            <p className="text-[10px] text-muted-foreground mt-0.5">
-                                              {t("changeUserAccess")}
-                                            </p>
-                                          </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2">
-                                          {currentUser?.role === 'office_admin' && (
-                                            <Badge variant="outline" className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30">
-                                              {isRtl ? "فقط‌خواندنی (مدیر اداری)" : "Read-Only (Office Admin)"}
-                                            </Badge>
-                                          )}
-                                          {(user.role === 'admin' || user.role === 'superadmin') ? (
-                                            <Badge variant="secondary" className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                                              {isRtl ? "دسترسی کامل" : "Full Access"}
-                                            </Badge>
-                                          ) : (
-                                            <Badge variant="secondary" className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 fa-num">
-                                              {activeSubItemsCount} / {totalSubItemsCount} {t("activeStatus")}
-                                            </Badge>
-                                          )}
-
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-xs"
-                                            onClick={() => setActiveAccordion(null)}
-                                            className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
-                                            title={t("cancel")}
-                                            aria-label={t("cancel")}
-                                          >
-                                            <X size={14} />
-                                          </Button>
-                                        </div>
-                                      </div>
-
-                                      {/* Rule: For Admins, show Full Access without checkboxes */}
-                                      {(user.role === 'admin' || user.role === 'superadmin') ? (
-                                        <div className="flex flex-col items-center justify-center py-10 px-6 bg-emerald-500/[0.04] dark:bg-emerald-950/20 border border-emerald-500/25 rounded-2xl text-center shadow-2xs">
-                                          <div className="size-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3.5 shadow-2xs">
-                                            <ShieldCheck size={32} />
-                                          </div>
-                                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs mb-2">
-                                            <Sparkles size={14} />
-                                            <span>{isRtl ? "دسترسی کامل سازمانی" : "Full Organizational Access"}</span>
-                                          </div>
-                                          <h3 className="text-sm font-bold text-foreground mb-1.5">
-                                            {isRtl ? "دسترسی کامل (Full Access)" : "Full System Access"}
-                                          </h3>
-                                          <p className="text-xs text-muted-foreground max-w-lg leading-relaxed">
-                                            {isRtl
-                                              ? "مدیران سیستم به طور پیش‌فرض و نامحدود به تمامی ماژول‌ها، ابزارها و بخش‌های سازمان دسترسی کامل دارند و نیازی به انتخاب موردی ماژول‌ها نیست."
-                                              : "System Administrators have comprehensive and unrestricted access to all organizational modules and tools. Individual module selection is not required."}
-                                          </p>
-                                        </div>
-                                      ) : (
-                                      /* Modern, Clean & Complete Module Cards Grid with All Sub-Items */
-                                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[460px] overflow-y-auto custom-scrollbar p-1">
-                                        {availableGroups.map(group => {
-                                          const items = group.items || [];
-                                          const activeItemsInGroup = items.filter(it => 
-                                            user.modulesAccess?.some(m => m.moduleId === it.href && m.hasAccess)
-                                          );
-                                          const isGroupFullyActive = items.length > 0 
-                                            ? activeItemsInGroup.length === items.length
-                                            : Boolean(user.modulesAccess?.find(m => m.moduleId === group.id)?.hasAccess);
-                                          const isGroupPartiallyActive = items.length > 0 && activeItemsInGroup.length > 0 && !isGroupFullyActive;
-
-                                          let label = group.id;
-                                          try {
-                                            label = tMenu(`sections.${group.labelKey}` as any) || group.id;
-                                          } catch {
-                                            label = group.id;
-                                          }
-
-                                          const GroupIcon = group.icon;
-
-                                          return (
-                                            <div
-                                              key={group.id}
-                                              className={cn(
-                                                "flex flex-col justify-between p-3.5 rounded-2xl border transition-colors select-none bg-white dark:bg-card shadow-2xs",
-                                                isGroupFullyActive || isGroupPartiallyActive
-                                                  ? "border-emerald-500/35 ring-1 ring-emerald-500/15"
-                                                  : "border-border/60 hover:border-border"
-                                              )}
-                                            >
-                                              {/* Group Header */}
-                                              <div className="flex items-center justify-between gap-2.5 pb-2.5 border-b border-border/40">
-                                                <div className="flex items-center gap-2.5 min-w-0">
-                                                  <div className={cn(
-                                                    "size-8 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                                                    isGroupFullyActive || isGroupPartiallyActive
-                                                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" 
-                                                      : "bg-muted text-muted-foreground"
-                                                  )}>
-                                                    {GroupIcon ? <GroupIcon size={16} weight="duotone" /> : <ShieldCheck size={16} />}
-                                                  </div>
-                                                  <div className="min-w-0">
-                                                    <span className="text-xs font-bold text-foreground block truncate" title={label}>
-                                                      {label}
-                                                    </span>
-                                                    <span className="text-[10px] text-muted-foreground fa-num">
-                                                      {activeItemsInGroup.length} / {items.length} {t("moduleActiveBadge")}
-                                                    </span>
-                                                  </div>
-                                                </div>
-
-                                                <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                                                  <span className="text-[10px] text-muted-foreground font-medium hidden sm:inline">
-                                                    {isGroupFullyActive ? t("revokeAccess") : t("grantAccess")}
-                                                  </span>
-                                                  <Switch
-                                                    size="sm"
-                                                    checked={isGroupFullyActive}
-                                                    disabled={!canEditModuleAccess}
-                                                    onCheckedChange={(checked) => handleToggleUserAccess(user.id, group.id, checked)}
-                                                    className={cn(isGroupPartiallyActive && "opacity-85 ring-1 ring-emerald-500/40")}
-                                                  />
-                                                </div>
-                                              </div>
-
-                                              {/* Sub-Items List */}
-                                              <div className="flex flex-col gap-1.5 pt-2.5">
-                                                {items.map((item) => {
-                                                  const ItemIcon = item.icon;
-                                                  const isAlwaysOpenItem = item.href === '/dictionary' || item.href === '/did-you-know' || item.href === '/aparat' || group.id === 'knowledge';
-                                                   const hasItemAccess = isAlwaysOpenItem
-                                                     ? (user.modulesAccess?.find(m => m.moduleId === item.href)?.hasAccess ?? true)
-                                                     : (user.modulesAccess?.some(m => m.moduleId === item.href && m.hasAccess) ?? false);
-
-                                                  let itemLabel = item.labelKey;
-                                                  try {
-                                                    itemLabel = tMenu(`items.${item.labelKey}` as any) || item.labelKey;
-                                                  } catch {
-                                                    itemLabel = item.labelKey;
-                                                  }
-
-                                                  return (
-                                                    <div
-                                                      key={item.href}
-                                                      onClick={() => {
-                                                        if (currentUser?.role === 'office_admin') {
-                                                          toast.error(isRtl ? "مدیر اداری مجاز به تغییر دسترسی‌های ماژول‌ها نمی‌باشد." : "Office admin cannot change module permissions.");
-                                                          return;
-                                                        }
-                                                        handleToggleUserAccess(user.id, item.href, !hasItemAccess);
-                                                      }}
-                                                      className={cn(
-                                                        "flex items-center justify-between px-2.5 py-1.5 rounded-xl border transition-colors cursor-pointer select-none text-xs",
-                                                        hasItemAccess
-                                                          ? "bg-emerald-500/[0.05] dark:bg-emerald-500/[0.08] border-emerald-500/25 text-foreground"
-                                                          : "bg-muted/30 dark:bg-muted/15 border-border/30 text-muted-foreground hover:bg-muted/50 hover:text-foreground hover:border-border/60"
-                                                      )}
-                                                    >
-                                                      <div className="flex items-center gap-2 min-w-0">
-                                                        <div className={cn(
-                                                          "size-6 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-                                                          hasItemAccess
-                                                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                                                            : "bg-muted text-muted-foreground"
-                                                        )}>
-                                                          {ItemIcon ? <ItemIcon size={13} weight="duotone" /> : <Layers size={13} />}
-                                                        </div>
-                                                        <span className="font-medium truncate text-xs" title={itemLabel}>
-                                                          {itemLabel}
-                                                        </span>
-                                                      </div>
-
-                                                      <div onClick={(e) => e.stopPropagation()} className="shrink-0 flex items-center gap-2">
-                                                        <span className={cn(
-                                                          "text-[10px] font-medium hidden sm:inline-block",
-                                                          hasItemAccess ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
-                                                        )}>
-                                                          {hasItemAccess ? t("activeStatus") : t("inactiveStatus")}
-                                                        </span>
-                                                        <Switch
-                                                          size="sm"
-                                                          checked={hasItemAccess}
-                                                          disabled={!canEditModuleAccess}
-                                                          onCheckedChange={(checked) => handleToggleUserAccess(user.id, item.href, checked)}
+                                            return (
+                                              <div
+                                                key={doc.id}
+                                                className={cn(
+                                                  "rounded-xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all",
+                                                  "bg-card/70 hover:bg-card border-border/60 shadow-2xs hover:shadow-xs",
+                                                  isDocVerified && "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10"
+                                                )}
+                                              >
+                                                {/* Thumbnail + Title + Meta */}
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                  <div
+                                                    onClick={() => {
+                                                      if (imageSrc) {
+                                                        setLightboxDoc({
+                                                          src: imageSrc,
+                                                          title: getLocalizedDocumentTitle(doc, locale),
+                                                          fileName: doc.fileName,
+                                                        });
+                                                        setZoom(1);
+                                                        setRotation(0);
+                                                      }
+                                                    }}
+                                                    className="relative size-12 sm:size-14 rounded-lg overflow-hidden bg-muted/50 border border-border/50 shrink-0 flex items-center justify-center cursor-pointer group select-none"
+                                                    title={t("viewDocumentFull")}
+                                                  >
+                                                    {imageSrc ? (
+                                                      <>
+                                                        <img
+                                                          src={imageSrc}
+                                                          alt={getLocalizedDocumentTitle(doc, locale)}
+                                                          className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-110"
                                                         />
-                                                      </div>
-                                                    </div>
-                                                  );
-                                                })}
-                                              </div>
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                      )}
-                                    </div>
-                                  );
-                                })()}
-
-                                {/* ── Mode E: Documents & Verification (مدارک و تأیید مدارک پرسنل - زیر هم و ساده) ── */}
-                                {activeAccordion.type === 'documents' && (() => {
-                                  const userDocs: UserUploadedDocument[] = user.documents && user.documents.length > 0 ? user.documents : [
-                                    {
-                                      id: `doc-${user.id}-1`,
-                                      category: "national_card_front",
-                                      title: isRtl ? "تصویر روی کارت ملی" : "National ID Card (Front)",
-                                      fileName: "national_card_front.jpg",
-                                      fileSize: "1.4 MB",
-                                      fileType: "image/jpeg",
-                                      fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%230284c7'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - روی کارت ملی")}</text></svg>`,
-                                      uploadedAt: "2026-10-28T07:45:00.000Z",
-                                      verified: true,
-                                    },
-                                    {
-                                      id: `doc-${user.id}-2`,
-                                      category: "national_card_back",
-                                      title: isRtl ? "تصویر پشت کارت ملی" : "National ID Card (Back)",
-                                      fileName: "national_card_back.jpg",
-                                      fileSize: "1.2 MB",
-                                      fileType: "image/jpeg",
-                                      fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%23059669'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - پشت کارت ملی")}</text></svg>`,
-                                      uploadedAt: "2026-10-28T07:46:00.000Z",
-                                      verified: true,
-                                    },
-                                    {
-                                      id: `doc-${user.id}-3`,
-                                      category: "university_degree",
-                                      title: isRtl ? "تصویر آخرین مدرک دانشگاهی" : "Latest University Degree",
-                                      fileName: "degree_certificate.jpg",
-                                      fileSize: "2.3 MB",
-                                      fileType: "image/jpeg",
-                                      fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%237c3aed'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((user.name || "پرسنل") + " - دانشنامه تحصیلی")}</text></svg>`,
-                                      uploadedAt: "2026-10-28T07:48:00.000Z",
-                                      verified: true,
-                                    },
-                                  ];
-
-                                  const verifiedCount = userDocs.filter(d => d.verified).length;
-
-                                  return (
-                                    <div className="flex flex-col gap-3">
-                                      {/* Header Bar */}
-                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">
-                                        <div className="flex items-center gap-3">
-                                          <div className="size-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                                            <FileCheck className="size-5" />
-                                          </div>
-                                          <div>
-                                            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                              <span>{t("userDocumentsTitle")}</span>
-                                              <span className="text-xs text-muted-foreground font-normal">({user.name})</span>
-                                            </h4>
-                                            <p className="text-xs text-muted-foreground">
-                                              {t("userDocumentsDesc")}
-                                            </p>
-                                          </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-2.5 self-end sm:self-auto">
-                                          <Badge
-                                            variant="outline"
-                                            className={cn(
-                                              "text-xs font-semibold px-2.5 py-1 gap-1.5",
-                                              verifiedCount === userDocs.length
-                                                ? "border-emerald-500/30 text-emerald-600 bg-emerald-500/10 dark:text-emerald-400"
-                                                : "border-amber-500/30 text-amber-600 bg-amber-500/10 dark:text-amber-400",
-                                              isRtl && "fa-num"
-                                            )}
-                                          >
-                                            <CheckCircle2 className="size-3.5" />
-                                            <span>
-                                              {t("docsVerifiedCount", { verified: verifiedCount, total: userDocs.length })}
-                                            </span>
-                                          </Badge>
-
-                                          <Button
-                                            type="button"
-                                            size="sm"
-                                            onClick={() => handleVerifyAllUserDocs(user.id)}
-                                            disabled={verifiedCount === userDocs.length}
-                                            className="h-8 px-3 rounded-lg text-xs gap-1.5 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
-                                          >
-                                            <CheckCheck className="size-3.5" />
-                                            <span>{t("verifyAllDocs")}</span>
-                                          </Button>
-
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-xs"
-                                            onClick={() => setActiveAccordion(null)}
-                                            className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/80 cursor-pointer transition-colors"
-                                            title={t("cancel")}
-                                            aria-label={t("cancel")}
-                                          >
-                                            <X size={15} />
-                                          </Button>
-                                        </div>
-                                      </div>
-
-                                      {/* Documents List (زیر هم و ساده) */}
-                                      <div className="flex flex-col gap-2">
-                                        {userDocs.map((doc) => {
-                                          const isDocVerified = !!doc.verified;
-                                          const imageSrc = doc.fileData || doc.fileUrl || "";
-
-                                          return (
-                                            <div
-                                              key={doc.id}
-                                              className={cn(
-                                                "rounded-xl border p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all",
-                                                "bg-card/70 hover:bg-card border-border/60 shadow-2xs hover:shadow-xs",
-                                                isDocVerified && "border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10"
-                                              )}
-                                            >
-                                              {/* Thumbnail + Title + Meta */}
-                                              <div className="flex items-center gap-3 min-w-0">
-                                                <div
-                                                  onClick={() => {
-                                                    if (imageSrc) {
-                                                      setLightboxDoc({
-                                                        src: imageSrc,
-                                                        title: getLocalizedDocumentTitle(doc, locale),
-                                                        fileName: doc.fileName,
-                                                      });
-                                                      setZoom(1);
-                                                      setRotation(0);
-                                                    }
-                                                  }}
-                                                  className="relative size-12 sm:size-14 rounded-lg overflow-hidden bg-muted/50 border border-border/50 shrink-0 flex items-center justify-center cursor-pointer group select-none"
-                                                  title={t("viewDocumentFull")}
-                                                >
-                                                  {imageSrc ? (
-                                                    <>
-                                                      <img
-                                                        src={imageSrc}
-                                                        alt={getLocalizedDocumentTitle(doc, locale)}
-                                                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-110"
-                                                      />
-                                                      <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                                        <Eye className="size-4" />
-                                                      </div>
-                                                    </>
-                                                  ) : (
-                                                    <FileText className="size-6 text-muted-foreground" />
-                                                  )}
-                                                </div>
-
-                                                <div className="flex flex-col min-w-0">
-                                                  <div className="flex items-center gap-2 flex-wrap">
-                                                    <span className="text-xs sm:text-sm font-semibold text-foreground truncate">
-                                                      {getLocalizedDocumentTitle(doc, locale)}
-                                                    </span>
-                                                    {isDocVerified ? (
-                                                      <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 gap-1 text-[10px] shrink-0 font-medium px-2 py-0.5">
-                                                        <CheckCircle2 className="size-3" />
-                                                        <span>{t("docStatusVerified")}</span>
-                                                      </Badge>
+                                                        <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                                          <Eye className="size-4" />
+                                                        </div>
+                                                      </>
                                                     ) : (
-                                                      <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 gap-1 text-[10px] shrink-0 font-medium px-2 py-0.5">
-                                                        <Clock className="size-3" />
-                                                        <span>{t("docStatusPending")}</span>
-                                                      </Badge>
+                                                      <FileText className="size-6 text-muted-foreground" />
                                                     )}
                                                   </div>
-                                                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-1">
-                                                    <span className="truncate max-w-[200px] font-mono text-[11px]" dir="ltr">
-                                                      {doc.fileName}
-                                                    </span>
-                                                    <span>•</span>
-                                                    <span className={cn("font-medium", isRtl && "fa-num")}>
-                                                      {doc.fileSize}
-                                                    </span>
+
+                                                  <div className="flex flex-col min-w-0">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                      <span className="text-xs sm:text-sm font-semibold text-foreground truncate">
+                                                        {getLocalizedDocumentTitle(doc, locale)}
+                                                      </span>
+                                                      {isDocVerified ? (
+                                                        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 gap-1 text-[10px] shrink-0 font-medium px-2 py-0.5">
+                                                          <CheckCircle2 className="size-3" />
+                                                          <span>{t("docStatusVerified")}</span>
+                                                        </Badge>
+                                                      ) : (
+                                                        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 gap-1 text-[10px] shrink-0 font-medium px-2 py-0.5">
+                                                          <Clock className="size-3" />
+                                                          <span>{t("docStatusPending")}</span>
+                                                        </Badge>
+                                                      )}
+                                                    </div>
+                                                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-1">
+                                                      <span className="truncate max-w-[200px] font-mono text-[11px]" dir="ltr">
+                                                        {doc.fileName}
+                                                      </span>
+                                                      <span>•</span>
+                                                      <span className={cn("font-medium", isRtl && "fa-num")}>
+                                                        {doc.fileSize}
+                                                      </span>
+                                                    </div>
                                                   </div>
                                                 </div>
+
+                                                {/* Actions */}
+                                                <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+                                                  <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => {
+                                                      if (imageSrc) {
+                                                        setLightboxDoc({
+                                                          src: imageSrc,
+                                                          title: getLocalizedDocumentTitle(doc, locale),
+                                                          fileName: doc.fileName,
+                                                        });
+                                                        setZoom(1);
+                                                        setRotation(0);
+                                                      }
+                                                    }}
+                                                    className="h-8 px-2.5 rounded-lg text-xs gap-1.5 border-border/60 hover:bg-muted cursor-pointer"
+                                                  >
+                                                    <Eye className="size-3.5 text-muted-foreground" />
+                                                    <span>{isRtl ? "مشاهده" : "View"}</span>
+                                                  </Button>
+
+                                                  <Button
+                                                    type="button"
+                                                    variant={isDocVerified ? "outline" : "default"}
+                                                    size="sm"
+                                                    onClick={() => handleToggleVerifyUserDoc(user.id, doc.id)}
+                                                    className={cn(
+                                                      "h-8 px-3 rounded-lg text-xs gap-1.5 cursor-pointer font-medium transition-all",
+                                                      isDocVerified
+                                                        ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-rose-500/10 hover:text-rose-600 hover:border-rose-500/30"
+                                                        : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
+                                                    )}
+                                                  >
+                                                    {isDocVerified ? (
+                                                      <>
+                                                        <XCircle className="size-3.5" />
+                                                        <span>{t("unverifyDocBtn")}</span>
+                                                      </>
+                                                    ) : (
+                                                      <>
+                                                        <Check className="size-3.5" />
+                                                        <span>{t("verifyDocBtn")}</span>
+                                                      </>
+                                                    )}
+                                                  </Button>
+                                                </div>
                                               </div>
-
-                                              {/* Actions */}
-                                              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                                                <Button
-                                                  type="button"
-                                                  variant="outline"
-                                                  size="sm"
-                                                  onClick={() => {
-                                                    if (imageSrc) {
-                                                      setLightboxDoc({
-                                                        src: imageSrc,
-                                                        title: getLocalizedDocumentTitle(doc, locale),
-                                                        fileName: doc.fileName,
-                                                      });
-                                                      setZoom(1);
-                                                      setRotation(0);
-                                                    }
-                                                  }}
-                                                  className="h-8 px-2.5 rounded-lg text-xs gap-1.5 border-border/60 hover:bg-muted cursor-pointer"
-                                                >
-                                                  <Eye className="size-3.5 text-muted-foreground" />
-                                                  <span>{isRtl ? "مشاهده" : "View"}</span>
-                                                </Button>
-
-                                                <Button
-                                                  type="button"
-                                                  variant={isDocVerified ? "outline" : "default"}
-                                                  size="sm"
-                                                  onClick={() => handleToggleVerifyUserDoc(user.id, doc.id)}
-                                                  className={cn(
-                                                    "h-8 px-3 rounded-lg text-xs gap-1.5 cursor-pointer font-medium transition-all",
-                                                    isDocVerified
-                                                      ? "border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-rose-500/10 hover:text-rose-600 hover:border-rose-500/30"
-                                                      : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs"
-                                                  )}
-                                                >
-                                                  {isDocVerified ? (
-                                                    <>
-                                                      <XCircle className="size-3.5" />
-                                                      <span>{t("unverifyDocBtn")}</span>
-                                                    </>
-                                                  ) : (
-                                                    <>
-                                                      <Check className="size-3.5" />
-                                                      <span>{t("verifyDocBtn")}</span>
-                                                    </>
-                                                  )}
-                                                </Button>
-                                              </div>
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  );
-                                })()}
-
-                                {/* ── Mode F: Revoke Session & Force Logout (خروج اجباری و ابطال نشست) ── */}
-                                {activeAccordion.type === 'revoke' && (
-                                  <div className="flex flex-col gap-3.5 max-w-2xl">
-                                    <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
-                                      <div className="flex items-center gap-2.5">
-                                        <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
-                                          <ShieldAlert size={18} />
+                                            );
+                                          })}
                                         </div>
-                                        <div>
-                                          <h4 className="text-xs font-bold text-foreground">
-                                            {isRtl ? "خروج اجباری و ابطال نشست" : "Force Logout & Revoke Session"} — {userDisplayName}
-                                          </h4>
-                                          <p className="text-[10px] text-muted-foreground mt-0.5">
-                                            {isRtl ? "ابطال فوری توکن‌های فعال، قطع دسترسی و انتقال کاربر به صفحه ورود" : "Immediately invalidate active tokens and terminate user sessions"}
+                                      </div>
+                                    );
+                                  })()}
+
+                                  {/* ── Mode F: Revoke Session & Force Logout (خروج اجباری و ابطال نشست) ── */}
+                                  {activeAccordion.type === 'revoke' && (
+                                    <div className="flex flex-col gap-3.5 max-w-2xl">
+                                      <div className="flex items-center justify-between pb-2.5 border-b border-border/40">
+                                        <div className="flex items-center gap-2.5">
+                                          <div className="size-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
+                                            <ShieldAlert size={18} />
+                                          </div>
+                                          <div>
+                                            <h4 className="text-xs font-bold text-foreground">
+                                              {isRtl ? "خروج اجباری و ابطال نشست" : "Force Logout & Revoke Session"} — {userDisplayName}
+                                            </h4>
+                                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                                              {isRtl ? "ابطال فوری توکن‌های فعال، قطع دسترسی و انتقال کاربر به صفحه ورود" : "Immediately invalidate active tokens and terminate user sessions"}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-xs"
+                                          onClick={() => setActiveAccordion(null)}
+                                          className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
+                                          title={t("cancel")}
+                                        >
+                                          <X size={15} />
+                                        </Button>
+                                      </div>
+
+                                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-rose-500/20 bg-rose-500/5">
+                                        <div className="space-y-1">
+                                          <div className="flex items-center gap-2">
+                                            <span className="text-xs font-bold text-foreground">
+                                              {isRtl ? "وضعیت فعلی اتصال:" : "Connection Status:"}
+                                            </span>
+                                            <Badge
+                                              variant="outline"
+                                              className={cn(
+                                                "text-[10px] font-semibold px-2 py-0.5 rounded-full gap-1",
+                                                user.isOnline || user.status === "online"
+                                                  ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+                                                  : "bg-slate-500/10 text-slate-500 border-slate-500/30"
+                                              )}
+                                            >
+                                              <span
+                                                className={cn(
+                                                  "size-1.5 rounded-full",
+                                                  user.isOnline || user.status === "online" ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                                                )}
+                                              />
+                                              <span>
+                                                {user.isOnline || user.status === "online"
+                                                  ? (isRtl ? "هم‌اکنون آنلاین" : "Currently Online")
+                                                  : (isRtl ? "آفلاین" : "Offline")}
+                                              </span>
+                                            </Badge>
+                                          </div>
+                                          <p className="text-[11px] text-muted-foreground leading-relaxed">
+                                            {isRtl
+                                              ? "با فشردن دکمه زیر، کلیه نشست‌ها و توکن‌های ورود این کاربر در کلیه دستگاه‌ها منقضی گردیده و کاربر بلافاصله از سیستم خارج می‌شود."
+                                              : "All active sessions for this user across all devices will be invalidated immediately, forcing re-login."}
                                           </p>
                                         </div>
-                                      </div>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-xs"
-                                        onClick={() => setActiveAccordion(null)}
-                                        className="size-7 text-muted-foreground hover:text-foreground p-1.5 rounded-lg hover:bg-muted/80 cursor-pointer transition-colors"
-                                        title={t("cancel")}
-                                      >
-                                        <X size={15} />
-                                      </Button>
-                                    </div>
 
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-rose-500/20 bg-rose-500/5">
-                                      <div className="space-y-1">
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-xs font-bold text-foreground">
-                                            {isRtl ? "وضعیت فعلی اتصال:" : "Connection Status:"}
-                                          </span>
-                                          <Badge
-                                            variant="outline"
-                                            className={cn(
-                                              "text-[10px] font-semibold px-2 py-0.5 rounded-full gap-1",
-                                              user.isOnline || user.status === "online"
-                                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
-                                                : "bg-slate-500/10 text-slate-500 border-slate-500/30"
-                                            )}
-                                          >
-                                            <span
-                                              className={cn(
-                                                "size-1.5 rounded-full",
-                                                user.isOnline || user.status === "online" ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
-                                              )}
-                                            />
-                                            <span>
-                                              {user.isOnline || user.status === "online"
-                                                ? (isRtl ? "هم‌اکنون آنلاین" : "Currently Online")
-                                                : (isRtl ? "آفلاین" : "Offline")}
-                                            </span>
-                                          </Badge>
-                                        </div>
-                                        <p className="text-[11px] text-muted-foreground leading-relaxed">
-                                          {isRtl
-                                            ? "با فشردن دکمه زیر، کلیه نشست‌ها و توکن‌های ورود این کاربر در کلیه دستگاه‌ها منقضی گردیده و کاربر بلافاصله از سیستم خارج می‌شود."
-                                            : "All active sessions for this user across all devices will be invalidated immediately, forcing re-login."}
-                                        </p>
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          disabled={isRevokingUser === user.id}
+                                          onClick={() => handleRevokeUserSession(user)}
+                                          className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs transition-colors gap-1.5 shrink-0"
+                                        >
+                                          {isRevokingUser === user.id ? (
+                                            <>
+                                              <Loader2 size={13} className="animate-spin" />
+                                              <span>{isRtl ? "در حال ابطال نشست..." : "Revoking..."}</span>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <LogOut size={13} />
+                                              <span>{isRtl ? "خروج اجباری و ابطال توکن" : "Force Logout User"}</span>
+                                            </>
+                                          )}
+                                        </Button>
                                       </div>
-
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        disabled={isRevokingUser === user.id}
-                                        onClick={() => handleRevokeUserSession(user)}
-                                        className="h-8.5 px-4 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs transition-colors gap-1.5 shrink-0"
-                                      >
-                                        {isRevokingUser === user.id ? (
-                                          <>
-                                            <Loader2 size={13} className="animate-spin" />
-                                            <span>{isRtl ? "در حال ابطال نشست..." : "Revoking..."}</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <LogOut size={13} />
-                                            <span>{isRtl ? "خروج اجباری و ابطال توکن" : "Force Logout User"}</span>
-                                          </>
-                                        )}
-                                      </Button>
                                     </div>
-                                  </div>
-                                )}
-                              </TableAccordionPanel>
+                                  )}
+                                </TableAccordionPanel>
                               )}
                             </AnimatePresence>
 
                             {/* ── B. Icon Tab (در پایین کانتینر محتوا - سمت راست در فارسی، سمت چپ در انگلیسی) ── */}
-                            <div 
+                            <div
                               dir={isRtl ? "rtl" : "ltr"}
                               className={cn(
                                 "flex items-center justify-between px-3 py-1 transition-colors select-none shrink-0",
@@ -4677,16 +4770,16 @@ export function AdminUsersTable({
                               </div>
                             </div>
 
-                            </div>
                           </div>
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                    </td>
+                  </tr>
 
-                  </tbody>
-                );
-              })
-            )}
+                </tbody>
+              );
+            })
+          )}
         </table>
       </ScrollArea>
 

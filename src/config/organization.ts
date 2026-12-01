@@ -576,3 +576,71 @@ export function resolveOrganizationRole(
     (r) => r.titleFa.trim().length >= 4 && clean.includes(r.titleFa.toLowerCase())
   );
 }
+
+/**
+ * تشخیص نقش‌های مدیریتی و سرپرستی (مجاز به عنوان مدیر مستقیم)
+ */
+export function isManagerialRole(role: OrganizationRoleDefinition): boolean {
+  return Boolean(
+    role.isManagerial ||
+      role.level === "executive" ||
+      role.level === "management" ||
+      role.level === "supervisor"
+  );
+}
+
+/**
+ * یافتن سمت بالادستی در سلسله‌مراتب سازمانی (برای جایگزینی خودکار در صورت نبود مدیر منتصب)
+ */
+export function getUpstreamRole(
+  role: OrganizationRoleDefinition,
+  customDepartments?: OrganizationDepartmentDefinition[]
+): OrganizationRoleDefinition | undefined {
+  const depts =
+    customDepartments && customDepartments.length > 0
+      ? customDepartments
+      : _activeDepartments;
+  const allRoles = depts.flatMap((d) => d.roles || []);
+
+  // 1. Explicit parentRoleId in catalog
+  if (role.parentRoleId) {
+    const explicitParent = allRoles.find(
+      (r) => r.id === role.parentRoleId && r.id !== role.id
+    );
+    if (explicitParent) return explicitParent;
+  }
+
+  // 2. Top-level governance / CEO roles have no upstream
+  if (
+    role.departmentId === "shareholders" ||
+    role.departmentId === "executive_board" ||
+    role.id === "ceo"
+  ) {
+    return undefined;
+  }
+
+  // 3. Department-level fallback when parentRoleId is omitted
+  const dept = depts.find((d) => d.id === role.departmentId);
+  if (dept && role.level !== "management" && role.level !== "executive") {
+    const deptRoles = dept.roles || [];
+    if (role.level !== "supervisor") {
+      const supervisors = deptRoles.filter(
+        (r) => r.level === "supervisor" && r.id !== role.id
+      );
+      if (supervisors.length === 1) return supervisors[0];
+    }
+    const deptManager = deptRoles.find(
+      (r) => r.level === "management" && r.id !== role.id
+    );
+    if (deptManager) return deptManager;
+  }
+
+  // 4. Department managers escalate to Executive Deputy (COO), and deputies escalate to CEO
+  if (role.departmentId !== "deputies") {
+    const coo = allRoles.find((r) => r.id === "executive_deputy");
+    if (coo && coo.id !== role.id) return coo;
+  }
+
+  const ceo = allRoles.find((r) => r.id === "ceo");
+  return ceo && ceo.id !== role.id ? ceo : undefined;
+}

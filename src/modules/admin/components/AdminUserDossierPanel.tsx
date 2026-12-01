@@ -45,6 +45,7 @@ import {
   getOrganizationRoleCode,
   resolveOrganizationDepartment,
   resolveOrganizationRole,
+  isManagerialRole,
 } from "@/config/organization";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import {
@@ -372,12 +373,60 @@ export function AdminUserDossierPanel({
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const resolveEnglishManager = React.useCallback(
+  const resolveManagerRoleValue = React.useCallback(
     (rawMgr?: string | null) => {
-      const formatted = formatDirectManagerEnglishName(rawMgr, allUsers, "en");
-      return !formatted || formatted === "-" ? "" : formatted;
+      const trimmed = (rawMgr || "").trim();
+      if (!trimmed || trimmed === "-") return "";
+
+      // 1. Direct match to a role in catalog
+      const directRole = resolveOrganizationRole(
+        trimmed,
+        user.department,
+        liveDepartments
+      );
+      if (directRole && isManagerialRole(directRole)) {
+        return directRole.titleFa;
+      }
+
+      // 2. Legacy person-name value: map to that person's managerial role title if possible
+      const norm = trimmed.toLowerCase().replace(/[\u200c\s]/g, "");
+      const matchedHolder = allUsers.find((u) => {
+        if (u.accountStatus === "inactive" || u.status === "inactive") {
+          return false;
+        }
+        const uFa = (u.fullNameFa || u.name || "")
+          .toLowerCase()
+          .replace(/[\u200c\s]/g, "");
+        const uEn = (
+          u.fullName ||
+          `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
+          u.name ||
+          ""
+        )
+          .toLowerCase()
+          .replace(/[\u200c\s]/g, "");
+        return (
+          (uFa && (uFa === norm || norm.includes(uFa) || uFa.includes(norm))) ||
+          (uEn && (uEn === norm || norm.includes(uEn) || uEn.includes(norm)))
+        );
+      });
+
+      if (matchedHolder) {
+        const holderRole = resolveOrganizationRole(
+          matchedHolder.orgPositionId ||
+            matchedHolder.jobTitle ||
+            matchedHolder.jobPosition,
+          matchedHolder.department,
+          liveDepartments
+        );
+        if (holderRole && isManagerialRole(holderRole)) {
+          return holderRole.titleFa;
+        }
+      }
+
+      return trimmed;
     },
-    [allUsers]
+    [allUsers, liveDepartments, user.department]
   );
 
   // Editable Form Data state (populated immediately on mount from user)
@@ -390,27 +439,27 @@ export function AdminUserDossierPanel({
     if (currentUserIdRef.current !== user.id) {
       currentUserIdRef.current = user.id;
       const next = buildUserFormData(user, locale);
-      const enMgr = resolveEnglishManager(next.manager || next.directManager);
-      setFormData({ ...next, manager: enMgr, directManager: enMgr });
+      const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
+      setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
       setIsEditing(false);
     } else if (!isEditing) {
       const next = buildUserFormData(user, locale);
-      const enMgr = resolveEnglishManager(next.manager || next.directManager);
-      setFormData({ ...next, manager: enMgr, directManager: enMgr });
+      const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
+      setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
     }
-  }, [user, locale, isEditing, resolveEnglishManager]);
+  }, [user, locale, isEditing, resolveManagerRoleValue]);
 
   const handleStartEditing = () => {
     const next = buildUserFormData(user, locale);
-    const enMgr = resolveEnglishManager(next.manager || next.directManager);
-    setFormData({ ...next, manager: enMgr, directManager: enMgr });
+    const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
+    setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
     setIsEditing(true);
   };
 
   const handleCancelEdit = () => {
     const next = buildUserFormData(user, locale);
-    const enMgr = resolveEnglishManager(next.manager || next.directManager);
-    setFormData({ ...next, manager: enMgr, directManager: enMgr });
+    const mgrRole = resolveManagerRoleValue(next.manager || next.directManager);
+    setFormData({ ...next, manager: mgrRole, directManager: mgrRole });
     setIsEditing(false);
   };
 
@@ -449,37 +498,50 @@ export function AdminUserDossierPanel({
     const seen = new Set<string>();
     const options: Array<{ value: string; label: string; hint?: string; searchTerms?: string[] }> = [];
 
-    for (const u of allUsers) {
-      if (u.id === user.id) continue;
-      if (u.accountStatus === "inactive" || u.status === "inactive" || u.employmentStatus === "قطع همکاری") {
-        continue;
+    for (const dept of liveDepartments) {
+      if (dept.id === "shareholders") continue;
+      for (const role of dept.roles || []) {
+        if (!isManagerialRole(role)) continue;
+        const val = role.titleFa?.trim();
+        if (!val || seen.has(val)) continue;
+        seen.add(val);
+
+        const holder = allUsers.find((u) => {
+          if (
+            u.status === "inactive" ||
+            u.accountStatus === "inactive" ||
+            u.employmentStatus === "قطع همکاری"
+          ) {
+            return false;
+          }
+          if (u.orgPositionId?.trim() === role.id) return true;
+          const t1 = (u.jobTitle || u.jobPosition || "").trim();
+          if (t1 && resolveOrganizationRole(t1, u.department, liveDepartments)?.id === role.id) {
+            return true;
+          }
+          return (u.extraPositions || []).some(
+            (ep) =>
+              ep?.roleId?.trim() === role.id ||
+              (ep?.position &&
+                resolveOrganizationRole(ep.position, ep.department, liveDepartments)?.id === role.id)
+          );
+        });
+
+        options.push({
+          value: val,
+          label: isRtl ? role.titleFa : role.titleEn || role.titleFa,
+          hint: isRtl ? dept.nameFa : dept.nameEn,
+          searchTerms: [
+            role.titleFa,
+            role.titleEn,
+            dept.nameFa,
+            dept.nameEn,
+            holder?.fullNameFa || "",
+            holder?.fullName || "",
+            holder?.name || "",
+          ].filter(Boolean),
+        });
       }
-      const rawEn =
-        u.fullName ||
-        `${u.firstName || ""} ${u.lastName || ""}`.trim() ||
-        u.fullNameFa ||
-        u.name;
-      const enName = resolveEnglishManager(rawEn);
-      if (!enName || seen.has(enName)) continue;
-      seen.add(enName);
-      const roleHint = getLocalizedJobTitle(
-        u.jobTitle || u.jobPosition,
-        u.department,
-        "en",
-        u.orgPositionId
-      );
-      options.push({
-        value: enName,
-        label: enName,
-        hint: roleHint && roleHint !== "-" ? roleHint : undefined,
-        searchTerms: [
-          enName,
-          u.fullNameFa || "",
-          u.name || "",
-          u.jobTitle || "",
-          u.department || "",
-        ].filter(Boolean),
-      });
     }
 
     const currentMgr = (formData.manager || "").trim();
@@ -487,13 +549,13 @@ export function AdminUserDossierPanel({
       options.unshift({
         value: currentMgr,
         label: currentMgr,
-        hint: isRtl ? "مدیر فعلی" : "Current",
+        hint: isRtl ? "مقدار فعلی" : "Current",
         searchTerms: [currentMgr],
       });
     }
 
     return options;
-  }, [allUsers, user.id, formData.manager, isRtl, resolveEnglishManager]);
+  }, [allUsers, liveDepartments, formData.manager, isRtl]);
 
   const currentDegreeOptions = React.useMemo(() => {
     const baseOptions = getDegreeOptions(locale);
@@ -950,7 +1012,9 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
-                  <span className="font-semibold text-foreground inline-block" dir="ltr">{formatDirectManagerEnglishName(user.manager || (user as any).directManager, allUsers, "en")}</span>
+                  <span className="font-semibold text-foreground inline-block" dir="ltr">
+                    {formatDirectManagerEnglishName(user.manager || (user as any).directManager, allUsers, "en", { targetUser: user, departments: liveDepartments })}
+                  </span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
@@ -1019,8 +1083,8 @@ export function AdminUserDossierPanel({
                     onChange={(val) => setFormData((p) => ({ ...p, manager: val || "", directManager: val || "" }))}
                     allowClear={true}
                     size="sm"
-                    placeholder={isRtl ? "انتخاب مدیر مستقیم..." : "Select direct manager..."}
-                    searchPlaceholder={isRtl ? "جستجوی مدیر..." : "Search manager..."}
+                    placeholder={isRtl ? "انتخاب سمت مدیر مستقیم..." : "Select manager role..."}
+                    searchPlaceholder={isRtl ? "جستجوی سمت یا بخش..." : "Search role or department..."}
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
                 </div>
