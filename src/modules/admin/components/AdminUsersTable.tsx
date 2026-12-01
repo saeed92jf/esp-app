@@ -2141,7 +2141,7 @@ export function AdminUsersTable({
 
     return (
       <th className={cn(
-        "py-2.5 px-2.5 text-xs font-bold select-none group text-slate-800 dark:text-slate-100 first:rounded-ts-2xl first:rounded-bs-none last:rounded-te-2xl last:rounded-be-none rounded-b-none",
+        "py-2.5 px-2.5 text-xs font-bold whitespace-nowrap select-none group text-slate-800 dark:text-slate-100 first:rounded-ts-2xl first:rounded-bs-none last:rounded-te-2xl last:rounded-be-none rounded-b-none",
         align === "start" ? "text-start" : "text-center",
         isFiltered && "bg-primary/10 text-primary",
         className
@@ -2610,7 +2610,7 @@ export function AdminUsersTable({
       </div>
 
       {/* ── Table Container with Perfect Rounded Fillet Corners & Stacking Isolation ── */}
-      <div className="flex-1 min-h-0 overflow-auto custom-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate">
+      <div className="flex-1 min-h-0 overflow-auto custom-scrollbar table-fillet-scrollbar border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate">
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
           
           {/* Distinct, High-Contrast Table Header */}

@@ -960,6 +960,31 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Table scrollbar bounded below sticky <thead> (~44px) and above bottom rounded-2xl corner fillet (16px) */
+.table-fillet-scrollbar::-webkit-scrollbar-button:vertical:decrement,
+.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement {
+  display: block !important;
+  height: 48px !important;
+  width: 0 !important;
+  background: transparent !important;
+}
+.table-fillet-scrollbar::-webkit-scrollbar-button:vertical:increment,
+.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment {
+  display: block !important;
+  height: 18px !important;
+  width: 0 !important;
+  background: transparent !important;
+}
+.table-fillet-scrollbar::-webkit-scrollbar-button:horizontal:decrement,
+.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+.table-fillet-scrollbar::-webkit-scrollbar-button:horizontal:increment,
+.table-fillet-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment {
+  display: block !important;
+  width: 16px !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
 /* Smooth vertical oscillation animation for inactive edit cards (pure harmonic y-axis movement) */
 @keyframes smooth-oscillate {
   0%, 100% {
