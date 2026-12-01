@@ -1096,6 +1096,17 @@ export function AdminUsersTable({
     }
   };
 
+  const checkIsCurrentUser = useCallback((u?: { id?: string; email?: string } | null): boolean => {
+    if (!u || !currentUser) return false;
+    const uid = String(u.id || '').trim().toLowerCase();
+    const cid = String(currentUser.id || '').trim().toLowerCase();
+    if (uid && cid && uid === cid) return true;
+    const uemail = String(u.email || '').trim().toLowerCase();
+    const cemail = String(currentUser.email || '').trim().toLowerCase();
+    if (uemail && cemail && uemail === cemail) return true;
+    return false;
+  }, [currentUser]);
+
   // Precomputed tenure days & localized direct manager names (avoids O(N^2) per-row work during clicks/scrolls)
   const tenureByUserId = useMemo(() => {
     const map = new Map<string, number>();
@@ -1311,7 +1322,7 @@ export function AdminUsersTable({
       map.set(u.id, normalizeSearchText(parts.join(" ")));
     }
     return map;
-  }, [users, liveDepartments, locale, tenureByUserId, directManagerDisplayMap]);
+  }, [users, liveDepartments, locale, tenureByUserId, directManagerDisplayMap, checkIsCurrentUser]);
 
   // Extract unique departments with counts
   const departmentCounts = useMemo(() => {
@@ -1446,17 +1457,6 @@ export function AdminUsersTable({
         : "Table reset to default view (Active staff sorted by ID)."
     );
   };
-
-  const checkIsCurrentUser = useCallback((u?: { id?: string; email?: string } | null): boolean => {
-    if (!u || !currentUser) return false;
-    const uid = String(u.id || '').trim().toLowerCase();
-    const cid = String(currentUser.id || '').trim().toLowerCase();
-    if (uid && cid && uid === cid) return true;
-    const uemail = String(u.email || '').trim().toLowerCase();
-    const cemail = String(currentUser.email || '').trim().toLowerCase();
-    if (uemail && cemail && uemail === cemail) return true;
-    return false;
-  }, [currentUser]);
 
   // Overall Personnel & Presence Metrics (اطلاعات کلی پرسنل: کل، فعال، غیرفعال، آنلاین، آفلاین - افراد آفلاین از بین کاربران اکتیو و در حال همکاری)
   const userMetrics = useMemo(() => {
