@@ -2614,7 +2614,7 @@ export function AdminUsersTable({
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
           
           {/* Distinct, High-Contrast Table Header */}
-          <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-10 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
+          <thead className="bg-slate-200/90 dark:bg-slate-800/95 sticky top-0 z-30 backdrop-blur-md border-b-2 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold shadow-xs rounded-t-2xl rounded-b-none">
             <tr>
               {/* ── Column 1: User ── */}
               {renderExcelHeader({
@@ -3216,7 +3216,7 @@ export function AdminUsersTable({
                       className={cn(
                         "transition-colors duration-150 group cursor-pointer",
                         isRowActive
-                          ? "bg-primary/[0.08] dark:bg-primary/20 [&>td]:border-b [&>td]:border-primary/25 dark:[&>td]:border-primary/35 [&>td]:relative [&>td]:z-20"
+                          ? "bg-primary/[0.08] dark:bg-primary/20 [&>td]:border-b [&>td]:border-primary/25 dark:[&>td]:border-primary/35 [&>td]:relative [&>td]:z-10"
                           : "bg-card hover:bg-slate-50/80 dark:hover:bg-slate-800/40 [&>td]:border-b [&>td]:border-border/30"
                       )}
                     >
@@ -3241,7 +3241,7 @@ export function AdminUsersTable({
                             )}
                             <span
                               className={cn(
-                                "absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-background z-10 pointer-events-none shadow-2xs transition-all flex items-center justify-center",
+                                "absolute -bottom-0.5 -end-0.5 size-3 rounded-full border-2 border-background z-[1] pointer-events-none shadow-2xs transition-all flex items-center justify-center",
                                 avatarStatusBadge.colorClass
                               )}
                               title={avatarStatusBadge.tooltip}

@@ -37,6 +37,7 @@ import {
   Calendar,
   Activity,
   Layers,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/services";
@@ -329,157 +330,168 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
   };
 
   return (
-    <div className="flex flex-col flex-1 w-full max-w-[1280px] mx-auto pb-8 gap-4 font-sans animate-in fade-in duration-150">
-      {/* ── Top Header Banner ── */}
-      <div className="bg-card border border-border/50 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <div className="size-11 sm:size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
-              <ScrollText className="size-5 sm:size-6" />
+    <div className="flex flex-col flex-1 h-full min-h-0 bg-slate-100/80 dark:bg-slate-900/40 border border-border/40 rounded-[2rem] p-2.5 sm:p-4 lg:p-5 shadow-xs overflow-hidden max-w-[1440px] w-full mx-auto font-sans animate-in fade-in duration-150">
+      {/* ── Top Header & Search Bar (Unified Streamlined Row) ── */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 sm:pb-3.5 border-b border-border/40 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 flex-1 min-w-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="size-9 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
+              <ScrollText className="size-4.5" />
             </div>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight">
-                  {isRtl ? "سیستم جامع ثبت و رهگیری فعالیت‌ها (Audit Trail)" : "Comprehensive System Audit Trail"}
-                </h1>
-                <Badge variant="outline" className="text-[10px] h-5 font-bold border-primary/30 text-primary bg-primary/5">
-                  {isRtl ? "امنیت و مانیتورینگ زنده" : "Live Security Monitor"}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+            <div>
+              <h1 className="text-base font-bold text-foreground leading-tight">
+                {isRtl ? "لاگ‌های سیستم" : "Audit Logs"}
+              </h1>
+              <p className="text-[11px] text-muted-foreground fa-num">
                 {isRtl
-                  ? "ثبت خودکار تمامی حرکات، ورود/خروج، تغییرات دسترسی، جهش‌های دیتابیس و وقایع ماژول‌های سیستم"
-                  : "Automatic logging for authentications, role revisions, database mutations, and module events"}
+                  ? `${filteredLogs.length} از ${total} رویداد`
+                  : `${filteredLogs.length} of ${total} events`}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            {/* Live Sync Toggle */}
-            <button
-              type="button"
-              onClick={() => setAutoRefresh(!autoRefresh)}
-              className={cn(
-                "h-8 px-2.5 rounded-xl text-xs font-semibold border transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0",
-                autoRefresh
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
-                  : "bg-muted text-muted-foreground border-border hover:bg-muted/80"
-              )}
-            >
-              <span className={cn("size-2 rounded-full shrink-0", autoRefresh ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground/40")} />
-              <span>{isRtl ? (autoRefresh ? "همگام‌سازی زنده" : "آفلاین") : (autoRefresh ? "Live Sync" : "Sync Off")}</span>
-            </button>
-
-            {/* Refresh */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchLogs()}
-              disabled={refreshing}
-              className="h-8 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0"
-            >
-              <RotateCw className={cn("size-3 shrink-0", refreshing && "animate-spin")} />
-              <span>{isRtl ? "به‌روزرسانی" : "Refresh"}</span>
-            </Button>
-
-            {/* Export JSON */}
-            {filteredLogs.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportJson}
-                className="h-8 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0 bg-background/80"
-              >
-                <Download className="size-3 text-primary shrink-0" />
-                <span>{isRtl ? "خروجی JSON" : "Export JSON"}</span>
-              </Button>
-            )}
-
-            {/* Clear All */}
-            {logs.length > 0 && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => setClearModalOpen(true)}
-                className="h-8 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0"
-              >
-                <Trash2 className="size-3 shrink-0" />
-                <span>{isRtl ? "پاکسازی" : "Clear"}</span>
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* ── Summary KPI Strip ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 pt-3 border-t border-border/40">
-          <div className="p-2.5 rounded-xl bg-muted/40 border border-border/30 flex items-center justify-between shadow-2xs">
-            <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "کل وقایع" : "Total Events"}</span>
-            <span className="text-sm sm:text-base font-extrabold text-foreground fa-num">{total}</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/15 flex items-center justify-between shadow-2xs">
-            <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">{isRtl ? "ورود و خروج" : "Auth Events"}</span>
-            <span className="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-400 fa-num">{stats.authCount}</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/15 flex items-center justify-between shadow-2xs">
-            <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400">{isRtl ? "عملیات ادمین" : "Admin Actions"}</span>
-            <span className="text-sm sm:text-base font-extrabold text-purple-600 dark:text-purple-400 fa-num">{stats.adminCount}</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/15 flex items-center justify-between shadow-2xs">
-            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{isRtl ? "پروژه‌ها و تسک‌ها" : "Projects & Tasks"}</span>
-            <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 fa-num">{stats.tasksCount}</span>
-          </div>
-          <div className="p-2.5 rounded-xl bg-amber-500/5 border border-amber-500/15 flex items-center justify-between shadow-2xs col-span-2 sm:col-span-1">
-            <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">{isRtl ? "هشدارها و خطاها" : "Alerts & Errors"}</span>
-            <span className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 fa-num">{stats.warnErrorCount}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Filter Bar ── */}
-      <div className="flex flex-col gap-2.5 bg-card border border-border/40 p-3 rounded-2xl shadow-xs">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
-          {/* Search Input */}
-          <div className="relative flex-1 min-w-[200px] max-w-md">
+          {/* Inline Search Bar */}
+          <div className="relative flex-1 max-w-xs sm:max-w-sm min-w-[180px]">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isRtl ? "جستجو در وقایع، نام کاربر، ایمیل، اکشن، آدرس آی‌پی..." : "Search in events, user, email, action, IP..."}
-              className="ps-8 pe-3 h-8 text-xs rounded-xl bg-muted/30 border-border/50"
+              placeholder={isRtl ? "جستجو در رویداد، کاربر، اکشن، آی‌پی..." : "Search events, user, action, IP..."}
+              className="h-9 text-xs ps-8.5 pe-8 rounded-xl bg-background/90 dark:bg-card/90 border-border/50 focus-visible:ring-1 focus-visible:ring-primary/40 shadow-none transition-all"
             />
+            {searchQuery && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                className="size-6 absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded-full cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </Button>
+            )}
           </div>
+        </div>
 
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+          {/* Live Sync Toggle */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAutoRefresh(!autoRefresh)}
+            className={cn(
+              "h-8.5 px-2.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer whitespace-nowrap shrink-0",
+              autoRefresh
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15"
+                : "bg-background/80 text-muted-foreground border-border/50 hover:bg-background"
+            )}
+          >
+            <span className={cn("size-2 rounded-full shrink-0", autoRefresh ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground/40")} />
+            <span>{isRtl ? (autoRefresh ? "زنده" : "آفلاین") : (autoRefresh ? "Live" : "Sync Off")}</span>
+          </Button>
+
+          {/* Refresh */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fetchLogs()}
+            disabled={refreshing}
+            className="h-8.5 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0 bg-background/80 border-border/50"
+          >
+            <RotateCw className={cn("size-3.5 shrink-0", refreshing && "animate-spin")} />
+            <span className="hidden sm:inline">{isRtl ? "به‌روزرسانی" : "Refresh"}</span>
+          </Button>
+
+          {/* Export JSON */}
+          {filteredLogs.length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportJson}
+              className="h-8.5 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0 bg-background/80 border-border/50"
+            >
+              <Download className="size-3.5 text-primary shrink-0" />
+              <span className="hidden sm:inline">{isRtl ? "خروجی JSON" : "Export JSON"}</span>
+            </Button>
+          )}
+
+          {/* Clear All */}
+          {logs.length > 0 && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => setClearModalOpen(true)}
+              className="h-8.5 rounded-xl gap-1.5 cursor-pointer text-xs whitespace-nowrap shrink-0"
+            >
+              <Trash2 className="size-3.5 shrink-0" />
+              <span className="hidden sm:inline">{isRtl ? "پاکسازی" : "Clear"}</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Summary KPI Strip ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-2.5 sm:mt-3 shrink-0">
+        <div className="px-2.5 py-2 rounded-xl bg-background/80 border border-border/50 flex items-center justify-between shadow-2xs">
+          <span className="text-[11px] font-medium text-muted-foreground">{isRtl ? "کل وقایع" : "Total Events"}</span>
+          <span className="text-sm sm:text-base font-extrabold text-foreground fa-num">{total}</span>
+        </div>
+        <div className="px-2.5 py-2 rounded-xl bg-blue-500/5 border border-blue-500/20 flex items-center justify-between shadow-2xs">
+          <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">{isRtl ? "ورود و خروج" : "Auth Events"}</span>
+          <span className="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-400 fa-num">{stats.authCount}</span>
+        </div>
+        <div className="px-2.5 py-2 rounded-xl bg-purple-500/5 border border-purple-500/20 flex items-center justify-between shadow-2xs">
+          <span className="text-[11px] font-medium text-purple-600 dark:text-purple-400">{isRtl ? "عملیات ادمین" : "Admin Actions"}</span>
+          <span className="text-sm sm:text-base font-extrabold text-purple-600 dark:text-purple-400 fa-num">{stats.adminCount}</span>
+        </div>
+        <div className="px-2.5 py-2 rounded-xl bg-emerald-500/5 border border-emerald-500/20 flex items-center justify-between shadow-2xs">
+          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{isRtl ? "پروژه‌ها و تسک‌ها" : "Projects & Tasks"}</span>
+          <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 fa-num">{stats.tasksCount}</span>
+        </div>
+        <div className="px-2.5 py-2 rounded-xl bg-amber-500/5 border border-amber-500/20 flex items-center justify-between shadow-2xs col-span-2 sm:col-span-1">
+          <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">{isRtl ? "هشدارها و خطاها" : "Alerts & Errors"}</span>
+          <span className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 fa-num">{stats.warnErrorCount}</span>
+        </div>
+      </div>
+
+      {/* ── Filter Bar ── */}
+      <div className="flex flex-col gap-1.5 bg-background/75 dark:bg-card/75 border border-border/40 p-2 sm:p-2.5 rounded-2xl shadow-2xs mt-2.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Time Filter Pills */}
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
             <span className="text-[11px] text-muted-foreground me-1 flex items-center gap-1 shrink-0 font-medium">
               <Calendar className="size-3 text-primary/70" />
-              <span>{isRtl ? "بازه زمانی:" : "Time:"}</span>
+              <span>{isRtl ? "زمان:" : "Time:"}</span>
             </span>
             {[
               { id: "all", label: isRtl ? "همه" : "All" },
               { id: "today", label: isRtl ? "امروز" : "Today" },
-              { id: "24h", label: isRtl ? "۲۴ ساعت اخیر" : "24h" },
-              { id: "7d", label: isRtl ? "۷ روز اخیر" : "7d" },
-              { id: "30d", label: isRtl ? "۳۰ روز اخیر" : "30d" },
+              { id: "24h", label: isRtl ? "۲۴ ساعت" : "24h" },
+              { id: "7d", label: isRtl ? "۷ روز" : "7d" },
+              { id: "30d", label: isRtl ? "۳۰ روز" : "30d" },
             ].map((tRange) => (
-              <button
+              <Button
                 key={tRange.id}
                 type="button"
+                variant={timeFilter === tRange.id ? "default" : "ghost"}
+                size="xs"
                 onClick={() => setTimeFilter(tRange.id as TimeRangeFilter)}
                 className={cn(
-                  "h-7 px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0",
-                  timeFilter === tRange.id
-                    ? "bg-primary text-primary-foreground shadow-2xs"
-                    : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  "h-6.5 px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer shrink-0",
+                  timeFilter !== tRange.id && "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {tRange.label}
-              </button>
+              </Button>
             ))}
           </div>
 
           {/* Severity Pills */}
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none py-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
             {[
               { id: "all", label: isRtl ? "همه وضعیت‌ها" : "All Severities" },
               { id: "success", label: isRtl ? "موفق" : "Success", color: "bg-emerald-500" },
@@ -487,62 +499,64 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
               { id: "warning", label: isRtl ? "هشدار" : "Warning", color: "bg-amber-500" },
               { id: "error", label: isRtl ? "خطا" : "Error", color: "bg-red-500" },
             ].map((sev) => (
-              <button
+              <Button
                 key={sev.id}
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setSeverityFilter(sev.id)}
                 className={cn(
-                  "h-7 px-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5",
+                  "h-6.5 px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5",
                   severityFilter === sev.id
-                    ? "bg-foreground text-background shadow-2xs font-bold"
+                    ? "bg-foreground text-background hover:bg-foreground/90 hover:text-background shadow-2xs font-bold"
                     : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {sev.color && <span className={cn("size-1.5 rounded-full", sev.color)} />}
                 <span>{sev.label}</span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
         {/* Category Pills Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-1 border-t border-border/30">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 border-t border-border/30">
           <span className="text-[11px] text-muted-foreground me-1 flex items-center gap-1 shrink-0 font-medium">
             <Layers className="size-3 text-primary/70" />
-            <span>{isRtl ? "دسته‌بندی:" : "Category:"}</span>
+            <span>{isRtl ? "ماژول:" : "Category:"}</span>
           </span>
           {[
-            { id: "all", label: isRtl ? "همه ماژول‌ها" : "All" },
+            { id: "all", label: isRtl ? "همه" : "All" },
             { id: "auth", label: isRtl ? "احراز هویت" : "Auth" },
-            { id: "admin", label: isRtl ? "مدیریت ادمین" : "Admin" },
+            { id: "admin", label: isRtl ? "ادمین" : "Admin" },
             { id: "requests", label: isRtl ? "درخواست‌ها" : "Requests" },
             { id: "tasks", label: isRtl ? "تسک‌ها" : "Tasks" },
             { id: "projects", label: isRtl ? "پروژه‌ها" : "Projects" },
-            { id: "warehouse", label: isRtl ? "انبار و کالا" : "Warehouse" },
-            { id: "assets", label: isRtl ? "اموال و دارایی" : "Assets" },
+            { id: "warehouse", label: isRtl ? "انبار" : "Warehouse" },
+            { id: "assets", label: isRtl ? "اموال" : "Assets" },
             { id: "customers", label: isRtl ? "مشتریان" : "Customers" },
             { id: "coding", label: isRtl ? "کدگذاری" : "Coding" },
             { id: "system", label: isRtl ? "سیستم" : "System" },
           ].map((cat) => (
-            <button
+            <Button
               key={cat.id}
               type="button"
+              variant={categoryFilter === cat.id ? "default" : "ghost"}
+              size="xs"
               onClick={() => setCategoryFilter(cat.id)}
               className={cn(
-                "h-7 px-2.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0",
-                categoryFilter === cat.id
-                  ? "bg-primary text-primary-foreground shadow-2xs"
-                  : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
+                "h-6.5 px-2 rounded-lg text-[11px] font-semibold whitespace-nowrap cursor-pointer shrink-0",
+                categoryFilter !== cat.id && "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
               {cat.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
-      {/* ── Logs List / Table Stream ── */}
-      <div className="bg-card border border-border/50 rounded-2xl sm:rounded-3xl shadow-xs overflow-hidden flex flex-col">
+      {/* ── Logs List / Table Stream (Internal Scroll) ── */}
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-card border border-border/50 rounded-2xl shadow-inner mt-2.5 sm:mt-3 flex flex-col">
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center text-center">
             <RotateCw className="size-8 text-primary animate-spin mb-3" />

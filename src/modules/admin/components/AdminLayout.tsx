@@ -17,7 +17,10 @@ const BACKEND_URL =
 export function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isViewportLocked =
-    pathname === "/admin/users" || pathname.startsWith("/admin/users/");
+    pathname === "/admin/users" ||
+    pathname.startsWith("/admin/users/") ||
+    pathname === "/admin/audit-logs" ||
+    pathname.startsWith("/admin/audit-logs/");
   const {
     sidebarOpen,
     setSidebarOpen,
