@@ -4,6 +4,8 @@
  * Translates people's names and organizational roles cleanly between Persian and English.
  */
 
+import { resolveOrganizationRole } from "@/config/organization";
+
 export interface PersonNameEntry {
   fa: string;
   en: string;
@@ -199,6 +201,15 @@ export function formatJobTitle(title: string | null | undefined, locale?: string
   const isEn = locale === "en";
   const clean = title.trim();
   const norm = clean.toLowerCase().replace(/[\u200c\s]/g, "");
+
+  if (norm.includes("مدیرتدارکاتوبازرگانی") || norm === "مدیربازرگانی" || norm === "مدیرتدارکات" || norm.includes("procurement&commercial") || norm === "commercialmanager" || norm === "procurementmanager") {
+    return isEn ? "Procurement & Commercial Manager" : "مدیر تدارکات و بازرگانی";
+  }
+
+  const catalogRole = resolveOrganizationRole(clean);
+  if (catalogRole) {
+    return isEn ? catalogRole.titleEn : catalogRole.titleFa;
+  }
 
   if (norm.includes("مدیرمهندسی") || norm === "engineeringmanager") return isEn ? "Engineering Manager" : "مدیر مهندسی";
   if (norm.includes("مدیرعامل") || norm === "managingdirector" || norm === "ceo") return isEn ? "Managing Director" : "مدیر عامل";

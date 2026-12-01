@@ -559,6 +559,17 @@ export function resolveOrganizationRole(
   );
   if (exact) return exact;
 
+  // Common role title aliases
+  if (
+    clean === "مدیر بازرگانی" ||
+    clean === "مدیر تدارکات" ||
+    clean === "commercial manager" ||
+    clean === "procurement manager"
+  ) {
+    const procMgr = allRoles.find((r) => r.id === "proc_manager");
+    if (procMgr) return procMgr;
+  }
+
   // 2. Safe partial match within department if departmentHint is provided (only when user title contains the full role title)
   let pool = allRoles;
   if (departmentHint) {

@@ -293,13 +293,19 @@ export function getLocalizedJobTitle(
   titleRaw?: string,
   deptRaw?: string,
   locale: string = "fa",
-  orgPositionId?: string
+  orgPositionId?: string,
+  departments?: OrganizationDepartmentDefinition[]
 ): string {
   const isEn = locale === "en";
   if (orgPositionId && orgPositionId.trim()) {
-    const byId = getOrganizationRoleByIdOrCode(orgPositionId);
+    const byId = getOrganizationRoleByIdOrCode(orgPositionId, departments);
     if (byId) {
-      return isEn ? byId.titleEn : byId.titleFa;
+      if (isEn) {
+        return byId.titleEn && !/[\u0600-\u06FF]/.test(byId.titleEn)
+          ? byId.titleEn
+          : formatJobTitle(byId.titleFa, locale);
+      }
+      return byId.titleFa;
     }
   }
   if (!titleRaw || !titleRaw.trim()) {
@@ -313,9 +319,19 @@ export function getLocalizedJobTitle(
   }
 
   // Organization catalog lookup (strict, never falls back to department manager)
-  const roleDef = resolveOrganizationRole(clean, deptRaw);
+  const roleDef = resolveOrganizationRole(clean, deptRaw, departments);
   if (roleDef) {
-    return isEn ? roleDef.titleEn : roleDef.titleFa;
+    if (isEn) {
+      return roleDef.titleEn && !/[\u0600-\u06FF]/.test(roleDef.titleEn)
+        ? roleDef.titleEn
+        : formatJobTitle(roleDef.titleFa, locale);
+    }
+    return roleDef.titleFa;
+  }
+
+  const formatted = formatJobTitle(clean, locale);
+  if (formatted && formatted !== clean) {
+    return formatted;
   }
 
   return isEn ? "No Position" : "بدون سمت";
@@ -579,6 +595,10 @@ export function getLocalizedDirectManagerName(
   };
 
   if (norm.includes("مدیردپارتمان") || norm === "departmentmanager") {
+    const resolvedUpstream = resolveDefaultUpstreamForTargetUser();
+    if (resolvedUpstream && resolvedUpstream !== "-") {
+      return resolvedUpstream;
+    }
     return isEn ? "Department Manager" : "مدیر دپارتمان";
   }
 
@@ -3275,23 +3295,32 @@ export function AdminUsersTable({
                             const rawPos = (user.jobTitle || user.jobPosition || "").trim();
                             const extraList = Array.isArray(user.extraPositions) ? user.extraPositions : [];
                             const primaryRole = user.orgPositionId?.trim()
-                              ? getOrganizationRoleByIdOrCode(user.orgPositionId)
+                              ? getOrganizationRoleByIdOrCode(user.orgPositionId, liveDepartments)
                               : rawPos
-                                ? resolveOrganizationRole(rawPos, user.department)
+                                ? resolveOrganizationRole(rawPos, user.department, liveDepartments)
                                 : undefined;
+
+                            const getRoleDisplay = (r: OrganizationRoleDefinition) => {
+                              if (!isRtl) {
+                                return r.titleEn && !/[\u0600-\u06FF]/.test(r.titleEn)
+                                  ? r.titleEn
+                                  : formatJobTitle(r.titleFa, locale);
+                              }
+                              return r.titleFa;
+                            };
 
                             const allRoleLabels = Array.from(
                               new Set(
                                 [
-                                  ...(primaryRole ? [isRtl ? primaryRole.titleFa : primaryRole.titleEn] : []),
+                                  ...(primaryRole ? [getRoleDisplay(primaryRole)] : []),
                                   ...extraList
                                     .map((ep) => {
                                       const r = ep?.roleId?.trim()
-                                        ? getOrganizationRoleByIdOrCode(ep.roleId)
+                                        ? getOrganizationRoleByIdOrCode(ep.roleId, liveDepartments)
                                         : ep?.position?.trim()
-                                          ? resolveOrganizationRole(ep.position, ep.department)
+                                          ? resolveOrganizationRole(ep.position, ep.department, liveDepartments)
                                           : undefined;
-                                      return r ? (isRtl ? r.titleFa : r.titleEn) : "";
+                                      return r ? getRoleDisplay(r) : "";
                                     })
                                     .filter(Boolean),
                                 ].filter((lbl) => lbl && lbl !== "-")

@@ -35,7 +35,11 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
 import { resolveDegreeLabel, resolveStudyFieldLabel } from "@/config/profile-options";
-import { getLocalizedDepartmentName, getLocalizedJobTitle } from "../AdminUsersTable";
+import {
+  getLocalizedDepartmentName,
+  getLocalizedJobTitle,
+  getLocalizedDirectManagerName,
+} from "../AdminUsersTable";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { newTasksService, type NewTask } from "@/modules/tasks/services/new-tasks.service";
 import { useAdmin } from "../../hooks/useAdmin";
@@ -468,12 +472,12 @@ export function AdminOverviewSection() {
                     {isRtl ? "مدیر مستقیم" : "Manager"}
                   </span>
                   <span className="font-semibold truncate">
-                    {selectedUser.directManager || selectedUser.manager
-                      ? formatPersonName(
-                          selectedUser.directManager || selectedUser.manager,
-                          locale
-                        )
-                      : "-"}
+                    {getLocalizedDirectManagerName(
+                      selectedUser.directManager || selectedUser.manager,
+                      users,
+                      locale,
+                      { targetUser: selectedUser }
+                    )}
                   </span>
                 </div>
 

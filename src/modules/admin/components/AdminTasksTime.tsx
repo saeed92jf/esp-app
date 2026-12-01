@@ -26,6 +26,11 @@ import { newTasksService, NewTask } from "@/modules/tasks/services/new-tasks.ser
 import { AdminActivities } from "./AdminActivities";
 import { AdminHeatmapModules } from "./AdminHeatmapModules";
 import { formatPersonName } from "@/lib/person-names";
+import {
+  getLocalizedDepartmentName,
+  getLocalizedJobTitle,
+  getLocalizedDirectManagerName,
+} from "./AdminUsersTable";
 
 interface AdminTasksTimeProps {
   selectedUser: User | null;
@@ -246,8 +251,19 @@ export function AdminTasksTime({
                 <Building2 size={12} className="text-primary/70 shrink-0 group-hover:text-primary transition-colors" />
                 <span className="truncate">{isRtl ? "سمت / واحد" : "Position / Unit"}</span>
               </span>
-              <span className="font-bold text-foreground text-xs sm:text-[12px] truncate ps-0.5" title={selectedUser?.jobPosition || selectedUser?.jobTitle || selectedUser?.subUnit || (selectedUser?.department ? (t.has(`departments.${selectedUser.department}`) ? t(`departments.${selectedUser.department}`) : selectedUser.department) : "-")}>
-                {selectedUser?.jobPosition || selectedUser?.jobTitle || selectedUser?.subUnit || (selectedUser?.department ? (t.has(`departments.${selectedUser.department}`) ? t(`departments.${selectedUser.department}`) : selectedUser.department) : "-")}
+              <span
+                className="font-bold text-foreground text-xs sm:text-[12px] truncate ps-0.5"
+                title={
+                  selectedUser
+                    ? `${getLocalizedJobTitle(selectedUser.jobPosition || selectedUser.jobTitle, selectedUser.department, locale, selectedUser.orgPositionId)} • ${getLocalizedDepartmentName(selectedUser.department, locale)}`
+                    : "-"
+                }
+              >
+                {selectedUser
+                  ? (selectedUser.jobTitle || selectedUser.jobPosition || selectedUser.orgPositionId
+                      ? getLocalizedJobTitle(selectedUser.jobPosition || selectedUser.jobTitle, selectedUser.department, locale, selectedUser.orgPositionId)
+                      : getLocalizedDepartmentName(selectedUser.department, locale))
+                  : "-"}
               </span>
             </div>
 
@@ -258,8 +274,13 @@ export function AdminTasksTime({
                 <span className="truncate">{isRtl ? "مدیر مستقیم" : "Direct Manager"}</span>
               </span>
               <span className="font-bold text-foreground text-xs sm:text-[12px] truncate ps-0.5">
-                {selectedUser?.directManager || selectedUser?.manager
-                  ? formatPersonName(selectedUser.directManager || selectedUser.manager, locale)
+                {selectedUser
+                  ? getLocalizedDirectManagerName(
+                      selectedUser.directManager || selectedUser.manager,
+                      users,
+                      locale,
+                      { targetUser: selectedUser }
+                    )
                   : "-"}
               </span>
             </div>
