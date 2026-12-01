@@ -440,8 +440,8 @@ export function getLocalizedDirectManagerName(
   const formatHolderDisplayName = (holder: User): string => {
     const rawName = isEn
       ? holder.fullName ||
-        `${holder.firstName || ""} ${holder.lastName || ""}`.trim() ||
-        holder.name
+      `${holder.firstName || ""} ${holder.lastName || ""}`.trim() ||
+      holder.name
       : holder.fullNameFa || holder.name;
     const stripped = (rawName || "")
       .replace(/\s*\(\s*(?:ESP-?)?\d+\s*\)/gi, "")
@@ -517,8 +517,8 @@ export function getLocalizedDirectManagerName(
     const userRole = target.orgPositionId?.trim()
       ? getOrganizationRoleByIdOrCode(target.orgPositionId, depts)
       : primaryTitle
-      ? resolveOrganizationRole(primaryTitle, target.department, depts)
-      : undefined;
+        ? resolveOrganizationRole(primaryTitle, target.department, depts)
+        : undefined;
     if (!userRole) return "-";
     return resolveFromRoleChain(userRole, true);
   };
@@ -554,7 +554,8 @@ export function getLocalizedDirectManagerName(
   const norm = cleaned.toLowerCase().replace(/[\u200c\s]/g, "");
 
   if (
-    norm.includes("هیئتمدیره") ||
+    norm === "هیئتمدیره" ||
+    norm === "مدیریتارشدوهیئتمدیره" ||
     norm === "board" ||
     norm === "boardofdirectors"
   ) {
@@ -565,7 +566,10 @@ export function getLocalizedDirectManagerName(
   // resolve the active holder of that role, or walk up to the first active upstream manager,
   // or fall back to displaying the role title itself if no one is appointed yet.
   const matchedRole =
-    norm.includes("مدیرعامل") || norm === "ceo" || norm === "managingdirector"
+    norm === "مدیرعامل" ||
+    norm === "مدیرعاملهلدینگ" ||
+    norm === "ceo" ||
+    norm === "managingdirector"
       ? getOrganizationRoleByIdOrCode("ceo", depts)
       : resolveOrganizationRole(cleaned, options?.targetUser?.department, depts);
 
