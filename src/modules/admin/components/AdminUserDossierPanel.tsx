@@ -33,6 +33,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
+import { DatePicker, getJalaliDate } from "@/components/ui/date-picker";
+import { computeTenureDays, parseFlexibleDateToUtcMs } from "../utils/tenure";
 import { toast } from "sonner";
 import { api } from "@/services";
 import { cn } from "@/lib/utils";
@@ -369,6 +371,7 @@ export function AdminUserDossierPanel({
   const [activeTab, setActiveTab] = useState<DossierCategory>("personal");
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [joinDateIsJalali, setJoinDateIsJalali] = useState(true);
 
   const resolveManagerRoleValue = React.useCallback(
     (rawMgr?: string | null) => {
@@ -647,6 +650,10 @@ export function AdminUserDossierPanel({
         updates.contractType = normalizeContractType(updates.contractType);
       }
 
+      if (updates.email !== undefined) {
+        updates.email = updates.email.trim();
+      }
+
       // Sync organizational position code & ID and directManager when editing organizational tab
       if (activeTab === "organizational") {
         const deptObj = updates.department
@@ -661,6 +668,20 @@ export function AdminUserDossierPanel({
         updates.orgPositionId = roleDef?.id || "";
         updates.orgPositionCode = roleDef ? getOrganizationRoleCode(roleDef, liveDepartments) : "";
         updates.directManager = updates.manager ?? "";
+      }
+
+      if (activeTab === "contract") {
+        const joinStr = (updates.joinedAt || "").trim();
+        updates.joinedAt = joinStr;
+        (updates as any).employmentDate = joinStr;
+        (updates as any).hireDate = joinStr;
+        updates.daysInCompany = computeTenureDays({
+          ...user,
+          ...updates,
+          joinedAt: joinStr,
+          employmentDate: joinStr,
+          hireDate: joinStr,
+        });
       }
 
       await api.admin.updateUser(user.id, updates);
@@ -1035,6 +1056,23 @@ export function AdminUserDossierPanel({
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
                   <span className="font-semibold text-foreground font-mono fa-num">{(user as any).extensionNumber || "101"}</span>
                 </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</span>
+                  {(() => {
+                    const emailInfo = formatCorporateEmailDisplay(user.email, isRtl);
+                    return (
+                      <span
+                        className={cn(
+                          "font-mono text-xs select-all break-all",
+                          emailInfo.isPlaceholder ? "text-muted-foreground/70 italic" : "text-foreground font-semibold"
+                        )}
+                        dir="ltr"
+                      >
+                        {emailInfo.displayText}
+                      </span>
+                    );
+                  })()}
+                </div>
               </div>
             ) : (
               /* Edit Mode with Comboboxes */
@@ -1111,6 +1149,17 @@ export function AdminUserDossierPanel({
                     className="h-8.5 text-xs rounded-xl font-mono fa-num"
                   />
                 </div>
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+                  <Label className="text-xs">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</Label>
+                  <Input
+                    type="email"
+                    value={formData.email || ""}
+                    onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
+                    placeholder="name@euroslotpars.com"
+                    dir="ltr"
+                    className="h-8.5 text-xs rounded-xl font-mono text-start"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -1154,12 +1203,14 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "تاریخ استخدام / پیوستن" : "Join Date"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{user.joinedAt || "—"}</span>
+                  <span className="font-semibold text-foreground font-mono fa-num">
+                    {(user as any).employmentDate || (user as any).hireDate || user.joinedAt || "—"}
+                  </span>
                 </div>
               </div>
             ) : (
-              /* Edit Mode with Comboboxes */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              /* Edit Mode with Comboboxes & DatePicker */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "وضعیت همکاری" : "Employment Status"}</Label>
                   <Combobox
@@ -1190,6 +1241,35 @@ export function AdminUserDossierPanel({
                     onChange={(e) => setFormData((p) => ({ ...p, salary: Number(e.target.value) }))}
                     dir="ltr"
                     className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "تاریخ استخدام / پیوستن" : "Join Date"}</Label>
+                  <DatePicker
+                    value={(() => {
+                      const ms = parseFlexibleDateToUtcMs(formData.joinedAt);
+                      if (ms === null) return undefined;
+                      const d = new Date(ms);
+                      return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12, 0, 0);
+                    })()}
+                    onChange={(selected) => {
+                      if (!selected) {
+                        setFormData((p) => ({ ...p, joinedAt: "" }));
+                        return;
+                      }
+                      const formattedDate = joinDateIsJalali
+                        ? (() => {
+                            const j = getJalaliDate(selected);
+                            return `${j.year}/${String(j.month).padStart(2, "0")}/${String(j.day).padStart(2, "0")}`;
+                          })()
+                        : `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, "0")}-${String(selected.getDate()).padStart(2, "0")}`;
+                      setFormData((p) => ({ ...p, joinedAt: formattedDate }));
+                    }}
+                    isJalali={joinDateIsJalali}
+                    onCalendarTypeChange={setJoinDateIsJalali}
+                    placeholder={isRtl ? "انتخاب تاریخ استخدام" : "Select join date"}
+                    size="sm"
+                    triggerClassName="h-8.5 rounded-xl text-xs"
                   />
                 </div>
               </div>
