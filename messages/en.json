@@ -3123,29 +3123,31 @@
     "codeSnippet": "Code snippet / Formula"
   },
   "Directory": {
-    "pageTitle": "Personnel Directory & Organizational Identity | Euroslot Pars CORE",
+    "pageTitle": "Personnel Directory & Organizational Identity | Euroslot Pars",
     "badgeHero": "Corporate Directory & Personnel Identity Network",
     "heroTitle": "Personnel Directory & Organizational Identity",
-    "heroDescription": "Quick access to internal extensions, corporate emails, job titles, and contact information for Euroslot Pars and Nano Palayesh Ceram personnel",
+    "heroDescription": "Quick access to internal extensions, corporate emails, job titles, and contact details for Euroslot Pars Engineering personnel",
     "stats": {
-      "total": "Total Personnel",
-      "esp": "Euroslot Pars",
-      "npc": "Nano Palayesh",
-      "dual": "Dual Role"
+      "total": "Total",
+      "active": "Active",
+      "inactive": "Terminated"
     },
     "search": {
-      "placeholder": "Search by name, extension, department, title, or email...",
+      "placeholder": "Search by name, personnel code, extension, department, title, or email...",
       "clear": "Clear"
     },
     "filters": {
       "departmentLabel": "Filter Department",
       "allDepartments": "All Departments",
+      "searchDepartment": "Search department...",
+      "noDepartmentFound": "No department found",
       "departmentPrefix": "Dept.",
-      "companyLabel": "Filter Company:",
+      "statusLabel": "Status:",
+      "activeOnly": "Active",
+      "inactiveOnly": "Inactive / Terminated",
       "allPersonnel": "All Personnel",
-      "espCompany": "Euroslot Pars",
-      "npcCompany": "Nano Palayesh Ceram",
-      "dualCompany": "Dual Role (ESP & NPC)",
+      "searchStatus": "Search status...",
+      "noStatusFound": "No status found",
       "reset": "Reset Filters"
     },
     "resultsCount": "Showing {count} of {total} personnel",
@@ -3160,11 +3162,6 @@
       "comingSoon": "Coming Soon",
       "backToDirectory": "Back to Directory"
     },
-    "pagination": {
-      "espRole": "Euroslot Pars details (ESP)",
-      "npcRole": "Nano Palayesh Ceram details (NPC)",
-      "pageOf": "Page {current} of {total}"
-    },
     "views": {
       "grid": "Grid View",
       "table": "Table View",
@@ -3176,7 +3173,7 @@
     },
     "table": {
       "fullName": "Full Name",
-      "company": "Company",
+      "status": "Status",
       "jobTitle": "Job Title",
       "department": "Department",
       "extension": "Internal Ext.",
@@ -3186,33 +3183,26 @@
       "profile": "Profile"
     },
     "card": {
-      "dualBadge": "Dual (ESP & NPC)",
-      "espBadge": "Euroslot Pars",
-      "npcBadge": "Nano Palayesh Ceram",
-      "activeStaff": "Active Staff",
-      "superadmin": "Super Admin",
-      "admin": "System Admin",
+      "activeBadge": "Active",
+      "inactiveBadge": "Inactive / Terminated",
       "extensionLabel": "Internal Ext:",
       "extension": "Internal Ext.",
       "corporateEmail": "Corporate Email",
+      "noEmail": "No Corporate Email",
       "none": "None",
       "copied": "Copied",
       "viewProfile": "View Organizational Profile"
     },
     "modal": {
-      "dualBadge": "Dual Company Membership (ESP & NPC)",
-      "superadmin": "Super Admin",
       "extension": "Internal Ext.",
       "email": "Corporate Email",
       "location": "Work Location",
-      "groupRoles": "Organizational Positions & Group Roles",
-      "espTitle": "Euroslot Pars Engineering Co. (Euroslot Pars)",
-      "npcTitle": "Nano Palayesh Ceram Co. (Nano Palayesh Ceram)",
+      "groupRoles": "Organizational Role & Details",
       "personnelCode": "Personnel Code:",
       "jobTitle": "Job Title:",
       "department": "Department:",
       "manager": "Direct Manager:",
-      "dedicatedEmail": "Dedicated Email:",
+      "dedicatedEmail": "Corporate Email:",
       "duties": "Duties & Responsibilities:",
       "educationTitle": "Educational Background",
       "degree": "Degree:",

@@ -1,26 +1,28 @@
-export interface CompanyRoleInfo {
-  hasRole: boolean;
-  personnelCode?: string | number | null;
-  jobTitleFa?: string | null;
-  jobTitleEn?: string | null;
-  department?: string | null;
-  manager?: string | null;
-  email?: string | null;
-  duties?: string | null;
-}
-
 export interface PersonnelItem {
   id: string;
   fullNameFa: string;
   fullNameEn: string;
+  firstNameFa?: string;
+  lastNameFa?: string;
+  firstName?: string;
+  lastName?: string;
   avatar?: string | null;
   avatarColor: string;
   role: string;
-  companyMembership: string;
-  isDual: boolean;
-  isNpcOnly: boolean;
-  esp: CompanyRoleInfo;
-  npc: CompanyRoleInfo;
+  isActive: boolean;
+  accountStatus?: string;
+  employmentStatus?: string;
+  status?: string;
+  personnelCode?: string | number | null;
+  orgPositionId?: string | null;
+  jobTitleFa?: string | null;
+  jobTitleEn?: string | null;
+  jobPosition?: string | null;
+  jobPositionEn?: string | null;
+  department?: string | null;
+  manager?: string | null;
+  email?: string | null;
+  duties?: string | null;
   contact: {
     extension: string;
     mobile: string;
