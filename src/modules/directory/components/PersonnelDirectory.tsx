@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { PersonnelCard } from "./PersonnelCard";
 import { PersonnelDetailModal } from "./PersonnelDetailModal";
 import { DirectorySidebar } from "./DirectorySidebar";
+import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import type { PersonnelItem } from "../types";
 import {
   getDirectoryDepartmentKey,
@@ -51,6 +52,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
   const isFa = locale === "fa";
   const t = useTranslations("Directory");
   const pathname = usePathname();
+  useOrganizationStructure();
 
   const isSettingsRoute = pathname.endsWith("/directory/settings") || pathname.endsWith("/settings");
 
@@ -73,7 +75,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
       if (!cachedPersonnelDirectory) {
         setLoading(true);
       }
-      const res = await fetch("/api/directory");
+      const res = await fetch("/api/directory", { cache: "no-store" });
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         cachedPersonnelDirectory = json.data;

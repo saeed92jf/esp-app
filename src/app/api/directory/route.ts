@@ -1,8 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface UserRecord {
   id: string;
@@ -69,33 +71,78 @@ interface ProfileRecord {
   };
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    // 1. Resolve path to admin_users.json and user_profiles.json
-    const possibleUserPaths = [
-      "C:\\ESP_DATA\\live\\data\\admin_users.json",
-      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "admin_users.json"),
-    ];
+    // 0. Check both live Backend API (Primary Authoritative User DB) and disk fallback
+    const authHeader = req.headers.get("authorization");
+    let rawUsers: unknown[] = [];
+    let loadedFromBackend = false;
 
-    const possibleProfilePaths = [
-      "C:\\ESP_DATA\\live\\data\\user_profiles.json",
-      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "user_profiles.json"),
-    ];
-
-    let users: UserRecord[] = [];
-    for (const p of possibleUserPaths) {
-      if (fs.existsSync(p)) {
-        try {
-          const raw = fs.readFileSync(p, "utf-8");
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            users = parsed;
-            break;
-          }
-        } catch {
-          // continue
+    try {
+      const remoteRes = await fetch(`${BACKEND_API_URL}/admin/users?limit=5000`, {
+        headers: {
+          ...(authHeader ? { Authorization: authHeader } : {}),
+          Accept: "application/json",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (remoteRes.ok) {
+        const remoteJson = await remoteRes.json();
+        const remoteList = Array.isArray(remoteJson) ? remoteJson : remoteJson?.data;
+        if (Array.isArray(remoteList) && remoteList.length > 0) {
+          rawUsers = remoteList;
+          loadedFromBackend = true;
         }
       }
+    } catch {
+      // Fallback transparently to persistent disk files below
+    }
+
+    const possibleUserPaths = [
+      process.env.ADMIN_USERS_FILE || "",
+      "C:\\ESP_DATA\\live\\data\\admin_users.json",
+      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "admin_users.json"),
+    ].filter(Boolean);
+
+    const possibleProfilePaths = [
+      process.env.USER_PROFILES_FILE || "",
+      "C:\\ESP_DATA\\live\\data\\user_profiles.json",
+      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "user_profiles.json"),
+    ].filter(Boolean);
+
+    if (!loadedFromBackend) {
+      for (const p of possibleUserPaths) {
+        if (fs.existsSync(p)) {
+          try {
+            const raw = fs.readFileSync(p, "utf-8");
+            const parsed = JSON.parse(raw);
+            const list = Array.isArray(parsed) ? parsed : parsed?.data;
+            if (Array.isArray(list) && list.length > 0) {
+              rawUsers = list;
+              break;
+            }
+          } catch {
+            // continue
+          }
+        }
+      }
+    }
+
+    // Normalize wrapped `{ user: {...}, email, mobile }` records and deduplicate by id
+    const seenIds = new Set<string>();
+    const users: UserRecord[] = [];
+    for (const item of rawUsers) {
+      if (!item || typeof item !== "object") continue;
+      const obj = item as Record<string, unknown>;
+      const inner = obj.user && typeof obj.user === "object" ? (obj.user as Record<string, unknown>) : {};
+      const merged = { ...inner, ...obj } as UserRecord;
+      delete merged.user;
+      const uid = String(merged.id || inner.id || "").trim();
+      if (!uid || seenIds.has(uid)) continue;
+      seenIds.add(uid);
+      merged.id = uid;
+      users.push(merged);
     }
 
     let profiles: Record<string, ProfileRecord> = {};
@@ -145,27 +192,27 @@ export async function GET() {
         lastNameFa: u.lastNameFa,
         firstName: u.firstName,
         lastName: u.lastName,
-        avatar: pers.avatar || u.avatar || null,
+        avatar: (pers.avatarUrl as string | undefined) || pers.avatar || (u.avatarUrl as string | undefined) || u.avatar || null,
         avatarColor: pers.avatarColor || u.avatarColor || "#0284c7",
         role: u.role || "staff",
         isActive,
         accountStatus: u.accountStatus || (isActive ? "active" : "inactive"),
         employmentStatus: u.employmentStatus || (isActive ? "فعال" : "قطع همکاری"),
         status: u.status || "offline",
-        personnelCode: u.personnelCode || u.personnelCodeEsp || u.employeeId || null,
+        personnelCode: u.personnelCode || u.personnelCodeEsp || (org.employeeId as string | undefined) || u.employeeId || null,
         orgPositionId: u.orgPositionId || null,
-        jobTitleFa: u.jobTitle || u.espJobTitle || u.jobPosition || null,
+        jobTitleFa: u.jobTitle || u.espJobTitle || u.jobPosition || (org.role as string | undefined) || null,
         jobTitleEn: u.jobTitleEn || u.espJobTitleEn || u.jobPositionEn || null,
         jobPosition: u.jobPosition || null,
         jobPositionEn: u.jobPositionEn || null,
         department: u.department || org.department || org.departmentEsp || u.subUnit || null,
-        manager: u.directManager || u.manager || u.managerEsp || null,
-        email: u.email || null,
+        manager: u.directManager || u.manager || (org.manager as string | undefined) || u.managerEsp || null,
+        email: u.email || (pers.email as string | undefined) || null,
         duties: org.duties || org.dutiesEsp || null,
         contact: {
-          extension: u.extensionNumber || "",
+          extension: u.extensionNumber || (org.extensionNumber as string | undefined) || "",
           mobile: u.phone || u.mobile || pers.phone || "",
-          workLocation: u.workLocation || org.workLocation || "دفتر تهران / Tehran Office",
+          workLocation: u.workLocation || org.workLocation || "",
           floor: u.floor || org.floor || "",
         },
         education: {
@@ -176,11 +223,19 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      count: directory.length,
-      data: directory,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        source: loadedFromBackend ? "backend" : "disk",
+        count: directory.length,
+        data: directory,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : "Internal error";
     return NextResponse.json(

@@ -1,4 +1,4 @@
-import { ORGANIZATION_DEPARTMENTS, resolveOrganizationDepartment } from "@/config/organization";
+import { getLiveOrganizationDepartments, resolveOrganizationDepartment } from "@/config/organization";
 import { formatPersonName, formatWorkLocation } from "@/lib/person-names";
 import {
   formatCorporateEmailDisplay,
@@ -41,7 +41,7 @@ export function getLocalizedText(rawText: string | null | undefined, locale: str
 export function getDirectoryDepartmentKey(rawDept: string | null | undefined): string {
   const clean = (rawDept || "").trim();
   if (!clean) return "";
-  const resolved = resolveOrganizationDepartment(clean, ORGANIZATION_DEPARTMENTS);
+  const resolved = resolveOrganizationDepartment(clean, getLiveOrganizationDepartments());
   if (resolved) return resolved.id;
   return clean.toLowerCase();
 }
@@ -65,6 +65,7 @@ export function getDirectoryDepartmentLabel(rawDept: string | null | undefined, 
 export function getLocalizedJobTitle(person: PersonnelItem | undefined | null, locale: string): string {
   if (!person) return "";
   const isFa = locale === "fa";
+  const liveDepts = getLiveOrganizationDepartments();
 
   if (isFa) {
     const rawFa = person.jobTitleFa || person.jobPosition || person.jobTitleEn || person.jobPositionEn || "";
@@ -73,7 +74,7 @@ export function getLocalizedJobTitle(person: PersonnelItem | undefined | null, l
       person.department || undefined,
       "fa",
       person.orgPositionId || undefined,
-      ORGANIZATION_DEPARTMENTS
+      liveDepts
     );
     return resolved === "بدون سمت" && rawFa && /[\u0600-\u06FF]/.test(rawFa)
       ? getLocalizedText(rawFa, "fa")
@@ -89,7 +90,7 @@ export function getLocalizedJobTitle(person: PersonnelItem | undefined | null, l
     person.department || undefined,
     "en",
     person.orgPositionId || undefined,
-    ORGANIZATION_DEPARTMENTS
+    liveDepts
   );
   return resolved;
 }
@@ -161,7 +162,7 @@ export function getDirectoryManagerLabel(
   const targetUser = allUsersLookup.find((u) => u.id === person.id);
   const resolved = getLocalizedDirectManagerName(rawManager, allUsersLookup, locale, {
     targetUser,
-    departments: ORGANIZATION_DEPARTMENTS,
+    departments: getLiveOrganizationDepartments(),
   });
   return resolved.replace(/\s*\(.*?\)/, "").trim();
 }
