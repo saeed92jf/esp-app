@@ -34,7 +34,6 @@ import {
   AlertTriangle,
   Search,
   Download,
-  UserCheck,
   UserPlus,
   Loader2,
   RotateCcw,
@@ -42,10 +41,14 @@ import {
   ChevronDown,
   ChevronUp,
   Database,
-  ArrowLeftRight,
   ShieldAlert,
   Equal,
   CopyCheck,
+  GitCompareArrows,
+  PlusCircle,
+  Eye,
+  EyeOff,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/services";
@@ -64,17 +67,26 @@ interface AdminPersonnelImportModalProps {
 
 type FieldChoice = "excel" | "db";
 type RowStatus = "conflict" | "fill_only" | "create" | "identical";
-type StatusFilter = "all" | RowStatus;
+type StatusFilter = "all" | RowStatus | "has_new_fields";
 
 interface ComparableFieldDef {
-  key: keyof User;
+  key: keyof User | string;
   labelFa: string;
   labelEn: string;
-  fallbackKeys?: (keyof User)[];
-  companionKeys?: (keyof User)[];
+  fallbackKeys?: (keyof User | string)[];
+  companionKeys?: (keyof User | string)[];
 }
 
 const COMPARABLE_FIELDS: ComparableFieldDef[] = [
+  {
+    key: "personnelCode",
+    labelFa: "کد پرسنلی",
+    labelEn: "Personnel Code",
+    fallbackKeys: ["employeeId"],
+    companionKeys: ["employeeId"],
+  },
+  { key: "personnelCodeEsp" as keyof User, labelFa: "کد پرسنلی ESP", labelEn: "Personnel Code (ESP)" },
+  { key: "personnelCodeNpc" as keyof User, labelFa: "کد پرسنلی NPC", labelEn: "Personnel Code (NPC)" },
   { key: "firstNameFa", labelFa: "نام (فارسی)", labelEn: "First Name (FA)" },
   { key: "lastNameFa", labelFa: "نام خانوادگی (فارسی)", labelEn: "Last Name (FA)" },
   {
@@ -98,20 +110,14 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
   { key: "email", labelFa: "ایمیل سازمانی", labelEn: "Email" },
   { key: "nationalId", labelFa: "کد ملی", labelEn: "National ID" },
   {
-    key: "personnelCode",
-    labelFa: "کد پرسنلی",
-    labelEn: "Personnel Code",
-    fallbackKeys: ["employeeId"],
-    companionKeys: ["employeeId"],
-  },
-  {
-    key: "phone",
+    key: "mobile",
     labelFa: "شماره موبایل",
     labelEn: "Mobile Phone",
-    fallbackKeys: ["mobile"],
-    companionKeys: ["mobile"],
+    fallbackKeys: ["phone"],
   },
+  { key: "phone", labelFa: "تلفن ثابت", labelEn: "Phone" },
   { key: "extensionNumber", labelFa: "شماره داخلی", labelEn: "Extension" },
+  { key: "address" as keyof User, labelFa: "نشانی", labelEn: "Address" },
   { key: "gender", labelFa: "جنسیت", labelEn: "Gender" },
   { key: "maritalStatus", labelFa: "وضعیت تاهل", labelEn: "Marital Status" },
   { key: "childrenCount", labelFa: "تعداد فرزند", labelEn: "Children Count" },
@@ -132,14 +138,11 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
     companionKeys: ["militaryDuty"],
   },
   { key: "role", labelFa: "نقش سیستمی", labelEn: "System Role" },
+  { key: "status", labelFa: "وضعیت آنلاین", labelEn: "Status" },
   { key: "accountStatus", labelFa: "وضعیت حساب", labelEn: "Account Status" },
   { key: "employmentStatus", labelFa: "وضعیت اشتغال", labelEn: "Employment Status" },
-  {
-    key: "company",
-    labelFa: "شرکت",
-    labelEn: "Company",
-    companionKeys: ["companyId"],
-  },
+  { key: "company", labelFa: "شرکت", labelEn: "Company" },
+  { key: "companyId", labelFa: "شناسه شرکت", labelEn: "Company ID" },
   {
     key: "department",
     labelFa: "واحد / دپارتمان",
@@ -147,8 +150,8 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
     fallbackKeys: ["departmentFa"],
     companionKeys: ["departmentId", "departmentFa", "departmentEn"],
   },
-  { key: "unit", labelFa: "بخش / زیرواحد", labelEn: "Unit" },
-  { key: "subUnit", labelFa: "زیرمجموعه واحد", labelEn: "Sub-unit" },
+  { key: "unit", labelFa: "واحد", labelEn: "Unit" },
+  { key: "subUnit", labelFa: "زیرواحد", labelEn: "Sub-unit" },
   {
     key: "jobTitle",
     labelFa: "عنوان شغلی",
@@ -156,6 +159,7 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
     fallbackKeys: ["jobTitleFa"],
     companionKeys: ["jobTitleFa", "jobTitleEn"],
   },
+  { key: "jobTitleEn", labelFa: "عنوان شغلی (انگلیسی)", labelEn: "Job Title (EN)" },
   {
     key: "jobPosition",
     labelFa: "سمت در چارت سازمانی",
@@ -173,24 +177,27 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
   { key: "workLocation", labelFa: "محل استقرار", labelEn: "Work Location" },
   { key: "floor", labelFa: "طبقه / محل اتاق", labelEn: "Floor / Room" },
   {
-    key: "joinDate",
-    labelFa: "تاریخ استخدام",
+    key: "joinedAt",
+    labelFa: "تاریخ شروع همکاری",
     labelEn: "Join Date",
-    fallbackKeys: ["employmentDate"],
-    companionKeys: ["employmentDate"],
+    fallbackKeys: ["employmentDate", "joinDate"],
+    companionKeys: ["employmentDate", "joinDate"],
   },
+  { key: "daysInCompany", labelFa: "روزهای حضور در شرکت", labelEn: "Days in Company" },
   { key: "contractType", labelFa: "نوع قرارداد", labelEn: "Contract Type" },
   {
-    key: "educationDegree",
+    key: "education",
     labelFa: "مدرک تحصیلی",
     labelEn: "Education Degree",
-    companionKeys: ["educationDegreeEn"],
+    fallbackKeys: ["educationDegree"],
+    companionKeys: ["educationDegree", "educationDegreeEn"],
   },
   {
-    key: "educationField",
+    key: "fieldOfStudy",
     labelFa: "رشته تحصیلی",
     labelEn: "Field of Study",
-    companionKeys: ["educationFieldEn", "fieldOfStudy"],
+    fallbackKeys: ["educationField"],
+    companionKeys: ["educationField", "educationFieldEn"],
   },
   {
     key: "university",
@@ -198,7 +205,13 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
     labelEn: "University",
     companionKeys: ["universityEn"],
   },
-  { key: "graduationYear", labelFa: "سال فارغ‌التحصیلی", labelEn: "Graduation Year" },
+  {
+    key: "graduationDate",
+    labelFa: "سال / تاریخ فارغ‌التحصیلی",
+    labelEn: "Graduation Date",
+    fallbackKeys: ["graduationYear"],
+    companionKeys: ["graduationYear"],
+  },
   { key: "insuranceType", labelFa: "نوع بیمه", labelEn: "Insurance Type" },
   {
     key: "insuranceCode",
@@ -208,13 +221,10 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
     companionKeys: ["insuranceNumber"],
   },
   { key: "supplementaryPlan", labelFa: "طرح بیمه تکمیلی", labelEn: "Supplementary Plan" },
-  {
-    key: "shebaNumber",
-    labelFa: "شماره شبا / حساب",
-    labelEn: "IBAN / Bank Account",
-    fallbackKeys: ["bankAccount"],
-    companionKeys: ["bankAccount"],
-  },
+  { key: "supplementaryProvider", labelFa: "شرکت بیمه تکمیلی", labelEn: "Supplementary Provider" },
+  { key: "insuranceValidUntil", labelFa: "تاریخ اعتبار بیمه", labelEn: "Insurance Valid Until" },
+  { key: "bankAccount", labelFa: "شماره حساب بانکی", labelEn: "Bank Account" },
+  { key: "shebaNumber", labelFa: "شماره شبا", labelEn: "IBAN (Sheba)" },
   { key: "salary", labelFa: "حقوق پایه", labelEn: "Base Salary" },
   { key: "hasOvertime", labelFa: "امکان اضافه‌کار", labelEn: "Has Overtime" },
   { key: "maxOvertimeHours", labelFa: "سقف ساعت اضافه‌کار", labelEn: "Max Overtime Hours" },
@@ -222,16 +232,47 @@ const COMPARABLE_FIELDS: ComparableFieldDef[] = [
   { key: "monthlyBonusAmount", labelFa: "مبلغ / میزان پاداش", labelEn: "Monthly Bonus Amount" },
   { key: "monthlyBonusTitle", labelFa: "عنوان پاداش", labelEn: "Monthly Bonus Title" },
   { key: "score", labelFa: "امتیاز عملکرد", labelEn: "Score" },
+  { key: "duties", labelFa: "شرح وظایف", labelEn: "Duties" },
+  { key: "skills", labelFa: "مهارت‌ها", labelEn: "Skills" },
 ];
 
+const IGNORED_EXTRA_KEYS = new Set<string>([
+  "id",
+  "name",
+  "employeeId",
+  "manager",
+  "militaryDuty",
+  "birthPlace",
+  "fatherName",
+  "departmentFa",
+  "departmentEn",
+  "departmentId",
+  "jobTitleFa",
+  "jobPositionEn",
+  "orgPositionId",
+  "orgPositionCode",
+  "educationDegree",
+  "educationDegreeEn",
+  "educationField",
+  "educationFieldEn",
+  "universityEn",
+  "graduationYear",
+  "employmentDate",
+  "joinDate",
+  "insuranceNumber",
+  "password",
+  "avatar",
+  "user",
+]);
+
 interface FieldDiffItem {
-  key: keyof User;
+  key: string;
   label: string;
-  kind: "conflict" | "fill_empty";
+  kind: "conflict" | "fill_empty" | "unchanged";
   dbValue: string;
   excelValue: string;
   rawExcelValue: unknown;
-  companionKeys?: (keyof User)[];
+  companionKeys?: string[];
 }
 
 interface AnalyzedRow {
@@ -242,6 +283,7 @@ interface AnalyzedRow {
   identityConflict: boolean;
   isDuplicateInFile: boolean;
   diffs: FieldDiffItem[];
+  unchangedFields: FieldDiffItem[];
   conflictCount: number;
   fillEmptyCount: number;
   status: RowStatus;
@@ -253,19 +295,26 @@ function toAsciiDigits(input: string): string {
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 }
 
+function isNonEmptyVal(val: unknown): boolean {
+  if (val === undefined || val === null) return false;
+  if (Array.isArray(val)) return val.length > 0;
+  return String(val).trim() !== "";
+}
+
 function getRawFieldValue(
   record: Partial<User> | User | undefined,
   def: ComparableFieldDef
 ): unknown {
   if (!record) return undefined;
-  const primary = record[def.key];
-  if (primary !== undefined && primary !== null && String(primary).trim() !== "") {
+  const rec = record as Record<string, unknown>;
+  const primary = rec[String(def.key)];
+  if (isNonEmptyVal(primary)) {
     return primary;
   }
   if (def.fallbackKeys) {
     for (const fk of def.fallbackKeys) {
-      const val = record[fk];
-      if (val !== undefined && val !== null && String(val).trim() !== "") {
+      const val = rec[String(fk)];
+      if (isNonEmptyVal(val)) {
         return val;
       }
     }
@@ -282,6 +331,21 @@ function formatDisplayValue(val: unknown, isRtl: boolean): string {
     if (!Number.isFinite(val)) return "";
     return val.toLocaleString("en-US");
   }
+  if (Array.isArray(val)) {
+    return val
+      .map((item) => {
+        if (item && typeof item === "object" && "name" in item) {
+          const obj = item as { name?: unknown; rate?: unknown };
+          return obj.rate !== undefined ? `${obj.name} (${obj.rate})` : String(obj.name || "");
+        }
+        return String(item ?? "");
+      })
+      .filter(Boolean)
+      .join(" | ");
+  }
+  if (typeof val === "object") {
+    return JSON.stringify(val);
+  }
   return String(val).trim();
 }
 
@@ -290,6 +354,18 @@ function normalizeForCompare(val: unknown): string {
   if (typeof val === "boolean") return val ? "true" : "false";
   if (typeof val === "number") {
     return Number.isFinite(val) ? String(val) : "";
+  }
+  if (Array.isArray(val)) {
+    return val
+      .map((item) => {
+        if (item && typeof item === "object" && "name" in item) {
+          return String((item as { name?: unknown }).name ?? "");
+        }
+        return String(item ?? "");
+      })
+      .map((s) => toAsciiDigits(s).trim().toLowerCase())
+      .filter(Boolean)
+      .join("|");
   }
   return toAsciiDigits(String(val)).trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -339,9 +415,10 @@ export function AdminPersonnelImportModal({
   const [isSaving, setIsSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [showUnchangedCols, setShowUnchangedCols] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Per-row & per-field selection state
+  // Per-row & per-field selection state (DEFAULT ALWAYS = "db")
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
   const [fieldResolutions, setFieldResolutions] = useState<
     Record<number, Record<string, FieldChoice>>
@@ -361,6 +438,7 @@ export function AdminPersonnelImportModal({
     setParseErrors([]);
     setSearchQuery("");
     setStatusFilter("all");
+    setShowUnchangedCols(false);
     setIsParsing(false);
     setSelectedRows({});
     setFieldResolutions({});
@@ -400,8 +478,13 @@ export function AdminPersonnelImportModal({
     let identicalCount = 0;
     let totalConflictFields = 0;
     let totalFillEmptyFields = 0;
+    let rowsWithNewFieldsCount = 0;
     let identityConflictRowCount = 0;
     let duplicateFileRowCount = 0;
+
+    const coveredKeySet = new Set<string>(
+      COMPARABLE_FIELDS.map((f) => String(f.key))
+    );
 
     const classified: AnalyzedRow[] = parsedUsers.map((item, rowIndex) => {
       const matchedUsers = findMatchedUsers(item, existingUsers);
@@ -426,19 +509,61 @@ export function AdminPersonnelImportModal({
       if (isDuplicateInFile) duplicateFileRowCount++;
 
       const diffs: FieldDiffItem[] = [];
+      const unchangedFields: FieldDiffItem[] = [];
       let conflictCount = 0;
       let fillEmptyCount = 0;
 
       if (existingMatch) {
-        for (const def of COMPARABLE_FIELDS) {
+        const dynamicFields: ComparableFieldDef[] = [...COMPARABLE_FIELDS];
+        const recItem = item as Record<string, unknown>;
+        for (const extraKey of Object.keys(recItem)) {
+          if (coveredKeySet.has(extraKey) || IGNORED_EXTRA_KEYS.has(extraKey)) {
+            continue;
+          }
+          if (!isNonEmptyVal(recItem[extraKey])) continue;
+          dynamicFields.push({
+            key: extraKey,
+            labelFa: extraKey,
+            labelEn: extraKey,
+          });
+        }
+
+        for (const def of dynamicFields) {
           const rawExcel = getRawFieldValue(item, def);
           const excelNorm = normalizeForCompare(rawExcel);
-          if (!excelNorm) continue;
-
           const rawDb = getRawFieldValue(existingMatch, def);
           const dbNorm = normalizeForCompare(rawDb);
 
-          if (dbNorm === excelNorm) continue;
+          const fieldKeyStr = String(def.key);
+          const labelStr = isRtl ? def.labelFa : def.labelEn;
+
+          if (!excelNorm) {
+            if (dbNorm) {
+              unchangedFields.push({
+                key: fieldKeyStr,
+                label: labelStr,
+                kind: "unchanged",
+                dbValue: formatDisplayValue(rawDb, isRtl),
+                excelValue: "",
+                rawExcelValue: undefined,
+                companionKeys: def.companionKeys?.map(String),
+              });
+            }
+            continue;
+          }
+
+          if (dbNorm === excelNorm) {
+            unchangedFields.push({
+              key: fieldKeyStr,
+              label: labelStr,
+              kind: "unchanged",
+              dbValue: formatDisplayValue(rawDb, isRtl),
+              excelValue: formatDisplayValue(rawExcel, isRtl),
+              rawExcelValue: rawExcel,
+              companionKeys: def.companionKeys?.map(String),
+            });
+            continue;
+          }
 
           const kind: "conflict" | "fill_empty" =
             dbNorm === "" ? "fill_empty" : "conflict";
@@ -446,19 +571,20 @@ export function AdminPersonnelImportModal({
           else fillEmptyCount++;
 
           diffs.push({
-            key: def.key,
-            label: isRtl ? def.labelFa : def.labelEn,
+            key: fieldKeyStr,
+            label: labelStr,
             kind,
             dbValue: formatDisplayValue(rawDb, isRtl),
             excelValue: formatDisplayValue(rawExcel, isRtl),
             rawExcelValue: rawExcel,
-            companionKeys: def.companionKeys,
+            companionKeys: def.companionKeys?.map(String),
           });
         }
       }
 
       totalConflictFields += conflictCount;
       totalFillEmptyFields += fillEmptyCount;
+      if (fillEmptyCount > 0) rowsWithNewFieldsCount++;
 
       let status: RowStatus;
       if (!existingMatch) {
@@ -483,6 +609,7 @@ export function AdminPersonnelImportModal({
         identityConflict,
         isDuplicateInFile,
         diffs,
+        unchangedFields,
         conflictCount,
         fillEmptyCount,
         status,
@@ -494,6 +621,7 @@ export function AdminPersonnelImportModal({
       updateCount: conflictRowCount + fillOnlyRowCount + identicalCount,
       conflictRowCount,
       fillOnlyRowCount,
+      rowsWithNewFieldsCount,
       createCount,
       identicalCount,
       totalConflictFields,
@@ -504,7 +632,7 @@ export function AdminPersonnelImportModal({
     };
   }, [parsedUsers, existingUsers, targetMatchOverrides, isRtl]);
 
-  // Initialize default selection & resolutions whenever a new file is parsed
+  // Initialize default selection & resolutions whenever a new file is parsed (DEFAULT ALWAYS = "db")
   const initializeReviewState = (
     rows: Partial<User>[],
     dbUsers: User[]
@@ -518,7 +646,6 @@ export function AdminPersonnelImportModal({
       const matched = findMatchedUsers(item, dbUsers);
       const existingMatch = matched[0];
       let hasDiff = false;
-      let hasConflict = matched.length > 1;
 
       if (existingMatch) {
         nextResolutions[idx] = {};
@@ -530,18 +657,18 @@ export function AdminPersonnelImportModal({
           const dbNorm = normalizeForCompare(rawDb);
           if (dbNorm !== excelNorm) {
             hasDiff = true;
-            if (dbNorm !== "") hasConflict = true;
-            // Default to applying Excel value (user can toggle individual conflicts to "db")
-            nextResolutions[idx][String(def.key)] = "excel";
+            // Safe default: ALWAYS keep existing DB value until user explicitly chooses Excel
+            nextResolutions[idx][String(def.key)] = "db";
           }
         }
       }
 
-      // Identical rows are unchecked by default to avoid redundant writes
-      nextSelected[idx] = !existingMatch || hasDiff;
+      // Existing users with diffs start enabled at row level so field-level approvals work in 1 click,
+      // while identical users & brand-new users start unchecked until explicitly approved.
+      nextSelected[idx] = Boolean(existingMatch && hasDiff);
 
-      // Auto-expand up to the first 5 conflict rows so discrepancies are immediately visible
-      if (hasConflict && autoExpandedCount < 5) {
+      // Auto-expand up to the first 8 rows that have conflicts or new-for-DB fields
+      if (hasDiff && autoExpandedCount < 8) {
         nextExpanded[idx] = true;
         autoExpandedCount++;
       }
@@ -557,7 +684,11 @@ export function AdminPersonnelImportModal({
   // Filtered rows in review view
   const filteredClassified = useMemo(() => {
     return analysis.classified.filter((row) => {
-      if (statusFilter !== "all" && row.status !== statusFilter) return false;
+      if (statusFilter === "has_new_fields") {
+        if (row.fillEmptyCount === 0) return false;
+      } else if (statusFilter !== "all" && row.status !== statusFilter) {
+        return false;
+      }
       if (!searchQuery.trim()) return true;
       const q = searchQuery.trim().toLowerCase();
       const { item, existingUser } = row;
@@ -583,9 +714,9 @@ export function AdminPersonnelImportModal({
     });
   }, [analysis.classified, statusFilter, searchQuery]);
 
-  // Helper to get effective choice for a given row & field
+  // Safe DB default for any field resolution
   const getFieldChoice = (rowIndex: number, fieldKey: string): FieldChoice => {
-    return fieldResolutions[rowIndex]?.[fieldKey] || "excel";
+    return fieldResolutions[rowIndex]?.[fieldKey] || "db";
   };
 
   const setFieldChoice = (
@@ -600,37 +731,71 @@ export function AdminPersonnelImportModal({
         [fieldKey]: choice,
       },
     }));
+    if (choice === "excel") {
+      setSelectedRows((prev) => ({ ...prev, [rowIndex]: true }));
+    }
   };
 
-  // Bulk decision helpers for conflicts
-  const handleApplyAllConflictChoice = (choice: FieldChoice) => {
+  // Global bulk decision helpers by field kind ("conflict" | "fill_empty" | "all")
+  const handleApplyChoiceByKind = (
+    targetKind: "conflict" | "fill_empty" | "all",
+    choice: FieldChoice
+  ) => {
+    const activatedRows: Record<number, boolean> = {};
     setFieldResolutions((prev) => {
       const next: Record<number, Record<string, FieldChoice>> = { ...prev };
       for (const row of analysis.classified) {
         if (!row.existingUser || row.diffs.length === 0) continue;
         const rowMap = { ...(next[row.rowIndex] || {}) };
+        let changed = false;
         for (const diff of row.diffs) {
-          if (diff.kind === "conflict") {
-            rowMap[String(diff.key)] = choice;
+          if (targetKind === "all" || diff.kind === targetKind) {
+            rowMap[diff.key] = choice;
+            changed = true;
           }
+        }
+        if (changed && choice === "excel") {
+          activatedRows[row.rowIndex] = true;
         }
         next[row.rowIndex] = rowMap;
       }
       return next;
     });
+    if (choice === "excel" && Object.keys(activatedRows).length > 0) {
+      setSelectedRows((prev) => ({ ...prev, ...activatedRows }));
+    }
   };
 
-  const handleSetRowConflictChoice = (rowIndex: number, choice: FieldChoice) => {
+  const handleSetRowChoiceByKind = (
+    rowIndex: number,
+    targetKind: "conflict" | "fill_empty",
+    choice: FieldChoice
+  ) => {
     const row = analysis.classified.find((r) => r.rowIndex === rowIndex);
     if (!row) return;
     setFieldResolutions((prev) => {
       const rowMap = { ...(prev[rowIndex] || {}) };
       for (const diff of row.diffs) {
-        if (diff.kind === "conflict") {
-          rowMap[String(diff.key)] = choice;
+        if (diff.kind === targetKind) {
+          rowMap[diff.key] = choice;
         }
       }
       return { ...prev, [rowIndex]: rowMap };
+    });
+    if (choice === "excel") {
+      setSelectedRows((prev) => ({ ...prev, [rowIndex]: true }));
+    }
+  };
+
+  const handleToggleAllNewUsers = (approve: boolean) => {
+    setSelectedRows((prev) => {
+      const next = { ...prev };
+      for (const row of analysis.classified) {
+        if (row.status === "create") {
+          next[row.rowIndex] = approve;
+        }
+      }
+      return next;
     });
   };
 
@@ -645,7 +810,7 @@ export function AdminPersonnelImportModal({
     });
   };
 
-  // Build final records & exact pre-save summary
+  // Build final records & exact pre-save summary (respecting DB default)
   const savePlan = useMemo(() => {
     const payload: Partial<User>[] = [];
     let updatedUsersCount = 0;
@@ -680,19 +845,16 @@ export function AdminPersonnelImportModal({
 
       for (const diff of row.diffs) {
         const choice: FieldChoice =
-          fieldResolutions[row.rowIndex]?.[String(diff.key)] || "excel";
+          fieldResolutions[row.rowIndex]?.[diff.key] || "db";
         if (choice === "excel") {
-          (mergedUpdate as Record<string, unknown>)[String(diff.key)] =
+          (mergedUpdate as Record<string, unknown>)[diff.key] =
             diff.rawExcelValue;
           if (diff.companionKeys) {
+            const itemRec = row.item as Record<string, unknown>;
             for (const ck of diff.companionKeys) {
-              const compVal = row.item[ck];
-              if (
-                compVal !== undefined &&
-                compVal !== null &&
-                String(compVal).trim() !== ""
-              ) {
-                (mergedUpdate as Record<string, unknown>)[String(ck)] = compVal;
+              const compVal = itemRec[ck];
+              if (isNonEmptyVal(compVal)) {
+                (mergedUpdate as Record<string, unknown>)[ck] = compVal;
               }
             }
           }
@@ -776,8 +938,8 @@ export function AdminPersonnelImportModal({
     if (savePlan.totalActiveChanges === 0) {
       toast.warning(
         isRtl
-          ? "هیچ تغییر تاییدشده‌ای برای ثبت در بانک اطلاعاتی انتخاب نشده است."
-          : "No approved changes are selected to save."
+          ? "در حال حاضر همه فیلدها روی مقدار فعلی دیتابیس (DB) قرار دارند. ابتدا فیلدهای جدید یا تغییرات مورد تایید را از فایل اکسل انتخاب کنید."
+          : "All fields are currently kept on existing DB values. Please approve at least one new field, conflict override, or new user first."
       );
       return;
     }
@@ -810,32 +972,48 @@ export function AdminPersonnelImportModal({
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
         <DialogContent
-          className="sm:max-w-5xl max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-3xl border border-border/60 bg-background shadow-2xl animate-in fade-in duration-150"
+          className="sm:max-w-6xl w-[96vw] max-h-[94vh] flex flex-col p-0 overflow-hidden rounded-3xl border border-border/60 bg-background shadow-2xl animate-in fade-in duration-150"
           showCloseButton={!isSaving}
         >
           {/* Header */}
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/40 shrink-0 bg-muted/20">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
-                <Upload className="size-5" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="size-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
+                  <GitCompareArrows className="size-5" />
+                </div>
+                <div>
+                  <DialogTitle className="text-base sm:text-lg font-bold text-foreground">
+                    {t("importModalTitle")}
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                    {parsedUsers.length === 0
+                      ? t("importModalSubtitle")
+                      : isRtl
+                      ? "مقایسه کنارهم (مشابه VS Code Diff) — مقدار پیش‌فرض روی دیتابیس (DB) است؛ فقط موارد تاییدشده ذخیره می‌شوند."
+                      : "Side-by-side diff against database — existing DB values are preserved by default until explicitly approved."}
+                  </DialogDescription>
+                </div>
               </div>
-              <div>
-                <DialogTitle className="text-base sm:text-lg font-bold text-foreground">
-                  {t("importModalTitle")}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  {parsedUsers.length === 0
-                    ? t("importModalSubtitle")
-                    : isRtl
-                    ? "مغایرت‌ها و فیلدهای تغییریافته را بررسی کنید و مشخص نمایید کدام مقدار در بانک اطلاعاتی ذخیره شود."
-                    : "Review detected discrepancies per field and choose which values should be written to the database."}
-                </DialogDescription>
-              </div>
+
+              {parsedUsers.length > 0 && (
+                <Badge
+                  variant="outline"
+                  className="text-[11px] px-3 py-1 rounded-xl border-blue-500/35 bg-blue-500/10 text-blue-700 dark:text-blue-300 gap-1.5"
+                >
+                  <Database className="size-3.5" />
+                  <span>
+                    {isRtl
+                      ? "پیش‌فرض ایمن: نگهداری مقدار DB"
+                      : "Safe Default: DB Preserved"}
+                  </span>
+                </Badge>
+              )}
             </div>
           </DialogHeader>
 
           {/* Content Body */}
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5">
+          <div className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-4">
             {parsedUsers.length === 0 ? (
               <div className="space-y-4">
                 <input
@@ -923,7 +1101,7 @@ export function AdminPersonnelImportModal({
                 </div>
               </div>
             ) : (
-              /* Step 2: Discrepancy Analysis & Per-Field Resolution */
+              /* Step 2: Side-by-Side VS Code Diff Review */
               <div className="space-y-4">
                 {/* Summary KPI Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -960,17 +1138,17 @@ export function AdminPersonnelImportModal({
 
                   <div className="p-3 rounded-2xl bg-card border border-blue-500/30 shadow-xs flex items-center gap-2.5">
                     <div className="size-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <UserCheck className="size-4" />
+                      <PlusCircle className="size-4" />
                     </div>
                     <div className="min-w-0">
                       <span className="text-[11px] text-muted-foreground block truncate">
-                        {isRtl ? "تکمیل فیلد خالی" : "Fill Empty"}
+                        {isRtl ? "فیلدهای جدید در فایل" : "New Fields"}
                       </span>
                       <span className="text-sm font-bold text-blue-600 dark:text-blue-400 fa-num">
-                        {analysis.fillOnlyRowCount}{" "}
+                        {analysis.totalFillEmptyFields}{" "}
                         {isRtl
-                          ? `(${analysis.totalFillEmptyFields} فیلد)`
-                          : `(${analysis.totalFillEmptyFields} fields)`}
+                          ? `(${analysis.rowsWithNewFieldsCount} کاربر)`
+                          : `(${analysis.rowsWithNewFieldsCount} users)`}
                       </span>
                     </div>
                   </div>
@@ -1029,8 +1207,8 @@ export function AdminPersonnelImportModal({
                   </div>
                 )}
 
-                {/* Filter Tabs + Search + Bulk Conflict Controls */}
-                <div className="flex flex-col gap-3 pt-1">
+                {/* Filter Tabs + Global Diff Controls */}
+                <div className="flex flex-col gap-2.5 pt-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {(
@@ -1042,14 +1220,14 @@ export function AdminPersonnelImportModal({
                             labelEn: `Conflicts (${analysis.conflictRowCount})`,
                           },
                           {
-                            id: "fill_only",
-                            labelFa: `تکمیل خالی (${analysis.fillOnlyRowCount})`,
-                            labelEn: `Fill Empty (${analysis.fillOnlyRowCount})`,
+                            id: "has_new_fields",
+                            labelFa: `فیلدهای جدید برای تایید (${analysis.rowsWithNewFieldsCount})`,
+                            labelEn: `New Fields (${analysis.rowsWithNewFieldsCount})`,
                           },
                           {
                             id: "create",
                             labelFa: `کاربر جدید (${analysis.createCount})`,
-                            labelEn: `New (${analysis.createCount})`,
+                            labelEn: `New Users (${analysis.createCount})`,
                           },
                           {
                             id: "identical",
@@ -1079,9 +1257,7 @@ export function AdminPersonnelImportModal({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() => {
-                          resetAllState();
-                        }}
+                        onClick={resetAllState}
                         className="h-7.5 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1 rounded-xl"
                       >
                         <RotateCcw className="size-3" />
@@ -1090,7 +1266,8 @@ export function AdminPersonnelImportModal({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  {/* Search + One-Click VS Code Merge Actions */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="relative flex-1 min-w-[220px]">
                       <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
                       <Input
@@ -1106,44 +1283,99 @@ export function AdminPersonnelImportModal({
                       />
                     </div>
 
-                    {analysis.totalConflictFields > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {analysis.totalFillEmptyFields > 0 && (
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => handleApplyAllConflictChoice("excel")}
-                          className="h-8 px-2.5 text-[11px] rounded-xl border-amber-500/35 text-amber-700 dark:text-amber-300 bg-amber-500/5 hover:bg-amber-500/15 gap-1.5"
+                          onClick={() => handleApplyChoiceByKind("fill_empty", "excel")}
+                          className="h-8 px-2.5 text-[11px] rounded-xl border-blue-500/35 text-blue-700 dark:text-blue-300 bg-blue-500/5 hover:bg-blue-500/15 gap-1.5 fa-num"
+                        >
+                          <PlusCircle className="size-3.5" />
+                          <span>
+                            {isRtl
+                              ? `تایید همه فیلدهای جدید (${analysis.totalFillEmptyFields})`
+                              : `Approve all new fields (${analysis.totalFillEmptyFields})`}
+                          </span>
+                        </Button>
+                      )}
+
+                      {analysis.totalConflictFields > 0 && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleApplyChoiceByKind("conflict", "excel")}
+                          className="h-8 px-2.5 text-[11px] rounded-xl border-amber-500/35 text-amber-700 dark:text-amber-300 bg-amber-500/5 hover:bg-amber-500/15 gap-1.5 fa-num"
                         >
                           <FileSpreadsheet className="size-3.5" />
                           <span>
                             {isRtl
-                              ? "اعمال مقادیر اکسل در همه مغایرت‌ها"
-                              : "Use Excel for all conflicts"}
+                              ? `جایگزینی همه مغایرت‌ها از اکسل (${analysis.totalConflictFields})`
+                              : `Accept all Excel conflicts (${analysis.totalConflictFields})`}
                           </span>
                         </Button>
+                      )}
+
+                      {analysis.createCount > 0 && (
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => handleApplyAllConflictChoice("db")}
-                          className="h-8 px-2.5 text-[11px] rounded-xl border-blue-500/35 text-blue-700 dark:text-blue-300 bg-blue-500/5 hover:bg-blue-500/15 gap-1.5"
+                          onClick={() => handleToggleAllNewUsers(true)}
+                          className="h-8 px-2.5 text-[11px] rounded-xl border-emerald-500/35 text-emerald-700 dark:text-emerald-300 bg-emerald-500/5 hover:bg-emerald-500/15 gap-1.5 fa-num"
                         >
-                          <Database className="size-3.5" />
+                          <UserPlus className="size-3.5" />
                           <span>
                             {isRtl
-                              ? "حفظ مقادیر فعلی بانک در همه مغایرت‌ها"
-                              : "Keep DB for all conflicts"}
+                              ? `تایید کاربران جدید (${analysis.createCount})`
+                              : `Select all new users (${analysis.createCount})`}
                           </span>
                         </Button>
-                      </div>
-                    )}
+                      )}
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          handleApplyChoiceByKind("all", "db");
+                          handleToggleAllNewUsers(false);
+                        }}
+                        className="h-8 px-2.5 text-[11px] rounded-xl border-border/60 text-muted-foreground hover:text-foreground gap-1.5"
+                      >
+                        <Database className="size-3.5" />
+                        <span>
+                          {isRtl ? "بازگشت همه به DB" : "Reset all to DB"}
+                        </span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant={showUnchangedCols ? "secondary" : "outline"}
+                        size="sm"
+                        onClick={() => setShowUnchangedCols((prev) => !prev)}
+                        className="h-8 px-2.5 text-[11px] rounded-xl gap-1.5"
+                      >
+                        {showUnchangedCols ? (
+                          <EyeOff className="size-3.5" />
+                        ) : (
+                          <Eye className="size-3.5" />
+                        )}
+                        <span>
+                          {isRtl
+                            ? "نمایش همه ستون‌ها (=)"
+                            : "Show all columns (=)"}
+                        </span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
-                {/* Per-Row Review List with Expandable Field-Level Comparison */}
-                <div className="border border-border/50 rounded-2xl overflow-hidden bg-card/60 shadow-xs">
-                  <div className="flex items-center justify-between px-4 py-2.5 bg-muted/60 border-b border-border/40 text-[11px] font-semibold text-muted-foreground">
+                {/* Per-Row VS Code Split Diff Container */}
+                <div className="border border-border/60 rounded-2xl overflow-hidden bg-card/70 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-muted/70 border-b border-border/40 text-[11px] font-semibold text-muted-foreground">
                     <div className="flex items-center gap-2.5">
                       <Checkbox
                         checked={
@@ -1158,18 +1390,39 @@ export function AdminPersonnelImportModal({
                       />
                       <span>
                         {isRtl
-                          ? `لیست بررسی ردیف‌ها (${filteredClassified.length})`
-                          : `Review rows (${filteredClassified.length})`}
+                          ? `نمای Diff ردیف‌ها (${filteredClassified.length})`
+                          : `Diff review (${filteredClassified.length})`}
                       </span>
                     </div>
-                    <span className="fa-num">
-                      {isRtl
-                        ? `${savePlan.totalActiveChanges} ردیف آماده اعمال (${savePlan.overwrittenFieldsCount} جایگزینی مقدار قبلی)`
-                        : `${savePlan.totalActiveChanges} active changes (${savePlan.overwrittenFieldsCount} overwrites)`}
-                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const next: Record<number, boolean> = {};
+                          const allOpen = filteredClassified.every(
+                            (r) => expandedRows[r.rowIndex] || r.status === "identical"
+                          );
+                          for (const r of filteredClassified) {
+                            next[r.rowIndex] = !allOpen;
+                          }
+                          setExpandedRows((prev) => ({ ...prev, ...next }));
+                        }}
+                        className="h-6.5 px-2 text-[10px] rounded-lg"
+                      >
+                        {isRtl ? "باز / بستن همه" : "Expand / Collapse all"}
+                      </Button>
+                      <span className="fa-num">
+                        {isRtl
+                          ? `${savePlan.totalActiveChanges} ردیف دارای تغییر تاییدشده (${savePlan.filledEmptyFieldsCount} فیلد جدید • ${savePlan.overwrittenFieldsCount} جایگزینی)`
+                          : `${savePlan.totalActiveChanges} active (${savePlan.filledEmptyFieldsCount} new • ${savePlan.overwrittenFieldsCount} overwrite)`}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="max-h-[380px] overflow-y-auto custom-scrollbar divide-y divide-border/35">
+                  <div className="max-h-[460px] overflow-y-auto custom-scrollbar divide-y divide-border/40">
                     {filteredClassified.length === 0 ? (
                       <div className="py-10 text-center text-xs text-muted-foreground">
                         {isRtl
@@ -1187,19 +1440,39 @@ export function AdminPersonnelImportModal({
                           row.existingUser?.fullNameFa ||
                           row.existingUser?.name ||
                           "—";
-                        const approvedCount = row.diffs.filter(
-                          (d) => getFieldChoice(row.rowIndex, String(d.key)) === "excel"
+
+                        const conflictDiffs = row.diffs.filter(
+                          (d) => d.kind === "conflict"
+                        );
+                        const newFieldDiffs = row.diffs.filter(
+                          (d) => d.kind === "fill_empty"
+                        );
+                        const approvedConflictCount = conflictDiffs.filter(
+                          (d) => getFieldChoice(row.rowIndex, d.key) === "excel"
                         ).length;
+                        const approvedNewCount = newFieldDiffs.filter(
+                          (d) => getFieldChoice(row.rowIndex, d.key) === "excel"
+                        ).length;
+                        const newUserPreviewEntries = !row.existingUser
+                          ? COMPARABLE_FIELDS.map((def) => ({
+                              key: String(def.key),
+                              label: isRtl ? def.labelFa : def.labelEn,
+                              val: formatDisplayValue(
+                                getRawFieldValue(row.item, def),
+                                isRtl
+                              ),
+                            })).filter((e) => Boolean(e.val))
+                          : [];
 
                         return (
                           <div
                             key={row.rowIndex}
                             className={`transition-colors ${
-                              isChecked ? "bg-background" : "bg-muted/20 opacity-75"
+                              isChecked ? "bg-background" : "bg-muted/20 opacity-85"
                             }`}
                           >
-                            {/* Row Summary Line */}
-                            <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-muted/25">
+                            {/* File / User Row Header (VS Code Diff File Header style) */}
+                            <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 bg-muted/20 hover:bg-muted/35">
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <Checkbox
                                   checked={isChecked}
@@ -1221,29 +1494,37 @@ export function AdminPersonnelImportModal({
                                     {row.status === "create" && (
                                       <Badge
                                         variant="outline"
-                                        className="text-[10px] px-2 py-0.5 rounded-lg border-emerald-500/35 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5"
+                                        className="text-[10px] px-2 py-0.5 rounded-lg border-emerald-500/35 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
                                       >
-                                        {t("importActionCreate")}
+                                        {isChecked
+                                          ? isRtl
+                                            ? "کاربر جدید (تایید شده)"
+                                            : "New User (Approved)"
+                                          : isRtl
+                                          ? "کاربر جدید (نیازمند تایید)"
+                                          : "New User (Pending)"}
                                       </Badge>
                                     )}
-                                    {row.status === "conflict" && (
+                                    {conflictDiffs.length > 0 && (
                                       <Badge
                                         variant="outline"
-                                        className="text-[10px] px-2 py-0.5 rounded-lg border-amber-500/35 text-amber-600 dark:text-amber-400 bg-amber-500/10 fa-num"
+                                        className="text-[10px] px-2 py-0.5 rounded-lg border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 fa-num"
                                       >
                                         {isRtl
-                                          ? `${row.conflictCount} مغایرت`
-                                          : `${row.conflictCount} conflict(s)`}
+                                          ? `M ${conflictDiffs.length} مغایرت (${approvedConflictCount} اکسل / ${
+                                              conflictDiffs.length - approvedConflictCount
+                                            } DB)`
+                                          : `M ${conflictDiffs.length} conflict(s)`}
                                       </Badge>
                                     )}
-                                    {row.status === "fill_only" && (
+                                    {newFieldDiffs.length > 0 && (
                                       <Badge
                                         variant="outline"
-                                        className="text-[10px] px-2 py-0.5 rounded-lg border-blue-500/35 text-blue-600 dark:text-blue-400 bg-blue-500/10 fa-num"
+                                        className="text-[10px] px-2 py-0.5 rounded-lg border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/10 fa-num"
                                       >
                                         {isRtl
-                                          ? `تکمیل ${row.fillEmptyCount} فیلد خالی`
-                                          : `${row.fillEmptyCount} empty field(s)`}
+                                          ? `A ${newFieldDiffs.length} فیلد جدید (${approvedNewCount} تاییدشده)`
+                                          : `A ${newFieldDiffs.length} new (${approvedNewCount} approved)`}
                                       </Badge>
                                     )}
                                     {row.status === "identical" && (
@@ -1251,7 +1532,7 @@ export function AdminPersonnelImportModal({
                                         variant="outline"
                                         className="text-[10px] px-2 py-0.5 rounded-lg border-border text-muted-foreground bg-muted/40"
                                       >
-                                        {isRtl ? "تطابق کامل با بانک" : "Identical"}
+                                        {isRtl ? "= تطابق کامل با DB" : "= Identical"}
                                       </Badge>
                                     )}
                                     {row.identityConflict && (
@@ -1259,9 +1540,7 @@ export function AdminPersonnelImportModal({
                                         variant="outline"
                                         className="text-[10px] px-2 py-0.5 rounded-lg border-destructive/40 text-destructive bg-destructive/10"
                                       >
-                                        {isRtl
-                                          ? "تعارض تطابق شناسه"
-                                          : "Identity conflict"}
+                                        {isRtl ? "تعارض شناسه" : "Identity conflict"}
                                       </Badge>
                                     )}
                                     {row.isDuplicateInFile && (
@@ -1269,7 +1548,7 @@ export function AdminPersonnelImportModal({
                                         variant="outline"
                                         className="text-[10px] px-2 py-0.5 rounded-lg border-destructive/40 text-destructive bg-destructive/10"
                                       >
-                                        {isRtl ? "تکراری در فایل" : "Duplicate in file"}
+                                        {isRtl ? "تکراری در فایل" : "Duplicate"}
                                       </Badge>
                                     )}
                                   </div>
@@ -1294,22 +1573,40 @@ export function AdminPersonnelImportModal({
                                         row.existingUser?.employeeId ||
                                         "—"}
                                     </span>
-                                    {row.diffs.length > 0 && (
-                                      <>
-                                        <span>•</span>
-                                        <span className="text-primary font-medium">
-                                          {isRtl
-                                            ? `${approvedCount} از ${row.diffs.length} تغییر تایید شده`
-                                            : `${approvedCount}/${row.diffs.length} fields from Excel`}
-                                        </span>
-                                      </>
-                                    )}
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0">
-                                {row.diffs.length > 0 && (
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {row.status === "create" && (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant={isChecked ? "default" : "outline"}
+                                    onClick={() =>
+                                      setSelectedRows((prev) => ({
+                                        ...prev,
+                                        [row.rowIndex]: !isChecked,
+                                      }))
+                                    }
+                                    className="h-7.5 px-2.5 text-[11px] rounded-xl gap-1"
+                                  >
+                                    <Check className="size-3" />
+                                    <span>
+                                      {isChecked
+                                        ? isRtl
+                                          ? "تایید شده برای ایجاد"
+                                          : "Approved"
+                                        : isRtl
+                                        ? "تایید ایجاد در DB"
+                                        : "Approve Create"}
+                                    </span>
+                                  </Button>
+                                )}
+
+                                {(row.diffs.length > 0 ||
+                                  row.unchangedFields.length > 0 ||
+                                  newUserPreviewEntries.length > 0) && (
                                   <Button
                                     type="button"
                                     variant="outline"
@@ -1322,15 +1619,15 @@ export function AdminPersonnelImportModal({
                                     }
                                     className="h-7.5 px-2.5 text-[11px] rounded-xl gap-1.5"
                                   >
-                                    <ArrowLeftRight className="size-3" />
+                                    <GitCompareArrows className="size-3" />
                                     <span>
                                       {isExpanded
                                         ? isRtl
-                                          ? "بستن مقایسه"
-                                          : "Hide diffs"
+                                          ? "بستن Diff"
+                                          : "Hide Diff"
                                         : isRtl
-                                        ? `بررسی فیلدها (${row.diffs.length})`
-                                        : `Review diffs (${row.diffs.length})`}
+                                        ? "نمایش Diff ستون‌ها"
+                                        : "Show Diff"}
                                     </span>
                                     {isExpanded ? (
                                       <ChevronUp className="size-3" />
@@ -1342,9 +1639,9 @@ export function AdminPersonnelImportModal({
                               </div>
                             </div>
 
-                            {/* Expanded Field-by-Field Discrepancy Picker */}
+                            {/* Expanded VS Code Side-by-Side Diff Panel */}
                             {isExpanded && row.existingUser && (
-                              <div className="px-4 pb-4 pt-1 bg-muted/15 border-t border-border/30 space-y-3">
+                              <div className="px-4 pb-4 pt-3 bg-muted/10 border-t border-border/30 space-y-4">
                                 {row.identityConflict && (
                                   <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/25 text-xs space-y-2">
                                     <p className="font-semibold text-destructive">
@@ -1378,175 +1675,443 @@ export function AdminPersonnelImportModal({
                                   </div>
                                 )}
 
-                                {row.conflictCount > 0 && (
-                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                                    <span className="text-muted-foreground">
-                                      {isRtl
-                                        ? `مقایسه با رکورد فعلی: ${row.existingUser.fullNameFa || row.existingUser.name}`
-                                        : `Comparing against: ${row.existingUser.fullNameFa || row.existingUser.name}`}
-                                    </span>
-                                    <div className="flex items-center gap-1.5">
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() =>
-                                          handleSetRowConflictChoice(
-                                            row.rowIndex,
-                                            "excel"
-                                          )
-                                        }
-                                        className="h-6.5 px-2 text-[11px] rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-500/10"
-                                      >
-                                        {isRtl
-                                          ? "همه مغایرت‌ها از اکسل"
-                                          : "All conflicts: Excel"}
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() =>
-                                          handleSetRowConflictChoice(row.rowIndex, "db")
-                                        }
-                                        className="h-6.5 px-2 text-[11px] rounded-lg text-blue-700 dark:text-blue-300 hover:bg-blue-500/10"
-                                      >
-                                        {isRtl
-                                          ? "همه مغایرت‌ها از بانک"
-                                          : "All conflicts: DB"}
-                                      </Button>
+                                {/* SECTION 1: Side-by-Side VS Code Diff for CONFLICTS */}
+                                {conflictDiffs.length > 0 && (
+                                  <div className="rounded-xl border border-amber-500/35 overflow-hidden bg-background shadow-2xs">
+                                    <div className="px-3 py-2 bg-amber-500/10 border-b border-amber-500/25 flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex items-center gap-2 text-[11px] font-bold text-amber-800 dark:text-amber-300 fa-num">
+                                        <span className="font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-[10px]">
+                                          M
+                                        </span>
+                                        <span>
+                                          {isRtl
+                                            ? `مغایرت‌ها — مقایسه کنارهم DB با اکسل (${conflictDiffs.length} فیلد)`
+                                            : `Modified Conflicts — Side-by-Side DB vs Excel (${conflictDiffs.length})`}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1.5">
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() =>
+                                            handleSetRowChoiceByKind(
+                                              row.rowIndex,
+                                              "conflict",
+                                              "db"
+                                            )
+                                          }
+                                          className="h-6.5 px-2 text-[10px] rounded-lg border-blue-500/35 text-blue-700 dark:text-blue-300 hover:bg-blue-500/10"
+                                        >
+                                          {isRtl
+                                            ? "حفظ همه در DB"
+                                            : "Keep all DB"}
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() =>
+                                            handleSetRowChoiceByKind(
+                                              row.rowIndex,
+                                              "conflict",
+                                              "excel"
+                                            )
+                                          }
+                                          className="h-6.5 px-2 text-[10px] rounded-lg border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15"
+                                        >
+                                          {isRtl
+                                            ? "پذیرش همه از اکسل"
+                                            : "Accept all Excel"}
+                                        </Button>
+                                      </div>
+                                    </div>
+
+                                    {/* Split Diff Column Header */}
+                                    <div className="grid grid-cols-12 border-b border-border/40 bg-muted/50 text-[10px] font-semibold text-muted-foreground">
+                                      <div className="col-span-3 py-1.5 px-3 border-e border-border/30">
+                                        {isRtl ? "ستون / فیلد" : "Field / Column"}
+                                      </div>
+                                      <div className="col-span-4 py-1.5 px-3 border-e border-border/30 flex items-center gap-1 text-rose-700 dark:text-rose-300">
+                                        <span className="font-mono font-bold">-</span>
+                                        <span>
+                                          {isRtl
+                                            ? "مقدار فعلی در دیتابیس (DB)"
+                                            : "Current Database (DB)"}
+                                        </span>
+                                      </div>
+                                      <div className="col-span-2 py-1.5 px-2 border-e border-border/30 text-center">
+                                        {isRtl ? "انتخاب نهایی" : "Stage"}
+                                      </div>
+                                      <div className="col-span-3 py-1.5 px-3 flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                                        <span className="font-mono font-bold">+</span>
+                                        <span>
+                                          {isRtl
+                                            ? "مقدار فایل اکسل (Excel)"
+                                            : "Incoming Excel"}
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    {/* Split Diff Rows */}
+                                    <div className="divide-y divide-border/30">
+                                      {conflictDiffs.map((diff, dIdx) => {
+                                        const choice = getFieldChoice(
+                                          row.rowIndex,
+                                          diff.key
+                                        );
+                                        return (
+                                          <div
+                                            key={diff.key}
+                                            className="grid grid-cols-12 items-stretch text-[11px]"
+                                          >
+                                            {/* Field Column */}
+                                            <div className="col-span-3 py-2 px-3 border-e border-border/30 flex flex-col justify-center gap-0.5 bg-muted/20">
+                                              <div className="flex items-center gap-1.5">
+                                                <span className="font-mono text-[9px] text-muted-foreground/70 w-4 shrink-0">
+                                                  {String(dIdx + 1).padStart(2, "0")}
+                                                </span>
+                                                <span className="font-semibold text-foreground truncate">
+                                                  {diff.label}
+                                                </span>
+                                              </div>
+                                              <span className="font-mono text-[9px] text-muted-foreground ps-5 truncate">
+                                                {diff.key}
+                                              </span>
+                                            </div>
+
+                                            {/* Left Split Pane: Current DB (- / Blue active when kept) */}
+                                            <div
+                                              className={`col-span-4 py-2 px-3 border-e border-border/30 flex items-center justify-between gap-2 transition-colors fa-num ${
+                                                choice === "db"
+                                                  ? "bg-blue-500/10 ring-1 ring-inset ring-blue-500/40"
+                                                  : "bg-rose-500/10"
+                                              }`}
+                                            >
+                                              <div className="flex items-start gap-2 min-w-0">
+                                                <span
+                                                  className={`font-mono text-xs font-bold shrink-0 ${
+                                                    choice === "db"
+                                                      ? "text-blue-600 dark:text-blue-400"
+                                                      : "text-rose-600 dark:text-rose-400"
+                                                  }`}
+                                                >
+                                                  -
+                                                </span>
+                                                <span
+                                                  className={`break-words leading-relaxed ${
+                                                    choice === "db"
+                                                      ? "font-bold text-foreground"
+                                                      : "text-muted-foreground line-through decoration-rose-500/60"
+                                                  }`}
+                                                >
+                                                  {diff.dbValue}
+                                                </span>
+                                              </div>
+                                              {choice === "db" && (
+                                                <Badge
+                                                  variant="outline"
+                                                  className="text-[9px] px-1.5 py-0 rounded-md border-blue-500/40 text-blue-700 dark:text-blue-300 bg-blue-500/10 shrink-0"
+                                                >
+                                                  {isRtl ? "حفظ DB ✓" : "DB ✓"}
+                                                </Badge>
+                                              )}
+                                            </div>
+
+                                            {/* Center Stage Toggle Gutter */}
+                                            <div className="col-span-2 py-2 px-1.5 border-e border-border/30 flex items-center justify-center gap-1 bg-muted/10">
+                                              <Button
+                                                type="button"
+                                                size="sm"
+                                                variant={
+                                                  choice === "db" ? "default" : "outline"
+                                                }
+                                                onClick={() =>
+                                                  setFieldChoice(
+                                                    row.rowIndex,
+                                                    diff.key,
+                                                    "db"
+                                                  )
+                                                }
+                                                className={`h-6 px-2 text-[10px] rounded-md ${
+                                                  choice === "db"
+                                                    ? "bg-blue-600 hover:bg-blue-700 text-white"
+                                                    : ""
+                                                }`}
+                                              >
+                                                DB
+                                              </Button>
+                                              <Button
+                                                type="button"
+                                                size="sm"
+                                                variant={
+                                                  choice === "excel"
+                                                    ? "default"
+                                                    : "outline"
+                                                }
+                                                onClick={() =>
+                                                  setFieldChoice(
+                                                    row.rowIndex,
+                                                    diff.key,
+                                                    "excel"
+                                                  )
+                                                }
+                                                className={`h-6 px-2 text-[10px] rounded-md ${
+                                                  choice === "excel"
+                                                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                    : ""
+                                                }`}
+                                              >
+                                                {isRtl ? "اکسل" : "Excel"}
+                                              </Button>
+                                            </div>
+
+                                            {/* Right Split Pane: Incoming Excel (+) */}
+                                            <div
+                                              className={`col-span-3 py-2 px-3 flex items-center justify-between gap-2 transition-colors fa-num ${
+                                                choice === "excel"
+                                                  ? "bg-emerald-500/15 ring-1 ring-inset ring-emerald-500/50"
+                                                  : "bg-emerald-500/[0.04] opacity-75"
+                                              }`}
+                                            >
+                                              <div className="flex items-start gap-2 min-w-0">
+                                                <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                                  +
+                                                </span>
+                                                <span
+                                                  className={`break-words leading-relaxed ${
+                                                    choice === "excel"
+                                                      ? "font-bold text-emerald-700 dark:text-emerald-300"
+                                                      : "text-foreground"
+                                                  }`}
+                                                >
+                                                  {diff.excelValue}
+                                                </span>
+                                              </div>
+                                              {choice === "excel" && (
+                                                <Badge
+                                                  variant="outline"
+                                                  className="text-[9px] px-1.5 py-0 rounded-md border-emerald-500/50 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 shrink-0"
+                                                >
+                                                  {isRtl ? "اکسل ✓" : "Excel ✓"}
+                                                </Badge>
+                                              )}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
                                     </div>
                                   </div>
                                 )}
 
-                                <div className="rounded-xl border border-border/50 overflow-hidden bg-background">
-                                  <table className="w-full text-[11px] border-collapse">
-                                    <thead className="bg-muted/50 text-muted-foreground border-b border-border/40">
-                                      <tr>
-                                        <th className="py-2 px-3 text-start">
-                                          {isRtl ? "فیلد" : "Field"}
-                                        </th>
-                                        <th className="py-2 px-3 text-start">
+                                {/* SECTION 2 (SEPARATE FOR EXPLICIT APPROVAL): New Fields Not in DB */}
+                                {newFieldDiffs.length > 0 && (
+                                  <div className="rounded-xl border border-blue-500/35 overflow-hidden bg-background shadow-2xs">
+                                    <div className="px-3 py-2 bg-blue-500/10 border-b border-blue-500/25 flex flex-wrap items-center justify-between gap-2">
+                                      <div className="flex items-center gap-2 text-[11px] font-bold text-blue-800 dark:text-blue-300 fa-num">
+                                        <span className="font-mono px-1.5 py-0.5 rounded bg-blue-500/20 text-[10px]">
+                                          A
+                                        </span>
+                                        <span>
                                           {isRtl
-                                            ? "مقدار فعلی در بانک"
-                                            : "Current DB Value"}
-                                        </th>
-                                        <th className="py-2 px-3 text-start">
-                                          {isRtl ? "مقدار فایل اکسل" : "Excel Value"}
-                                        </th>
-                                        <th className="py-2 px-3 text-end">
-                                          {isRtl ? "انتخاب نهایی" : "Selected Source"}
-                                        </th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border/30">
-                                      {row.diffs.map((diff) => {
-                                        const choice = getFieldChoice(
-                                          row.rowIndex,
-                                          String(diff.key)
-                                        );
+                                            ? `فیلدهای جدید (در دیتابیس ثبت نشده) — تایید جداگانه (${newFieldDiffs.length} فیلد)`
+                                            : `New Fields Missing in DB — Separate Approval (${newFieldDiffs.length})`}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1.5">
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() =>
+                                            handleSetRowChoiceByKind(
+                                              row.rowIndex,
+                                              "fill_empty",
+                                              "excel"
+                                            )
+                                          }
+                                          className="h-6.5 px-2 text-[10px] rounded-lg border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                                        >
+                                          {isRtl
+                                            ? "تایید همه فیلدهای جدید"
+                                            : "Approve all new fields"}
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() =>
+                                            handleSetRowChoiceByKind(
+                                              row.rowIndex,
+                                              "fill_empty",
+                                              "db"
+                                            )
+                                          }
+                                          className="h-6.5 px-2 text-[10px] rounded-lg border-border text-muted-foreground hover:text-foreground"
+                                        >
+                                          {isRtl ? "خالی بماند (DB)" : "Keep empty"}
+                                        </Button>
+                                      </div>
+                                    </div>
+
+                                    <div className="divide-y divide-border/30">
+                                      {newFieldDiffs.map((diff, nIdx) => {
+                                        const isApproved =
+                                          getFieldChoice(row.rowIndex, diff.key) ===
+                                          "excel";
                                         return (
-                                          <tr
-                                            key={String(diff.key)}
-                                            className={
-                                              diff.kind === "conflict"
-                                                ? "bg-amber-500/[0.04]"
-                                                : "bg-blue-500/[0.03]"
-                                            }
+                                          <div
+                                            key={diff.key}
+                                            className={`grid grid-cols-12 items-center text-[11px] transition-colors ${
+                                              isApproved
+                                                ? "bg-emerald-500/[0.06]"
+                                                : "bg-background"
+                                            }`}
                                           >
-                                            <td className="py-2 px-3 font-semibold text-foreground">
+                                            <div className="col-span-3 py-2 px-3 border-e border-border/30 flex flex-col justify-center gap-0.5">
                                               <div className="flex items-center gap-1.5">
-                                                <span>{diff.label}</span>
-                                                <Badge
-                                                  variant="outline"
-                                                  className={`text-[9px] px-1.5 py-0 rounded-md ${
-                                                    diff.kind === "conflict"
-                                                      ? "border-amber-500/40 text-amber-600 dark:text-amber-400"
-                                                      : "border-blue-500/40 text-blue-600 dark:text-blue-400"
-                                                  }`}
-                                                >
-                                                  {diff.kind === "conflict"
-                                                    ? isRtl
-                                                      ? "مغایرت"
-                                                      : "Conflict"
-                                                    : isRtl
-                                                    ? "خالی در بانک"
-                                                    : "Empty in DB"}
-                                                </Badge>
-                                              </div>
-                                            </td>
-                                            <td
-                                              className={`py-2 px-3 fa-num ${
-                                                choice === "db"
-                                                  ? "font-bold text-blue-600 dark:text-blue-400"
-                                                  : "text-muted-foreground line-through decoration-muted-foreground/50"
-                                              }`}
-                                            >
-                                              {diff.dbValue || (
-                                                <span className="italic opacity-60">
-                                                  {isRtl ? "خالی" : "Empty"}
+                                                <span className="font-mono text-[9px] text-muted-foreground/70 w-4 shrink-0">
+                                                  {String(nIdx + 1).padStart(2, "0")}
                                                 </span>
-                                              )}
-                                            </td>
-                                            <td
-                                              className={`py-2 px-3 fa-num ${
-                                                choice === "excel"
-                                                  ? "font-bold text-emerald-600 dark:text-emerald-400"
-                                                  : "text-muted-foreground opacity-70"
-                                              }`}
-                                            >
-                                              {diff.excelValue}
-                                            </td>
-                                            <td className="py-2 px-3 text-end">
-                                              <div className="inline-flex items-center gap-1">
-                                                <Button
-                                                  type="button"
-                                                  size="sm"
-                                                  variant={
-                                                    choice === "excel"
-                                                      ? "default"
-                                                      : "outline"
-                                                  }
-                                                  onClick={() =>
-                                                    setFieldChoice(
-                                                      row.rowIndex,
-                                                      String(diff.key),
-                                                      "excel"
-                                                    )
-                                                  }
-                                                  className="h-6 px-2 text-[10px] rounded-lg"
-                                                >
-                                                  {isRtl ? "اکسل" : "Excel"}
-                                                </Button>
-                                                <Button
-                                                  type="button"
-                                                  size="sm"
-                                                  variant={
-                                                    choice === "db"
-                                                      ? "secondary"
-                                                      : "outline"
-                                                  }
-                                                  onClick={() =>
-                                                    setFieldChoice(
-                                                      row.rowIndex,
-                                                      String(diff.key),
-                                                      "db"
-                                                    )
-                                                  }
-                                                  className="h-6 px-2 text-[10px] rounded-lg"
-                                                >
-                                                  {isRtl ? "حفظ بانک" : "Keep DB"}
-                                                </Button>
+                                                <span className="font-semibold text-foreground truncate">
+                                                  {diff.label}
+                                                </span>
                                               </div>
-                                            </td>
-                                          </tr>
+                                              <span className="font-mono text-[9px] text-muted-foreground ps-5 truncate">
+                                                {diff.key}
+                                              </span>
+                                            </div>
+
+                                            <div className="col-span-3 py-2 px-3 border-e border-border/30 text-muted-foreground/75 italic">
+                                              -{" "}
+                                              {isRtl
+                                                ? "در دیتابیس خالی / موجود نیست"
+                                                : "Empty / Missing in DB"}
+                                            </div>
+
+                                            <div className="col-span-4 py-2 px-3 border-e border-border/30 flex items-center gap-2 fa-num">
+                                              <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                                                +
+                                              </span>
+                                              <span className="font-bold text-emerald-700 dark:text-emerald-300 break-words">
+                                                {diff.excelValue}
+                                              </span>
+                                            </div>
+
+                                            <div className="col-span-2 py-2 px-2 flex items-center justify-center">
+                                              <Button
+                                                type="button"
+                                                size="sm"
+                                                variant={
+                                                  isApproved ? "default" : "outline"
+                                                }
+                                                onClick={() =>
+                                                  setFieldChoice(
+                                                    row.rowIndex,
+                                                    diff.key,
+                                                    isApproved ? "db" : "excel"
+                                                  )
+                                                }
+                                                className={`h-7 px-2.5 text-[10px] rounded-lg gap-1 ${
+                                                  isApproved
+                                                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                    : "border-blue-500/35 text-blue-700 dark:text-blue-300"
+                                                }`}
+                                              >
+                                                <Check className="size-3" />
+                                                <span>
+                                                  {isApproved
+                                                    ? isRtl
+                                                      ? "تایید شد"
+                                                      : "Approved"
+                                                    : isRtl
+                                                    ? "تایید افزودن"
+                                                    : "Approve"}
+                                                </span>
+                                              </Button>
+                                            </div>
+                                          </div>
                                         );
                                       })}
-                                    </tbody>
-                                  </table>
-                                </div>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* SECTION 3 (OPTIONAL ALL COLUMNS): Unchanged Fields Side-by-Side */}
+                                {showUnchangedCols &&
+                                  row.unchangedFields.length > 0 && (
+                                    <div className="rounded-xl border border-border/50 overflow-hidden bg-background">
+                                      <div className="px-3 py-1.5 bg-muted/50 border-b border-border/40 text-[10px] font-semibold text-muted-foreground flex items-center gap-2">
+                                        <span className="font-mono">=</span>
+                                        <span>
+                                          {isRtl
+                                            ? `سایر ستون‌ها و فیلدهای یکسان (${row.unchangedFields.length})`
+                                            : `Unchanged / Existing Columns (${row.unchangedFields.length})`}
+                                        </span>
+                                      </div>
+                                      <div className="divide-y divide-border/25 max-h-56 overflow-y-auto custom-scrollbar">
+                                        {row.unchangedFields.map((uf) => (
+                                          <div
+                                            key={uf.key}
+                                            className="grid grid-cols-12 items-center text-[10.5px] text-muted-foreground"
+                                          >
+                                            <div className="col-span-3 py-1.5 px-3 border-e border-border/25 font-medium text-foreground/80 truncate">
+                                              {uf.label}{" "}
+                                              <span className="font-mono text-[9px] text-muted-foreground">
+                                                ({uf.key})
+                                              </span>
+                                            </div>
+                                            <div className="col-span-4 py-1.5 px-3 border-e border-border/25 fa-num truncate">
+                                              {uf.dbValue || "—"}
+                                            </div>
+                                            <div className="col-span-5 py-1.5 px-3 fa-num truncate">
+                                              {uf.excelValue ? (
+                                                uf.excelValue
+                                              ) : (
+                                                <span className="italic opacity-65">
+                                                  {isRtl
+                                                    ? "در اکسل خالی است (حفظ از DB)"
+                                                    : "Not in Excel (kept in DB)"}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
                               </div>
                             )}
+
+                            {/* Expanded View for Brand-New User Rows (All Excel Columns Preview) */}
+                            {isExpanded &&
+                              !row.existingUser &&
+                              newUserPreviewEntries.length > 0 && (
+                                <div className="px-4 pb-4 pt-3 bg-emerald-500/[0.03] border-t border-border/30">
+                                  <div className="rounded-xl border border-emerald-500/30 overflow-hidden bg-background">
+                                    <div className="px-3 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                      {isRtl
+                                        ? `++ کاربر جدید در فایل اکسل — پیش‌نمایش تمام ستون‌ها (${newUserPreviewEntries.length} فیلد) ++`
+                                        : `++ New User Record Preview (${newUserPreviewEntries.length} fields) ++`}
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/30">
+                                      {newUserPreviewEntries.map((entry) => (
+                                        <div
+                                          key={entry.key}
+                                          className="bg-background p-2.5 flex items-center justify-between gap-2 text-[11px]"
+                                        >
+                                          <span className="text-muted-foreground font-medium truncate">
+                                            {entry.label}:
+                                          </span>
+                                          <span className="font-bold text-emerald-700 dark:text-emerald-300 fa-num truncate">
+                                            + {entry.val}
+                                          </span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
                           </div>
                         );
                       })
@@ -1573,8 +2138,8 @@ export function AdminPersonnelImportModal({
               <div className="flex items-center gap-2.5">
                 <span className="text-[11px] text-muted-foreground hidden sm:inline fa-num">
                   {isRtl
-                    ? `${savePlan.updatedUsersCount} ویرایش • ${savePlan.createdUsersCount} جدید • ${savePlan.overwrittenFieldsCount} جایگزینی`
-                    : `${savePlan.updatedUsersCount} update • ${savePlan.createdUsersCount} new • ${savePlan.overwrittenFieldsCount} overwrite`}
+                    ? `${savePlan.filledEmptyFieldsCount} فیلد جدید • ${savePlan.overwrittenFieldsCount} جایگزینی • ${savePlan.createdUsersCount} کاربر جدید`
+                    : `${savePlan.filledEmptyFieldsCount} new fields • ${savePlan.overwrittenFieldsCount} overwrite • ${savePlan.createdUsersCount} new users`}
                 </span>
                 <Button
                   type="button"
