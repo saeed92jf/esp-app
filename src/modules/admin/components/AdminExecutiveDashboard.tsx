@@ -356,8 +356,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
               <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="size-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
-                    <UserCheck className="size-3.5" />
+                  <div className="size-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/25 shadow-2xs shrink-0">
+                    <UserCheck className="size-4" strokeWidth={2.2} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-foreground truncate">
@@ -398,8 +398,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
               <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="size-7 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 shrink-0">
-                    <MapPin className="size-3.5" />
+                  <div className="size-8 rounded-xl bg-gradient-to-br from-sky-500/20 to-sky-500/5 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/25 shadow-2xs shrink-0">
+                    <MapPin className="size-4" strokeWidth={2.2} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-foreground truncate">
@@ -452,33 +452,30 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
         case "kpi_leadership_balance":
           return (
-            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
+            <div className="p-2 sm:p-2.5 h-full flex flex-col justify-between gap-1">
               <div className="flex items-center justify-between gap-2 min-h-0">
-                <div className="flex flex-col justify-between gap-1 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="size-7 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
-                      <ShieldCheck className="size-3.5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-foreground truncate">
-                        {isRtl ? "کادر مدیریت و ترکیب" : "Leadership & Balance"}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground truncate">
-                        {isRtl ? "نسبت مدیران و جنسیت" : "Leadership & Gender"}
-                      </div>
-                    </div>
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="size-8 rounded-xl bg-gradient-to-br from-indigo-500/20 to-indigo-500/5 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/25 shadow-2xs shrink-0">
+                    <ShieldCheck className="size-4" strokeWidth={2.2} />
                   </div>
-                  <div className="flex items-baseline gap-1.5 fa-num">
-                    <span className="text-xl font-bold text-foreground leading-none">
-                      {formatChartNumber(analytics.leadershipCount, isRtl)}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {isRtl ? "مدیر و سرپرست" : "Managers"}
-                    </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-1.5">
+                      <span className="text-xs font-bold text-foreground truncate">
+                        {isRtl ? "مدیریت و ترکیب جنسیت" : "Leadership & Gender"}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5 fa-num mt-0.5">
+                      <span className="text-lg font-bold text-foreground leading-none">
+                        {formatChartNumber(analytics.leadershipCount, isRtl)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground truncate">
+                        {isRtl ? "مدیر و سرپرست فعال" : "Active Managers"}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="w-[58px] h-[58px] shrink-0 esp-rgl-no-drag">
+                <div className="w-[48px] h-[48px] shrink-0 esp-rgl-no-drag">
                   <LazyEChart
                     option={leadershipKpiRingOption}
                     height="100%"
@@ -487,39 +484,65 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1 pt-0.5 border-t border-border/40">
+              <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
                 <div
                   className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden flex"
                   title={
                     isRtl
-                      ? `خانم: ${formatChartNumber(analytics.femaleRatio, true, 1)}% (${formatChartNumber(analytics.femaleActive, true)}) • آقا: ${formatChartNumber(analytics.maleRatio, true, 1)}% (${formatChartNumber(analytics.maleActive, true)})`
-                      : `Female: ${formatChartNumber(analytics.femaleRatio, false, 1)}% (${analytics.femaleActive}) • Male: ${formatChartNumber(analytics.maleRatio, false, 1)}% (${analytics.maleActive})`
+                      ? `شاغلین: خانم ${formatChartNumber(analytics.femaleRatio, true, 1)}% (${formatChartNumber(analytics.femaleActive, true)}) • آقا ${formatChartNumber(analytics.maleRatio, true, 1)}% (${formatChartNumber(analytics.maleActive, true)})\nکل کارکنان: خانم ${formatChartNumber(analytics.femaleTotalRatio, true, 1)}% (${formatChartNumber(analytics.femaleTotal, true)}) • آقا ${formatChartNumber(analytics.maleTotalRatio, true, 1)}% (${formatChartNumber(analytics.maleTotal, true)})`
+                      : `Active: Female ${formatChartNumber(analytics.femaleRatio, false, 1)}% (${analytics.femaleActive}) • Male ${formatChartNumber(analytics.maleRatio, false, 1)}% (${analytics.maleActive})\nTotal: Female ${formatChartNumber(analytics.femaleTotalRatio, false, 1)}% (${analytics.femaleTotal}) • Male ${formatChartNumber(analytics.maleTotalRatio, false, 1)}% (${analytics.maleTotal})`
                   }
                 >
                   <div
-                    className="h-full bg-pink-500 transition-all duration-300"
-                    style={{ width: `${Math.max(0, Math.min(100, analytics.femaleRatio))}%` }}
+                    className="h-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all duration-300"
+                    style={{ width: `${Math.max(0, Math.min(100, analytics.femaleTotalRatio))}%` }}
                   />
                   <div
-                    className="h-full bg-sky-500 transition-all duration-300"
-                    style={{ width: `${Math.max(0, Math.min(100, analytics.maleRatio))}%` }}
+                    className="h-full bg-gradient-to-r from-sky-500 to-blue-500 transition-all duration-300"
+                    style={{ width: `${Math.max(0, Math.min(100, analytics.maleTotalRatio))}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[10px] fa-num">
-                  <span className="inline-flex items-center gap-1 font-semibold text-pink-600 dark:text-pink-400">
-                    <Venus className="size-3 shrink-0" />
-                    <span>{formatChartNumber(analytics.femaleRatio, isRtl, 1)}%</span>
-                    <span className="text-muted-foreground font-normal">
-                      ({formatChartNumber(analytics.femaleActive, isRtl)} {isRtl ? "خانم" : "F"})
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-sky-600 dark:text-sky-400">
-                    <Mars className="size-3 shrink-0" />
-                    <span>{formatChartNumber(analytics.maleRatio, isRtl, 1)}%</span>
-                    <span className="text-muted-foreground font-normal">
-                      ({formatChartNumber(analytics.maleActive, isRtl)} {isRtl ? "آقا" : "M"})
-                    </span>
-                  </span>
+
+                <div className="grid grid-cols-2 gap-1.5 fa-num">
+                  <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-pink-500/[0.09] to-rose-500/[0.03] border border-pink-500/25 min-w-0">
+                    <div className="size-7 rounded-lg bg-gradient-to-br from-pink-500/25 to-rose-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/35 shadow-2xs flex items-center justify-center shrink-0">
+                      <Venus className="size-4.5" strokeWidth={2.25} />
+                    </div>
+                    <div className="flex flex-col min-w-0 leading-tight">
+                      <span className="text-[10.5px] font-bold text-pink-600 dark:text-pink-400 truncate">
+                        {formatChartNumber(analytics.femaleRatio, isRtl, 1)}%{" "}
+                        <span className="text-[9px] font-medium text-muted-foreground">
+                          {isRtl ? "شاغل" : "Act"}
+                        </span>
+                      </span>
+                      <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+                        {formatChartNumber(analytics.femaleTotalRatio, isRtl, 1)}%{" "}
+                        <span className="text-[9px] font-normal text-muted-foreground">
+                          {isRtl ? `کل (${formatChartNumber(analytics.femaleTotal, true)})` : `All (${analytics.femaleTotal})`}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-sky-500/[0.09] to-blue-500/[0.03] border border-sky-500/25 min-w-0">
+                    <div className="size-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-blue-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/35 shadow-2xs flex items-center justify-center shrink-0">
+                      <Mars className="size-4.5" strokeWidth={2.25} />
+                    </div>
+                    <div className="flex flex-col min-w-0 leading-tight">
+                      <span className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 truncate">
+                        {formatChartNumber(analytics.maleRatio, isRtl, 1)}%{" "}
+                        <span className="text-[9px] font-medium text-muted-foreground">
+                          {isRtl ? "شاغل" : "Act"}
+                        </span>
+                      </span>
+                      <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+                        {formatChartNumber(analytics.maleTotalRatio, isRtl, 1)}%{" "}
+                        <span className="text-[9px] font-normal text-muted-foreground">
+                          {isRtl ? `کل (${formatChartNumber(analytics.maleTotal, true)})` : `All (${analytics.maleTotal})`}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -530,8 +553,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
               <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="size-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
-                    <Briefcase className="size-3.5" />
+                  <div className="size-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/25 shadow-2xs shrink-0">
+                    <Briefcase className="size-4" strokeWidth={2.2} />
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-foreground truncate">
@@ -891,40 +914,50 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
             >
               {compositionTab === "education" ? (
                 <>
-                  <div className="grid grid-cols-5 gap-1 shrink-0">
+                  <div className="grid grid-cols-5 gap-1.5 shrink-0">
                     {[
                       {
                         Icon: GraduationCap,
                         colorClass:
-                          "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/25",
+                          "bg-violet-500/[0.08] text-violet-700 dark:text-violet-300 border-violet-500/25",
+                        iconBg:
+                          "bg-gradient-to-br from-violet-500/25 to-purple-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30",
                         shortFa: "ارشد/دکتری",
                         shortEn: "MSc/PhD",
                       },
                       {
                         Icon: Award,
                         colorClass:
-                          "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/25",
+                          "bg-blue-500/[0.08] text-blue-700 dark:text-blue-300 border-blue-500/25",
+                        iconBg:
+                          "bg-gradient-to-br from-blue-500/25 to-indigo-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30",
                         shortFa: "کارشناسی",
                         shortEn: "BSc",
                       },
                       {
                         Icon: BookOpen,
                         colorClass:
-                          "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25",
+                          "bg-sky-500/[0.08] text-sky-700 dark:text-sky-300 border-sky-500/25",
+                        iconBg:
+                          "bg-gradient-to-br from-sky-500/25 to-cyan-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30",
                         shortFa: "کاردانی",
                         shortEn: "Assoc",
                       },
                       {
                         Icon: ScrollText,
                         colorClass:
-                          "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+                          "bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+                        iconBg:
+                          "bg-gradient-to-br from-emerald-500/25 to-teal-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30",
                         shortFa: "دیپلم",
                         shortEn: "Diploma",
                       },
                       {
                         Icon: Wrench,
                         colorClass:
-                          "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25",
+                          "bg-amber-500/[0.08] text-amber-700 dark:text-amber-300 border-amber-500/25",
+                        iconBg:
+                          "bg-gradient-to-br from-amber-500/25 to-orange-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30",
                         shortFa: "مهارتی",
                         shortEn: "Vocational",
                       },
@@ -940,12 +973,19 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                               : undefined
                           }
                           className={cn(
-                            "flex items-center justify-center gap-1 px-1 py-0.5 rounded-lg border text-[10px] fa-num min-w-0 select-none",
+                            "flex items-center justify-center gap-1.5 px-1.5 py-1 rounded-xl border text-[10px] fa-num min-w-0 select-none shadow-2xs",
                             tier.colorClass
                           )}
                         >
-                          <TierIcon className="size-3 shrink-0" />
-                          <span className="truncate hidden xl:inline font-medium">
+                          <div
+                            className={cn(
+                              "size-5 rounded-md border flex items-center justify-center shrink-0",
+                              tier.iconBg
+                            )}
+                          >
+                            <TierIcon className="size-3.5" strokeWidth={2.2} />
+                          </div>
+                          <span className="truncate hidden xl:inline font-semibold">
                             {isRtl ? tier.shortFa : tier.shortEn}
                           </span>
                           <span className="font-bold shrink-0">

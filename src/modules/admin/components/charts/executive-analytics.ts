@@ -48,6 +48,10 @@ export interface ExecutiveAnalyticsSummary {
   femaleActive: number;
   maleRatio: number;
   femaleRatio: number;
+  maleTotal: number;
+  femaleTotal: number;
+  maleTotalRatio: number;
+  femaleTotalRatio: number;
   leadershipCount: number;
   leadershipRatio: number;
   insuranceCount: number;
@@ -126,6 +130,10 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
       femaleActive: 0,
       maleRatio: 0,
       femaleRatio: 0,
+      maleTotal: 0,
+      femaleTotal: 0,
+      maleTotalRatio: 0,
+      femaleTotalRatio: 0,
       leadershipCount: 0,
       leadershipRatio: 0,
       insuranceCount: 0,
@@ -143,6 +151,8 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
   let inact = 0;
   let mAct = 0;
   let fAct = 0;
+  let mTot = 0;
+  let fTot = 0;
   let lead = 0;
   let ins = 0;
 
@@ -175,16 +185,20 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
     const loc = (u.workLocation || "").toLowerCase();
     const isTehran = loc.includes("تهران") || loc.includes("مرکزی") || loc.includes("office");
 
+    const genderNorm = (u.gender || "").toLowerCase().trim();
+    const isFemale =
+      genderNorm === "female" ||
+      genderNorm === "زن" ||
+      genderNorm === "خانم" ||
+      genderNorm === "f" ||
+      genderNorm === "woman";
+
+    if (isFemale) fTot++;
+    else mTot++;
+
     if (isUserActive) {
       act++;
-      const genderNorm = (u.gender || "").toLowerCase().trim();
-      if (
-        genderNorm === "female" ||
-        genderNorm === "زن" ||
-        genderNorm === "خانم" ||
-        genderNorm === "f" ||
-        genderNorm === "woman"
-      ) {
+      if (isFemale) {
         fAct++;
       } else {
         mAct++;
@@ -269,6 +283,8 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
   const attritionRate = total > 0 ? (inact / total) * 100 : 0;
   const femaleRatio = act > 0 ? (fAct / act) * 100 : 0;
   const maleRatio = act > 0 ? (mAct / act) * 100 : 0;
+  const femaleTotalRatio = total > 0 ? (fTot / total) * 100 : 0;
+  const maleTotalRatio = total > 0 ? (mTot / total) * 100 : 0;
   const leadershipRatio = act > 0 ? (lead / act) * 100 : 0;
   const insuranceRatio = act > 0 ? (ins / act) * 100 : 0;
 
@@ -391,6 +407,10 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
     femaleActive: fAct,
     maleRatio,
     femaleRatio,
+    maleTotal: mTot,
+    femaleTotal: fTot,
+    maleTotalRatio,
+    femaleTotalRatio,
     leadershipCount: lead,
     leadershipRatio,
     insuranceCount: ins,
