@@ -111,11 +111,9 @@ function GenderRatioStrip({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 fa-num tabular-nums">
-        <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-pink-500/[0.09] to-rose-500/[0.03] border border-pink-500/25 min-w-0">
-          <div className="size-7 rounded-lg bg-gradient-to-br from-pink-500/25 to-rose-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/35 shadow-2xs flex items-center justify-center shrink-0">
-            <Venus className="size-4.5" strokeWidth={2.25} />
-          </div>
+      <div className="grid grid-cols-2 gap-2 pt-0.5 fa-num tabular-nums">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Venus className="size-5 text-pink-600 dark:text-pink-400 shrink-0" strokeWidth={2.75} />
           <div className="flex flex-col min-w-0 leading-tight">
             <span className="text-[10.5px] font-bold text-pink-600 dark:text-pink-400 truncate">
               {formatChartNumber(femalePrimaryPct, isRtl, 1)}%{" "}
@@ -129,10 +127,8 @@ function GenderRatioStrip({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-sky-500/[0.09] to-blue-500/[0.03] border border-sky-500/25 min-w-0">
-          <div className="size-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-blue-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/35 shadow-2xs flex items-center justify-center shrink-0">
-            <Mars className="size-4.5" strokeWidth={2.25} />
-          </div>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Mars className="size-5 text-sky-600 dark:text-sky-400 shrink-0" strokeWidth={2.75} />
           <div className="flex flex-col min-w-0 leading-tight">
             <span className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 truncate">
               {formatChartNumber(malePrimaryPct, isRtl, 1)}%{" "}
