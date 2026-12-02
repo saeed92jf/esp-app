@@ -75,6 +75,81 @@ const LazyEChart = dynamic(
 
 const DASHBOARD_ID = "admin-executive";
 
+interface GenderRatioStripProps {
+  femalePrimaryPct: number;
+  malePrimaryPct: number;
+  femalePrimarySub: string;
+  malePrimarySub: string;
+  femaleSecondaryText: string;
+  maleSecondaryText: string;
+  tooltip: string;
+}
+
+function GenderRatioStrip({
+  femalePrimaryPct,
+  malePrimaryPct,
+  femalePrimarySub,
+  malePrimarySub,
+  femaleSecondaryText,
+  maleSecondaryText,
+  tooltip,
+}: GenderRatioStripProps) {
+  const isRtl = useLocale() === "fa";
+  return (
+    <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
+      <div
+        className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden flex"
+        title={tooltip}
+      >
+        <div
+          className="h-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all duration-300"
+          style={{ width: `${Math.max(0, Math.min(100, femalePrimaryPct))}%` }}
+        />
+        <div
+          className="h-full bg-gradient-to-r from-sky-500 to-blue-500 transition-all duration-300"
+          style={{ width: `${Math.max(0, Math.min(100, malePrimaryPct))}%` }}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5 fa-num tabular-nums">
+        <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-pink-500/[0.09] to-rose-500/[0.03] border border-pink-500/25 min-w-0">
+          <div className="size-7 rounded-lg bg-gradient-to-br from-pink-500/25 to-rose-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/35 shadow-2xs flex items-center justify-center shrink-0">
+            <Venus className="size-4.5" strokeWidth={2.25} />
+          </div>
+          <div className="flex flex-col min-w-0 leading-tight">
+            <span className="text-[10.5px] font-bold text-pink-600 dark:text-pink-400 truncate">
+              {formatChartNumber(femalePrimaryPct, isRtl, 1)}%{" "}
+              <span className="text-[9px] font-medium text-muted-foreground">
+                {femalePrimarySub}
+              </span>
+            </span>
+            <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+              {femaleSecondaryText}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-sky-500/[0.09] to-blue-500/[0.03] border border-sky-500/25 min-w-0">
+          <div className="size-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-blue-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/35 shadow-2xs flex items-center justify-center shrink-0">
+            <Mars className="size-4.5" strokeWidth={2.25} />
+          </div>
+          <div className="flex flex-col min-w-0 leading-tight">
+            <span className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 truncate">
+              {formatChartNumber(malePrimaryPct, isRtl, 1)}%{" "}
+              <span className="text-[9px] font-medium text-muted-foreground">
+                {malePrimarySub}
+              </span>
+            </span>
+            <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+              {maleSecondaryText}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export interface AdminExecutiveDashboardProps {
   users?: User[];
 }
@@ -353,41 +428,70 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       switch (id) {
         case "kpi_active_workforce":
           return (
-            <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
-              <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
-                <div className="flex items-center gap-2 min-w-0">
+            <div className="p-2 sm:p-2.5 h-full flex flex-col justify-between gap-1">
+              <div className="flex items-center justify-between gap-2 min-h-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="size-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/25 shadow-2xs shrink-0">
                     <UserCheck className="size-4" strokeWidth={2.2} />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-foreground truncate">
-                      {isRtl ? "شاغلین فعال" : "Active Workforce"}
+                      {isRtl ? "کل کاربران و شاغلین" : "All Staff & Active"}
                     </div>
-                    <div className="text-[10px] text-muted-foreground truncate">
-                      {isRtl ? "نرخ ماندگاری پرسنل" : "Workforce Retention"}
+                    <div className="flex items-baseline gap-1.5 flex-wrap fa-num tabular-nums mt-0.5">
+                      <span className="text-lg font-bold text-foreground leading-none">
+                        {formatChartNumber(analytics.activeCount, isRtl)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground truncate">
+                        {isRtl
+                          ? `شاغل از ${formatChartNumber(analytics.totalHeadcount, true)}`
+                          : `of ${formatChartNumber(analytics.totalHeadcount, false)} total`}
+                      </span>
+                      <span className="text-[9.5px] text-rose-600 dark:text-rose-400 font-medium">
+                        • {formatChartNumber(analytics.inactiveCount, isRtl)} {isRtl ? "غیرفعال" : "inactive"}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-baseline gap-2 flex-wrap fa-num">
-                  <span className="text-2xl font-bold text-foreground leading-none">
-                    {formatChartNumber(analytics.activeCount, isRtl)}
-                  </span>
-                  <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
-                    {isRtl
-                      ? `${formatChartNumber(analytics.inactiveCount, true)} قطع همکاری`
-                      : `${formatChartNumber(analytics.inactiveCount, false)} separated`}
-                  </span>
+                <div className="w-[48px] h-[48px] shrink-0 esp-rgl-no-drag">
+                  <LazyEChart
+                    option={retentionKpiRingOption}
+                    height="100%"
+                    empty={!analytics.hasData}
+                  />
                 </div>
               </div>
 
-              <div className="w-[70px] h-[70px] shrink-0 esp-rgl-no-drag">
-                <LazyEChart
-                  option={retentionKpiRingOption}
-                  height="100%"
-                  empty={!analytics.hasData}
-                />
-              </div>
+              <GenderRatioStrip
+                femalePrimaryPct={analytics.femaleTotalRatio}
+                malePrimaryPct={analytics.maleTotalRatio}
+                femalePrimarySub={
+                  isRtl
+                    ? `کل (${formatChartNumber(analytics.femaleTotal, true)})`
+                    : `All (${analytics.femaleTotal})`
+                }
+                malePrimarySub={
+                  isRtl
+                    ? `کل (${formatChartNumber(analytics.maleTotal, true)})`
+                    : `All (${analytics.maleTotal})`
+                }
+                femaleSecondaryText={
+                  isRtl
+                    ? `${formatChartNumber(analytics.femaleRatio, true, 1)}% شاغل (${formatChartNumber(analytics.femaleActive, true)})`
+                    : `${formatChartNumber(analytics.femaleRatio, false, 1)}% Active (${analytics.femaleActive})`
+                }
+                maleSecondaryText={
+                  isRtl
+                    ? `${formatChartNumber(analytics.maleRatio, true, 1)}% شاغل (${formatChartNumber(analytics.maleActive, true)})`
+                    : `${formatChartNumber(analytics.maleRatio, false, 1)}% Active (${analytics.maleActive})`
+                }
+                tooltip={
+                  isRtl
+                    ? `کل کاربران: خانم ${formatChartNumber(analytics.femaleTotalRatio, true, 1)}% (${formatChartNumber(analytics.femaleTotal, true)}) • آقا ${formatChartNumber(analytics.maleTotalRatio, true, 1)}% (${formatChartNumber(analytics.maleTotal, true)})\nشاغلین فعال: خانم ${formatChartNumber(analytics.femaleRatio, true, 1)}% (${formatChartNumber(analytics.femaleActive, true)}) • آقا ${formatChartNumber(analytics.maleRatio, true, 1)}% (${formatChartNumber(analytics.maleActive, true)})`
+                    : `All Users: Female ${formatChartNumber(analytics.femaleTotalRatio, false, 1)}% (${analytics.femaleTotal}) • Male ${formatChartNumber(analytics.maleTotalRatio, false, 1)}% (${analytics.maleTotal})\nActive Staff: Female ${formatChartNumber(analytics.femaleRatio, false, 1)}% (${analytics.femaleActive}) • Male ${formatChartNumber(analytics.maleRatio, false, 1)}% (${analytics.maleActive})`
+                }
+              />
             </div>
           );
 
@@ -484,67 +588,35 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
-                <div
-                  className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden flex"
-                  title={
-                    isRtl
-                      ? `شاغلین: خانم ${formatChartNumber(analytics.femaleRatio, true, 1)}% (${formatChartNumber(analytics.femaleActive, true)}) • آقا ${formatChartNumber(analytics.maleRatio, true, 1)}% (${formatChartNumber(analytics.maleActive, true)})\nکل کارکنان: خانم ${formatChartNumber(analytics.femaleTotalRatio, true, 1)}% (${formatChartNumber(analytics.femaleTotal, true)}) • آقا ${formatChartNumber(analytics.maleTotalRatio, true, 1)}% (${formatChartNumber(analytics.maleTotal, true)})`
-                      : `Active: Female ${formatChartNumber(analytics.femaleRatio, false, 1)}% (${analytics.femaleActive}) • Male ${formatChartNumber(analytics.maleRatio, false, 1)}% (${analytics.maleActive})\nTotal: Female ${formatChartNumber(analytics.femaleTotalRatio, false, 1)}% (${analytics.femaleTotal}) • Male ${formatChartNumber(analytics.maleTotalRatio, false, 1)}% (${analytics.maleTotal})`
-                  }
-                >
-                  <div
-                    className="h-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all duration-300"
-                    style={{ width: `${Math.max(0, Math.min(100, analytics.femaleTotalRatio))}%` }}
-                  />
-                  <div
-                    className="h-full bg-gradient-to-r from-sky-500 to-blue-500 transition-all duration-300"
-                    style={{ width: `${Math.max(0, Math.min(100, analytics.maleTotalRatio))}%` }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5 fa-num">
-                  <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-pink-500/[0.09] to-rose-500/[0.03] border border-pink-500/25 min-w-0">
-                    <div className="size-7 rounded-lg bg-gradient-to-br from-pink-500/25 to-rose-500/15 text-pink-600 dark:text-pink-400 border border-pink-500/35 shadow-2xs flex items-center justify-center shrink-0">
-                      <Venus className="size-4.5" strokeWidth={2.25} />
-                    </div>
-                    <div className="flex flex-col min-w-0 leading-tight">
-                      <span className="text-[10.5px] font-bold text-pink-600 dark:text-pink-400 truncate">
-                        {formatChartNumber(analytics.femaleRatio, isRtl, 1)}%{" "}
-                        <span className="text-[9px] font-medium text-muted-foreground">
-                          {isRtl ? "شاغل" : "Act"}
-                        </span>
-                      </span>
-                      <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
-                        {formatChartNumber(analytics.femaleTotalRatio, isRtl, 1)}%{" "}
-                        <span className="text-[9px] font-normal text-muted-foreground">
-                          {isRtl ? `کل (${formatChartNumber(analytics.femaleTotal, true)})` : `All (${analytics.femaleTotal})`}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 rounded-xl px-1.5 py-1 bg-gradient-to-br from-sky-500/[0.09] to-blue-500/[0.03] border border-sky-500/25 min-w-0">
-                    <div className="size-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-blue-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/35 shadow-2xs flex items-center justify-center shrink-0">
-                      <Mars className="size-4.5" strokeWidth={2.25} />
-                    </div>
-                    <div className="flex flex-col min-w-0 leading-tight">
-                      <span className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 truncate">
-                        {formatChartNumber(analytics.maleRatio, isRtl, 1)}%{" "}
-                        <span className="text-[9px] font-medium text-muted-foreground">
-                          {isRtl ? "شاغل" : "Act"}
-                        </span>
-                      </span>
-                      <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
-                        {formatChartNumber(analytics.maleTotalRatio, isRtl, 1)}%{" "}
-                        <span className="text-[9px] font-normal text-muted-foreground">
-                          {isRtl ? `کل (${formatChartNumber(analytics.maleTotal, true)})` : `All (${analytics.maleTotal})`}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <GenderRatioStrip
+                femalePrimaryPct={analytics.femaleLeadershipRatio}
+                malePrimaryPct={analytics.maleLeadershipRatio}
+                femalePrimarySub={
+                  isRtl
+                    ? `مدیر (${formatChartNumber(analytics.femaleLeadership, true)})`
+                    : `Leaders (${analytics.femaleLeadership})`
+                }
+                malePrimarySub={
+                  isRtl
+                    ? `مدیر (${formatChartNumber(analytics.maleLeadership, true)})`
+                    : `Leaders (${analytics.maleLeadership})`
+                }
+                femaleSecondaryText={
+                  isRtl
+                    ? `${formatChartNumber(analytics.femaleTotalRatio, true, 1)}% کل (${formatChartNumber(analytics.femaleTotal, true)})`
+                    : `${formatChartNumber(analytics.femaleTotalRatio, false, 1)}% All (${analytics.femaleTotal})`
+                }
+                maleSecondaryText={
+                  isRtl
+                    ? `${formatChartNumber(analytics.maleTotalRatio, true, 1)}% کل (${formatChartNumber(analytics.maleTotal, true)})`
+                    : `${formatChartNumber(analytics.maleTotalRatio, false, 1)}% All (${analytics.maleTotal})`
+                }
+                tooltip={
+                  isRtl
+                    ? `مدیران و سرپرستان: خانم ${formatChartNumber(analytics.femaleLeadershipRatio, true, 1)}% (${formatChartNumber(analytics.femaleLeadership, true)}) • آقا ${formatChartNumber(analytics.maleLeadershipRatio, true, 1)}% (${formatChartNumber(analytics.maleLeadership, true)})\nکل کاربران: خانم ${formatChartNumber(analytics.femaleTotalRatio, true, 1)}% (${formatChartNumber(analytics.femaleTotal, true)}) • آقا ${formatChartNumber(analytics.maleTotalRatio, true, 1)}% (${formatChartNumber(analytics.maleTotal, true)})`
+                    : `Leadership: Female ${formatChartNumber(analytics.femaleLeadershipRatio, false, 1)}% (${analytics.femaleLeadership}) • Male ${formatChartNumber(analytics.maleLeadershipRatio, false, 1)}% (${analytics.maleLeadership})\nAll Users: Female ${formatChartNumber(analytics.femaleTotalRatio, false, 1)}% (${analytics.femaleTotal}) • Male ${formatChartNumber(analytics.maleTotalRatio, false, 1)}% (${analytics.maleTotal})`
+                }
+              />
             </div>
           );
 

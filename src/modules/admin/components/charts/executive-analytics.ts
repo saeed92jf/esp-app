@@ -1,4 +1,5 @@
 import type { User } from "../../types/admin.types";
+import { isUserFemale } from "../AdminUserDossierPanel";
 import { getLocalizedDepartmentName } from "../AdminUsersTable";
 
 export type DeptCategory = "factory" | "engineering" | "admin" | "sales";
@@ -54,6 +55,10 @@ export interface ExecutiveAnalyticsSummary {
   femaleTotalRatio: number;
   leadershipCount: number;
   leadershipRatio: number;
+  maleLeadership: number;
+  femaleLeadership: number;
+  maleLeadershipRatio: number;
+  femaleLeadershipRatio: number;
   insuranceCount: number;
   insuranceRatio: number;
   deptMatrix: DeptMetric[];
@@ -136,6 +141,10 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
       femaleTotalRatio: 0,
       leadershipCount: 0,
       leadershipRatio: 0,
+      maleLeadership: 0,
+      femaleLeadership: 0,
+      maleLeadershipRatio: 0,
+      femaleLeadershipRatio: 0,
       insuranceCount: 0,
       insuranceRatio: 0,
       deptMatrix: [],
@@ -154,6 +163,8 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
   let mTot = 0;
   let fTot = 0;
   let lead = 0;
+  let mLead = 0;
+  let fLead = 0;
   let ins = 0;
 
   const deptMap = new Map<string, { fa: string; en: string; active: number; inactive: number }>();
@@ -185,13 +196,7 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
     const loc = (u.workLocation || "").toLowerCase();
     const isTehran = loc.includes("تهران") || loc.includes("مرکزی") || loc.includes("office");
 
-    const genderNorm = (u.gender || "").toLowerCase().trim();
-    const isFemale =
-      genderNorm === "female" ||
-      genderNorm === "زن" ||
-      genderNorm === "خانم" ||
-      genderNorm === "f" ||
-      genderNorm === "woman";
+    const isFemale = isUserFemale(u);
 
     if (isFemale) fTot++;
     else mTot++;
@@ -212,6 +217,8 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
         titleStr.includes("معاون")
       ) {
         lead++;
+        if (isFemale) fLead++;
+        else mLead++;
       }
 
       if (u.insuranceType !== "none" && u.supplementaryPlan !== "ندارد") {
@@ -286,6 +293,8 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
   const femaleTotalRatio = total > 0 ? (fTot / total) * 100 : 0;
   const maleTotalRatio = total > 0 ? (mTot / total) * 100 : 0;
   const leadershipRatio = act > 0 ? (lead / act) * 100 : 0;
+  const femaleLeadershipRatio = lead > 0 ? (fLead / lead) * 100 : 0;
+  const maleLeadershipRatio = lead > 0 ? (mLead / lead) * 100 : 0;
   const insuranceRatio = act > 0 ? (ins / act) * 100 : 0;
 
   const deptMatrix: DeptMetric[] = Array.from(deptMap.values())
@@ -413,6 +422,10 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
     femaleTotalRatio,
     leadershipCount: lead,
     leadershipRatio,
+    maleLeadership: mLead,
+    femaleLeadership: fLead,
+    maleLeadershipRatio,
+    femaleLeadershipRatio,
     insuranceCount: ins,
     insuranceRatio,
     deptMatrix,

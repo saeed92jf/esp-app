@@ -1938,8 +1938,8 @@
       },
       "widgets": {
         "kpiActiveWorkforce": {
-          "title": "Active Workforce",
-          "description": "Active staff count, retention rate, and separations."
+          "title": "All Staff & Active Workforce",
+          "description": "Active and total headcount, retention rate, and overall gender ratio."
         },
         "kpiCampusSplit": {
           "title": "Campus Split",
