@@ -20,11 +20,11 @@ import type { User } from "@/modules/admin/types/admin.types";
 import type { PersonnelItem } from "../types";
 import {
   getDirectoryDepartmentLabel,
+  getDirectoryFloorLabel,
   getDirectoryLocationLabel,
   getDirectoryManagerLabel,
   getDirectoryValidEmail,
   getLocalizedJobTitle,
-  getLocalizedText,
   getSingleLocalizedName,
 } from "../utils";
 
@@ -67,7 +67,7 @@ export function PersonnelCard({
   const localizedManager = getDirectoryManagerLabel(person, allUsersLookup, locale);
   const validEmail = getDirectoryValidEmail(person.email);
   const localizedLocation = getDirectoryLocationLabel(person.contact.workLocation, locale);
-  const localizedFloor = getLocalizedText(person.contact.floor, locale);
+  const localizedFloor = getDirectoryFloorLabel(person.contact.floor, locale);
   const isActive = Boolean(person.isActive);
 
   return (
@@ -207,38 +207,6 @@ export function PersonnelCard({
 
           {/* Contact Strip */}
           <div className="space-y-2 text-xs mb-3">
-            {/* Internal Extension */}
-            <div className="h-9.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-primary/[0.06] border border-sky-100 dark:border-primary/15">
-              <div className="flex items-center gap-2 text-foreground font-medium min-w-0">
-                <div className="w-5.5 h-5.5 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <Phone className="w-3 h-3" />
-                </div>
-                <span className="truncate text-xs">{t("card.extensionLabel")}</span>
-                <span className={cn("font-bold text-xs text-primary shrink-0 tabular-nums", isFa && "fa-num")}>
-                  {person.contact.extension || t("card.none")}
-                </span>
-              </div>
-              {person.contact.extension ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                  onClick={() =>
-                    copyToClipboard(person.contact.extension, t("card.extension"))
-                  }
-                  title={t("card.extension")}
-                >
-                  {copiedField === t("card.extension") ? (
-                    <Check className="w-3 h-3 text-emerald-500" />
-                  ) : (
-                    <Copy className="w-3 h-3" />
-                  )}
-                </Button>
-              ) : (
-                <div className="w-6 h-6" />
-              )}
-            </div>
-
             {/* Email Row */}
             <div className="h-7 flex items-center justify-between gap-2 px-1 text-muted-foreground">
               {validEmail ? (
@@ -278,13 +246,13 @@ export function PersonnelCard({
             {/* Location Row */}
             <div className="h-6 flex items-center gap-2 text-muted-foreground px-1">
               <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              {localizedLocation ? (
+              {localizedLocation || localizedFloor ? (
                 <span
-                  className="truncate text-[11px]"
-                  title={`${localizedLocation} ${localizedFloor ? `(${localizedFloor})` : ""}`}
+                  className={cn("truncate text-[11px] tabular-nums", isFa && "fa-num")}
+                  title={`${localizedLocation}${localizedFloor ? ` (${localizedFloor})` : ""}`}
                 >
-                  {localizedLocation}{" "}
-                  {localizedFloor ? `(${localizedFloor})` : ""}
+                  {localizedLocation}
+                  {localizedFloor ? ` (${localizedFloor})` : ""}
                 </span>
               ) : (
                 <span className="text-[11px] text-muted-foreground/40 italic select-none">

@@ -268,8 +268,8 @@ const NAV_ITEM_METADATA: Record<
     renderType: "CSR",
   },
   "/directory": {
-    titleEn: "ESP Directory",
-    titleFa: "ESP Directory (راهنمای سازمانی و همکاران)",
+    titleEn: "ESP Personnel",
+    titleFa: "ESP Personnel (اطلاعات پرسنلی و همکاران)",
     descEn: "Corporate personnel directory, organizational structure and contact directory.",
     descFa: "دفترچه تلفن و اطلاعات پرسنلی همکاران و ساختار سازمانی.",
     renderType: "CSR",

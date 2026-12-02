@@ -146,8 +146,8 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionFa: "بانک اطلاعات جامع مجتمع‌ها، مشتریان و هلدینگ‌های صنعتی",
   },
   "/directory": {
-    en: ["esp directory", "directory", "personnel", "staff", "employees", "organization", "phonebook", "contacts"],
-    fa: ["ای اس پی دایرکتوری", "همکاران", "پرسنل", "کارکنان", "راهنمای سازمانی", "دفترچه تلفن", "سازمان"],
+    en: ["esp personnel", "esp directory", "directory", "personnel", "staff", "employees", "organization", "phonebook", "contacts"],
+    fa: ["ای اس پی پرسنل", "ای اس پی دایرکتوری", "همکاران", "پرسنل", "کارکنان", "راهنمای سازمانی", "دفترچه تلفن", "سازمان"],
     descriptionEn: "Personnel Directory & Organizational Structure",
     descriptionFa: "اطلاعات پرسنلی و راهنمای سازمانی همکاران",
   },

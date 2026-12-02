@@ -28,6 +28,7 @@ import type { PersonnelItem } from "../types";
 import {
   getDirectoryDepartmentKey,
   getDirectoryDepartmentLabel,
+  getDirectoryFloorLabel,
   getDirectoryLocationLabel,
   getDirectoryValidEmail,
   getLocalizedJobTitle,
@@ -223,7 +224,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
       {/* ── 1. Dedicated Header with Profile-Style Menu Controller ── */}
       <AppHeader
-        tag={isFa ? "دفترچه تلفن" : "ESP Directory"}
+        tag={isFa ? "پرسنل" : "ESP Personnel"}
         variant="panel"
         onToggleMenu={() => setSidebarOpen(!sidebarOpen)}
         isMenuOpen={sidebarOpen}
@@ -231,7 +232,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
         logoHref="/"
       />
 
-      {/* ── 2. Unified Layout with Profile-Manager Style Sidebar & Compact Content ── */}
+      {/* ── 2. Unified Layout with Profile-Manager Style Sidebar & Wide Content ── */}
       <div className="flex flex-1 w-full relative">
         {/* Profile-Manager Style Side Menu */}
         <DirectorySidebar
@@ -241,8 +242,8 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 py-6">
-          <div className="max-w-5xl mx-auto w-full space-y-6">
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6">
+          <div className="max-w-[1440px] mx-auto w-full space-y-6">
             {/* Minimalist Title Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
               <div className="space-y-1">
@@ -493,8 +494,8 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
 
                 {/* Main Personnel Content */}
                 {loading ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {Array.from({ length: 6 }).map((_, i) => (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
+                    {Array.from({ length: 8 }).map((_, i) => (
                       <div
                         key={i}
                         className="h-72 rounded-2xl border border-border/50 p-5 space-y-4 bg-white dark:bg-card shadow-xs"
@@ -528,7 +529,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
                     </Button>
                   </div>
                 ) : viewMode === "grid" ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
                     {filteredPersonnel.map((person) => (
                       <PersonnelCard
                         key={person.id}
@@ -561,6 +562,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
                           const localizedDept = getDirectoryDepartmentLabel(person.department, locale);
                           const validEmail = getDirectoryValidEmail(person.email);
                           const loc = getDirectoryLocationLabel(person.contact.workLocation, locale);
+                          const floor = getDirectoryFloorLabel(person.contact.floor, locale);
 
                           return (
                             <tr
@@ -616,8 +618,9 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
                               <td className="p-3.5 text-[11px] text-muted-foreground dir-ltr text-start">
                                 {validEmail || t("card.noEmail")}
                               </td>
-                              <td className="p-3.5 text-muted-foreground">
+                              <td className={cn("p-3.5 text-muted-foreground tabular-nums", isFa && "fa-num")}>
                                 {loc}
+                                {floor ? ` (${floor})` : ""}
                               </td>
                               <td className="p-3.5 text-center">
                                 <Button

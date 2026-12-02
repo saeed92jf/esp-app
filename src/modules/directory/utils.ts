@@ -166,6 +166,79 @@ export function getDirectoryManagerLabel(
   return resolved.replace(/\s*\(.*?\)/, "").trim();
 }
 
+const PERSIAN_DIGIT_CHARS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+
+function toFaDigits(value: string | number): string {
+  return String(value).replace(/\d/g, (d) => PERSIAN_DIGIT_CHARS[Number(d)] ?? d);
+}
+
+function toEnDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+const ORDINAL_FLOORS: Array<{ num: number; en: string; fa: string; patterns: RegExp }> = [
+  { num: 0, en: "Ground Floor", fa: "طبقه همکف", patterns: /\b(ground|grourd)\b|همکف/i },
+  { num: 1, en: "First Floor", fa: "طبقه اول", patterns: /\b(first|1st)\b|اول|یکم/i },
+  { num: 2, en: "Second Floor", fa: "طبقه دوم", patterns: /\b(second|2nd)\b|دوم/i },
+  { num: 3, en: "Third Floor", fa: "طبقه سوم", patterns: /\b(third|3rd)\b|سوم/i },
+  { num: 4, en: "Fourth Floor", fa: "طبقه چهارم", patterns: /\b(fourth|4th)\b|چهارم/i },
+  { num: 5, en: "Fifth Floor", fa: "طبقه پنجم", patterns: /\b(fifth|5th)\b|پنجم/i },
+  { num: 6, en: "Sixth Floor", fa: "طبقه ششم", patterns: /\b(sixth|6th)\b|ششم/i },
+];
+
+/**
+ * Formats building floor & optional unit label cleanly in active locale (FA / EN).
+ */
+export function getDirectoryFloorLabel(
+  rawFloor: string | null | undefined,
+  locale: string
+): string {
+  const clean = (rawFloor || "").trim();
+  if (!clean) return "";
+  if (clean.includes("/")) {
+    const picked = getLocalizedText(clean, locale);
+    return locale === "fa" ? toFaDigits(picked) : toEnDigits(picked);
+  }
+
+  const isFa = locale === "fa";
+  const normalizedEnDigits = toEnDigits(clean);
+
+  if (/\bfactory\b|کارخانه/i.test(clean)) {
+    return isFa ? "کارخانه" : "Factory";
+  }
+  if (/\bbasement\b|زیرزمین/i.test(clean)) {
+    return isFa ? "زیرزمین" : "Basement";
+  }
+
+  // Extract optional unit suffix such as "واحد 5" / "Unit 5"
+  const unitMatch = normalizedEnDigits.match(/(?:واحد|unit)\s*[-:#]?\s*(\d+)/i);
+  const unitSuffix = unitMatch
+    ? isFa
+      ? ` - واحد ${toFaDigits(unitMatch[1])}`
+      : ` - Unit ${unitMatch[1]}`
+    : "";
+
+  for (const item of ORDINAL_FLOORS) {
+    if (item.patterns.test(normalizedEnDigits)) {
+      return `${isFa ? item.fa : item.en}${unitSuffix}`;
+    }
+  }
+
+  const numMatch = normalizedEnDigits.replace(/(?:واحد|unit)\s*[-:#]?\s*\d+/i, "").match(/\b(\d+)\b/);
+  if (numMatch) {
+    const floorNum = Number(numMatch[1]);
+    const matchedOrd = ORDINAL_FLOORS.find((o) => o.num === floorNum);
+    if (matchedOrd) {
+      return `${isFa ? matchedOrd.fa : matchedOrd.en}${unitSuffix}`;
+    }
+    return isFa ? `طبقه ${toFaDigits(floorNum)}${unitSuffix}` : `Floor ${floorNum}${unitSuffix}`;
+  }
+
+  return isFa ? toFaDigits(clean) : toEnDigits(clean);
+}
+
 /**
  * Formats work location strictly in active locale.
  */

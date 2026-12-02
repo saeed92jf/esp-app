@@ -520,8 +520,8 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       {
         labelKey: "directory",
-        title: "ESP Directory",
-        titleFa: "ESP Directory",
+        title: "ESP Personnel",
+        titleFa: "ESP Personnel",
         href: "/directory",
         icon: AddressBook,
         color: "sky",

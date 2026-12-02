@@ -25,6 +25,7 @@ import type { User } from "@/modules/admin/types/admin.types";
 import type { PersonnelItem } from "../types";
 import {
   getDirectoryDepartmentLabel,
+  getDirectoryFloorLabel,
   getDirectoryLocationLabel,
   getDirectoryManagerLabel,
   getDirectoryValidEmail,
@@ -80,7 +81,7 @@ export function PersonnelDetailModal({
   const displayName = getSingleLocalizedName(person, locale);
   const validEmail = getDirectoryValidEmail(person.email);
   const localizedLocation = getDirectoryLocationLabel(person.contact.workLocation, locale);
-  const localizedFloor = getLocalizedText(person.contact.floor, locale);
+  const localizedFloor = getDirectoryFloorLabel(person.contact.floor, locale);
   const localizedJobTitle = getLocalizedJobTitle(person, locale);
   const localizedDept = getDirectoryDepartmentLabel(person.department, locale);
   const localizedManager = getDirectoryManagerLabel(person, allUsersLookup, locale);
@@ -270,7 +271,7 @@ export function PersonnelDetailModal({
                 <p className="text-muted-foreground text-[11px]">
                   {t("modal.location")}
                 </p>
-                <p className="text-xs text-foreground font-medium truncate">
+                <p className={cn("text-xs text-foreground font-medium truncate tabular-nums", isFa && "fa-num")}>
                   {localizedLocation || t("modal.none")}
                   {localizedFloor ? ` (${localizedFloor})` : ""}
                 </p>
