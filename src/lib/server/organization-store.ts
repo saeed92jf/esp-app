@@ -182,17 +182,12 @@ function normalizeLoadedDepartments(
   const engDept = result.find((d) => d.id === "engineering");
   if (engDept) {
     const defaultEng = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "engineering");
-    if (!engDept.roles.some((r) => r.id === "eng_package") && defaultEng) {
-      engDept.roles = [...defaultEng.roles];
-    } else if (defaultEng) {
-      const unitTitleUpdates: Record<string, { titleFa: string; titleEn: string; level: OrganizationRoleDefinition["level"] }> = {
-        eng_package: { titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management" },
-        eng_mass_transfer: { titleFa: "مدیر واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation Unit Manager", level: "management" },
-        eng_reactor_filtration: { titleFa: "مدیر واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration Unit Manager", level: "management" },
+    if (defaultEng) {
+      const unitTitleUpdates: Record<string, { titleFa: string; titleEn: string; level: OrganizationRoleDefinition["level"]; parentRoleId?: string }> = {
+        eng_package: { titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management", parentRoleId: "eng_mech_manager" },
+        eng_mass_transfer: { titleFa: "مدیر واحد انتقال جرم و جداسازی", titleEn: "Mass Transfer / Separation Unit Manager", level: "management", parentRoleId: "eng_mech_manager" },
+        eng_reactor_filtration: { titleFa: "مدیر واحد تجهیزات داخلی راکتور و فیلتراسیون", titleEn: "Reactor Int. / Filtration Unit Manager", level: "management", parentRoleId: "eng_mech_manager" },
       };
-      engDept.roles = engDept.roles.map((r) =>
-        unitTitleUpdates[r.id] ? { ...r, ...unitTitleUpdates[r.id] } : r
-      );
       const pkgDisciplineIds = new Set([
         "pkg_rotary_sup",
         "pkg_instrument_sup",
@@ -202,15 +197,51 @@ function normalizeLoadedDepartments(
         "pkg_structural_sup",
         "pkg_plc_sup",
       ]);
-      if (!engDept.roles.some((r) => r.id === "pkg_piping_sup")) {
-        const extraPkgRoles = defaultEng.roles.filter((r) => pkgDisciplineIds.has(r.id));
-        engDept.roles.push(...extraPkgRoles);
+
+      // Non-destructive merge: start from all canonical defaults + keep any existing disk roles
+      // (such as graphic_designer, mech_engineer, proc_supervisor) so active user roles are never dropped.
+      const diskById = new Map(
+        engDept.roles.filter((r) => r.id !== "pkg_other_dep").map((r) => [r.id, r])
+      );
+      const mergedRoles: OrganizationRoleDefinition[] = [];
+      const seenRoleIds = new Set<string>();
+
+      for (const defRole of defaultEng.roles) {
+        const fromDisk = diskById.get(defRole.id);
+        const merged = fromDisk
+          ? {
+              ...fromDisk,
+              ...(unitTitleUpdates[defRole.id] || {}),
+              ...(pkgDisciplineIds.has(defRole.id) ? { parentRoleId: "eng_package" } : {}),
+            }
+          : { ...defRole };
+        mergedRoles.push(merged);
+        seenRoleIds.add(defRole.id);
       }
-      engDept.roles = engDept.roles
-        .filter((r) => r.id !== "pkg_other_dep")
-        .map((r) =>
-          pkgDisciplineIds.has(r.id) ? { ...r, parentRoleId: "eng_package" } : r
-        );
+
+      for (const diskRole of engDept.roles) {
+        if (diskRole.id !== "pkg_other_dep" && !seenRoleIds.has(diskRole.id)) {
+          mergedRoles.push(diskRole);
+          seenRoleIds.add(diskRole.id);
+        }
+      }
+
+      engDept.roles = mergedRoles;
+    }
+  }
+
+  // Merge any newly added canonical roles in finance & admin_hr without touching disk roles
+  for (const syncDeptId of ["finance", "admin_hr"]) {
+    const liveD = result.find((d) => d.id === syncDeptId);
+    const defD = ORGANIZATION_DEPARTMENTS.find((d) => d.id === syncDeptId);
+    if (liveD && defD) {
+      const existingIds = new Set((liveD.roles || []).map((r) => r.id));
+      for (const r of defD.roles) {
+        if (!existingIds.has(r.id)) {
+          liveD.roles.push({ ...r });
+          existingIds.add(r.id);
+        }
+      }
     }
   }
 

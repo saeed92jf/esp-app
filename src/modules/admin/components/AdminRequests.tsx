@@ -2285,7 +2285,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                     </Label>
                                     <Combobox
                                       options={departmentOptions}
-                                      value={reviewData.department || "مهندسی و طراحی"}
+                                      value={reviewData.department || ""}
                                       onChange={(val) => {
                                         const roles = getOrganizationRoleOptions(val, isRtl);
                                         setReviewData((prev) => {
@@ -2408,7 +2408,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                             : toAsciiDigits(e.target.value),
                                         })
                                       }
-                                      placeholder="101"
+                                      placeholder="---"
                                       className={cn("h-11 bg-background border-border/50 rounded-xl text-sm", isRtl && "fa-num")}
                                       dir="ltr"
                                     />
@@ -4095,7 +4095,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 <div className="text-primary font-bold">⚙️ ESP CORE | سامانه جامع فرآیندها و هسته مرکزی یورو اسلات پارس</div>
                 <div className="text-foreground/80 font-mono">Euroslot Pars Core Enterprise Operations & Workflow System</div>
                 <div className="text-muted-foreground pt-0.5 border-t border-border/30 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span>📞 خط مستقیم داخلی: 101</span>
+                  <span>{isRtl ? "📞 خط مستقیم داخلی" : "Direct Extension"}</span>
                   <span>🌐 پورتال: https://core.esp.ir</span>
                   <span>📌 شناسه پیگیری: {reviewData?.id || "ESP-REQ-xxx"}</span>
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import {
@@ -64,6 +64,7 @@ import {
   resolveOrganizationRole,
   isMultiHolderOrgRole,
   isSameOrgPosition,
+  mergeDepartmentsWithUserPositions,
 } from "@/config/organization";
 import {
   CHAIRMAN_NODE,
@@ -285,10 +286,9 @@ export function AdminOrgChart() {
   // Active personnel only (strictly exclude terminated/inactive users from org chart and assignments)
   const activeUsers = useMemo(() => users.filter(isOrgUserActive), [users]);
 
-  // Dynamic Persistent Organization Structure (Single Source of Truth)
+  // Dynamic Persistent Organization Structure (Single Source of Truth synced with User Table)
   const {
-    departments: liveDepartments,
-    roles: liveRoles,
+    departments: rawLiveDepartments,
     isLoading: isOrgLoading,
     refresh: refreshOrg,
     addDepartment,
@@ -298,6 +298,19 @@ export function AdminOrgChart() {
     updateRole,
     deleteRole,
   } = useOrganizationStructure();
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  const liveDepartments = useMemo(
+    () => mergeDepartmentsWithUserPositions(rawLiveDepartments, users),
+    [rawLiveDepartments, users]
+  );
+  const liveRoles = useMemo(
+    () => liveDepartments.flatMap((d) => d.roles || []),
+    [liveDepartments]
+  );
 
   // Filters & View State
   const [searchQuery, setSearchQuery] = useState("");
@@ -3051,7 +3064,9 @@ function CorporateDepartmentRegistryCard({
     const children = filteredRoles.filter((r) => effectiveParentMap.get(r.id) === role.id);
     const matchedRoleUsers = matchUsersForKeywords(
       users,
-      [role.titleFa, role.titleEn].filter(Boolean)
+      [role.titleFa, role.titleEn].filter(Boolean),
+      dept.nameFa,
+      role.id
     );
     const isMultiMemberGov =
       dept.id === "shareholders" ||

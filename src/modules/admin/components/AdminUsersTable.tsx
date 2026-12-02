@@ -2137,10 +2137,10 @@ export function AdminUsersTable({
       setCreatingReqUserId(targetUser.id);
       const comp = getCompanyFromEmail(targetUser.email);
       const rawUser = targetUser as any;
-      const resolvedDept = targetUser.department || rawUser.subUnit || "Engineering";
+      const resolvedDept = targetUser.department || rawUser.subUnit || "";
       const resolvedJoinDate = targetUser.joinDate || targetUser.joinedAt || rawUser.employmentDate || "";
       const resolvedGradYear = targetUser.graduationYear || rawUser.graduationDate || "";
-      const resolvedEduDegree = targetUser.educationDegree || rawUser.education || "master";
+      const resolvedEduDegree = targetUser.educationDegree || rawUser.education || "";
       const resolvedEduField = targetUser.educationField || rawUser.fieldOfStudy || "";
       const resolvedInsCode = targetUser.insuranceCode || rawUser.insuranceNumber || "";
       const resolvedSheba = targetUser.shebaNumber || rawUser.bankAccount || "";
@@ -2166,33 +2166,35 @@ export function AdminUsersTable({
         companyId: comp.id,
         jobTitle: resolvedJobTitle,
         role: targetUser.role,
-        workLocation: targetUser.workLocation || "office",
-        contractType: targetUser.contractType || "full_time",
+        workLocation: targetUser.workLocation || "",
+        contractType: targetUser.contractType || "",
         employeeId: resolvedEmpId,
         extensionNumber: targetUser.extensionNumber || "",
         salary: targetUser.salary,
-        hasOvertime: targetUser.hasOvertime ?? true,
-        maxOvertimeHours: targetUser.maxOvertimeHours ?? 40,
-        monthlyBonusType: targetUser.monthlyBonusType || "cash",
-        monthlyBonusAmount: targetUser.monthlyBonusAmount ?? 25000000,
+        hasOvertime: targetUser.hasOvertime ?? false,
+        maxOvertimeHours: targetUser.maxOvertimeHours ?? 0,
+        monthlyBonusType: targetUser.monthlyBonusType,
+        monthlyBonusAmount: targetUser.monthlyBonusAmount,
         monthlyBonusTitle: targetUser.monthlyBonusTitle,
         monthlyBonuses: targetUser.monthlyBonuses,
-        maritalStatus: targetUser.maritalStatus || "single",
+        maritalStatus: targetUser.maritalStatus || "",
         childrenCount: targetUser.childrenCount ?? 0,
         birthDate: targetUser.birthDate || rawUser.birthDate || "",
-        birthPlace: targetUser.birthPlace || rawUser.birthPlace || "",
+        birthPlace: targetUser.birthPlaceFa || targetUser.birthPlace || rawUser.birthPlaceFa || rawUser.birthPlace || "",
+        birthPlaceFa: targetUser.birthPlaceFa || targetUser.birthPlace || rawUser.birthPlaceFa || rawUser.birthPlace || "",
+        birthPlaceEn: targetUser.birthPlaceEn || rawUser.birthPlaceEn || "",
         fatherName: targetUser.fatherNameFa || targetUser.fatherName || rawUser.fatherNameFa || rawUser.fatherName || "",
         fatherNameFa: targetUser.fatherNameFa || targetUser.fatherName || rawUser.fatherNameFa || rawUser.fatherName || "",
         fatherNameEn: targetUser.fatherNameEn || rawUser.fatherNameEn || "",
-        gender: isUserFemale(rawUser) ? "خانم" : (rawUser.gender || "آقا"),
-        militaryStatus: isUserFemale(rawUser) ? "عدم شمول (بانوان)" : (rawUser.militaryStatus || rawUser.militaryDuty || "پایان خدمت"),
+        gender: rawUser.gender || "",
+        militaryStatus: rawUser.militaryStatus || rawUser.militaryDuty || "",
         joinDate: resolvedJoinDate,
-        insuranceType: targetUser.insuranceType || "complementary",
+        insuranceType: targetUser.insuranceType || "",
         insuranceCode: resolvedInsCode,
-        insuranceProvider: targetUser.insuranceProvider || "تأمین اجتماعی",
+        insuranceProvider: targetUser.insuranceProvider || "",
         insuranceValidUntil: targetUser.insuranceValidUntil || "",
-        supplementaryPlan: (targetUser.supplementaryPlan || rawUser.supplementalInsurance || "special") as any,
-        supplementaryProvider: targetUser.supplementaryProvider || "SOS",
+        supplementaryPlan: (targetUser.supplementaryPlan || rawUser.supplementalInsurance || "") as any,
+        supplementaryProvider: targetUser.supplementaryProvider || "",
         shebaNumber: resolvedSheba,
         educationDegree: resolvedEduDegree,
         educationField: resolvedEduField,

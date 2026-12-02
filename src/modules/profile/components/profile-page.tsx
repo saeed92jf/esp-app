@@ -24,6 +24,12 @@ import {
   STUDY_FIELD_DEFINITIONS,
   UNIVERSITY_DEFINITIONS,
 } from "../data/education-options";
+import {
+  ESP_MILITARY_STATUSES,
+  normalizeMilitaryStatusValue,
+  getLocalizedMilitaryStatusLabel,
+  formatBilingualCityDisplay,
+} from "@/modules/admin/data/esp-master-lists";
 
 const MARITAL_STATUS_OPTIONS: ComboboxOption[] = [
   { value: "single", label: "مجرد (Single)" },
@@ -34,14 +40,6 @@ const GENDER_OPTIONS: ComboboxOption[] = [
   { value: "male", label: "مرد (Male)" },
   { value: "female", label: "زن (Female)" },
   { value: "other", label: "سایر (Other)" },
-];
-
-const MILITARY_STATUS_OPTIONS: ComboboxOption[] = [
-  { value: "معافیت پزشکی", label: "معافیت پزشکی (Medical Exemption)" },
-  { value: "کارت پایان خدمت", label: "کارت پایان خدمت (Completed Military Service)" },
-  { value: "معافیت کفالت", label: "معافیت کفالت (Sponsorship Exemption)" },
-  { value: "معافیت موارد خاص", label: "معافیت موارد خاص (Special Exemption)" },
-  { value: "معافیت تحصیلی", label: "معافیت تحصیلی (Educational Exemption)" },
 ];
 
 const SUPPLEMENTARY_PLAN_OPTIONS: ComboboxOption[] = [
@@ -1028,6 +1026,9 @@ export function ProfilePage({
         phone: p.phone,
         nationalId: p.nationalId,
         birthDate: p.birthDate,
+        birthPlace: p.birthPlaceFa || p.birthPlace,
+        birthPlaceFa: p.birthPlaceFa || p.birthPlace,
+        birthPlaceEn: p.birthPlaceEn,
         maritalStatus: p.maritalStatus as any,
         childrenCount: p.childrenCount,
         department: org.department,
@@ -1115,7 +1116,9 @@ export function ProfilePage({
         phone: p.phone,
         nationalId: p.nationalId,
         birthDate: p.birthDate,
-        birthPlace: p.birthPlace,
+        birthPlace: p.birthPlaceFa || p.birthPlace,
+        birthPlaceFa: p.birthPlaceFa || p.birthPlace,
+        birthPlaceEn: p.birthPlaceEn,
         gender: p.gender,
         militaryStatus: p.militaryStatus,
         maritalStatus: p.maritalStatus as any,
@@ -1675,7 +1678,7 @@ export function ProfilePage({
                    }} 
                    className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none rtl:text-end" 
                    dir="rtl"
-                   placeholder="مثال: محمدجواد"
+                   placeholder={isRtl ? "مثال: علی" : "نام پدر به فارسی"}
                    autoFocus 
                  />
                </div>
@@ -1694,7 +1697,7 @@ export function ProfilePage({
                    }} 
                    className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none ltr text-start font-sans" 
                    dir="ltr"
-                   placeholder="e.g. Mohammad Javad"
+                   placeholder="e.g. Ali"
                  />
                </div>
             </div>
@@ -1739,17 +1742,50 @@ export function ProfilePage({
           title = t("fields.birthPlace");
           description = t("descriptions.personal");
           content = (
-            <div className="space-y-4 max-w-lg">
+            <div className="space-y-5 max-w-lg">
+               {/* Persian Birth Place */}
                <div className="space-y-2">
-                 <Label htmlFor="birthPlace" className="rtl:text-end block font-medium text-muted-foreground">{t("fields.birthPlace")}</Label>
+                 <Label htmlFor="birthPlaceFa" className="rtl:text-end block font-medium text-muted-foreground">
+                   {isRtl ? "شهر محل تولد (فارسی)" : "Birth City (Persian)"}
+                 </Label>
                  <Input 
-                   id="birthPlace" 
-                   value={formData.personal.birthPlace || ""} 
-                   onChange={(e) => handleChange("personal", "birthPlace", e.target.value)} 
-                   className="h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-lg focus-visible:ring-0 focus-visible:border-primary shadow-none rtl:text-end" 
+                   id="birthPlaceFa" 
+                   value={formData.personal.birthPlaceFa ?? formData.personal.birthPlace ?? ""} 
+                   onChange={(e) => {
+                     const val = e.target.value
+                       .replace(/[0-9\u0660-\u0669\u06F0-\u06F9]/g, "")
+                       .replace(/[^\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF\u200C\s-]/g, "");
+                     setFormData((prev) => prev ? ({
+                       ...prev,
+                       personal: {
+                         ...prev.personal,
+                         birthPlaceFa: val,
+                         birthPlace: val,
+                       },
+                     }) : prev);
+                   }} 
+                   className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none rtl:text-end" 
                    dir="rtl"
-                   placeholder="مثال: تهران / اقلید / شیراز"
+                   placeholder="مثال: تهران"
                    autoFocus 
+                 />
+               </div>
+
+               {/* English Birth Place */}
+               <div className="space-y-2 pt-2 border-t border-border/40">
+                 <Label htmlFor="birthPlaceEn" className="rtl:text-end block font-medium text-muted-foreground">
+                   {isRtl ? "شهر محل تولد (انگلیسی)" : "Birth City (English)"}
+                 </Label>
+                 <Input 
+                   id="birthPlaceEn" 
+                   value={formData.personal.birthPlaceEn || ""} 
+                   onChange={(e) => {
+                     const val = e.target.value.replace(/[^a-zA-Z\s'-]/g, "");
+                     handleChange("personal", "birthPlaceEn", val);
+                   }} 
+                   className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none ltr text-start font-sans" 
+                   dir="ltr"
+                   placeholder="e.g. Tehran"
                  />
                </div>
             </div>
@@ -1799,8 +1835,8 @@ export function ProfilePage({
               <div className="space-y-2">
                 <Label className="rtl:text-end block font-medium text-muted-foreground">{t("fields.militaryStatus")}</Label>
                 <div className="grid grid-cols-1 gap-2.5">
-                  {MILITARY_STATUS_OPTIONS.map((opt) => {
-                    const isSelected = (formData.personal.militaryStatus || "") === opt.value;
+                  {ESP_MILITARY_STATUSES.map((opt) => {
+                    const isSelected = normalizeMilitaryStatusValue(formData.personal.militaryStatus) === opt.value;
                     return (
                       <button
                         key={opt.value}
@@ -1813,7 +1849,7 @@ export function ProfilePage({
                             : "bg-muted/20 text-foreground border-border/60 hover:bg-muted/50"
                         )}
                       >
-                        <span>{opt.label}</span>
+                        <span>{isRtl ? opt.labelFa : opt.labelEn}</span>
                         {isSelected && <CheckCircle2 className="size-4 text-primary shrink-0" />}
                       </button>
                     );
@@ -2315,7 +2351,14 @@ export function ProfilePage({
                 <span className="text-sm font-medium text-foreground">{t("fields.birthPlace")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.personal.birthPlace || t("notSet")}</span>
+                <span className="text-sm text-muted-foreground text-start truncate px-2">
+                  {formatBilingualCityDisplay(
+                    formData.personal.birthPlaceFa,
+                    formData.personal.birthPlaceEn,
+                    formData.personal.birthPlace,
+                    isRtl
+                  ) || t("notSet")}
+                </span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
@@ -2332,7 +2375,13 @@ export function ProfilePage({
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.personal.gender === "female" ? t("fields.genderFemale") : formData.personal.gender === "other" ? t("fields.genderOther") : t("fields.genderMale")}
+                  {formData.personal.gender === "female"
+                    ? t("fields.genderFemale")
+                    : formData.personal.gender === "male"
+                    ? t("fields.genderMale")
+                    : formData.personal.gender === "other"
+                    ? t("fields.genderOther")
+                    : t("notSet")}
                 </span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
@@ -2349,7 +2398,9 @@ export function ProfilePage({
                 <span className="text-sm font-medium text-foreground">{t("fields.militaryStatus")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.personal.militaryStatus || t("notSet")}</span>
+                <span className="text-sm text-muted-foreground text-start truncate px-2">
+                  {getLocalizedMilitaryStatusLabel(formData.personal.militaryStatus, isRtl) || t("notSet")}
+                </span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
@@ -2366,7 +2417,11 @@ export function ProfilePage({
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.personal.maritalStatus === "married" ? t("fields.maritalMarried") : t("fields.maritalSingle")}
+                  {formData.personal.maritalStatus === "married"
+                    ? t("fields.maritalMarried")
+                    : formData.personal.maritalStatus === "single"
+                    ? t("fields.maritalSingle")
+                    : t("notSet")}
                 </span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>

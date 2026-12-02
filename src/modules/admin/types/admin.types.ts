@@ -117,6 +117,8 @@ export interface User {
   fatherNameFa?: string;
   fatherNameEn?: string;
   birthPlace?: string;
+  birthPlaceFa?: string;
+  birthPlaceEn?: string;
   militaryDuty?: string;
   insuranceNumber?: string;
   bankAccount?: string;
@@ -287,6 +289,8 @@ export interface PendingRequest {
 
   // Extended Profile & Personnel Fields
   birthPlace?: string;
+  birthPlaceFa?: string;
+  birthPlaceEn?: string;
   fatherName?: string;
   fatherNameFa?: string;
   fatherNameEn?: string;

@@ -1,9 +1,11 @@
 import {
   getOrganizationRoleCode,
   isMultiHolderOrgRole,
+  resolveOrganizationDepartment,
   type OrganizationDepartmentDefinition,
   type OrganizationRoleDefinition,
 } from "@/config/organization";
+import { formatJobTitle } from "@/lib/person-names";
 import type { User } from "../../types/admin.types";
 import { isOrgUserActive, matchUsersForKeywords } from "../../data/corporate-org-chart";
 import type { OrgChartNodeData, OrgChartStatusFilter } from "./OrganizationalChartTypes";
@@ -34,7 +36,13 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   factory_manager: ["مدیر کارخانه", "مدیر کارخانه و تولید", "factory manager"],
   project_manager: ["مدیر پروژه", "مدیر کنترل پروژه و برنامه ریزی", "مدیر کنترل پروژه", "project manager"],
   finance_sup: ["سرپرست اداری و مالی", "سرپرست امور مالی و اداری", "finance & admin supervisor"],
+  finance_admin_sup: ["سرپرست امور مالی و اداری", "سرپرست اداری و مالی", "finance & admin supervisor"],
   accountant: ["حسابدار", "کارشناس حسابداری و مالی", "accountant"],
+  accounting_finance_specialist: ["کارشناس حسابداری و مالی", "حسابدار", "accounting & finance specialist"],
+  hr_accounting_specialist: ["کارشناس حسابداری و مالی", "accounting & finance specialist"],
+  graphic_designer: ["طراح و گرافیست", "graphic designer"],
+  mech_engineer: ["کارشناس مهندسی مکانیک", "mechanical engineer"],
+  cad_designer: ["طراح و نقشه‌کش صنعتی", "industrial design & cad specialist"],
   it_sup: ["سرپرست فناوری اطلاعات", "it supervisor"],
   it_specialist: ["کارشناس فناوری اطلاعات", "کارمند فناوری اطلاعات", "it specialist"],
   head_chef: ["سر آشپز", "آشپزخانه", "head chef"],
@@ -481,6 +489,7 @@ export function adaptOrganizationToD3Tree(
     });
   }
 
+  const deptHeadByDeptId = new Map<string, string>();
   for (const dept of targetDepts) {
     const roles = dept.roles || [];
     if (roles.length === 0) continue;
@@ -495,6 +504,9 @@ export function adaptOrganizationToD3Tree(
       roles.find((r) => r.level === "management") ||
       roles.find((r) => r.level === "supervisor") ||
       roles[0];
+    if (deptHead?.id) {
+      deptHeadByDeptId.set(dept.id, deptHead.id);
+    }
 
     for (const role of roles) {
       if (!role.id || seenIds.has(role.id) || CONSOLIDATED_GOVERNANCE_ROLE_IDS.has(role.id)) {
@@ -533,6 +545,10 @@ export function adaptOrganizationToD3Tree(
           : isAssistantRole
           ? rawMatched
           : rawMatched.filter((u) => {
+              const hasExactExtra = (u.extraPositions || []).some(
+                (ep) => ep.roleId === role.id || ep.position?.trim() === role.titleFa
+              );
+              if (hasExactExtra) return true;
               if (role.id === "eng_manager" && u.orgPositionId && u.orgPositionId !== "eng_manager") {
                 return false;
               }
@@ -543,10 +559,6 @@ export function adaptOrganizationToD3Tree(
               ) {
                 return false;
               }
-              const hasExactExtra = (u.extraPositions || []).some(
-                (ep) => ep.roleId === role.id || ep.position?.trim() === role.titleFa
-              );
-              if (hasExactExtra) return true;
               return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
             });
       // Enforce single occupant on managerial seats visually as defense-in-depth,
@@ -630,6 +642,151 @@ export function adaptOrganizationToD3Tree(
         departmentDef: dept,
       });
     }
+  }
+
+  // Single Source of Truth Sync: ensure every position held by users in the User Table
+  // also exists in the Org Chart even if its title/role wasn't in the static catalog yet.
+  const normRoleText = (s?: string) =>
+    (s || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[ي]/g, "ی")
+      .replace(/[ك]/g, "ک")
+      .replace(/[\u200c\s]+/g, " ");
+
+  const synthNodesByKey = new Map<string, OrgChartNodeData>();
+  const synthUsersByKey = new Map<string, User[]>();
+
+  for (const u of activeUsers) {
+    const userPositions: Array<{ deptName: string; title: string; roleId?: string }> = [];
+    const primaryTitle = (u.jobTitle || u.jobPosition || "").trim();
+    if (primaryTitle) {
+      userPositions.push({
+        deptName: (u.department || "").trim(),
+        title: primaryTitle,
+        roleId: u.orgPositionId?.trim() || undefined,
+      });
+    }
+    if (Array.isArray(u.extraPositions)) {
+      for (const ep of u.extraPositions) {
+        if (ep?.position?.trim()) {
+          userPositions.push({
+            deptName: (ep.department || u.department || "").trim(),
+            title: ep.position.trim(),
+            roleId: ep.roleId?.trim() || undefined,
+          });
+        }
+      }
+    }
+
+    for (const pos of userPositions) {
+      const normTitle = normRoleText(pos.title);
+      if (!normTitle) continue;
+      const resolvedDept = pos.deptName
+        ? resolveOrganizationDepartment(pos.deptName, departments)
+        : departments[0];
+      if (!resolvedDept) continue;
+      if (
+        departmentFilterId &&
+        departmentFilterId !== "all" &&
+        resolvedDept.id !== departmentFilterId
+      ) {
+        continue;
+      }
+
+      const alreadyMapped = rawNodes.some((n) => {
+        if (!n.matchedUsers.some((mu) => mu.id === u.id)) return false;
+        if (pos.roleId && n.id === pos.roleId) return true;
+        if (normRoleText(n.titleFa) === normTitle || normRoleText(n.titleEn) === normTitle) return true;
+        if (
+          n.isStructuralGroup &&
+          n.departmentId === resolvedDept.id &&
+          (n.memberDetails || []).some(
+            (md) => md.user.id === u.id && normRoleText(md.roleTitleFa) === normTitle
+          )
+        ) {
+          return true;
+        }
+        return false;
+      });
+      if (alreadyMapped) continue;
+
+      const synthKey = `${resolvedDept.id}::${normTitle}`;
+      let list = synthUsersByKey.get(synthKey);
+      if (!list) {
+        list = [];
+        synthUsersByKey.set(synthKey, list);
+      }
+      if (!list.some((x) => x.id === u.id)) {
+        list.push(u);
+      }
+
+      if (!synthNodesByKey.has(synthKey)) {
+        const nodeId = `__user_role__${resolvedDept.id}__${synthKey.replace(/[^a-z0-9\u0600-\u06ff]+/gi, "_")}`;
+        if (seenIds.has(nodeId)) continue;
+        seenIds.add(nodeId);
+
+        const isMgr = normTitle.includes("مدیر") || normTitle.includes("سرپرست") || normTitle.includes("manager") || normTitle.includes("supervisor");
+        const inferredLevel: OrganizationRoleDefinition["level"] =
+          normTitle.includes("مدیر") || normTitle.includes("manager")
+            ? "management"
+            : normTitle.includes("سرپرست") || normTitle.includes("supervisor")
+            ? "supervisor"
+            : "specialist";
+        const parentHead = deptHeadByDeptId.get(resolvedDept.id);
+        const parentId = parentHead && seenIds.has(parentHead) ? parentHead : directUnderCeoParent;
+        const accentColor = getDepartmentAccentHex(resolvedDept.id);
+
+        const synthNode: OrgChartNodeData = {
+          id: nodeId,
+          parentId,
+          titleFa: pos.title,
+          titleEn: formatJobTitle(pos.title, "en") || pos.title,
+          departmentId: resolvedDept.id,
+          departmentNameFa: resolvedDept.nameFa,
+          departmentNameEn: resolvedDept.nameEn || resolvedDept.nameFa,
+          departmentCode: resolvedDept.code,
+          level: inferredLevel,
+          isManagerial: isMgr,
+          isVacant: false,
+          isInactive: false,
+          isGovernanceSpine: false,
+          isStructuralGroup: false,
+          fullName: "",
+          accentColor,
+          avatarColor: getNodeAvatarColor(u),
+          avatarInitial: getNodeUserInitial(u, isRtl),
+          matchedUsers: [],
+          departmentDef: resolvedDept,
+        };
+        synthNodesByKey.set(synthKey, synthNode);
+        rawNodes.push(synthNode);
+      }
+    }
+  }
+
+  for (const [synthKey, node] of synthNodesByKey.entries()) {
+    const usersForNode = synthUsersByKey.get(synthKey) || [];
+    const primary = usersForNode[0];
+    if (!primary) continue;
+    node.matchedUsers = usersForNode;
+    node.user = primary;
+    node.fullName = formatNodePersonName(primary, locale, isRtl);
+    node.fullNameFa = primary.fullNameFa;
+    node.fullNameEn = primary.fullName || primary.name;
+    node.employeeId = primary.employeeId;
+    node.avatarUrl = primary.avatar;
+    node.avatarColor = getNodeAvatarColor(primary);
+    node.avatarInitial = getNodeUserInitial(primary, isRtl);
+    node.email = primary.email;
+    node.phone = primary.phone;
+    node.workLocation = primary.workLocation;
+    node.isInactive = !isOrgUserActive(primary);
+    node.memberLines =
+      usersForNode.length > 1
+        ? usersForNode.map((usr) => formatNodePersonName(usr, locale, isRtl))
+        : undefined;
+    node.memberEntries = usersForNode.map((usr) => toMemberEntry(usr));
   }
 
   if (rawNodes.length === 0) return [];

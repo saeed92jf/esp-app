@@ -1703,10 +1703,10 @@
       "post_doc": "Post-Doctorate"
     },
     "placeholders": {
-      "firstNameFa": "e.g. Saeed",
-      "lastNameFa": "e.g. Jalili",
-      "firstNameEn": "e.g. Saeed",
-      "lastNameEn": "e.g. Jalili"
+      "firstNameFa": "e.g. Ali",
+      "lastNameFa": "e.g. Hosseini",
+      "firstNameEn": "e.g. Ali",
+      "lastNameEn": "e.g. Hosseini"
     },
     "avatarColors": {
       "sky": "Sky Blue",

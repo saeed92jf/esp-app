@@ -121,26 +121,29 @@ export function isUserFemale(u: User | Partial<User> | null | undefined): boolea
 /**
  * بومی‌سازی وضعیت نظام وظیفه با پشتیبانی کامل از بانوان
  */
-export function getLocalizedMilitaryStatus(status: string | null | undefined, isFemale: boolean, locale: string = "fa"): string {
+export function getLocalizedMilitaryStatus(status: string | null | undefined, _isFemale: boolean, locale: string = "fa"): string {
   const isEn = locale === "en";
-  if (isFemale) {
-    return isEn ? "Not Applicable (Female)" : "عدم شمول قانون (بانوان)";
-  }
   const clean = (status || "").trim();
-  if (!clean || clean === "پایان خدمت" || clean === "completed") {
+  if (!clean) {
+    return "—";
+  }
+  if (clean === "پایان خدمت" || clean === "کارت پایان خدمت" || clean === "completed") {
     return isEn ? "Completed Military Service" : "کارت پایان خدمت";
   }
-  if (clean.includes("دائم") || clean === "exempt" || clean === "permanent") {
-    return isEn ? "Permanent Exemption" : "معافیت دائم (پزشکی / کفالت)";
+  if (clean.includes("دائم") || clean.includes("پزشکی") || clean.includes("کفالت") || clean === "exempt" || clean === "permanent") {
+    return isEn ? "Permanent Exemption (Medical / Sponsorship / Special)" : "معافیت دائم (پزشکی / کفالت / موارد خاص)";
   }
-  if (clean.includes("تحصیلی") || clean === "educational") {
+  if (clean.includes("تحصیلی") || clean === "educational" || clean === "educational_exempt") {
     return isEn ? "Educational Exemption" : "معافیت تحصیلی";
+  }
+  if (clean === "در حال خدمت" || clean === "in_service") {
+    return isEn ? "In Service" : "در حال خدمت";
   }
   if (clean.includes("مشمول") || clean === "eligible") {
     return isEn ? "Eligible for Service" : "مشمول خدمت نظام وظیفه";
   }
-  if (clean.includes("بانوان") || clean.includes("female")) {
-    return isEn ? "Not Applicable (Female)" : "عدم شمول قانون (بانوان)";
+  if (clean.includes("بانوان") || clean.includes("female") || clean === "not_applicable") {
+    return isEn ? "Not Applicable (Female)" : "عدم شمول (بانوان)";
   }
   return clean;
 }
@@ -150,7 +153,8 @@ export function getLocalizedMilitaryStatus(status: string | null | undefined, is
  */
 export function getLocalizedMaritalStatus(status: string | null | undefined, childrenCount: number | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
-  const s = (status || "").toLowerCase();
+  const s = (status || "").toLowerCase().trim();
+  if (!s) return "—";
   const isMarried = s === "married" || s === "متاهل" || s === "متأهل";
   const count = childrenCount ?? 0;
 
@@ -171,6 +175,7 @@ export function getLocalizedMaritalStatus(status: string | null | undefined, chi
 export function getLocalizedWorkLocation(location: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
   const clean = (location || "").trim().toLowerCase();
+  if (!clean) return "—";
   if (clean.includes("کارخانه") || clean.includes("پرند") || clean.includes("factory") || clean.includes("plant") || clean.includes("صفادشت")) {
     return isEn ? "Factory" : "کارخانه";
   }
@@ -183,12 +188,13 @@ export function getLocalizedWorkLocation(location: string | null | undefined, lo
 export function getLocalizedContractType(contract: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
   const clean = (contract || "").toLowerCase().trim();
-  if (!clean || clean.includes("تمام") || clean.includes("full")) return isEn ? "Full-Time" : "تمام وقت";
+  if (!clean) return "—";
+  if (clean.includes("تمام") || clean.includes("full")) return isEn ? "Full-Time" : "تمام وقت";
   if (clean.includes("پاره") || clean.includes("part")) return isEn ? "Part-Time" : "پاره وقت";
   if (clean.includes("قرارداد") || clean.includes("فصل") || clean.includes("contract")) return isEn ? "Contractual" : "قراردادی";
   if (clean.includes("پروژه") || clean.includes("project")) return isEn ? "Project-Based" : "پروژه‌ای";
   if (clean.includes("آزمایش") || clean.includes("probation")) return isEn ? "Probationary" : "آزمایشی";
-  return isEn ? "Full-Time" : "تمام وقت";
+  return contract || "—";
 }
 
 /**
@@ -197,13 +203,14 @@ export function getLocalizedContractType(contract: string | null | undefined, lo
 export function getLocalizedInsuranceType(type: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
   const clean = (type || "").toLowerCase().trim();
-  if (!clean || clean.includes("تأمین") || clean.includes("تامین") || clean.includes("sso")) {
+  if (!clean) return "—";
+  if (clean.includes("تأمین") || clean.includes("تامین") || clean.includes("sso")) {
     return isEn ? "Social Security (SSO)" : "تأمین اجتماعی";
   }
   if (clean.includes("سلامت")) return isEn ? "Salamat Health Insurance" : "بیمه سلامت";
   if (clean.includes("خدمات")) return isEn ? "Health Services" : "خدمات درمانی";
   if (clean.includes("نیرو")) return isEn ? "Armed Forces Insurance" : "نیروهای مسلح";
-  return type || (isEn ? "Social Security" : "تأمین اجتماعی");
+  return type || "—";
 }
 
 /**
@@ -212,10 +219,11 @@ export function getLocalizedInsuranceType(type: string | null | undefined, local
 export function getLocalizedSupplementaryPlan(plan: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
   const clean = (plan || "").toLowerCase().trim();
+  if (!clean) return "—";
   if (clean.includes("طلا") || clean.includes("gold")) return isEn ? "Golden Plan" : "طرح طلایی (Golden)";
   if (clean.includes("نقره") || clean.includes("silver")) return isEn ? "Silver Plan" : "طرح نقره‌ای (Silver)";
   if (clean.includes("برنز") || clean.includes("bronze")) return isEn ? "Bronze Plan" : "طرح برنزی (Bronze)";
-  return plan || (isEn ? "Golden Plan" : "طرح طلایی (Golden)");
+  return plan || "—";
 }
 
 /**
@@ -224,11 +232,12 @@ export function getLocalizedSupplementaryPlan(plan: string | null | undefined, l
 export function getLocalizedSupplementaryProvider(provider: string | null | undefined, locale: string = "fa"): string {
   const isEn = locale === "en";
   const clean = (provider || "").toLowerCase().trim();
+  if (!clean) return "—";
   if (clean.includes("sos") || clean.includes("کمک")) return isEn ? "Iran Assistance (SOS)" : "SOS (کمک رسان ایران)";
   if (clean.includes("دانا") || clean.includes("dana")) return isEn ? "Dana Insurance" : "بیمه دانا";
   if (clean.includes("آسیا") || clean.includes("asia")) return isEn ? "Asia Insurance" : "بیمه آسیا";
   if (clean.includes("البرز") || clean.includes("alborz")) return isEn ? "Alborz Insurance" : "بیمه البرز";
-  return provider || (isEn ? "Iran Assistance (SOS)" : "SOS (کمک رسان ایران)");
+  return provider || "—";
 }
 
 /**
@@ -267,26 +276,27 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
   const lastNameEn = u.lastName || (nameEnParts.slice(1).join(" ") ? nameEnParts.slice(1).join(" ") : fallbackEnParts.slice(1).join(" ")) || "";
   const resolvedFullNameEn = u.fullName || `${firstNameEn} ${lastNameEn}`.trim() || fallbackEnFullName;
 
-  // تشخیص هوشمند جنسیت و وضعیت نظام وظیفه (برای بانوان عدم شمول قانون ثبت می‌گردد)
+  // وضعیت جنسیت و نظام وظیفه بدون مقداردهی جعلی پیش‌فرض
   const isFemale = isUserFemale(u);
-  const resolvedGender = isFemale ? "خانم" : (u.gender || raw.gender || "آقا");
-  const resolvedMilitary = isFemale
-    ? "عدم شمول (بانوان)"
-    : (raw.militaryStatus || raw.militaryDuty || "پایان خدمت");
+  const resolvedGender = u.gender || raw.gender || (isFemale ? "خانم" : "");
+  const resolvedMilitary = raw.militaryStatus || raw.militaryDuty || "";
 
   // شماره تماس
   const phoneVal = u.phone || u.mobile || raw.phone || raw.mobile || "";
 
-  // تطبیق دپارتمان با کاتالوگ دپارتمان‌ها
-  const resolvedDeptDef = resolveOrganizationDepartment(u.department || raw.departmentFa || raw.subUnit);
-  const resolvedDept = resolvedDeptDef ? resolvedDeptDef.nameFa : (u.department || "مهندسی و طراحی");
+  // تطبیق دپارتمان با کاتالوگ دپارتمان‌ها (در صورت ثبت‌شدن)
+  const rawDeptInput = (u.department || raw.departmentFa || raw.subUnit || "").trim();
+  const resolvedDeptDef = rawDeptInput ? resolveOrganizationDepartment(rawDeptInput) : undefined;
+  const resolvedDept = resolvedDeptDef ? resolvedDeptDef.nameFa : rawDeptInput;
 
   // تطبیق نقش سازمانی با کاتالوگ نقش‌ها
-  const resolvedRoleDef = resolveOrganizationRole(u.orgPositionId || u.jobTitle || raw.jobPosition || raw.jobPositionEn, resolvedDept);
-  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : (u.jobTitle || raw.jobPosition || "");
+  const rawRoleInput = (u.orgPositionId || u.jobTitle || raw.jobPosition || raw.jobPositionEn || "").trim();
+  const resolvedRoleDef = rawRoleInput ? resolveOrganizationRole(rawRoleInput, resolvedDept) : undefined;
+  const resolvedJobTitle = resolvedRoleDef ? resolvedRoleDef.titleFa : rawRoleInput;
 
   // مقاطع و رشته تحصیلی با استانداردهای دوزبانه
-  const resolvedDegree = resolveDegreeLabel(u.educationDegree || raw.education, locale) || u.educationDegree || raw.education || "کارشناسی";
+  const rawDegInput = (u.educationDegree || raw.education || "").trim();
+  const resolvedDegree = rawDegInput ? (resolveDegreeLabel(rawDegInput, locale) || rawDegInput) : "";
   const resolvedField = resolveStudyFieldLabel(u.educationField || raw.fieldOfStudy, locale) || u.educationField || raw.fieldOfStudy || "";
   const resolvedUni = resolveUniversityLabel(u.university, locale) || u.university || "";
 
@@ -295,10 +305,10 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
   const resolvedPersonnelCode = raw.personnelCode || u.employeeId || "";
   const resolvedManager = u.manager || raw.directManager || "";
 
-  // وضعیت شغلی و قرارداد
+  // وضعیت شغلی و قرارداد (بدون جایگزینی مقدار جعلی در صورت خالی بودن)
   const empStatus = u.employmentStatus || (u.accountStatus === "inactive" ? "قطع همکاری" : "فعال");
-  const contract = u.contractType || "تمام وقت";
-  const salaryVal = u.salary ?? raw.monthlySalary ?? 350000000;
+  const contract = u.contractType || "";
+  const salaryVal = u.salary ?? raw.monthlySalary;
 
   return {
     name: u.name || u.fullNameFa || u.fullName || "",
@@ -312,9 +322,9 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     phone: phoneVal,
     mobile: phoneVal,
     birthDate: u.birthDate || "",
-    age: u.age || 30,
+    age: u.age,
     gender: resolvedGender,
-    maritalStatus: u.maritalStatus || raw.maritalStatusFa || "مجرد",
+    maritalStatus: u.maritalStatus || raw.maritalStatusFa || "",
     childrenCount: u.childrenCount ?? raw.dependentsCount ?? 0,
     militaryStatus: resolvedMilitary,
 
@@ -325,23 +335,23 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     personnelCode: resolvedPersonnelCode,
     manager: resolvedManager,
     directManager: resolvedManager,
-    workLocation: normalizeWorkLocation(u.workLocation || (raw as any).location),
+    workLocation: u.workLocation || (raw as any).location ? normalizeWorkLocation(u.workLocation || (raw as any).location) : "",
     joinedAt: u.joinedAt || raw.employmentDate || raw.hireDate || u.createdAt || "",
-    extensionNumber: raw.extensionNumber || "101",
+    extensionNumber: u.extensionNumber || raw.extensionNumber || "",
 
     // قرارداد
     employmentStatus: empStatus,
     accountStatus: u.accountStatus || (empStatus === "قطع همکاری" ? "inactive" : "active"),
-    contractType: normalizeContractType(contract),
+    contractType: contract ? normalizeContractType(contract) : "",
     salary: salaryVal,
-    hasOvertime: u.hasOvertime ?? true,
-    maxOvertimeHours: u.maxOvertimeHours ?? 40,
+    hasOvertime: u.hasOvertime ?? false,
+    maxOvertimeHours: u.maxOvertimeHours ?? 0,
 
     // بیمه
-    insuranceType: u.insuranceType || "تأمین اجتماعی",
+    insuranceType: u.insuranceType || "",
     insuranceCode: u.insuranceCode || raw.insuranceNumber || "",
-    supplementaryPlan: raw.supplementaryPlan || "طلایی (Golden)",
-    supplementaryProvider: raw.supplementaryProvider || "SOS (کمک رسان ایران)",
+    supplementaryPlan: raw.supplementaryPlan || "",
+    supplementaryProvider: raw.supplementaryProvider || "",
     shebaNumber: u.shebaNumber || raw.bankAccount || "",
 
     // تحصیلات
@@ -861,7 +871,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "جنسیت" : "Gender"}</span>
                   <span className="font-semibold text-foreground">
-                    {isFemale ? (isRtl ? "خانم (بانوان)" : "Female") : (isRtl ? "آقا" : "Male")}
+                    {!user.gender ? "—" : isFemale ? (isRtl ? "خانم (بانوان)" : "Female") : (isRtl ? "آقا" : "Male")}
                   </span>
                 </div>
                 <div className="space-y-1">
@@ -882,15 +892,9 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "وضعیت نظام وظیفه" : "Military Service"}</span>
-                  {isFemale ? (
-                    <Badge variant="outline" className="text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                      {isRtl ? "عدم شمول قانون (بانوان)" : "Not Applicable (Female)"}
-                    </Badge>
-                  ) : (
-                    <span className="font-semibold text-foreground">
-                      {getLocalizedMilitaryStatus((user as any).militaryStatus || (user as any).militaryDuty, false, locale)}
-                    </span>
-                  )}
+                  <span className="font-semibold text-foreground">
+                    {getLocalizedMilitaryStatus((user as any).militaryStatus || (user as any).militaryDuty, isFemale, locale)}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -937,7 +941,7 @@ export function AdminUserDossierPanel({
                       { value: "آقا", label: isRtl ? "آقا (مرد)" : "Male" },
                       { value: "خانم", label: isRtl ? "خانم (زن)" : "Female" },
                     ]}
-                    value={isFormFemale ? "خانم" : "آقا"}
+                    value={formData.gender ? (isFormFemale ? "خانم" : "آقا") : ""}
                     onChange={(val) => {
                       const toFemale = val === "خانم" || val === "female";
                       setFormData((p) => ({
@@ -945,10 +949,11 @@ export function AdminUserDossierPanel({
                         gender: val,
                         militaryStatus: toFemale
                           ? "عدم شمول (بانوان)"
-                          : ((p as any).militaryStatus === "عدم شمول (بانوان)" ? "پایان خدمت" : (p as any).militaryStatus || "پایان خدمت"),
+                          : ((p as any).militaryStatus === "عدم شمول (بانوان)" ? "" : (p as any).militaryStatus || ""),
                       }));
                     }}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب جنسیت..." : "Select gender..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -975,9 +980,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "وضعیت تأهل" : "Marital Status"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_MARITAL_STATUSES, isRtl)}
-                    value={formData.maritalStatus || "مجرد"}
+                    value={formData.maritalStatus || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, maritalStatus: val as any }))}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب وضعیت..." : "Select status..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -995,11 +1001,12 @@ export function AdminUserDossierPanel({
                     </div>
                   ) : (
                     <Combobox
-                      options={toComboboxOptions(ESP_MILITARY_STATUSES.filter(m => m.value !== "عدم شمول (بانوان)"), isRtl)}
-                      value={(formData as any).militaryStatus || "پایان خدمت"}
-                      onChange={(val) => setFormData((p) => ({ ...p, militaryStatus: val } as any))}
-                      allowClear={false}
+                      options={toComboboxOptions(ESP_MILITARY_STATUSES, isRtl)}
+                      value={(formData as any).militaryStatus || ""}
+                      onChange={(val) => setFormData((p) => ({ ...p, militaryStatus: val || "", militaryDuty: val || "" } as any))}
+                      allowClear={true}
                       size="sm"
+                      placeholder={isRtl ? "انتخاب وضعیت..." : "Select status..."}
                       triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                     />
                   )}
@@ -1039,7 +1046,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
-                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{(user as any).extensionNumber || "101"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{(user as any).extensionNumber || "—"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</span>
@@ -1066,7 +1073,7 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "دپارتمان سازمانی" : "Department"}</Label>
                   <Combobox
                     options={currentDeptOptions}
-                    value={formData.department || "مهندسی و طراحی"}
+                    value={formData.department || ""}
                     onChange={(val) => {
                       setFormData((p) => {
                         const roles = getOrganizationRoleOptions(val, isRtl, liveDepartments);
@@ -1078,7 +1085,8 @@ export function AdminUserDossierPanel({
                         };
                       });
                     }}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب دپارتمان..." : "Select department..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -1106,9 +1114,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "محل خدمت" : "Work Location"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_LOCATIONS, isRtl)}
-                    value={normalizeWorkLocation(formData.workLocation)}
-                    onChange={(val) => setFormData((p) => ({ ...p, workLocation: normalizeWorkLocation(val) }))}
-                    allowClear={false}
+                    value={formData.workLocation ? normalizeWorkLocation(formData.workLocation) : ""}
+                    onChange={(val) => setFormData((p) => ({ ...p, workLocation: val ? normalizeWorkLocation(val) : "" }))}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب محل خدمت..." : "Select location..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -1177,7 +1186,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "حقوق ناخالص ماهیانه" : "Salary"}</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 font-sans tabular-nums fa-num text-sm">
-                    {(user.salary || 350000000).toLocaleString()} {isRtl ? "ریال" : "IRR"}
+                    {user.salary ? `${user.salary.toLocaleString()} ${isRtl ? "ریال" : "IRR"}` : "—"}
                   </span>
                 </div>
                 <div className="space-y-1">
@@ -1211,9 +1220,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "نوع قرارداد" : "Contract Type"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_CONTRACT_TYPES, isRtl)}
-                    value={normalizeContractType(formData.contractType)}
-                    onChange={(val) => setFormData((p) => ({ ...p, contractType: normalizeContractType(val) }))}
-                    allowClear={false}
+                    value={formData.contractType ? normalizeContractType(formData.contractType) : ""}
+                    onChange={(val) => setFormData((p) => ({ ...p, contractType: val ? normalizeContractType(val) : "" }))}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب نوع قرارداد..." : "Select contract type..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -1286,7 +1296,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره شبا بانکی" : "IBAN / Sheba"}</span>
-                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num" dir="ltr">{user.shebaNumber || "IR000000000000000000000000"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num" dir="ltr">{user.shebaNumber || "—"}</span>
                 </div>
               </div>
             ) : (
@@ -1296,9 +1306,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "بیمه پایه" : "Basic Insurance"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_BASIC_INSURANCES, isRtl)}
-                    value={formData.insuranceType || "تأمین اجتماعی"}
+                    value={formData.insuranceType || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, insuranceType: val as any }))}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب بیمه پایه..." : "Select basic insurance..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -1315,9 +1326,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "طرح بیمه تکمیلی" : "Supplementary Plan"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_SUPPLEMENTARY_PLANS, isRtl)}
-                    value={(formData as any).supplementaryPlan || "طلایی (Golden)"}
+                    value={(formData as any).supplementaryPlan || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, supplementaryPlan: val } as any))}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب طرح تکمیلی..." : "Select plan..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
@@ -1326,9 +1338,10 @@ export function AdminUserDossierPanel({
                   <Label className="text-xs">{isRtl ? "بیمه‌گر تکمیلی" : "Provider"}</Label>
                   <Combobox
                     options={toComboboxOptions(ESP_SUPPLEMENTARY_PROVIDERS, isRtl)}
-                    value={(formData as any).supplementaryProvider || "SOS (کمک رسان ایران)"}
+                    value={(formData as any).supplementaryProvider || ""}
                     onChange={(val) => setFormData((p) => ({ ...p, supplementaryProvider: val } as any))}
-                    allowClear={false}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب بیمه‌گر..." : "Select provider..."}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />

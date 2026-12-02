@@ -116,6 +116,11 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "eng_assistant", departmentId: "engineering", titleFa: "دستیار مدیر مهندسی", titleEn: "Engineering Manager Assistant", level: "specialist", parentRoleId: "eng_manager" },
       { id: "eng_mech_manager", departmentId: "engineering", titleFa: "مدیر مهندسی مکانیک", titleEn: "Mechanical Engineering Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
       { id: "eng_proc_manager", departmentId: "engineering", titleFa: "مدیر مهندسی فرآیند", titleEn: "Process Engineering Manager", level: "management", isManagerial: true, parentRoleId: "eng_manager" },
+      { id: "sr_mech_engineer", departmentId: "engineering", titleFa: "کارشناس ارشد مهندسی مکانیک", titleEn: "Senior Mechanical Engineer", level: "specialist", parentRoleId: "eng_mech_manager" },
+      { id: "mech_engineer", departmentId: "engineering", titleFa: "کارشناس مهندسی مکانیک", titleEn: "Mechanical Engineer", level: "specialist", parentRoleId: "eng_mech_manager" },
+      { id: "cad_designer", departmentId: "engineering", titleFa: "طراح و نقشه‌کش صنعتی", titleEn: "Industrial Design & CAD Specialist", level: "specialist", parentRoleId: "eng_mech_manager" },
+      { id: "graphic_designer", departmentId: "engineering", titleFa: "طراح و گرافیست", titleEn: "Graphic Designer", level: "specialist", parentRoleId: "eng_manager" },
+      { id: "eng_specialist", departmentId: "engineering", titleFa: "کارشناس مهندسی", titleEn: "Engineering Specialist", level: "specialist", parentRoleId: "eng_manager" },
 
       // Unit 1: Package (پکیج)
       { id: "eng_package", departmentId: "engineering", titleFa: "مدیر واحد پکیج", titleEn: "Package Unit Manager", level: "management", isManagerial: true, parentRoleId: "eng_mech_manager" },
@@ -303,6 +308,7 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
       { id: "banking_sup", departmentId: "finance", titleFa: "سرپرست امور بانکی", titleEn: "Banking & Treasury Supervisor", level: "supervisor", isManagerial: true },
       { id: "sr_accountant", departmentId: "finance", titleFa: "کارشناس ارشد مالی", titleEn: "Senior Accountant", level: "specialist" },
       { id: "accountant", departmentId: "finance", titleFa: "حسابدار", titleEn: "Accountant", level: "specialist" },
+      { id: "accounting_finance_specialist", departmentId: "finance", titleFa: "کارشناس حسابداری و مالی", titleEn: "Accounting & Finance Specialist", level: "specialist" },
       { id: "receivables_clerk", departmentId: "finance", titleFa: "کارشناس پیگیری وصول مطالبات", titleEn: "Accounts Receivable Specialist", level: "specialist" },
     ],
   },
@@ -315,6 +321,8 @@ export const ORGANIZATION_DEPARTMENTS: OrganizationDepartmentDefinition[] = [
     roles: [
       { id: "hr_manager", departmentId: "admin_hr", titleFa: "مدیر امور اداری", titleEn: "HR & Administrative Manager", level: "management", isManagerial: true },
       { id: "admin_sup", departmentId: "admin_hr", titleFa: "سرپرست امور اداری", titleEn: "Administrative Affairs Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "hr_manager" },
+      { id: "finance_admin_sup", departmentId: "admin_hr", titleFa: "سرپرست امور مالی و اداری", titleEn: "Finance & Admin Supervisor", level: "supervisor", isManagerial: true, parentRoleId: "hr_manager" },
+      { id: "hr_accounting_specialist", departmentId: "admin_hr", titleFa: "کارشناس حسابداری و مالی", titleEn: "Accounting & Finance Specialist", level: "specialist", parentRoleId: "finance_admin_sup" },
       { id: "office_head", departmentId: "admin_hr", titleFa: "مسئول دفتر و دبیرخانه", titleEn: "Office & Secretariat Coordinator", level: "specialist", parentRoleId: "admin_sup" },
       { id: "admin_clerk", departmentId: "admin_hr", titleFa: "کارمند اداری", titleEn: "Administrative Clerk", level: "specialist", parentRoleId: "admin_sup" },
       { id: "head_chef", departmentId: "admin_hr", titleFa: "سر آشپز", titleEn: "Head Chef", level: "operator", parentRoleId: "admin_sup" },
@@ -777,4 +785,102 @@ export function getUpstreamRole(
 
   const ceo = allRoles.find((r) => r.id === "ceo");
   return ceo && ceo.id !== role.id ? ceo : undefined;
+}
+
+/**
+ * همگام‌سازی خودکار ساختار دپارتمان‌ها و نقش‌ها با سمت‌های ثبت‌شده در جدول کاربران (Single Source of Truth)
+ */
+export function mergeDepartmentsWithUserPositions(
+  departments: OrganizationDepartmentDefinition[],
+  users: Array<{
+    department?: string;
+    jobTitle?: string;
+    jobPosition?: string;
+    orgPositionId?: string;
+    accountStatus?: string;
+    employmentStatus?: string;
+    extraPositions?: Array<{ department?: string; position?: string; roleId?: string }>;
+  }>
+): OrganizationDepartmentDefinition[] {
+  if (!Array.isArray(departments) || departments.length === 0) return departments;
+  if (!Array.isArray(users) || users.length === 0) return departments;
+
+  const normText = (s?: string) =>
+    (s || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[ي]/g, "ی")
+      .replace(/[ك]/g, "ک")
+      .replace(/[\u200c\s]+/g, " ");
+
+  const cloned: OrganizationDepartmentDefinition[] = departments.map((d) => ({
+    ...d,
+    roles: [...(d.roles || [])],
+  }));
+
+  for (const u of users) {
+    if (u.accountStatus === "inactive" || u.employmentStatus === "قطع همکاری") continue;
+    const entries: Array<{ dept: string; title: string; roleId?: string }> = [];
+    const primaryTitle = (u.jobTitle || u.jobPosition || "").trim();
+    if (primaryTitle) {
+      entries.push({
+        dept: (u.department || "").trim(),
+        title: primaryTitle,
+        roleId: u.orgPositionId?.trim() || undefined,
+      });
+    }
+    if (Array.isArray(u.extraPositions)) {
+      for (const ep of u.extraPositions) {
+        if (ep?.position?.trim()) {
+          entries.push({
+            dept: (ep.department || u.department || "").trim(),
+            title: ep.position.trim(),
+            roleId: ep.roleId?.trim() || undefined,
+          });
+        }
+      }
+    }
+
+    for (const entry of entries) {
+      const nt = normText(entry.title);
+      if (!nt) continue;
+      const targetDept = entry.dept
+        ? resolveOrganizationDepartment(entry.dept, cloned)
+        : cloned[0];
+      if (!targetDept) continue;
+
+      const existing = targetDept.roles.find(
+        (r) =>
+          (entry.roleId && r.id === entry.roleId) ||
+          normText(r.titleFa) === nt ||
+          normText(r.titleEn) === nt
+      );
+      if (existing) continue;
+
+      const matchedByGlobal = cloned
+        .flatMap((d) => d.roles)
+        .find((r) => entry.roleId && r.id === entry.roleId);
+      if (matchedByGlobal) continue;
+
+      const inferredLevel: OrgRoleLevel =
+        nt.includes("مدیر") || nt.includes("manager")
+          ? "management"
+          : nt.includes("سرپرست") || nt.includes("supervisor")
+          ? "supervisor"
+          : "specialist";
+      const safeId = `user_role_${targetDept.id}_${nt.replace(/[^a-z0-9\u0600-\u06ff]+/gi, "_")}`;
+      if (targetDept.roles.some((r) => r.id === safeId)) continue;
+
+      targetDept.roles.push({
+        id: entry.roleId || safeId,
+        departmentId: targetDept.id,
+        titleFa: entry.title,
+        titleEn: entry.title,
+        level: inferredLevel,
+        isManagerial: inferredLevel === "management" || inferredLevel === "supervisor",
+      });
+    }
+  }
+
+  return cloned;
 }

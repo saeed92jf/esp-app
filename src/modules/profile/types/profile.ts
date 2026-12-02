@@ -26,6 +26,8 @@ export interface PersonalInfo {
   fatherNameFa?: string;
   fatherNameEn?: string;
   birthPlace?: string;
+  birthPlaceFa?: string;
+  birthPlaceEn?: string;
   gender?: 'male' | 'female' | 'other' | string;
   militaryStatus?: string;
 }

@@ -112,13 +112,14 @@ export function getMaritalStatusOptions(locale: string): ComboboxOption[] {
   }));
 }
 
-// ─── ۶. وضعیت نظام وظیفه (Military Duty) ─────────────────────────────────────
+// ─── ۶. وضعیت نظام وظیفه (Military Duty - Unified with ESP_MILITARY_STATUSES) ──
 export const MILITARY_STATUS_DEFINITIONS: OptionDefinition[] = [
-  { key: "completed", labelFa: "کارت پایان خدمت", labelEn: "Completed" },
-  { key: "exempt", labelFa: "معافیت دائم (پزشکی / کفالت)", labelEn: "Permanent Exemption" },
-  { key: "educational_exempt", labelFa: "معافیت تحصیلی", labelEn: "Educational Exemption" },
-  { key: "in_service", labelFa: "در حال خدمت", labelEn: "In Service" },
-  { key: "not_applicable", labelFa: "مشمول نمی‌شود (بانوان)", labelEn: "Not Applicable" },
+  { key: "پایان خدمت", labelFa: "کارت پایان خدمت", labelEn: "Completed Military Service" },
+  { key: "معافیت دائم", labelFa: "معافیت دائم (پزشکی / کفالت / موارد خاص)", labelEn: "Permanent Exemption (Medical / Sponsorship / Special)" },
+  { key: "معافیت تحصیلی", labelFa: "معافیت تحصیلی", labelEn: "Educational Exemption" },
+  { key: "در حال خدمت", labelFa: "در حال خدمت", labelEn: "In Service" },
+  { key: "مشمول", labelFa: "مشمول خدمت نظام وظیفه", labelEn: "Eligible for Service" },
+  { key: "عدم شمول (بانوان)", labelFa: "عدم شمول (بانوان)", labelEn: "Not Applicable (Female)" },
 ];
 
 export function getMilitaryStatusOptions(locale: string): ComboboxOption[] {

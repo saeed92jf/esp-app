@@ -1702,10 +1702,10 @@
       "post_doc": "پسادکتری"
     },
     "placeholders": {
-      "firstNameFa": "مثال: سعید",
-      "lastNameFa": "مثال: جلیلی",
-      "firstNameEn": "e.g. Saeed",
-      "lastNameEn": "e.g. Jalili"
+      "firstNameFa": "مثال: علی",
+      "lastNameFa": "مثال: حسینی",
+      "firstNameEn": "e.g. Ali",
+      "lastNameEn": "e.g. Hosseini"
     },
     "avatarColors": {
       "sky": "آبی آسمانی",

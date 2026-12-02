@@ -5,6 +5,7 @@ import {
   batchUpdateServerAdminUsers,
 } from "@/lib/server/admin-store";
 import { getServerOrganizationDepartments } from "@/lib/server/organization-store";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import {
   resolveOrganizationRole,
   resolveOrganizationDepartment,
@@ -251,6 +252,23 @@ export async function POST(req: NextRequest) {
     }
 
     const { updatedUsers } = batchUpdateServerAdminUsers(batchUpdates);
+
+    // Keep Python backend admin_users.json & user_profiles.json in sync when reachable
+    const authHeader = req.headers.get("authorization");
+    await Promise.allSettled(
+      batchUpdates.map((item) =>
+        fetch(`${BACKEND_API_URL}/admin/users/${encodeURIComponent(item.id)}`, {
+          method: "PATCH",
+          headers: {
+            ...(authHeader ? { Authorization: authHeader } : {}),
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(item.updates),
+          signal: AbortSignal.timeout(4000),
+        })
+      )
+    );
 
     return NextResponse.json({
       success: true,

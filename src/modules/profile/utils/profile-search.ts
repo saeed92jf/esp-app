@@ -178,7 +178,10 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
     descriptionEn: "Place or city of birth from birth certificate",
     keywordsFa: ["محل تولد", "شهر تولد", "زادگاه", "صادره", "شناسنامه"],
     keywordsEn: ["birth place", "place of birth", "birth city", "birthplace", "pob"],
-    getValue: (data) => data?.personal?.birthPlace,
+    getValue: (data) =>
+      [data?.personal?.birthPlaceFa || data?.personal?.birthPlace, data?.personal?.birthPlaceEn]
+        .filter(Boolean)
+        .join(" | "),
   },
   {
     id: "personal_gender",
@@ -193,7 +196,14 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
     descriptionEn: "Gender of the personnel (male or female)",
     keywordsFa: ["جنسیت", "مرد", "زن", "آقا", "خانم"],
     keywordsEn: ["gender", "sex", "male", "female"],
-    getValue: (data) => (data?.personal?.gender === "female" ? "زن (Female)" : data?.personal?.gender === "other" ? "سایر (Other)" : "مرد (Male)"),
+    getValue: (data) =>
+      data?.personal?.gender === "female"
+        ? "زن (Female)"
+        : data?.personal?.gender === "male"
+        ? "مرد (Male)"
+        : data?.personal?.gender === "other"
+        ? "سایر (Other)"
+        : "",
   },
   {
     id: "personal_military_status",
@@ -223,7 +233,12 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
     descriptionEn: "Personal marital status (single or married)",
     keywordsFa: ["وضعیت تأهل", "تأهل", "ازدواج", "همسر", "مجرد", "متأهل", "عقد"],
     keywordsEn: ["marital status", "married", "single", "marriage", "spouse", "relationship"],
-    getValue: (data) => (data?.personal?.maritalStatus === "married" ? "متأهل (Married)" : "مجرد (Single)"),
+    getValue: (data) =>
+      data?.personal?.maritalStatus === "married"
+        ? "متأهل (Married)"
+        : data?.personal?.maritalStatus === "single"
+        ? "مجرد (Single)"
+        : "",
   },
   {
     id: "personal_children_count",

@@ -118,11 +118,122 @@ export const ESP_MARITAL_STATUSES: MasterOption[] = [
 
 export const ESP_MILITARY_STATUSES: MasterOption[] = [
   { value: "پایان خدمت", labelFa: "کارت پایان خدمت", labelEn: "Completed Military Service" },
-  { value: "معافیت دائم", labelFa: "معافیت دائم (پزشکی / کفالت)", labelEn: "Permanent Exemption" },
+  { value: "معافیت دائم", labelFa: "معافیت دائم (پزشکی / کفالت / موارد خاص)", labelEn: "Permanent Exemption (Medical / Sponsorship / Special)" },
   { value: "معافیت تحصیلی", labelFa: "معافیت تحصیلی", labelEn: "Educational Exemption" },
+  { value: "در حال خدمت", labelFa: "در حال خدمت", labelEn: "In Service" },
   { value: "مشمول", labelFa: "مشمول خدمت نظام وظیفه", labelEn: "Eligible for Service" },
   { value: "عدم شمول (بانوان)", labelFa: "عدم شمول (بانوان)", labelEn: "Not Applicable (Female)" },
 ];
+
+export function normalizeMilitaryStatusValue(raw?: string | null): string {
+  const clean = (raw || "").trim();
+  if (!clean) return "";
+  const lower = clean.toLowerCase();
+  if (clean === "پایان خدمت" || clean === "کارت پایان خدمت" || lower === "completed") return "پایان خدمت";
+  if (
+    clean === "معافیت دائم" ||
+    clean === "معافیت پزشکی" ||
+    clean === "معافیت کفالت" ||
+    clean === "معافیت موارد خاص" ||
+    clean.includes("دائم") ||
+    lower === "exempt" ||
+    lower === "permanent"
+  ) {
+    return "معافیت دائم";
+  }
+  if (clean === "معافیت تحصیلی" || clean.includes("تحصیلی") || lower === "educational" || lower === "educational_exempt") {
+    return "معافیت تحصیلی";
+  }
+  if (clean === "در حال خدمت" || lower === "in_service" || lower.includes("in service")) {
+    return "در حال خدمت";
+  }
+  if (clean === "مشمول" || clean.includes("مشمول") || lower === "eligible") {
+    return "مشمول";
+  }
+  if (clean.includes("بانوان") || lower === "not_applicable" || lower.includes("female")) {
+    return "عدم شمول (بانوان)";
+  }
+  return clean;
+}
+
+export function getLocalizedMilitaryStatusLabel(
+  raw?: string | null,
+  isRtl: boolean = true
+): string {
+  const canonical = normalizeMilitaryStatusValue(raw);
+  if (!canonical) return "";
+  const matched = ESP_MILITARY_STATUSES.find((item) => item.value === canonical);
+  if (matched) return isRtl ? matched.labelFa : matched.labelEn;
+  return (raw || "").trim();
+}
+
+const CITY_BILINGUAL_MAP: Array<{ fa: string; en: string }> = [
+  { fa: "تهران", en: "Tehran" },
+  { fa: "اقلید", en: "Eqlid" },
+  { fa: "شیراز", en: "Shiraz" },
+  { fa: "اصفهان", en: "Isfahan" },
+  { fa: "مشهد", en: "Mashhad" },
+  { fa: "تبریز", en: "Tabriz" },
+  { fa: "کرج", en: "Karaj" },
+  { fa: "اهواز", en: "Ahvaz" },
+  { fa: "رشت", en: "Rasht" },
+  { fa: "یزد", en: "Yazd" },
+  { fa: "قم", en: "Qom" },
+  { fa: "کرمان", en: "Kerman" },
+  { fa: "ارومیه", en: "Urmia" },
+  { fa: "ساری", en: "Sari" },
+  { fa: "زنجان", en: "Zanjan" },
+  { fa: "قزوین", en: "Qazvin" },
+  { fa: "همدان", en: "Hamadan" },
+  { fa: "بندرعباس", en: "Bandar Abbas" },
+  { fa: "بوشهر", en: "Bushehr" },
+  { fa: "اردبیل", en: "Ardabil" },
+  { fa: "گرگان", en: "Gorgan" },
+  { fa: "کرمانشاه", en: "Kermanshah" },
+  { fa: "سنندج", en: "Sanandaj" },
+  { fa: "اراک", en: "Arak" },
+  { fa: "خرم‌آباد", en: "Khorramabad" },
+  { fa: "کاشان", en: "Kashan" },
+  { fa: "سبزوار", en: "Sabzevar" },
+  { fa: "نیشابور", en: "Neyshabur" },
+  { fa: "آبادان", en: "Abadan" },
+  { fa: "زاهدان", en: "Zahedan" },
+  { fa: "بجنورد", en: "Bojnord" },
+  { fa: "بیرجند", en: "Birjand" },
+  { fa: "ایلام", en: "Ilam" },
+  { fa: "سمنان", en: "Semnan" },
+  { fa: "شهرکرد", en: "Shahrekord" },
+  { fa: "یاسوج", en: "Yasuj" },
+  { fa: "پرند", en: "Parand" },
+  { fa: "ری", en: "Ray" },
+];
+
+export function localizeCityName(raw?: string | null, isRtl: boolean = true): string {
+  const clean = (raw || "").trim();
+  if (!clean) return "";
+  const lower = clean.toLowerCase();
+  const matched = CITY_BILINGUAL_MAP.find(
+    (c) => c.fa === clean || c.en.toLowerCase() === lower
+  );
+  if (matched) return isRtl ? matched.fa : matched.en;
+  return clean;
+}
+
+export function formatBilingualCityDisplay(
+  faValue?: string | null,
+  enValue?: string | null,
+  rawFallback?: string | null,
+  isRtl: boolean = true
+): string {
+  const faClean = (faValue || "").trim() || localizeCityName(rawFallback, true);
+  const enClean = (enValue || "").trim() || localizeCityName(rawFallback, false);
+  if (isRtl) {
+    if (faClean) return enClean && enClean !== faClean ? `${faClean} (${enClean})` : faClean;
+    return enClean;
+  }
+  if (enClean) return faClean && faClean !== enClean ? `${enClean} (${faClean})` : enClean;
+  return faClean;
+}
 
 export function toComboboxOptions(items: MasterOption[], isRtl: boolean): ComboboxOption[] {
   return items.map((item) => ({
