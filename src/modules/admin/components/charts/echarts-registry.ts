@@ -8,6 +8,7 @@ import {
   TreemapChart,
   RadarChart,
   FunnelChart,
+  ScatterChart,
 } from "echarts/charts";
 import {
   TitleComponent,
@@ -32,6 +33,7 @@ export function ensureEChartsRegistered() {
     TreemapChart,
     RadarChart,
     FunnelChart,
+    ScatterChart,
     TitleComponent,
     TooltipComponent,
     GridComponent,

@@ -213,7 +213,15 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
       else if (cType.includes("فصلی") || cType.includes("پروژه")) contractMap.seasonal++;
       else contractMap.fullTime++;
 
-      const rawDeg = (u.educationDegree || u.education || "").trim().toLowerCase();
+      const degCandidate = [
+        u.educationDegree,
+        u.education,
+        (u as { educationDegreeEn?: string }).educationDegreeEn,
+      ].find((v) => {
+        const s = (v || "").trim();
+        return Boolean(s && s !== "—" && s !== "-" && s !== "--");
+      });
+      const rawDeg = (degCandidate || "").trim().toLowerCase();
       if (
         rawDeg.includes("دکت") ||
         rawDeg.includes("ارشد") ||

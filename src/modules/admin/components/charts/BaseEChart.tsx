@@ -124,7 +124,7 @@ export function BaseEChart({
   return (
     <div
       ref={containerRef}
-      dir={isRtl ? "rtl" : "ltr"}
+      dir="ltr"
       style={{ height, width: "100%" }}
       className={cn("select-none overflow-hidden", className)}
     />

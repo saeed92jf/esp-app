@@ -195,6 +195,7 @@ export function buildDepartmentComparisonOption(
       confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
+      extraCssText: isRtl ? "direction: rtl; text-align: right;" : "direction: ltr; text-align: left;",
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
@@ -213,6 +214,7 @@ export function buildDepartmentComparisonOption(
     },
     xAxis: {
       type: "category",
+      inverse: isRtl,
       data: categories,
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
@@ -227,6 +229,7 @@ export function buildDepartmentComparisonOption(
     yAxis: [
       {
         type: "value",
+        position: isRtl ? "right" : "left",
         name: isNarrow || isShort ? "" : isRtl ? "نفرات" : "Headcount",
         nameTextStyle: { color: t.textMuted, fontSize: 10 },
         splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
@@ -238,6 +241,7 @@ export function buildDepartmentComparisonOption(
       },
       {
         type: "value",
+        position: isRtl ? "left" : "right",
         name: isNarrow || isShort ? "" : isRtl ? "ماندگاری ٪" : "Retention %",
         min: 0,
         max: 100,
@@ -352,6 +356,14 @@ export function buildRetentionGaugeOption(
   };
 }
 
+const DEGREE_TIER_STYLES = [
+  { start: "#7c3aed", end: "#a78bfa", glow: "rgba(139, 92, 246, 0.45)" }, // Master & PhD
+  { start: "#1d4ed8", end: "#60a5fa", glow: "rgba(37, 99, 235, 0.45)" },  // Bachelor
+  { start: "#0284c7", end: "#38bdf8", glow: "rgba(14, 165, 233, 0.45)" }, // Associate
+  { start: "#059669", end: "#34d399", glow: "rgba(16, 185, 129, 0.45)" }, // Diploma
+  { start: "#d97706", end: "#fbbf24", glow: "rgba(245, 158, 11, 0.45)" }, // Below Diploma
+];
+
 export function buildDegreeBarOption(
   degreeData: LabelCountShare[],
   isDark: boolean,
@@ -360,7 +372,9 @@ export function buildDegreeBarOption(
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const ordered = [...degreeData].reverse();
-  const isNarrow = (size?.width || 320) < 280;
+  const orderedStyles = [...DEGREE_TIER_STYLES].slice(0, ordered.length).reverse();
+  const isNarrow = (size?.width || 360) < 300;
+  const trackColor = isDark ? "rgba(148, 163, 184, 0.11)" : "rgba(15, 23, 42, 0.055)";
 
   return {
     backgroundColor: "transparent",
@@ -371,17 +385,31 @@ export function buildDegreeBarOption(
       confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
+      extraCssText: isRtl ? "direction: rtl; text-align: right;" : "direction: ltr; text-align: left;",
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
+      formatter: (params: unknown) => {
+        const list = Array.isArray(params) ? params : [params];
+        const first = list[0] as { dataIndex?: number } | undefined;
+        const idx = typeof first?.dataIndex === "number" ? first.dataIndex : -1;
+        const item = ordered[idx];
+        if (!item) return "";
+        const label = isRtl ? item.labelFa : item.labelEn;
+        const cnt = formatChartNumber(item.count, isRtl);
+        const pct = formatChartNumber(item.share, isRtl, 1);
+        return `<div style="font-weight:700;margin-bottom:2px;">${label}</div><div>${isRtl ? "تعداد" : "Count"}: <b>${cnt}</b> (${pct}%)</div>`;
+      },
     },
     grid: {
       top: 6,
-      bottom: 12,
-      left: 8,
-      right: isNarrow ? 22 : 30,
+      bottom: 6,
+      left: isRtl ? 14 : 8,
+      right: isRtl ? 8 : 14,
       containLabel: true,
     },
     xAxis: {
       type: "value",
+      inverse: isRtl,
+      max: (val: { max: number }) => Math.max(1, Math.ceil(val.max * 1.26)),
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
@@ -392,32 +420,83 @@ export function buildDegreeBarOption(
     },
     yAxis: {
       type: "category",
+      position: isRtl ? "right" : "left",
       data: ordered.map((d) => {
         const lbl = isRtl ? d.labelFa : d.labelEn;
-        return isNarrow && lbl.length > 13 ? `${lbl.slice(0, 12)}…` : lbl;
+        return isNarrow && lbl.length > 15 ? `${lbl.slice(0, 14)}…` : lbl;
       }),
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
-      axisLabel: { color: t.textPrimary, fontSize: isNarrow ? 9.5 : 10.5 },
+      axisLabel: {
+        color: t.textPrimary,
+        fontSize: isNarrow ? 9.5 : 10.5,
+        fontWeight: 600,
+        margin: 10,
+      },
     },
     series: [
       {
         name: isRtl ? "تعداد شاغلین" : "Active Staff",
         type: "bar",
-        barMaxWidth: 16,
-        itemStyle: {
-          borderRadius: isRtl ? [5, 0, 0, 5] : [0, 5, 5, 0],
-          color: ESP_CHART_PALETTE.brandBlue,
+        barMaxWidth: 13,
+        showBackground: true,
+        backgroundStyle: {
+          color: trackColor,
+          borderRadius: 999,
         },
         label: {
           show: true,
           position: isRtl ? "left" : "right",
-          color: t.textMuted,
+          distance: 10,
+          color: t.textPrimary,
           fontSize: isNarrow ? 9 : 10,
-          formatter: (params: { value?: unknown }) =>
-            formatChartNumber(Number(params.value || 0), isRtl),
+          fontWeight: 600,
+          formatter: (params: { dataIndex?: number }) => {
+            const item = typeof params.dataIndex === "number" ? ordered[params.dataIndex] : undefined;
+            if (!item) return "";
+            return `${formatChartNumber(item.count, isRtl)} (${formatChartNumber(item.share, isRtl, 1)}%)`;
+          },
         },
-        data: ordered.map((d) => d.count),
+        data: ordered.map((d, idx) => {
+          const st = orderedStyles[idx] || DEGREE_TIER_STYLES[1];
+          return {
+            value: d.count,
+            itemStyle: {
+              borderRadius: isRtl ? [999, 4, 4, 999] : [4, 999, 999, 4],
+              color: {
+                type: "linear",
+                x: isRtl ? 1 : 0,
+                y: 0,
+                x2: isRtl ? 0 : 1,
+                y2: 0,
+                colorStops: [
+                  { offset: 0, color: st.start },
+                  { offset: 1, color: st.end },
+                ],
+              },
+            },
+          };
+        }),
+      },
+      {
+        name: "cap",
+        type: "scatter",
+        silent: true,
+        symbolSize: isNarrow ? 9 : 11,
+        z: 5,
+        data: ordered.map((d, idx) => {
+          const st = orderedStyles[idx] || DEGREE_TIER_STYLES[1];
+          return {
+            value: d.count,
+            itemStyle: {
+              color: st.end,
+              borderColor: t.cardBg,
+              borderWidth: 2,
+              shadowBlur: 6,
+              shadowColor: st.glow,
+            },
+          };
+        }),
       },
     ],
   };
@@ -441,8 +520,13 @@ export function buildContractDonutOption(
       confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
+      extraCssText: isRtl ? "direction: rtl; text-align: right;" : "direction: ltr; text-align: left;",
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
-      formatter: "{b}: {c} ({d}%)",
+      formatter: (p: { name?: string; value?: unknown; percent?: number }) => {
+        const val = formatChartNumber(Number(p.value || 0), isRtl);
+        const pct = formatChartNumber(Number(p.percent || 0), isRtl, 1);
+        return `${p.name || ""}: <b>${val}</b> (${pct}%)`;
+      },
     },
     legend: {
       type: "scroll",
@@ -491,6 +575,7 @@ export function buildCampusBarOption(
       confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
+      extraCssText: isRtl ? "direction: rtl; text-align: right;" : "direction: ltr; text-align: left;",
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
@@ -509,6 +594,7 @@ export function buildCampusBarOption(
     },
     xAxis: {
       type: "category",
+      inverse: isRtl,
       data: locationData.map((l) => {
         const lbl = isRtl ? l.nameFa : l.nameEn;
         return isNarrow && lbl.length > 14 ? `${lbl.slice(0, 12)}…` : lbl;
@@ -519,6 +605,7 @@ export function buildCampusBarOption(
     },
     yAxis: {
       type: "value",
+      position: isRtl ? "right" : "left",
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
@@ -563,6 +650,7 @@ export function buildCohortTrendOption(
       confine: true,
       backgroundColor: t.tooltipBg,
       borderColor: t.tooltipBorder,
+      extraCssText: isRtl ? "direction: rtl; text-align: right;" : "direction: ltr; text-align: left;",
       textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 11 },
     },
     legend: {
@@ -588,6 +676,7 @@ export function buildCohortTrendOption(
     },
     yAxis: {
       type: "value",
+      position: isRtl ? "right" : "left",
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
