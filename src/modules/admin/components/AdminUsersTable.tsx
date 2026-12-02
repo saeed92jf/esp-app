@@ -2500,8 +2500,7 @@ export function AdminUsersTable({
     onClear,
     children,
     align = "start",
-    className,
-    headerSubAction,
+    className
   }: {
     title: string;
     field: string;
@@ -2510,7 +2509,6 @@ export function AdminUsersTable({
     children: React.ReactNode;
     align?: "start" | "center";
     className?: string;
-    headerSubAction?: React.ReactNode;
   }) => {
     const isSorted = sortState.field === field;
     const sortDir = sortState.direction;
@@ -2522,10 +2520,6 @@ export function AdminUsersTable({
         isFiltered && "bg-primary/10 text-primary",
         className
       )}>
-        <div className={cn(
-          "inline-flex flex-col gap-0.5",
-          align === "start" ? "items-start" : "items-center"
-        )}>
         <div className={cn(
           "inline-flex items-center gap-1.5",
           align === "start" ? "justify-start" : "justify-center"
@@ -2646,8 +2640,6 @@ export function AdminUsersTable({
               </PopoverContent>
             </Popover>
           ) : null}
-        </div>
-        {headerSubAction}
         </div>
       </th>
     );
@@ -3223,9 +3215,9 @@ export function AdminUsersTable({
                 ),
               })}
 
-              {/* ── Column 4: Contract Type & Gender (نوع قرارداد و جنسیت) ── */}
+              {/* ── Column 4: Gender & Contract Type (جنسیت و نوع قرارداد) ── */}
               {renderExcelHeader({
-                title: isRtl ? "نوع قرارداد / جنسیت" : "Contract / Gender",
+                title: isRtl ? "جنسیت / قرارداد" : "Gender / Contract",
                 field: "contractType" as any,
                 align: "start",
                 className: "w-[110px]",
@@ -3465,29 +3457,6 @@ export function AdminUsersTable({
                 className: "w-[82px]",
                 isFiltered: colFilters.tenureRanges.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, tenureRanges: [] })),
-                headerSubAction: (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setTenureUnit((prev) => (prev === "days" ? "ym" : "days"));
-                    }}
-                    className="h-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary border border-primary/20 transition-colors cursor-pointer leading-none"
-                    title={
-                      isRtl
-                        ? "کلیک برای تبدیل نمایش بین روز و سال و ماه"
-                        : "Click to toggle between Days and Years/Months"
-                    }
-                  >
-                    <span>
-                      {tenureUnit === "days"
-                        ? isRtl ? "روز ⇄ سال/ماه" : "Days ⇄ Y/M"
-                        : isRtl ? "سال/ماه ⇄ روز" : "Y/M ⇄ Days"}
-                    </span>
-                  </Button>
-                ),
                 children: (
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-col gap-1 pb-2 border-b border-border/40">
@@ -3846,7 +3815,7 @@ export function AdminUsersTable({
                       })()}
                     </td>
 
-                    {/* Column 4: Contract Type & Gender (نوع قرارداد و جنسیت) */}
+                    {/* Column 4: Gender & Contract Type (جنسیت و نوع قرارداد ساده زیر آن) */}
                     <td className="py-2.5 px-2 text-start align-middle w-[110px]">
                       {(() => {
                         const contractKey = normalizeContractTypeKey(user.contractType);
@@ -3855,21 +3824,10 @@ export function AdminUsersTable({
                         const female = isUserFemale(user);
                         const genderLabel = isRtl ? (female ? "خانم" : "آقا") : (female ? "Female" : "Male");
                         return (
-                          <div className="flex flex-col items-start gap-1">
+                          <div className="flex flex-col items-start min-w-0">
                             <span
                               className={cn(
-                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
-                                opt.badgeClass
-                              )}
-                              title={displayLabel}
-                            >
-                              <span className="truncate">
-                                {renderHighlight(displayLabel, deferredGlobalSearch)}
-                              </span>
-                            </span>
-                            <span
-                              className={cn(
-                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold border select-none",
+                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10.5px] font-semibold border select-none",
                                 female
                                   ? "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20"
                                   : "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
@@ -3882,6 +3840,12 @@ export function AdminUsersTable({
                                 <Mars className="size-3 shrink-0" />
                               )}
                               <span>{renderHighlight(genderLabel, deferredGlobalSearch)}</span>
+                            </span>
+                            <span
+                              className="text-[10.5px] font-medium text-muted-foreground truncate max-w-[110px] leading-tight mt-1"
+                              title={displayLabel}
+                            >
+                              {renderHighlight(displayLabel, deferredGlobalSearch)}
                             </span>
                           </div>
                         );
