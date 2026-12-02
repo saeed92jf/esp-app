@@ -38,15 +38,38 @@ export function renderOrganizationalChartNodeHtml(
     ? escapeHtml(labels.vacantLabel)
     : escapeHtml(data.fullName);
 
-  const isHighlighted = Boolean(node._highlighted || node._upToTheRootHighlighted);
+  const normSearch = (v?: string) =>
+    (v || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[ي]/g, "ی")
+      .replace(/[ك]/g, "ک")
+      .replace(/[\u200c\s]+/g, " ");
+  const normalizedQuery = normSearch(labels.highlightQuery);
+  const matchesSearchText = (text?: string) =>
+    Boolean(normalizedQuery && text && normSearch(text).includes(normalizedQuery));
+
+  const isTargetNode = Boolean(labels.highlightedTargetId && data.id === labels.highlightedTargetId);
+  const isHighlighted = Boolean(
+    data._highlighted ||
+      data._upToTheRootHighlighted ||
+      node._highlighted ||
+      node._upToTheRootHighlighted ||
+      isTargetNode
+  );
+  const isDimmed = Boolean(labels.hasActiveHighlight && !isHighlighted);
   const isCentered = Boolean(data._centered);
 
-  const borderColor = isHighlighted || isCentered ? "#2563eb" : "var(--border)";
-  const boxShadow = isHighlighted
-    ? "0 0 0 2px rgba(37, 99, 235, 0.25), 0 6px 18px -4px rgba(37, 99, 235, 0.2)"
+  const borderWidth = isTargetNode ? "3px" : isHighlighted ? "2.5px" : isCentered ? "1.5px" : "1px";
+  const borderColor = isHighlighted ? "#dc2626" : isCentered ? "#2563eb" : "var(--border)";
+  const boxShadow = isTargetNode
+    ? "0 0 0 3px rgba(220, 38, 38, 0.24), 0 10px 24px -4px rgba(220, 38, 38, 0.28)"
+    : isHighlighted
+    ? "0 0 0 2px rgba(220, 38, 38, 0.16), 0 6px 16px -4px rgba(220, 38, 38, 0.18)"
     : isCentered
     ? "0 0 0 2px rgba(37, 99, 235, 0.16)"
     : "0 1px 3px rgba(0, 0, 0, 0.05)";
+  const wrapperOpacityStyle = isDimmed ? "opacity:0.24;filter:grayscale(35%);" : "opacity:1;";
 
   const deptCodeHtml = labels.showDeptCode
     ? `<span style="font-family:${CHART_MONO_FAMILY};font-size:9px;font-weight:600;padding:1px 5px;border-radius:5px;background:color-mix(in oklab, var(--border) 55%, transparent);color:var(--muted-foreground);flex-shrink:0;letter-spacing:0.04em;">${deptCode}</span>`
@@ -63,7 +86,11 @@ export function renderOrganizationalChartNodeHtml(
   const footerText = labels.showLocation ? escapeHtml(data.workLocation || data.employeeId || "") : "";
   const showFooter = Boolean(footerText || extraBadgeHtml || subBadgeHtml);
 
-  const sideAccentStyle = isRtl
+  const sideAccentStyle = isHighlighted
+    ? isRtl
+      ? "border-right:4px solid #dc2626;"
+      : "border-left:4px solid #dc2626;"
+    : isRtl
     ? `border-right:3px solid ${escapeHtml(data.accentColor)};`
     : `border-left:3px solid ${escapeHtml(data.accentColor)};`;
 
@@ -82,15 +109,15 @@ export function renderOrganizationalChartNodeHtml(
   };
 
   return `
-    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${nodeHeight}px;padding-top:2px;box-sizing:border-box;font-family:${CHART_FONT_FAMILY};">
-      <div style="width:100%;height:100%;border-radius:12px;${cardSurfaceBg}border:1px solid ${borderColor};${sideAccentStyle}box-shadow:${boxShadow};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;box-sizing:border-box;transition:border-color 0.2s ease, box-shadow 0.2s ease;">
+    <div dir="${dir}" style="width:${ORG_CHART_NODE_WIDTH}px;height:${nodeHeight}px;padding-top:2px;box-sizing:border-box;font-family:${CHART_FONT_FAMILY};${wrapperOpacityStyle}transition:opacity 0.2s ease,filter 0.2s ease;">
+      <div style="width:100%;height:100%;border-radius:12px;${cardSurfaceBg}border:${borderWidth} solid ${borderColor};${sideAccentStyle}box-shadow:${boxShadow};overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;box-sizing:border-box;transition:border-color 0.2s ease,box-shadow 0.2s ease;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;">
           <span style="font-size:10px;font-weight:500;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${deptName}</span>
           ${deptCodeHtml}
         </div>
 
         <div style="display:flex;flex-direction:column;gap:4px;margin:3px 0;min-height:0;flex:1;">
-          <div style="font-size:12px;font-weight:600;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;flex-shrink:0;" title="${title}">
+          <div style="font-size:12px;font-weight:600;color:${isTargetNode ? "#dc2626" : "var(--foreground)"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;flex-shrink:0;" title="${title}">
             ${title}
           </div>
           ${
@@ -98,11 +125,17 @@ export function renderOrganizationalChartNodeHtml(
               ? `<div style="display:flex;flex-direction:column;gap:4px;min-height:0;flex:1;overflow-y:auto;">
                   ${data.memberEntries
                     .map((entry) => {
+                      const isPersonMatch = !entry.isVacant && isTargetNode && matchesSearchText(entry.text);
                       const entryColor = entry.isVacant
                         ? "var(--muted-foreground)"
+                        : isPersonMatch
+                        ? "#ef4444"
                         : entry.isInactive
                         ? "#dc2626"
                         : "#2563eb";
+                      const entryHighlightStyle = isPersonMatch
+                        ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:1px 6px;font-weight:700;"
+                        : "";
                       const fullTitle = entry.roleLabel
                         ? `${entry.roleLabel}: ${entry.text}`
                         : entry.text;
@@ -117,9 +150,9 @@ export function renderOrganizationalChartNodeHtml(
                                   entry.roleLabel
                                 )}: </span>`
                               : ""
-                          }<span style="font-size:10.5px;font-weight:600;font-style:${
+                          }<span style="font-size:10.5px;font-weight:${isPersonMatch ? "700" : "600"};font-style:${
                             entry.isVacant ? "italic" : "normal"
-                          };color:${entryColor};">${escapeHtml(entry.text)}</span>
+                          };color:${entryColor};${entryHighlightStyle}">${escapeHtml(entry.text)}</span>
                         </div>
                       </div>`;
                     })
@@ -128,25 +161,45 @@ export function renderOrganizationalChartNodeHtml(
               : data.memberLines && data.memberLines.length > 0
               ? `<div style="display:flex;flex-direction:column;gap:2px;margin-top:1px;overflow-y:auto;">
                   ${data.memberLines
-                    .map(
-                      (line) =>
-                        `<div style="font-size:10px;font-weight:500;color:#2563eb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
-                          line
-                        )}">${escapeHtml(line)}</div>`
-                    )
+                    .map((line) => {
+                      const isLineMatch = isTargetNode && matchesSearchText(line);
+                      return `<div style="font-size:10px;font-weight:${isLineMatch ? "700" : "500"};color:${
+                        isLineMatch ? "#ef4444" : "#2563eb"
+                      };${
+                        isLineMatch
+                          ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:1px 6px;"
+                          : ""
+                      }overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
+                        line
+                      )}">${escapeHtml(line)}</div>`;
+                    })
                     .join("")}
                 </div>`
-              : `<div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${data.isVacant ? "400" : "500"};font-style:${
-                  data.isVacant ? "italic" : "normal"
-                };color:${
-                  data.isVacant ? "var(--muted-foreground)" : data.isInactive ? "#dc2626" : "#2563eb"
-                };${
-                  data.isStructuralGroup
-                    ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
-                    : "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;"
-                }" title="${displayName}">
-                  ${displayName}
-                </div>`
+              : (() => {
+                  const isSingleMatch = !data.isVacant && isTargetNode && matchesSearchText(displayName);
+                  const singleStyle = isSingleMatch
+                    ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:2px 7px;display:inline-block;max-width:100%;"
+                    : "";
+                  return `<div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${
+                    isSingleMatch ? "700" : data.isVacant ? "400" : "500"
+                  };font-style:${
+                    data.isVacant ? "italic" : "normal"
+                  };color:${
+                    isSingleMatch
+                      ? "#ef4444"
+                      : data.isVacant
+                      ? "var(--muted-foreground)"
+                      : data.isInactive
+                      ? "#dc2626"
+                      : "#2563eb"
+                  };${singleStyle}${
+                    data.isStructuralGroup
+                      ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
+                      : "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;"
+                  }" title="${displayName}">
+                    ${displayName}
+                  </div>`;
+                })()
           }
         </div>
 

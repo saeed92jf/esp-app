@@ -63,6 +63,8 @@ export interface OrgChartNodeData {
     roleTitleFa: string;
     roleTitleEn: string;
   }>;
+  _highlighted?: boolean;
+  _upToTheRootHighlighted?: boolean;
 }
 
 export interface OrgChartNodeRenderLabels {
@@ -70,6 +72,9 @@ export interface OrgChartNodeRenderLabels {
   additionalLabel: (count: number) => string;
   showDeptCode: boolean;
   showLocation: boolean;
+  hasActiveHighlight?: boolean;
+  highlightQuery?: string;
+  highlightedTargetId?: string;
 }
 
 export interface OrgChartCanvasHandle {
@@ -80,7 +85,7 @@ export interface OrgChartCanvasHandle {
   centerNode: (nodeId: string) => void;
   expandAll: () => void;
   collapseAll: () => void;
-  highlightPath: (nodeId: string) => void;
+  highlightPath: (nodeId: string, highlightQuery?: string) => void;
   highlightNode: (nodeId: string) => void;
   clearHighlight: () => void;
   exportPng: () => void;

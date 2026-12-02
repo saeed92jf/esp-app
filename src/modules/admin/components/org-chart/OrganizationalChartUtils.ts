@@ -103,29 +103,39 @@ export function findMatchingChartNodes(
   nodes: OrgChartNodeData[],
   rawQuery: string
 ): OrgChartNodeData[] {
-  const q = rawQuery.trim().toLowerCase();
+  const norm = (s: string) =>
+    s
+      .trim()
+      .toLowerCase()
+      .replace(/[ي]/g, "ی")
+      .replace(/[ك]/g, "ک")
+      .replace(/[\u200c\s]+/g, " ");
+
+  const q = norm(rawQuery);
   if (!q) return [];
 
   return nodes.filter((node) => {
-    const haystack = [
-      node.titleFa,
-      node.titleEn,
-      node.departmentNameFa,
-      node.departmentNameEn,
-      node.departmentCode,
-      node.fullName,
-      node.fullNameFa || "",
-      node.fullNameEn || "",
-      node.employeeId || "",
-      ...node.matchedUsers.flatMap((u) => [
-        u.fullNameFa || "",
-        u.fullName || "",
-        u.name || "",
-        u.employeeId || "",
-      ]),
-    ]
-      .join(" ")
-      .toLowerCase();
+    const haystack = norm(
+      [
+        node.titleFa,
+        node.titleEn,
+        node.departmentNameFa,
+        node.departmentNameEn,
+        node.departmentCode,
+        node.fullName,
+        node.fullNameFa || "",
+        node.fullNameEn || "",
+        node.employeeId || "",
+        ...(node.memberLines || []),
+        ...(node.memberEntries || []).map((m) => `${m.text} ${m.roleLabel || ""}`),
+        ...node.matchedUsers.flatMap((u) => [
+          u.fullNameFa || "",
+          u.fullName || "",
+          u.name || "",
+          u.employeeId || "",
+        ]),
+      ].join(" ")
+    );
 
     return haystack.includes(q);
   });

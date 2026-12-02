@@ -157,7 +157,7 @@ export function OrganizationalChart({
     const safeIndex = Math.min(activeMatchIndex, matchingNodes.length - 1);
     const targetNode = matchingNodes[safeIndex];
     if (targetNode) {
-      canvasRef.current?.highlightPath(targetNode.id);
+      canvasRef.current?.highlightPath(targetNode.id, searchQuery.trim());
     }
   }, [searchQuery, matchingNodes, activeMatchIndex]);
 

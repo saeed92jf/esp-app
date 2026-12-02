@@ -123,6 +123,7 @@ export const OrganizationalChartCanvas = forwardRef<
   const isRtlRef = useRef(isRtl);
   const nodeLabelsRef = useRef(nodeLabels);
   const dataRef = useRef(data);
+  const hasActiveHighlightRef = useRef(false);
   const lastDataSigRef = useRef<string>("");
   const lastLayoutRef = useRef<OrgChartLayoutDirection>(layout);
   const lastCompactRef = useRef<boolean>(compact);
@@ -132,7 +133,12 @@ export const OrganizationalChartCanvas = forwardRef<
 
   onSelectNodeRef.current = onSelectNode;
   isRtlRef.current = isRtl;
-  nodeLabelsRef.current = nodeLabels;
+  nodeLabelsRef.current = {
+    ...nodeLabels,
+    hasActiveHighlight: hasActiveHighlightRef.current,
+    highlightQuery: nodeLabelsRef.current?.highlightQuery || "",
+    highlightedTargetId: nodeLabelsRef.current?.highlightedTargetId || "",
+  };
   dataRef.current = data;
 
   const dataSignature = useMemo(() => buildChartDataSignature(data), [data]);
@@ -168,24 +174,60 @@ export const OrganizationalChartCanvas = forwardRef<
       collapseAll: () => {
         chartRef.current?.collapseAll().fit({ animate: true, scale: true });
       },
-      highlightPath: (nodeId: string) => {
+      highlightPath: (nodeId: string, highlightQuery?: string) => {
         if (!chartRef.current) return;
+        hasActiveHighlightRef.current = true;
+        nodeLabelsRef.current = {
+          ...nodeLabelsRef.current,
+          hasActiveHighlight: true,
+          highlightQuery: highlightQuery || "",
+          highlightedTargetId: nodeId,
+        };
         chartRef.current
           .clearHighlighting()
           .setUpToTheRootHighlighted(nodeId)
           .setCentered(nodeId)
+          .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
+            renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
+          )
           .render();
       },
       highlightNode: (nodeId: string) => {
         if (!chartRef.current) return;
+        hasActiveHighlightRef.current = true;
+        nodeLabelsRef.current = {
+          ...nodeLabelsRef.current,
+          hasActiveHighlight: true,
+          highlightQuery: "",
+          highlightedTargetId: nodeId,
+        };
         chartRef.current
           .clearHighlighting()
           .setHighlighted(nodeId)
           .setCentered(nodeId)
+          .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
+            renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
+          )
           .render();
       },
       clearHighlight: () => {
-        chartRef.current?.clearHighlighting();
+        if (!chartRef.current) return;
+        const wasActive = hasActiveHighlightRef.current;
+        hasActiveHighlightRef.current = false;
+        nodeLabelsRef.current = {
+          ...nodeLabelsRef.current,
+          hasActiveHighlight: false,
+          highlightQuery: "",
+          highlightedTargetId: "",
+        };
+        chartRef.current.clearHighlighting();
+        if (wasActive) {
+          chartRef.current
+            .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
+              renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
+            )
+            .render();
+        }
       },
       exportPng: () => {
         if (!chartRef.current || !containerRef.current) return;
@@ -278,11 +320,15 @@ export const OrganizationalChartCanvas = forwardRef<
           `;
         })
         .linkUpdate(function (d: OrgChartHierarchyNode<OrgChartNodeData>) {
-          const isPath = Boolean(d._upToTheRootHighlighted);
-          this.setAttribute("stroke", isPath ? "#2563eb" : "var(--muted-foreground)");
-          this.setAttribute("stroke-width", isPath ? "2.5" : "1.5");
-          this.setAttribute("stroke-opacity", isPath ? "0.95" : "0.45");
+          const isPath = Boolean(d.data?._upToTheRootHighlighted || d._upToTheRootHighlighted);
+          const isSearchActive = hasActiveHighlightRef.current;
+          this.setAttribute("stroke", isPath ? "#dc2626" : "var(--muted-foreground)");
+          this.setAttribute("stroke-width", isPath ? "3.5" : isSearchActive ? "1.2" : "1.5");
+          this.setAttribute("stroke-opacity", isPath ? "1" : isSearchActive ? "0.14" : "0.45");
           this.setAttribute("fill", "none");
+          if (isPath && this.parentNode) {
+            this.parentNode.appendChild(this);
+          }
         })
         .onNodeClick((d: OrgChartHierarchyNode<OrgChartNodeData>) => {
           onSelectNodeRef.current(d.data);
@@ -396,7 +442,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginBetween(() => spacing.compactBetween)
         .compactMarginPair(() => spacing.compactPair)
         .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
-          renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
+          renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
         )
         .render();
 
@@ -423,7 +469,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginBetween(() => spacing.compactBetween)
         .compactMarginPair(() => spacing.compactPair)
         .nodeContent((d: OrgChartHierarchyNode<OrgChartNodeData>) =>
-          renderOrganizationalChartNodeHtml(d, isRtl, nodeLabels)
+          renderOrganizationalChartNodeHtml(d, isRtlRef.current, nodeLabelsRef.current)
         )
         .render();
 
