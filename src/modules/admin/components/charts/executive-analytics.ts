@@ -46,6 +46,7 @@ export interface ExecutiveAnalyticsSummary {
   attritionRate: number;
   maleActive: number;
   femaleActive: number;
+  maleRatio: number;
   femaleRatio: number;
   leadershipCount: number;
   leadershipRatio: number;
@@ -123,6 +124,7 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
       attritionRate: 0,
       maleActive: 0,
       femaleActive: 0,
+      maleRatio: 0,
       femaleRatio: 0,
       leadershipCount: 0,
       leadershipRatio: 0,
@@ -175,8 +177,18 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
 
     if (isUserActive) {
       act++;
-      if (u.gender === "female" || u.gender === "زن" || u.gender === "خانم") fAct++;
-      else mAct++;
+      const genderNorm = (u.gender || "").toLowerCase().trim();
+      if (
+        genderNorm === "female" ||
+        genderNorm === "زن" ||
+        genderNorm === "خانم" ||
+        genderNorm === "f" ||
+        genderNorm === "woman"
+      ) {
+        fAct++;
+      } else {
+        mAct++;
+      }
 
       const titleStr = `${u.jobTitle || ""} ${u.jobPosition || ""}`;
       if (
@@ -248,6 +260,7 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
   const retentionRate = total > 0 ? (act / total) * 100 : 0;
   const attritionRate = total > 0 ? (inact / total) * 100 : 0;
   const femaleRatio = act > 0 ? (fAct / act) * 100 : 0;
+  const maleRatio = act > 0 ? (mAct / act) * 100 : 0;
   const leadershipRatio = act > 0 ? (lead / act) * 100 : 0;
   const insuranceRatio = act > 0 ? (ins / act) * 100 : 0;
 
@@ -368,6 +381,7 @@ export function computeExecutiveAnalytics(users: User[]): ExecutiveAnalyticsSumm
     attritionRate,
     maleActive: mAct,
     femaleActive: fAct,
+    maleRatio,
     femaleRatio,
     leadershipCount: lead,
     leadershipRatio,

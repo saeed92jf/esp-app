@@ -25,6 +25,8 @@ import {
   X,
   Gauge,
   PieChart as PieChartIcon,
+  Mars,
+  Venus,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,7 +36,11 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import type { User } from "../types/admin.types";
 import { ChartCard } from "./charts/ChartCard";
-import { formatChartNumber } from "./charts/echarts-theme";
+import {
+  ESP_CHART_PALETTE,
+  formatChartNumber,
+  getEChartsThemeTokens,
+} from "./charts/echarts-theme";
 import { computeExecutiveAnalytics } from "./charts/executive-analytics";
 import {
   buildCampusBarOption,
@@ -42,6 +48,8 @@ import {
   buildContractDonutOption,
   buildDegreeBarOption,
   buildDepartmentComparisonOption,
+  buildKpiArcGaugeOption,
+  buildKpiRingOption,
   buildRetentionGaugeOption,
 } from "./charts/executive-chart-options";
 import { DashboardGrid } from "../dashboard/components/DashboardGrid";
@@ -56,7 +64,7 @@ const LazyEChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-full min-h-[120px] rounded-xl bg-muted/30 animate-pulse" />
+      <div className="w-full h-full min-h-[48px] rounded-xl bg-muted/30 animate-pulse" />
     ),
   }
 );
@@ -207,6 +215,104 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
     [analytics.cohortTrend, isDark, isRtl]
   );
 
+  const retentionKpiRingOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildKpiRingOption(
+        {
+          centerText: `${formatChartNumber(analytics.retentionRate, isRtl, 1)}%`,
+          segments: [
+            {
+              name: isRtl ? "شاغل فعال" : "Active",
+              value: analytics.activeCount,
+              color: ESP_CHART_PALETTE.emerald,
+            },
+            {
+              name: isRtl ? "قطع همکاری" : "Separated",
+              value: analytics.inactiveCount,
+              color: ESP_CHART_PALETTE.rose,
+            },
+          ],
+        },
+        isDark,
+        isRtl,
+        size
+      ),
+    [analytics.activeCount, analytics.inactiveCount, analytics.retentionRate, isDark, isRtl]
+  );
+
+  const campusKpiRingOption = useCallback(
+    (size: { width: number; height: number }) => {
+      const parand = analytics.locationData[0];
+      const tehran = analytics.locationData[1];
+      return buildKpiRingOption(
+        {
+          centerText: `${formatChartNumber(parand?.share || 0, isRtl, 0)}%`,
+          segments: [
+            {
+              name: isRtl ? "کارخانه پرند" : "Parand Plant",
+              value: parand?.active || 0,
+              color: ESP_CHART_PALETTE.brandBlue,
+            },
+            {
+              name: isRtl ? "دفتر تهران" : "Tehran HQ",
+              value: tehran?.active || 0,
+              color: ESP_CHART_PALETTE.amber,
+            },
+          ],
+        },
+        isDark,
+        isRtl,
+        size
+      );
+    },
+    [analytics.locationData, isDark, isRtl]
+  );
+
+  const leadershipKpiRingOption = useCallback(
+    (size: { width: number; height: number }) => {
+      const tokens = getEChartsThemeTokens(isDark, isRtl);
+      const nonLead = Math.max(0, analytics.activeCount - analytics.leadershipCount);
+      return buildKpiRingOption(
+        {
+          centerText: `${formatChartNumber(analytics.leadershipRatio, isRtl, 1)}%`,
+          segments: [
+            {
+              name: isRtl ? "کادر مدیریت" : "Leadership",
+              value: analytics.leadershipCount,
+              color: ESP_CHART_PALETTE.indigo,
+            },
+            {
+              name: isRtl ? "سایر شاغلین" : "Staff",
+              value: nonLead,
+              color: tokens.emptyTrack,
+            },
+          ],
+        },
+        isDark,
+        isRtl,
+        size
+      );
+    },
+    [analytics.activeCount, analytics.leadershipCount, analytics.leadershipRatio, isDark, isRtl]
+  );
+
+  const insuranceKpiGaugeOption = useCallback(
+    (size: { width: number; height: number }) =>
+      buildKpiArcGaugeOption(
+        {
+          value: analytics.insuranceRatio,
+          label: isRtl ? "پوشش بیمه" : "Insured",
+          color: ESP_CHART_PALETTE.emerald,
+          count: analytics.insuranceCount,
+          total: analytics.activeCount,
+        },
+        isDark,
+        isRtl,
+        size
+      ),
+    [analytics.activeCount, analytics.insuranceCount, analytics.insuranceRatio, isDark, isRtl]
+  );
+
   const handleSave = useCallback(async () => {
     try {
       await saveLayout();
@@ -243,146 +349,213 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       switch (id) {
         case "kpi_active_workforce":
           return (
-            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
-                    <UserCheck className="size-4" />
+            <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
+              <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                    <UserCheck className="size-3.5" />
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-foreground truncate">
                       {isRtl ? "شاغلین فعال" : "Active Workforce"}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {isRtl ? "کل پرونده‌های فعال" : "Active Staff"}
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {isRtl ? "نرخ ماندگاری پرسنل" : "Workforce Retention"}
                     </div>
                   </div>
                 </div>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] h-5 px-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 fa-num font-semibold"
-                >
-                  {formatChartNumber(analytics.retentionRate, isRtl, 1)}%{" "}
-                  {isRtl ? "ماندگاری" : "Retention"}
-                </Badge>
+
+                <div className="flex items-baseline gap-2 flex-wrap fa-num">
+                  <span className="text-2xl font-bold text-foreground leading-none">
+                    {formatChartNumber(analytics.activeCount, isRtl)}
+                  </span>
+                  <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
+                    {isRtl
+                      ? `${formatChartNumber(analytics.inactiveCount, true)} قطع همکاری`
+                      : `${formatChartNumber(analytics.inactiveCount, false)} separated`}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-foreground fa-num">
-                  {formatChartNumber(analytics.activeCount, isRtl)}
-                </span>
-                <span className="text-[11px] text-muted-foreground fa-num">
-                  {isRtl
-                    ? `${formatChartNumber(analytics.inactiveCount, true)} قطع همکاری`
-                    : `${formatChartNumber(analytics.inactiveCount, false)} separated`}
-                </span>
+
+              <div className="w-[70px] h-[70px] shrink-0 esp-rgl-no-drag">
+                <LazyEChart
+                  option={retentionKpiRingOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
               </div>
             </div>
           );
 
-        case "kpi_campus_split":
+        case "kpi_campus_split": {
+          const parand = analytics.locationData[0];
+          const tehran = analytics.locationData[1];
           return (
-            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 shrink-0">
-                    <MapPin className="size-4" />
+            <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
+              <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-500/20 shrink-0">
+                    <MapPin className="size-3.5" />
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-foreground truncate">
                       {isRtl ? "توزیع محل خدمت" : "Campus Split"}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {isRtl ? "کارخانه پرند / دفتر تهران" : "Parand / Tehran"}
+                    <div className="text-[10px] text-muted-foreground truncate">
+                      {isRtl ? "نسبت کارخانه و دفتر" : "Plant vs Head Office"}
                     </div>
                   </div>
                 </div>
-                <Building2 className="size-4 text-muted-foreground/60" />
+
+                <div className="flex flex-col gap-1 fa-num">
+                  <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground truncate">
+                      <span className="size-2 rounded-full bg-blue-600 shrink-0" />
+                      <span>{isRtl ? "کارخانه پرند" : "Parand"}</span>
+                    </span>
+                    <span className="font-bold text-foreground">
+                      {formatChartNumber(parand?.active || 0, isRtl)}{" "}
+                      <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                        ({formatChartNumber(parand?.share || 0, isRtl, 1)}%)
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground truncate">
+                      <span className="size-2 rounded-full bg-amber-500 shrink-0" />
+                      <span>{isRtl ? "دفتر تهران" : "Tehran"}</span>
+                    </span>
+                    <span className="font-bold text-foreground">
+                      {formatChartNumber(tehran?.active || 0, isRtl)}{" "}
+                      <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                        ({formatChartNumber(tehran?.share || 0, isRtl, 1)}%)
+                      </span>
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-baseline justify-between gap-2 fa-num">
-                <div className="text-sm font-bold text-foreground">
-                  {formatChartNumber(analytics.locationData[0]?.active || 0, isRtl)}{" "}
-                  <span className="text-[10px] font-medium text-muted-foreground">
-                    {isRtl ? "کارخانه" : "Plant"}
-                  </span>
-                </div>
-                <div className="text-sm font-bold text-foreground">
-                  {formatChartNumber(analytics.locationData[1]?.active || 0, isRtl)}{" "}
-                  <span className="text-[10px] font-medium text-muted-foreground">
-                    {isRtl ? "تهران" : "HQ"}
-                  </span>
-                </div>
+
+              <div className="w-[70px] h-[70px] shrink-0 esp-rgl-no-drag">
+                <LazyEChart
+                  option={campusKpiRingOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
               </div>
             </div>
           );
+        }
 
         case "kpi_leadership_balance":
           return (
             <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
-                    <ShieldCheck className="size-4" />
+              <div className="flex items-center justify-between gap-2 min-h-0">
+                <div className="flex flex-col justify-between gap-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="size-7 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/20 shrink-0">
+                      <ShieldCheck className="size-3.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-foreground truncate">
+                        {isRtl ? "کادر مدیریت و ترکیب" : "Leadership & Balance"}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate">
+                        {isRtl ? "نسبت مدیران و جنسیت" : "Leadership & Gender"}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
-                      {isRtl ? "کادر مدیریت و ترکیب" : "Leadership & Balance"}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {isRtl ? "مدیران و سرپرستان فعال" : "Active Managers & Leads"}
-                    </div>
+                  <div className="flex items-baseline gap-1.5 fa-num">
+                    <span className="text-xl font-bold text-foreground leading-none">
+                      {formatChartNumber(analytics.leadershipCount, isRtl)}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {isRtl ? "مدیر و سرپرست" : "Managers"}
+                    </span>
                   </div>
                 </div>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] h-5 px-2 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/25 fa-num font-semibold"
-                >
-                  {formatChartNumber(analytics.leadershipRatio, isRtl, 1)}%
-                </Badge>
+
+                <div className="w-[58px] h-[58px] shrink-0 esp-rgl-no-drag">
+                  <LazyEChart
+                    option={leadershipKpiRingOption}
+                    height="100%"
+                    empty={!analytics.hasData}
+                  />
+                </div>
               </div>
-              <div className="flex items-baseline justify-between fa-num">
-                <span className="text-2xl font-bold text-foreground">
-                  {formatChartNumber(analytics.leadershipCount, isRtl)}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  {formatChartNumber(analytics.maleActive, isRtl)} {isRtl ? "آقا" : "M"} /{" "}
-                  {formatChartNumber(analytics.femaleActive, isRtl)} {isRtl ? "خانم" : "F"}
-                </span>
+
+              <div className="flex flex-col gap-1 pt-0.5 border-t border-border/40">
+                <div
+                  className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden flex"
+                  title={
+                    isRtl
+                      ? `خانم: ${formatChartNumber(analytics.femaleRatio, true, 1)}% (${formatChartNumber(analytics.femaleActive, true)}) • آقا: ${formatChartNumber(analytics.maleRatio, true, 1)}% (${formatChartNumber(analytics.maleActive, true)})`
+                      : `Female: ${formatChartNumber(analytics.femaleRatio, false, 1)}% (${analytics.femaleActive}) • Male: ${formatChartNumber(analytics.maleRatio, false, 1)}% (${analytics.maleActive})`
+                  }
+                >
+                  <div
+                    className="h-full bg-pink-500 transition-all duration-300"
+                    style={{ width: `${Math.max(0, Math.min(100, analytics.femaleRatio))}%` }}
+                  />
+                  <div
+                    className="h-full bg-sky-500 transition-all duration-300"
+                    style={{ width: `${Math.max(0, Math.min(100, analytics.maleRatio))}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[10px] fa-num">
+                  <span className="inline-flex items-center gap-1 font-semibold text-pink-600 dark:text-pink-400">
+                    <Venus className="size-3 shrink-0" />
+                    <span>{formatChartNumber(analytics.femaleRatio, isRtl, 1)}%</span>
+                    <span className="text-muted-foreground font-normal">
+                      ({formatChartNumber(analytics.femaleActive, isRtl)} {isRtl ? "خانم" : "F"})
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-sky-600 dark:text-sky-400">
+                    <Mars className="size-3 shrink-0" />
+                    <span>{formatChartNumber(analytics.maleRatio, isRtl, 1)}%</span>
+                    <span className="text-muted-foreground font-normal">
+                      ({formatChartNumber(analytics.maleActive, isRtl)} {isRtl ? "آقا" : "M"})
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           );
 
         case "kpi_insurance_stability":
           return (
-            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
-                    <Briefcase className="size-4" />
+            <div className="p-2.5 sm:p-3 h-full flex items-center justify-between gap-2.5">
+              <div className="flex flex-col justify-between h-full min-w-0 flex-1 py-0.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="size-7 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shrink-0">
+                    <Briefcase className="size-3.5" />
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-foreground truncate">
                       {isRtl ? "پوشش بیمه و ثبات" : "Insurance & Stability"}
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-[10px] text-muted-foreground truncate">
                       {isRtl ? "پرسنل تحت پوشش بیمه" : "Insured Active Staff"}
                     </div>
                   </div>
                 </div>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] h-5 px-2 bg-primary/10 text-primary border-primary/25 fa-num font-semibold"
-                >
-                  {formatChartNumber(analytics.insuranceRatio, isRtl, 1)}%
-                </Badge>
+
+                <div className="flex items-baseline gap-2 flex-wrap fa-num">
+                  <span className="text-2xl font-bold text-foreground leading-none">
+                    {formatChartNumber(analytics.insuranceCount, isRtl)}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {formatChartNumber(analytics.deptMatrix.length, isRtl)}{" "}
+                    {isRtl ? "واحد سازمانی" : "Depts"}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-baseline justify-between fa-num">
-                <span className="text-2xl font-bold text-foreground">
-                  {formatChartNumber(analytics.insuranceCount, isRtl)}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
-                  {formatChartNumber(analytics.deptMatrix.length, isRtl)}{" "}
-                  {isRtl ? "واحد سازمانی" : "Departments"}
-                </span>
+
+              <div className="w-[74px] h-[68px] shrink-0 esp-rgl-no-drag">
+                <LazyEChart
+                  option={insuranceKpiGaugeOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
               </div>
             </div>
           );
@@ -729,6 +902,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
     [
       analytics,
       campusBarOption,
+      campusKpiRingOption,
       categoryFilter,
       cohortTrendOption,
       compositionTab,
@@ -737,9 +911,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       deptComboOption,
       deptTab,
       handleSort,
+      insuranceKpiGaugeOption,
       isRtl,
+      leadershipKpiRingOption,
       processedDepts,
       retentionGaugeOption,
+      retentionKpiRingOption,
       retentionTab,
       sortAsc,
       sortField,

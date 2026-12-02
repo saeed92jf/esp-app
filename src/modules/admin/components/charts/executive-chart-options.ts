@@ -13,6 +13,159 @@ import type {
   LocationMetric,
 } from "./executive-analytics";
 
+export interface KpiRingSegment {
+  name: string;
+  value: number;
+  color: string;
+}
+
+export function buildKpiRingOption(
+  params: {
+    centerText: string;
+    centerSubText?: string;
+    segments: KpiRingSegment[];
+  },
+  isDark: boolean,
+  isRtl: boolean,
+  size?: ChartContainerSize
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const minDim = Math.min(size?.width || 68, size?.height || 68);
+  const fontSize = minDim < 58 ? 10 : 11.5;
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily },
+    tooltip: {
+      trigger: "item",
+      confine: true,
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      padding: [4, 8],
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 10 },
+      formatter: (p: { name?: string; value?: unknown; percent?: number }) => {
+        const val = formatChartNumber(Number(p.value || 0), isRtl);
+        const pct = formatChartNumber(Number(p.percent || 0), isRtl, 1);
+        return `${p.name || ""}: <b>${val}</b> (${pct}%)`;
+      },
+    },
+    title: {
+      text: params.centerText,
+      subtext: params.centerSubText,
+      left: "center",
+      top: params.centerSubText ? "30%" : "center",
+      itemGap: 1,
+      textStyle: {
+        fontSize,
+        fontWeight: 700,
+        color: t.textPrimary,
+        fontFamily: t.fontFamily,
+      },
+      subtextStyle: {
+        fontSize: 8.5,
+        color: t.textMuted,
+        fontFamily: t.fontFamily,
+      },
+    },
+    series: [
+      {
+        type: "pie",
+        radius: ["68%", "92%"],
+        center: ["50%", "50%"],
+        startAngle: 90,
+        avoidLabelOverlap: false,
+        padAngle: params.segments.filter((s) => s.value > 0).length > 1 ? 3 : 0,
+        itemStyle: {
+          borderRadius: 4,
+        },
+        label: { show: false },
+        emphasis: {
+          scale: true,
+          scaleSize: 3,
+        },
+        data: params.segments.map((s) => ({
+          name: s.name,
+          value: s.value,
+          itemStyle: { color: s.color },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildKpiArcGaugeOption(
+  params: {
+    value: number;
+    label: string;
+    color: string;
+    count: number;
+    total: number;
+  },
+  isDark: boolean,
+  isRtl: boolean,
+  size?: ChartContainerSize
+): EChartsOption {
+  const t = getEChartsThemeTokens(isDark, isRtl);
+  const rounded = Number(Math.max(0, Math.min(100, params.value)).toFixed(1));
+  const minDim = Math.min(size?.width || 72, size?.height || 64);
+  const strokeWidth = minDim < 58 ? 6 : 7.5;
+
+  return {
+    backgroundColor: "transparent",
+    textStyle: { fontFamily: t.fontFamily },
+    tooltip: {
+      trigger: "item",
+      confine: true,
+      backgroundColor: t.tooltipBg,
+      borderColor: t.tooltipBorder,
+      padding: [4, 8],
+      textStyle: { color: t.tooltipText, fontFamily: t.fontFamily, fontSize: 10 },
+      formatter: () => {
+        const cnt = formatChartNumber(params.count, isRtl);
+        const tot = formatChartNumber(params.total, isRtl);
+        const pct = formatChartNumber(rounded, isRtl, 1);
+        return `${params.label}: <b>${cnt}</b> / ${tot} (${pct}%)`;
+      },
+    },
+    series: [
+      {
+        type: "gauge",
+        startAngle: 210,
+        endAngle: -30,
+        min: 0,
+        max: 100,
+        radius: "94%",
+        center: ["50%", "58%"],
+        progress: {
+          show: true,
+          width: strokeWidth,
+          roundCap: true,
+          itemStyle: { color: params.color },
+        },
+        axisLine: {
+          roundCap: true,
+          lineStyle: { width: strokeWidth, color: [[1, t.emptyTrack]] },
+        },
+        pointer: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        title: { show: false },
+        detail: {
+          valueAnimation: true,
+          offsetCenter: [0, "4%"],
+          fontSize: minDim < 58 ? 10 : 11.5,
+          fontWeight: 700,
+          fontFamily: t.fontFamily,
+          color: t.textPrimary,
+          formatter: (val: number) => `${formatChartNumber(val, isRtl, 1)}%`,
+        },
+        data: [{ value: rounded, name: params.label }],
+      },
+    ],
+  };
+}
+
 export function buildDepartmentComparisonOption(
   depts: DeptMetric[],
   isDark: boolean,
