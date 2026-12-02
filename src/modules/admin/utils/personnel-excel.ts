@@ -74,27 +74,33 @@ const FIELD_ALIASES: Record<string, keyof User | string> = {
 
   // Full name EN
   "نام و نام خانوادگی (انگلیسی)": "fullName",
+  "نام کامل (انگلیسی)": "fullName",
   "نام کامل انگلیسی": "fullName",
   "fullname": "fullName",
   "full_name": "fullName",
 
   // First & Last FA
   "نام": "firstNameFa",
+  "نام (فارسی)": "firstNameFa",
   "نام فارسی": "firstNameFa",
   "firstnamefa": "firstNameFa",
   "first_name_fa": "firstNameFa",
   "نام خانوادگی": "lastNameFa",
+  "نام خانوادگی (فارسی)": "lastNameFa",
   "نام خانوادگی فارسی": "lastNameFa",
   "lastnamefa": "lastNameFa",
   "last_name_fa": "lastNameFa",
 
   // First & Last EN
+  "نام (انگلیسی)": "firstName",
   "نام انگلیسی": "firstName",
   "firstname": "firstName",
   "first_name": "firstName",
+  "نام خانوادگی (انگلیسی)": "lastName",
   "نام خانوادگی انگلیسی": "lastName",
   "lastname": "lastName",
   "last_name": "lastName",
+  "شناسه یکتا در سامانه": "id",
 
   // National ID & Personal Info
   "کد ملی": "nationalId",
@@ -115,7 +121,9 @@ const FIELD_ALIASES: Record<string, keyof User | string> = {
   "birthdate": "birthDate",
   "birth_date": "birthDate",
   "محل تولد": "birthPlaceFa",
+  "محل تولد (فارسی)": "birthPlaceFa",
   "شهر محل تولد (فارسی)": "birthPlaceFa",
+  "محل تولد (انگلیسی)": "birthPlaceEn",
   "شهر محل تولد (انگلیسی)": "birthPlaceEn",
   "birthplace": "birthPlaceEn",
   "birth_place": "birthPlaceEn",
@@ -124,6 +132,7 @@ const FIELD_ALIASES: Record<string, keyof User | string> = {
   "وضعیت نظام وظیفه": "militaryDuty",
   "نظام وظیفه": "militaryDuty",
   "militaryduty": "militaryDuty",
+  "militarystatus": "militaryDuty",
   "وضعیت تأهل": "maritalStatus",
   "وضعیت تاهل": "maritalStatus",
   "تاهل": "maritalStatus",
@@ -327,11 +336,11 @@ export const PERSONNEL_EXPORT_COLUMNS: PersonnelExportColumn[] = [
   { key: "jobTitle", header: "سمت سازمانی (فارسی)", width: 26, getter: (u) => u.jobTitle || "" },
   { key: "jobTitleEn", header: "سمت سازمانی (انگلیسی)", width: 26, getter: (u) => u.jobTitleEn || "" },
   { key: "jobPosition", header: "عنوان پست سازمانی", width: 22, getter: (u) => u.jobPosition || "" },
-  { key: "workLocation", header: "محل خدمت", width: 16, getter: (u) => u.workLocation || "دفتر تهران" },
+  { key: "workLocation", header: "محل خدمت", width: 16, getter: (u) => u.workLocation || "" },
   { key: "floor", header: "طبقه", width: 10, getter: (u) => u.floor || "" },
   { key: "unit", header: "واحد", width: 14, getter: (u) => u.unit || "" },
   { key: "subUnit", header: "زیر واحد", width: 16, getter: (u) => u.subUnit || "" },
-  { key: "contractType", header: "نوع قرارداد", width: 16, getter: (u) => u.contractType || "تمام وقت" },
+  { key: "contractType", header: "نوع قرارداد", width: 16, getter: (u) => u.contractType || "" },
   { key: "directManager", header: "مدیر مستقیم / مافوق", width: 20, getter: (u) => u.directManager || u.manager || "" },
   { key: "joinedAt", header: "تاریخ شروع همکاری", width: 16, getter: (u) => u.employmentDate || u.joinedAt || "" },
   { key: "daysInCompany", header: "روزهای حضور در شرکت", width: 18, getter: (u) => u.daysInCompany ?? 0 },
@@ -339,15 +348,15 @@ export const PERSONNEL_EXPORT_COLUMNS: PersonnelExportColumn[] = [
   { key: "fieldOfStudy", header: "رشته تحصیلی", width: 22, getter: (u) => u.fieldOfStudy || u.educationField || "" },
   { key: "university", header: "دانشگاه محل تحصیل", width: 22, getter: (u) => u.university || "" },
   { key: "graduationDate", header: "تاریخ فارغ‌التحصیلی", width: 18, getter: (u) => u.graduationDate || u.graduationYear || "" },
-  { key: "salary", header: "حقوق پایه (ریال)", width: 18, getter: (u) => u.salary ?? 0 },
+  { key: "salary", header: "حقوق پایه (ریال)", width: 18, getter: (u) => u.salary ?? "" },
   { key: "hasOvertime", header: "اضافه‌کاری مجاز", width: 16, getter: (u) => (u.hasOvertime ? "دارد" : "ندارد") },
-  { key: "maxOvertimeHours", header: "سقف اضافه‌کاری (ساعت)", width: 20, getter: (u) => u.maxOvertimeHours ?? 0 },
-  { key: "monthlyBonusType", header: "نوع پاداش ماهانه", width: 16, getter: (u) => u.monthlyBonusType || "نقدی" },
-  { key: "monthlyBonusAmount", header: "مبلغ پاداش ماهانه (ریال)", width: 22, getter: (u) => u.monthlyBonusAmount ?? 0 },
+  { key: "maxOvertimeHours", header: "سقف اضافه‌کاری (ساعت)", width: 20, getter: (u) => u.maxOvertimeHours ?? "" },
+  { key: "monthlyBonusType", header: "نوع پاداش ماهانه", width: 16, getter: (u) => u.monthlyBonusType || "" },
+  { key: "monthlyBonusAmount", header: "مبلغ پاداش ماهانه (ریال)", width: 22, getter: (u) => u.monthlyBonusAmount ?? "" },
   { key: "monthlyBonusTitle", header: "عنوان پاداش ماهانه", width: 30, getter: (u) => u.monthlyBonusTitle || "" },
   { key: "insuranceNumber", header: "شماره بیمه تامین اجتماعی", width: 24, getter: (u) => u.insuranceNumber || u.insuranceCode || "" },
-  { key: "insuranceType", header: "نوع بیمه پایه", width: 16, getter: (u) => u.insuranceType || "تأمین اجتماعی" },
-  { key: "supplementaryPlan", header: "طرح بیمه تکمیلی", width: 18, getter: (u) => u.supplementaryPlan || "طرح ویژه" },
+  { key: "insuranceType", header: "نوع بیمه پایه", width: 16, getter: (u) => u.insuranceType || "" },
+  { key: "supplementaryPlan", header: "طرح بیمه تکمیلی", width: 18, getter: (u) => u.supplementaryPlan || "" },
   { key: "supplementaryProvider", header: "شرکت بیمه تکمیلی", width: 20, getter: (u) => u.supplementaryProvider || "" },
   { key: "insuranceValidUntil", header: "تاریخ اعتبار بیمه", width: 18, getter: (u) => u.insuranceValidUntil || "" },
   { key: "bankAccount", header: "شماره حساب بانکی", width: 22, getter: (u) => u.bankAccount || "" },
@@ -633,28 +642,86 @@ export async function parsePersonnelFile(file: File): Promise<{
 
         // Auto-normalize department and role to standard organization chart
         const orgDept = userObj.department ? resolveOrganizationDepartment(userObj.department) : null;
-        const orgRole = userObj.jobTitle ? resolveOrganizationRole(userObj.jobTitle) : null;
+        const orgRole = userObj.jobTitle
+          ? resolveOrganizationRole(userObj.jobTitle, orgDept?.nameFa)
+          : null;
         const rawDeg = userObj.education || userObj.educationDegree;
         const rawField = userObj.fieldOfStudy || userObj.educationField;
         const rawUni = userObj.university;
 
-        // Clean user
+        // Normalize accountStatus only if explicitly provided in Excel
+        let parsedAccountStatus: AccountStatus | undefined = undefined;
+        if (userObj.accountStatus) {
+          const stLower = String(userObj.accountStatus).trim().toLowerCase();
+          if (stLower.includes("غیرفعال") || stLower.includes("قطع") || stLower === "inactive") {
+            parsedAccountStatus = "inactive";
+          } else if (stLower.includes("در انتظار") || stLower.includes("pending")) {
+            parsedAccountStatus = "pending_approval";
+          } else if (stLower.includes("فعال") || stLower === "active") {
+            parsedAccountStatus = "active";
+          }
+        }
+
+        // Normalize system role only if explicitly provided in Excel
+        let parsedRole: UserRole | undefined = undefined;
+        if (userObj.role) {
+          const rLower = String(userObj.role).trim().toLowerCase();
+          if (rLower.includes("superadmin") || rLower.includes("مدیر ارشد")) parsedRole = "superadmin";
+          else if (rLower.includes("dept_admin") || rLower.includes("مدیر دپارتمان")) parsedRole = "dept_admin";
+          else if (rLower.includes("office_admin") || rLower.includes("مدیر اداری")) parsedRole = "office_admin";
+          else if (rLower === "admin" || rLower.includes("(admin)") || rLower.includes("مدیر سیستم")) parsedRole = "admin";
+          else if (rLower === "manager" || rLower.includes("(manager)")) parsedRole = "manager";
+          else if (rLower === "engineer" || rLower.includes("(engineer)") || rLower.includes("کارشناس فنی")) parsedRole = "engineer";
+          else if (rLower === "customer" || rLower.includes("مشتری")) parsedRole = "customer";
+          else if (rLower === "staff" || rLower.includes("پرسنل")) parsedRole = "staff";
+          else if (rLower === "user" || rLower.includes("کاربر")) parsedRole = "user";
+        }
+
+        const resolvedFullNameFa =
+          nameFa ||
+          (userObj.firstNameFa && userObj.lastNameFa
+            ? `${userObj.firstNameFa} ${userObj.lastNameFa}`.trim()
+            : "");
+        const resolvedFullNameEn =
+          nameEn ||
+          (userObj.firstName && userObj.lastName
+            ? `${userObj.firstName} ${userObj.lastName}`.trim()
+            : "");
+
+        // Clean user (preserve only fields actually present in uploaded file so partial updates never clobber DB)
         const cleanUser: Partial<User> = {
           ...userObj,
           email: email || undefined,
           nationalId: nationalId || undefined,
-          mobile: normalizePhoneNumber(userObj.mobile || userObj.phone),
-          phone: normalizePhoneNumber(userObj.phone),
-          department: orgDept ? orgDept.nameFa : userObj.department,
-          jobTitle: orgRole ? orgRole.titleFa : userObj.jobTitle,
+          mobile: userObj.mobile || userObj.phone ? normalizePhoneNumber(userObj.mobile || userObj.phone) : undefined,
+          phone: userObj.phone ? normalizePhoneNumber(userObj.phone) : undefined,
+          personnelCode: userObj.personnelCode ? String(userObj.personnelCode).trim() : undefined,
+          employeeId: userObj.employeeId
+            ? String(userObj.employeeId).trim()
+            : userObj.personnelCode
+            ? String(userObj.personnelCode).trim()
+            : undefined,
+          fatherName: userObj.fatherNameFa || userObj.fatherName || undefined,
+          fatherNameFa: userObj.fatherNameFa || undefined,
+          fatherNameEn: userObj.fatherNameEn || undefined,
+          birthPlace: userObj.birthPlaceFa || userObj.birthPlace || undefined,
+          birthPlaceFa: userObj.birthPlaceFa || undefined,
+          birthPlaceEn: userObj.birthPlaceEn || undefined,
+          militaryDuty: userObj.militaryDuty || undefined,
+          militaryStatus: userObj.militaryDuty || undefined,
+          department: orgDept ? orgDept.nameFa : userObj.department || undefined,
+          jobTitle: orgRole ? orgRole.titleFa : userObj.jobTitle || undefined,
           jobTitleEn: orgRole ? orgRole.titleEn : (userObj.jobTitleEn || undefined),
-          education: rawDeg ? resolveDegreeLabel(rawDeg, "fa") : userObj.education,
-          educationDegree: rawDeg ? resolveDegreeLabel(rawDeg, "fa") : userObj.educationDegree,
+          orgPositionId: orgRole?.id || undefined,
+          directManager: userObj.directManager || undefined,
+          manager: userObj.directManager || undefined,
+          education: rawDeg ? resolveDegreeLabel(rawDeg, "fa") : undefined,
+          educationDegree: rawDeg ? resolveDegreeLabel(rawDeg, "fa") : undefined,
           educationDegreeEn: rawDeg ? resolveDegreeLabel(rawDeg, "en") : undefined,
-          fieldOfStudy: rawField ? resolveStudyFieldLabel(rawField, "fa") : userObj.fieldOfStudy,
-          educationField: rawField ? resolveStudyFieldLabel(rawField, "fa") : userObj.educationField,
+          fieldOfStudy: rawField ? resolveStudyFieldLabel(rawField, "fa") : undefined,
+          educationField: rawField ? resolveStudyFieldLabel(rawField, "fa") : undefined,
           educationFieldEn: rawField ? resolveStudyFieldLabel(rawField, "en") : undefined,
-          university: rawUni ? resolveUniversityLabel(rawUni, "fa") : userObj.university,
+          university: rawUni ? resolveUniversityLabel(rawUni, "fa") : undefined,
           universityEn: rawUni ? resolveUniversityLabel(rawUni, "en") : undefined,
           salary: salaryNum !== undefined && !isNaN(salaryNum) ? salaryNum : undefined,
           maxOvertimeHours: overtimeHoursNum !== undefined && !isNaN(overtimeHoursNum) ? overtimeHoursNum : undefined,
@@ -662,11 +729,11 @@ export async function parsePersonnelFile(file: File): Promise<{
           childrenCount: childrenNum !== undefined && !isNaN(childrenNum) ? childrenNum : undefined,
           maritalStatus: marital,
           hasOvertime: hasOvertimeBool,
-          name: nameFa || nameEn || email.split("@")[0] || "کاربر",
-          fullNameFa: nameFa || undefined,
-          fullName: nameEn || undefined,
-          accountStatus: (userObj.accountStatus as AccountStatus) || "active",
-          role: (userObj.role as UserRole) || "staff",
+          name: resolvedFullNameFa || resolvedFullNameEn || undefined,
+          fullNameFa: resolvedFullNameFa || undefined,
+          fullName: resolvedFullNameEn || undefined,
+          accountStatus: parsedAccountStatus,
+          role: parsedRole,
         };
 
         parsedUsers.push(cleanUser);
