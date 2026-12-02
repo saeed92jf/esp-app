@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { ResponsiveLayouts } from "react-grid-layout";
 import {
   buildDefaultDashboardLayouts,
@@ -12,12 +12,40 @@ import {
   DASHBOARD_LAYOUT_VERSION,
   type AdminWidgetId,
   type DashboardBreakpoint,
+  type SavedDashboardLayoutPayload,
 } from "../types/dashboard.types";
 import {
   addWidgetToLayouts,
   removeWidgetFromLayouts,
   sanitizeDashboardLayoutPayload,
 } from "../utils/layoutUtils";
+
+const LAYOUT_CACHE_PREFIX = "esp_dashboard_layout_v1:";
+
+function readCachedLayout(
+  cacheKey: string,
+  dashboardId: string,
+  authorizedIds: AdminWidgetId[]
+): SavedDashboardLayoutPayload | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(cacheKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return sanitizeDashboardLayoutPayload(parsed, dashboardId, authorizedIds);
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedLayout(cacheKey: string, payload: SavedDashboardLayoutPayload) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify(payload));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 export function useDashboardLayout(
   dashboardId: string,
@@ -26,6 +54,7 @@ export function useDashboardLayout(
   const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
   const initialVisible = getDefaultVisibleWidgetIds(authorizedIds, dashboardId);
   const initialLayouts = buildDefaultDashboardLayouts(initialVisible, dashboardId);
+  const cacheKey = `${LAYOUT_CACHE_PREFIX}${dashboardId}:${userRole || "default"}`;
 
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,17 +70,42 @@ export function useDashboardLayout(
   const [draftVisibleIds, setDraftVisibleIds] =
     useState<AdminWidgetId[]>(initialVisible);
 
+  // Hydrate immediately from sessionStorage before paint when available
+  useLayoutEffect(() => {
+    const cached = readCachedLayout(cacheKey, dashboardId, authorizedIds);
+    if (cached) {
+      setSavedLayouts(cached.layouts);
+      setSavedVisibleIds(cached.visibleWidgetIds);
+      setDraftLayouts(cached.layouts);
+      setDraftVisibleIds(cached.visibleWidgetIds);
+      setIsLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cacheKey]);
+
   useEffect(() => {
     let mounted = true;
-    setIsLoading(true);
+    const hasCached = Boolean(readCachedLayout(cacheKey, dashboardId, authorizedIds));
+    if (!hasCached) setIsLoading(true);
     dashboardLayoutService
       .getLayout(dashboardId, userRole)
       .then((payload) => {
         if (!mounted) return;
-        setSavedLayouts(payload.layouts);
-        setSavedVisibleIds(payload.visibleWidgetIds);
-        setDraftLayouts(payload.layouts);
-        setDraftVisibleIds(payload.visibleWidgetIds);
+        writeCachedLayout(cacheKey, payload);
+        const nextLayStr = JSON.stringify(payload.layouts);
+        const nextVisStr = JSON.stringify(payload.visibleWidgetIds);
+        setSavedLayouts((prev) =>
+          JSON.stringify(prev) === nextLayStr ? prev : payload.layouts
+        );
+        setSavedVisibleIds((prev) =>
+          JSON.stringify(prev) === nextVisStr ? prev : payload.visibleWidgetIds
+        );
+        setDraftLayouts((prev) =>
+          JSON.stringify(prev) === nextLayStr ? prev : payload.layouts
+        );
+        setDraftVisibleIds((prev) =>
+          JSON.stringify(prev) === nextVisStr ? prev : payload.visibleWidgetIds
+        );
       })
       .finally(() => {
         if (mounted) setIsLoading(false);
@@ -59,7 +113,8 @@ export function useDashboardLayout(
     return () => {
       mounted = false;
     };
-  }, [dashboardId, userRole]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dashboardId, userRole, cacheKey]);
 
   const enterEditMode = useCallback(() => {
     setDraftLayouts(savedLayouts);
@@ -117,6 +172,7 @@ export function useDashboardLayout(
         authorizedIds
       );
       const saved = await dashboardLayoutService.saveLayout(sanitized, userRole);
+      writeCachedLayout(cacheKey, saved);
       setSavedLayouts(saved.layouts);
       setSavedVisibleIds(saved.visibleWidgetIds);
       setDraftLayouts(saved.layouts);
@@ -126,12 +182,13 @@ export function useDashboardLayout(
     } finally {
       setIsSaving(false);
     }
-  }, [authorizedIds, dashboardId, draftLayouts, draftVisibleIds, userRole]);
+  }, [authorizedIds, cacheKey, dashboardId, draftLayouts, draftVisibleIds, userRole]);
 
   const resetLayout = useCallback(async () => {
     setIsSaving(true);
     try {
       const reset = await dashboardLayoutService.resetLayout(dashboardId, userRole);
+      writeCachedLayout(cacheKey, reset);
       setSavedLayouts(reset.layouts);
       setSavedVisibleIds(reset.visibleWidgetIds);
       setDraftLayouts(reset.layouts);
@@ -141,7 +198,7 @@ export function useDashboardLayout(
     } finally {
       setIsSaving(false);
     }
-  }, [dashboardId, userRole]);
+  }, [cacheKey, dashboardId, userRole]);
 
   return {
     isEditing,

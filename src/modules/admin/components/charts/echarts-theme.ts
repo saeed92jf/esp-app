@@ -58,9 +58,18 @@ export function getEChartsThemeTokens(
   };
 }
 
+const NUMBER_FORMATTERS = new Map<string, Intl.NumberFormat>();
+
 export function formatChartNumber(value: number, isRtl: boolean, decimals = 0): string {
-  return new Intl.NumberFormat(isRtl ? "fa-IR" : "en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
+  const locale = isRtl ? "fa-IR" : "en-US";
+  const key = `${locale}:${decimals}`;
+  let formatter = NUMBER_FORMATTERS.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    NUMBER_FORMATTERS.set(key, formatter);
+  }
+  return formatter.format(value);
 }

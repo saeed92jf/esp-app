@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { useLocale } from "next-intl";
 import type { ECharts } from "echarts/core";
@@ -22,6 +22,25 @@ export interface BaseEChartProps {
   onChartClick?: (params: Record<string, unknown>) => void;
 }
 
+const SIZE_BUCKET_THRESHOLD = 24;
+
+function withSnappyAnimation(opt: EChartsOption, disableAnimation = false): EChartsOption {
+  if (disableAnimation) {
+    return {
+      animation: false,
+      animationDuration: 0,
+      animationDurationUpdate: 0,
+      ...opt,
+    };
+  }
+  return {
+    animationDuration: 260,
+    animationDurationUpdate: 160,
+    animationEasing: "cubicOut",
+    ...opt,
+  };
+}
+
 export function BaseEChart({
   option,
   height = 240,
@@ -36,7 +55,12 @@ export function BaseEChart({
   const onClickRef = useRef(onChartClick);
   onClickRef.current = onChartClick;
 
-  const [size, setSize] = useState<ChartContainerSize>({ width: 400, height: 240 });
+  const sizeRef = useRef<ChartContainerSize>({ width: 400, height: 240 });
+  const canvasSizeRef = useRef<ChartContainerSize>({ width: 0, height: 0 });
+  const hasDrawnRef = useRef(false);
+  const lastOptionPropRef = useRef(option);
+
+  const [resizeTick, setResizeTick] = useState(0);
 
   const { resolvedTheme } = useTheme();
   const locale = useLocale();
@@ -48,7 +72,12 @@ export function BaseEChart({
 
     const chart = initEChart(el);
     chartRef.current = chart;
-    setSize({ width: el.clientWidth || 400, height: el.clientHeight || 240 });
+    hasDrawnRef.current = false;
+
+    const measuredW = Math.round(el.clientWidth || 400);
+    const measuredH = Math.round(el.clientHeight || 240);
+    sizeRef.current = { width: measuredW, height: measuredH };
+    canvasSizeRef.current = { width: measuredW, height: measuredH };
 
     const handleClick = (params: unknown) => {
       if (onClickRef.current && params && typeof params === "object") {
@@ -62,12 +91,25 @@ export function BaseEChart({
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         const entry = entries[0];
-        if (entry) {
-          const w = Math.round(entry.contentRect.width);
-          const h = Math.round(entry.contentRect.height);
-          setSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        if (!entry) return;
+        const w = Math.round(entry.contentRect.width);
+        const h = Math.round(entry.contentRect.height);
+        if (w <= 0 || h <= 0) return;
+
+        if (
+          Math.abs(sizeRef.current.width - w) >= SIZE_BUCKET_THRESHOLD ||
+          Math.abs(sizeRef.current.height - h) >= SIZE_BUCKET_THRESHOLD
+        ) {
+          sizeRef.current = { width: w, height: h };
+          setResizeTick((t) => t + 1);
         }
-        if (chartRef.current && !chartRef.current.isDisposed()) {
+
+        if (
+          chartRef.current &&
+          !chartRef.current.isDisposed() &&
+          (canvasSizeRef.current.width !== w || canvasSizeRef.current.height !== h)
+        ) {
+          canvasSizeRef.current = { width: w, height: h };
           chartRef.current.resize();
         }
       });
@@ -80,13 +122,9 @@ export function BaseEChart({
       chart.off("click", handleClick);
       chart.dispose();
       chartRef.current = null;
+      hasDrawnRef.current = false;
     };
   }, [empty]);
-
-  const resolvedOption = useMemo(
-    () => (typeof option === "function" ? option(size) : option),
-    [option, size]
-  );
 
   useEffect(() => {
     const chart = chartRef.current;
@@ -103,9 +141,17 @@ export function BaseEChart({
       });
     } else {
       chart.hideLoading();
-      chart.setOption(resolvedOption, { notMerge: true, lazyUpdate: true });
+      const optionPropChanged = lastOptionPropRef.current !== option;
+      const isResizeOnly = hasDrawnRef.current && !optionPropChanged;
+      lastOptionPropRef.current = option;
+      const nextOption = typeof option === "function" ? option(sizeRef.current) : option;
+      chart.setOption(withSnappyAnimation(nextOption, isResizeOnly), {
+        notMerge: !isResizeOnly,
+        lazyUpdate: false,
+      });
+      hasDrawnRef.current = true;
     }
-  }, [resolvedOption, loading, empty, resolvedTheme]);
+  }, [option, resizeTick, loading, empty, resolvedTheme]);
 
   if (empty) {
     return (

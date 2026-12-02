@@ -31,8 +31,8 @@ export function buildKpiRingOption(
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const minDim = Math.min(size?.width || 72, size?.height || 72);
-  const fontSize = Math.max(11, Math.min(18, Math.round(minDim * 0.2)));
-  const subFontSize = Math.max(9, Math.min(12, Math.round(minDim * 0.13)));
+  const fontSize = Math.max(10, Math.min(14, Math.round(minDim * 0.155)));
+  const subFontSize = Math.max(8.5, Math.min(10.5, Math.round(minDim * 0.11)));
 
   return {
     backgroundColor: "transparent",
@@ -71,13 +71,13 @@ export function buildKpiRingOption(
     series: [
       {
         type: "pie",
-        radius: minDim >= 76 ? ["64%", "92%"] : ["66%", "92%"],
+        radius: minDim >= 76 ? ["75%", "93%"] : ["76%", "93%"],
         center: ["50%", "50%"],
         startAngle: 90,
         avoidLabelOverlap: false,
-        padAngle: params.segments.filter((s) => s.value > 0).length > 1 ? 3 : 0,
+        padAngle: params.segments.filter((s) => s.value > 0).length > 1 ? 2 : 0,
         itemStyle: {
-          borderRadius: 4,
+          borderRadius: 3,
         },
         label: { show: false },
         emphasis: {
@@ -109,8 +109,8 @@ export function buildKpiArcGaugeOption(
   const t = getEChartsThemeTokens(isDark, isRtl);
   const rounded = Number(Math.max(0, Math.min(100, params.value)).toFixed(1));
   const minDim = Math.min(size?.width || 80, size?.height || 76);
-  const strokeWidth = Math.max(7, Math.min(11, Math.round(minDim * 0.11)));
-  const detailFontSize = Math.max(11.5, Math.min(18, Math.round(minDim * 0.2)));
+  const strokeWidth = Math.max(5, Math.min(8, Math.round(minDim * 0.08)));
+  const detailFontSize = Math.max(10, Math.min(14, Math.round(minDim * 0.155)));
 
   return {
     backgroundColor: "transparent",
@@ -153,8 +153,10 @@ export function buildKpiArcGaugeOption(
         splitLine: { show: false },
         axisLabel: { show: false },
         title: { show: false },
+        animationDuration: 260,
+        animationDurationUpdate: 160,
         detail: {
-          valueAnimation: true,
+          valueAnimation: false,
           offsetCenter: [0, "6%"],
           fontSize: detailFontSize,
           fontWeight: 700,
@@ -313,7 +315,7 @@ export function buildRetentionGaugeOption(
         center: ["50%", "60%"],
         progress: {
           show: true,
-          width: isTiny ? 8 : 12,
+          width: isTiny ? 6 : 9,
           roundCap: true,
           itemStyle: {
             color:
@@ -326,7 +328,7 @@ export function buildRetentionGaugeOption(
         },
         axisLine: {
           roundCap: true,
-          lineStyle: { width: isTiny ? 8 : 12, color: [[1, t.emptyTrack]] },
+          lineStyle: { width: isTiny ? 6 : 9, color: [[1, t.emptyTrack]] },
         },
         pointer: { show: false },
         axisTick: { show: false },
@@ -338,10 +340,12 @@ export function buildRetentionGaugeOption(
           color: t.textMuted,
           fontFamily: t.fontFamily,
         },
+        animationDuration: 260,
+        animationDurationUpdate: 160,
         detail: {
-          valueAnimation: true,
+          valueAnimation: false,
           offsetCenter: [0, "-6%"],
-          fontSize: isTiny ? 16 : 22,
+          fontSize: isTiny ? 14 : 19,
           fontWeight: "bold",
           fontFamily: t.fontFamily,
           color: t.textPrimary,
@@ -563,7 +567,7 @@ export function buildContractDonutOption(
       {
         name: isRtl ? "نوع قرارداد" : "Contract Type",
         type: "pie",
-        radius: isCompact ? ["46%", "72%"] : ["50%", "76%"],
+        radius: isCompact ? ["54%", "73%"] : ["57%", "76%"],
         center: ["50%", "42%"],
         avoidLabelOverlap: true,
         itemStyle: {

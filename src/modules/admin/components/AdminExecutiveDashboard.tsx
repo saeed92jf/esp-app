@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -35,13 +34,14 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import type { User } from "../types/admin.types";
+import { BaseEChart } from "./charts/BaseEChart";
 import { ChartCard } from "./charts/ChartCard";
 import {
   ESP_CHART_PALETTE,
   formatChartNumber,
   getEChartsThemeTokens,
 } from "./charts/echarts-theme";
-import { computeExecutiveAnalytics } from "./charts/executive-analytics";
+import { computeExecutiveAnalytics, type ExecutiveAnalyticsSummary } from "./charts/executive-analytics";
 import {
   buildCampusBarOption,
   buildCohortTrendOption,
@@ -58,16 +58,6 @@ import { WidgetLibrary } from "../dashboard/components/WidgetLibrary";
 import { useDashboardLayout } from "../dashboard/hooks/useDashboardLayout";
 import { useDashboardWidgets } from "../dashboard/hooks/useDashboardWidgets";
 import type { AdminWidgetId, DashboardWidgetDefinition } from "../dashboard/types/dashboard.types";
-
-const LazyEChart = dynamic(
-  () => import("./charts/BaseEChart").then((m) => m.BaseEChart),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-full min-h-[48px] rounded-xl bg-muted/30 animate-pulse" />
-    ),
-  }
-);
 
 const DASHBOARD_ID = "admin-executive";
 
@@ -181,7 +171,9 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       const h = el.clientHeight;
       if (h > 200) {
         const computed = Math.max(36, Math.floor((h - 9 * 10 - 6) / 10));
-        setDynamicRowHeight((prev) => (prev === computed ? prev : computed));
+        setDynamicRowHeight((prev) =>
+          prev === computed || Math.abs(prev - computed) < 4 ? prev : computed
+        );
       }
     };
     updateHeight();
@@ -209,7 +201,16 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
     currentUser?.role
   );
 
-  const analytics = useMemo(() => computeExecutiveAnalytics(users), [users]);
+  const prevAnalyticsRef = useRef<{ sig: string; value: ExecutiveAnalyticsSummary } | null>(null);
+  const analytics = useMemo(() => {
+    const next = computeExecutiveAnalytics(users);
+    const sig = JSON.stringify(next);
+    if (prevAnalyticsRef.current && prevAnalyticsRef.current.sig === sig) {
+      return prevAnalyticsRef.current.value;
+    }
+    prevAnalyticsRef.current = { sig, value: next };
+    return next;
+  }, [users]);
 
   const handleSort = useCallback(
     (field: "retentionRate" | "active" | "inactive" | "total" | "nameFa") => {
@@ -451,7 +452,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 </div>
 
                 <div className="h-full min-h-[54px] max-h-[82px] aspect-square shrink-0 esp-rgl-no-drag">
-                  <LazyEChart
+                  <BaseEChart
                     option={retentionKpiRingOption}
                     height="100%"
                     empty={!analytics.hasData}
@@ -540,7 +541,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </div>
 
               <div className="h-full min-h-[76px] max-h-[104px] aspect-square shrink-0 esp-rgl-no-drag">
-                <LazyEChart
+                <BaseEChart
                   option={campusKpiRingOption}
                   height="100%"
                   empty={!analytics.hasData}
@@ -576,7 +577,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 </div>
 
                 <div className="h-full min-h-[54px] max-h-[82px] aspect-square shrink-0 esp-rgl-no-drag">
-                  <LazyEChart
+                  <BaseEChart
                     option={leadershipKpiRingOption}
                     height="100%"
                     empty={!analytics.hasData}
@@ -646,7 +647,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               </div>
 
               <div className="h-full min-h-[76px] max-h-[104px] aspect-[1.08/1] shrink-0 esp-rgl-no-drag">
-                <LazyEChart
+                <BaseEChart
                   option={insuranceKpiGaugeOption}
                   height="100%"
                   empty={!analytics.hasData}
@@ -726,7 +727,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               contentClassName={deptTab === "table" ? "p-0 overflow-hidden flex flex-col" : undefined}
             >
               {deptTab === "chart" ? (
-                <LazyEChart
+                <BaseEChart
                   option={deptComboOption}
                   height="100%"
                   empty={!analytics.hasData || processedDepts.length === 0}
@@ -913,19 +914,19 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               }
             >
               {retentionTab === "gauge" ? (
-                <LazyEChart
+                <BaseEChart
                   option={retentionGaugeOption}
                   height="100%"
                   empty={!analytics.hasData}
                 />
               ) : retentionTab === "campus" ? (
-                <LazyEChart
+                <BaseEChart
                   option={campusBarOption}
                   height="100%"
                   empty={!analytics.hasData || analytics.locationData.length === 0}
                 />
               ) : (
-                <LazyEChart
+                <BaseEChart
                   option={cohortTrendOption}
                   height="100%"
                   empty={!analytics.hasData || analytics.cohortTrend.length === 0}
@@ -978,13 +979,13 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
               }
             >
               {compositionTab === "education" ? (
-                <LazyEChart
+                <BaseEChart
                   option={degreeBarOption}
                   height="100%"
                   empty={!analytics.hasData}
                 />
               ) : (
-                <LazyEChart
+                <BaseEChart
                   option={contractDonutOption}
                   height="100%"
                   empty={!analytics.hasData || analytics.contractData.length === 0}

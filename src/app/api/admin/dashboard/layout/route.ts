@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
   try {
     const remoteRes = await fetch(`${BACKEND_API_URL}/users/me/preferences`, {
       headers,
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(1200),
     });
     if (remoteRes.ok) {
       const prefs = await remoteRes.json();

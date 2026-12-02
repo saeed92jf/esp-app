@@ -80,6 +80,7 @@ export function DashboardGrid({
             handles: ["se", "e", "s"],
           }}
           onLayoutChange={(_current, allLayouts) => {
+            if (!isEditing) return;
             onLayoutsChange(allLayouts);
             handleResizeStop();
           }}
