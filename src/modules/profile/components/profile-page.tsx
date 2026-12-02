@@ -105,17 +105,6 @@ const formatDateToString = (date?: Date): string => {
   return `${j.year}/${String(j.month).padStart(2, "0")}/${String(j.day).padStart(2, "0")}`;
 };
 
-const LocationPickerMap = dynamic(
-  () => import("./location-picker-map"),
-  { 
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-80 bg-muted/40 rounded-2xl border border-border/50 flex flex-col items-center justify-center gap-2 animate-pulse">
-        <span className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
-);
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -982,9 +971,6 @@ export function ProfilePage({
     if (!p.maritalStatus?.trim()) {
       return { isValid: false, error: isRtl ? "انتخاب وضعیت تأهل الزامی است." : "Marital status is required.", targetTab: "personal" };
     }
-    if (!p.address?.trim()) {
-      return { isValid: false, error: isRtl ? "وارد کردن آدرس محل سکونت الزامی است." : "Address is required.", targetTab: "personal" };
-    }
 
     // 2. Education Info (Organizational section is strictly read-only)
     const edu = data.education || {};
@@ -1036,12 +1022,14 @@ export function ProfilePage({
         lastNameFa: p.lastNameFa,
         firstName: p.firstName,
         lastName: p.lastName,
+        fatherName: p.fatherNameFa || p.fatherName,
+        fatherNameFa: p.fatherNameFa || p.fatherName,
+        fatherNameEn: p.fatherNameEn,
         phone: p.phone,
         nationalId: p.nationalId,
         birthDate: p.birthDate,
         maritalStatus: p.maritalStatus as any,
         childrenCount: p.childrenCount,
-        address: p.address,
         department: org.department,
         jobTitle: org.role || (org as any).jobTitle,
         company: (user as any)?.company || (org as any)?.company || (isRtl ? "یورو اسلات پارس" : "Euroslot Pars"),
@@ -1121,7 +1109,9 @@ export function ProfilePage({
         lastNameFa: p.lastNameFa,
         firstName: p.firstName,
         lastName: p.lastName,
-        fatherName: p.fatherName,
+        fatherName: p.fatherNameFa || p.fatherName,
+        fatherNameFa: p.fatherNameFa || p.fatherName,
+        fatherNameEn: p.fatherNameEn,
         phone: p.phone,
         nationalId: p.nationalId,
         birthDate: p.birthDate,
@@ -1130,7 +1120,6 @@ export function ProfilePage({
         militaryStatus: p.militaryStatus,
         maritalStatus: p.maritalStatus as any,
         childrenCount: p.childrenCount,
-        address: p.address,
         company: (user as any)?.company || org?.company || (isRtl ? "یورو اسلات پارس" : "Euroslot Pars"),
         companyId: (user as any)?.companyId || org?.companyId || "euroslot",
         status: "pending",
@@ -1574,7 +1563,7 @@ export function ProfilePage({
   const renderPersonalView = () => {
     const PERSONAL_FIELDS = [
       'avatarPhoto', 'avatarInitials', 'picture', 'name', 'fatherName', 'nationalId',
-      'birthDate', 'birthPlace', 'gender', 'militaryStatus', 'maritalStatus', 'childrenCount', 'phone', 'address'
+      'birthDate', 'birthPlace', 'gender', 'militaryStatus', 'maritalStatus', 'childrenCount', 'phone'
     ];
     if (editingField && PERSONAL_FIELDS.includes(editingField)) {
       let title = "";
@@ -1662,17 +1651,50 @@ export function ProfilePage({
           title = t("fields.fatherName");
           description = t("descriptions.personal");
           content = (
-            <div className="space-y-4 max-w-lg">
+            <div className="space-y-5 max-w-lg">
+               {/* Persian Father Name */}
                <div className="space-y-2">
-                 <Label htmlFor="fatherName" className="rtl:text-end block font-medium text-muted-foreground">{t("fields.fatherName")}</Label>
+                 <Label htmlFor="fatherNameFa" className="rtl:text-end block font-medium text-muted-foreground">
+                   {isRtl ? "نام پدر (فارسی)" : "Father's Name (Persian)"}
+                 </Label>
                  <Input 
-                   id="fatherName" 
-                   value={formData.personal.fatherName || ""} 
-                   onChange={(e) => handleChange("personal", "fatherName", e.target.value)} 
-                   className="h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-lg focus-visible:ring-0 focus-visible:border-primary shadow-none rtl:text-end" 
+                   id="fatherNameFa" 
+                   value={formData.personal.fatherNameFa ?? formData.personal.fatherName ?? ""} 
+                   onChange={(e) => {
+                     const val = e.target.value
+                       .replace(/[0-9\u0660-\u0669\u06F0-\u06F9]/g, "")
+                       .replace(/[^\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF\u200C\s]/g, "");
+                     setFormData((prev) => prev ? ({
+                       ...prev,
+                       personal: {
+                         ...prev.personal,
+                         fatherNameFa: val,
+                         fatherName: val,
+                       },
+                     }) : prev);
+                   }} 
+                   className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none rtl:text-end" 
                    dir="rtl"
                    placeholder="مثال: محمدجواد"
                    autoFocus 
+                 />
+               </div>
+
+               {/* English Father Name */}
+               <div className="space-y-2 pt-2 border-t border-border/40">
+                 <Label htmlFor="fatherNameEn" className="rtl:text-end block font-medium text-muted-foreground">
+                   {isRtl ? "نام پدر (انگلیسی)" : "Father's Name (English)"}
+                 </Label>
+                 <Input 
+                   id="fatherNameEn" 
+                   value={formData.personal.fatherNameEn || ""} 
+                   onChange={(e) => {
+                     const val = e.target.value.replace(/[^a-zA-Z\s'-]/g, "");
+                     handleChange("personal", "fatherNameEn", val);
+                   }} 
+                   className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base focus-visible:ring-0 focus-visible:border-primary shadow-none ltr text-start font-sans" 
+                   dir="ltr"
+                   placeholder="e.g. Mohammad Javad"
                  />
                </div>
             </div>
@@ -2090,61 +2112,6 @@ export function ProfilePage({
           );
           break;
         }
-        case 'address':
-          title = t("fields.address");
-          description = t("descriptions.addressEdit");
-          content = (
-            <div className="space-y-6 max-w-2xl">
-              <div className="space-y-2">
-                <Label htmlFor="address" className="rtl:text-end block font-medium text-muted-foreground">
-                  {t("fields.address")}
-                </Label>
-                <Input 
-                  id="address" 
-                  value={formData.personal.address} 
-                  onChange={(e) => handleChange("personal", "address", e.target.value)} 
-                  className="h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-lg focus-visible:ring-0 focus-visible:border-primary shadow-none" 
-                  placeholder={t("actions.searchOnMap")}
-                  autoFocus 
-                />
-              </div>
-
-              {/* Real Interactive Location Picker Map */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="size-4 text-primary" />
-                    <span className="text-xs font-semibold text-foreground/90">
-                      {t("actions.chooseOnMap")}
-                    </span>
-                  </div>
-                  {formData.personal.address && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleChange("personal", "address", "")}
-                      className="h-7 px-2.5 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg gap-1"
-                    >
-                      <Trash className="size-3" />
-                      <span>{t("actions.remove")}</span>
-                    </Button>
-                  )}
-                </div>
-
-                <LocationPickerMap
-                  initialAddress={formData.personal.address}
-                  onLocationSelect={(_lat, _lng, address) => {
-                    handleChange("personal", "address", address);
-                  }}
-                  onRemove={() => {
-                    handleChange("personal", "address", "");
-                  }}
-                />
-              </div>
-            </div>
-          );
-          break;
         case 'maritalStatus':
           title = t("fields.maritalStatus");
           content = (
@@ -2291,7 +2258,16 @@ export function ProfilePage({
                 <span className="text-sm font-medium text-foreground">{t("fields.fatherName")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.personal.fatherName || t("notSet")}</span>
+                <span className="text-sm text-muted-foreground text-start truncate px-2">
+                  {(() => {
+                    const faVal = formData.personal.fatherNameFa || formData.personal.fatherName || "";
+                    const enVal = formData.personal.fatherNameEn || "";
+                    if (isRtl) {
+                      return faVal ? (enVal ? `${faVal} (${enVal})` : faVal) : (enVal || t("notSet"));
+                    }
+                    return enVal ? (faVal ? `${enVal} (${faVal})` : enVal) : (faVal || t("notSet"));
+                  })()}
+                </span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
@@ -2467,22 +2443,6 @@ export function ProfilePage({
                     <span className="hidden sm:inline">{t("fields.phoneUnverified")}</span>
                   </span>
                 )}
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Address */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('address')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <MapPin className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.address")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.personal.address || t("notSet")}</span>
                 <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
@@ -5509,23 +5469,21 @@ export function ProfilePage({
                     <h3 className="text-sm sm:text-base font-bold text-foreground">
                       {isRtl ? "ثبت درخواست تغییر اطلاعات کاربری" : "Profile Change Requests"}
                     </h3>
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs",
-                        hasUnsavedDraft
-                          ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
-                          : hasPendingEditRequest
-                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                      )}
-                    >
-                      {hasUnsavedDraft
-                        ? (isRtl ? "تغییرات پیش‌نویس آماده ارسال" : "Draft Changes Ready")
-                        : hasPendingEditRequest
-                        ? (isRtl ? "درخواست در انتظار بررسی مدیر" : "Pending Manager Approval")
-                        : (isRtl ? "امکان ثبت درخواست بدون محدودیت" : "Unlimited Change Requests")}
-                    </Badge>
+                    {(hasUnsavedDraft || hasPendingEditRequest) && (
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs",
+                          hasUnsavedDraft
+                            ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                        )}
+                      >
+                        {hasUnsavedDraft
+                          ? (isRtl ? "تغییرات پیش‌نویس آماده ارسال" : "Draft Changes Ready")
+                          : (isRtl ? "درخواست در انتظار بررسی مدیر" : "Pending Manager Approval")}
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {hasUnsavedDraft
@@ -5537,8 +5495,8 @@ export function ProfilePage({
                           ? "درخواست قبلی شما در صف بررسی مدیریت است. همچنان می‌توانید تغییرات جدید اعمال کرده و درخواست را بروزرسانی کنید."
                           : "A previous request is awaiting review. You can continue making edits and update the pending request anytime.")
                       : (isRtl
-                          ? "می‌توانید به دفعات نامحدود بخش‌های غیرسازمانی پروفایل را ویرایش کرده و درخواست تغییر بدهید تا پس از تأیید مدیر جایگزین اطلاعات قبلی شود."
-                          : "Edit any non-organizational section freely as many times as needed; updates replace previous records once approved by a manager.")}
+                          ? "بخش‌های غیرسازمانی پروفایل را ویرایش کرده و درخواست تغییر بدهید تا پس از تأیید مدیر جایگزین اطلاعات قبلی شود."
+                          : "Edit any non-organizational section and submit a change request to update your records upon manager approval.")}
                   </p>
                 </div>
               </div>
@@ -5608,12 +5566,6 @@ export function ProfilePage({
               </DialogHeader>
 
               <div className="my-4 p-4 rounded-2xl bg-muted/40 border border-border/50 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "وضعیت درخواست:" : "Request Policy:"}</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                    {isRtl ? "نامحدود (اعمال پس از تأیید مدیر)" : "Unlimited (Applied upon Manager Approval)"}
-                  </span>
-                </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">{isRtl ? "نام و نام خانوادگی:" : "Full Name:"}</span>
                   <span className="font-semibold text-foreground">

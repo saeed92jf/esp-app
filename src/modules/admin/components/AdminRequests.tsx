@@ -2229,31 +2229,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                       </div>
                                     </div>
                                   </div>
-
-                                  {/* Residential Address */}
-                                  <div className="flex flex-col gap-2 sm:col-span-2">
-                                    <Label className="text-xs font-semibold text-foreground">
-                                      {t("addressLabel")}
-                                    </Label>
-                                    <div className="relative">
-                                      <MapPin
-                                        size={18}
-                                        className="absolute start-3.5 top-3.5 text-muted-foreground/60 pointer-events-none"
-                                      />
-                                      <Textarea
-                                        value={reviewData.address || ""}
-                                        onChange={(e) =>
-                                          setReviewData({
-                                            ...reviewData,
-                                            address: e.target.value,
-                                          })
-                                        }
-                                        rows={2}
-                                        placeholder={t("addressPlaceholder")}
-                                        className="ps-10 bg-background border-border/50 rounded-xl text-xs resize-none"
-                                      />
-                                    </div>
-                                  </div>
                                 </div>
                               )}
 

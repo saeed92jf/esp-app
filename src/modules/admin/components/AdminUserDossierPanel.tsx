@@ -317,7 +317,6 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     maritalStatus: u.maritalStatus || raw.maritalStatusFa || "مجرد",
     childrenCount: u.childrenCount ?? raw.dependentsCount ?? 0,
     militaryStatus: resolvedMilitary,
-    address: u.address || "تهران / کارخانه پرند یورواسلات",
 
     // سازمانی
     department: resolvedDept,
@@ -893,12 +892,6 @@ export function AdminUserDossierPanel({
                     </span>
                   )}
                 </div>
-                <div className="space-y-1 sm:col-span-2 lg:col-span-4">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "آدرس محل سکونت" : "Residential Address"}</span>
-                  <span className="font-medium text-foreground">
-                    {user.address || (isRtl ? "تهران / کارخانه پرند یورواسلات" : "Tehran / Parand Factory, Euroslot")}
-                  </span>
-                </div>
               </div>
             ) : (
               /* Edit Mode with Comboboxes */
@@ -1010,14 +1003,6 @@ export function AdminUserDossierPanel({
                       triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                     />
                   )}
-                </div>
-                <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
-                  <Label className="text-xs">{isRtl ? "نشانی کامل" : "Address"}</Label>
-                  <Input
-                    value={formData.address || ""}
-                    onChange={(e) => setFormData((p) => ({ ...p, address: e.target.value }))}
-                    className="h-8.5 text-xs rounded-xl"
-                  />
                 </div>
               </div>
             )}

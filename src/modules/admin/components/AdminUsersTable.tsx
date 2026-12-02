@@ -1250,10 +1250,11 @@ export function AdminUsersTable({
       push(u.employeeId);
       push(raw.personnelCode);
       push(u.nationalId);
+      push(raw.fatherNameFa);
+      push(raw.fatherNameEn);
       push(raw.fatherName);
       push(u.birthDate);
       push(raw.birthPlace);
-      push(u.address);
 
       const female = isUserFemale(u);
       push(raw.gender);
@@ -2180,7 +2181,9 @@ export function AdminUsersTable({
         childrenCount: targetUser.childrenCount ?? 0,
         birthDate: targetUser.birthDate || rawUser.birthDate || "",
         birthPlace: targetUser.birthPlace || rawUser.birthPlace || "",
-        fatherName: targetUser.fatherName || rawUser.fatherName || "",
+        fatherName: targetUser.fatherNameFa || targetUser.fatherName || rawUser.fatherNameFa || rawUser.fatherName || "",
+        fatherNameFa: targetUser.fatherNameFa || targetUser.fatherName || rawUser.fatherNameFa || rawUser.fatherName || "",
+        fatherNameEn: targetUser.fatherNameEn || rawUser.fatherNameEn || "",
         gender: isUserFemale(rawUser) ? "خانم" : (rawUser.gender || "آقا"),
         militaryStatus: isUserFemale(rawUser) ? "عدم شمول (بانوان)" : (rawUser.militaryStatus || rawUser.militaryDuty || "پایان خدمت"),
         joinDate: resolvedJoinDate,

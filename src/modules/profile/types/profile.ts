@@ -16,13 +16,15 @@ export interface PersonalInfo {
   nationalId: string;
   phone: string;
   email: string;
-  address: string;
+  address?: string;
   birthDate: string;
   phoneVerified?: boolean;
   emailVerified?: boolean;
   maritalStatus?: MaritalStatus;
   childrenCount?: number;
   fatherName?: string;
+  fatherNameFa?: string;
+  fatherNameEn?: string;
   birthPlace?: string;
   gender?: 'male' | 'female' | 'other' | string;
   militaryStatus?: string;

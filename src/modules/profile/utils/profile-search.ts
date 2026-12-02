@@ -115,7 +115,10 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
     descriptionEn: "Father's name according to official identity records",
     keywordsFa: ["نام پدر", "پدر", "والد", "شناسنامه"],
     keywordsEn: ["father name", "father's name", "father", "parent"],
-    getValue: (data) => data?.personal?.fatherName,
+    getValue: (data) =>
+      [data?.personal?.fatherNameFa || data?.personal?.fatherName, data?.personal?.fatherNameEn]
+        .filter(Boolean)
+        .join(" | "),
   },
   {
     id: "personal_picture",
@@ -265,21 +268,6 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
     keywordsFa: ["ایمیل", "پست الکترونیک", "رایانامه", "جیمیل", "ایمیل سازمانی", "تأیید ایمیل"],
     keywordsEn: ["email", "mail", "email address", "gmail", "inbox", "verified email"],
     getValue: (data) => data?.personal?.email,
-  },
-  {
-    id: "personal_address",
-    tab: "personal",
-    fieldId: "address",
-    icon: MapPin,
-    titleFa: "آدرس و محل سکونت",
-    titleEn: "Address & Residence",
-    categoryFa: "اطلاعات شخصی",
-    categoryEn: "Personal Information",
-    descriptionFa: "نشانی کامل محل سکونت و موقعیت روی نقشه",
-    descriptionEn: "Full residential home address and map coordinates",
-    keywordsFa: ["آدرس", "نشانی", "منزل", "سکونت", "لوکیشن", "نقشه", "محل زندگی", "شهر", "خیابان", "کد پستی"],
-    keywordsEn: ["address", "home", "residence", "residential", "location", "map", "city", "street", "postal code"],
-    getValue: (data) => data?.personal?.address,
   },
 
   // ───────────────────────────────────────────────

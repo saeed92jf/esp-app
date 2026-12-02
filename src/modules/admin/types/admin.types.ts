@@ -90,7 +90,6 @@ export interface User {
   contractType?: string;
   joinDate?: string;
   birthDate?: string;
-  address?: string;
   insuranceCode?: string;
   insuranceProvider?: string;
   insuranceValidUntil?: string;
@@ -115,6 +114,8 @@ export interface User {
   fieldOfStudy?: string;
   graduationDate?: string;
   fatherName?: string;
+  fatherNameFa?: string;
+  fatherNameEn?: string;
   birthPlace?: string;
   militaryDuty?: string;
   insuranceNumber?: string;
@@ -249,7 +250,6 @@ export interface PendingRequest {
   firstName?: string;
   lastName?: string;
   birthDate?: string;
-  address?: string;
   maritalStatus?: 'single' | 'married' | 'مجرد' | 'متاهل' | string;
   childrenCount?: number;
   phoneVerified?: boolean;
@@ -288,6 +288,8 @@ export interface PendingRequest {
   // Extended Profile & Personnel Fields
   birthPlace?: string;
   fatherName?: string;
+  fatherNameFa?: string;
+  fatherNameEn?: string;
   gender?: string;
   militaryStatus?: string;
   militaryDuty?: string;

@@ -76,18 +76,6 @@ import {
   UNIVERSITY_DEFINITIONS,
 } from "../data/education-options";
 
-const LocationPickerMap = dynamic(
-  () => import("./location-picker-map"),
-  { 
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-64 bg-muted/40 rounded-xl border border-border/50 flex flex-col items-center justify-center gap-2 animate-pulse">
-        <span className="size-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
-);
-
 interface PersonnelFormProps {
   initialData: UserProfile;
   onSave: (data: UserProfile) => void;
@@ -102,7 +90,6 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
   const { user } = useAuth();
 
   const [formData, setFormData] = useState<UserProfile>(initialData);
-  const [showMap, setShowMap] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // OTP Verification Modal state
@@ -758,44 +745,6 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
                 </Button>
               </div>
             </div>
-          </div>
-
-          {/* Address & Map */}
-          <div className="space-y-1.5 sm:col-span-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="address" className="text-xs sm:text-sm font-semibold">
-                {t("personnelForm.addressLabel")}
-              </Label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowMap(!showMap)}
-                className="h-7 text-xs text-primary gap-1 px-2 font-medium"
-              >
-                <MapPin className="size-3.5" />
-                <span>{showMap ? t("personnelForm.closeMap") : t("personnelForm.openMap")}</span>
-              </Button>
-            </div>
-            <Input
-              id="address"
-              value={formData.personal.address}
-              onChange={(e) => handleFieldChange("personal", "address", e.target.value)}
-              placeholder={t("personnelForm.addressPlaceholder")}
-              className="h-10 text-sm"
-            />
-
-            {showMap && (
-              <div className="pt-2 animate-in fade-in duration-300">
-                <LocationPickerMap
-                  initialAddress={formData.personal.address}
-                  onLocationSelect={(_lat, _lng, address) => {
-                    handleFieldChange("personal", "address", address);
-                  }}
-                  onRemove={() => handleFieldChange("personal", "address", "")}
-                />
-              </div>
-            )}
           </div>
 
         </div>
