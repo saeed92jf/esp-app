@@ -838,14 +838,17 @@ h1, h2, h3, h4, h5, h6 {
   background: none !important;
 }
 
-/* Smooth react-grid-layout transitions: only animate transform to eliminate bounce/lag on container resize */
+/* Smooth react-grid-layout transitions: no bounce/lag in view mode; smooth transform only while editing */
 .react-grid-layout {
   transition: none !important;
 }
 .react-grid-item {
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: none !important;
 }
-.react-grid-item.cssTransforms {
+.esp-rgl-grid.esp-rgl-editing .react-grid-item {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.esp-rgl-grid.esp-rgl-editing .react-grid-item.cssTransforms {
   transition-property: transform !important;
 }
 .react-grid-placeholder {

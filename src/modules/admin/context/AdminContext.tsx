@@ -4,6 +4,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useMemo,
   useCallback,
@@ -154,191 +155,212 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return NAVIGATION.filter((n) => n.id !== "main" && n.id !== "dashboard");
   }, []);
 
-  // Fetch admin users & requests
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
+  const fetchPromiseRef = useRef<Promise<void> | null>(null);
+  const lastInitialFetchKeyRef = useRef<string | null>(null);
+
+  // Fetch admin users & requests (deduplicated against concurrent mount triggers)
   const fetchData = useCallback(async () => {
-    setLoading(true);
-    setIsRetrying(true);
-    setConnectionError(null);
-    try {
-      const [u, r] = await Promise.all([
-        api.admin.getUsers({ limit: 2000 }),
-        api.admin.getPendingRequests(),
-      ]);
-      let userList: User[] = (u || []).filter(
-        (item) =>
-          ![
-            "u-rezaei",
-            "u-mohammadi",
-            "u-karimi",
-            "u-nouri",
-            "u-moradi",
-            "u-req-1",
-          ].includes(item.id)
-      );
-
-      // If currentUser is logged in, ensure the authenticated administrator is in userList
-      if (currentUser) {
-        const adminEmail = currentUser.email?.toLowerCase();
-        const adminName =
-          currentUser.fullNameFa ||
-          currentUser.name ||
-          currentUser.fullName ||
-          "سعید جلیلی فرد";
-        const assignedRole: UserRole =
-          currentUser.role === "superadmin"
-            ? "superadmin"
-            : (currentUser.role as UserRole) || "admin";
-
-        const foundIdx = userList.findIndex((item) => {
-          if (currentUser.id && item.id === currentUser.id) return true;
-          if (adminEmail && item.email?.toLowerCase() === adminEmail) return true;
-          return false;
-        });
-
-        if (foundIdx === -1) {
-          const adminAsUser: User = {
-            id: currentUser.id || "u-saeed",
-            name: adminName,
-            firstNameFa: currentUser.fullNameFa?.split(" ")[0] || "سعید",
-            lastNameFa:
-              currentUser.fullNameFa?.split(" ").slice(1).join(" ") ||
-              "جلیلی فرد",
-            firstName: currentUser.fullName?.split(" ")[0] || "Saeed",
-            lastName:
-              currentUser.fullName?.split(" ").slice(1).join(" ") ||
-              "Jalili Fard",
-            email: currentUser.email || "",
-            role: assignedRole,
-            status: "online",
-            accountStatus: "active",
-            avatar: currentUser.avatar,
-            avatarColor: currentUser.avatarColor,
-            avatarBgColor: currentUser.avatarBgColor || currentUser.avatarColor,
-            avatarMode: currentUser.avatarMode || "photo",
-            primaryColor: currentUser.primaryColor || "red",
-            phone: currentUser.mobile || "09123456789",
-            nationalId: "",
-            department: "engineering",
-            jobTitle: isRtl ? "سوپر ادمین / مالک سیستم" : "Super Administrator",
-            company: isRtl ? "یورو اسلات پارس" : "Euroslot Pars",
-            companyId: "euroslot",
-            joinedAt: new Date().toISOString(),
-            daysInCompany: 120,
-            doneProjects: 14,
-            salary: 450000000,
-            hasOvertime: true,
-            maxOvertimeHours: 40,
-            monthlyBonusType: "cash",
-            monthlyBonusAmount: 35000000,
-            monthlyBonusTitle: isRtl
-              ? "پاداش مدیریت و راهبری سیستم"
-              : "System Leadership Bonus",
-            monthlyBonuses: [],
-            score: 95,
-            age: 34,
-            maritalStatus: "single",
-            childrenCount: 0,
-            insuranceType: "complementary",
-            educationDegree: "master",
-            educationField: isRtl
-              ? "مهندسی نرم‌افزار / مکانیک"
-              : "Software & Mechanical Engineering",
-            skills: [
-              { name: "System Architecture", rate: 95 },
-              { name: "Fullstack Engineering", rate: 90 },
-              { name: "Security & Dual-Gate Access", rate: 90 },
-              { name: "Industrial ERP & P&ID", rate: 85 },
-            ],
-            workingFormat: { office: 60, factory: 20, mission: 10, leave: 10 },
-            modulesAccess: [],
-            recentActivities: [],
-            checklists: [],
-            isProfileCompleted: true,
-            adminApproved: true,
-            managerApproved: true,
-            documents: [],
-            subordinates: [],
-          };
-          userList = [adminAsUser, ...userList];
-        } else {
-          userList[foundIdx] = {
-            ...userList[foundIdx],
-            name: adminName,
-            status: "online",
-            isOnline: true,
-            avatar: currentUser.avatar || userList[foundIdx].avatar,
-            avatarColor:
-              currentUser.avatarColor || userList[foundIdx].avatarColor,
-            primaryColor:
-              currentUser.primaryColor || userList[foundIdx].primaryColor,
-          };
-        }
-      }
-
-      // Strict unique user deduplication by canonical user.id
-      const seenIds = new Set<string>();
-      userList = userList.filter((item) => {
-        if (!item || !item.id) return false;
-        const idKey = item.id.toLowerCase().trim();
-        if (seenIds.has(idKey)) return false;
-        seenIds.add(idKey);
-        return true;
-      });
-
-      setUsers(userList);
-      if (userList.length > 0) {
-        setSelectedUser((prev) => {
-          if (prev) {
-            const found = userList.find((u) => u.id === prev.id);
-            if (found) return found;
-          }
-          const adminUser = currentUser
-            ? userList.find(
-                (item) =>
-                  (currentUser.email &&
-                    item.email?.toLowerCase() ===
-                      currentUser.email.toLowerCase()) ||
-                  item.id === currentUser.id
-              )
-            : null;
-          return adminUser || userList[0];
-        });
-      } else {
-        setSelectedUser(null);
-      }
-      setRequests(r || []);
-      setConnectionError(null);
-    } catch (err) {
-      console.error("Admin dashboard fetch error:", err);
-      const apiErr = toApiError(err);
-      setConnectionError({
-        code: apiErr.code,
-        message: apiErr.message,
-        status: apiErr.status,
-        timestamp: new Date(),
-        endpoint: BACKEND_URL,
-      });
-      toast.error(apiErr.message);
-    } finally {
-      setLoading(false);
-      setIsRetrying(false);
+    if (fetchPromiseRef.current) {
+      return fetchPromiseRef.current;
     }
-  }, [currentUser, isRtl]);
 
-  // Initial load
+    const activeCurrentUser = currentUserRef.current;
+    const run = (async () => {
+      setLoading(true);
+      setIsRetrying(true);
+      setConnectionError(null);
+      try {
+        const [u, r] = await Promise.all([
+          api.admin.getUsers({ limit: 2000 }),
+          api.admin.getPendingRequests(),
+        ]);
+        let userList: User[] = (u || []).filter(
+          (item) =>
+            ![
+              "u-rezaei",
+              "u-mohammadi",
+              "u-karimi",
+              "u-nouri",
+              "u-moradi",
+              "u-req-1",
+            ].includes(item.id)
+        );
+
+        // If currentUser is logged in, ensure the authenticated administrator is in userList
+        if (activeCurrentUser) {
+          const adminEmail = activeCurrentUser.email?.toLowerCase();
+          const adminName =
+            activeCurrentUser.fullNameFa ||
+            activeCurrentUser.name ||
+            activeCurrentUser.fullName ||
+            "سعید جلیلی فرد";
+          const assignedRole: UserRole =
+            activeCurrentUser.role === "superadmin"
+              ? "superadmin"
+              : (activeCurrentUser.role as UserRole) || "admin";
+
+          const foundIdx = userList.findIndex((item) => {
+            if (activeCurrentUser.id && item.id === activeCurrentUser.id) return true;
+            if (adminEmail && item.email?.toLowerCase() === adminEmail) return true;
+            return false;
+          });
+
+          if (foundIdx === -1) {
+            const adminAsUser: User = {
+              id: activeCurrentUser.id || "u-saeed",
+              name: adminName,
+              firstNameFa: activeCurrentUser.fullNameFa?.split(" ")[0] || "سعید",
+              lastNameFa:
+                activeCurrentUser.fullNameFa?.split(" ").slice(1).join(" ") ||
+                "جلیلی فرد",
+              firstName: activeCurrentUser.fullName?.split(" ")[0] || "Saeed",
+              lastName:
+                activeCurrentUser.fullName?.split(" ").slice(1).join(" ") ||
+                "Jalili Fard",
+              email: activeCurrentUser.email || "",
+              role: assignedRole,
+              status: "online",
+              accountStatus: "active",
+              avatar: activeCurrentUser.avatar,
+              avatarColor: activeCurrentUser.avatarColor,
+              avatarBgColor: activeCurrentUser.avatarBgColor || activeCurrentUser.avatarColor,
+              avatarMode: activeCurrentUser.avatarMode || "photo",
+              primaryColor: activeCurrentUser.primaryColor || "red",
+              phone: activeCurrentUser.mobile || "09123456789",
+              nationalId: "",
+              department: "engineering",
+              jobTitle: isRtl ? "سوپر ادمین / مالک سیستم" : "Super Administrator",
+              company: isRtl ? "یورو اسلات پارس" : "Euroslot Pars",
+              companyId: "euroslot",
+              joinedAt: new Date().toISOString(),
+              daysInCompany: 120,
+              doneProjects: 14,
+              salary: 450000000,
+              hasOvertime: true,
+              maxOvertimeHours: 40,
+              monthlyBonusType: "cash",
+              monthlyBonusAmount: 35000000,
+              monthlyBonusTitle: isRtl
+                ? "پاداش مدیریت و راهبری سیستم"
+                : "System Leadership Bonus",
+              monthlyBonuses: [],
+              score: 95,
+              age: 34,
+              maritalStatus: "single",
+              childrenCount: 0,
+              insuranceType: "complementary",
+              educationDegree: "master",
+              educationField: isRtl
+                ? "مهندسی نرم‌افزار / مکانیک"
+                : "Software & Mechanical Engineering",
+              skills: [
+                { name: "System Architecture", rate: 95 },
+                { name: "Fullstack Engineering", rate: 90 },
+                { name: "Security & Dual-Gate Access", rate: 90 },
+                { name: "Industrial ERP & P&ID", rate: 85 },
+              ],
+              workingFormat: { office: 60, factory: 20, mission: 10, leave: 10 },
+              modulesAccess: [],
+              recentActivities: [],
+              checklists: [],
+              isProfileCompleted: true,
+              adminApproved: true,
+              managerApproved: true,
+              documents: [],
+              subordinates: [],
+            };
+            userList = [adminAsUser, ...userList];
+          } else {
+            userList[foundIdx] = {
+              ...userList[foundIdx],
+              name: adminName,
+              status: "online",
+              isOnline: true,
+              avatar: activeCurrentUser.avatar || userList[foundIdx].avatar,
+              avatarColor:
+                activeCurrentUser.avatarColor || userList[foundIdx].avatarColor,
+              primaryColor:
+                activeCurrentUser.primaryColor || userList[foundIdx].primaryColor,
+            };
+          }
+        }
+
+        // Strict unique user deduplication by canonical user.id
+        const seenIds = new Set<string>();
+        userList = userList.filter((item) => {
+          if (!item || !item.id) return false;
+          const idKey = item.id.toLowerCase().trim();
+          if (seenIds.has(idKey)) return false;
+          seenIds.add(idKey);
+          return true;
+        });
+
+        setUsers(userList);
+        if (userList.length > 0) {
+          setSelectedUser((prev) => {
+            if (prev) {
+              const found = userList.find((u) => u.id === prev.id);
+              if (found) return found;
+            }
+            const adminUser = activeCurrentUser
+              ? userList.find(
+                  (item) =>
+                    (activeCurrentUser.email &&
+                      item.email?.toLowerCase() ===
+                        activeCurrentUser.email.toLowerCase()) ||
+                    item.id === activeCurrentUser.id
+                )
+              : null;
+            return adminUser || userList[0];
+          });
+        } else {
+          setSelectedUser(null);
+        }
+        setRequests(r || []);
+        setConnectionError(null);
+      } catch (err) {
+        console.error("Admin dashboard fetch error:", err);
+        const apiErr = toApiError(err);
+        setConnectionError({
+          code: apiErr.code,
+          message: apiErr.message,
+          status: apiErr.status,
+          timestamp: new Date(),
+          endpoint: BACKEND_URL,
+        });
+        toast.error(apiErr.message);
+      } finally {
+        setLoading(false);
+        setIsRetrying(false);
+        fetchPromiseRef.current = null;
+      }
+    })();
+
+    fetchPromiseRef.current = run;
+    return run;
+  }, [isRtl]);
+
+  // Initial load (only re-run if user ID or locale changes, never on auth object ref churn)
+  const currentUserId = currentUser?.id || "";
   useEffect(() => {
+    const fetchKey = `${currentUserId}:${isRtl ? "fa" : "en"}`;
+    if (lastInitialFetchKeyRef.current === fetchKey) return;
+    lastInitialFetchKeyRef.current = fetchKey;
     fetchData();
-  }, [fetchData]);
+  }, [currentUserId, isRtl, fetchData]);
 
   // Real-time presence poller
   useEffect(() => {
     const isCurrentMatch = (u?: { id?: string; email?: string } | null) => {
-      if (!u || !currentUser) return false;
-      if (u.id && currentUser.id && u.id.toLowerCase() === currentUser.id.toLowerCase()) return true;
+      const cu = currentUserRef.current;
+      if (!u || !cu) return false;
+      if (u.id && cu.id && u.id.toLowerCase() === cu.id.toLowerCase()) return true;
       if (
         u.email &&
-        currentUser.email &&
-        u.email.toLowerCase() === currentUser.email.toLowerCase()
+        cu.email &&
+        u.email.toLowerCase() === cu.email.toLowerCase()
       )
         return true;
       return false;
@@ -407,7 +429,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       clearInterval(timer);
       clearTimeout(initTimer);
     };
-  }, [currentUser]);
+  }, [currentUserId]);
 
   // Actions
   const handleToggleModuleAccess = useCallback(

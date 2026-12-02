@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
@@ -164,7 +164,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
   const gridWrapperRef = useRef<HTMLDivElement | null>(null);
   const [dynamicRowHeight, setDynamicRowHeight] = useState<number>(52);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = gridWrapperRef.current;
     if (!el) return;
     const updateHeight = () => {

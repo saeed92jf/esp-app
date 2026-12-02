@@ -93,6 +93,38 @@ const useAuthStore = create<AuthState>((set) => ({
   }),
 }));
 
+let authInitDispatched = false;
+let inFlightAuthMe: Promise<User | null> | null = null;
+let permissionSyncConsumers = 0;
+let permissionSyncTimer: ReturnType<typeof setInterval> | null = null;
+let permissionSyncListenersAttached = false;
+let lastPermissionSyncMs = 0;
+let onGlobalVisibilityChange: (() => void) | null = null;
+let onGlobalWindowFocus: (() => void) | null = null;
+
+function fetchMeDeduped(): Promise<User | null> {
+  if (!inFlightAuthMe) {
+    inFlightAuthMe = api.auth.me().finally(() => {
+      inFlightAuthMe = null;
+    });
+  }
+  return inFlightAuthMe;
+}
+
+function hasMeaningfulUserDiff(a: User | null, b: User | null): boolean {
+  if (!a || !b) return a !== b;
+  return (
+    a.id !== b.id ||
+    a.role !== b.role ||
+    a.email !== b.email ||
+    a.name !== b.name ||
+    a.fullNameFa !== b.fullNameFa ||
+    a.avatar !== b.avatar ||
+    a.primaryColor !== b.primaryColor ||
+    JSON.stringify(a.modulesAccess || []) !== JSON.stringify(b.modulesAccess || [])
+  );
+}
+
 export function useAuth() {
   const store = useAuthStore();
   const { setColor } = usePrimaryColor();
@@ -105,32 +137,40 @@ export function useAuth() {
   }, [store.user?.primaryColor, setColor]);
 
   useEffect(() => {
-    // Only re-validate once per page load
-    if (store.hydrated) {
+    // Only initialize once across all mounted useAuth() consumers
+    if (store.hydrated || authInitDispatched) {
       return;
     }
+    authInitDispatched = true;
+
+    const currentStore = useAuthStore.getState();
 
     // Immediately hydrate cached user from localStorage on client mount
-    const cached = getInitialUser();
+    const cached = currentStore.user || getInitialUser();
     if (cached) {
-      store.setUser(cached);
-      store.setLoading(false);
-      store.setHydrated(true);
+      if (!currentStore.user) {
+        currentStore.setUser(cached);
+      }
+      currentStore.setLoading(false);
+      currentStore.setHydrated(true);
       if (cached.primaryColor) {
         setColor(cached.primaryColor as any);
       }
-    }
 
-    if (store.user) {
-      // Re-validate in background with /users/me without flashing
+      // Re-validate once in background with /users/me without flashing or replacing unchanged object refs
       const token = typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
       if (token) {
-        api.auth.me().then((freshUser) => {
+        fetchMeDeduped().then((freshUser) => {
           if (freshUser) {
-            const preferredColor = (typeof window !== "undefined" ? localStorage.getItem('esp-global-primary-color') : null) || freshUser.primaryColor;
+            const preferredColor =
+              (typeof window !== "undefined" ? localStorage.getItem('esp-global-primary-color') : null) ||
+              freshUser.primaryColor;
             const mergedUser = { ...freshUser, primaryColor: preferredColor || freshUser.primaryColor };
             localStorage.setItem(AUTH_USER_KEY, JSON.stringify(mergedUser));
-            store.setUser(mergedUser);
+            const latest = useAuthStore.getState().user;
+            if (hasMeaningfulUserDiff(latest, mergedUser)) {
+              useAuthStore.getState().setUser(mergedUser);
+            }
             if (preferredColor) setColor(preferredColor as any);
           }
         }).catch(() => {
@@ -139,13 +179,13 @@ export function useAuth() {
       }
       return;
     }
-    
+
     const initAuth = async () => {
       try {
         const token = getAuthToken();
         if (token) {
           try {
-            const user = await api.auth.me();
+            const user = await fetchMeDeduped();
             if (user) {
               if (typeof window !== "undefined") {
                 localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
@@ -153,7 +193,7 @@ export function useAuth() {
               if (user.primaryColor) {
                 setColor(user.primaryColor as any);
               }
-              store.setUser(user);
+              useAuthStore.getState().setUser(user);
               return;
             }
           } catch (err: any) {
@@ -162,10 +202,10 @@ export function useAuth() {
               const raw = localStorage.getItem(AUTH_USER_KEY);
               if (raw) {
                 try {
-                  const cached = JSON.parse(raw) as User;
-                  if (cached && (cached.email || cached.fullName || cached.name)) {
-                    store.setUser(cached);
-                    if (cached.primaryColor) setColor(cached.primaryColor as any);
+                  const cachedUser = JSON.parse(raw) as User;
+                  if (cachedUser && (cachedUser.email || cachedUser.fullName || cachedUser.name)) {
+                    useAuthStore.getState().setUser(cachedUser);
+                    if (cachedUser.primaryColor) setColor(cachedUser.primaryColor as any);
                     return;
                   }
                 } catch {}
@@ -174,7 +214,7 @@ export function useAuth() {
 
             if (err?.status === 401 || err?.code === "UNAUTHORIZED" || err?.code === "MISSING_TOKEN") {
               removeAuthToken();
-              store.setUser(null);
+              useAuthStore.getState().setUser(null);
               setColor(DEFAULT_PRIMARY_COLOR);
               return;
             }
@@ -185,55 +225,82 @@ export function useAuth() {
         // Wipe any orphaned cached user data immediately.
         removeAuthToken();
 
-        store.setUser(null);
+        useAuthStore.getState().setUser(null);
         setColor(DEFAULT_PRIMARY_COLOR);
       } catch {
-        store.setUser(null);
+        useAuthStore.getState().setUser(null);
       } finally {
-        store.setLoading(false);
-        store.setHydrated(true);
+        useAuthStore.getState().setLoading(false);
+        useAuthStore.getState().setHydrated(true);
       }
     };
 
     initAuth();
-  }, [store.hydrated, store.user, setColor]);
+  }, [store.hydrated, setColor]);
 
-  // Real-time background sync: updates permissions & module access live when admin toggles access
+  // Singleton background sync: updates permissions & module access without N-consumer fan-out
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    permissionSyncConsumers += 1;
+
     const syncPermissions = async () => {
+      const now = Date.now();
+      if (now - lastPermissionSyncMs < 10000) return;
+      const latestUser = useAuthStore.getState().user;
+      if (!latestUser) return;
       const token = localStorage.getItem(AUTH_TOKEN_KEY);
       if (!token) return;
+      lastPermissionSyncMs = now;
       try {
-        const freshUser = await api.auth.me();
-        if (freshUser && store.user) {
-          const oldMods = JSON.stringify(store.user.modulesAccess || []);
+        const freshUser = await fetchMeDeduped();
+        const current = useAuthStore.getState().user;
+        if (freshUser && current) {
+          const oldMods = JSON.stringify(current.modulesAccess || []);
           const newMods = JSON.stringify(freshUser.modulesAccess || []);
-          const roleChanged = freshUser.role !== store.user.role;
+          const roleChanged = freshUser.role !== current.role;
           if (oldMods !== newMods || roleChanged) {
             const preferredColor = localStorage.getItem("esp-global-primary-color") || freshUser.primaryColor;
             const merged = { ...freshUser, primaryColor: preferredColor || freshUser.primaryColor };
             localStorage.setItem(AUTH_USER_KEY, JSON.stringify(merged));
-            store.setUser(merged);
+            useAuthStore.getState().setUser(merged);
           }
         }
       } catch {}
     };
 
-    const interval = setInterval(syncPermissions, 10000);
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") syncPermissions();
-    };
-    window.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", syncPermissions);
+    if (!permissionSyncListenersAttached) {
+      permissionSyncListenersAttached = true;
+      permissionSyncTimer = setInterval(syncPermissions, 15000);
+      onGlobalVisibilityChange = () => {
+        if (document.visibilityState === "visible") syncPermissions();
+      };
+      onGlobalWindowFocus = () => {
+        syncPermissions();
+      };
+      window.addEventListener("visibilitychange", onGlobalVisibilityChange);
+      window.addEventListener("focus", onGlobalWindowFocus);
+    }
 
     return () => {
-      clearInterval(interval);
-      window.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("focus", syncPermissions);
+      permissionSyncConsumers = Math.max(0, permissionSyncConsumers - 1);
+      if (permissionSyncConsumers === 0 && permissionSyncListenersAttached) {
+        permissionSyncListenersAttached = false;
+        if (permissionSyncTimer) {
+          clearInterval(permissionSyncTimer);
+          permissionSyncTimer = null;
+        }
+        if (onGlobalVisibilityChange) {
+          window.removeEventListener("visibilitychange", onGlobalVisibilityChange);
+          onGlobalVisibilityChange = null;
+        }
+        if (onGlobalWindowFocus) {
+          window.removeEventListener("focus", onGlobalWindowFocus);
+          onGlobalWindowFocus = null;
+        }
+      }
     };
-  }, [store.user]);
+  }, []);
 
   // Synchronize auth tokens between localStorage and cookies on mount
   useEffect(() => {

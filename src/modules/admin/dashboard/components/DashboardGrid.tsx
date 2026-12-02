@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useMemo } from "react";
 import {
-  ResponsiveGridLayout,
+  GridLayout,
+  findOrGenerateResponsiveLayout,
+  getBreakpointFromWidth,
   useContainerWidth,
   verticalCompactor,
+  type Layout,
   type ResponsiveLayouts,
 } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
+import { cn } from "@/lib/utils";
 import {
   DASHBOARD_BREAKPOINTS,
   DASHBOARD_COLS,
@@ -49,8 +53,56 @@ export function DashboardGrid({
   labels,
 }: DashboardGridProps) {
   const { width, containerRef, mounted } = useContainerWidth({
-    initialWidth: 1200,
+    measureBeforeMount: true,
   });
+
+  const breakpoint = useMemo(
+    () => getBreakpointFromWidth(DASHBOARD_BREAKPOINTS, width) as DashboardBreakpoint,
+    [width]
+  );
+  const cols = DASHBOARD_COLS[breakpoint];
+
+  const activeLayout = useMemo(() => {
+    const bpLayout = layouts[breakpoint];
+    if (bpLayout && bpLayout.length > 0) {
+      return bpLayout;
+    }
+    return findOrGenerateResponsiveLayout(
+      layouts,
+      DASHBOARD_BREAKPOINTS,
+      breakpoint,
+      breakpoint,
+      cols,
+      verticalCompactor
+    );
+  }, [layouts, breakpoint, cols]);
+
+  const gridConfig = useMemo(
+    () => ({
+      cols,
+      rowHeight,
+      margin: [margin[0], margin[1]] as [number, number],
+      containerPadding: [0, 0] as [number, number],
+    }),
+    [cols, rowHeight, margin]
+  );
+
+  const dragConfig = useMemo(
+    () => ({
+      enabled: isEditing,
+      handle: ".esp-rgl-drag-handle",
+      cancel: "button, a, input, select, textarea, .esp-rgl-no-drag",
+    }),
+    [isEditing]
+  );
+
+  const resizeConfig = useMemo(
+    () => ({
+      enabled: isEditing,
+      handles: ["se", "e", "s"] as Array<"se" | "e" | "s">,
+    }),
+    [isEditing]
+  );
 
   const handleResizeStop = useCallback(() => {
     requestAnimationFrame(() => {
@@ -58,35 +110,32 @@ export function DashboardGrid({
     });
   }, []);
 
+  const handleLayoutChange = useCallback(
+    (nextBpLayout: Layout) => {
+      if (!isEditing) return;
+      onLayoutsChange({
+        ...layouts,
+        [breakpoint]: nextBpLayout,
+      });
+      handleResizeStop();
+    },
+    [isEditing, layouts, breakpoint, onLayoutsChange, handleResizeStop]
+  );
+
   return (
     <div ref={containerRef} dir="ltr" className="w-full min-w-0">
-      {mounted && (
-        <ResponsiveGridLayout<DashboardBreakpoint>
+      {mounted && width > 0 && (
+        <GridLayout
           width={width}
-          breakpoints={DASHBOARD_BREAKPOINTS}
-          cols={DASHBOARD_COLS}
-          layouts={layouts}
-          rowHeight={rowHeight}
-          margin={margin}
-          containerPadding={[0, 0]}
+          gridConfig={gridConfig}
+          layout={activeLayout}
           compactor={verticalCompactor}
-          dragConfig={{
-            enabled: isEditing,
-            handle: ".esp-rgl-drag-handle",
-            cancel: "button, a, input, select, textarea, .esp-rgl-no-drag",
-          }}
-          resizeConfig={{
-            enabled: isEditing,
-            handles: ["se", "e", "s"],
-          }}
-          onLayoutChange={(_current, allLayouts) => {
-            if (!isEditing) return;
-            onLayoutsChange(allLayouts);
-            handleResizeStop();
-          }}
+          dragConfig={dragConfig}
+          resizeConfig={resizeConfig}
+          onLayoutChange={handleLayoutChange}
           onResize={handleResizeStop}
           onResizeStop={handleResizeStop}
-          className="esp-rgl-grid"
+          className={cn("esp-rgl-grid", isEditing && "esp-rgl-editing")}
         >
           {activeWidgets.map((widget) => (
             <div key={widget.id} className="min-w-0 min-h-0">
@@ -102,7 +151,7 @@ export function DashboardGrid({
               </DashboardWidget>
             </div>
           ))}
-        </ResponsiveGridLayout>
+        </GridLayout>
       )}
     </div>
   );
