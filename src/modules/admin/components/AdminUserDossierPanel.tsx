@@ -8,7 +8,6 @@ import {
   FileText,
   HeartPulse,
   GraduationCap,
-  ShieldCheck,
   Building2,
   MapPin,
   Phone,
@@ -67,7 +66,6 @@ import {
 import {
   ESP_DEPARTMENTS,
   ESP_LOCATIONS,
-  ESP_ROLES,
   ESP_EMPLOYMENT_STATUSES,
   ESP_CONTRACT_TYPES,
   ESP_DEGREES,
@@ -86,8 +84,7 @@ export type DossierCategory =
   | "organizational"
   | "contract"
   | "insurance"
-  | "education"
-  | "system";
+  | "education";
 
 export interface AdminUserDossierPanelProps {
   user: User;
@@ -680,14 +677,13 @@ export function AdminUserDossierPanel({
     }
   };
 
-  // 6 Categorized Tabs Configuration with Icons
+  // 5 Categorized Tabs Configuration with Icons
   const CATEGORIES = [
     { id: "personal" as const, labelFa: "هویتی و فردی", labelEn: "Personal", icon: UserCircle2, color: "text-blue-600 dark:text-blue-400" },
     { id: "organizational" as const, labelFa: "سازمانی و شغلی", labelEn: "Organizational", icon: Briefcase, color: "text-emerald-600 dark:text-emerald-400" },
     { id: "contract" as const, labelFa: "قرارداد و همکاری", labelEn: "Contract & Status", icon: FileText, color: "text-amber-600 dark:text-amber-400" },
     { id: "insurance" as const, labelFa: "بیمه و درمان", labelEn: "Insurance", icon: HeartPulse, color: "text-rose-600 dark:text-rose-400" },
     { id: "education" as const, labelFa: "تحصیلات و سوابق", labelEn: "Education", icon: GraduationCap, color: "text-purple-600 dark:text-purple-400" },
-    { id: "system" as const, labelFa: "سیستم و دسترسی", labelEn: "System & Roles", icon: ShieldCheck, color: "text-indigo-600 dark:text-indigo-400" },
   ];
 
   return (
@@ -1349,68 +1345,6 @@ export function AdminUserDossierPanel({
                     allowClear={false}
                     size="sm"
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ══════════════ TAB 6: SYSTEM & ACCESS / سیستم و دسترسی ══════════════ */}
-        {activeTab === "system" && (
-          <div>
-            {!isEditing ? (
-              /* View Mode */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "نقش سیستمی در پلتفرم" : "System Role"}</span>
-                  <Badge variant="secondary" className="font-bold text-xs bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25">
-                    {getLocalizedSystemRole(user.role, locale)}
-                  </Badge>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</span>
-                  {(() => {
-                    const emailInfo = formatCorporateEmailDisplay(user.email, isRtl);
-                    return (
-                      <span
-                        className={cn(
-                          "font-mono text-xs select-all",
-                          emailInfo.isPlaceholder ? "text-muted-foreground/70 italic" : "text-foreground font-semibold"
-                        )}
-                        dir="ltr"
-                      >
-                        {emailInfo.displayText}
-                      </span>
-                    );
-                  })()}
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "رمز عبور سامانه" : "Password Status"}</span>
-                  <span className="font-mono text-xs text-muted-foreground">••••••••••••</span>
-                </div>
-              </div>
-            ) : (
-              /* Edit Mode with Comboboxes */
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{isRtl ? "نقش کاربری" : "Role"}</Label>
-                  <Combobox
-                    options={toComboboxOptions(ESP_ROLES, isRtl)}
-                    value={formData.role || "engineer"}
-                    onChange={(val) => setFormData((p) => ({ ...p, role: val as any }))}
-                    allowClear={false}
-                    size="sm"
-                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
-                  />
-                </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label className="text-xs">{isRtl ? "ایمیل سازمانی" : "Email"}</Label>
-                  <Input
-                    value={formData.email || ""}
-                    onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
-                    dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono text-start"
                   />
                 </div>
               </div>
