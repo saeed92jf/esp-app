@@ -927,7 +927,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
       };
       await api.admin.updateRequest(reviewData.id, dataToSave);
 
-      if (reviewData.userId) {
+      if (reviewData.userId && reviewData.requestType !== "edit_profile") {
         try {
           await api.admin.updateUser(reviewData.userId, dataToSave as any);
         } catch (uErr) {
@@ -935,9 +935,21 @@ ${req.description || "بدون توضیحات تکمیلی"}
         }
       }
 
+      const existingTargetUser = users?.find(
+        (u) =>
+          (reviewData.userId && u.id === reviewData.userId) ||
+          (reviewData.email && u.email?.toLowerCase() === reviewData.email.toLowerCase())
+      );
+
       const res = await api.admin.approveManager(reviewData.id, {
-        role: reviewData.role || "user",
-        modulesAccess: dataToSave.modulesAccess,
+        role:
+          reviewData.requestType === "edit_profile"
+            ? existingTargetUser?.role || reviewData.role || "user"
+            : reviewData.role || "user",
+        modulesAccess:
+          reviewData.requestType === "edit_profile"
+            ? existingTargetUser?.modulesAccess ?? dataToSave.modulesAccess
+            : dataToSave.modulesAccess,
         requestData: dataToSave,
       });
 

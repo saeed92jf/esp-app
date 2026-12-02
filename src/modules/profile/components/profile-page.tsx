@@ -150,16 +150,15 @@ import { validateSheba, normalizeSheba, formatSheba, getShebaDigits } from "@/ut
 import { User as UserPh, Ghost as GhostPh, Sparkle as SparklePh, Smiley as SmileyPh, Heart as HeartPh, Palette as PalettePh } from "@phosphor-icons/react";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { SettingsSection } from "@/components/layout/settings-section";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
-import { useTheme } from "next-themes";
-import { usePrimaryColor } from "@/hooks/use-primary-color";
-import { PRIMARY_COLORS, type PrimaryColorId } from "@/config/settings";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getRoleGradient, getRoleGlowHover } from "@/lib/role-avatar";
+import { AvatarCropEditor } from "./avatar-crop-editor";
+import { resolveOrganizationDepartment, resolveOrganizationRole } from "@/config/organization";
+import { profileService } from "../services/profile.service";
 import {
   Tooltip,
   TooltipContent,
@@ -342,7 +341,7 @@ export function ProfilePage({
   const { profile, isLoading, isError, updateProfile, isUpdating, refetch } = useProfile();
   const [formData, setFormData] = useState<UserProfile | null>(null);
   const searchParams = useSearchParams();
-  const { user, updatePrimaryColor, updateAvatarColor, updateUser } = useAuth();
+  const { user, updateAvatarColor, updateUser } = useAuth();
   const isOnboarding = Boolean(propIsOnboarding || searchParams.get('onboarding') === 'true' || user?.accountStatus === 'pending_profile' || (user && !user.isProfileCompleted));
   const initialField = searchParams.get('field') || null;
   const router = useRouter();
@@ -366,31 +365,9 @@ export function ProfilePage({
     return isOnboarding ? "personal" : "home";
   }, [propInitialTab, pathname, searchParams, isOnboarding]);
 
-  const { theme, setTheme, resolvedTheme } = useTheme();
-  const { colorId, setColor } = usePrimaryColor();
   const [editingField, setEditingField] = useState<string | null>(initialField);
-  const [draftColor, setDraftColor] = useState<PrimaryColorId>(colorId);
-  const initialColorRef = useRef<PrimaryColorId>(colorId);
+  const [hasUnsavedDraft, setHasUnsavedDraft] = useState(false);
 
-  useEffect(() => {
-    if (editingField === 'primaryColor') {
-      const initial = (user?.primaryColor as PrimaryColorId) || (formData?.personal?.primaryColor as PrimaryColorId) || colorId;
-      if (initial && PRIMARY_COLORS.some(c => c.id === initial)) {
-        initialColorRef.current = initial;
-        setDraftColor(initial);
-      }
-      return;
-    }
-
-    if (user?.primaryColor && PRIMARY_COLORS.some(c => c.id === user.primaryColor)) {
-      setDraftColor(user.primaryColor as PrimaryColorId);
-    } else if (colorId && PRIMARY_COLORS.some(c => c.id === colorId)) {
-      setDraftColor(colorId);
-    }
-  }, [user?.primaryColor, editingField]);
-
-  const tColors = useTranslations("Settings.colors");
-  const tSettings = useTranslations("Settings");
   const locale = useLocale();
   const isFa = locale === "fa";
   const isRtl = isFa;
@@ -422,7 +399,6 @@ export function ProfilePage({
   const isAccountActive = Boolean(
     user && (user.accountStatus === 'active' || (user.hrApproved && user.managerApproved))
   );
-  const isApprovedByHrAndManager = isAccountActive && !isAdmin;
   const showPendingBottomPopup = Boolean(user && !isAccountActive);
   const isProfileIncomplete = Boolean(
     user && (!user.isProfileCompleted || user.accountStatus === 'pending_profile' || isOnboarding)
@@ -435,7 +411,6 @@ export function ProfilePage({
     (user?.email && user.email.toLowerCase().includes('jalili'))
   );
   const profileEditCount = Number(formData?.profileEditCount ?? profile?.profileEditCount ?? user?.profileEditCount ?? 0);
-  const remainingProfileEdits = isSuperAdmin ? 3 : Math.max(0, 3 - profileEditCount);
   const hasPendingEditRequest = Boolean(
     formData?.hasPendingEditRequest ?? profile?.hasPendingEditRequest ?? user?.hasPendingEditRequest
   );
@@ -461,7 +436,7 @@ export function ProfilePage({
     setNewDepRelationship("spouse");
     setNewDepNationalId("");
     setNewDepBirthDate("");
-  }, [editingField, isApprovedByHrAndManager]);
+  }, [editingField]);
   const [activeEducationRecord, setActiveEducationRecord] = useState<EducationRecord | null>(null);
   const [isManualFieldOfStudy, setIsManualFieldOfStudy] = useState(false);
   const [isManualUniversity, setIsManualUniversity] = useState(false);
@@ -472,7 +447,6 @@ export function ProfilePage({
     formData?.personal?.avatar || (user as any)?.avatar || null
   );
   const [avatarSubTab, setAvatarSubTab] = useState<"photo" | "color">("photo");
-  const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const img = formData?.personal?.avatar || (user as any)?.avatar;
@@ -481,32 +455,18 @@ export function ProfilePage({
     }
   }, [formData?.personal?.avatar, user]);
 
-  const handleAvatarFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast.error(isRtl ? "لطفاً یک فایل تصویری انتخاب کنید." : "Please select an image file.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error(isRtl ? "حجم تصویر نباید بیشتر از ۵ مگابایت باشد." : "Image size must not exceed 5MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      setLiveAvatarImage(dataUrl);
-      toast.info(isRtl ? "تصویر بارگذاری شد. جهت اعمال، دکمه ذخیره را بزنید." : "Image loaded. Click save to apply.");
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSaveAvatarImage = async (imgToSave: string | null) => {
     try {
       setLiveAvatarImage(imgToSave);
+      const nextMode: "photo" | "initials" = imgToSave ? "photo" : "initials";
+      const currentAvatarColor = liveAvatarColor || formData?.personal?.avatarColor || user?.avatarColor || "#0284c7";
+
+      await profileService.saveAvatarPreference({
+        avatar: imgToSave,
+        avatarUrl: imgToSave,
+        avatarMode: nextMode,
+        avatarColor: currentAvatarColor,
+      });
 
       setFormData((prev) => {
         if (!prev) return prev;
@@ -516,7 +476,8 @@ export function ProfilePage({
             ...prev.personal,
             avatar: imgToSave || undefined,
             avatarUrl: imgToSave || undefined,
-          },
+            avatarMode: nextMode,
+          } as any,
         };
       });
 
@@ -527,14 +488,6 @@ export function ProfilePage({
 
       if (typeof window !== "undefined") {
         try {
-          const stored = localStorage.getItem("esp_user_profile");
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            parsed.personal.avatar = imgToSave || undefined;
-            parsed.personal.avatarUrl = imgToSave || undefined;
-            localStorage.setItem("esp_user_profile", JSON.stringify(parsed));
-          }
-
           const rawAuth = localStorage.getItem("esp_auth_user") || localStorage.getItem("esp-auth-user");
           if (rawAuth) {
             const authUser = JSON.parse(rawAuth);
@@ -542,20 +495,6 @@ export function ProfilePage({
             authUser.imageUrl = imgToSave || undefined;
             localStorage.setItem("esp_auth_user", JSON.stringify(authUser));
             localStorage.setItem("esp-auth-user", JSON.stringify(authUser));
-          }
-
-          const rawDemo = localStorage.getItem("esp_demo_users_override");
-          if (rawDemo) {
-            const demoUsers = JSON.parse(rawDemo);
-            if (Array.isArray(demoUsers)) {
-              demoUsers.forEach((u: any) => {
-                if (u.user) {
-                  u.user.avatar = imgToSave || undefined;
-                  u.user.imageUrl = imgToSave || undefined;
-                }
-              });
-              localStorage.setItem("esp_demo_users_override", JSON.stringify(demoUsers));
-            }
           }
 
           window.dispatchEvent(new CustomEvent("esp_avatar_changed", { detail: { avatar: imgToSave } }));
@@ -569,7 +508,7 @@ export function ProfilePage({
       }
       setEditingField(null);
     } catch {
-      toast.error(isRtl ? "خطا در ذخیره تصویر پروفایل" : "Error saving profile picture");
+      toast.error(isRtl ? "خطا در ذخیره پایدار تصویر پروفایل" : "Error saving profile picture to server");
     }
   };
 
@@ -921,7 +860,6 @@ export function ProfilePage({
 
   const handleSave = (options?: {
     overrideFormData?: UserProfile;
-    overridePrimaryColor?: PrimaryColorId;
     overrideAvatarColor?: string;
   }) => {
     const dataToSave = options?.overrideFormData || formData;
@@ -941,28 +879,30 @@ export function ProfilePage({
         || user?.avatarColor 
         || "#0284c7";
 
-      const effectivePrimaryColor = options?.overridePrimaryColor 
-        || draftColor 
-        || dataToSave.personal.primaryColor 
-        || user?.primaryColor 
-        || colorId;
-
       const finalProfile: UserProfile = {
         ...dataToSave,
         personal: {
           ...dataToSave.personal,
           avatarColor: effectiveAvatarColor,
-          primaryColor: effectivePrimaryColor,
         },
       };
 
       setFormData(finalProfile);
+
+      if (isAccountActive) {
+        // Active users only stage changes in draft until submitted and approved by a manager
+        setHasUnsavedDraft(true);
+        toast.info(
+          isRtl
+            ? "تغییرات در پیش‌نویس ثبت شد؛ برای جایگزینی در پرونده، دکمه «ثبت درخواست تغییر اطلاعات» را بزنید."
+            : "Changes staged in draft. Submit a change request to apply them after manager approval."
+        );
+        return;
+      }
+
       updateProfile(finalProfile);
 
       if (user) {
-        const isAlreadyActive = Boolean(
-          user.accountStatus === 'active' || (user.hrApproved && user.managerApproved)
-        );
         const fullNameEnglish = `${finalProfile.personal.firstName} ${finalProfile.personal.lastName}`.trim();
         const fullNamePersian = finalProfile.personal.firstNameFa && finalProfile.personal.lastNameFa
           ? `${finalProfile.personal.firstNameFa} ${finalProfile.personal.lastNameFa}`.trim()
@@ -973,17 +913,14 @@ export function ProfilePage({
           fullName: fullNameEnglish || user.fullName,
           fullNameFa: fullNamePersian || user.fullNameFa || fullNameEnglish,
           avatarColor: effectiveAvatarColor,
-          primaryColor: effectivePrimaryColor,
           isProfileCompleted: true,
-          accountStatus: isAlreadyActive ? user.accountStatus : ("pending_manager" as const),
-          managerApproved: isAlreadyActive ? user.managerApproved : false,
+          accountStatus: ("pending_manager" as const),
+          managerApproved: false,
           documents: finalProfile.documents || user.documents || [],
         };
 
-        // Immediately update Zustand in-memory auth state across the whole app
         updateUser(updated);
 
-        // Also sync with backend user service and admin service so changes save to server database
         try {
           api.user.updateProfile({
             fullName: fullNameEnglish,
@@ -992,49 +929,31 @@ export function ProfilePage({
             mobile: finalProfile.personal.phone,
             avatar: finalProfile.personal.avatar,
             avatarColor: effectiveAvatarColor,
-            primaryColor: effectivePrimaryColor,
           }).catch(() => {});
         } catch {}
 
-        if (!isAlreadyActive || isSuperAdmin) {
-          try {
-            api.admin.updateUser(user.id, {
-              name: isRtl ? (fullNamePersian || fullNameEnglish) : (fullNameEnglish || fullNamePersian),
-              fullName: fullNameEnglish,
-              fullNameFa: fullNamePersian,
-              firstNameFa: finalProfile.personal.firstNameFa,
-              lastNameFa: finalProfile.personal.lastNameFa,
-              firstName: finalProfile.personal.firstName,
-              lastName: finalProfile.personal.lastName,
-              email: finalProfile.personal.email,
-              phone: finalProfile.personal.phone,
-              nationalId: finalProfile.personal.nationalId,
-              maritalStatus: finalProfile.personal.maritalStatus as any,
-              childrenCount: finalProfile.personal.childrenCount,
-              department: finalProfile.organizational?.department,
-              jobTitle: finalProfile.organizational?.role,
-              insuranceType: finalProfile.insurance?.type as any,
-              supplementaryPlan: finalProfile.insurance?.supplementaryPlan as any,
-            }).catch(() => {});
-          } catch {}
-        }
+        try {
+          api.admin.updateUser(user.id, {
+            name: isRtl ? (fullNamePersian || fullNameEnglish) : (fullNameEnglish || fullNamePersian),
+            fullName: fullNameEnglish,
+            fullNameFa: fullNamePersian,
+            firstNameFa: finalProfile.personal.firstNameFa,
+            lastNameFa: finalProfile.personal.lastNameFa,
+            firstName: finalProfile.personal.firstName,
+            lastName: finalProfile.personal.lastName,
+            email: finalProfile.personal.email,
+            phone: finalProfile.personal.phone,
+            nationalId: finalProfile.personal.nationalId,
+            maritalStatus: finalProfile.personal.maritalStatus as any,
+            childrenCount: finalProfile.personal.childrenCount,
+            insuranceType: finalProfile.insurance?.type as any,
+            supplementaryPlan: finalProfile.insurance?.supplementaryPlan as any,
+          }).catch(() => {});
+        } catch {}
 
         try {
           localStorage.setItem("esp_auth_user", JSON.stringify(updated));
           localStorage.setItem("esp-auth-user", JSON.stringify(updated));
-          
-          const rawDemo = localStorage.getItem("esp_demo_users_override");
-          let demoUsers = rawDemo ? JSON.parse(rawDemo) : [];
-          if (!Array.isArray(demoUsers) || demoUsers.length === 0) {
-            demoUsers = [];
-          }
-          demoUsers = demoUsers.map((item: any) => {
-            if (item.user?.id === user.id || (user.id === "u-saeed" && (item.email === "saeed@demo.com" || item.mobile === "09120000000"))) {
-              return { ...item, user: { ...item.user, ...updated } };
-            }
-            return item;
-          });
-          localStorage.setItem("esp_demo_users_override", JSON.stringify(demoUsers));
         } catch {}
       }
     }
@@ -1067,16 +986,7 @@ export function ProfilePage({
       return { isValid: false, error: isRtl ? "وارد کردن آدرس محل سکونت الزامی است." : "Address is required.", targetTab: "personal" };
     }
 
-    // 2. Organizational Info
-    const org = data.organizational || {};
-    if (!org.department?.trim()) {
-      return { isValid: false, error: isRtl ? "انتخاب واحد سازمانی الزامی است." : "Department is required.", targetTab: "organizational" };
-    }
-    if (!org.role?.trim() && !(org as any).jobTitle?.trim()) {
-      return { isValid: false, error: isRtl ? "وارد کردن سمت یا عنوان شغلی الزامی است." : "Job title is required.", targetTab: "organizational" };
-    }
-
-    // 3. Education Info
+    // 2. Education Info (Organizational section is strictly read-only)
     const edu = data.education || {};
     const hasEduRecords = Array.isArray(edu.records) && edu.records.length > 0;
     const hasDegree = Boolean(edu.degree?.trim());
@@ -1183,24 +1093,6 @@ export function ProfilePage({
   const handleSubmitProfileEditRequest = async () => {
     if (isSubmittingApproval || !formData) return;
 
-    if (!isSuperAdmin && remainingProfileEdits <= 0) {
-      toast.error(
-        isRtl
-          ? "سقف مجاز ۳ مرتبه تغییر اطلاعات برای حساب کاربری شما تکمیل شده است."
-          : "You have used all 3 allowed profile edit requests."
-      );
-      return;
-    }
-
-    if (hasPendingEditRequest) {
-      toast.error(
-        isRtl
-          ? "یک درخواست ویرایش اطلاعات در حال حاضر در انتظار بررسی مدیر است."
-          : "An edit request is currently awaiting manager review."
-      );
-      return;
-    }
-
     const validation = validateProfileForSubmission(formData);
     if (!validation.isValid) {
       toast.error(validation.error);
@@ -1210,9 +1102,10 @@ export function ProfilePage({
 
     setIsSubmittingApproval(true);
     try {
-      const p = formData.personal || {};
-      const org = formData.organizational || {};
-      const edu = formData.education || {};
+      const p: any = formData.personal || {};
+      const org: any = formData.organizational || {};
+      const edu: any = formData.education || {};
+      const ins: any = formData.insurance || {};
       const fullNameEnglish = `${p.firstName || ''} ${p.lastName || ''}`.trim();
       const fullNamePersian = (p.firstNameFa && p.lastNameFa)
         ? `${p.firstNameFa} ${p.lastNameFa}`.trim()
@@ -1228,38 +1121,47 @@ export function ProfilePage({
         lastNameFa: p.lastNameFa,
         firstName: p.firstName,
         lastName: p.lastName,
+        fatherName: p.fatherName,
         phone: p.phone,
         nationalId: p.nationalId,
         birthDate: p.birthDate,
+        birthPlace: p.birthPlace,
+        gender: p.gender,
+        militaryStatus: p.militaryStatus,
         maritalStatus: p.maritalStatus as any,
         childrenCount: p.childrenCount,
         address: p.address,
-        department: org.department,
-        jobTitle: org.role || (org as any).jobTitle,
-        workLocation: org.workLocation,
-        contractType: org.contractType,
-        company: (user as any)?.company || (org as any)?.company || (isRtl ? "یورو اسلات پارس" : "Euroslot Pars"),
-        companyId: (user as any)?.companyId || (org as any)?.companyId || "euroslot",
+        company: (user as any)?.company || org?.company || (isRtl ? "یورو اسلات پارس" : "Euroslot Pars"),
+        companyId: (user as any)?.companyId || org?.companyId || "euroslot",
         status: "pending",
         requestType: "edit_profile",
         isProfileCompleted: true,
         documents: formData.documents || [],
         educationDegree: edu.degree,
-        educationField: edu.fieldOfStudy || (edu as any).field,
+        educationField: edu.fieldOfStudy || edu.field,
         university: edu.university,
+        graduationYear: edu.graduationYear,
         educationRecords: edu.records || [],
+        education: edu,
         skills: formData.skills || [],
-        insuranceType: formData.insurance?.type as any,
-        supplementaryPlan: formData.insurance?.supplementaryPlan as any,
-        shebaNumber: formData.insurance?.shebaNumber,
-        dependents: formData.insurance?.dependents || [],
-      });
+        projects: formData.projects || [],
+        experiences: formData.experiences || [],
+        insuranceProvider: ins.provider,
+        insuranceType: ins.type as any,
+        insuranceCode: ins.insuranceCode,
+        insuranceValidUntil: ins.validUntil,
+        supplementaryPlan: ins.supplementaryPlan as any,
+        shebaNumber: ins.shebaNumber,
+        bankAccountNumber: ins.bankAccountNumber || ins.accountNumber,
+        dependents: ins.dependents || [],
+        insurance: ins,
+      } as any);
 
+      setHasUnsavedDraft(false);
       const nextCount = profileEditCount + 1;
       setFormData(prev => prev ? {
         ...prev,
         profileEditCount: nextCount,
-        remainingProfileEdits: Math.max(0, 3 - nextCount),
         hasPendingEditRequest: true,
       } : prev);
 
@@ -1267,17 +1169,17 @@ export function ProfilePage({
         updateUser({
           ...user,
           profileEditCount: nextCount,
-          remainingProfileEdits: Math.max(0, 3 - nextCount),
           hasPendingEditRequest: true,
         });
       }
 
       toast.success(
         isRtl
-          ? "درخواست ویرایش اطلاعات با موفقیت ثبت شد و پس از بررسی و تأیید مدیریت، در پایگاه داده اعمال می‌گردد."
-          : "Profile edit request submitted successfully. It will be saved into the database once approved by the manager."
+          ? "درخواست تغییر اطلاعات با موفقیت ثبت شد و پس از تأیید مدیر جایگزین اطلاعات قبلی می‌شود."
+          : "Profile edit request submitted. Changes will replace previous records once approved by a manager."
       );
       setIsSubmitEditModalOpen(false);
+      refetch();
     } catch (err: any) {
       console.error("Error submitting profile edit request:", err);
       const msg = err?.message || err?.detail || (isRtl ? "خطا در ثبت درخواست ویرایش اطلاعات." : "Failed to submit edit request.");
@@ -1287,39 +1189,34 @@ export function ProfilePage({
     }
   };
 
-  const handleSaveAvatarColor = (colorToSave: string) => {
+  const handleSaveAvatarColor = async (colorToSave: string) => {
     const hex = colorToSave?.trim() || "#0284c7";
     setLiveAvatarColor(hex);
 
-    // 1. Immediately update formData local state and profile service
+    try {
+      await profileService.saveAvatarPreference({
+        avatar: liveAvatarImage || formData?.personal?.avatar || null,
+        avatarUrl: liveAvatarImage || formData?.personal?.avatar || null,
+        avatarMode: (liveAvatarImage || formData?.personal?.avatar) ? "photo" : "initials",
+        avatarColor: hex,
+      });
+    } catch {}
+
     if (formData) {
-      const updatedProfile: UserProfile = {
+      setFormData({
         ...formData,
         personal: {
           ...formData.personal,
           avatarColor: hex,
         },
-      };
-      setFormData(updatedProfile);
-      updateProfile(updatedProfile);
+      });
     }
 
-    // 2. Directly call updateAvatarColor and updateUser to update auth state and all local storages
     updateAvatarColor(hex);
     updateUser({ avatarColor: hex });
 
-    // 3. Directly update localStorage keys to ensure immediate persistence across reloads
     if (typeof window !== "undefined") {
       try {
-        const storedProfile = localStorage.getItem("esp_user_profile");
-        if (storedProfile) {
-          const parsed = JSON.parse(storedProfile);
-          if (parsed.personal) {
-            parsed.personal.avatarColor = hex;
-            localStorage.setItem("esp_user_profile", JSON.stringify(parsed));
-          }
-        }
-
         const rawAuth = localStorage.getItem("esp_auth_user") || localStorage.getItem("esp-auth-user");
         if (rawAuth) {
           const authUser = JSON.parse(rawAuth);
@@ -1574,17 +1471,6 @@ export function ProfilePage({
             <span>{t("quickActions.newSkill")}</span>
           </span>
         </Button>
-
-        <Button
-          variant="outline"
-          onClick={() => { setActiveTab("settings"); setEditingField("primaryColor"); }}
-          className="rounded-full px-5 h-10 bg-white dark:bg-card border border-border/70 hover:bg-muted/50 text-foreground font-medium shadow-sm transition-all hover:shadow-md text-sm"
-        >
-          <span dir="auto" className="flex items-center gap-2">
-            <Palette className="size-4 text-muted-foreground" />
-            <span>{t("quickActions.changeColor")}</span>
-          </span>
-        </Button>
       </div>
 
       {/* Footer Text */}
@@ -1631,101 +1517,15 @@ export function ProfilePage({
         </div>
 
         {avatarSubTab === "photo" ? (
-          <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-6 items-start">
-            <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-muted/20 border border-border/50">
-              <div
-                style={{
-                  backgroundColor: currentImg
-                    ? "transparent"
-                    : liveAvatarColor || formData?.personal?.avatarColor || user?.avatarColor || "#0284c7",
-                }}
-                className="size-28 sm:size-32 rounded-full flex items-center justify-center text-white text-4xl font-black shadow-md ring-4 ring-background overflow-hidden select-none shrink-0 mb-3 border-2 border-border/40"
-              >
-                {currentImg ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={currentImg}
-                    alt={nameToUse}
-                    className="size-full object-cover rounded-full"
-                  />
-                ) : (
-                  initial
-                )}
-              </div>
-              <h4 className="text-sm font-bold text-foreground">
-                {currentImg ? (isRtl ? "تصویر چهره فعال" : "Active Profile Photo") : t("picture.previewTitle")}
-              </h4>
-              <span className="text-[11px] text-muted-foreground mt-0.5">
-                {currentImg ? (isRtl ? "عکس پرسنلی بارگذاری شده" : "Custom photo uploaded") : (isRtl ? "نشان متنی بر اساس نام" : "Initials symbol")}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <div>
-                <h4 className="text-sm font-bold text-foreground">
-                  {t("picture.uploadPhotoTitle")}
-                </h4>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                  {t("picture.uploadPhotoDesc")}
-                </p>
-              </div>
-
-              <input
-                type="file"
-                ref={avatarFileInputRef}
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                className="hidden"
-                onChange={handleAvatarFileSelect}
-              />
-
-              <div className="flex items-center gap-2.5 flex-wrap pt-2">
-                <Button
-                  type="button"
-                  onClick={() => avatarFileInputRef.current?.click()}
-                  className="gap-2 text-xs font-semibold rounded-xl h-10 px-4 cursor-pointer"
-                >
-                  <Upload className="size-4" />
-                  <span>{currentImg ? t("picture.changePhotoButton") : t("picture.uploadButton")}</span>
-                </Button>
-
-                {currentImg && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleSaveAvatarImage(null)}
-                    className="gap-1.5 text-xs font-medium rounded-xl h-10 px-3.5 text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 border-border/60 cursor-pointer"
-                  >
-                    <Trash className="size-3.5" />
-                    <span>{t("picture.removePhotoButton")}</span>
-                  </Button>
-                )}
-              </div>
-
-              {liveAvatarImage && liveAvatarImage !== (formData?.personal?.avatar || (user as any)?.avatar) && (
-                <div className="pt-4 border-t border-border/40 flex items-center gap-2.5">
-                  <Button
-                    type="button"
-                    onClick={() => handleSaveAvatarImage(liveAvatarImage)}
-                    className="gap-1.5 text-xs font-bold rounded-xl h-9 px-5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer"
-                  >
-                    <Check className="size-4" />
-                    <span>{t("picture.savePhotoButton")}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setLiveAvatarImage(formData?.personal?.avatar || (user as any)?.avatar || null);
-                      setEditingField(null);
-                    }}
-                    className="text-xs rounded-xl h-9 px-3 cursor-pointer"
-                  >
-                    {t("actions.cancel")}
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
+          <AvatarCropEditor
+            currentImage={currentImg || null}
+            fallbackColor={liveAvatarColor || formData?.personal?.avatarColor || user?.avatarColor || "#0284c7"}
+            initialLetter={initial}
+            userName={nameToUse}
+            isRtl={isRtl}
+            onSave={handleSaveAvatarImage}
+            onCancel={() => setEditingField(null)}
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-6 items-start">
             <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-muted/20 border border-border/50">
@@ -2692,563 +2492,213 @@ export function ProfilePage({
   };
 
   const renderOrganizationalView = () => {
-    const ORG_FIELDS = [
-      'department', 'subUnit', 'role', 'jobTitleFa', 'workLocation', 'floorAndUnit', 'contractType', 'employeeId',
-      'extensionNumber', 'joinDate', 'manager', 'subordinates'
-    ];
-    if (editingField && ORG_FIELDS.includes(editingField)) {
-      let title = "";
-      let fieldKey = editingField as keyof UserProfile["organizational"];
-      
-      switch (editingField) {
-        case 'department': title = t("fields.department"); break;
-        case 'subUnit': title = t("fields.subUnit"); break;
-        case 'role': title = t("fields.role"); break;
-        case 'jobTitleFa': title = t("fields.jobTitle"); break;
-        case 'workLocation': title = t("fields.workLocation"); break;
-        case 'floorAndUnit': title = t("fields.floorAndUnit"); break;
-        case 'contractType': title = t("fields.contractType"); break;
-        case 'employeeId': title = t("fields.employeeId"); break;
-        case 'extensionNumber': title = t("fields.extensionNumber"); break;
-        case 'joinDate': title = t("fields.joinDate"); break;
-        case 'manager': title = t("fields.manager"); break;
-        case 'subordinates': title = t("fields.subordinates"); break;
-        default: break;
-      }
-      
-      const value = typeof formData.organizational[fieldKey] === "string" ? (formData.organizational[fieldKey] as string) : "";
-      
-      const handleLocalSave = () => {
-        handleSave();
-        setEditingField(null);
-      };
+    const rawDept = formData.organizational.department;
+    const deptDef = rawDept?.trim() ? resolveOrganizationDepartment(rawDept) : undefined;
+    const displayDepartment = rawDept?.trim()
+      ? (isRtl ? (deptDef?.nameFa || rawDept) : (deptDef?.nameEn || rawDept))
+      : t("notSet");
 
-      return (
-        <div className="max-w-4xl mx-auto w-full py-8 px-4 animate-in fade-in duration-150">
-          <div className="flex items-center gap-4 mb-8">
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/60" onClick={() => setEditingField(null)}>
-               <ArrowLeft className="size-6 text-foreground rtl:rotate-180" />
-            </Button>
-            <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{title}</h2>
-          </div>
-          
-          <div className="ps-0 sm:ps-14">
-            <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
-              <div className="space-y-6 max-w-lg">
-                <div className="space-y-4">
-                  {editingField !== 'workLocation' && editingField !== 'contractType' && editingField !== 'subordinates' && (
-                    <Label className="rtl:text-end block font-medium text-muted-foreground">{title}</Label>
-                  )}
-                  {fieldKey === 'joinDate' ? (
-                    <DatePicker
-                      value={parseDateString(formData.organizational.joinDate)}
-                      onChange={(date) => handleChange("organizational", "joinDate", formatDateToString(date))}
-                      isJalali={true}
-                      placeholder={t("fields.selectJoinDate")}
-                      variant="underline"
-                      className="w-full"
-                    />
-                  ) : editingField === 'workLocation' ? (
-                    <div className="space-y-3">
-                      <p className="text-sm text-muted-foreground">{t("descriptions.workLocationEdit")}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        {[
-                          { id: "office", label: t("fields.workLocationOffice"), desc: t("fields.workLocationOfficeDesc"), icon: Building2 },
-                          { id: "factory", label: t("fields.workLocationFactory"), desc: t("fields.workLocationFactoryDesc"), icon: Factory },
-                          { id: "remote", label: t("fields.workLocationRemote"), desc: t("fields.workLocationRemoteDesc"), icon: Laptop },
-                          { id: "hybrid", label: t("fields.workLocationHybrid"), desc: t("fields.workLocationHybridDesc"), icon: Network },
-                        ].map((loc) => {
-                          const isSelected = (formData.organizational.workLocation || "office") === loc.id;
-                          const LocIcon = loc.icon;
-                          return (
-                            <button
-                              key={loc.id}
-                              type="button"
-                              onClick={() => handleChange("organizational", "workLocation", loc.id)}
-                              className={cn(
-                                "p-4 rounded-2xl border text-start flex items-start gap-3.5 transition-all cursor-pointer",
-                                isSelected
-                                  ? "bg-primary/10 border-primary text-foreground ring-1 ring-primary/30"
-                                  : "bg-card border-border/60 hover:bg-muted/40 text-muted-foreground"
-                              )}
-                            >
-                              <div className={cn(
-                                "size-10 rounded-xl flex items-center justify-center shrink-0",
-                                isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                              )}>
-                                <LocIcon className="size-5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-semibold text-sm text-foreground">{loc.label}</span>
-                                  {isSelected && <CheckCircle2 className="size-4 text-primary shrink-0" />}
-                                </div>
-                                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{loc.desc}</p>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : editingField === 'contractType' ? (
-                    <div className="space-y-3">
-                      <p className="text-sm text-muted-foreground">{t("descriptions.contractTypeEdit")}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        {[
-                          { id: "full_time", label: t("fields.contractTypeFullTime"), desc: t("fields.contractTypeFullTimeDesc"), icon: Clock },
-                          { id: "part_time", label: t("fields.contractTypePartTime"), desc: t("fields.contractTypePartTimeDesc"), icon: Clock },
-                          { id: "hourly", label: t("fields.contractTypeHourly"), desc: t("fields.contractTypeHourlyDesc"), icon: Clock },
-                          { id: "contractual", label: t("fields.contractTypeContractual"), desc: t("fields.contractTypeContractualDesc"), icon: FileText },
-                          { id: "internship", label: t("fields.contractTypeInternship"), desc: t("fields.contractTypeInternshipDesc"), icon: GraduationCap },
-                        ].map((ct) => {
-                          const isSelected = (formData.organizational.contractType || "full_time") === ct.id;
-                          const CtIcon = ct.icon;
-                          return (
-                            <button
-                              key={ct.id}
-                              type="button"
-                              onClick={() => handleChange("organizational", "contractType", ct.id)}
-                              className={cn(
-                                "p-4 rounded-2xl border text-start flex items-start gap-3.5 transition-all cursor-pointer",
-                                isSelected
-                                  ? "bg-primary/10 border-primary text-foreground ring-1 ring-primary/30"
-                                  : "bg-card border-border/60 hover:bg-muted/40 text-muted-foreground"
-                              )}
-                            >
-                              <div className={cn(
-                                "size-10 rounded-xl flex items-center justify-center shrink-0",
-                                isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                              )}>
-                                <CtIcon className="size-5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-semibold text-sm text-foreground">{ct.label}</span>
-                                  {isSelected && <CheckCircle2 className="size-4 text-primary shrink-0" />}
-                                </div>
-                                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{ct.desc}</p>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : editingField === 'subordinates' ? (
-                    <div className="space-y-5">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-muted-foreground">{t("descriptions.subordinatesEdit")}</p>
-                        <Badge variant="secondary" className="px-3 py-1 text-xs rounded-full bg-primary/10 text-primary border-primary/20">
-                          <span className="fa-num font-sans font-bold me-1">
-                            {formData.organizational.subordinates?.length || 0}
-                          </span>
-                          {t("fields.subordinatesCountUnit")}
-                        </Badge>
-                      </div>
+    const rawRole = formData.organizational.role;
+    const roleDef = rawRole?.trim() ? resolveOrganizationRole(rawRole, rawDept) : undefined;
+    const displayRole = rawRole?.trim()
+      ? (isRtl ? (roleDef?.titleFa || formData.organizational.jobTitleFa || rawRole) : (roleDef?.titleEn || formData.organizational.jobTitleEn || rawRole))
+      : t("notSet");
 
-                      {/* Add Subordinate Input Form */}
-                      <div className="flex items-center gap-2">
-                        <Input
-                          value={newSubordinateInput}
-                          onChange={(e) => setNewSubordinateInput(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault();
-                              if (newSubordinateInput.trim()) {
-                                const list = formData.organizational.subordinates || [];
-                                if (!list.includes(newSubordinateInput.trim())) {
-                                  const updated = [...list, newSubordinateInput.trim()];
-                                  handleChange("organizational", "subordinates" as any, updated);
-                                  handleChange("organizational", "subordinatesCount" as any, updated.length);
-                                  setNewSubordinateInput("");
-                                }
-                              }
-                            }
-                          }}
-                          placeholder={t("fields.subordinatePlaceholder")}
-                          className="h-11 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-sm focus-visible:ring-0 focus-visible:border-primary shadow-none"
-                        />
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            if (newSubordinateInput.trim()) {
-                              const list = formData.organizational.subordinates || [];
-                              if (!list.includes(newSubordinateInput.trim())) {
-                                const updated = [...list, newSubordinateInput.trim()];
-                                handleChange("organizational", "subordinates" as any, updated);
-                                handleChange("organizational", "subordinatesCount" as any, updated.length);
-                                setNewSubordinateInput("");
-                              }
-                            }
-                          }}
-                          disabled={!newSubordinateInput.trim()}
-                          className="h-11 px-4 rounded-xl shrink-0 font-medium"
-                        >
-                          <Plus className="size-4 me-1.5" />
-                          {t("fields.addSubordinate")}
-                        </Button>
-                      </div>
+    const displayJobTitle = isRtl
+      ? (formData.organizational.jobTitleFa || roleDef?.titleFa || formData.organizational.jobTitleEn || rawRole || t("notSet"))
+      : (formData.organizational.jobTitleEn || roleDef?.titleEn || formData.organizational.jobTitleFa || rawRole || t("notSet"));
 
-                      {/* Subordinates List */}
-                      <div className="space-y-2 pt-1">
-                        {(!formData.organizational.subordinates || formData.organizational.subordinates.length === 0) ? (
-                          <div className="text-center py-8 px-4 rounded-2xl border border-dashed border-border/70 bg-muted/20 text-muted-foreground text-sm">
-                            <Users className="size-8 mx-auto mb-2 opacity-40" />
-                            {t("fields.noSubordinates")}
-                          </div>
-                        ) : (
-                          <div className="divide-y divide-border/40 border border-border/60 rounded-2xl overflow-hidden bg-card">
-                            {formData.organizational.subordinates.map((subItem, index) => {
-                                const subName = typeof subItem === "string" ? subItem : ((subItem as any)?.name || "");
-                                return (
-                              <div
-                                key={index}
-                                className="flex items-center justify-between p-3.5 sm:px-5 hover:bg-muted/30 transition-colors"
-                              >
-                                <div className="flex items-center gap-3">
-                                  <div className="size-9 rounded-full bg-primary/10 text-primary font-semibold text-sm flex items-center justify-center shrink-0">
-                                    {subName.trim().charAt(0) || "U"}
-                                  </div>
-                                  <span className="text-sm font-medium text-foreground">{subName}</span>
-                                </div>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => {
-                                    const updated = (formData.organizational.subordinates || []).filter((_, idx) => idx !== index);
-                                    handleChange("organizational", "subordinates" as any, updated);
-                                    handleChange("organizational", "subordinatesCount" as any, updated.length);
-                                  }}
-                                  className="size-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                                >
-                                  <Trash className="size-4" />
-                                </Button>
-                              </div>
-                            );})}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <Input 
-                      value={value} 
-                      onChange={(e) => handleChange("organizational", fieldKey, e.target.value)}
-                      className="h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-lg focus-visible:ring-0 focus-visible:border-primary shadow-none"
-                      autoFocus
-                    />
-                  )}
-                </div>
-              </div>
+    const displaySubUnit = isRtl
+      ? (formData.organizational.subUnitFa || formData.organizational.subUnit || t("notSet"))
+      : (formData.organizational.subUnit || formData.organizational.subUnitFa || t("notSet"));
 
-              <div className="flex items-center justify-end gap-3 mt-10 pt-6 border-t border-border/40">
-                <Button variant="ghost" onClick={() => setEditingField(null)} className="rounded-full px-6 font-medium text-primary hover:bg-primary/5">{t("actions.cancel")}</Button>
-                <Button onClick={handleLocalSave} disabled={isUpdating} className="rounded-full px-8 font-medium">
-                  {isUpdating && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                  {t("actions.save")}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
+    const rawLoc = (formData.organizational.workLocation || "").toLowerCase();
+    const displayWorkLocation =
+      rawLoc === "factory" || rawLoc === "کارخانه" ? t("fields.workLocationFactory") :
+      rawLoc === "remote" || rawLoc === "دورکاری" ? t("fields.workLocationRemote") :
+      rawLoc === "hybrid" || rawLoc === "هیبرید" ? t("fields.workLocationHybrid") :
+      rawLoc === "office" || rawLoc === "دفتر مرکزی" || rawLoc === "دفتر" ? t("fields.workLocationOffice") :
+      formData.organizational.workLocation || t("notSet");
+
+    const rawContract = (formData.organizational.contractType || "").toLowerCase();
+    const displayContractType =
+      rawContract === "part_time" || rawContract === "پاره وقت" ? t("fields.contractTypePartTime") :
+      rawContract === "hourly" || rawContract === "ساعتی" ? t("fields.contractTypeHourly") :
+      rawContract === "contractual" || rawContract === "پیمانی" || rawContract === "قراردادی" ? t("fields.contractTypeContractual") :
+      rawContract === "internship" || rawContract === "کارآموزی" ? t("fields.contractTypeInternship") :
+      rawContract === "full_time" || rawContract === "تمام وقت" ? t("fields.contractTypeFullTime") :
+      formData.organizational.contractType || t("notSet");
+
+    const displayManager = formData.organizational.manager
+      ? formatPersonName(formData.organizational.manager, locale)
+      : t("notSet");
 
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
-        <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("tabs.organizational")}</h2>
-        
-        {isApprovedByHrAndManager && (
-          <div className="mb-6 p-4 rounded-2xl bg-muted/20 border border-border/70 flex items-start gap-3.5 shadow-xs animate-in fade-in duration-200">
-            <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-              <Lock className="size-4" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-xs sm:text-sm font-bold text-foreground">
-                  {t("lockedFields.orgLockedTitle")}
-                </h4>
-                <Badge variant="outline" className="text-[10px] font-semibold border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10">
-                  {t("lockedFields.orgLockedBadge")}
-                </Badge>
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-                {t("lockedFields.orgLockedDesc")} {t("lockedFields.lockedNotice")}
-              </p>
-            </div>
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
+        <div className="flex items-center justify-between flex-wrap gap-3 mb-8">
+          <h2 className="text-3xl sm:text-4xl font-normal text-foreground">{t("tabs.organizational")}</h2>
+          <Badge variant="outline" className="text-xs font-semibold gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30">
+            <Lock className="size-3.5" />
+            <span>{isRtl ? "فقط قابل مشاهده" : "Read-Only"}</span>
+          </Badge>
+        </div>
+
+        <div className="mb-6 p-4 rounded-2xl bg-muted/20 border border-border/70 flex items-start gap-3.5 shadow-xs animate-in fade-in duration-150">
+          <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+            <Lock className="size-4" />
           </div>
-        )}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="text-xs sm:text-sm font-bold text-foreground">
+                {t("lockedFields.orgLockedTitle")}
+              </h4>
+              <Badge variant="outline" className="text-[10px] font-semibold border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10">
+                {t("lockedFields.orgLockedBadge")}
+              </Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+              {isRtl
+                ? "اطلاعات سازمانی مستقیماً از سامانه مرکزی کاربران خوانده می‌شود و در بخش پروفایل فقط قابل مشاهده و غیرقابل ویرایش است. جهت تغییر با مدیر یا منابع انسانی هماهنگ نمایید."
+                : "Organizational details are synced from the authoritative user directory and are strictly view-only here. Please contact HR or Management for updates."}
+            </p>
+          </div>
+        </div>
 
         <div className="segmented-list mb-10">
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('department')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Department */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Briefcase className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.department")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.organizational.department || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayDepartment}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
           {/* Sub Unit */}
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('subUnit')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Building2 className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.subUnit")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.organizational.subUnitFa || formData.organizational.subUnit || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displaySubUnit}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('role')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Organizational Position / Role */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <User className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.role")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.organizational.role || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayRole}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
           {/* Job Title */}
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('jobTitleFa')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Briefcase className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.jobTitle")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.organizational.jobTitleFa 
-                    ? `${formData.organizational.jobTitleFa}${formData.organizational.jobTitleEn ? ` (${formData.organizational.jobTitleEn})` : ''}`
-                    : formData.organizational.jobTitleEn || t("notSet")}
-                </span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayJobTitle}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('workLocation')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Work Location */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Building2 className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.workLocation")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.organizational.workLocation === 'factory' ? t("fields.workLocationFactory") :
-                   formData.organizational.workLocation === 'remote' ? t("fields.workLocationRemote") :
-                   formData.organizational.workLocation === 'hybrid' ? t("fields.workLocationHybrid") :
-                   formData.organizational.workLocation === 'office' ? t("fields.workLocationOffice") :
-                   formData.organizational.workLocation || t("notSet")}
-                </span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayWorkLocation}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
           {/* Floor & Unit */}
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('floorAndUnit')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <MapPin className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.floorAndUnit")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.organizational.floorAndUnit || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('contractType')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Contract Type */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <FileText className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.contractType")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.organizational.contractType === 'part_time' ? t("fields.contractTypePartTime") :
-                   formData.organizational.contractType === 'hourly' ? t("fields.contractTypeHourly") :
-                   formData.organizational.contractType === 'contractual' ? t("fields.contractTypeContractual") :
-                   formData.organizational.contractType === 'internship' ? t("fields.contractTypeInternship") :
-                   formData.organizational.contractType === 'full_time' ? t("fields.contractTypeFullTime") :
-                   formData.organizational.contractType || t("notSet")}
-                </span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayContractType}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('employeeId')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Employee ID */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <KeyRound className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.employeeId")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono">{formData.organizational.employeeId || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('extensionNumber')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Extension Number */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <PhoneCall className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.extensionNumber")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono fa-num">{formData.organizational.extensionNumber || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('joinDate')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Join Date */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Calendar className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.joinDate")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr fa-num">{formData.organizational.joinDate || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('manager')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Direct Manager */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <User className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.manager")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.organizational.manager || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">{displayManager}</span>
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
 
-          <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('subordinates')}
-          >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+          {/* Subordinates */}
+          <div className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-default">
              <div className="flex items-center gap-4 w-1/3">
                 <Users className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.subordinates")}</span>
@@ -3267,11 +2717,7 @@ export function ProfilePage({
                     </span>
                   )}
                 </div>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span title={t("lockedFields.orgLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
              </div>
           </div>
         </div>
@@ -5273,126 +4719,79 @@ export function ProfilePage({
     return (
       <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("tabs.insurance")}</h2>
-
-        {isApprovedByHrAndManager && (
-          <div className="mb-6 p-4 rounded-2xl bg-muted/20 border border-border/70 flex items-start gap-3.5 shadow-xs animate-in fade-in duration-200">
-            <div className="size-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
-              <Lock className="size-4" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-xs sm:text-sm font-bold text-foreground">
-                  {t("lockedFields.insuranceLockedTitle")}
-                </h4>
-                <Badge variant="outline" className="text-[10px] font-semibold border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10">
-                  {t("lockedFields.insuranceLockedBadge")}
-                </Badge>
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-                {t("lockedFields.insuranceLockedDesc")} {t("lockedFields.lockedNotice")}
-              </p>
-            </div>
-          </div>
-        )}
         
         <div className="segmented-list mb-10">
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('provider')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('provider')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <Shield className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.corporateInsurance")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 font-medium text-foreground">{formData.insurance.provider || t("fields.taminEjtemaei")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('type')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('type')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <Activity className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.type")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.insurance.type || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <span className="text-sm text-muted-foreground text-start truncate px-2">
+                  {formData.insurance.type === "social" ? (isRtl ? "بیمه تأمین اجتماعی (پایه)" : "Social Security (Basic)") :
+                   formData.insurance.type === "complementary" ? (isRtl ? "بیمه پایه + تکمیلی" : "Basic + Supplementary") :
+                   formData.insurance.type === "none" ? (isRtl ? "بدون بیمه" : "None") :
+                   formData.insurance.type || t("notSet")}
+                </span>
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('insuranceCode')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('insuranceCode')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <KeyRound className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.insuranceCode")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono">{formData.insurance.insuranceCode || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('validUntil')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('validUntil')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <Calendar className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.validUntil")}</span>
              </div>
              <div className="flex items-center justify-between w-2/3">
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr fa-num">{formData.insurance.validUntil || t("notSet")}</span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           {/* Supplementary Plan - SOS */}
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('supplementaryPlan')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('supplementaryPlan')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <ShieldAlert className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.supplementaryInsurance")}</span>
@@ -5404,23 +4803,16 @@ export function ProfilePage({
                   </Badge>
                   {planBadge}
                 </div>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           {/* Unified Dependents Information & Count */}
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('dependents')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('dependents')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <Users className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.dependents")}</span>
@@ -5447,23 +4839,16 @@ export function ProfilePage({
                     <span>{t("notSet")}</span>
                   )}
                 </div>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           {/* Sheba Number */}
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('shebaNumber')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('shebaNumber')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <CreditCard className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.shebaNumber")}</span>
@@ -5479,23 +4864,16 @@ export function ProfilePage({
                     </span>
                   )}
                 </div>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
 
           {/* Bank Account Number */}
           <div 
-            className={cn(
-              "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px]",
-              isApprovedByHrAndManager ? "cursor-default" : "cursor-pointer group"
-            )}
-            onClick={isApprovedByHrAndManager ? undefined : () => setEditingField('bankAccountNumber')}
+            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
+            onClick={() => setEditingField('bankAccountNumber')}
           >
-             {!isApprovedByHrAndManager && <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />}
+             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
              <div className="flex items-center gap-4 w-1/3">
                 <CreditCard className="size-5 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">{t("fields.bankAccountNumber")}</span>
@@ -5504,11 +4882,7 @@ export function ProfilePage({
                 <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono" dir="ltr">
                   {formData.insurance.bankAccountNumber || formData.insurance.accountNumber || t("notSet")}
                 </span>
-                {isApprovedByHrAndManager ? (
-                  <span title={t("lockedFields.insuranceLockedBadge")} className="shrink-0 flex items-center"><Lock className="size-4 text-muted-foreground/60" /></span>
-                ) : (
-                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-                )}
+                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
         </div>
@@ -5888,199 +5262,19 @@ export function ProfilePage({
   };
 
   const renderSettingsView = () => {
-    const THEME_OPTIONS = [
-      { value: "system", labelKey: "system", icon: Monitor },
-      { value: "light", labelKey: "light", icon: Sun },
-      { value: "dark", labelKey: "dark", icon: Moon },
-    ] as const;
-
-    const currentLocaleLabel = locale === 'fa' ? 'فارسی (Persian)' : 'English (US)';
-    const currentThemeLabel = theme === 'system' ? tSettings('system') : theme === 'dark' ? tSettings('dark') : tSettings('light');
-    const currentColorLabel = PRIMARY_COLORS.find(c => c.id === colorId)?.labelKey || '';
-
-    if (editingField === 'primaryColor' || editingField === 'picture') {
-      let title = "";
-      switch (editingField) {
-        case 'primaryColor': title = t("themeColor.title"); break;
-        case 'picture': title = t("picture.title"); break;
-      }
-
+    if (editingField === 'picture') {
       return (
         <div className="max-w-4xl mx-auto w-full py-8 px-4 animate-in fade-in duration-150">
           <div className="flex items-center gap-4 mb-8">
             <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/60" onClick={() => setEditingField(null)}>
                <ArrowLeft className="size-6 text-foreground rtl:rotate-180" />
             </Button>
-            <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{title}</h2>
+            <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{t("picture.title")}</h2>
           </div>
           
           <div className="ps-0 sm:ps-14">
             <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
-              {editingField === 'picture' && renderPictureEditor()}
-
-              {editingField === 'primaryColor' && (
-                <div>
-                  <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">
-                    {/* Live Preview Card */}
-                    <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-muted/20 border border-border/50">
-                      <div 
-                        style={{ backgroundColor: PRIMARY_COLORS.find(c => c.id === draftColor)?.hex || "#3a86ff" }}
-                        className="size-20 rounded-2xl flex items-center justify-center text-white text-3xl font-black shadow-lg transition-colors duration-300 select-none shrink-0 mb-4"
-                      >
-                        <PalettePh weight="duotone" className="size-11 text-white drop-shadow-md" />
-                      </div>
-                      
-                      <h4 className="text-sm font-bold text-foreground">
-                        {t("themeColor.previewTitle")}
-                      </h4>
-
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="text-xs text-muted-foreground">{t("themeColor.selectedCodeLabel")}</span>
-                        <span className="text-xs font-bold text-foreground">
-                          {tColors(PRIMARY_COLORS.find(c => c.id === draftColor)?.labelKey || 'blue')}
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border/50 uppercase" dir="ltr">
-                          {PRIMARY_COLORS.find(c => c.id === draftColor)?.hex}
-                        </span>
-                      </div>
-
-                      <div className="w-full mt-5 pt-4 border-t border-border/40 flex flex-col items-center gap-2.5">
-                        <Button
-                          size="sm"
-                          className="w-full h-8.5 rounded-xl text-xs font-semibold shadow-xs"
-                          style={{
-                            backgroundColor: PRIMARY_COLORS.find(c => c.id === draftColor)?.hex || "#3a86ff",
-                            color: "#ffffff"
-                          }}
-                        >
-                          <Check className="size-3.5 me-1" />
-                          <span>{t("themeColor.sampleButton")}</span>
-                        </Button>
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-medium"
-                          style={{
-                            borderColor: `${PRIMARY_COLORS.find(c => c.id === draftColor)?.hex}40`,
-                            color: PRIMARY_COLORS.find(c => c.id === draftColor)?.hex,
-                            backgroundColor: `${PRIMARY_COLORS.find(c => c.id === draftColor)?.hex}15`
-                          }}
-                        >
-                          {t("themeColor.sampleBadge")}
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {/* Color Swatches & Description */}
-                    <div className="flex flex-col justify-between h-full">
-                      <div>
-                        <h4 className="text-sm font-bold text-foreground mb-1">
-                          {t("themeColor.title")}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
-                          {t("themeColor.description")}
-                        </p>
-
-                        <div className="flex w-full h-24 rounded-2xl overflow-hidden bg-muted/20 border border-border/60 shadow-inner">
-                          {PRIMARY_COLORS.map((preset) => {
-                            const active = draftColor === preset.id;
-                            return (
-                              <motion.button
-                                key={preset.id}
-                                type="button"
-                                onClick={() => {
-                                  setDraftColor(preset.id);
-                                  setColor(preset.id);
-                                }}
-                                initial="initial"
-                                animate="animate"
-                                whileHover="hover"
-                                variants={{
-                                  initial: { flex: 1 },
-                                  animate: { flex: 1 },
-                                  hover: { flex: 4 }
-                                }}
-                                transition={{ duration: 0.3, ease: "easeOut" }}
-                                style={{ backgroundColor: preset.hex }}
-                                className="relative h-full flex flex-col items-center justify-center overflow-hidden shrink-0 cursor-pointer transition-colors"
-                              >
-                                {active && (
-                                  <div className="absolute top-2 end-2 size-5 rounded-full bg-white/90 flex items-center justify-center shadow-md">
-                                    <Check className="size-3 text-slate-900" />
-                                  </div>
-                                )}
-                                <motion.div 
-                                  variants={{
-                                    initial: { opacity: 0 },
-                                    animate: { opacity: 0 },
-                                    hover: { opacity: 1, transition: { delay: 0.1, duration: 0.2 } }
-                                  }}
-                                  className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pt-1"
-                                >
-                                  <span className="text-sm font-bold text-white drop-shadow-md whitespace-nowrap">
-                                    {tColors(preset.labelKey)}
-                                  </span>
-                                  <span className="text-xs font-semibold text-white/95 drop-shadow-md whitespace-nowrap uppercase tracking-wider mt-0.5">
-                                    {preset.hex}
-                                  </span>
-                                </motion.div>
-                              </motion.button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-end gap-3 mt-10 pt-6 border-t border-border/40">
-                        <Button 
-                          variant="ghost" 
-                          onClick={() => {
-                            const originalColor = initialColorRef.current;
-                            setDraftColor(originalColor);
-                            setColor(originalColor);
-                            setEditingField(null);
-                          }} 
-                          className="rounded-full px-6 font-medium text-primary hover:bg-primary/5 cursor-pointer"
-                        >
-                          {t("actions.cancel")}
-                        </Button>
-                        <Button 
-                          onClick={async () => {
-                            setColor(draftColor);
-                            await updatePrimaryColor(draftColor);
-                            initialColorRef.current = draftColor;
-                            
-                            const updatedProfile: UserProfile = formData ? {
-                              ...formData,
-                              personal: {
-                                ...formData.personal,
-                                primaryColor: draftColor,
-                              },
-                            } : {
-                              personal: { primaryColor: draftColor } as any,
-                              organizational: {} as any,
-                              skills: [],
-                              insurance: {} as any,
-                              education: {} as any,
-                            };
-
-                            handleSave({
-                              overrideFormData: updatedProfile,
-                              overridePrimaryColor: draftColor,
-                            });
-
-                            toast.success(t("themeColor.savedToast"));
-                            setEditingField(null);
-                          }} 
-                          disabled={isUpdating} 
-                          className="rounded-full px-8 font-medium cursor-pointer"
-                        >
-                          {isUpdating && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                          {t("themeColor.saveButton")}
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              {renderPictureEditor()}
             </div>
           </div>
         </div>
@@ -6119,30 +5313,6 @@ export function ProfilePage({
                  </AvatarFallback>
                </Avatar>
                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Theme Color */}
-          <div 
-            className="segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 transition-colors h-[72px] cursor-pointer group relative outline-none"
-            onClick={() => setEditingField('primaryColor')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Palette className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{tSettings("color")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <div className="flex items-center gap-2 px-2">
-                   <span 
-                     className="size-3.5 rounded-full inline-block shrink-0 border border-black/10 dark:border-white/20 shadow-xs"
-                     style={{ backgroundColor: PRIMARY_COLORS.find(c => c.id === colorId)?.hex || '#3a86ff' }}
-                   />
-                   <span className="text-sm text-muted-foreground text-start truncate">
-                     {currentColorLabel ? `${tColors(currentColorLabel)} (${PRIMARY_COLORS.find(c => c.id === colorId)?.hex})` : ''}
-                   </span>
-                </div>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
              </div>
           </div>
         </div>
@@ -6315,17 +5485,17 @@ export function ProfilePage({
 
         {/* Main Content Area */}
         <div className="flex-1 bg-transparent w-full relative z-10 p-3 sm:p-6 pb-28 min-h-0">
-          {/* Active Account Profile Change Quota & Submission Bar */}
-          {isAccountActive && activeTab !== "settings" && activeTab !== "requests" && (
-            <div className="max-w-4xl mx-auto mb-6 p-4 sm:p-5 rounded-3xl bg-card/90 backdrop-blur-md border border-border/70 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in duration-300">
+          {/* Active Account Profile Change Submission Bar (Unlimited Requests -> Manager Approval) */}
+          {isAccountActive && activeTab !== "settings" && activeTab !== "requests" && activeTab !== "organizational" && (
+            <div className="max-w-4xl mx-auto mb-6 p-4 sm:p-5 rounded-3xl bg-card/90 backdrop-blur-md border border-border/70 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in duration-150">
               <div className="flex items-center gap-3.5">
                 <div className={cn(
                   "size-10 rounded-2xl flex items-center justify-center shrink-0 border",
-                  hasPendingEditRequest
+                  hasUnsavedDraft
+                    ? "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30"
+                    : hasPendingEditRequest
                     ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                    : remainingProfileEdits > 0
-                    ? "bg-primary/10 text-primary border-primary/25"
-                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
+                    : "bg-primary/10 text-primary border-primary/25"
                 )}>
                   {hasPendingEditRequest ? (
                     <Clock className="size-5 animate-pulse" />
@@ -6337,63 +5507,74 @@ export function ProfilePage({
                 <div className="space-y-0.5 text-start">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm sm:text-base font-bold text-foreground">
-                      {isRtl ? "سهمیه و ثبت درخواست تغییر اطلاعات کاربری" : "Profile Changes & Edit Quota"}
+                      {isRtl ? "ثبت درخواست تغییر اطلاعات کاربری" : "Profile Change Requests"}
                     </h3>
                     <Badge
                       variant="outline"
                       className={cn(
                         "text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs",
-                        hasPendingEditRequest
+                        hasUnsavedDraft
+                          ? "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30"
+                          : hasPendingEditRequest
                           ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                          : remainingProfileEdits > 0
-                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
-                          : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
                       )}
                     >
-                      {hasPendingEditRequest
+                      {hasUnsavedDraft
+                        ? (isRtl ? "تغییرات پیش‌نویس آماده ارسال" : "Draft Changes Ready")
+                        : hasPendingEditRequest
                         ? (isRtl ? "درخواست در انتظار بررسی مدیر" : "Pending Manager Approval")
-                        : isSuperAdmin
-                        ? (isRtl ? "دسترسی نامحدود (مدیر ارشد)" : "Unlimited (SuperAdmin)")
-                        : (isRtl ? `${toPersianDigits(remainingProfileEdits)} از ۳ نوبت ویرایش باقی‌مانده` : `${remainingProfileEdits} of 3 Edits Remaining`)}
+                        : (isRtl ? "امکان ثبت درخواست بدون محدودیت" : "Unlimited Change Requests")}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {hasPendingEditRequest
+                    {hasUnsavedDraft
                       ? (isRtl
-                          ? "درخواست ویرایش قبلی شما در صف بررسی پنل مدیریت قرار دارد و پس از تأیید در پایگاه داده اعمال می‌گردد."
-                          : "Your previous edit request is in the manager review queue and will be applied upon approval.")
-                      : remainingProfileEdits > 0 || isSuperAdmin
+                          ? "تغییرات شما موقتاً در پیش‌نویس است. برای جایگزینی در پرونده پس از تأیید مدیر، درخواست را ارسال کنید."
+                          : "Your edits are staged in draft. Submit them to replace your previous record once approved by the manager.")
+                      : hasPendingEditRequest
                       ? (isRtl
-                          ? "هر کاربر حداکثر ۳ بار مجاز به تغییر اطلاعات است. پس از ویرایش، دکمه درخواست را بزنید تا بعد از تأیید مدیر در پایگاه داده ثبت شود."
-                          : "Profile changes are limited to 3 times. Submit your request for manager approval before it is saved into the database.")
+                          ? "درخواست قبلی شما در صف بررسی مدیریت است. همچنان می‌توانید تغییرات جدید اعمال کرده و درخواست را بروزرسانی کنید."
+                          : "A previous request is awaiting review. You can continue making edits and update the pending request anytime.")
                       : (isRtl
-                          ? "سقف ۳ مرتبه ویرایش اطلاعات شما به پایان رسیده است. برای تغییرات بیشتر با مدیر سیستم تماس بگیرید."
-                          : "You have used all 3 edit requests. Contact the system administrator for further changes.")}
+                          ? "می‌توانید به دفعات نامحدود بخش‌های غیرسازمانی پروفایل را ویرایش کرده و درخواست تغییر بدهید تا پس از تأیید مدیر جایگزین اطلاعات قبلی شود."
+                          : "Edit any non-organizational section freely as many times as needed; updates replace previous records once approved by a manager.")}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
-                {hasPendingEditRequest ? (
-                  <Badge variant="outline" className="h-9 px-3.5 text-xs font-semibold border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 gap-1.5">
-                    <Clock className="size-3.5 animate-spin" />
-                    <span>{isRtl ? "در انتظار بررسی ادمین" : "Awaiting Review"}</span>
-                  </Badge>
-                ) : (
+                {hasUnsavedDraft && (
                   <Button
                     type="button"
-                    onClick={() => setIsSubmitEditModalOpen(true)}
-                    disabled={isSubmittingApproval || (!isSuperAdmin && remainingProfileEdits <= 0)}
-                    className="h-9.5 px-4 rounded-xl text-xs font-bold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer transition-all duration-150"
+                    variant="outline"
+                    onClick={() => {
+                      setHasUnsavedDraft(false);
+                      refetch();
+                      toast.info(isRtl ? "تغییرات پیش‌نویس لغو و اطلاعات اصلی بازیابی شد." : "Draft discarded and live record restored.");
+                    }}
+                    className="h-9.5 px-3 rounded-xl text-xs font-medium cursor-pointer"
                   >
-                    {isSubmittingApproval ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Send className="size-4 rtl:rotate-180" />
-                    )}
-                    <span>{isRtl ? "ثبت درخواست تغییر اطلاعات" : "Submit Change Request"}</span>
+                    <span>{isRtl ? "انصراف از پیش‌نویس" : "Discard Draft"}</span>
                   </Button>
                 )}
+                <Button
+                  type="button"
+                  onClick={() => setIsSubmitEditModalOpen(true)}
+                  disabled={isSubmittingApproval}
+                  className="h-9.5 px-4 rounded-xl text-xs font-bold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer transition-all duration-150"
+                >
+                  {isSubmittingApproval ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Send className="size-4 rtl:rotate-180" />
+                  )}
+                  <span>
+                    {hasPendingEditRequest
+                      ? (isRtl ? "ارسال / بروزرسانی درخواست" : "Update Change Request")
+                      : (isRtl ? "ثبت درخواست تغییر اطلاعات" : "Submit Change Request")}
+                  </span>
+                </Button>
               </div>
             </div>
           )}
@@ -6428,11 +5609,9 @@ export function ProfilePage({
 
               <div className="my-4 p-4 rounded-2xl bg-muted/40 border border-border/50 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "سهمیه ویرایش:" : "Edit Quota:"}</span>
-                  <span className="font-bold text-foreground">
-                    {isSuperAdmin
-                      ? (isRtl ? "نامحدود (سوپر ادمین)" : "Unlimited")
-                      : (isRtl ? `${toPersianDigits(remainingProfileEdits)} از ۳ نوبت باقی‌مانده` : `${remainingProfileEdits} of 3 remaining`)}
+                  <span className="text-muted-foreground">{isRtl ? "وضعیت درخواست:" : "Request Policy:"}</span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    {isRtl ? "نامحدود (اعمال پس از تأیید مدیر)" : "Unlimited (Applied upon Manager Approval)"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

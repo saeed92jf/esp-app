@@ -647,21 +647,6 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
   // 6. SETTINGS & PREFERENCES (تنظیمات و ظاهر)
   // ───────────────────────────────────────────────
   {
-    id: "settings_color",
-    tab: "settings",
-    fieldId: "primaryColor",
-    icon: Palette,
-    titleFa: "رنگ اصلی و پوسته سامانه",
-    titleEn: "Primary Theme Color",
-    categoryFa: "تنظیمات",
-    categoryEn: "Settings",
-    descriptionFa: "تغییر رنگ تأکیدی و تم برندینگ سامانه (آبی، نیلی، کهربایی و...)",
-    descriptionEn: "Customize primary system accent color and theme palette",
-    keywordsFa: ["رنگ", "رنگ اصلی", "رنگ پوسته", "پالت رنگ", "رنگ تم", "شخصی‌سازی", "تم رنگی", "رنگ سامانه"],
-    keywordsEn: ["color", "primary color", "accent color", "palette", "theme color", "branding color", "custom color"],
-    getValue: (data, user) => data?.personal?.primaryColor || user?.primaryColor,
-  },
-  {
     id: "settings_theme",
     tab: "settings",
     icon: Sun,
