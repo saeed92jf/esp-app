@@ -197,6 +197,31 @@ export function useOrganizationStructure() {
     return true;
   };
 
+  const saveAllDepartments = async (
+    nextDepartments: OrganizationDepartmentDefinition[]
+  ) => {
+    setDepartments(nextDepartments);
+    setLiveOrganizationDepartments(nextDepartments);
+
+    const res = await fetch("/api/admin/organization", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "save_all",
+        payload: { departments: nextDepartments },
+      }),
+    });
+    const data = await res.json();
+    if (!data.success) {
+      throw new Error(data.message || "خطا در ذخیره ساختار درختی سازمان");
+    }
+    if (data.departments) {
+      setDepartments(data.departments);
+      setLiveOrganizationDepartments(data.departments);
+    }
+    return data.departments as OrganizationDepartmentDefinition[];
+  };
+
   return {
     departments,
     roles,
@@ -213,5 +238,6 @@ export function useOrganizationStructure() {
     addRole,
     updateRole,
     deleteRole,
+    saveAllDepartments,
   };
 }
