@@ -93,7 +93,7 @@ export function PersonnelCard({
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
           {/* Card Header: Active / Terminated Status Badge & Extension Preview */}
-          <div className="h-7 flex items-center justify-between gap-2 mb-3.5">
+          <div className="min-h-7 flex items-center justify-between gap-2 mb-3.5">
             {isActive ? (
               <Badge
                 variant="outline"
@@ -113,12 +113,17 @@ export function PersonnelCard({
             )}
 
             {person.contact.extension ? (
-              <span className={cn("text-[11px] text-muted-foreground font-medium flex items-center gap-1 tabular-nums", isFa && "fa-num")}>
-                <Phone className="w-3 h-3 text-primary" />
+              <span
+                className={cn(
+                  "text-sm sm:text-base text-foreground font-extrabold flex items-center gap-1.5 tabular-nums tracking-tight",
+                  isFa && "fa-num"
+                )}
+              >
+                <Phone className="w-4 h-4 text-primary fill-primary shrink-0" />
                 <span>{person.contact.extension}</span>
               </span>
             ) : (
-              <span className="text-[11px] text-transparent select-none">-</span>
+              <span className="text-sm text-transparent select-none">-</span>
             )}
           </div>
 

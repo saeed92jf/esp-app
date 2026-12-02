@@ -51,7 +51,12 @@ export interface OrgChartNodeData {
   memberLines?: string[];
   memberEntries?: Array<{
     text: string;
+    roleLabel?: string;
     isInactive: boolean;
+    isVacant?: boolean;
+    avatarUrl?: string;
+    avatarColor?: string;
+    avatarInitial?: string;
   }>;
   memberDetails?: Array<{
     user: User;

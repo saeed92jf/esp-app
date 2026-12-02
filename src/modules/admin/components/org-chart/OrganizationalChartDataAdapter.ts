@@ -200,10 +200,24 @@ export function adaptOrganizationToD3Tree(
   const primaryShareholder = shareholderUsers[0];
   const primaryBoardMember = boardUsers[0];
 
+  type MemberEntryItem = NonNullable<OrgChartNodeData["memberEntries"]>[number];
+  const toMemberEntry = (u: User, roleLabel?: string): MemberEntryItem => ({
+    text: formatNodePersonName(u, locale, isRtl),
+    roleLabel,
+    isInactive: !isOrgUserActive(u),
+    avatarUrl: u.avatar,
+    avatarColor: getNodeAvatarColor(u),
+    avatarInitial: getNodeUserInitial(u, isRtl),
+  });
+
   const joinNames = (list: User[]) =>
     list.map((u) => formatNodePersonName(u, locale, isRtl)).join(isRtl ? "، " : ", ");
 
   const shareholderLines: string[] = [];
+  const shareholderEntries: MemberEntryItem[] = [
+    ...majorShareholderUsers.map((u) => toMemberEntry(u, isRtl ? "سهامدار عمده" : "Major")),
+    ...otherShareholderUsers.map((u) => toMemberEntry(u, isRtl ? "سهامدار" : "Shareholder")),
+  ];
   if (majorShareholderUsers.length > 0) {
     shareholderLines.push(
       isRtl
@@ -221,6 +235,11 @@ export function adaptOrganizationToD3Tree(
   const shareholdersSummaryName = shareholderLines.join(" • ");
 
   const boardLines: string[] = [];
+  const boardEntries: MemberEntryItem[] = [
+    ...chairmanUsers.map((u) => toMemberEntry(u, isRtl ? "رئیس" : "Chair")),
+    ...viceChairmanUsers.map((u) => toMemberEntry(u, isRtl ? "نایب رئیس" : "Vice")),
+    ...otherBoardUsers.map((u) => toMemberEntry(u, isRtl ? "عضو" : "Member")),
+  ];
   if (chairmanUsers[0]) {
     const chairName = formatNodePersonName(chairmanUsers[0], locale, isRtl);
     boardLines.push(isRtl ? `رئیس: ${chairName}` : `Chair: ${chairName}`);
@@ -258,6 +277,7 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: shareholdersSummaryName,
     memberLines: shareholderLines,
+    memberEntries: shareholderEntries.length > 0 ? shareholderEntries : undefined,
     memberDetails: [
       ...majorShareholderUsers.map((u) => ({
         user: u,
@@ -301,6 +321,7 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: boardSummaryName,
     memberLines: boardLines,
+    memberEntries: boardEntries.length > 0 ? boardEntries : undefined,
     memberDetails: [
       ...chairmanUsers.map((u) => ({
         user: u,
@@ -349,6 +370,14 @@ export function adaptOrganizationToD3Tree(
       ? `دستیار مدیرعامل: ${ceoAssistantUsers.length > 0 ? joinNames(ceoAssistantUsers) : "بلاتصدی"}`
       : `Assistant: ${ceoAssistantUsers.length > 0 ? joinNames(ceoAssistantUsers) : "Vacant"}`,
   ];
+  const ceoOfficeEntries: MemberEntryItem[] = [
+    ...(ceoOfficeHeadUsers.length > 0
+      ? ceoOfficeHeadUsers.map((u) => toMemberEntry(u, isRtl ? "رئیس دفتر" : "Head"))
+      : [{ text: isRtl ? "بلاتصدی" : "Vacant", roleLabel: isRtl ? "رئیس دفتر" : "Head", isInactive: false, isVacant: true }]),
+    ...(ceoAssistantUsers.length > 0
+      ? ceoAssistantUsers.map((u) => toMemberEntry(u, isRtl ? "دستیار مدیرعامل" : "Assistant"))
+      : [{ text: isRtl ? "بلاتصدی" : "Vacant", roleLabel: isRtl ? "دستیار مدیرعامل" : "Assistant", isInactive: false, isVacant: true }]),
+  ];
   seenIds.add(CEO_OFFICE_ID);
   rawNodes.push({
     id: CEO_OFFICE_ID,
@@ -366,6 +395,7 @@ export function adaptOrganizationToD3Tree(
     isStructuralGroup: true,
     fullName: ceoOfficeLines.join(" • "),
     memberLines: ceoOfficeLines,
+    memberEntries: ceoOfficeEntries,
     memberDetails: [
       ...ceoOfficeHeadUsers.map((u) => ({
         user: u,
@@ -390,6 +420,7 @@ export function adaptOrganizationToD3Tree(
   // Consolidated Card: معاونت‌ها (each deputy role on its own line) directly under CEO
   if (deputiesDept && deputiesDept.roles.length > 0) {
     const deputyLines: string[] = [];
+    const deputyEntries: MemberEntryItem[] = [];
     const deputyAllUsers: User[] = [];
     const deputyDetails: Array<{ user: User; roleTitleFa: string; roleTitleEn: string }> = [];
     for (const r of deputiesDept.roles) {
@@ -406,6 +437,18 @@ export function adaptOrganizationToD3Tree(
       const roleLabel = isRtl ? r.titleFa : r.titleEn;
       const namesText = rUsers.length > 0 ? joinNames(rUsers) : isRtl ? "بلاتصدی" : "Vacant";
       deputyLines.push(`${roleLabel}: ${namesText}`);
+      if (rUsers.length > 0) {
+        for (const u of rUsers) {
+          deputyEntries.push(toMemberEntry(u, roleLabel));
+        }
+      } else {
+        deputyEntries.push({
+          text: isRtl ? "بلاتصدی" : "Vacant",
+          roleLabel,
+          isInactive: false,
+          isVacant: true,
+        });
+      }
     }
     const dedupedDeputies = dedupeUsersById(deputyAllUsers);
     seenIds.add(DEPUTIES_ID);
@@ -425,6 +468,7 @@ export function adaptOrganizationToD3Tree(
       isStructuralGroup: true,
       fullName: deputyLines.join(" • "),
       memberLines: deputyLines,
+      memberEntries: deputyEntries,
       memberDetails: deputyDetails,
       avatarUrl: dedupedDeputies[0]?.avatar,
       avatarColor: getNodeAvatarColor(dedupedDeputies[0]),
@@ -533,11 +577,8 @@ export function adaptOrganizationToD3Tree(
           ? matched.map((u) => formatNodePersonName(u, locale, isRtl))
           : undefined;
       const multiMemberEntries =
-        multiMemberLines && matched.length > 0
-          ? matched.map((u) => ({
-              text: formatNodePersonName(u, locale, isRtl),
-              isInactive: !isOrgUserActive(u),
-            }))
+        matched.length > 0
+          ? matched.map((u) => toMemberEntry(u))
           : undefined;
 
       rawNodes.push({

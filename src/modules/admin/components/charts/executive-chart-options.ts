@@ -364,6 +364,18 @@ const DEGREE_TIER_STYLES = [
   { start: "#d97706", end: "#fbbf24", glow: "rgba(245, 158, 11, 0.45)" }, // Below Diploma
 ];
 
+function formatCompactDegreeAxisLabel(rawLabel: string, isRtl: boolean, isNarrow: boolean): string {
+  if (isRtl) {
+    if (rawLabel.includes("ارشد")) return "ارشد و دکتری";
+    if (rawLabel.includes("کارشناسی")) return "کارشناسی";
+    if (rawLabel.includes("کاردانی")) return "کاردانی";
+    if (rawLabel.includes("زیر دیپلم")) return "زیر دیپلم";
+    if (rawLabel.includes("دیپلم")) return "دیپلم";
+  }
+  const stripped = rawLabel.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+  return isNarrow && stripped.length > 14 ? `${stripped.slice(0, 13)}…` : stripped;
+}
+
 export function buildDegreeBarOption(
   degreeData: LabelCountShare[],
   isDark: boolean,
@@ -375,6 +387,7 @@ export function buildDegreeBarOption(
   const orderedStyles = [...DEGREE_TIER_STYLES].slice(0, ordered.length).reverse();
   const isNarrow = (size?.width || 360) < 300;
   const trackColor = isDark ? "rgba(148, 163, 184, 0.11)" : "rgba(15, 23, 42, 0.055)";
+  const valueGutter = isNarrow ? 64 : 82;
 
   return {
     backgroundColor: "transparent",
@@ -400,16 +413,18 @@ export function buildDegreeBarOption(
       },
     },
     grid: {
-      top: 6,
-      bottom: 6,
-      left: isRtl ? 14 : 8,
-      right: isRtl ? 8 : 14,
+      top: 10,
+      bottom: 8,
+      left: isRtl ? valueGutter : 10,
+      right: isRtl ? 10 : valueGutter,
       containLabel: true,
     },
     xAxis: {
       type: "value",
       inverse: isRtl,
-      max: (val: { max: number }) => Math.max(1, Math.ceil(val.max * 1.26)),
+      min: 0,
+      minInterval: 1,
+      max: (val: { max: number }) => Math.max(1, Math.ceil(val.max * 1.05)),
       splitLine: { lineStyle: { color: t.splitLineColor, type: "dashed" } },
       axisLabel: {
         color: t.textMuted,
@@ -421,15 +436,14 @@ export function buildDegreeBarOption(
     yAxis: {
       type: "category",
       position: isRtl ? "right" : "left",
-      data: ordered.map((d) => {
-        const lbl = isRtl ? d.labelFa : d.labelEn;
-        return isNarrow && lbl.length > 15 ? `${lbl.slice(0, 14)}…` : lbl;
-      }),
+      data: ordered.map((d) =>
+        formatCompactDegreeAxisLabel(isRtl ? d.labelFa : d.labelEn, isRtl, isNarrow)
+      ),
       axisLine: { lineStyle: { color: t.borderColor } },
       axisTick: { show: false },
       axisLabel: {
         color: t.textPrimary,
-        fontSize: isNarrow ? 9.5 : 10.5,
+        fontSize: isNarrow ? 10 : 11,
         fontWeight: 600,
         margin: 10,
       },
@@ -438,7 +452,7 @@ export function buildDegreeBarOption(
       {
         name: isRtl ? "تعداد شاغلین" : "Active Staff",
         type: "bar",
-        barMaxWidth: 13,
+        barMaxWidth: 16,
         showBackground: true,
         backgroundStyle: {
           color: trackColor,
@@ -449,20 +463,27 @@ export function buildDegreeBarOption(
           position: isRtl ? "left" : "right",
           distance: 10,
           color: t.textPrimary,
-          fontSize: isNarrow ? 9 : 10,
+          fontSize: isNarrow ? 9.5 : 10.5,
           fontWeight: 600,
           formatter: (params: { dataIndex?: number }) => {
             const item = typeof params.dataIndex === "number" ? ordered[params.dataIndex] : undefined;
             if (!item) return "";
-            return `${formatChartNumber(item.count, isRtl)} (${formatChartNumber(item.share, isRtl, 1)}%)`;
+            const cnt = formatChartNumber(item.count, isRtl);
+            const pct = formatChartNumber(item.share, isRtl, 1);
+            return `${cnt} (${pct}%)`;
           },
         },
         data: ordered.map((d, idx) => {
           const st = orderedStyles[idx] || DEGREE_TIER_STYLES[1];
+          const hasValue = d.count > 0;
           return {
             value: d.count,
             itemStyle: {
-              borderRadius: isRtl ? [999, 4, 4, 999] : [4, 999, 999, 4],
+              borderRadius: hasValue
+                ? isRtl
+                  ? [999, 4, 4, 999]
+                  : [4, 999, 999, 4]
+                : 0,
               color: {
                 type: "linear",
                 x: isRtl ? 1 : 0,
@@ -482,12 +503,13 @@ export function buildDegreeBarOption(
         name: "cap",
         type: "scatter",
         silent: true,
-        symbolSize: isNarrow ? 9 : 11,
+        symbolSize: isNarrow ? 10 : 12,
         z: 5,
         data: ordered.map((d, idx) => {
           const st = orderedStyles[idx] || DEGREE_TIER_STYLES[1];
           return {
             value: d.count,
+            symbolSize: d.count > 0 ? (isNarrow ? 10 : 12) : 0,
             itemStyle: {
               color: st.end,
               borderColor: t.cardBg,

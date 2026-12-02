@@ -27,10 +27,6 @@ import {
   PieChart as PieChartIcon,
   Mars,
   Venus,
-  Award,
-  BookOpen,
-  ScrollText,
-  Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -976,101 +972,13 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   </Button>
                 </div>
               }
-              contentClassName={
-                compositionTab === "education" ? "flex flex-col gap-1.5" : undefined
-              }
             >
               {compositionTab === "education" ? (
-                <>
-                  <div className="grid grid-cols-5 gap-1.5 shrink-0">
-                    {[
-                      {
-                        Icon: GraduationCap,
-                        colorClass:
-                          "bg-violet-500/[0.08] text-violet-700 dark:text-violet-300 border-violet-500/25",
-                        iconBg:
-                          "bg-gradient-to-br from-violet-500/25 to-purple-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30",
-                        shortFa: "ارشد/دکتری",
-                        shortEn: "MSc/PhD",
-                      },
-                      {
-                        Icon: Award,
-                        colorClass:
-                          "bg-blue-500/[0.08] text-blue-700 dark:text-blue-300 border-blue-500/25",
-                        iconBg:
-                          "bg-gradient-to-br from-blue-500/25 to-indigo-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30",
-                        shortFa: "کارشناسی",
-                        shortEn: "BSc",
-                      },
-                      {
-                        Icon: BookOpen,
-                        colorClass:
-                          "bg-sky-500/[0.08] text-sky-700 dark:text-sky-300 border-sky-500/25",
-                        iconBg:
-                          "bg-gradient-to-br from-sky-500/25 to-cyan-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30",
-                        shortFa: "کاردانی",
-                        shortEn: "Assoc",
-                      },
-                      {
-                        Icon: ScrollText,
-                        colorClass:
-                          "bg-emerald-500/[0.08] text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-                        iconBg:
-                          "bg-gradient-to-br from-emerald-500/25 to-teal-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30",
-                        shortFa: "دیپلم",
-                        shortEn: "Diploma",
-                      },
-                      {
-                        Icon: Wrench,
-                        colorClass:
-                          "bg-amber-500/[0.08] text-amber-700 dark:text-amber-300 border-amber-500/25",
-                        iconBg:
-                          "bg-gradient-to-br from-amber-500/25 to-orange-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30",
-                        shortFa: "مهارتی",
-                        shortEn: "Vocational",
-                      },
-                    ].map((tier, idx) => {
-                      const d = analytics.degreeData[idx];
-                      const TierIcon = tier.Icon;
-                      return (
-                        <div
-                          key={tier.shortEn}
-                          title={
-                            d
-                              ? `${isRtl ? d.labelFa : d.labelEn}: ${formatChartNumber(d.count, isRtl)} (${formatChartNumber(d.share, isRtl, 1)}%)`
-                              : undefined
-                          }
-                          className={cn(
-                            "flex items-center justify-center gap-1.5 px-1.5 py-1 rounded-xl border text-[10px] fa-num min-w-0 select-none shadow-2xs",
-                            tier.colorClass
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "size-5 rounded-md border flex items-center justify-center shrink-0",
-                              tier.iconBg
-                            )}
-                          >
-                            <TierIcon className="size-3.5" strokeWidth={2.2} />
-                          </div>
-                          <span className="truncate hidden xl:inline font-semibold">
-                            {isRtl ? tier.shortFa : tier.shortEn}
-                          </span>
-                          <span className="font-bold shrink-0">
-                            {formatChartNumber(d?.share || 0, isRtl, 0)}%
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="flex-1 min-h-0">
-                    <LazyEChart
-                      option={degreeBarOption}
-                      height="100%"
-                      empty={!analytics.hasData}
-                    />
-                  </div>
-                </>
+                <LazyEChart
+                  option={degreeBarOption}
+                  height="100%"
+                  empty={!analytics.hasData}
+                />
               ) : (
                 <LazyEChart
                   option={contractDonutOption}
