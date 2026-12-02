@@ -30,8 +30,9 @@ export function buildKpiRingOption(
   size?: ChartContainerSize
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
-  const minDim = Math.min(size?.width || 68, size?.height || 68);
-  const fontSize = minDim < 58 ? 10 : 11.5;
+  const minDim = Math.min(size?.width || 72, size?.height || 72);
+  const fontSize = Math.max(11, Math.min(18, Math.round(minDim * 0.2)));
+  const subFontSize = Math.max(9, Math.min(12, Math.round(minDim * 0.13)));
 
   return {
     backgroundColor: "transparent",
@@ -62,7 +63,7 @@ export function buildKpiRingOption(
         fontFamily: t.fontFamily,
       },
       subtextStyle: {
-        fontSize: 8.5,
+        fontSize: subFontSize,
         color: t.textMuted,
         fontFamily: t.fontFamily,
       },
@@ -70,7 +71,7 @@ export function buildKpiRingOption(
     series: [
       {
         type: "pie",
-        radius: ["68%", "92%"],
+        radius: minDim >= 76 ? ["64%", "92%"] : ["66%", "92%"],
         center: ["50%", "50%"],
         startAngle: 90,
         avoidLabelOverlap: false,
@@ -107,8 +108,9 @@ export function buildKpiArcGaugeOption(
 ): EChartsOption {
   const t = getEChartsThemeTokens(isDark, isRtl);
   const rounded = Number(Math.max(0, Math.min(100, params.value)).toFixed(1));
-  const minDim = Math.min(size?.width || 72, size?.height || 64);
-  const strokeWidth = minDim < 58 ? 6 : 7.5;
+  const minDim = Math.min(size?.width || 80, size?.height || 76);
+  const strokeWidth = Math.max(7, Math.min(11, Math.round(minDim * 0.11)));
+  const detailFontSize = Math.max(11.5, Math.min(18, Math.round(minDim * 0.2)));
 
   return {
     backgroundColor: "transparent",
@@ -134,7 +136,7 @@ export function buildKpiArcGaugeOption(
         endAngle: -30,
         min: 0,
         max: 100,
-        radius: "94%",
+        radius: "96%",
         center: ["50%", "58%"],
         progress: {
           show: true,
@@ -153,8 +155,8 @@ export function buildKpiArcGaugeOption(
         title: { show: false },
         detail: {
           valueAnimation: true,
-          offsetCenter: [0, "4%"],
-          fontSize: minDim < 58 ? 10 : 11.5,
+          offsetCenter: [0, "6%"],
+          fontSize: detailFontSize,
           fontWeight: 700,
           fontFamily: t.fontFamily,
           color: t.textPrimary,

@@ -92,7 +92,7 @@ function GenderRatioStrip({
 }: GenderRatioStripProps) {
   const isRtl = useLocale() === "fa";
   return (
-    <div className="flex flex-col gap-1 pt-1 border-t border-border/40">
+    <div className="flex flex-col gap-1.5 pt-1.5 border-t border-border/40">
       <div
         className="w-full h-1.5 rounded-full bg-muted/60 overflow-hidden flex"
         title={tooltip}
@@ -107,32 +107,36 @@ function GenderRatioStrip({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-0.5 fa-num tabular-nums">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Venus className="size-5 text-pink-600 dark:text-pink-400 shrink-0" strokeWidth={2.75} />
-          <div className="flex flex-col min-w-0 leading-tight">
-            <span className="text-[10.5px] font-bold text-pink-600 dark:text-pink-400 truncate">
-              {formatChartNumber(femalePrimaryPct, isRtl, 1)}%{" "}
-              <span className="text-[9px] font-medium text-muted-foreground">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-0.5 fa-num tabular-nums">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Venus className="size-4.5 sm:size-5 text-pink-600 dark:text-pink-400 shrink-0" strokeWidth={2.6} />
+          <div className="flex flex-col gap-0.5 min-w-0 leading-snug">
+            <div className="flex items-baseline gap-1 min-w-0">
+              <span className="text-[11px] sm:text-xs font-bold text-pink-600 dark:text-pink-400 shrink-0">
+                {formatChartNumber(femalePrimaryPct, isRtl, 1)}%
+              </span>
+              <span className="text-[10px] sm:text-[10.5px] font-medium text-muted-foreground truncate">
                 {femalePrimarySub}
               </span>
-            </span>
-            <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+            </div>
+            <span className="text-[10px] sm:text-[10.5px] font-semibold text-foreground/85 truncate">
               {femaleSecondaryText}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Mars className="size-5 text-sky-600 dark:text-sky-400 shrink-0" strokeWidth={2.75} />
-          <div className="flex flex-col min-w-0 leading-tight">
-            <span className="text-[10.5px] font-bold text-sky-600 dark:text-sky-400 truncate">
-              {formatChartNumber(malePrimaryPct, isRtl, 1)}%{" "}
-              <span className="text-[9px] font-medium text-muted-foreground">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Mars className="size-4.5 sm:size-5 text-sky-600 dark:text-sky-400 shrink-0" strokeWidth={2.6} />
+          <div className="flex flex-col gap-0.5 min-w-0 leading-snug">
+            <div className="flex items-baseline gap-1 min-w-0">
+              <span className="text-[11px] sm:text-xs font-bold text-sky-600 dark:text-sky-400 shrink-0">
+                {formatChartNumber(malePrimaryPct, isRtl, 1)}%
+              </span>
+              <span className="text-[10px] sm:text-[10.5px] font-medium text-muted-foreground truncate">
                 {malePrimarySub}
               </span>
-            </span>
-            <span className="text-[9.5px] font-semibold text-foreground/85 truncate">
+            </div>
+            <span className="text-[10px] sm:text-[10.5px] font-semibold text-foreground/85 truncate">
               {maleSecondaryText}
             </span>
           </div>
@@ -420,8 +424,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
       switch (id) {
         case "kpi_active_workforce":
           return (
-            <div className="p-2 sm:p-2.5 h-full flex flex-col justify-between gap-1">
-              <div className="flex items-center justify-between gap-2 min-h-0">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
+              <div className="flex items-center justify-between gap-2 min-h-0 flex-1">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="size-8 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/25 shadow-2xs shrink-0">
                     <UserCheck className="size-4" strokeWidth={2.2} />
@@ -431,22 +435,22 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                       {isRtl ? "کل کاربران و شاغلین" : "All Staff & Active"}
                     </div>
                     <div className="flex items-baseline gap-1.5 flex-wrap fa-num tabular-nums mt-0.5">
-                      <span className="text-lg font-bold text-foreground leading-none">
+                      <span className="text-lg sm:text-xl font-bold text-foreground leading-none">
                         {formatChartNumber(analytics.activeCount, isRtl)}
                       </span>
-                      <span className="text-[10px] text-muted-foreground truncate">
+                      <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
                         {isRtl
                           ? `شاغل از ${formatChartNumber(analytics.totalHeadcount, true)}`
                           : `of ${formatChartNumber(analytics.totalHeadcount, false)} total`}
                       </span>
-                      <span className="text-[9.5px] text-rose-600 dark:text-rose-400 font-medium">
+                      <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">
                         • {formatChartNumber(analytics.inactiveCount, isRtl)} {isRtl ? "غیرفعال" : "inactive"}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-[48px] h-[48px] shrink-0 esp-rgl-no-drag">
+                <div className="h-full min-h-[54px] max-h-[82px] aspect-square shrink-0 esp-rgl-no-drag">
                   <LazyEChart
                     option={retentionKpiRingOption}
                     height="100%"
@@ -507,27 +511,27 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1 fa-num">
-                  <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                <div className="flex flex-col gap-1.5 fa-num tabular-nums">
+                  <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                     <span className="inline-flex items-center gap-1.5 text-muted-foreground truncate">
                       <span className="size-2 rounded-full bg-blue-600 shrink-0" />
                       <span>{isRtl ? "کارخانه پرند" : "Parand"}</span>
                     </span>
-                    <span className="font-bold text-foreground">
+                    <span className="font-bold text-foreground shrink-0">
                       {formatChartNumber(parand?.active || 0, isRtl)}{" "}
-                      <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                         ({formatChartNumber(parand?.share || 0, isRtl, 1)}%)
                       </span>
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1.5 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
                     <span className="inline-flex items-center gap-1.5 text-muted-foreground truncate">
                       <span className="size-2 rounded-full bg-amber-500 shrink-0" />
                       <span>{isRtl ? "دفتر تهران" : "Tehran"}</span>
                     </span>
-                    <span className="font-bold text-foreground">
+                    <span className="font-bold text-foreground shrink-0">
                       {formatChartNumber(tehran?.active || 0, isRtl)}{" "}
-                      <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                      <span className="text-[10.5px] sm:text-[11px] font-semibold text-amber-600 dark:text-amber-400">
                         ({formatChartNumber(tehran?.share || 0, isRtl, 1)}%)
                       </span>
                     </span>
@@ -535,7 +539,7 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 </div>
               </div>
 
-              <div className="w-[70px] h-[70px] shrink-0 esp-rgl-no-drag">
+              <div className="h-full min-h-[76px] max-h-[104px] aspect-square shrink-0 esp-rgl-no-drag">
                 <LazyEChart
                   option={campusKpiRingOption}
                   height="100%"
@@ -548,8 +552,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
 
         case "kpi_leadership_balance":
           return (
-            <div className="p-2 sm:p-2.5 h-full flex flex-col justify-between gap-1">
-              <div className="flex items-center justify-between gap-2 min-h-0">
+            <div className="p-2.5 sm:p-3 h-full flex flex-col justify-between gap-1.5">
+              <div className="flex items-center justify-between gap-2 min-h-0 flex-1">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="size-8 rounded-xl bg-gradient-to-br from-indigo-500/20 to-indigo-500/5 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/25 shadow-2xs shrink-0">
                     <ShieldCheck className="size-4" strokeWidth={2.2} />
@@ -560,18 +564,18 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                         {isRtl ? "مدیریت و ترکیب جنسیت" : "Leadership & Gender"}
                       </span>
                     </div>
-                    <div className="flex items-baseline gap-1.5 fa-num mt-0.5">
-                      <span className="text-lg font-bold text-foreground leading-none">
+                    <div className="flex items-baseline gap-1.5 fa-num tabular-nums mt-0.5">
+                      <span className="text-lg sm:text-xl font-bold text-foreground leading-none">
                         {formatChartNumber(analytics.leadershipCount, isRtl)}
                       </span>
-                      <span className="text-[10px] text-muted-foreground truncate">
+                      <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
                         {isRtl ? "مدیر و سرپرست فعال" : "Active Managers"}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-[48px] h-[48px] shrink-0 esp-rgl-no-drag">
+                <div className="h-full min-h-[54px] max-h-[82px] aspect-square shrink-0 esp-rgl-no-drag">
                   <LazyEChart
                     option={leadershipKpiRingOption}
                     height="100%"
@@ -630,18 +634,18 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                   </div>
                 </div>
 
-                <div className="flex items-baseline gap-2 flex-wrap fa-num">
-                  <span className="text-2xl font-bold text-foreground leading-none">
+                <div className="flex items-baseline gap-2 flex-wrap fa-num tabular-nums">
+                  <span className="text-xl sm:text-2xl font-bold text-foreground leading-none">
                     {formatChartNumber(analytics.insuranceCount, isRtl)}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[10.5px] sm:text-xs text-muted-foreground">
                     {formatChartNumber(analytics.deptMatrix.length, isRtl)}{" "}
                     {isRtl ? "واحد سازمانی" : "Depts"}
                   </span>
                 </div>
               </div>
 
-              <div className="w-[74px] h-[68px] shrink-0 esp-rgl-no-drag">
+              <div className="h-full min-h-[76px] max-h-[104px] aspect-[1.08/1] shrink-0 esp-rgl-no-drag">
                 <LazyEChart
                   option={insuranceKpiGaugeOption}
                   height="100%"
