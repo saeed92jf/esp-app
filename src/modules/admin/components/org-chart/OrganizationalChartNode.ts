@@ -61,9 +61,9 @@ export function renderOrganizationalChartNodeHtml(
   const isCentered = Boolean(data._centered);
 
   const borderWidth = isTargetNode ? "2.5px" : isHighlighted ? "2px" : isCentered ? "1.5px" : "1px";
-  const borderColor = isHighlighted ? "#dc2626" : isCentered ? "#2563eb" : "var(--border)";
+  const borderColor = isHighlighted ? "#d97706" : isCentered ? "#2563eb" : "var(--border)";
   const boxShadow = isTargetNode || isHighlighted
-    ? "0 2px 6px rgba(220, 38, 38, 0.14)"
+    ? "0 2px 8px rgba(217, 119, 6, 0.22)"
     : isCentered
     ? "0 2px 6px rgba(37, 99, 235, 0.12)"
     : "0 1px 3px rgba(0, 0, 0, 0.05)";
@@ -86,11 +86,11 @@ export function renderOrganizationalChartNodeHtml(
 
   const sideAccentStyle = isHighlighted
     ? isRtl
-      ? "border-right:4px solid #dc2626;"
-      : "border-left:4px solid #dc2626;"
+      ? "border-right:4px solid #d97706;"
+      : "border-left:4px solid #d97706;"
     : isRtl
-    ? `border-right:3px solid ${escapeHtml(data.accentColor)};`
-    : `border-left:3px solid ${escapeHtml(data.accentColor)};`;
+    ? "border-right:3px solid #64748b;"
+    : "border-left:3px solid #64748b;";
 
   const cardSurfaceBg = "background:var(--muted);background:color-mix(in oklab, var(--muted) 88%, var(--border) 12%);";
 
@@ -115,7 +115,7 @@ export function renderOrganizationalChartNodeHtml(
         </div>
 
         <div style="display:flex;flex-direction:column;gap:4px;margin:3px 0;min-height:0;flex:1;">
-          <div style="font-size:12px;font-weight:600;color:${isTargetNode ? "#dc2626" : "var(--foreground)"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;flex-shrink:0;" title="${title}">
+          <div style="font-size:12px;font-weight:600;color:${isTargetNode ? "#d97706" : "var(--foreground)"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;flex-shrink:0;" title="${title}">
             ${title}
           </div>
           ${
@@ -127,24 +127,24 @@ export function renderOrganizationalChartNodeHtml(
                       const entryColor = entry.isVacant
                         ? "var(--muted-foreground)"
                         : isPersonMatch
-                        ? "#ef4444"
+                        ? "#d97706"
                         : entry.isInactive
                         ? "#dc2626"
                         : "#2563eb";
                       const entryHighlightStyle = isPersonMatch
-                        ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:1px 6px;font-weight:700;"
-                        : "";
+                        ? "display:inline-block;max-width:100%;box-sizing:border-box;background:rgba(245,158,11,0.18);border:1px solid rgba(217,119,6,0.55);border-radius:6px;padding:2px 7px;line-height:1.45;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;"
+                        : "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4;";
                       const fullTitle = entry.roleLabel
                         ? `${entry.roleLabel}: ${entry.text}`
                         : entry.text;
-                      return `<div style="display:flex;align-items:center;gap:7px;min-height:22px;flex-shrink:0;" title="${escapeHtml(
+                      return `<div style="display:flex;align-items:center;gap:7px;min-height:${isPersonMatch ? "24px" : "22px"};flex-shrink:0;" title="${escapeHtml(
                         fullTitle
                       )}">
                         ${renderEntryAvatarHtml(entry)}
-                        <div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35;">
+                        <div style="min-width:0;flex:1;display:flex;align-items:center;gap:4px;">
                           ${
                             entry.roleLabel
-                              ? `<span style="font-size:9.5px;font-weight:500;color:var(--muted-foreground);">${escapeHtml(
+                              ? `<span style="font-size:9.5px;font-weight:500;color:var(--muted-foreground);white-space:nowrap;flex-shrink:0;">${escapeHtml(
                                   entry.roleLabel
                                 )}: </span>`
                               : ""
@@ -157,17 +157,17 @@ export function renderOrganizationalChartNodeHtml(
                     .join("")}
                 </div>`
               : data.memberLines && data.memberLines.length > 0
-              ? `<div style="display:flex;flex-direction:column;gap:2px;margin-top:1px;overflow-y:auto;">
+              ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:1px;overflow-y:auto;">
                   ${data.memberLines
                     .map((line) => {
                       const isLineMatch = isTargetNode && matchesSearchText(line);
                       return `<div style="font-size:10px;font-weight:${isLineMatch ? "700" : "500"};color:${
-                        isLineMatch ? "#ef4444" : "#2563eb"
+                        isLineMatch ? "#d97706" : "#2563eb"
                       };${
                         isLineMatch
-                          ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:1px 6px;"
-                          : ""
-                      }overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.38;" title="${escapeHtml(
+                          ? "display:inline-block;max-width:100%;align-self:flex-start;box-sizing:border-box;background:rgba(245,158,11,0.18);border:1px solid rgba(217,119,6,0.55);border-radius:6px;padding:2px 7px;line-height:1.45;"
+                          : "line-height:1.4;"
+                      }overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;" title="${escapeHtml(
                         line
                       )}">${escapeHtml(line)}</div>`;
                     })
@@ -176,7 +176,7 @@ export function renderOrganizationalChartNodeHtml(
               : (() => {
                   const isSingleMatch = !data.isVacant && isTargetNode && matchesSearchText(displayName);
                   const singleStyle = isSingleMatch
-                    ? "background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);border-radius:6px;padding:2px 7px;display:inline-block;max-width:100%;"
+                    ? "background:rgba(245,158,11,0.18);border:1px solid rgba(217,119,6,0.55);border-radius:6px;padding:2px 8px;display:inline-block;align-self:flex-start;max-width:100%;box-sizing:border-box;line-height:1.5;flex-shrink:0;"
                     : "";
                   return `<div style="font-size:${data.isStructuralGroup ? "10.5px" : "11px"};font-weight:${
                     isSingleMatch ? "700" : data.isVacant ? "400" : "500"
@@ -184,7 +184,7 @@ export function renderOrganizationalChartNodeHtml(
                     data.isVacant ? "italic" : "normal"
                   };color:${
                     isSingleMatch
-                      ? "#ef4444"
+                      ? "#d97706"
                       : data.isVacant
                       ? "var(--muted-foreground)"
                       : data.isInactive
@@ -193,7 +193,7 @@ export function renderOrganizationalChartNodeHtml(
                   };${singleStyle}${
                     data.isStructuralGroup
                       ? "white-space:normal;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"
-                      : "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;"
+                      : `overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${isSingleMatch ? "" : "line-height:1.4;"}`
                   }" title="${displayName}">
                     ${displayName}
                   </div>`;

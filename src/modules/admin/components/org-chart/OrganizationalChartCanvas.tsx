@@ -330,7 +330,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .linkUpdate(function (d: OrgChartHierarchyNode<OrgChartNodeData>) {
           const isPath = Boolean(d.data?._upToTheRootHighlighted || d._upToTheRootHighlighted);
           const isSearchActive = hasActiveHighlightRef.current;
-          this.setAttribute("stroke", isPath ? "#dc2626" : "var(--muted-foreground)");
+          this.setAttribute("stroke", isPath ? "#d97706" : "var(--muted-foreground)");
           this.setAttribute("stroke-width", isPath ? "3.5" : isSearchActive ? "1.2" : "1.5");
           this.setAttribute("stroke-opacity", isPath ? "1" : isSearchActive ? "0.14" : "0.45");
           this.setAttribute("fill", "none");
