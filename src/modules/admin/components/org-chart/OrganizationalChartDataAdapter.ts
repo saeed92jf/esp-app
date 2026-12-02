@@ -1,5 +1,6 @@
 import {
   getOrganizationRoleCode,
+  isMultiHolderOrgRole,
   type OrganizationDepartmentDefinition,
   type OrganizationRoleDefinition,
 } from "@/config/organization";
@@ -504,8 +505,16 @@ export function adaptOrganizationToD3Tree(
       const keywords = getKeywordsForRole(role);
       const isAssistantRole =
         role.id.includes("assistant") || role.titleFa.includes("دستیار");
-      const rawMatched = matchUsersForKeywords(activeUsers, keywords, undefined, role.id, includeInactive);
-      const matched =
+      const requiredDeptHint =
+        dept.id === "ceo_office" ||
+        dept.id === "deputies" ||
+        dept.id === "consultants_dept" ||
+        dept.id === "auditing_dept" ||
+        dept.id === "advisory_audit"
+          ? undefined
+          : dept.nameFa;
+      const rawMatched = matchUsersForKeywords(activeUsers, keywords, requiredDeptHint, role.id, includeInactive);
+      const filteredMatched =
         role.id === "ceo"
           ? rawMatched.filter((u) => {
               const titles = getUserTitlesList(u);
@@ -535,11 +544,14 @@ export function adaptOrganizationToD3Tree(
                 return false;
               }
               const hasExactExtra = (u.extraPositions || []).some(
-                (ep) => ep.position?.trim() === role.titleFa
+                (ep) => ep.roleId === role.id || ep.position?.trim() === role.titleFa
               );
               if (hasExactExtra) return true;
               return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
             });
+      // Enforce single occupant on managerial seats visually as defense-in-depth,
+      // while non-managerial roles keep all matched personnel.
+      const matched = !isMultiHolderOrgRole(role) ? filteredMatched.slice(0, 1) : filteredMatched;
       const primaryUser = matched[0];
 
       let parentId: string | null = null;

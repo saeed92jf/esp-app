@@ -62,6 +62,8 @@ import {
   getOrganizationRoleCode,
   resolveOrganizationDepartment,
   resolveOrganizationRole,
+  isMultiHolderOrgRole,
+  isSameOrgPosition,
 } from "@/config/organization";
 import {
   CHAIRMAN_NODE,
@@ -323,6 +325,7 @@ export function AdminOrgChart() {
   const [targetPosition, setTargetPosition] = useState<string>("کارشناس مهندسی مکانیک");
   const [customManagerName, setCustomManagerName] = useState<string>("");
   const [autoCascade, setAutoCascade] = useState<boolean>(true);
+  const [preserveExistingPositions, setPreserveExistingPositions] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Registry Studio Search & CRUD Modals State
@@ -752,6 +755,7 @@ export function AdminOrgChart() {
       setCustomManagerName("");
     }
     setAutoCascade(true);
+    setPreserveExistingPositions(true);
     setIsAssignModalOpen(true);
   };
 
@@ -826,22 +830,36 @@ export function AdminOrgChart() {
     [targetPosition, currentDeptObj.nameFa, liveDepartments]
   );
 
-  const isMultiHolderRole = useMemo(() => {
-    const multiIds = new Set([
-      "major_shareholder",
-      "shareholder",
-      "board_member",
-      "consultants",
-      "auditing_firm",
-    ]);
-    if (selectedRoleDef?.id && multiIds.has(selectedRoleDef.id)) return true;
-    return (
-      selectedRoleDef?.level === "specialist" ||
-      selectedRoleDef?.level === "technician" ||
-      selectedRoleDef?.level === "operator" ||
-      selectedRoleDef?.level === "general"
-    );
-  }, [selectedRoleDef?.id, selectedRoleDef?.level]);
+  const isMultiHolderRole = useMemo(
+    () => isMultiHolderOrgRole(selectedRoleDef, targetPosition),
+    [selectedRoleDef, targetPosition]
+  );
+
+  const conflictingPreviousHolders = useMemo(() => {
+    if (isMultiHolderRole || !targetPosition.trim()) return [];
+    const targetPosEntry = {
+      department: currentDeptObj.nameFa,
+      position: targetPosition.trim(),
+      roleId: selectedRoleDef?.id,
+    };
+    return activeUsers.filter((u) => {
+      if (assignUser && u.id === assignUser.id) return false;
+      const pPos = (u.jobTitle || u.jobPosition || "").trim();
+      if (
+        pPos &&
+        isSameOrgPosition(
+          { department: u.department || "", position: pPos, roleId: u.orgPositionId },
+          targetPosEntry,
+          liveDepartments
+        )
+      ) {
+        return true;
+      }
+      return (u.extraPositions || []).some((ep) =>
+        Boolean(ep?.position?.trim() && isSameOrgPosition(ep, targetPosEntry, liveDepartments))
+      );
+    });
+  }, [isMultiHolderRole, targetPosition, currentDeptObj.nameFa, selectedRoleDef?.id, activeUsers, assignUser, liveDepartments]);
 
   const requiresDirectManager = useMemo(() => {
     const noManagerDepts = new Set(["shareholders", "executive_board"]);
@@ -966,45 +984,80 @@ export function AdminOrgChart() {
       const finalManager = requiresDirectManager
         ? customManagerName.trim() || suggestedManager
         : "";
-      // Preserve dual-hatting roles across different departments (e.g. Shareholder + Board Member)
-      const allPositions: Array<{ department: string; position: string }> = [];
-      const existingPrimaryDept = (assignUser.department || "").trim();
-      const existingPrimaryPos = (assignUser.jobTitle || assignUser.jobPosition || "").trim();
-      if (existingPrimaryDept && existingPrimaryPos) {
-        allPositions.push({ department: existingPrimaryDept, position: existingPrimaryPos });
-      }
-      if (Array.isArray(assignUser.extraPositions)) {
-        for (const ep of assignUser.extraPositions) {
-          if (ep?.department?.trim() && ep?.position?.trim()) {
-            allPositions.push({
-              department: ep.department.trim(),
-              position: ep.position.trim(),
-            });
+      const roleCode = selectedRoleDef ? getOrganizationRoleCode(selectedRoleDef, liveDepartments) : "";
+      const primaryEntry = {
+        department: currentDeptObj.nameFa,
+        position: targetPosition.trim(),
+        roleId: selectedRoleDef?.id || "",
+        roleCode,
+      };
+
+      // Support true multi-role holding per person: preserve all distinct previous positions
+      // (both primary & extraPositions across any departments) unless replace mode is chosen.
+      const preservedOtherPositions: Array<{
+        department: string;
+        position: string;
+        roleId?: string;
+        roleCode?: string;
+      }> = [];
+
+      if (preserveExistingPositions) {
+        const existingPrimaryDept = (assignUser.department || "").trim();
+        const existingPrimaryPos = (assignUser.jobTitle || assignUser.jobPosition || "").trim();
+        if (
+          existingPrimaryDept &&
+          existingPrimaryPos &&
+          !isSameOrgPosition(
+            { department: existingPrimaryDept, position: existingPrimaryPos, roleId: assignUser.orgPositionId },
+            primaryEntry,
+            liveDepartments
+          )
+        ) {
+          const prevPrimaryRole = resolveOrganizationRole(
+            assignUser.orgPositionId || existingPrimaryPos,
+            existingPrimaryDept,
+            liveDepartments
+          );
+          preservedOtherPositions.push({
+            department: existingPrimaryDept,
+            position: existingPrimaryPos,
+            roleId: assignUser.orgPositionId || prevPrimaryRole?.id || "",
+            roleCode:
+              assignUser.orgPositionCode ||
+              (prevPrimaryRole ? getOrganizationRoleCode(prevPrimaryRole, liveDepartments) : ""),
+          });
+        }
+
+        if (Array.isArray(assignUser.extraPositions)) {
+          for (const ep of assignUser.extraPositions) {
+            if (
+              ep?.department?.trim() &&
+              ep?.position?.trim() &&
+              !isSameOrgPosition(ep, primaryEntry, liveDepartments) &&
+              !preservedOtherPositions.some((p) => isSameOrgPosition(p, ep, liveDepartments))
+            ) {
+              const epRole = resolveOrganizationRole(
+                ep.roleId || ep.position,
+                ep.department,
+                liveDepartments
+              );
+              preservedOtherPositions.push({
+                department: ep.department.trim(),
+                position: ep.position.trim(),
+                roleId: ep.roleId || epRole?.id || "",
+                roleCode: ep.roleCode || (epRole ? getOrganizationRoleCode(epRole, liveDepartments) : ""),
+              });
+            }
           }
         }
       }
 
-      const targetDeptResolvedId = currentDeptObj.id;
-      const isDualHatTarget =
-        targetDeptResolvedId === "shareholders" || targetDeptResolvedId === "executive_board";
-
-      const preservedOtherPositions = allPositions.filter((p) => {
-        const pDeptId = resolveOrganizationDepartment(p.department, liveDepartments).id;
-        if (pDeptId === targetDeptResolvedId) return false;
-        // If assigning to a normal operational department, only preserve governance roles (shareholders/board)
-        if (!isDualHatTarget) {
-          return pDeptId === "shareholders" || pDeptId === "executive_board";
-        }
-        return true;
-      });
-
-      const primaryEntry = { department: currentDeptObj.nameFa, position: targetPosition };
       const updatePayload = {
         department: primaryEntry.department,
         jobTitle: primaryEntry.position,
         jobPosition: primaryEntry.position,
-        orgPositionId: selectedRoleDef?.id || "",
-        orgPositionCode: selectedRoleDef ? getOrganizationRoleCode(selectedRoleDef, liveDepartments) : "",
+        orgPositionId: primaryEntry.roleId,
+        orgPositionCode: primaryEntry.roleCode,
         extraPositions: preservedOtherPositions,
         manager: finalManager,
         directManager: finalManager,
@@ -1018,69 +1071,77 @@ export function AdminOrgChart() {
 
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
 
-      // For single-holder roles (e.g. Chairman, Vice Chairman, CEO, Managers, Supervisors),
-      // clear only the conflicting role from previous holder(s), preserving any unrelated roles in extraPositions.
+      // For single-holder managerial positions: remove only the conflicting managerial position
+      // from previous holder(s), promoting any remaining extraPosition or clearing empty seat.
+      let removedPrevNames: string[] = [];
       if (!isMultiHolderRole && targetPosition.trim()) {
-        const targetPosNorm = targetPosition.trim().toLowerCase();
-        const matchesTargetRole = (posStr: string, deptStr: string) => {
-          const posTrim = posStr.trim();
-          if (!posTrim) return false;
-          if (posTrim.toLowerCase() === targetPosNorm) return true;
-          const resolved = resolveOrganizationRole(posTrim, deptStr, liveDepartments);
-          return Boolean(
-            selectedRoleDef &&
-              resolved &&
-              selectedRoleDef.id !== "custom" &&
-              resolved.id === selectedRoleDef.id &&
-              resolved.departmentId === currentDeptObj.id
+        if (conflictingPreviousHolders.length > 0) {
+          removedPrevNames = conflictingPreviousHolders.map((u) =>
+            formatPersonName(u.fullNameFa || u.name, locale)
           );
-        };
-
-        const previousHolders = activeUsers.filter((u) => {
-          if (u.id === assignUser.id) return false;
-          const pPos = (u.jobTitle || u.jobPosition || "").trim();
-          if (matchesTargetRole(pPos, u.department || "")) return true;
-          return (u.extraPositions || []).some((ep) =>
-            matchesTargetRole(ep.position || "", ep.department || "")
-          );
-        });
-
-        if (previousHolders.length > 0) {
           await Promise.allSettled(
-            previousHolders.map((prevUser) => {
-              const remaining: Array<{ department: string; position: string }> = [];
+            conflictingPreviousHolders.map((prevUser) => {
+              const remaining: Array<{
+                department: string;
+                position: string;
+                roleId?: string;
+                roleCode?: string;
+              }> = [];
               const prevPrimaryPos = (prevUser.jobTitle || prevUser.jobPosition || "").trim();
+              const prevPrimaryDept = (prevUser.department || "").trim();
               if (
                 prevPrimaryPos &&
-                !matchesTargetRole(prevPrimaryPos, prevUser.department || "")
+                !isSameOrgPosition(
+                  { department: prevPrimaryDept, position: prevPrimaryPos, roleId: prevUser.orgPositionId },
+                  primaryEntry,
+                  liveDepartments
+                )
               ) {
+                const prevPrimRole = resolveOrganizationRole(
+                  prevUser.orgPositionId || prevPrimaryPos,
+                  prevPrimaryDept,
+                  liveDepartments
+                );
                 remaining.push({
-                  department: prevUser.department || "",
+                  department: prevPrimaryDept,
                   position: prevPrimaryPos,
+                  roleId: prevUser.orgPositionId || prevPrimRole?.id || "",
+                  roleCode:
+                    prevUser.orgPositionCode ||
+                    (prevPrimRole ? getOrganizationRoleCode(prevPrimRole, liveDepartments) : ""),
                 });
               }
               for (const ep of prevUser.extraPositions || []) {
                 if (
                   ep?.position?.trim() &&
-                  !matchesTargetRole(ep.position, ep.department || "")
+                  !isSameOrgPosition(ep, primaryEntry, liveDepartments)
                 ) {
+                  const epRole = resolveOrganizationRole(
+                    ep.roleId || ep.position,
+                    ep.department || "",
+                    liveDepartments
+                  );
                   remaining.push({
                     department: ep.department || "",
                     position: ep.position,
+                    roleId: ep.roleId || epRole?.id || "",
+                    roleCode: ep.roleCode || (epRole ? getOrganizationRoleCode(epRole, liveDepartments) : ""),
                   });
                 }
               }
               const nextPrimary = remaining[0];
               const nextExtra = remaining.slice(1);
               const nextPrimaryRole = nextPrimary
-                ? resolveOrganizationRole(nextPrimary.position, nextPrimary.department, liveDepartments)
+                ? resolveOrganizationRole(nextPrimary.roleId || nextPrimary.position, nextPrimary.department, liveDepartments)
                 : undefined;
               const clearedFields = {
                 department: nextPrimary?.department || "",
                 jobTitle: nextPrimary?.position || "",
                 jobPosition: nextPrimary?.position || "",
-                orgPositionId: nextPrimaryRole?.id || "",
-                orgPositionCode: nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : "",
+                orgPositionId: nextPrimary?.roleId || nextPrimaryRole?.id || "",
+                orgPositionCode:
+                  nextPrimary?.roleCode ||
+                  (nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : ""),
                 extraPositions: nextExtra,
                 manager: nextPrimary ? prevUser.manager || "" : "",
                 directManager: nextPrimary ? prevUser.directManager || "" : "",
@@ -1119,7 +1180,11 @@ export function AdminOrgChart() {
       }
 
       toast.success(
-        isRtl
+        removedPrevNames.length > 0
+          ? (isRtl
+              ? `سمت مدیریتی «${targetPosition}» به ${formatPersonName(assignUser.fullNameFa || assignUser.name, locale)} منتقل شد و از ${removedPrevNames.join("، ")} سلب گردید.`
+              : `Managerial position "${targetPosition}" reassigned; removed from ${removedPrevNames.join(", ")}.`)
+          : isRtl
           ? `انتصاب سازمانی ${formatPersonName(assignUser.fullNameFa || assignUser.name, locale)} به عنوان «${targetPosition}» با موفقیت ذخیره گردید.`
           : `Position "${targetPosition}" assigned successfully.`
       );
@@ -1146,33 +1211,59 @@ export function AdminOrgChart() {
     setIsSubmitting(true);
     try {
       const removeDeptId = currentDeptObj.id;
-      const remainingPositions: Array<{ department: string; position: string }> = [];
+      const remainingPositions: Array<{
+        department: string;
+        position: string;
+        roleId?: string;
+        roleCode?: string;
+      }> = [];
       const curPrimaryPos = (assignUser.jobTitle || assignUser.jobPosition || "").trim();
       const curPrimaryDeptId = resolveOrganizationDepartment(
         assignUser.department || "",
         liveDepartments
       ).id;
       if (curPrimaryPos && curPrimaryDeptId !== removeDeptId) {
+        const curRole = resolveOrganizationRole(
+          assignUser.orgPositionId || curPrimaryPos,
+          assignUser.department || "",
+          liveDepartments
+        );
         remainingPositions.push({
           department: assignUser.department || "",
           position: curPrimaryPos,
+          roleId: assignUser.orgPositionId || curRole?.id || "",
+          roleCode: assignUser.orgPositionCode || (curRole ? getOrganizationRoleCode(curRole, liveDepartments) : ""),
         });
       }
       for (const ep of assignUser.extraPositions || []) {
         const epDeptId = resolveOrganizationDepartment(ep.department || "", liveDepartments).id;
         if (ep?.position?.trim() && epDeptId !== removeDeptId) {
+          const epRole = resolveOrganizationRole(
+            ep.roleId || ep.position,
+            ep.department || "",
+            liveDepartments
+          );
           remainingPositions.push({
             department: ep.department || "",
             position: ep.position,
+            roleId: ep.roleId || epRole?.id || "",
+            roleCode: ep.roleCode || (epRole ? getOrganizationRoleCode(epRole, liveDepartments) : ""),
           });
         }
       }
 
       const nextPrimary = remainingPositions[0];
+      const nextPrimaryRole = nextPrimary
+        ? resolveOrganizationRole(nextPrimary.roleId || nextPrimary.position, nextPrimary.department, liveDepartments)
+        : undefined;
       const updatedFields = {
         department: nextPrimary?.department || "",
         jobTitle: nextPrimary?.position || "",
         jobPosition: nextPrimary?.position || "",
+        orgPositionId: nextPrimary?.roleId || nextPrimaryRole?.id || "",
+        orgPositionCode:
+          nextPrimary?.roleCode ||
+          (nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : ""),
         extraPositions: remainingPositions.slice(1),
         manager: nextPrimary ? assignUser.manager || "" : "",
         directManager: nextPrimary ? assignUser.directManager || "" : "",
@@ -1706,6 +1797,74 @@ export function AdminOrgChart() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Multi-position preservation & managerial exclusivity banners */}
+            <div className="space-y-2.5">
+              {assignUser && (
+                <div className="p-3 rounded-2xl bg-muted/20 border border-border/50 space-y-2">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-xs font-bold text-foreground">
+                      {isRtl ? "سمت‌های فعلی کاربر:" : "User's Current Positions:"}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="preserve-multi-positions"
+                        checked={preserveExistingPositions}
+                        onCheckedChange={(c) => setPreserveExistingPositions(Boolean(c))}
+                      />
+                      <Label htmlFor="preserve-multi-positions" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
+                        {isRtl ? "حفظ سمت‌های قبلی (امکان چندسمتی)" : "Keep existing positions (Multi-Role)"}
+                      </Label>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {assignUser.jobTitle && (
+                      <Badge variant="outline" className="text-[11px] bg-background">
+                        {assignUser.department ? `${assignUser.department} — ` : ""}
+                        {assignUser.jobTitle}
+                      </Badge>
+                    )}
+                    {(assignUser.extraPositions || []).map((ep, i) => (
+                      <Badge key={i} variant="secondary" className="text-[11px]">
+                        {ep.department ? `${ep.department} — ` : ""}
+                        {ep.position}
+                      </Badge>
+                    ))}
+                    {!assignUser.jobTitle && (!assignUser.extraPositions || assignUser.extraPositions.length === 0) && (
+                      <span className="text-[11px] text-muted-foreground">
+                        {isRtl ? "بدون سمت فعال" : "No active position"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {!isMultiHolderRole && conflictingPreviousHolders.length > 0 && (
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">
+                    {isRtl
+                      ? `سمت مدیریتی «${targetPosition}» یکتا است و هم‌اکنون در اختیار «${conflictingPreviousHolders
+                          .map((u) => formatPersonName(u.fullNameFa || u.name, locale))
+                          .join("، ")}» می‌باشد. با ثبت انتصاب، فرد قبلی این سمت را از دست می‌دهد.`
+                      : `Managerial position "${targetPosition}" is exclusive and currently held by ${conflictingPreviousHolders
+                          .map((u) => formatPersonName(u.fullNameFa || u.name, locale))
+                          .join(", ")}. Assigning a new holder will vacate it for the previous holder.`}
+                  </span>
+                </div>
+              )}
+
+              {isMultiHolderRole && targetPosition.trim() && (
+                <div className="p-3 rounded-2xl bg-muted/15 border border-border/40 flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <Users className="size-3.5 text-primary shrink-0" />
+                  <span>
+                    {isRtl
+                      ? "این سمت غیرمدیریتی است؛ چند پرسنل می‌توانند به‌صورت هم‌زمان در این واحد شاغل و منتسب باشند."
+                      : "Non-managerial role: multiple employees can hold this position in the department simultaneously."}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* 3. Direct Manager & Auto Cascade Option */}
@@ -2605,8 +2764,8 @@ function PositionRow({
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const matched = useMemo(
-    () => matchUsersForKeywords(users, position.matchKeywords),
-    [users, position.matchKeywords]
+    () => matchUsersForKeywords(users, position.matchKeywords, undefined, position.id),
+    [users, position.matchKeywords, position.id]
   );
 
   const tStyle = getTierStyle(position.tier);

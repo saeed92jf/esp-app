@@ -631,6 +631,98 @@ export function isManagerialRole(role: OrganizationRoleDefinition): boolean {
   );
 }
 
+const MULTI_HOLDER_GOVERNANCE_IDS = new Set([
+  "major_shareholder",
+  "shareholder",
+  "board_member",
+  "consultants",
+  "auditing_firm",
+]);
+
+/**
+ * تشخیص امکان تصدی هم‌زمان جایگاه توسط چند نفر.
+ * تنها سمت‌های غیرمدیریتی (کارشناس، مهندس، تکنسین، اپراتور، کارگر) و کرسی‌های عضویت مجمع/هیئت‌مدیره/مشاوران می‌توانند بیش از یک نفر داشته باشند؛
+ * تمام سمت‌های مدیریتی، سرپرستی و اجرایی یکتا صرفاً توسط یک نفر تصدی می‌شوند.
+ */
+export function isMultiHolderOrgRole(
+  role?: OrganizationRoleDefinition,
+  rawTitle?: string
+): boolean {
+  if (role && role.id && role.id !== "custom") {
+    if (MULTI_HOLDER_GOVERNANCE_IDS.has(role.id)) return true;
+    if (
+      role.isManagerial ||
+      role.level === "executive" ||
+      role.level === "management" ||
+      role.level === "supervisor"
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  const norm = (rawTitle || "").trim().toLowerCase();
+  if (!norm) return true;
+  const managerialKeywords = [
+    "مدیر",
+    "سرپرست",
+    "معاون",
+    "رئیس",
+    "قائم مقام",
+    "manager",
+    "director",
+    "supervisor",
+    "head",
+    "chief",
+    "ceo",
+    "coo",
+    "chairman",
+    "vice president",
+  ];
+  return !managerialKeywords.some((kw) => norm.includes(kw));
+}
+
+const GLOBAL_SINGLETON_ROLE_IDS = new Set([
+  "chairman",
+  "vice_chairman",
+  "ceo",
+  "executive_deputy",
+  "vp_engineering",
+  "vp_projects",
+  "ceo_office_head",
+]);
+
+/**
+ * مقایسه دقیق دو جایگاه سازمانی (بر اساس شناسه یکتا یا تطبیق دپارتمان و عنوان سمت)
+ * تا جابه‌جایی سمت‌های مدیریتی مشابه در دپارتمان‌های متفاوت تداخل ایجاد نکند.
+ */
+export function isSameOrgPosition(
+  posA: { department?: string; position?: string; roleId?: string },
+  posB: { department?: string; position?: string; roleId?: string },
+  customDepartments?: OrganizationDepartmentDefinition[]
+): boolean {
+  const depts = (customDepartments && customDepartments.length > 0) ? customDepartments : _activeDepartments;
+  const roleA = resolveOrganizationRole(posA.roleId || posA.position, posA.department, depts);
+  const roleB = resolveOrganizationRole(posB.roleId || posB.position, posB.department, depts);
+  const idA = (posA.roleId && posA.roleId !== "custom" ? posA.roleId : roleA?.id) || "";
+  const idB = (posB.roleId && posB.roleId !== "custom" ? posB.roleId : roleB?.id) || "";
+
+  if (idA && idB && idA === idB) {
+    if (GLOBAL_SINGLETON_ROLE_IDS.has(idA)) return true;
+    const deptAId = resolveOrganizationDepartment(posA.department, depts).id;
+    const deptBId = resolveOrganizationDepartment(posB.department, depts).id;
+    return !posA.department || !posB.department || deptAId === deptBId;
+  }
+
+  const titleA = (posA.position || "").trim().toLowerCase();
+  const titleB = (posB.position || "").trim().toLowerCase();
+  if (!titleA || !titleB || titleA !== titleB) return false;
+
+  const deptAId = resolveOrganizationDepartment(posA.department, depts).id;
+  const deptBId = resolveOrganizationDepartment(posB.department, depts).id;
+  return !posA.department || !posB.department || deptAId === deptBId;
+}
+
 /**
  * یافتن سمت بالادستی در سلسله‌مراتب سازمانی (برای جایگزینی خودکار در صورت نبود مدیر منتصب)
  */
