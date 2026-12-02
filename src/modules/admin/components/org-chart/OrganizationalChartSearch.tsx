@@ -37,8 +37,8 @@ export function OrganizationalChartSearch({
   const hasQuery = query.trim().length > 0;
 
   return (
-    <div className="flex items-center gap-2 flex-1 min-w-0">
-      <div className="relative flex-1 min-w-[200px]">
+    <div className="flex items-center gap-2 flex-1 min-w-[260px] basis-[320px] max-w-full">
+      <div className="relative flex-1 min-w-0">
         <Search className="size-4 absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground/70 pointer-events-none" />
         <Input
           value={query}

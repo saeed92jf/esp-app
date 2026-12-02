@@ -319,6 +319,14 @@ export const OrganizationalChartCanvas = forwardRef<
             </div>
           `;
         })
+        .nodeUpdate(function () {
+          const rect = this.querySelector?.(".node-rect");
+          if (rect) {
+            rect.setAttribute("stroke", "none");
+            rect.setAttribute("stroke-width", "0");
+            rect.setAttribute("fill", "none");
+          }
+        })
         .linkUpdate(function (d: OrgChartHierarchyNode<OrgChartNodeData>) {
           const isPath = Boolean(d.data?._upToTheRootHighlighted || d._upToTheRootHighlighted);
           const isSearchActive = hasActiveHighlightRef.current;

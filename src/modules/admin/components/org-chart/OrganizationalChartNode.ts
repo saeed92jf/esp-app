@@ -60,14 +60,12 @@ export function renderOrganizationalChartNodeHtml(
   const isDimmed = Boolean(labels.hasActiveHighlight && !isHighlighted);
   const isCentered = Boolean(data._centered);
 
-  const borderWidth = isTargetNode ? "3px" : isHighlighted ? "2.5px" : isCentered ? "1.5px" : "1px";
+  const borderWidth = isTargetNode ? "2.5px" : isHighlighted ? "2px" : isCentered ? "1.5px" : "1px";
   const borderColor = isHighlighted ? "#dc2626" : isCentered ? "#2563eb" : "var(--border)";
-  const boxShadow = isTargetNode
-    ? "0 0 0 3px rgba(220, 38, 38, 0.24), 0 10px 24px -4px rgba(220, 38, 38, 0.28)"
-    : isHighlighted
-    ? "0 0 0 2px rgba(220, 38, 38, 0.16), 0 6px 16px -4px rgba(220, 38, 38, 0.18)"
+  const boxShadow = isTargetNode || isHighlighted
+    ? "0 2px 6px rgba(220, 38, 38, 0.14)"
     : isCentered
-    ? "0 0 0 2px rgba(37, 99, 235, 0.16)"
+    ? "0 2px 6px rgba(37, 99, 235, 0.12)"
     : "0 1px 3px rgba(0, 0, 0, 0.05)";
   const wrapperOpacityStyle = isDimmed ? "opacity:0.24;filter:grayscale(35%);" : "opacity:1;";
 

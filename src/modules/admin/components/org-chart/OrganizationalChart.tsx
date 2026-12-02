@@ -225,7 +225,7 @@ export function OrganizationalChart({
     <div className="w-full flex flex-col gap-3 lg:flex-1 lg:min-h-0 animate-in fade-in duration-150">
       {/* Search, Stats & Controls Bar */}
       <div className="p-3.5 rounded-2xl bg-card border border-border/60 flex flex-col gap-2.5 shadow-2xs shrink-0">
-        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <OrganizationalChartSearch
             query={searchQuery}
             onQueryChange={(val) => {
