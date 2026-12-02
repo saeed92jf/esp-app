@@ -12,6 +12,7 @@ import type {
   OrgChartStatusFilter,
 } from "./OrganizationalChartTypes";
 import { adaptOrganizationToD3Tree } from "./OrganizationalChartDataAdapter";
+import { isOrgUserActive } from "../../data/corporate-org-chart";
 import { findMatchingChartNodes } from "./OrganizationalChartUtils";
 import { OrganizationalChartSearch } from "./OrganizationalChartSearch";
 import { OrganizationalChartToolbar } from "./OrganizationalChartToolbar";
@@ -98,8 +99,25 @@ export function OrganizationalChart({
     const total = treeData.length;
     const occupied = treeData.filter((n) => !n.isVacant).length;
     const vacant = total - occupied;
-    return { total, occupied, vacant };
-  }, [treeData]);
+    const uniqueStaffIds = new Set<string>();
+    for (const node of treeData) {
+      for (const u of node.matchedUsers || []) {
+        uniqueStaffIds.add(u.id);
+      }
+    }
+    const scopedUsers =
+      statusFilter === "active"
+        ? users.filter(isOrgUserActive)
+        : statusFilter === "inactive"
+        ? users.filter((u) => !isOrgUserActive(u))
+        : users;
+    const assignedStaff = uniqueStaffIds.size;
+    const unassignedStaff =
+      selectedDepartmentId === "all"
+        ? Math.max(0, scopedUsers.filter((u) => !uniqueStaffIds.has(u.id)).length)
+        : 0;
+    return { total, occupied, vacant, assignedStaff, unassignedStaff };
+  }, [treeData, users, statusFilter, selectedDepartmentId]);
 
   const departmentOptions = useMemo(
     () => [
@@ -282,6 +300,14 @@ export function OrganizationalChart({
           <Badge variant="outline" className="text-[10px] font-medium fa-num px-2 py-0.5 rounded-lg bg-muted/50 text-muted-foreground">
             {t("statsVacant", { count: stats.vacant })}
           </Badge>
+          <Badge variant="outline" className="text-[10px] font-medium fa-num px-2 py-0.5 rounded-lg bg-primary/10 text-primary border-primary/25">
+            {t("statsAssignedStaff", { count: stats.assignedStaff })}
+          </Badge>
+          {stats.unassignedStaff > 0 && (
+            <Badge variant="outline" className="text-[10px] font-medium fa-num px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25">
+              {t("statsUnassignedStaff", { count: stats.unassignedStaff })}
+            </Badge>
+          )}
         </div>
       </div>
 
