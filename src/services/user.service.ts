@@ -60,15 +60,13 @@ export class RealUserService implements IUserService {
       },
     };
 
+    const res = await this.http.patch<any>('/users/me', body);
+    const raw = res?.data ?? res;
     if (payload.primaryColor && typeof window !== 'undefined') {
       try {
         localStorage.setItem('esp-global-primary-color', payload.primaryColor);
-        await this.http.patch<any>('/users/me/preferences', { primaryColor: payload.primaryColor }).catch(() => {});
       } catch {}
     }
-
-    const res = await this.http.patch<any>('/users/me', body);
-    const raw = res?.data ?? res;
     return this.mapUser(raw);
   }
 

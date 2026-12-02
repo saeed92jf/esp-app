@@ -162,16 +162,19 @@ export function useAuth() {
       if (token) {
         fetchMeDeduped().then((freshUser) => {
           if (freshUser) {
-            const preferredColor =
-              (typeof window !== "undefined" ? localStorage.getItem('esp-global-primary-color') : null) ||
-              freshUser.primaryColor;
-            const mergedUser = { ...freshUser, primaryColor: preferredColor || freshUser.primaryColor };
+            const dbColor = freshUser.primaryColor;
+            if (dbColor && typeof window !== "undefined") {
+              try {
+                localStorage.setItem('esp-global-primary-color', dbColor);
+              } catch {}
+            }
+            const mergedUser = { ...freshUser, primaryColor: dbColor || cached.primaryColor };
             localStorage.setItem(AUTH_USER_KEY, JSON.stringify(mergedUser));
             const latest = useAuthStore.getState().user;
             if (hasMeaningfulUserDiff(latest, mergedUser)) {
               useAuthStore.getState().setUser(mergedUser);
             }
-            if (preferredColor) setColor(preferredColor as any);
+            if (mergedUser.primaryColor) setColor(mergedUser.primaryColor as any);
           }
         }).catch(() => {
           // If backend check fails, keep existing authenticated session intact
@@ -259,11 +262,15 @@ export function useAuth() {
           const oldMods = JSON.stringify(current.modulesAccess || []);
           const newMods = JSON.stringify(freshUser.modulesAccess || []);
           const roleChanged = freshUser.role !== current.role;
-          if (oldMods !== newMods || roleChanged) {
-            const preferredColor = localStorage.getItem("esp-global-primary-color") || freshUser.primaryColor;
+          const colorChanged = Boolean(freshUser.primaryColor && freshUser.primaryColor !== current.primaryColor);
+          if (oldMods !== newMods || roleChanged || colorChanged) {
+            const preferredColor = freshUser.primaryColor || localStorage.getItem("esp-global-primary-color");
             const merged = { ...freshUser, primaryColor: preferredColor || freshUser.primaryColor };
             localStorage.setItem(AUTH_USER_KEY, JSON.stringify(merged));
             useAuthStore.getState().setUser(merged);
+            if (colorChanged && preferredColor) {
+              setColor(preferredColor as any);
+            }
           }
         }
       } catch {}
@@ -386,6 +393,10 @@ export function useAuth() {
   }, [setColor]);
 
   const updatePrimaryColor = useCallback(async (color: string) => {
+    // Persist sequentially to database first (no concurrent worker race) before applying site-wide
+    await api.user.updateProfile({ primaryColor: color });
+    await api.preferences.update({ primaryColor: color });
+
     setColor(color as any);
     updateUser({ primaryColor: color });
 
@@ -393,10 +404,6 @@ export function useAuth() {
       try {
         localStorage.setItem('esp-global-primary-color', color);
         window.dispatchEvent(new CustomEvent('esp-primary-color-change', { detail: color }));
-        await Promise.allSettled([
-          api.user.updateProfile({ primaryColor: color }),
-          api.preferences.update({ primaryColor: color }),
-        ]);
       } catch {}
     }
   }, [setColor, updateUser]);

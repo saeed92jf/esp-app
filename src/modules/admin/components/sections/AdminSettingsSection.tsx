@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Palette, RotateCcw, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { PRIMARY_COLORS, DEFAULT_PRIMARY_COLOR, type PrimaryColorId } from "@/config/settings";
 import { usePrimaryColor } from "@/hooks/use-primary-color";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
-import { cn } from "@/lib/utils";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -20,38 +19,52 @@ export function AdminSettingsSection() {
   const locale = useLocale();
   const isRtl = locale === "fa";
 
-  const { colorId, setColor } = usePrimaryColor();
+  const { colorId } = usePrimaryColor();
   const { user, updatePrimaryColor } = useAuth();
 
-  const [draftColor, setDraftColor] = useState<PrimaryColorId>(colorId);
-  const [savedColor, setSavedColor] = useState<PrimaryColorId>(colorId);
+  const resolvedInitial: PrimaryColorId =
+    user?.primaryColor && PRIMARY_COLORS.some((c) => c.id === user.primaryColor)
+      ? (user.primaryColor as PrimaryColorId)
+      : colorId;
+
+  const [draftColor, setDraftColor] = useState<PrimaryColorId>(resolvedInitial);
+  const [savedColor, setSavedColor] = useState<PrimaryColorId>(resolvedInitial);
   const [isSaving, setIsSaving] = useState(false);
+  const lastExternalColorRef = useRef<PrimaryColorId>(resolvedInitial);
 
   useEffect(() => {
     const resolved =
       user?.primaryColor && PRIMARY_COLORS.some((c) => c.id === user.primaryColor)
         ? (user.primaryColor as PrimaryColorId)
         : colorId;
-    setDraftColor(resolved);
-    setSavedColor(resolved);
-  }, [user?.primaryColor, colorId]);
+    if (resolved !== lastExternalColorRef.current) {
+      const wasPristine = draftColor === lastExternalColorRef.current;
+      lastExternalColorRef.current = resolved;
+      setSavedColor(resolved);
+      if (wasPristine) {
+        setDraftColor(resolved);
+      }
+    }
+  }, [user?.primaryColor, colorId, draftColor]);
 
   const activePreset = PRIMARY_COLORS.find((c) => c.id === draftColor) || PRIMARY_COLORS[0];
+  const savedPreset = PRIMARY_COLORS.find((c) => c.id === savedColor) || PRIMARY_COLORS[0];
+  const hasUnsavedChanges = draftColor !== savedColor;
 
   const handleSaveColor = async () => {
     setIsSaving(true);
     try {
-      setColor(draftColor);
       await updatePrimaryColor(draftColor);
+      lastExternalColorRef.current = draftColor;
       setSavedColor(draftColor);
       toast.success(
         isRtl
-          ? "رنگ سازمانی و تم اصلی با موفقیت در تنظیمات ذخیره شد."
-          : "Primary system color has been saved successfully."
+          ? "رنگ سازمانی و تم اصلی با موفقیت در دیتابیس ذخیره و روی کل سایت اعمال شد."
+          : "Primary system color has been saved and applied across the site."
       );
     } catch {
       toast.error(
-        isRtl ? "خطا در ذخیره‌سازی رنگ سازمانی" : "Failed to save primary theme color"
+        isRtl ? "خطا در ذخیره‌سازی رنگ سازمانی در دیتابیس" : "Failed to persist primary theme color"
       );
     } finally {
       setIsSaving(false);
@@ -60,18 +73,21 @@ export function AdminSettingsSection() {
 
   const handleReset = () => {
     setDraftColor(savedColor);
-    setColor(savedColor);
   };
 
   const handleResetDefault = async () => {
-    setDraftColor(DEFAULT_PRIMARY_COLOR);
-    setColor(DEFAULT_PRIMARY_COLOR);
     setIsSaving(true);
     try {
       await updatePrimaryColor(DEFAULT_PRIMARY_COLOR);
+      lastExternalColorRef.current = DEFAULT_PRIMARY_COLOR;
+      setDraftColor(DEFAULT_PRIMARY_COLOR);
       setSavedColor(DEFAULT_PRIMARY_COLOR);
       toast.success(
-        isRtl ? "رنگ اصلی به حالت پیش‌فرض بازگردانی شد." : "Restored default primary theme color."
+        isRtl ? "رنگ اصلی به حالت پیش‌فرض بازگردانی و ذخیره شد." : "Restored default primary theme color."
+      );
+    } catch {
+      toast.error(
+        isRtl ? "خطا در بازگردانی رنگ پیش‌فرض در دیتابیس" : "Failed to reset primary theme color"
       );
     } finally {
       setIsSaving(false);
@@ -79,7 +95,7 @@ export function AdminSettingsSection() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
+    <div className="max-w-3xl mx-auto w-full space-y-5 animate-in fade-in duration-150">
       {/* Section Header Card */}
       <Card className="border-border/60 shadow-xs rounded-2xl bg-card">
         <CardHeader className="pb-4">
@@ -123,25 +139,43 @@ export function AdminSettingsSection() {
             <div className="flex items-center gap-2 text-xs bg-muted/40 px-3 py-1.5 rounded-xl border border-border/50">
               <span
                 className="size-3.5 rounded-full border border-black/10 dark:border-white/20 shrink-0"
-                style={{ backgroundColor: activePreset.hex }}
+                style={{ backgroundColor: savedPreset.hex }}
               />
-              <span className="font-semibold text-foreground">{tColors(activePreset.labelKey)}</span>
+              <span className="font-semibold text-foreground">{tColors(savedPreset.labelKey)}</span>
               <span className="font-mono text-[11px] text-muted-foreground uppercase" dir="ltr">
-                {activePreset.hex}
+                {savedPreset.hex}
               </span>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="pt-6">
-          <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6 items-start">
+        <CardContent className="pt-5">
+          <div className="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-5 items-stretch">
             {/* Live Theme Preview Box */}
-            <div className="flex flex-col items-center justify-center text-center p-6 rounded-3xl bg-muted/20 border border-border/50">
+            <div
+              className="flex flex-col items-center justify-center text-center p-5 rounded-3xl bg-muted/20 border transition-colors duration-200"
+              style={{
+                borderColor: hasUnsavedChanges ? `${activePreset.hex}70` : undefined,
+              }}
+            >
+              {hasUnsavedChanges && (
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-semibold mb-3 px-2 py-0.5"
+                  style={{
+                    borderColor: `${activePreset.hex}45`,
+                    color: activePreset.hex,
+                    backgroundColor: `${activePreset.hex}12`,
+                  }}
+                >
+                  {isRtl ? "پیش‌نمایش ذخیره نشده" : "Unsaved Preview"}
+                </Badge>
+              )}
               <div
                 style={{ backgroundColor: activePreset.hex }}
-                className="size-20 rounded-2xl flex items-center justify-center text-white shadow-lg transition-colors duration-300 select-none shrink-0 mb-4"
+                className="size-16 rounded-2xl flex items-center justify-center text-white shadow-lg transition-colors duration-300 select-none shrink-0 mb-3.5"
               >
-                <PalettePh weight="duotone" className="size-11 text-white drop-shadow-md" />
+                <PalettePh weight="duotone" className="size-9 text-white drop-shadow-md" />
               </div>
 
               <h4 className="text-sm font-bold text-foreground">
@@ -158,11 +192,11 @@ export function AdminSettingsSection() {
                 </span>
               </div>
 
-              <div className="w-full mt-5 pt-4 border-t border-border/40 flex flex-col items-center gap-2.5">
+              <div className="w-full mt-4 pt-3.5 border-t border-border/40 flex flex-col items-center gap-2.5">
                 <Button
                   type="button"
                   size="sm"
-                  className="w-full h-8.5 rounded-xl text-xs font-semibold shadow-xs pointer-events-none"
+                  className="w-full h-8.5 rounded-xl text-xs font-semibold shadow-xs pointer-events-none transition-colors duration-200"
                   style={{
                     backgroundColor: activePreset.hex,
                     color: "#ffffff",
@@ -173,7 +207,7 @@ export function AdminSettingsSection() {
                 </Button>
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-medium"
+                  className="text-[10px] font-medium transition-colors duration-200"
                   style={{
                     borderColor: `${activePreset.hex}40`,
                     color: activePreset.hex,
@@ -185,9 +219,9 @@ export function AdminSettingsSection() {
               </div>
             </div>
 
-            {/* Interactive Swatches & Chips */}
-            <div className="flex flex-col justify-between h-full space-y-6">
-              <div className="space-y-4">
+            {/* Interactive Sliding Color Picker */}
+            <div className="flex flex-col justify-between h-full space-y-5">
+              <div className="space-y-3">
                 <div className="flex w-full h-24 rounded-2xl overflow-hidden bg-muted/20 border border-border/60 shadow-inner">
                   {PRIMARY_COLORS.map((preset) => {
                     const active = draftColor === preset.id;
@@ -197,7 +231,6 @@ export function AdminSettingsSection() {
                         type="button"
                         onClick={() => {
                           setDraftColor(preset.id);
-                          setColor(preset.id);
                         }}
                         initial="initial"
                         animate="animate"
@@ -235,35 +268,11 @@ export function AdminSettingsSection() {
                     );
                   })}
                 </div>
-
-                {/* Preset Quick Buttons for accessibility */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {PRIMARY_COLORS.map((preset) => {
-                    const active = draftColor === preset.id;
-                    return (
-                      <Button
-                        key={preset.id}
-                        type="button"
-                        variant={active ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => {
-                          setDraftColor(preset.id);
-                          setColor(preset.id);
-                        }}
-                        className={cn(
-                          "h-9 rounded-xl justify-start gap-2 text-xs font-medium cursor-pointer",
-                          active && "ring-2 ring-primary/30"
-                        )}
-                      >
-                        <span
-                          className="size-3.5 rounded-full border border-black/15 shrink-0"
-                          style={{ backgroundColor: preset.hex }}
-                        />
-                        <span className="truncate">{tColors(preset.labelKey)}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {isRtl
+                    ? "رنگ دلخواه را برای پیش‌نمایش انتخاب کنید؛ پس از کلیک روی «ذخیره رنگ سازمانی» در کل سامانه اعمال و ذخیره می‌شود."
+                    : "Select a color to preview; it applies site-wide only after saving."}
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-border/40">

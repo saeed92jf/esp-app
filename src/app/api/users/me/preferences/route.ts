@@ -116,18 +116,20 @@ export async function PATCH(req: NextRequest) {
         const data = await remoteRes.json();
         return NextResponse.json(data, { headers: NO_CACHE_HEADERS });
       }
+      return NextResponse.json(
+        { error_code: "PREFERENCES_SAVE_FAILED", message: "Failed to persist preferences" },
+        { status: remoteRes.status || 502, headers: NO_CACHE_HEADERS }
+      );
     } catch {
-      // Backend error
+      return NextResponse.json(
+        { error_code: "SERVICE_UNAVAILABLE", message: "Backend preferences service unreachable" },
+        { status: 503, headers: NO_CACHE_HEADERS }
+      );
     }
-
-    return NextResponse.json(
-      {
-        ...DEFAULT_PREFERENCES,
-        ...body,
-      },
-      { headers: NO_CACHE_HEADERS }
-    );
   } catch (err: any) {
-    return NextResponse.json(DEFAULT_PREFERENCES, { headers: NO_CACHE_HEADERS });
+    return NextResponse.json(
+      { error_code: "INTERNAL_ERROR", message: err?.message || "Invalid preferences payload" },
+      { status: 400, headers: NO_CACHE_HEADERS }
+    );
   }
 }

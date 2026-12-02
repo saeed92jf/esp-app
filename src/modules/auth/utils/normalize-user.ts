@@ -95,7 +95,8 @@ export function normalizeUserFromApi(raw: any): User {
   const avatarColor = personal.avatarColor || raw.avatarColor || undefined;
   const avatarBgColor = personal.avatarBgColor || raw.avatarBgColor || avatarColor || undefined;
   const storedPrimary = typeof window !== "undefined" ? localStorage.getItem("esp-global-primary-color") : null;
-  const primaryColor = storedPrimary || personal.primaryColor || raw.primaryColor || "red";
+  const rawPrimary = personal.primaryColor || raw.primaryColor;
+  const primaryColor = rawPrimary || storedPrimary || "blue";
 
   const isProfileCompleted = typeof raw.isProfileCompleted === "boolean"
     ? raw.isProfileCompleted
