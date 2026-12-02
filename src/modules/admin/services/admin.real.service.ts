@@ -439,6 +439,25 @@ export class RealAdminService implements IAdminService {
     return this.mapAdminUser({ id, ...updates } as any);
   }
 
+  async batchUpdateUsers(items: Array<{ id: string; updates: Partial<User> }>): Promise<User[]> {
+    if (!items || items.length === 0) return [];
+    try {
+      const res = await this.http.patch<any>("/admin/users/batch", { items });
+      const rawList = Array.isArray(res) ? res : (res?.data ?? []);
+      if (Array.isArray(rawList)) {
+        return rawList.map((u: any) => this.mapAdminUser(u));
+      }
+    } catch {
+      const settled = await Promise.allSettled(
+        items.map((item) => this.updateUser(item.id, item.updates))
+      );
+      return settled
+        .filter((r): r is PromiseFulfilledResult<User> => r.status === "fulfilled")
+        .map((r) => r.value);
+    }
+    return [];
+  }
+
   async updateUserModules(id: string, modules: UserModuleAccess[]): Promise<User> {
     try {
       const res = await this.http.put<any>(`/admin/users/${id}/modules`, {

@@ -564,13 +564,91 @@ export function AdminOrgChart() {
         if (selectedLiveDeptId === deleteTarget.deptId) {
           setSelectedLiveDeptId("all");
         }
+        toast.success(isRtl ? `دپارتمان «${deleteTarget.title}» حذف شد.` : `Deleted "${deleteTarget.title}".`);
       } else if (deleteTarget.type === "role" && deleteTarget.roleId) {
-        await deleteRole(deleteTarget.deptId, deleteTarget.roleId);
+        const targetDeptObj = liveDepartments.find((d) => d.id === deleteTarget.deptId);
+        const deletedPosEntry = {
+          department: targetDeptObj?.nameFa || deleteTarget.deptId,
+          position: deleteTarget.title,
+          roleId: deleteTarget.roleId,
+        };
+
+        // Detach the deleted role from any users holding it so synthesized user roles don't reappear
+        const userBatch: Array<{ id: string; updates: Partial<User> }> = [];
+        for (const u of users) {
+          const pPos = (u.jobTitle || u.jobPosition || "").trim();
+          const pDept = (u.department || "").trim();
+          const matchesPrimary = Boolean(
+            pPos &&
+              isSameOrgPosition(
+                { department: pDept, position: pPos, roleId: u.orgPositionId },
+                deletedPosEntry,
+                liveDepartments
+              )
+          );
+          const matchesExtra = (u.extraPositions || []).some((ep) =>
+            Boolean(ep?.position?.trim() && isSameOrgPosition(ep, deletedPosEntry, liveDepartments))
+          );
+          if (!matchesPrimary && !matchesExtra) continue;
+
+          const remaining: Array<{ department: string; position: string; roleId?: string; roleCode?: string }> = [];
+          if (pPos && !matchesPrimary) {
+            const pRole = resolveOrganizationRole(u.orgPositionId || pPos, pDept, liveDepartments);
+            remaining.push({
+              department: pDept,
+              position: pPos,
+              roleId: u.orgPositionId || pRole?.id || "",
+              roleCode: u.orgPositionCode || (pRole ? getOrganizationRoleCode(pRole, liveDepartments) : ""),
+            });
+          }
+          for (const ep of u.extraPositions || []) {
+            if (ep?.position?.trim() && !isSameOrgPosition(ep, deletedPosEntry, liveDepartments)) {
+              remaining.push({
+                department: ep.department || "",
+                position: ep.position,
+                roleId: ep.roleId || "",
+                roleCode: ep.roleCode || "",
+              });
+            }
+          }
+          const nextPrimary = remaining[0];
+          const nextPrimaryRole = nextPrimary
+            ? resolveOrganizationRole(nextPrimary.roleId || nextPrimary.position, nextPrimary.department, liveDepartments)
+            : undefined;
+          userBatch.push({
+            id: u.id,
+            updates: {
+              department: nextPrimary?.department || "",
+              jobTitle: nextPrimary?.position || "",
+              jobPosition: nextPrimary?.position || "",
+              orgPositionId: nextPrimary?.roleId || nextPrimaryRole?.id || "",
+              orgPositionCode:
+                nextPrimary?.roleCode ||
+                (nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : ""),
+              extraPositions: remaining.slice(1),
+            },
+          });
+        }
+
+        if (userBatch.length > 0) {
+          const batchMap = new Map(userBatch.map((b) => [b.id, b.updates]));
+          setUsers((prev) => prev.map((u) => (batchMap.has(u.id) ? { ...u, ...batchMap.get(u.id)! } : u)));
+          if (api.admin.batchUpdateUsers) {
+            await api.admin.batchUpdateUsers(userBatch);
+          } else {
+            await Promise.allSettled(userBatch.map((b) => api.admin.updateUser(b.id, b.updates)));
+          }
+        }
+
+        if (!deleteTarget.roleId.startsWith("user_role_")) {
+          await deleteRole(deleteTarget.deptId, deleteTarget.roleId);
+        }
+        toast.success(isRtl ? `سمت «${deleteTarget.title}» حذف شد.` : `Role "${deleteTarget.title}" deleted.`);
       }
       setIsDeleteModalOpen(false);
       setDeleteTarget(null);
     } catch (err: any) {
-      alert(err.message || "خطا در حذف");
+      toast.error(err?.message || (isRtl ? "خطا در حذف سمت سازمانی" : "Failed to delete"));
     } finally {
       setIsSubmittingOrg(false);
     }
@@ -1076,122 +1154,109 @@ export function AdminOrgChart() {
         manager: finalManager,
         directManager: finalManager,
       };
-      const updatedUser: User = {
-        ...assignUser,
-        ...updatePayload,
-      };
 
-      await api.admin.updateUser(assignUser.id, updatePayload);
-
-      setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? updatedUser : u)));
+      const batchUpdates: Array<{ id: string; updates: Partial<User> }> = [
+        { id: assignUser.id, updates: updatePayload },
+      ];
 
       // For single-holder managerial positions: remove only the conflicting managerial position
       // from previous holder(s), promoting any remaining extraPosition or clearing empty seat.
       let removedPrevNames: string[] = [];
-      if (!isMultiHolderRole && targetPosition.trim()) {
-        if (conflictingPreviousHolders.length > 0) {
-          removedPrevNames = conflictingPreviousHolders.map((u) =>
-            formatPersonName(u.fullNameFa || u.name, locale)
-          );
-          await Promise.allSettled(
-            conflictingPreviousHolders.map((prevUser) => {
-              const remaining: Array<{
-                department: string;
-                position: string;
-                roleId?: string;
-                roleCode?: string;
-              }> = [];
-              const prevPrimaryPos = (prevUser.jobTitle || prevUser.jobPosition || "").trim();
-              const prevPrimaryDept = (prevUser.department || "").trim();
-              if (
-                prevPrimaryPos &&
-                !isSameOrgPosition(
-                  { department: prevPrimaryDept, position: prevPrimaryPos, roleId: prevUser.orgPositionId },
-                  primaryEntry,
-                  liveDepartments
-                )
-              ) {
-                const prevPrimRole = resolveOrganizationRole(
-                  prevUser.orgPositionId || prevPrimaryPos,
-                  prevPrimaryDept,
-                  liveDepartments
-                );
-                remaining.push({
-                  department: prevPrimaryDept,
-                  position: prevPrimaryPos,
-                  roleId: prevUser.orgPositionId || prevPrimRole?.id || "",
-                  roleCode:
-                    prevUser.orgPositionCode ||
-                    (prevPrimRole ? getOrganizationRoleCode(prevPrimRole, liveDepartments) : ""),
-                });
-              }
-              for (const ep of prevUser.extraPositions || []) {
-                if (
-                  ep?.position?.trim() &&
-                  !isSameOrgPosition(ep, primaryEntry, liveDepartments)
-                ) {
-                  const epRole = resolveOrganizationRole(
-                    ep.roleId || ep.position,
-                    ep.department || "",
-                    liveDepartments
-                  );
-                  remaining.push({
-                    department: ep.department || "",
-                    position: ep.position,
-                    roleId: ep.roleId || epRole?.id || "",
-                    roleCode: ep.roleCode || (epRole ? getOrganizationRoleCode(epRole, liveDepartments) : ""),
-                  });
-                }
-              }
-              const nextPrimary = remaining[0];
-              const nextExtra = remaining.slice(1);
-              const nextPrimaryRole = nextPrimary
-                ? resolveOrganizationRole(nextPrimary.roleId || nextPrimary.position, nextPrimary.department, liveDepartments)
-                : undefined;
-              const clearedFields = {
-                department: nextPrimary?.department || "",
-                jobTitle: nextPrimary?.position || "",
-                jobPosition: nextPrimary?.position || "",
-                orgPositionId: nextPrimary?.roleId || nextPrimaryRole?.id || "",
-                orgPositionCode:
-                  nextPrimary?.roleCode ||
-                  (nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : ""),
-                extraPositions: nextExtra,
-                manager: nextPrimary ? prevUser.manager || "" : "",
-                directManager: nextPrimary ? prevUser.directManager || "" : "",
-              };
-              setUsers((prev) =>
-                prev.map((u) => (u.id === prevUser.id ? { ...u, ...clearedFields } : u))
+      if (!isMultiHolderRole && targetPosition.trim() && conflictingPreviousHolders.length > 0) {
+        removedPrevNames = conflictingPreviousHolders.map((u) =>
+          formatPersonName(u.fullNameFa || u.name, locale)
+        );
+        for (const prevUser of conflictingPreviousHolders) {
+          const remaining: Array<{
+            department: string;
+            position: string;
+            roleId?: string;
+            roleCode?: string;
+          }> = [];
+          const prevPrimaryPos = (prevUser.jobTitle || prevUser.jobPosition || "").trim();
+          const prevPrimaryDept = (prevUser.department || "").trim();
+          if (
+            prevPrimaryPos &&
+            !isSameOrgPosition(
+              { department: prevPrimaryDept, position: prevPrimaryPos, roleId: prevUser.orgPositionId },
+              primaryEntry,
+              liveDepartments
+            )
+          ) {
+            const prevPrimRole = resolveOrganizationRole(
+              prevUser.orgPositionId || prevPrimaryPos,
+              prevPrimaryDept,
+              liveDepartments
+            );
+            remaining.push({
+              department: prevPrimaryDept,
+              position: prevPrimaryPos,
+              roleId: prevUser.orgPositionId || prevPrimRole?.id || "",
+              roleCode:
+                prevUser.orgPositionCode ||
+                (prevPrimRole ? getOrganizationRoleCode(prevPrimRole, liveDepartments) : ""),
+            });
+          }
+          for (const ep of prevUser.extraPositions || []) {
+            if (ep?.position?.trim() && !isSameOrgPosition(ep, primaryEntry, liveDepartments)) {
+              const epRole = resolveOrganizationRole(
+                ep.roleId || ep.position,
+                ep.department || "",
+                liveDepartments
               );
-              return api.admin
-                .updateUser(prevUser.id, clearedFields)
-                .catch((err: unknown) => console.error("Clearing previous role holder failed:", err));
-            })
-          );
+              remaining.push({
+                department: ep.department || "",
+                position: ep.position,
+                roleId: ep.roleId || epRole?.id || "",
+                roleCode: ep.roleCode || (epRole ? getOrganizationRoleCode(epRole, liveDepartments) : ""),
+              });
+            }
+          }
+          const nextPrimary = remaining[0];
+          const nextExtra = remaining.slice(1);
+          const nextPrimaryRole = nextPrimary
+            ? resolveOrganizationRole(nextPrimary.roleId || nextPrimary.position, nextPrimary.department, liveDepartments)
+            : undefined;
+          batchUpdates.push({
+            id: prevUser.id,
+            updates: {
+              department: nextPrimary?.department || "",
+              jobTitle: nextPrimary?.position || "",
+              jobPosition: nextPrimary?.position || "",
+              orgPositionId: nextPrimary?.roleId || nextPrimaryRole?.id || "",
+              orgPositionCode:
+                nextPrimary?.roleCode ||
+                (nextPrimaryRole ? getOrganizationRoleCode(nextPrimaryRole, liveDepartments) : ""),
+              extraPositions: nextExtra,
+              manager: nextPrimary ? prevUser.manager || "" : "",
+              directManager: nextPrimary ? prevUser.directManager || "" : "",
+            },
+          });
         }
       }
 
       if (requiresDirectManager && autoCascade && isTargetManagerial && affectedSubordinates.length > 0) {
         const managerDisplayName = formatPersonName(assignUser.fullNameFa || assignUser.name, locale);
-        const subUpdates = affectedSubordinates.map((sub) =>
-          api.admin
-            .updateUser(sub.id, {
+        for (const sub of affectedSubordinates) {
+          batchUpdates.push({
+            id: sub.id,
+            updates: {
               manager: managerDisplayName,
               directManager: managerDisplayName,
-            })
-            .catch((err: unknown) => console.error("Subordinate cascade update failed:", err))
-        );
-        await Promise.allSettled(subUpdates);
-
-        setUsers((prev) =>
-          prev.map((u) => {
-            if (affectedSubordinates.some((s) => s.id === u.id)) {
-              return { ...u, manager: managerDisplayName, directManager: managerDisplayName };
-            }
-            return u;
-          })
-        );
+            },
+          });
+        }
       }
+
+      // 1. Optimistic immediate state update + instant modal close (zero UI lag!)
+      const updatesByUserId = new Map<string, Partial<User>>();
+      for (const b of batchUpdates) {
+        updatesByUserId.set(b.id, { ...(updatesByUserId.get(b.id) || {}), ...b.updates });
+      }
+      setUsers((prev) =>
+        prev.map((u) => (updatesByUserId.has(u.id) ? { ...u, ...updatesByUserId.get(u.id)! } : u))
+      );
+      setIsAssignModalOpen(false);
 
       toast.success(
         removedPrevNames.length > 0
@@ -1203,10 +1268,17 @@ export function AdminOrgChart() {
           : `Position "${targetPosition}" assigned successfully.`
       );
 
-      setIsAssignModalOpen(false);
-      fetchData();
+      // 2. Single atomic batch persistence to backend (zero race condition / zero N-request storm)
+      if (api.admin.batchUpdateUsers) {
+        await api.admin.batchUpdateUsers(batchUpdates);
+      } else {
+        await Promise.allSettled(
+          batchUpdates.map((item) => api.admin.updateUser(item.id, item.updates))
+        );
+      }
     } catch (err: any) {
       toast.error(err.message || (isRtl ? "خطا در ذخیره انتصاب سازمانی" : "Failed to save position assignment"));
+      fetchData();
     } finally {
       setIsSubmitting(false);
     }
@@ -1283,10 +1355,9 @@ export function AdminOrgChart() {
         directManager: nextPrimary ? assignUser.directManager || "" : "",
       };
 
-      await api.admin.updateUser(assignUser.id, updatedFields);
-
       const clearedUser: User = { ...assignUser, ...updatedFields };
       setUsers((prev) => prev.map((u) => (u.id === assignUser.id ? clearedUser : u)));
+      setIsAssignModalOpen(false);
 
       toast.success(
         isRtl
@@ -1294,10 +1365,10 @@ export function AdminOrgChart() {
           : `${userName} was successfully removed from department.`
       );
 
-      setIsAssignModalOpen(false);
-      fetchData();
+      await api.admin.updateUser(assignUser.id, updatedFields);
     } catch (err: any) {
       toast.error(err.message || (isRtl ? "خطا در حذف پرسنل از دپارتمان" : "Failed to remove staff from department"));
+      fetchData();
     } finally {
       setIsSubmitting(false);
     }

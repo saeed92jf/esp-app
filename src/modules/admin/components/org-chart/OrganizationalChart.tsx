@@ -188,15 +188,20 @@ export function OrganizationalChart({
     [t, preferences.showDeptCode, preferences.showLocation]
   );
 
-  const parentNode = useMemo(() => {
-    if (!detailsNode?.parentId) return null;
-    return treeData.find((n) => n.id === detailsNode.parentId) || null;
+  const activeDetailsNode = useMemo(() => {
+    if (!detailsNode) return null;
+    return treeData.find((n) => n.id === detailsNode.id) || detailsNode;
   }, [detailsNode, treeData]);
 
+  const parentNode = useMemo(() => {
+    if (!activeDetailsNode?.parentId) return null;
+    return treeData.find((n) => n.id === activeDetailsNode.parentId) || null;
+  }, [activeDetailsNode, treeData]);
+
   const subordinateNodes = useMemo(() => {
-    if (!detailsNode) return [];
-    return treeData.filter((n) => n.parentId === detailsNode.id);
-  }, [detailsNode, treeData]);
+    if (!activeDetailsNode) return [];
+    return treeData.filter((n) => n.parentId === activeDetailsNode.id);
+  }, [activeDetailsNode, treeData]);
 
   return (
     <div className="w-full flex flex-col gap-3 lg:flex-1 lg:min-h-0 animate-in fade-in duration-150">
@@ -297,7 +302,7 @@ export function OrganizationalChart({
       <OrganizationalChartDetails
         open={isDetailsOpen}
         onOpenChange={setIsDetailsOpen}
-        node={detailsNode}
+        node={activeDetailsNode}
         parentNode={parentNode}
         subordinateNodes={subordinateNodes}
         isRtl={isRtl}

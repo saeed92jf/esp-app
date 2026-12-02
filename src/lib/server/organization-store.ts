@@ -180,6 +180,7 @@ function normalizeLoadedDepartments(
   }
 
   const engDept = result.find((d) => d.id === "engineering");
+  const needsInitialEngMigration = Boolean(engDept && !engDept.roles.some((r) => r.id === "eng_package"));
   if (engDept) {
     const defaultEng = ORGANIZATION_DEPARTMENTS.find((d) => d.id === "engineering");
     if (defaultEng) {
@@ -198,48 +199,58 @@ function normalizeLoadedDepartments(
         "pkg_plc_sup",
       ]);
 
-      // Non-destructive merge: start from all canonical defaults + keep any existing disk roles
-      // (such as graphic_designer, mech_engineer, proc_supervisor) so active user roles are never dropped.
-      const diskById = new Map(
-        engDept.roles.filter((r) => r.id !== "pkg_other_dep").map((r) => [r.id, r])
-      );
-      const mergedRoles: OrganizationRoleDefinition[] = [];
-      const seenRoleIds = new Set<string>();
+      if (needsInitialEngMigration) {
+        const diskById = new Map(
+          engDept.roles.filter((r) => r.id !== "pkg_other_dep").map((r) => [r.id, r])
+        );
+        const mergedRoles: OrganizationRoleDefinition[] = [];
+        const seenRoleIds = new Set<string>();
 
-      for (const defRole of defaultEng.roles) {
-        const fromDisk = diskById.get(defRole.id);
-        const merged = fromDisk
-          ? {
-              ...fromDisk,
-              ...(unitTitleUpdates[defRole.id] || {}),
-              ...(pkgDisciplineIds.has(defRole.id) ? { parentRoleId: "eng_package" } : {}),
-            }
-          : { ...defRole };
-        mergedRoles.push(merged);
-        seenRoleIds.add(defRole.id);
-      }
-
-      for (const diskRole of engDept.roles) {
-        if (diskRole.id !== "pkg_other_dep" && !seenRoleIds.has(diskRole.id)) {
-          mergedRoles.push(diskRole);
-          seenRoleIds.add(diskRole.id);
+        for (const defRole of defaultEng.roles) {
+          const fromDisk = diskById.get(defRole.id);
+          const merged = fromDisk
+            ? {
+                ...fromDisk,
+                ...(unitTitleUpdates[defRole.id] || {}),
+                ...(pkgDisciplineIds.has(defRole.id) ? { parentRoleId: "eng_package" } : {}),
+              }
+            : { ...defRole };
+          mergedRoles.push(merged);
+          seenRoleIds.add(defRole.id);
         }
-      }
 
-      engDept.roles = mergedRoles;
+        for (const diskRole of engDept.roles) {
+          if (diskRole.id !== "pkg_other_dep" && !seenRoleIds.has(diskRole.id)) {
+            mergedRoles.push(diskRole);
+            seenRoleIds.add(diskRole.id);
+          }
+        }
+
+        engDept.roles = mergedRoles;
+      } else {
+        engDept.roles = engDept.roles
+          .filter((r) => r.id !== "pkg_other_dep")
+          .map((r) => ({
+            ...r,
+            ...(unitTitleUpdates[r.id] || {}),
+            ...(pkgDisciplineIds.has(r.id) ? { parentRoleId: "eng_package" } : {}),
+          }));
+      }
     }
   }
 
-  // Merge any newly added canonical roles in finance & admin_hr without touching disk roles
-  for (const syncDeptId of ["finance", "admin_hr"]) {
-    const liveD = result.find((d) => d.id === syncDeptId);
-    const defD = ORGANIZATION_DEPARTMENTS.find((d) => d.id === syncDeptId);
-    if (liveD && defD) {
-      const existingIds = new Set((liveD.roles || []).map((r) => r.id));
-      for (const r of defD.roles) {
-        if (!existingIds.has(r.id)) {
-          liveD.roles.push({ ...r });
-          existingIds.add(r.id);
+  // Merge newly added canonical roles only on initial migration so deleted roles stay deleted
+  if (needsInitialEngMigration) {
+    for (const syncDeptId of ["finance", "admin_hr"]) {
+      const liveD = result.find((d) => d.id === syncDeptId);
+      const defD = ORGANIZATION_DEPARTMENTS.find((d) => d.id === syncDeptId);
+      if (liveD && defD) {
+        const existingIds = new Set((liveD.roles || []).map((r) => r.id));
+        for (const r of defD.roles) {
+          if (!existingIds.has(r.id)) {
+            liveD.roles.push({ ...r });
+            existingIds.add(r.id);
+          }
         }
       }
     }
@@ -456,8 +467,18 @@ export function deleteServerRole(deptId: string, roleId: string): boolean {
   if (deptIndex === -1) return false;
 
   const dept = current[deptIndex];
-  const filteredRoles = dept.roles.filter((r) => r.id !== roleId);
-  if (filteredRoles.length === dept.roles.length) return false;
+  const deletedRole = dept.roles.find((r) => r.id === roleId);
+  if (!deletedRole) {
+    // Synthesized user_role_* or already-removed roles succeed cleanly as idempotent delete
+    return roleId.startsWith("user_role_");
+  }
+
+  const fallbackParent = deletedRole.parentRoleId;
+  const filteredRoles = dept.roles
+    .filter((r) => r.id !== roleId)
+    .map((r) =>
+      r.parentRoleId === roleId ? { ...r, parentRoleId: fallbackParent } : r
+    );
 
   const updatedDept: OrganizationDepartmentDefinition = {
     ...dept,

@@ -16,6 +16,7 @@ export interface IAdminService {
   getUserById(id: string): Promise<User | null>;
   createUser(user: Partial<User> & { password?: string }): Promise<User>;
   updateUser(id: string, updates: Partial<User>): Promise<User>;
+  batchUpdateUsers?(items: Array<{ id: string; updates: Partial<User> }>): Promise<User[]>;
   updateUserModules(id: string, modules: UserModuleAccess[]): Promise<User>;
   deleteUser(id: string): Promise<void>;
   searchUsers(query: string, filters?: UserQueryParams): Promise<User[]>;

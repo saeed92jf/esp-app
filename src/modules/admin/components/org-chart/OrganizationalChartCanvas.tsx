@@ -94,6 +94,20 @@ function injectComputedExportStyles(container: HTMLElement | null): (() => void)
   };
 }
 
+function buildChartDataSignature(nodes: OrgChartNodeData[]): string {
+  return nodes
+    .map((d) => {
+      const holders = d.matchedUsers
+        .map((u) => `${u.id}:${u.avatar ? "1" : "0"}`)
+        .join(",");
+      const entries = (d.memberEntries || [])
+        .map((m) => `${m.text}:${m.roleLabel || ""}:${m.isVacant ? "1" : "0"}`)
+        .join(",");
+      return `${d.id}:${d.parentId || ""}:${d.isVacant ? "1" : "0"}:${d.isInactive ? "1" : "0"}:${d.fullName}:${d.titleFa}:${d.titleEn}:${holders}:${entries}`;
+    })
+    .join("|");
+}
+
 export const OrganizationalChartCanvas = forwardRef<
   OrgChartCanvasHandle,
   OrganizationalChartCanvasProps
@@ -121,16 +135,7 @@ export const OrganizationalChartCanvas = forwardRef<
   nodeLabelsRef.current = nodeLabels;
   dataRef.current = data;
 
-  const dataSignature = useMemo(
-    () =>
-      data
-        .map(
-          (d) =>
-            `${d.id}:${d.parentId || ""}:${d.fullName}:${d.titleFa}:${d.titleEn}:${d.matchedUsers.length}`
-        )
-        .join("|"),
-    [data]
-  );
+  const dataSignature = useMemo(() => buildChartDataSignature(data), [data]);
 
   const labelsSignature = `${isRtl}:${nodeLabels.showDeptCode}:${nodeLabels.showLocation}:${nodeLabels.vacantLabel}`;
 
@@ -250,7 +255,7 @@ export const OrganizationalChartCanvas = forwardRef<
         .compactMarginBetween(() => spacing.compactBetween)
         .compactMarginPair(() => spacing.compactPair)
         .rootMargin(36)
-        .duration(300)
+        .duration(150)
         .initialExpandLevel(0)
         .setActiveNodeCentered(false)
         .defaultFont("var(--font-base, 'Shabnam', 'Inter', system-ui, sans-serif)")
@@ -287,12 +292,7 @@ export const OrganizationalChartCanvas = forwardRef<
 
       const initialData = dataRef.current;
       if (initialData.length > 0) {
-        lastDataSigRef.current = initialData
-          .map(
-            (d) =>
-              `${d.id}:${d.parentId || ""}:${d.fullName}:${d.titleFa}:${d.titleEn}:${d.matchedUsers.length}`
-          )
-          .join("|");
+        lastDataSigRef.current = buildChartDataSignature(initialData);
         lastLabelsSigRef.current = labelsSignature;
         chart
           .data(initialData.map((d) => ({ ...d })))
@@ -386,8 +386,10 @@ export const OrganizationalChartCanvas = forwardRef<
 
       chart
         .data(nextData)
+        .nodeHeight((d) => getOrgChartNodeHeight(d.data))
         .layout(layout)
         .compact(compact)
+        .duration(150)
         .childrenMargin(() => spacing.childrenMargin)
         .siblingsMargin(() => spacing.siblingsMargin)
         .neighbourMargin(() => spacing.neighbourMargin)
