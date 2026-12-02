@@ -60,7 +60,7 @@ export function LoginForm({
   supportEmail = 'support@company.com',
   portalTitle,
   portalSubtitle,
-  accountRequestHref = '/account-request',
+  accountRequestHref = '/register',
   forgotPasswordHref = '/forgot-password',
   homeHref = '/',
   onSuccessRedirect,
@@ -162,36 +162,21 @@ export function LoginForm({
         }
 
         let destination = homeHref;
-        const isPrivileged =
-          loggedUser.role === 'admin' || loggedUser.role === 'superadmin' || loggedUser.role === 'super admin';
-
-        if (!isPrivileged) {
-          const isFullyApproved = Boolean(
-            loggedUser.accountStatus === 'active' ||
-              (loggedUser.hrApproved && loggedUser.managerApproved)
-          );
-          if (!isFullyApproved && loggedUser.accountStatus === 'pending') {
-            destination = '/account-pending';
+        const redirectParam =
+          searchParams?.get('redirect') || searchParams?.get('returnUrl');
+        if (redirectParam && !redirectParam.includes('/login')) {
+          let target = redirectParam;
+          for (const loc of ['fa', 'en']) {
+            if (target === `/${loc}` || target === `/${loc}/`) {
+              target = '/';
+              break;
+            } else if (target.startsWith(`/${loc}/`)) {
+              target = target.slice(loc.length + 1);
+              break;
+            }
           }
-        }
-
-        if (destination !== '/account-pending') {
-          const redirectParam =
-            searchParams?.get('redirect') || searchParams?.get('returnUrl');
-          if (redirectParam && !redirectParam.includes('/login')) {
-            let target = redirectParam;
-            for (const loc of ['fa', 'en']) {
-              if (target === `/${loc}` || target === `/${loc}/`) {
-                target = '/';
-                break;
-              } else if (target.startsWith(`/${loc}/`)) {
-                target = target.slice(loc.length + 1);
-                break;
-              }
-            }
-            if (target.startsWith('/') && !target.startsWith('//')) {
-              destination = target;
-            }
+          if (target.startsWith('/') && !target.startsWith('//')) {
+            destination = target;
           }
         }
 
@@ -373,7 +358,7 @@ export function LoginForm({
                     href={accountRequestHref}
                     className="font-semibold text-primary hover:underline"
                   >
-                    {t('requestAccount') || (isFa ? 'درخواست اکانت' : 'Request Account')}
+                    {t('createAccount') || (isFa ? 'ساخت اکانت' : 'Create Account')}
                   </RenderLink>
                 </div>
               </div>

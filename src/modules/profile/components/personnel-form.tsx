@@ -1568,15 +1568,6 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
-            type="button"
-            variant="ghost"
-            onClick={() => router.push("/account-pending")}
-            className="flex-1 sm:flex-none h-10 text-xs sm:text-sm font-medium"
-          >
-            {t("personnelForm.viewStatus")}
-          </Button>
-
-          <Button
             type="submit"
             disabled={isSaving}
             className="flex-1 sm:flex-none h-10 px-6 font-bold shadow-md bg-primary hover:bg-primary/90 text-primary-foreground gap-2"

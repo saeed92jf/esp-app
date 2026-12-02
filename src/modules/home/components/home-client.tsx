@@ -64,15 +64,7 @@ export function HomeClient() {
     const token = typeof window !== "undefined" ? localStorage.getItem("esp-auth-token") : null;
     const authed = Boolean(token && user);
     setIsAuthenticated(authed);
-
-    if (authed && user && user.role !== "admin" && user.role !== "superadmin") {
-      if (!user.isProfileCompleted || user.accountStatus === "pending_profile") {
-        router.push("/profile?onboarding=true");
-      } else if (user.accountStatus !== "active" || !(user.hrApproved && user.managerApproved)) {
-        router.push("/account-pending");
-      }
-    }
-  }, [user, router]);
+  }, [user]);
 
   const { isOpen, close } = useHomeSidebar();
   const [isMobile, setIsMobile] = useState(false);
@@ -341,11 +333,11 @@ export function HomeClient() {
 
                     {/* Create Account Link (Neutral Monochromatic Flat) */}
                     <Link
-                      href="/account-request"
+                      href="/register"
                       className="flex-1 sm:flex-none inline-flex h-9 items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-foreground text-background hover:bg-foreground/90 px-3.5 sm:px-4 text-xs font-semibold border border-transparent shadow-none transition-colors active:scale-95"
                     >
                       <UserPlus className="size-3.5" />
-                      <span>{tAuth("requestAccount")}</span>
+                      <span>{tAuth("createAccount")}</span>
                     </Link>
                   </div>
                 </div>

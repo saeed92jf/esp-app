@@ -19,10 +19,39 @@ export interface LoginResult {
 }
 
 export interface RegisterPayload {
-  fullName: string;
-  email: string;
+  identifier?: string;
+  username?: string;
+  email?: string;
   password: string;
+  confirmPassword?: string;
+  fullName?: string;
+  fullNameFa?: string;
+  fullNameEn?: string;
+  firstNameFa?: string;
+  lastNameFa?: string;
+  firstName?: string;
+  lastName?: string;
+  mobile?: string;
+  joinDate?: string;
+  personnelCode?: string;
+  nationalId?: string;
+  department?: string;
+  jobTitle?: string;
+  workLocation?: string;
+  contractType?: string;
+  employmentStatus?: string;
   role?: UserRole;
+}
+
+export interface RegisterResult {
+  success: boolean;
+  message: string;
+  requestId?: string;
+  email?: string;
+  username?: string;
+  status?: string;
+  user?: User;
+  token?: string;
 }
 
 export interface AccountRequestPayload {
@@ -56,6 +85,7 @@ export interface AccountRequestRecord {
 
 export interface ResetPasswordPayload {
   token: string;
+  password?: string;
   new_password?: string;
   newPassword?: string;
   email?: string | null;
@@ -70,8 +100,7 @@ export interface IAuthService {
   logout(): Promise<void>;
   me(): Promise<User>;
   refreshToken(): Promise<{ token: string }>;
-  register(payload: RegisterPayload): Promise<LoginResult>;
-  requestAccount(payload: AccountRequestPayload): Promise<AccountRequestResult>;
+  register(payload: RegisterPayload): Promise<RegisterResult>;
   checkAccountStatus(emailOrId?: string): Promise<AccountStatusResult>;
   approveAccountRequest?(requestId: string): Promise<{ tempPassword: string; email: string }>;
   approveProfileHr?(userId: string): Promise<void>;
@@ -115,9 +144,10 @@ export class RealAuthService implements IAuthService {
   }
 
   async login(payload: LoginPayload): Promise<LoginResult> {
-    const email = normalizeDigits(payload.identifier).trim().toLowerCase();
+    const identifier = normalizeDigits(payload.identifier).trim().toLowerCase();
     const apiPayload = {
-      email,
+      identifier,
+      email: identifier,
       password: payload.password,
     };
     try {
@@ -141,11 +171,12 @@ export class RealAuthService implements IAuthService {
       let user: User;
       if (meUser) {
         user = normalizeUserFromApi(meUser);
-        if (!user.email) user.email = email;
+        if (!user.email && identifier.includes("@")) user.email = identifier;
       } else {
         user = normalizeUserFromApi({
           id: raw.user_id || "u-real",
-          email,
+          email: raw.user?.email || (identifier.includes("@") ? identifier : undefined),
+          username: raw.user?.username || (!identifier.includes("@") ? identifier : undefined),
           role: raw.role,
           status: raw.account_status,
           requires_onboarding: raw.requires_onboarding,
@@ -180,63 +211,19 @@ export class RealAuthService implements IAuthService {
     return { token };
   }
 
-  async register(payload: RegisterPayload): Promise<LoginResult> {
-    const apiPayload = {
-      email: payload.email.trim().toLowerCase(),
-    };
-    const res = await this.client.post<any>(`/auth/register`, apiPayload, {
+  async register(payload: RegisterPayload): Promise<RegisterResult> {
+    const res = await this.client.post<any>(`/auth/register`, payload, {
       auth: false,
     });
     const raw = res?.data ?? res;
     return {
-      user: {
-        id: raw.user_id || "u-new",
-        fullName: payload.fullName || payload.email.split("@")[0],
-        email: raw.email || payload.email,
-        role: "staff",
-        accountStatus: "pending_profile",
-        isProfileCompleted: false,
-      } as User,
-      token: "",
+      success: Boolean(raw.success ?? true),
+      message: raw.message || "درخواست ساخت اکانت ثبت و به بخش درخواست‌های مدیر ارسال شد.",
+      requestId: raw.request_id || raw.id || raw.user_id || "",
+      email: raw.email || payload.email,
+      username: raw.username || payload.username,
+      status: raw.status || "pending",
     };
-  }
-
-  async requestAccount(payload: AccountRequestPayload): Promise<AccountRequestResult> {
-    const email = payload.email.trim().toLowerCase();
-    try {
-      const res = await this.client.post<any>(
-        `/auth/register`,
-        { email },
-        { auth: false }
-      );
-      const raw = res?.data ?? res;
-      const tempPassword = raw.temp_password || raw.tempPassword;
-
-      if (typeof window !== "undefined" && tempPassword) {
-        try {
-          const rawCreds = localStorage.getItem("esp_custom_user_creds");
-          const creds = rawCreds ? JSON.parse(rawCreds) : {};
-          creds[email] = {
-            password: tempPassword,
-            id: raw.user_id || raw.id || `u-${Date.now()}`,
-            name: email.split("@")[0],
-            role: "user",
-            accountStatus: "pending_profile",
-            isProfileCompleted: false,
-          };
-          localStorage.setItem("esp_custom_user_creds", JSON.stringify(creds));
-        } catch {}
-      }
-
-      return {
-        success: true,
-        message: raw.message || "حساب کاربری ایجاد و رمز عبور اولیه به ایمیل سازمانی شما ارسال شد.",
-        requestId: raw.user_id || raw.id || "",
-        status: raw.status || "pending_profile",
-      };
-    } catch (err: any) {
-      throw err;
-    }
   }
 
   async checkAccountStatus(_emailOrId?: string): Promise<AccountStatusResult> {
@@ -281,8 +268,15 @@ export class RealAuthService implements IAuthService {
     if (typeof tokenOrPayload === "object") {
       token = tokenOrPayload.token || "";
       email = tokenOrPayload.email || "";
-      finalNewPassword = tokenOrPayload.new_password || tokenOrPayload.newPassword || "";
-      confirmPassword = tokenOrPayload.confirmPassword || tokenOrPayload.confirm_password || finalNewPassword;
+      finalNewPassword =
+        tokenOrPayload.password ||
+        tokenOrPayload.new_password ||
+        tokenOrPayload.newPassword ||
+        "";
+      confirmPassword =
+        tokenOrPayload.confirmPassword ||
+        tokenOrPayload.confirm_password ||
+        finalNewPassword;
     } else {
       token = tokenOrPayload || "";
       finalNewPassword = newPassword || "";
@@ -304,11 +298,6 @@ export class RealAuthService implements IAuthService {
       new_password: finalNewPassword,
       confirmPassword: confirmPassword || finalNewPassword,
     };
-
-    if (trimmedToken === "demo-token" || trimmedToken === "demo-test-token" || trimmedToken === "test") {
-      await wait(500);
-      return;
-    }
 
     await this.client.post(
       `/auth/reset-password/confirm`,

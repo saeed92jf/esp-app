@@ -3,29 +3,42 @@
 import { useState, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Loader2, 
-  CheckCircle2, 
-  Circle, 
-  User, 
-  Mail, 
-  Lock, 
-  UserPlus, 
-  ArrowRight, 
+import {
+  CheckCircle2,
+  Circle,
+  User,
+  Lock,
+  UserPlus,
+  ArrowRight,
   ArrowLeft,
-  AlertCircle 
+  AlertCircle,
+  Calendar as CalendarIcon,
+  ShieldCheck,
+  Clock,
+  LogIn,
 } from "lucide-react";
 
-import { useRouter, Link } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { api } from "@/services";
-import { AUTH_USER_KEY } from "@/services/core/types";
-import { setAuthToken } from "@/lib/auth/token-storage";
-import { ROLE_HOME } from "@/lib/auth/roles";
+import {
+  ESP_LOCATIONS,
+  ESP_CONTRACT_TYPES,
+  ESP_EMPLOYMENT_STATUSES,
+  normalizeWorkLocation,
+  normalizeContractType,
+  toComboboxOptions,
+} from "@/modules/admin/data/esp-master-lists";
+import {
+  getOrganizationDepartmentOptions,
+  getOrganizationRoleOptions,
+} from "@/config/organization";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { Combobox } from "@/components/ui/combobox";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Card,
   CardContent,
@@ -35,28 +48,52 @@ import {
 } from "@/components/ui/card";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { normalizeDigits } from "@/lib/validations/auth";
 
 export default function RegisterPage() {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const isFa = locale === "fa";
   const BackArrow = isFa ? ArrowRight : ArrowLeft;
-  const router = useRouter();
+  const NextArrow = isFa ? ArrowLeft : ArrowRight;
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  // Step 1: Credentials (Email or Username, Password, Confirm Password)
+  const [step, setStep] = useState<1 | 2>(1);
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Step 2: AdminQuickUserModal Quick Mode fields
+  const [fullNameFa, setFullNameFa] = useState("");
+  const [fullNameEn, setFullNameEn] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [joinDate, setJoinDate] = useState<Date | undefined>(() => new Date());
+  const [personnelCode, setPersonnelCode] = useState("");
+  const [nationalId, setNationalId] = useState("");
+  const [department, setDepartment] = useState("مهندسی و طراحی");
+  const [jobTitle, setJobTitle] = useState(() => {
+    const roles = getOrganizationRoleOptions("مهندسی و طراحی", true);
+    return roles[0]?.value || "";
+  });
+  const [workLocation, setWorkLocation] = useState("factory");
+  const [contractType, setContractType] = useState("تمام وقت");
+  const [employmentStatus, setEmploymentStatus] = useState("فعال");
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submittedInfo, setSubmittedInfo] = useState<{
+    identifier: string;
+    message?: string;
+  } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Corporate password security rules (aligned with real backend constraints)
+  // Password validation rules aligned with FastAPI backend DTO
   const reqs = useMemo(
     () => [
       {
         id: "length",
-        label: isFa ? "حداقل ۱۲ کاراکتر" : "At least 12 characters",
-        test: (p: string) => p.length >= 12,
+        label: isFa ? "حداقل ۸ کاراکتر" : "At least 8 characters",
+        test: (p: string) => p.length >= 8,
       },
       {
         id: "upper",
@@ -70,48 +107,44 @@ export default function RegisterPage() {
       },
       {
         id: "number",
-        label: isFa ? "عدد (0-9)" : "Number (0-9)",
+        label: isFa ? "شامل عدد (0-9)" : "Includes number (0-9)",
         test: (p: string) => /[0-9]/.test(p),
-      },
-      {
-        id: "special",
-        label: isFa ? "کاراکتر خاص (@$!%*?&#^)" : "Special character (@$!%*?&#^)",
-        test: (p: string) => /[@$!%*?&#^_\-+=~`]/.test(p),
       },
     ],
     [isFa]
   );
 
   const passedCount = reqs.filter((req) => req.test(password)).length;
-  const isPasswordValid = passedCount === reqs.length;
+  const isPasswordValid =
+    reqs.find((r) => r.id === "length")?.test(password) &&
+    reqs.find((r) => r.id === "upper")?.test(password) &&
+    reqs.find((r) => r.id === "number")?.test(password);
+  const isConfirmValid = Boolean(confirmPassword) && password === confirmPassword;
 
   const getStrengthMeta = () => {
-    if (passedCount <= 1)
+    if (passedCount <= 1) {
       return {
-        label: isFa ? "بسیار ضعیف" : "Very Weak",
+        label: isFa ? "ضعیف" : "Weak",
         color: "bg-destructive",
         textColor: "text-destructive",
       };
-    if (passedCount === 2)
-      return {
-        label: isFa ? "ضعیف" : "Weak",
-        color: "bg-amber-500",
-        textColor: "text-amber-500",
-      };
-    if (passedCount === 3)
+    }
+    if (passedCount === 2) {
       return {
         label: isFa ? "متوسط" : "Fair",
         color: "bg-amber-500",
         textColor: "text-amber-500",
       };
-    if (passedCount === 4)
+    }
+    if (passedCount === 3) {
       return {
         label: isFa ? "خوب" : "Good",
         color: "bg-emerald-500",
         textColor: "text-emerald-500",
       };
+    }
     return {
-      label: isFa ? "عالی و امن" : "Strong & Secure",
+      label: isFa ? "قوی و امن" : "Strong & Secure",
       color: "bg-emerald-600",
       textColor: "text-emerald-600 dark:text-emerald-400",
     };
@@ -119,65 +152,194 @@ export default function RegisterPage() {
 
   const strengthMeta = getStrengthMeta();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const validateStep1 = (): string | null => {
+    const cleanIdent = normalizeDigits(identifier).trim().toLowerCase();
+    if (!cleanIdent) {
+      return isFa ? "وارد کردن ایمیل یا نام کاربری الزامی است." : "Email or username is required.";
+    }
+    if (cleanIdent.includes("@")) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanIdent)) {
+        return isFa ? "فرمت نشانی ایمیل نامعتبر است." : "Invalid email address format.";
+      }
+    } else if (!/^[a-zA-Z0-9._-]{3,50}$/.test(cleanIdent)) {
+      return isFa
+        ? "نام کاربری باید حداقل ۳ کاراکتر و شامل حروف انگلیسی، عدد، نقطه یا خط تیره باشد."
+        : "Username must be at least 3 characters (letters, numbers, dot, underscore or hyphen).";
+    }
+    if (!isPasswordValid) {
+      return isFa
+        ? "رمز عبور باید حداقل ۸ کاراکتر، شامل یک حرف بزرگ انگلیسی و یک عدد باشد."
+        : "Password must be at least 8 characters and include an uppercase letter and a digit.";
+    }
+    if (!isConfirmValid) {
+      return isFa ? "رمز عبور با تکرار آن یکسان نیست." : "Passwords do not match.";
+    }
+    return null;
+  };
+
+  const handleGoToStep2 = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPasswordValid) return;
+    const err = validateStep1();
+    if (err) {
+      setFormError(err);
+      return;
+    }
+    setFormError(null);
+    setStep(2);
+  };
+
+  const handleSubmitFinal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const step1Err = validateStep1();
+    if (step1Err) {
+      setFormError(step1Err);
+      setStep(1);
+      return;
+    }
+
+    if (!fullNameFa.trim()) {
+      setFormError(isFa ? "نام و نام خانوادگی به فارسی الزامی است." : "Persian full name is required.");
+      return;
+    }
+    if (!fullNameEn.trim()) {
+      setFormError(isFa ? "نام و نام خانوادگی به انگلیسی الزامی است." : "English full name is required.");
+      return;
+    }
+    const cleanMobile = normalizeDigits(mobile).trim();
+    if (!cleanMobile) {
+      setFormError(isFa ? "شماره موبایل الزامی است." : "Mobile number is required.");
+      return;
+    }
+    if (!joinDate) {
+      setFormError(isFa ? "تاریخ شروع به کار الزامی است." : "Join date is required.");
+      return;
+    }
 
     setFormError(null);
     setIsSubmitting(true);
 
     try {
-      const { user, token } = await api.auth.register({
-        fullName: fullName.trim(),
-        email: email.trim().toLowerCase(),
+      const cleanIdent = normalizeDigits(identifier).trim().toLowerCase();
+      const partsFa = fullNameFa.trim().split(/\s+/);
+      const partsEn = fullNameEn.trim().split(/\s+/);
+      const joinDateIso = joinDate.toISOString().split("T")[0];
+
+      const res = await api.auth.register({
+        identifier: cleanIdent,
+        ...(cleanIdent.includes("@")
+          ? { email: cleanIdent, username: cleanIdent.split("@")[0] }
+          : { username: cleanIdent }),
         password,
+        confirmPassword,
+        fullNameFa: fullNameFa.trim(),
+        fullNameEn: fullNameEn.trim(),
+        fullName: fullNameEn.trim(),
+        firstNameFa: partsFa[0] || "",
+        lastNameFa: partsFa.slice(1).join(" ") || partsFa[0] || "",
+        firstName: partsEn[0] || "",
+        lastName: partsEn.slice(1).join(" ") || partsEn[0] || "",
+        mobile: cleanMobile,
+        joinDate: joinDateIso,
+        personnelCode: normalizeDigits(personnelCode).trim() || undefined,
+        nationalId: normalizeDigits(nationalId).trim() || undefined,
+        department,
+        jobTitle: jobTitle || (isFa ? "کارشناس" : "Specialist"),
+        workLocation: normalizeWorkLocation(workLocation),
+        contractType: normalizeContractType(contractType),
+        employmentStatus,
       });
 
+      setSubmittedInfo({
+        identifier: cleanIdent,
+        message: res?.message,
+      });
       setIsSuccess(true);
-
-      setTimeout(() => {
-        if (token) {
-          setAuthToken(token);
-          localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-          localStorage.setItem("esp_auth_user", JSON.stringify(user));
-          router.replace(ROLE_HOME[user.role] ?? "/dashboard");
-        } else {
-          router.replace("/login");
-        }
-      }, 700);
-    } catch (err: any) {
-      let message = err?.message || t("errors.invalidForm");
-      if (message.toLowerCase().includes("already exists")) {
-        message = t("errors.emailExists");
-      }
-      setFormError(message);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+          ? String((err as { message?: unknown }).message || "")
+          : "";
+      setFormError(msg || t("errors.invalidForm"));
+    } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-      <Card className="w-full max-w-[480px] shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden">
+      <Card
+        className={cn(
+          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden",
+          step === 2 && !isSuccess ? "max-w-[640px]" : "max-w-[490px]"
+        )}
+      >
         {/* Subtle Ambient Radial Glow */}
         <div className="pointer-events-none absolute -top-16 start-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-30 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
 
         {/* Header */}
-        <CardHeader className="space-y-3 text-center p-0 pb-6">
+        <CardHeader className="space-y-3 text-center p-0 pb-5">
           <div className="flex justify-center mb-1">
             <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
               <Logo className="text-xs sm:text-sm" showText={false} />
             </div>
           </div>
           <div className="space-y-1.5">
-            <CardTitle className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-foreground">
-              {isSuccess ? (isFa ? "حساب با موفقیت ایجاد شد" : "Account Created") : t("registerTitle")}
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+            <CardTitle className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-foreground">
               {isSuccess
-                ? (isFa ? "در حال هدایت به سامانه..." : "Redirecting to workspace...")
-                : t("registerSubtitle")}
+                ? isFa
+                  ? "درخواست ساخت اکانت ثبت شد"
+                  : "Account Request Submitted"
+                : isFa
+                ? "ساخت اکانت کاربری"
+                : "Create Account"}
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+              {isSuccess
+                ? isFa
+                  ? "اطلاعات شما برای بررسی و تأیید نهایی به بخش درخواست‌های مدیر ارسال گردید."
+                  : "Your account request has been sent to the Administrator Review Queue."
+                : step === 1
+                ? isFa
+                  ? "مرحله اول: نام کاربری یا ایمیل و رمز عبور حساب خود را تعیین کنید."
+                  : "Step 1: Set your email or username and account password."
+                : isFa
+                ? "مرحله دوم: اطلاعات پایه هویتی و سازمانی (حالت سریع)"
+                : "Step 2: Complete your basic identity and organizational details."}
             </CardDescription>
           </div>
+
+          {/* 2-Step Progress Indicator */}
+          {!isSuccess && (
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <div
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all",
+                  step === 1
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                )}
+              >
+                {step > 1 ? <CheckCircle2 className="size-3.5" /> : <span className="tabular-nums">1</span>}
+                <span>{isFa ? "حساب و رمز عبور" : "Credentials"}</span>
+              </div>
+              <div className="w-6 h-px bg-border" />
+              <div
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all",
+                  step === 2
+                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                    : "bg-muted/50 text-muted-foreground border-border/60"
+                )}
+              >
+                <span className="tabular-nums">2</span>
+                <span>{isFa ? "اطلاعات پرسنلی" : "Quick Details"}</span>
+              </div>
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="p-0">
@@ -185,117 +347,146 @@ export default function RegisterPage() {
             {isSuccess ? (
               <motion.div
                 key="register-success"
-                initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                initial={{ opacity: 0, scale: 0.95, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                className="space-y-5 text-center py-6"
+                className="space-y-5 text-center py-4"
               >
-                <motion.div
-                  initial={{ scale: 0, rotate: -20 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 0.1, type: "spring", stiffness: 400, damping: 15 }}
-                  className="size-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-xs mx-auto"
-                >
-                  <CheckCircle2 className="size-9 stroke-[2.5]" />
-                </motion.div>
-                <div className="flex items-center justify-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                  <Loader2 className="size-4 animate-spin text-primary" />
-                  <span>{isFa ? "لطفاً چند لحظه صبر کنید..." : "Please wait a moment..."}</span>
+                <div className="size-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-xs mx-auto">
+                  <ShieldCheck className="size-8 stroke-[2.2]" />
+                </div>
+
+                <div className="p-4 rounded-2xl bg-muted/40 border border-border/60 text-xs sm:text-sm space-y-2.5 text-start">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/40">
+                    <span className="text-muted-foreground">
+                      {isFa ? "شناسه ثبت‌شده:" : "Account ID:"}
+                    </span>
+                    <span className="font-mono font-bold text-primary" dir="ltr">
+                      {submittedInfo?.identifier}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground">
+                      {isFa ? "وضعیت فعلی:" : "Current Status:"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+                      <Clock className="size-3.5" />
+                      <span>{isFa ? "در صف بررسی مدیر سیستم" : "Pending Admin Approval"}</span>
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed pt-1">
+                    {submittedInfo?.message ||
+                      (isFa
+                        ? "پس از بررسی، ویرایش احتمالی اطلاعات و تأیید نهایی مدیر، حساب شما با دسترسی پایه فعال خواهد شد و می‌توانید با نام کاربری/ایمیل و رمز عبور انتخابی وارد شوید."
+                        : "After manager review and approval, your account will be activated with standard user access and you can sign in with your chosen password.")}
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <Button
+                    asChild
+                    className="w-full h-11 rounded-xl text-sm font-semibold shadow-md shadow-primary/20"
+                  >
+                    <Link href="/login" className="flex items-center justify-center gap-2">
+                      <LogIn className="size-4" />
+                      <span>{t("backToLogin")}</span>
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="w-full h-10 rounded-xl text-xs">
+                    <Link href="/">
+                      <BackArrow className="size-3.5 me-1.5" />
+                      <span>{t("backToHome")}</span>
+                    </Link>
+                  </Button>
                 </div>
               </motion.div>
-            ) : (
+            ) : step === 1 ? (
               <motion.form
-                key="register-form"
+                key="register-step-1"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: -10, transition: { duration: 0.2 } }}
-                onSubmit={handleSubmit}
+                exit={{ opacity: 0, y: -8 }}
+                onSubmit={handleGoToStep2}
                 className="space-y-4"
               >
-                {/* Full Name */}
+                {/* Email or Username */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="name" className="text-xs sm:text-sm font-medium">
-                    {t("fullName")}
+                  <Label htmlFor="identifier" className="text-xs sm:text-sm font-medium">
+                    {isFa ? "ایمیل یا نام کاربری" : "Email or Username"}{" "}
+                    <span className="text-rose-500 font-bold">*</span>
                   </Label>
                   <div className="relative">
                     <Input
-                      id="name"
+                      id="identifier"
                       type="text"
-                      autoComplete="name"
-                      required
-                      placeholder={isFa ? "نام و نام خانوادگی" : "Full Name"}
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      disabled={isSubmitting}
-                      className={cn(
-                        "h-11 sm:h-12 text-sm sm:text-base font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors",
-                        isFa ? "pr-10 pl-3.5 text-right rtl:placeholder:text-right" : "pl-10 pr-3.5 text-left"
-                      )}
-                    />
-                    <User className={cn(
-                      "size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 pointer-events-none",
-                      isFa ? "right-3.5" : "left-3.5"
-                    )} />
-                  </div>
-                </div>
-
-                {/* Corporate Email */}
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-xs sm:text-sm font-medium">
-                    {t("email")}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
+                      autoComplete="username"
                       dir="ltr"
                       required
-                      placeholder="name@company.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      disabled={isSubmitting}
-                      className="h-11 sm:h-12 text-sm sm:text-base ps-10 pe-3 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors"
+                      placeholder={isFa ? "name@euroslotpars.com یا نام کاربری" : "name@euroslotpars.com or username"}
+                      value={identifier}
+                      onChange={(e) => setIdentifier(e.target.value)}
+                      className="h-11 text-sm ps-10 pe-3 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
                     />
-                    <Mail className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+                    <User className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
                   </div>
                 </div>
 
-                {/* Password Input */}
+                {/* Password */}
                 <div className="space-y-1.5">
                   <Label htmlFor="password" className="text-xs sm:text-sm font-medium">
-                    {t("password")}
+                    {t("password")} <span className="text-rose-500 font-bold">*</span>
                   </Label>
                   <div className="relative">
                     <PasswordInput
                       id="password"
-                      placeholder={isFa ? "رمز عبور جدید (حداقل ۱۲ کاراکتر)" : "Password (min 12 chars)"}
+                      placeholder={isFa ? "رمز عبور (حداقل ۸ کاراکتر)" : "Password (min 8 chars)"}
                       autoComplete="new-password"
                       dir="ltr"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      disabled={isSubmitting}
-                      className="h-11 sm:h-12 text-sm sm:text-base ps-10 pe-10 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors"
+                      className="h-11 text-sm ps-10 pe-10 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
                     />
-                    <Lock className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+                    <Lock className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
                   </div>
                 </div>
 
-                {/* Real-time Password Strength Meter */}
-                <div className="rounded-2xl border border-border/60 bg-muted/30 p-3.5 space-y-2.5">
+                {/* Confirm Password */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="confirmPassword" className="text-xs sm:text-sm font-medium">
+                    {t("confirmPassword")} <span className="text-rose-500 font-bold">*</span>
+                  </Label>
+                  <div className="relative">
+                    <PasswordInput
+                      id="confirmPassword"
+                      placeholder={isFa ? "تکرار رمز عبور" : "Confirm Password"}
+                      autoComplete="new-password"
+                      dir="ltr"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="h-11 text-sm ps-10 pe-10 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
+                    />
+                    <Lock className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
+                  </div>
+                  {confirmPassword && password !== confirmPassword && (
+                    <p className="text-[11px] text-destructive font-medium">
+                      {t("passwordsDoNotMatch")}
+                    </p>
+                  )}
+                </div>
+
+                {/* Password Strength Meter */}
+                <div className="rounded-2xl border border-border/60 bg-muted/30 p-3 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground font-medium">
-                      {isFa ? "شاخص امنیت رمز:" : "Security Level:"}
+                      {t("passwordStrength")}
                     </span>
                     <span className={cn("font-bold text-xs", strengthMeta.textColor)}>
                       {strengthMeta.label}
                     </span>
                   </div>
-
-                  {/* 5-segment strength progress bar */}
                   <div className="flex gap-1.5 h-1.5 w-full">
-                    {[0, 1, 2, 3, 4].map((idx) => (
+                    {[0, 1, 2, 3].map((idx) => (
                       <div
                         key={idx}
                         className={cn(
@@ -305,16 +496,14 @@ export default function RegisterPage() {
                       />
                     ))}
                   </div>
-
-                  {/* Rule Checklist */}
-                  <div className="pt-1 grid grid-cols-1 gap-1 text-[11px] sm:text-xs">
+                  <div className="grid grid-cols-2 gap-1.5 pt-1 text-[11px]">
                     {reqs.map((req) => {
                       const passed = req.test(password);
                       return (
                         <div
                           key={req.id}
                           className={cn(
-                            "flex items-center gap-1.5 transition-colors leading-relaxed",
+                            "flex items-center gap-1.5 transition-colors",
                             passed
                               ? "text-emerald-600 dark:text-emerald-400 font-medium"
                               : "text-muted-foreground"
@@ -333,44 +522,22 @@ export default function RegisterPage() {
                 </div>
 
                 {formError && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs sm:text-sm font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 text-center flex items-center justify-center gap-2"
-                  >
+                  <div className="text-xs font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>
-                  </motion.div>
+                  </div>
                 )}
 
-                {/* Submit Button with smooth, continuous animated loading state */}
                 <Button
                   type="submit"
-                  disabled={isSubmitting || !isPasswordValid || !fullName.trim() || !email.trim()}
-                  className={cn(
-                    "w-full h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl shadow-md shadow-primary/20 transition-all relative overflow-hidden select-none",
-                    isSubmitting
-                      ? "opacity-100 disabled:opacity-100 cursor-wait bg-primary pointer-events-none"
-                      : "cursor-pointer hover:opacity-95 active:scale-[0.99]"
-                  )}
+                  className="w-full h-11 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  {isSubmitting && (
-                    <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent animate-[shimmer_1.5s_infinite]" />
-                  )}
-                  {isSubmitting ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="font-medium animate-pulse">{isFa ? "در حال ایجاد حساب..." : "Creating account..."}</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-2">
-                      <UserPlus className="size-4" />
-                      <span>{t("register")}</span>
-                    </div>
-                  )}
+                  <span>{isFa ? "مرحله بعد: تکمیل اطلاعات پایه" : "Next: Basic Details"}</span>
+                  <NextArrow className="size-4" />
                 </Button>
 
-                {/* Bottom Navigation Links */}
-                <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm gap-3">
+                {/* Bottom Links */}
+                <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between text-xs gap-2">
                   <Link
                     href="/"
                     className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 font-medium"
@@ -379,13 +546,252 @@ export default function RegisterPage() {
                   </Link>
                   <div>
                     <span className="text-muted-foreground">{t("haveAccount")}</span>{" "}
-                    <Link
-                      href="/login"
-                      className="font-semibold text-primary hover:underline"
-                    >
+                    <Link href="/login" className="font-semibold text-primary hover:underline">
                       {t("login")}
                     </Link>
                   </div>
+                </div>
+              </motion.form>
+            ) : (
+              <motion.form
+                key="register-step-2"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                onSubmit={handleSubmitFinal}
+                className="space-y-4"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* 1. Full Name FA (Mandatory) */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Input
+                      value={fullNameFa}
+                      onChange={(e) => setFullNameFa(e.target.value)}
+                      placeholder={isFa ? "مثلاً: علیرضا حسینی" : "e.g. Alireza Hosseini"}
+                      required
+                      disabled={isSubmitting}
+                      className="h-9 text-xs rounded-xl bg-background border-border/60"
+                    />
+                  </div>
+
+                  {/* 2. Full Name EN (Mandatory) */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Input
+                      value={fullNameEn}
+                      onChange={(e) => setFullNameEn(e.target.value)}
+                      placeholder="e.g. Alireza Hosseini"
+                      dir="ltr"
+                      required
+                      disabled={isSubmitting}
+                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left"
+                    />
+                  </div>
+
+                  {/* 3. Mobile Number (Mandatory) */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "شماره موبایل" : "Mobile Number"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Input
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      placeholder="09121234567"
+                      dir="ltr"
+                      required
+                      disabled={isSubmitting}
+                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                    />
+                  </div>
+
+                  {/* 4. Join Date (Mandatory - DatePicker) */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span className="flex items-center gap-1">
+                        <CalendarIcon className="size-3 text-primary" />
+                        <span>{isFa ? "تاریخ شروع به کار (Join Date)" : "Join Date"}</span>
+                      </span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <DatePicker
+                      value={joinDate}
+                      onChange={(d) => setJoinDate(d)}
+                      size="sm"
+                      disabled={isSubmitting}
+                      placeholder={isFa ? "انتخاب تاریخ" : "Select date"}
+                      triggerClassName="h-9 text-xs rounded-xl bg-background border-border/60"
+                    />
+                  </div>
+
+                  {/* 5. Personnel Code */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground">
+                      {isFa ? "کد پرسنلی (در صورت داشتن)" : "Personnel Code (Optional)"}
+                    </Label>
+                    <Input
+                      value={personnelCode}
+                      onChange={(e) => setPersonnelCode(e.target.value)}
+                      placeholder="ESP-739"
+                      dir="ltr"
+                      disabled={isSubmitting}
+                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                    />
+                  </div>
+
+                  {/* 6. National ID */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground">
+                      {isFa ? "کد ملی" : "National ID"}
+                    </Label>
+                    <Input
+                      value={nationalId}
+                      onChange={(e) => setNationalId(e.target.value)}
+                      placeholder="0012345678"
+                      dir="ltr"
+                      maxLength={10}
+                      disabled={isSubmitting}
+                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                    />
+                  </div>
+
+                  {/* 7. Department */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={getOrganizationDepartmentOptions(isFa)}
+                      value={department}
+                      onChange={(val) => {
+                        setDepartment(val);
+                        const roles = getOrganizationRoleOptions(val, isFa);
+                        if (roles.length > 0 && !roles.some((r) => r.value === jobTitle)) {
+                          setJobTitle(roles[0].value);
+                        }
+                      }}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  {/* 8. Job Title */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={getOrganizationRoleOptions(department, isFa)}
+                      value={jobTitle}
+                      onChange={(val) => setJobTitle(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  {/* 9. Work Location */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={toComboboxOptions(ESP_LOCATIONS, isFa)}
+                      value={normalizeWorkLocation(workLocation)}
+                      onChange={(val) => setWorkLocation(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  {/* 10. Contract Type */}
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "نوع قرارداد" : "Contract Type"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={toComboboxOptions(ESP_CONTRACT_TYPES, isFa)}
+                      value={normalizeContractType(contractType)}
+                      onChange={(val) => setContractType(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  {/* 11. Employment Status */}
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                      <span>{isFa ? "وضعیت همکاری" : "Employment Status"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={toComboboxOptions(ESP_EMPLOYMENT_STATUSES, isFa)}
+                      value={employmentStatus}
+                      onChange={(val) => setEmploymentStatus(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+                </div>
+
+                {formError && (
+                  <div className="text-xs font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 flex items-center gap-2">
+                    <AlertCircle className="size-4 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setFormError(null);
+                      setStep(1);
+                    }}
+                    disabled={isSubmitting}
+                    className="h-11 px-4 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                  >
+                    <BackArrow className="size-3.5" />
+                    <span>{isFa ? "مرحله قبل" : "Back"}</span>
+                  </Button>
+
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex-1 h-11 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <UserPlus className="size-4" />
+                    <span>
+                      {isSubmitting
+                        ? isFa
+                          ? "در حال ثبت درخواست..."
+                          : "Submitting request..."
+                        : isFa
+                        ? "ثبت و ارسال برای تأیید مدیر"
+                        : "Submit Account Request"}
+                    </span>
+                  </Button>
                 </div>
               </motion.form>
             )}

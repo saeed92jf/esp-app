@@ -474,7 +474,7 @@
     "reqNumber": "حداقل یک عدد",
     "reqSpecial": "حداقل یک کاراکتر خاص (@$!%*?&)",
     "noAccount": "حساب کاربری ندارید؟",
-    "createAccount": "ثبت‌نام کنید",
+    "createAccount": "ساخت اکانت",
     "required": "این فیلد الزامی است",
     "invalidIdentifier": "ایمیل یا موبایل وارد شده نامعتبر است",
     "invalidEmail": "فرمت آدرس ایمیل نامعتبر است",

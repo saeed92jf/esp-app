@@ -1167,7 +1167,7 @@ export function ProfilePage({
           ? "اطلاعات با موفقیت ثبت شد. لطفاً منتظر تایید مدیر باشید."
           : "Profile submitted successfully. Please wait for manager approval."
       );
-      router.push("/account-pending");
+      router.push("/dashboard");
     } catch (err: any) {
       console.error("Error submitting request to manager:", err);
       toast.error(
@@ -6526,16 +6526,6 @@ export function ProfilePage({
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => router.push("/account-pending")}
-                className="h-8.5 text-xs font-semibold gap-1.5 flex-1 sm:flex-none cursor-pointer"
-              >
-                <ArrowRight className="size-3.5 rtl:rotate-180" />
-                <span>{t("pendingBottomBar.viewTimeline")}</span>
-              </Button>
-
               <Button
                 size="sm"
                 disabled={isUpdating || isSubmittingApproval}

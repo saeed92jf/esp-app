@@ -102,7 +102,7 @@ export function ResetPasswordForm({
     number: /[0-9]/.test(password),
   };
 
-  const isStrong = checks.length && checks.number;
+  const isStrong = checks.length && checks.upper && checks.number;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,11 +117,11 @@ export function ResetPasswordForm({
       return;
     }
 
-    if (!checks.length) {
+    if (!isStrong) {
       setFormError(
         isFa
-          ? 'رمز عبور باید حداقل ۸ کاراکتر باشد.'
-          : 'Password must be at least 8 characters long.'
+          ? 'رمز عبور باید حداقل ۸ کاراکتر، شامل یک حرف بزرگ انگلیسی (A-Z) و یک عدد (0-9) باشد.'
+          : 'Password must be at least 8 characters and include an uppercase letter and a number.'
       );
       return;
     }
@@ -265,9 +265,17 @@ export function ResetPasswordForm({
                     <Check className="size-3.5" />
                     <span>{isFa ? 'حداقل ۸ کاراکتر' : 'At least 8 chars'}</span>
                   </div>
+                  <div className={cn('flex items-center gap-1.5', checks.upper ? 'text-primary font-medium' : 'text-muted-foreground')}>
+                    <Check className="size-3.5" />
+                    <span>{isFa ? 'حرف بزرگ (A-Z)' : 'Uppercase (A-Z)'}</span>
+                  </div>
+                  <div className={cn('flex items-center gap-1.5', checks.lower ? 'text-primary font-medium' : 'text-muted-foreground')}>
+                    <Check className="size-3.5" />
+                    <span>{isFa ? 'حرف کوچک (a-z)' : 'Lowercase (a-z)'}</span>
+                  </div>
                   <div className={cn('flex items-center gap-1.5', checks.number ? 'text-primary font-medium' : 'text-muted-foreground')}>
                     <Check className="size-3.5" />
-                    <span>{isFa ? 'شامل عدد' : 'Includes number'}</span>
+                    <span>{isFa ? 'شامل عدد (0-9)' : 'Number (0-9)'}</span>
                   </div>
                 </div>
 

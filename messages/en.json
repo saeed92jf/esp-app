@@ -475,7 +475,7 @@
     "reqNumber": "At least one number",
     "reqSpecial": "At least one special character (@$!%*?&)",
     "noAccount": "Don't have an account?",
-    "createAccount": "Sign up",
+    "createAccount": "Create Account",
     "required": "This field is required",
     "invalidIdentifier": "Invalid email or mobile number",
     "invalidEmail": "Invalid email address format",

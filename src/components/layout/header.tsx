@@ -31,30 +31,24 @@ export function Header() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
 
-  const isPendingPage = pathname === "/account-pending" || pathname.startsWith("/account-pending/");
   const isAuthPage =
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
     pathname === "/register" ||
     pathname.startsWith("/register/") ||
-    pathname === "/account-request" ||
-    pathname.startsWith("/account-request/") ||
-    pathname === "/account-pending" ||
-    pathname.startsWith("/account-pending/") ||
     pathname === "/forgot-password" ||
     pathname.startsWith("/forgot-password/") ||
     pathname === "/reset-password" ||
     pathname.startsWith("/reset-password/") ||
     pathname === "/set-new-password" ||
     pathname.startsWith("/set-new-password/") ||
-    pathname === "/verify-email" ||
-    pathname.startsWith("/verify-email/");
+    pathname === "/welcome" ||
+    pathname.startsWith("/welcome/");
 
   // On all authentication pages: clean minimal header with Theme and Locale toggle (no skeleton, no clutter)
   if (isAuthPage) {
     return (
       <AppHeader
-        tag={isPendingPage ? "pending" : undefined}
         showMenuButton={false}
         menuTrigger={null}
         logoHref="/"
@@ -110,20 +104,20 @@ export function Header() {
             </Tooltip>
 
             <Button asChild className="group hidden sm:flex text-[13px] h-[32px] sm:h-[36px] px-5 rounded-full bg-foreground text-background hover:bg-foreground/90 transition-colors border border-transparent">
-              <Link href="/account-request" className="flex items-center justify-center">
+              <Link href="/register" className="flex items-center justify-center">
                 <span className="relative flex items-center justify-center h-[20px] [perspective:800px]">
                   <span className="opacity-0 grid place-items-center h-full pointer-events-none whitespace-nowrap font-medium">
-                    <span className="col-start-1 row-start-1">{t("requestAccount")}</span>
-                    <span className="col-start-1 row-start-1">{t("requestAccountTooltip")}</span>
+                    <span className="col-start-1 row-start-1">{t("createAccount")}</span>
+                    <span className="col-start-1 row-start-1">{t("registerTooltip")}</span>
                   </span>
 
                   <span className="absolute inset-0 w-full h-full transition-transform duration-300 ease-[cubic-bezier(0.175,0.885,0.32,1.275)] [transform-style:preserve-3d] group-hover:[transform:rotateX(90deg)]">
                     <span className="absolute inset-0 flex items-center justify-center font-medium whitespace-nowrap [transform:translateZ(10px)] [backface-visibility:hidden]">
-                      {t("requestAccount")}
+                      {t("createAccount")}
                     </span>
 
                     <span className="absolute inset-0 flex items-center justify-center font-medium whitespace-nowrap [transform:rotateX(-90deg)_translateZ(10px)] [backface-visibility:hidden]">
-                      {t("requestAccountTooltip")}
+                      {t("registerTooltip")}
                     </span>
                   </span>
                 </span>

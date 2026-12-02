@@ -22,7 +22,6 @@ const EXCLUDED_PREFIXES = [
   "/login",
   "/register",
   "/auth",
-  "/account-request",
   "/forgot-password",
   "/reset-password",
 ];

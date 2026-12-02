@@ -595,7 +595,8 @@ export function approveServerAdminRequestManager(
   }
   if (!req) return null;
 
-  const tempPassword = options?.tempPassword || `ESP@${Math.floor(100000 + Math.random() * 900000)}`;
+  const reqPasswordHash = (req as any).password_hash;
+  const tempPassword = reqPasswordHash ? "" : (options?.tempPassword || `ESP@${Math.floor(100000 + Math.random() * 900000)}`);
 
   const targetRole = options?.role || req.role || "user";
   req.role = targetRole;
@@ -603,9 +604,13 @@ export function approveServerAdminRequestManager(
   req.adminApproved = true;
   req.adminApprovedAt = new Date().toISOString();
   req.managerApproved = true;
-  req.tempPassword = tempPassword;
-  if (options?.modulesAccess) {
+  if (tempPassword) {
+    req.tempPassword = tempPassword;
+  }
+  if (options?.modulesAccess !== undefined) {
     req.modulesAccess = options.modulesAccess;
+  } else {
+    req.modulesAccess = req.modulesAccess || [];
   }
 
   // Check if user already exists or provision into active users list

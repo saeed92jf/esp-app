@@ -142,9 +142,9 @@ export default function WelcomePage() {
                 </Button>
 
                 <Button asChild variant="outline" className="w-full h-11 rounded-xl text-xs sm:text-sm font-medium border-border/60 hover:bg-muted/50">
-                  <Link href="/account-request" className="flex items-center justify-center gap-2">
+                  <Link href="/register" className="flex items-center justify-center gap-2">
                     <UserPlus className="size-4" />
-                    <span>{isFa ? "درخواست حساب کاربری" : "Request Account"}</span>
+                    <span>{isFa ? "ساخت اکانت کاربری" : "Create Account"}</span>
                   </Link>
                 </Button>
               </>

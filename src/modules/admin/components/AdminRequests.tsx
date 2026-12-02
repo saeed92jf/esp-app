@@ -454,10 +454,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
           supplementaryProvider: found.supplementaryProvider || "SOS",
           educationDegree: found.educationDegree || "bachelors",
           dependents: found.dependents || [],
-          modulesAccess: found.modulesAccess || [
-            { moduleId: "/dashboard/projects", hasAccess: true, accessLevel: "read", usagePercentage: 0, hoursSpent: "00:00:00" },
-            { moduleId: "/dashboard/tasks", hasAccess: true, accessLevel: "read", usagePercentage: 0, hoursSpent: "00:00:00" },
-          ],
+          modulesAccess: found.modulesAccess || [],
           skills: found.skills || [
             { id: "sk-1", name: t("defaultSkill1"), level: 4 },
             { id: "sk-2", name: t("defaultSkill2"), level: 4 },

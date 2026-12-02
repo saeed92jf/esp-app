@@ -59,9 +59,9 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
             <div className="flex flex-col gap-3 w-full pt-2">
               <Button asChild size="lg" className="w-full h-12 rounded-xl text-base shadow-md shadow-primary/20 transition-all" onClick={() => handleOpenChange(false)}>
-                <Link href="/account-request">
+                <Link href="/register">
                   <UserPlus className={cn("size-5", isRtl ? "ms-2" : "me-2")} />
-                  {tAuth("requestAccount")}
+                  {tAuth("createAccount")}
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="w-full h-12 rounded-xl" onClick={() => handleOpenChange(false)}>
