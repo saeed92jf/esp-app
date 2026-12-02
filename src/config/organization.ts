@@ -933,3 +933,253 @@ export function mergeDepartmentsWithUserPositions(
 
   return cloned;
 }
+
+export interface OrgUserMinimal {
+  id: string;
+  name?: string;
+  fullNameFa?: string;
+  fullName?: string;
+  department?: string;
+  jobTitle?: string;
+  jobPosition?: string;
+  orgPositionId?: string;
+  extraPositions?: Array<{ department?: string; position?: string; roleId?: string }>;
+  status?: string;
+  accountStatus?: string;
+  employmentStatus?: string;
+}
+
+function buildDeptRoleParentLookup(
+  roles: OrganizationRoleDefinition[]
+): Map<string, string | undefined> {
+  const map = new Map<string, string | undefined>();
+  const roleIds = new Set(roles.map((r) => r.id));
+  const hasExplicit = roles.some((r) => r.parentRoleId && roleIds.has(r.parentRoleId));
+
+  if (hasExplicit) {
+    for (const r of roles) {
+      map.set(
+        r.id,
+        r.parentRoleId && roleIds.has(r.parentRoleId) ? r.parentRoleId : undefined
+      );
+    }
+    return map;
+  }
+
+  const topMgr = roles.find(
+    (r) => r.level === "management" || r.level === "executive"
+  );
+  const supervisors = roles.filter((r) => r.level === "supervisor");
+  for (const r of roles) {
+    if (r.id === topMgr?.id) {
+      map.set(r.id, undefined);
+    } else if (r.level === "supervisor" && topMgr) {
+      map.set(r.id, topMgr.id);
+    } else if (
+      supervisors.length === 1 &&
+      r.level !== "management" &&
+      r.level !== "executive"
+    ) {
+      map.set(r.id, supervisors[0].id);
+    } else if (topMgr && r.level !== "management" && r.level !== "executive") {
+      map.set(r.id, topMgr.id);
+    } else {
+      map.set(r.id, undefined);
+    }
+  }
+  return map;
+}
+
+function isUserActiveForManagerTree(u: OrgUserMinimal): boolean {
+  return (
+    u.status !== "inactive" &&
+    u.accountStatus !== "inactive" &&
+    u.employmentStatus !== "قطع همکاری"
+  );
+}
+
+function resolveUserRoleInDept(
+  u: OrgUserMinimal,
+  dept: OrganizationDepartmentDefinition,
+  departments: OrganizationDepartmentDefinition[]
+): OrganizationRoleDefinition | undefined {
+  const userDeptId = resolveOrganizationDepartment(u.department || "", departments).id;
+  if (userDeptId === dept.id) {
+    const posTitle = (u.jobTitle || u.jobPosition || "").trim();
+    const resolved = resolveOrganizationRole(
+      u.orgPositionId || posTitle,
+      dept.nameFa,
+      departments
+    );
+    if (resolved && resolved.departmentId === dept.id) {
+      return resolved;
+    }
+  }
+  for (const ep of u.extraPositions || []) {
+    const epDeptId = resolveOrganizationDepartment(ep.department || "", departments).id;
+    if (epDeptId === dept.id && (ep.roleId || ep.position)) {
+      const resolved = resolveOrganizationRole(
+        ep.roleId || ep.position,
+        dept.nameFa,
+        departments
+      );
+      if (resolved && resolved.departmentId === dept.id) {
+        return resolved;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Resolves the true nearest active direct manager (or upstream role title if vacant)
+ * by walking up the role's `parentRoleId` chain inside its department hierarchy.
+ */
+export function resolveUpstreamDirectManager<T extends OrgUserMinimal>(
+  role: OrganizationRoleDefinition | undefined,
+  dept: OrganizationDepartmentDefinition,
+  users: T[],
+  departments: OrganizationDepartmentDefinition[],
+  excludeUserId?: string
+): { holderUser?: T; role?: OrganizationRoleDefinition; label: string } {
+  const activeUsers = users.filter(isUserActiveForManagerTree);
+  const roles = dept.roles || [];
+  const roleById = new Map(roles.map((r) => [r.id, r]));
+  const parentLookup = buildDeptRoleParentLookup(roles);
+
+  const findHolder = (targetRoleId: string): T | undefined => {
+    for (const u of activeUsers) {
+      if (excludeUserId && u.id === excludeUserId) continue;
+      const uRole = resolveUserRoleInDept(u, dept, departments);
+      if (uRole?.id === targetRoleId) {
+        return u;
+      }
+    }
+    return undefined;
+  };
+
+  if (role) {
+    const immediateParentId = parentLookup.get(role.id);
+    const immediateParentRole = immediateParentId
+      ? roleById.get(immediateParentId)
+      : undefined;
+
+    let currId = immediateParentId;
+    const visited = new Set<string>([role.id]);
+    let steps = 0;
+
+    while (currId && !visited.has(currId) && steps < 12) {
+      visited.add(currId);
+      const currRole = roleById.get(currId);
+      if (!currRole) break;
+      const holder = findHolder(currRole.id);
+      if (holder) {
+        return {
+          holderUser: holder,
+          role: currRole,
+          label: (holder.fullNameFa || holder.name || currRole.titleFa).trim(),
+        };
+      }
+      currId = parentLookup.get(currId);
+      steps++;
+    }
+
+    if (immediateParentRole) {
+      return {
+        role: immediateParentRole,
+        label: immediateParentRole.titleFa,
+      };
+    }
+  }
+
+  // Root-level department manager reports to CEO (unless executive governance)
+  if (dept.id === "shareholders" || dept.id === "executive_board") {
+    return { label: "هیئت مدیره" };
+  }
+  const ceoDept = departments.find((d) => d.id === "ceo_office");
+  if (ceoDept && dept.id !== "ceo_office") {
+    const ceoHolder = activeUsers.find((u) => {
+      if (excludeUserId && u.id === excludeUserId) return false;
+      const r = resolveUserRoleInDept(u, ceoDept, departments);
+      return r?.id === "ceo";
+    });
+    if (ceoHolder) {
+      return {
+        holderUser: ceoHolder,
+        label: (ceoHolder.fullNameFa || ceoHolder.name || "مدیر عامل").trim(),
+      };
+    }
+  }
+  return { label: "مدیر عامل" };
+}
+
+/**
+ * Computes ONLY true subtree subordinates whose immediate occupied upstream boundary
+ * leads directly to `targetRole` (never overwrites sibling branches or teams that
+ * already report to an occupied intermediate supervisor/manager).
+ */
+export function getCascadeSubordinateUsers<T extends OrgUserMinimal>(
+  targetRole: OrganizationRoleDefinition | undefined,
+  dept: OrganizationDepartmentDefinition,
+  users: T[],
+  departments: OrganizationDepartmentDefinition[],
+  excludeUserId?: string
+): T[] {
+  if (!targetRole) return [];
+  const roles = dept.roles || [];
+  const parentLookup = buildDeptRoleParentLookup(roles);
+  const childrenByRoleId = new Map<string, OrganizationRoleDefinition[]>();
+
+  for (const r of roles) {
+    const pId = parentLookup.get(r.id);
+    if (!pId || pId === r.id) continue;
+    const list = childrenByRoleId.get(pId) || [];
+    list.push(r);
+    childrenByRoleId.set(pId, list);
+  }
+
+  const activeUsers = users.filter(isUserActiveForManagerTree);
+  const holdersByRoleId = new Map<string, T[]>();
+  for (const u of activeUsers) {
+    if (excludeUserId && u.id === excludeUserId) continue;
+    const uRole = resolveUserRoleInDept(u, dept, departments);
+    if (!uRole) continue;
+    const list = holdersByRoleId.get(uRole.id) || [];
+    list.push(u);
+    holdersByRoleId.set(uRole.id, list);
+  }
+
+  const result: T[] = [];
+  const seenUserIds = new Set<string>();
+  const visitedRoles = new Set<string>([targetRole.id]);
+  const queue: OrganizationRoleDefinition[] = [
+    ...(childrenByRoleId.get(targetRole.id) || []),
+  ];
+
+  while (queue.length > 0) {
+    const childRole = queue.shift()!;
+    if (visitedRoles.has(childRole.id)) continue;
+    visitedRoles.add(childRole.id);
+
+    const holders = holdersByRoleId.get(childRole.id) || [];
+    for (const h of holders) {
+      if (!seenUserIds.has(h.id)) {
+        seenUserIds.add(h.id);
+        result.push(h);
+      }
+    }
+
+    // If this child role is occupied by an active manager, subordinates beneath it
+    // report to THIS manager directly rather than skipping upward to targetRole.
+    const isOccupiedManager =
+      holders.length > 0 && !isMultiHolderOrgRole(childRole, childRole.titleFa);
+    if (!isOccupiedManager) {
+      const grandChildren = childrenByRoleId.get(childRole.id) || [];
+      for (const gc of grandChildren) {
+        queue.push(gc);
+      }
+    }
+  }
+
+  return result;
+}

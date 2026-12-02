@@ -12,6 +12,8 @@ import {
   getOrganizationRoleCode,
   isMultiHolderOrgRole,
   isSameOrgPosition,
+  getCascadeSubordinateUsers,
+  resolveUpstreamDirectManager,
 } from "@/config/organization";
 import type { User } from "@/modules/admin/types/admin.types";
 
@@ -158,18 +160,18 @@ export async function POST(req: NextRequest) {
     }
 
     if (isManagerial && autoCascadeSubordinates) {
-      const deptNormalized = deptDef.nameFa.trim().toLowerCase();
-      const departmentMembers = allUsers.filter(
-        (u) =>
-          u.id !== targetUser.id &&
-          (u.department?.trim().toLowerCase() === deptNormalized ||
-            u.department?.trim().toLowerCase() === department.trim().toLowerCase())
+      const branchSubordinates = getCascadeSubordinateUsers(
+        roleDef,
+        deptDef,
+        allUsers,
+        liveDepts,
+        targetUser.id
       );
 
-      const subordinateIds = departmentMembers.map((m) => m.id);
+      const subordinateIds = branchSubordinates.map((m) => m.id);
       affectedSubordinatesCount = subordinateIds.length;
 
-      for (const member of departmentMembers) {
+      for (const member of branchSubordinates) {
         const existingIdx = batchUpdates.findIndex((b) => b.id === member.id);
         const mgrUpdates = {
           manager: targetDisplayName,
@@ -183,6 +185,15 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const upstreamMgr = resolveUpstreamDirectManager(
+        roleDef,
+        deptDef,
+        allUsers,
+        liveDepts,
+        targetUser.id
+      );
+      const defaultUpstreamLabel = upstreamMgr.label || "مدیر عامل";
+
       batchUpdates.push({
         id: targetUser.id,
         updates: {
@@ -193,9 +204,9 @@ export async function POST(req: NextRequest) {
           orgPositionCode: targetPosEntry.roleCode,
           extraPositions: existingTargetPositions,
           role: role || (roleDef?.level === "executive" ? "admin" : targetUser.role || "manager"),
-          manager: manager || targetUser.manager || "مدیر عامل",
-          directManager: directManager || manager || targetUser.directManager || "مدیر عامل",
-          managerId: managerId || targetUser.managerId,
+          manager: manager || defaultUpstreamLabel,
+          directManager: directManager || manager || defaultUpstreamLabel,
+          managerId: managerId || upstreamMgr.holderUser?.id || targetUser.managerId,
           subordinates: subordinateIds,
         },
       });
@@ -204,19 +215,16 @@ export async function POST(req: NextRequest) {
       let effectiveManagerId = managerId;
 
       if (!effectiveManagerName) {
-        const deptNormalized = deptDef.nameFa.trim().toLowerCase();
-        const activeDeptManager = allUsers.find(
-          (u) =>
-            u.id !== targetUser.id &&
-            (u.department?.trim().toLowerCase() === deptNormalized ||
-              u.department?.trim().toLowerCase() === department.trim().toLowerCase()) &&
-            !isMultiHolderOrgRole(resolveOrganizationRole(u.orgPositionId || u.jobTitle, u.department, liveDepts), u.jobTitle)
+        const upstreamMgr = resolveUpstreamDirectManager(
+          roleDef,
+          deptDef,
+          allUsers,
+          liveDepts,
+          targetUser.id
         );
-        if (activeDeptManager) {
-          effectiveManagerName = activeDeptManager.name || activeDeptManager.fullNameFa || activeDeptManager.fullName;
-          effectiveManagerId = activeDeptManager.id;
-        } else {
-          effectiveManagerName = "مدیر دپارتمان";
+        effectiveManagerName = upstreamMgr.label || "مدیر دپارتمان";
+        if (upstreamMgr.holderUser) {
+          effectiveManagerId = upstreamMgr.holderUser.id;
         }
       }
 

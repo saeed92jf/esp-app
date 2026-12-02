@@ -63,6 +63,8 @@ import {
   isMultiHolderOrgRole,
   isSameOrgPosition,
   mergeDepartmentsWithUserPositions,
+  getCascadeSubordinateUsers,
+  resolveUpstreamDirectManager,
 } from "@/config/organization";
 import {
   CHAIRMAN_NODE,
@@ -907,24 +909,12 @@ export function AdminOrgChart() {
   }, [currentDeptRoles, isRtl]);
 
   const currentDeptPersonnel = useMemo(
-    () => activeUsers.filter((u) => resolveOrganizationDepartment(u.department).id === currentDeptObj.id),
-    [activeUsers, currentDeptObj.id]
+    () =>
+      activeUsers.filter(
+        (u) => resolveOrganizationDepartment(u.department, liveDepartments).id === currentDeptObj.id
+      ),
+    [activeUsers, currentDeptObj.id, liveDepartments]
   );
-
-  const currentDeptManagers = useMemo(() => {
-    return currentDeptPersonnel.filter((u) => {
-      const r = resolveOrganizationRole(u.orgPositionId || u.jobTitle, currentDeptObj.nameFa);
-      return (
-        r?.isManagerial ||
-        r?.level === "management" ||
-        r?.level === "executive" ||
-        Boolean(u.jobTitle?.includes("مدیر")) ||
-        Boolean(u.jobTitle?.includes("معاون"))
-      );
-    });
-  }, [currentDeptPersonnel, currentDeptObj.nameFa]);
-
-  const primaryDeptManager = currentDeptManagers[0] || null;
 
   const selectedRoleDef = useMemo(
     () => resolveOrganizationRole(targetPosition, currentDeptObj.nameFa, liveDepartments),
@@ -991,26 +981,32 @@ export function AdminOrgChart() {
   }, [selectedRoleDef, targetPosition]);
 
   const affectedSubordinates = useMemo(() => {
-    if (!assignUser || !isTargetManagerial) return [];
-    const deptNorm = currentDeptObj.nameFa.trim().toLowerCase();
-    return activeUsers.filter(
-      (u) =>
-        u.id !== assignUser.id &&
-        (u.department?.trim().toLowerCase() === deptNorm ||
-          u.department?.trim().includes(currentDeptObj.nameFa.trim()) ||
-          currentDeptObj.nameFa.trim().includes(u.department?.trim() || "---"))
+    if (!assignUser || !isTargetManagerial || !selectedRoleDef) return [];
+    return getCascadeSubordinateUsers(
+      selectedRoleDef,
+      currentDeptObj,
+      activeUsers,
+      liveDepartments,
+      assignUser.id
     );
-  }, [assignUser, isTargetManagerial, currentDeptObj.nameFa, activeUsers]);
+  }, [assignUser, isTargetManagerial, selectedRoleDef, currentDeptObj, activeUsers, liveDepartments]);
 
   const suggestedManager = useMemo(() => {
-    if (isTargetManagerial) {
-      return "معاونت اجرایی";
+    const resolved = resolveUpstreamDirectManager(
+      selectedRoleDef,
+      currentDeptObj,
+      activeUsers,
+      liveDepartments,
+      assignUser?.id
+    );
+    if (resolved.holderUser) {
+      return formatPersonName(
+        resolved.holderUser.fullNameFa || resolved.holderUser.name,
+        locale
+      );
     }
-    if (primaryDeptManager && primaryDeptManager.id !== assignUser?.id) {
-      return formatPersonName(primaryDeptManager.fullNameFa || primaryDeptManager.name, locale);
-    }
-    return "مدیر دپارتمان";
-  }, [isTargetManagerial, primaryDeptManager, assignUser, locale]);
+    return resolved.label;
+  }, [selectedRoleDef, currentDeptObj, activeUsers, liveDepartments, assignUser?.id, locale]);
 
   const directManagerRoleOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -2063,23 +2059,37 @@ export function AdminOrgChart() {
                   </div>
 
                   <div className="flex flex-col gap-1 pt-1 md:pt-4">
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        id="auto-cascade"
-                        checked={autoCascade}
-                        onCheckedChange={(c) => setAutoCascade(Boolean(c))}
-                      />
-                      <Label htmlFor="auto-cascade" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
+                    {isTargetManagerial && affectedSubordinates.length > 0 ? (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <Checkbox
+                            id="auto-cascade"
+                            checked={autoCascade}
+                            onCheckedChange={(c) => setAutoCascade(Boolean(c))}
+                          />
+                          <Label htmlFor="auto-cascade" className="text-xs font-medium cursor-pointer text-foreground/90 select-none">
+                            {isRtl
+                              ? `بروزرسانی خودکار مدیر مستقیم برای ${affectedSubordinates.length} زیرمجموعه مستقیم این شاخه`
+                              : `Auto-update direct manager for ${affectedSubordinates.length} branch subordinate(s)`}
+                          </Label>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground font-normal ps-6 truncate">
+                          {affectedSubordinates
+                            .slice(0, 4)
+                            .map((s) => formatPersonName(s.fullNameFa || s.name, locale))
+                            .join("، ")}
+                          {affectedSubordinates.length > 4
+                            ? isRtl
+                              ? ` و ${affectedSubordinates.length - 4} نفر دیگر`
+                              : ` +${affectedSubordinates.length - 4} more`
+                            : ""}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-[11px] text-muted-foreground font-normal">
                         {isRtl
-                          ? "بروزرسانی خودکار مدیر مستقیم برای پرسنل زیرمجموعه این دپارتمان"
-                          : "Auto-update direct manager for department subordinates"}
-                      </Label>
-                    </div>
-                    {isTargetManagerial && affectedSubordinates.length > 0 && (
-                      <p className="text-[11px] text-muted-foreground font-normal ps-6">
-                        {isRtl
-                          ? `این انتصاب بر ${affectedSubordinates.length} نفر از پرسنل زیرمجموعه اثرگذار است.`
-                          : `This assignment impacts ${affectedSubordinates.length} subordinate staff.`}
+                          ? "سایر افراد این دپارتمان طبق درخت سلسله‌مراتب تغییر نمی‌کنند."
+                          : "Other department members keep their own hierarchical direct managers."}
                       </p>
                     )}
                   </div>
