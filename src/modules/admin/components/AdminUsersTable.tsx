@@ -2569,7 +2569,7 @@ export function AdminUsersTable({
                 align={align === 'start' ? 'start' : 'center'}
                 sideOffset={6}
                 dir={isRtl ? "rtl" : "ltr"}
-                className="w-72 sm:w-80 p-3 bg-popover border border-border/60 shadow-xl rounded-2xl text-xs flex flex-col gap-2.5 rtl:text-end"
+                className="w-72 sm:w-80 p-3 bg-popover border border-border/60 shadow-xl rounded-2xl text-xs font-sans flex flex-col gap-2.5 rtl:text-end"
               >
                 {/* Header Title & Sorting options */}
                 <div className="flex flex-col gap-1 pb-2 border-b border-border/40">
@@ -3172,7 +3172,7 @@ export function AdminUsersTable({
                 onClear: () => setColFilters(prev => ({ ...prev, extFilter: "all" })),
                 children: (
                   <div className="flex flex-col gap-2 min-w-[170px]">
-                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono">
+                    <span className="font-semibold text-foreground/80 text-[10px]">
                       {isRtl ? "شماره داخلی" : "Extension (EXT)"}
                     </span>
                     <div className="space-y-1">
@@ -3204,7 +3204,7 @@ export function AdminUsersTable({
                               </div>
                               <span className="truncate">{item.label}</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                            <span className="text-[10px] text-muted-foreground tabular-nums px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
                               {item.count}
                             </span>
                           </label>
@@ -3241,7 +3241,7 @@ export function AdminUsersTable({
                               />
                               <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                            <span className="text-[10px] text-muted-foreground tabular-nums shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
                               {contractTypeCounts[opt.key] || 0}
                             </span>
                           </label>
@@ -3272,7 +3272,7 @@ export function AdminUsersTable({
                               <GIcon className={cn("size-3.5 shrink-0", g.iconClass)} />
                               <span className="truncate">{g.label}</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                            <span className="text-[10px] text-muted-foreground tabular-nums shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
                               {g.count}
                             </span>
                           </label>
@@ -3308,7 +3308,7 @@ export function AdminUsersTable({
                             />
                             <span className="truncate">{depName}</span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                          <span className="text-[10px] text-muted-foreground tabular-nums shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
                             {departmentCounts[dep] || 0}
                           </span>
                         </label>
@@ -3344,7 +3344,7 @@ export function AdminUsersTable({
                             <Icon className="size-3.5 text-muted-foreground shrink-0" />
                             <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                          <span className="text-[10px] text-muted-foreground tabular-nums shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
                             {workLocationCounts[opt.key] || 0}
                           </span>
                         </label>
@@ -3364,7 +3364,7 @@ export function AdminUsersTable({
                 onClear: () => setColFilters(prev => ({ ...prev, phoneFilter: "all", hasPhoneOnly: false, emailFilter: "all", hasEmailOnly: false })),
                 children: (
                   <div className="flex flex-col gap-2 min-w-[210px]">
-                    <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono">
+                    <span className="font-semibold text-foreground/80 text-[10px]">
                       {isRtl ? "ایمیل سازمانی" : "Corporate Email"}
                     </span>
                     <div className="space-y-1">
@@ -3396,7 +3396,7 @@ export function AdminUsersTable({
                               </div>
                               <span className="truncate">{item.label}</span>
                             </div>
-                            <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                            <span className="text-[10px] text-muted-foreground tabular-nums px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
                               {item.count}
                             </span>
                           </label>
@@ -3405,7 +3405,7 @@ export function AdminUsersTable({
                     </div>
 
                     <div className="pt-2 border-t border-border/40 space-y-1">
-                      <span className="font-semibold text-foreground/80 text-[10px] uppercase tracking-wider font-mono block">
+                      <span className="font-semibold text-foreground/80 text-[10px] block">
                         {isRtl ? "شماره تماس" : "Phone Number"}
                       </span>
                       <div className="space-y-1">
@@ -3437,7 +3437,7 @@ export function AdminUsersTable({
                                 </div>
                                 <span className="truncate">{item.label}</span>
                               </div>
-                              <span className="text-[10px] text-muted-foreground font-mono px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
+                              <span className="text-[10px] text-muted-foreground tabular-nums px-1.5 py-0.5 rounded bg-muted/80 fa-num shrink-0">
                                 {item.count}
                               </span>
                             </label>
@@ -3777,7 +3777,7 @@ export function AdminUsersTable({
                       {((user as any).personnelCode || user.employeeId) ? (
                         <span
                           className={cn(
-                            "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
+                            "inline-flex items-center justify-center font-sans tabular-nums font-bold text-xs px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 shadow-2xs",
                             isRtl && "fa-num"
                           )}
                           dir="ltr"
@@ -3785,7 +3785,7 @@ export function AdminUsersTable({
                           {renderHighlight(String((user as any).personnelCode || user.employeeId), activeNameOrGlobalQuery)}
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground/40 font-mono">-</span>
+                        <span className="text-xs text-muted-foreground/40 font-sans tabular-nums">-</span>
                       )}
                     </td>
 
@@ -3798,7 +3798,7 @@ export function AdminUsersTable({
                           return (
                             <span
                               className={cn(
-                                "inline-flex items-center justify-center font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
+                                "inline-flex items-center justify-center font-sans tabular-nums font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary border border-primary/20 shadow-2xs",
                                 isRtl && "fa-num"
                               )}
                               dir="ltr"
@@ -3951,10 +3951,10 @@ export function AdminUsersTable({
                         const tenureInfo = formatTenureDisplay(daysVal);
                         return (
                           <div
-                            className={cn("inline-flex flex-col items-center justify-center leading-tight", isRtl && "fa-num")}
+                            className={cn("inline-flex flex-col items-center justify-center leading-tight tabular-nums", isRtl && "fa-num")}
                             title={tenureInfo.tooltip}
                           >
-                            <span className="text-xs font-bold text-foreground font-mono">
+                            <span className="text-xs font-bold text-foreground font-sans tabular-nums">
                               {renderHighlight(tenureInfo.primary, deferredGlobalSearch)}
                             </span>
                             <span className="text-[10px] font-medium text-muted-foreground mt-0.5">
@@ -4664,7 +4664,7 @@ export function AdminUsersTable({
                                                       )}
                                                     </div>
                                                     <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-1">
-                                                      <span className="truncate max-w-[200px] font-mono text-[11px]" dir="ltr">
+                                                      <span className="truncate max-w-[200px] font-sans text-[11px]" dir="ltr">
                                                         {doc.fileName}
                                                       </span>
                                                       <span>•</span>
@@ -5027,14 +5027,14 @@ export function AdminUsersTable({
 
       {/* ── Total Count Footer (Infinite Scroll) ── */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 pt-2.5 sm:pt-3.5 mt-2 border-t border-border/40 text-xs text-muted-foreground shrink-0">
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2 tabular-nums", isRtl && "fa-num")}>
           <span className="font-medium">
             {isRtl
               ? `نمایش ${Math.min(displayLimit, filteredUsers.length)} از ${filteredUsers.length} پرسنل و کاربر`
               : `Showing ${Math.min(displayLimit, filteredUsers.length)} of ${filteredUsers.length} users`}
           </span>
           {displayLimit < filteredUsers.length && (
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted font-mono font-medium">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted font-sans tabular-nums font-medium">
               {filteredUsers.length - displayLimit} {isRtl ? "باقی‌مانده (اسکرول کنید)" : "more (scroll down)"}
             </span>
           )}
@@ -5054,7 +5054,7 @@ export function AdminUsersTable({
           >
             <div className="flex items-center gap-3 text-white">
               <span className="font-bold text-sm">{lightboxDoc.title}</span>
-              <span className="text-xs text-white/60 font-mono" dir="ltr">
+              <span className="text-xs text-white/60 font-sans" dir="ltr">
                 {lightboxDoc.fileName}
               </span>
             </div>
@@ -5090,7 +5090,7 @@ export function AdminUsersTable({
                   setZoom(1);
                   setRotation(0);
                 }}
-                className="size-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-mono cursor-pointer"
+                className={cn("size-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-sans tabular-nums cursor-pointer", isRtl && "fa-num")}
               >
                 1:1
               </Button>

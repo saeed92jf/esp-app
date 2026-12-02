@@ -316,7 +316,7 @@ export function AdminQuickUserModal({
                 placeholder="09121234567"
                 dir="ltr"
                 required
-                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-mono fa-num"
+                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-sans tabular-nums fa-num"
               />
             </div>
 
@@ -334,7 +334,7 @@ export function AdminQuickUserModal({
                 value={joinDate}
                 onChange={(e) => setJoinDate(e.target.value)}
                 required
-                className="h-9 text-xs rounded-xl bg-background border-border/60 font-mono fa-num"
+                className="h-9 text-xs rounded-xl bg-background border-border/60 font-sans tabular-nums fa-num"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function AdminQuickUserModal({
                 placeholder="ESP-739"
                 dir="ltr"
                 required
-                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-mono fa-num"
+                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-sans tabular-nums fa-num"
               />
             </div>
 
@@ -365,7 +365,7 @@ export function AdminQuickUserModal({
                 placeholder="0012345678"
                 dir="ltr"
                 maxLength={10}
-                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-mono fa-num"
+                className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-sans tabular-nums fa-num"
               />
             </div>
 
@@ -468,7 +468,7 @@ export function AdminQuickUserModal({
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="a.hosseini@euroslotpars.com"
                     dir="ltr"
-                    className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-mono"
+                    className="h-9 text-xs rounded-xl bg-background border-border/60 text-start font-sans"
                   />
                 </div>
               </>
@@ -483,7 +483,7 @@ export function AdminQuickUserModal({
                   {isRtl ? "کلمه عبور اولیه حساب (اختیاری)" : "Initial Account Password (Optional)"}
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-primary select-all" dir="ltr">
+                  <span className="font-sans tabular-nums text-xs font-bold text-primary select-all" dir="ltr">
                     {showPassword ? password : "••••••••••••"}
                   </span>
                   <Button

@@ -2,13 +2,11 @@
    TYPOGRAPHY SYSTEM - TOKENS (Tailwind v4)
    ============================================ */
 
-@import "tailwindcss";
-
 @theme {
   /* ===== Font Families ===== */
-  --font-sans: 'Inter', 'Shabnam', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-base, 'Inter', 'Shabnam', system-ui, -apple-system, sans-serif);
   --font-serif: 'Times New Roman', Georgia, serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', 'Consolas', 'Fira Code', 'Menlo', 'Monaco', monospace;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Segoe UI Mono', 'Consolas', 'Fira Code', 'Menlo', 'Monaco', 'Shabnam', 'Inter', monospace;
   --font-persian: 'Shabnam', 'Inter', sans-serif;
   --font-english: 'Inter', 'Shabnam', sans-serif;
   --font-shabnam: 'Shabnam', 'Inter', sans-serif;

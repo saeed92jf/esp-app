@@ -736,7 +736,7 @@ export function AdminUserDossierPanel({
               <h3 className="text-sm font-bold text-foreground">
                 {isRtl ? (user.fullNameFa || user.name) : (user.fullName || formatPersonName(user.fullNameFa || user.name, "en") || user.name)}
               </h3>
-              <Badge variant="outline" className="text-[10px] h-5 font-mono bg-muted/60 fa-num">
+              <Badge variant="outline" className="text-[10px] h-5 font-sans tabular-nums bg-muted/60 fa-num">
                 #{user.employeeId || user.id}
               </Badge>
               <Badge variant="secondary" className="text-[10px] h-5 bg-primary/10 text-primary border-primary/25 font-semibold">
@@ -867,11 +867,11 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "کد ملی" : "National ID"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{user.nationalId || "—"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{user.nationalId || "—"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره موبایل" : "Mobile Number"}</span>
-                  <span className="font-semibold text-foreground font-mono select-all tracking-wider" dir="ltr">
+                  <span className={cn("font-semibold text-foreground font-sans tabular-nums select-all", isRtl && "fa-num")} dir="ltr">
                     {formatPhoneNumber(user.phone || user.mobile)}
                   </span>
                 </div>
@@ -966,7 +966,7 @@ export function AdminUserDossierPanel({
                     value={formData.nationalId || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, nationalId: e.target.value }))}
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -975,7 +975,7 @@ export function AdminUserDossierPanel({
                     value={formData.phone || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value, mobile: e.target.value }))}
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1040,7 +1040,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "کد پرسنلی" : "Personnel Code"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{user.employeeId || (user as any).personnelCode || "—"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{user.employeeId || (user as any).personnelCode || "—"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "محل خدمت" : "Work Location"}</span>
@@ -1054,7 +1054,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره داخلی" : "Extension (EXT)"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{(user as any).extensionNumber || "101"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{(user as any).extensionNumber || "101"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "ایمیل سازمانی" : "Corporate Email"}</span>
@@ -1063,7 +1063,7 @@ export function AdminUserDossierPanel({
                     return (
                       <span
                         className={cn(
-                          "font-mono text-xs select-all break-all",
+                          "font-sans text-xs select-all break-all",
                           emailInfo.isPlaceholder ? "text-muted-foreground/70 italic" : "text-foreground font-semibold"
                         )}
                         dir="ltr"
@@ -1114,7 +1114,7 @@ export function AdminUserDossierPanel({
                   <Input
                     value={formData.employeeId || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, employeeId: e.target.value, personnelCode: e.target.value }))}
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1146,7 +1146,7 @@ export function AdminUserDossierPanel({
                   <Input
                     value={(formData as any).extensionNumber || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, extensionNumber: e.target.value } as any))}
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
@@ -1157,7 +1157,7 @@ export function AdminUserDossierPanel({
                     onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                     placeholder="name@euroslotpars.com"
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono text-start"
+                    className="h-8.5 text-xs rounded-xl font-sans text-start"
                   />
                 </div>
               </div>
@@ -1191,7 +1191,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "حقوق ناخالص ماهیانه" : "Salary"}</span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono fa-num text-sm">
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400 font-sans tabular-nums fa-num text-sm">
                     {(user.salary || 350000000).toLocaleString()} {isRtl ? "ریال" : "IRR"}
                   </span>
                 </div>
@@ -1203,7 +1203,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "تاریخ استخدام / پیوستن" : "Join Date"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">
                     {(user as any).employmentDate || (user as any).hireDate || user.joinedAt || "—"}
                   </span>
                 </div>
@@ -1240,7 +1240,7 @@ export function AdminUserDossierPanel({
                     value={formData.salary || 0}
                     onChange={(e) => setFormData((p) => ({ ...p, salary: Number(e.target.value) }))}
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1289,7 +1289,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره بیمه پایه" : "Insurance Code"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{user.insuranceCode || "—"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{user.insuranceCode || "—"}</span>
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "طرح بیمه تکمیلی" : "Supplementary Plan"}</span>
@@ -1301,7 +1301,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره شبا بانکی" : "IBAN / Sheba"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num" dir="ltr">{user.shebaNumber || "IR000000000000000000000000"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num" dir="ltr">{user.shebaNumber || "IR000000000000000000000000"}</span>
                 </div>
               </div>
             ) : (
@@ -1323,7 +1323,7 @@ export function AdminUserDossierPanel({
                   <Input
                     value={formData.insuranceCode || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, insuranceCode: e.target.value }))}
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1354,7 +1354,7 @@ export function AdminUserDossierPanel({
                     value={formData.shebaNumber || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, shebaNumber: e.target.value }))}
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-mono fa-num"
+                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
                   />
                 </div>
               </div>
@@ -1388,7 +1388,7 @@ export function AdminUserDossierPanel({
                 </div>
                 <div className="space-y-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "سال فارغ‌التحصیلی" : "Graduation Year"}</span>
-                  <span className="font-semibold text-foreground font-mono fa-num">{(user as any).graduationYear || "—"}</span>
+                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num">{(user as any).graduationYear || "—"}</span>
                 </div>
               </div>
             ) : (

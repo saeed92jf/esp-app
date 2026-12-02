@@ -420,7 +420,7 @@ export function AdminPersonnelImportModal({
                             <td className="py-2 px-3 font-semibold text-foreground">
                               {item.fullNameFa || item.name || item.fullName || "—"}
                             </td>
-                            <td className="py-2 px-3 text-muted-foreground font-mono text-[11px]">
+                            <td className="py-2 px-3 text-muted-foreground font-sans tabular-nums text-[11px]">
                               {item.email || "—"}
                             </td>
                             <td className="py-2 px-3 text-muted-foreground">
