@@ -813,6 +813,42 @@ export function mergeDepartmentsWithUserPositions(
       .replace(/[ك]/g, "ک")
       .replace(/[\u200c\s]+/g, " ");
 
+  const SYNONYM_TO_ROLE_ID: Array<{ match: (nt: string, deptId: string) => boolean; targetRoleId: string }> = [
+    {
+      match: (nt, deptId) =>
+        deptId === "shareholders" ||
+        nt.includes("مجمع عمومی سهامداران") ||
+        nt.includes("مجمع سهامداران") ||
+        nt === "سهامدار" ||
+        nt === "سهامدار عمده",
+      targetRoleId: "major_shareholder",
+    },
+    {
+      match: (nt) => nt.includes("نایب رئیس هیئت"),
+      targetRoleId: "vice_chairman",
+    },
+    {
+      match: (nt) => nt.includes("رئیس هیئت"),
+      targetRoleId: "chairman",
+    },
+    {
+      match: (nt) => nt.includes("عضو هیئت"),
+      targetRoleId: "board_member",
+    },
+    {
+      match: (nt) => nt === "مدیر عامل" || nt === "مدیرعامل" || nt === "ceo",
+      targetRoleId: "ceo",
+    },
+    {
+      match: (nt) => nt.includes("مدیر کنترل پروژه"),
+      targetRoleId: "project_manager",
+    },
+    {
+      match: (nt) => nt.includes("سرپرست امور مالی و اداری") || nt.includes("سرپرست اداری و مالی"),
+      targetRoleId: "finance_sup",
+    },
+  ];
+
   const cloned: OrganizationDepartmentDefinition[] = departments.map((d) => ({
     ...d,
     roles: [...(d.roles || [])],
@@ -848,6 +884,19 @@ export function mergeDepartmentsWithUserPositions(
         ? resolveOrganizationDepartment(entry.dept, cloned)
         : cloned[0];
       if (!targetDept) continue;
+
+      // Governance cards (Shareholders & Board) consolidate roles into existing statutory seats
+      if (targetDept.id === "shareholders" || targetDept.id === "executive_board") {
+        continue;
+      }
+
+      const aliasHit = SYNONYM_TO_ROLE_ID.find((s) => s.match(nt, targetDept.id));
+      if (
+        aliasHit &&
+        cloned.some((d) => d.roles.some((r) => r.id === aliasHit.targetRoleId))
+      ) {
+        continue;
+      }
 
       const existing = targetDept.roles.find(
         (r) =>

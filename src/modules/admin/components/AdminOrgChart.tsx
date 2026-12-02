@@ -102,6 +102,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { formatPersonName } from "@/lib/person-names";
 import { OrganizationalChart } from "./org-chart";
+import { matchUsersForOrgRole } from "./org-chart/OrganizationalChartDataAdapter";
 
 const AVATAR_PALETTE = ['#0284c7', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#14b8a6', '#6366f1'];
 function getUserAvatarColor(user: User): string {
@@ -1666,6 +1667,7 @@ export function AdminOrgChart() {
                             onAddRole={(d, parentRoleId) => handleOpenAddRoleModal(d.id, parentRoleId)}
                             onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
                             onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                            onAssignRole={(d, role) => handleOpenAssignModal({ department: d.nameFa, position: role.titleFa })}
                             onMoveRole={handleMoveRoleParent}
                           />
                         ))}
@@ -1684,6 +1686,7 @@ export function AdminOrgChart() {
                           onAddRole={(d, parentRoleId) => handleOpenAddRoleModal(d.id, parentRoleId)}
                           onEditRole={(deptId, role) => handleOpenEditRoleModal(deptId, role)}
                           onDeleteRole={(deptId, role) => handleOpenDeleteModal({ type: "role", deptId, roleId: role.id, title: isRtl ? role.titleFa : role.titleEn })}
+                          onAssignRole={(d, role) => handleOpenAssignModal({ department: d.nameFa, position: role.titleFa })}
                           onMoveRole={handleMoveRoleParent}
                         />
                       </div>
@@ -2984,6 +2987,7 @@ function CorporateDepartmentRegistryCard({
   onAddRole,
   onEditRole,
   onDeleteRole,
+  onAssignRole,
   onMoveRole,
 }: {
   dept: OrganizationDepartmentDefinition;
@@ -2996,6 +3000,7 @@ function CorporateDepartmentRegistryCard({
   onAddRole: (dept: OrganizationDepartmentDefinition, parentRoleId?: string) => void;
   onEditRole: (deptId: string, role: OrganizationRoleDefinition) => void;
   onDeleteRole: (deptId: string, role: OrganizationRoleDefinition) => void;
+  onAssignRole?: (dept: OrganizationDepartmentDefinition, role: OrganizationRoleDefinition) => void;
   onMoveRole: (deptId: string, roleId: string, newParentRoleId?: string) => Promise<void>;
 }) {
   const roles = useMemo(() => dept.roles || [], [dept.roles]);
@@ -3062,12 +3067,7 @@ function CorporateDepartmentRegistryCard({
 
   const renderTreeRole = (role: OrganizationRoleDefinition, depth: number): React.ReactNode => {
     const children = filteredRoles.filter((r) => effectiveParentMap.get(r.id) === role.id);
-    const matchedRoleUsers = matchUsersForKeywords(
-      users,
-      [role.titleFa, role.titleEn].filter(Boolean),
-      dept.nameFa,
-      role.id
-    );
+    const matchedRoleUsers = matchUsersForOrgRole(role, dept, users, false);
     const isMultiMemberGov =
       dept.id === "shareholders" ||
       (dept.id === "executive_board" && role.id !== "chairman");
@@ -3153,9 +3153,13 @@ function CorporateDepartmentRegistryCard({
                   {role.titleEn}
                 </span>
               )}
-              {matchedRoleUsers.length > 0 && (
+              {matchedRoleUsers.length > 0 ? (
                 <span className="text-[10px] text-primary/90 font-medium truncate block mt-0.5">
                   {matchedRoleUsers.map((u) => formatChartPersonName(u, locale, isRtl)).join("، ")}
+                </span>
+              ) : (
+                <span className="text-[10px] text-muted-foreground/70 italic block mt-0.5">
+                  {isRtl ? "بلاتصدی" : "Vacant Position"}
                 </span>
               )}
             </div>
@@ -3163,6 +3167,18 @@ function CorporateDepartmentRegistryCard({
 
           {/* Action buttons on role */}
           <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 shrink-0">
+            {onAssignRole && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onAssignRole(dept, role)}
+                title={isRtl ? "انتصاب فرد به این سمت" : "Assign personnel to this role"}
+                className="size-6 rounded-md text-emerald-600 hover:bg-emerald-500/10 cursor-pointer"
+              >
+                <UserPlus className="size-3" />
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"

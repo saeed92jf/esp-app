@@ -16,7 +16,7 @@ import {
   getNodeUserInitial,
 } from "./OrganizationalChartUtils";
 
-const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
+export const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   major_shareholder: ["سهامدار عمده", "مجمع سهامداران", "مجمع عمومی سهامداران", "major shareholder"],
   shareholder: ["سهامدار", "عضو مجمع", "مجمع سهامداران", "مجمع عمومی سهامداران", "shareholder"],
   chairman: ["رئیس هیئت مدیره", "رئیس هیئت", "chairman of the board", "chairman"],
@@ -49,9 +49,106 @@ const ROLE_EXTRA_KEYWORDS: Record<string, string[]> = {
   asst_cook: ["کمک آشپز", "assistant cook"],
 };
 
-function getKeywordsForRole(role: OrganizationRoleDefinition): string[] {
+export function getKeywordsForRole(role: OrganizationRoleDefinition): string[] {
   const extra = ROLE_EXTRA_KEYWORDS[role.id] || [];
   return Array.from(new Set([role.titleFa, role.titleEn, ...extra].filter(Boolean)));
+}
+
+function getUserTitlesList(u: User): string[] {
+  const list: string[] = [];
+  if (u.jobTitle) list.push(u.jobTitle);
+  if (u.jobPosition) list.push(u.jobPosition);
+  if (u.jobTitleEn) list.push(u.jobTitleEn);
+  if (Array.isArray(u.extraPositions)) {
+    for (const ep of u.extraPositions) {
+      if (ep?.position) list.push(ep.position);
+    }
+  } else if (u.extraPositions && typeof u.extraPositions === "object" && (u.extraPositions as { position?: string }).position) {
+    list.push((u.extraPositions as { position?: string }).position || "");
+  }
+  return list.map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/**
+ * Shared single-source-of-truth role holder matcher used identically by both
+ * the 4-Tier Org Chart (d3-org-chart) and Dept Graph (Registry Studio).
+ */
+export function matchUsersForOrgRole(
+  role: OrganizationRoleDefinition,
+  dept: OrganizationDepartmentDefinition,
+  users: User[],
+  includeInactive: boolean = false
+): User[] {
+  const keywords = getKeywordsForRole(role);
+  const isAssistantRole =
+    role.id.includes("assistant") || role.titleFa.includes("دستیار");
+  const requiredDeptHint =
+    dept.id === "shareholders" ||
+    dept.id === "executive_board" ||
+    dept.id === "ceo_office" ||
+    dept.id === "deputies" ||
+    dept.id === "consultants_dept" ||
+    dept.id === "auditing_dept" ||
+    dept.id === "advisory_audit"
+      ? undefined
+      : dept.nameFa;
+
+  const rawMatched = matchUsersForKeywords(
+    users,
+    keywords,
+    requiredDeptHint,
+    role.id,
+    includeInactive
+  );
+
+  const filteredMatched =
+    role.id === "ceo"
+      ? rawMatched.filter((u) => {
+          const titles = getUserTitlesList(u);
+          return titles.some(
+            (t) =>
+              (t === "مدیر عامل" ||
+                t === "مدیرعامل" ||
+                t.includes("chief executive") ||
+                t === "ceo") &&
+              !t.includes("رئیس دفتر") &&
+              !t.includes("دستیار") &&
+              !t.includes("office") &&
+              !t.includes("assistant")
+          );
+        })
+      : role.id === "chairman"
+      ? rawMatched.filter((u) => {
+          if (u.orgPositionId === role.id) return true;
+          const titles = getUserTitlesList(u);
+          return titles.some(
+            (t) =>
+              (t.includes("رئیس هیئت") || t.includes("chairman")) &&
+              !t.includes("نایب") &&
+              !t.includes("vice")
+          );
+        })
+      : isAssistantRole
+      ? rawMatched
+      : rawMatched.filter((u) => {
+          const hasExactExtra = (u.extraPositions || []).some(
+            (ep) => ep.roleId === role.id || ep.position?.trim() === role.titleFa
+          );
+          if (hasExactExtra) return true;
+          if (role.id === "eng_manager" && u.orgPositionId && u.orgPositionId !== "eng_manager") {
+            return false;
+          }
+          const pTitle = (u.jobTitle || u.jobPosition || "").trim();
+          if (
+            role.id === "eng_manager" &&
+            (pTitle.includes("مکانیک") || pTitle.includes("فرآیند") || pTitle.includes("فرایند"))
+          ) {
+            return false;
+          }
+          return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
+        });
+
+  return !isMultiHolderOrgRole(role) ? filteredMatched.slice(0, 1) : filteredMatched;
 }
 
 const CONSOLIDATED_GOVERNANCE_ROLE_IDS = new Set([
@@ -133,12 +230,23 @@ export function adaptOrganizationToD3Tree(
   const majorShareholderUsers = majorShareholderRole
     ? matchUsersForKeywords(activeUsers, getKeywordsForRole(majorShareholderRole), undefined, majorShareholderRole.id, includeInactive)
     : [];
+  const deptShareholderUsers = activeUsers.filter((u) => {
+    const dep = (u.department || "").trim();
+    if (dep === "سهامداران" || dep.toLowerCase() === "shareholders") return true;
+    return (u.extraPositions || []).some(
+      (ep) =>
+        ep?.department?.trim() === "سهامداران" ||
+        ep?.position?.includes("مجمع عمومی سهامداران") ||
+        ep?.position?.includes("مجمع سهامداران")
+    );
+  });
   const majorShareholderIds = new Set(majorShareholderUsers.map((u) => u.id));
-  const otherShareholderUsers = dedupeUsersById(
-    (shareholdersDept?.roles || [])
+  const otherShareholderUsers = dedupeUsersById([
+    ...(shareholdersDept?.roles || [])
       .filter((r) => r.id !== "major_shareholder")
-      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id, includeInactive))
-  ).filter((u) => !majorShareholderIds.has(u.id));
+      .flatMap((r) => matchUsersForKeywords(activeUsers, getKeywordsForRole(r), undefined, r.id, includeInactive)),
+    ...deptShareholderUsers,
+  ]).filter((u) => !majorShareholderIds.has(u.id));
 
   const shareholderUsers = dedupeUsersById([
     ...majorShareholderUsers,
@@ -147,34 +255,9 @@ export function adaptOrganizationToD3Tree(
 
   const chairmanRole = boardDept?.roles?.find((r) => r.id === "chairman");
   const viceChairmanRole = boardDept?.roles?.find((r) => r.id === "vice_chairman");
-  const getUserTitlesList = (u: User): string[] => {
-    const list: string[] = [];
-    if (u.jobTitle) list.push(u.jobTitle);
-    if (u.jobPosition) list.push(u.jobPosition);
-    if (u.jobTitleEn) list.push(u.jobTitleEn);
-    if (Array.isArray(u.extraPositions)) {
-      for (const ep of u.extraPositions) {
-        if (ep?.position) list.push(ep.position);
-      }
-    } else if (u.extraPositions && typeof u.extraPositions === "object" && (u.extraPositions as { position?: string }).position) {
-      list.push((u.extraPositions as { position?: string }).position || "");
-    }
-    return list.map((s) => s.trim().toLowerCase()).filter(Boolean);
-  };
 
   const chairmanUsers = chairmanRole
-    ? matchUsersForKeywords(activeUsers, getKeywordsForRole(chairmanRole), undefined, chairmanRole.id, includeInactive)
-        .filter((u) => {
-          if (u.orgPositionId === chairmanRole.id) return true;
-          const titles = getUserTitlesList(u);
-          return titles.some(
-            (t) =>
-              (t.includes("رئیس هیئت") || t.includes("chairman")) &&
-              !t.includes("نایب") &&
-              !t.includes("vice")
-          );
-        })
-        .slice(0, 1)
+    ? matchUsersForOrgRole(chairmanRole, boardDept!, activeUsers, includeInactive)
     : [];
   const chairmanIds = new Set(chairmanUsers.map((u) => u.id));
   const viceChairmanUsers = viceChairmanRole
@@ -514,56 +597,7 @@ export function adaptOrganizationToD3Tree(
       }
       seenIds.add(role.id);
 
-      const keywords = getKeywordsForRole(role);
-      const isAssistantRole =
-        role.id.includes("assistant") || role.titleFa.includes("دستیار");
-      const requiredDeptHint =
-        dept.id === "ceo_office" ||
-        dept.id === "deputies" ||
-        dept.id === "consultants_dept" ||
-        dept.id === "auditing_dept" ||
-        dept.id === "advisory_audit"
-          ? undefined
-          : dept.nameFa;
-      const rawMatched = matchUsersForKeywords(activeUsers, keywords, requiredDeptHint, role.id, includeInactive);
-      const filteredMatched =
-        role.id === "ceo"
-          ? rawMatched.filter((u) => {
-              const titles = getUserTitlesList(u);
-              return titles.some(
-                (t) =>
-                  (t === "مدیر عامل" ||
-                    t === "مدیرعامل" ||
-                    t.includes("chief executive") ||
-                    t === "ceo") &&
-                  !t.includes("رئیس دفتر") &&
-                  !t.includes("دستیار") &&
-                  !t.includes("office") &&
-                  !t.includes("assistant")
-              );
-            })
-          : isAssistantRole
-          ? rawMatched
-          : rawMatched.filter((u) => {
-              const hasExactExtra = (u.extraPositions || []).some(
-                (ep) => ep.roleId === role.id || ep.position?.trim() === role.titleFa
-              );
-              if (hasExactExtra) return true;
-              if (role.id === "eng_manager" && u.orgPositionId && u.orgPositionId !== "eng_manager") {
-                return false;
-              }
-              const pTitle = (u.jobTitle || u.jobPosition || "").trim();
-              if (
-                role.id === "eng_manager" &&
-                (pTitle.includes("مکانیک") || pTitle.includes("فرآیند") || pTitle.includes("فرایند"))
-              ) {
-                return false;
-              }
-              return !pTitle.includes("دستیار") && !pTitle.toLowerCase().includes("assistant");
-            });
-      // Enforce single occupant on managerial seats visually as defense-in-depth,
-      // while non-managerial roles keep all matched personnel.
-      const matched = !isMultiHolderOrgRole(role) ? filteredMatched.slice(0, 1) : filteredMatched;
+      const matched = matchUsersForOrgRole(role, dept, activeUsers, includeInactive);
       const primaryUser = matched[0];
 
       let parentId: string | null = null;
@@ -686,6 +720,15 @@ export function adaptOrganizationToD3Tree(
         ? resolveOrganizationDepartment(pos.deptName, departments)
         : departments[0];
       if (!resolvedDept) continue;
+      // Consolidated governance departments (Shareholders, Board, CEO Office) never spawn child cards under CEO
+      if (
+        resolvedDept.id === "shareholders" ||
+        resolvedDept.id === "executive_board" ||
+        normTitle.includes("مجمع عمومی سهامداران") ||
+        normTitle.includes("مجمع سهامداران")
+      ) {
+        continue;
+      }
       if (
         departmentFilterId &&
         departmentFilterId !== "all" &&
@@ -698,6 +741,8 @@ export function adaptOrganizationToD3Tree(
         if (!n.matchedUsers.some((mu) => mu.id === u.id)) return false;
         if (pos.roleId && n.id === pos.roleId) return true;
         if (normRoleText(n.titleFa) === normTitle || normRoleText(n.titleEn) === normTitle) return true;
+        const extraAliases = ROLE_EXTRA_KEYWORDS[n.id] || [];
+        if (extraAliases.some((kw) => normRoleText(kw) === normTitle)) return true;
         if (
           n.isStructuralGroup &&
           n.departmentId === resolvedDept.id &&
