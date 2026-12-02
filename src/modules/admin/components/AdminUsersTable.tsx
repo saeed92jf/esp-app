@@ -29,9 +29,9 @@ import {
   FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
   TableProperties, Mail, Phone,
   FolderKanban, Award, Filter,
-  ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw, ChevronDown,
+  ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw,
   AlertCircle, KeyRound, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
-  Building, Calendar, Users,
+  Building, Calendar, Users, Mars, Venus,
   Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop, Hash,
   Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
   Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity, MoreVertical
@@ -133,8 +133,9 @@ interface ColumnFilterState {
   // Column: Work Location
   workLocations: string[];
 
-  // Column: Contract Type
+  // Column: Contract Type & Gender
   contractTypes: string[];
+  genders: string[];
 
   // Column 9: Status
   statuses: string[];
@@ -158,6 +159,7 @@ const initialFilters: ColumnFilterState = {
   workingFormats: [],
   workLocations: [],
   contractTypes: [],
+  genders: [],
   statuses: ["active"]
 };
 
@@ -1021,8 +1023,11 @@ export function AdminUsersTable({
   const isSuperAdmin = currentUser?.role === 'superadmin' || isSaeed;
   const canEditModuleAccess = isSuperAdmin || currentUser?.role === 'admin';
 
-  // Load More pagination state
-  const [displayLimit, setDisplayLimit] = useState(100);
+  // Infinite scroll pagination state
+  const [displayLimit, setDisplayLimit] = useState(60);
+  const [tenureUnit, setTenureUnit] = useState<"days" | "ym">("days");
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const loadMoreSentinelRef = useRef<HTMLTableSectionElement>(null);
 
   // Active accordion per user row
   const [activeAccordion, setActiveAccordion] = useState<{
@@ -1054,7 +1059,7 @@ export function AdminUsersTable({
 
   // Reset displayLimit on search or filter change
   useEffect(() => {
-    setDisplayLimit(100);
+    setDisplayLimit(60);
   }, [globalSearch, colFilters, sortState]);
 
   // Escape key listener for lightbox
@@ -1460,6 +1465,16 @@ export function AdminUsersTable({
     return map;
   }, [users]);
 
+  const genderCounts = useMemo(() => {
+    let female = 0;
+    let male = 0;
+    users.forEach((u) => {
+      if (isUserFemale(u)) female++;
+      else male++;
+    });
+    return { female, male };
+  }, [users]);
+
   const toggleArrayItem = (arr: string[], item: string) => {
     return arr.includes(item) ? arr.filter(i => i !== item) : [...arr, item];
   };
@@ -1487,7 +1502,7 @@ export function AdminUsersTable({
     if (colFilters.salaryRanges.length > 0) count++;
     if (colFilters.workingFormats.length > 0) count++;
     if (colFilters.workLocations.length > 0) count++;
-    if (colFilters.contractTypes.length > 0) count++;
+    if (colFilters.contractTypes.length > 0 || colFilters.genders.length > 0) count++;
     if (colFilters.statuses.length > 0) count++;
     return count;
   }, [colFilters]);
@@ -1513,6 +1528,7 @@ export function AdminUsersTable({
       colFilters.workingFormats.length === 0 &&
       colFilters.workLocations.length === 0 &&
       colFilters.contractTypes.length === 0 &&
+      colFilters.genders.length === 0 &&
       sortState.field === "personnelCode" &&
       sortState.direction === "asc" &&
       !globalSearch
@@ -1804,10 +1820,14 @@ export function AdminUsersTable({
         if (!colFilters.workingFormats.includes(primaryFocus)) return false;
       }
 
-      // Column: Contract Type
+      // Column: Contract Type & Gender
       if (colFilters.contractTypes && colFilters.contractTypes.length > 0) {
         const cKey = normalizeContractTypeKey(user.contractType);
         if (!colFilters.contractTypes.includes(cKey)) return false;
+      }
+      if (colFilters.genders && colFilters.genders.length > 0) {
+        const gKey = isUserFemale(user) ? "female" : "male";
+        if (!colFilters.genders.includes(gKey)) return false;
       }
 
       // Column: Work Location (فقط کارخانه و دفتر)
@@ -1833,10 +1853,14 @@ export function AdminUsersTable({
 
       return true;
     }).sort((a, b) => {
-      // 🟢 Priority 1: Explicit user-driven sorting by name or tenure
+      // 🟢 Priority 1: Explicit user-driven sorting across all column headers
       if (sortState.field === 'name' || sortState.field === 'fullName' || sortState.field === 'alphabetical') {
-        const nameA = a.fullNameFa || a.name || a.fullName || '';
-        const nameB = b.fullNameFa || b.name || b.fullName || '';
+        const nameA = isRtl
+          ? (a.fullNameFa || a.name || a.fullName || '')
+          : (a.fullName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || a.name || a.fullNameFa || '');
+        const nameB = isRtl
+          ? (b.fullNameFa || b.name || b.fullName || '')
+          : (b.fullName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || b.name || b.fullNameFa || '');
         const cmp = nameA.localeCompare(nameB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
@@ -1858,6 +1882,32 @@ export function AdminUsersTable({
         if (numA !== numB) {
           return sortState.direction === 'asc' ? numA - numB : numB - numA;
         }
+      }
+
+      if (sortState.field === 'extensionNumber' || sortState.field === 'ext') {
+        const parseExt = (u: User) => {
+          const raw = u.extensionNumber ? String(u.extensionNumber).trim() : '';
+          const valid = Boolean(
+            raw &&
+            raw !== '--' &&
+            raw !== '-' &&
+            raw.toLowerCase() !== 'null' &&
+            raw.toLowerCase() !== 'none'
+          );
+          const digits = valid ? raw.replace(/\D/g, '') : '';
+          const num = digits ? parseInt(digits, 10) : NaN;
+          return { valid, raw, num };
+        };
+        const extA = parseExt(a);
+        const extB = parseExt(b);
+        if (!extA.valid && !extB.valid) return 0;
+        if (!extA.valid) return 1;
+        if (!extB.valid) return -1;
+        if (!isNaN(extA.num) && !isNaN(extB.num) && extA.num !== extB.num) {
+          return sortState.direction === 'asc' ? extA.num - extB.num : extB.num - extA.num;
+        }
+        const cmp = extA.raw.localeCompare(extB.raw, 'en', { numeric: true, sensitivity: 'base' });
+        return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
       if (sortState.field === 'department') {
@@ -1884,15 +1934,41 @@ export function AdminUsersTable({
       if (sortState.field === 'contractType') {
         const ctA = normalizeContractTypeKey(a.contractType);
         const ctB = normalizeContractTypeKey(b.contractType);
-        const cmp = ctA.localeCompare(ctB);
+        const optA = CONTRACT_TYPE_OPTIONS.find((o) => o.key === ctA);
+        const optB = CONTRACT_TYPE_OPTIONS.find((o) => o.key === ctB);
+        const lblA = optA ? (isRtl ? optA.labelFa : optA.labelEn) : ctA;
+        const lblB = optB ? (isRtl ? optB.labelFa : optB.labelEn) : ctB;
+        const cmp = lblA.localeCompare(lblB, isRtl ? 'fa' : 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
       }
 
       if (sortState.field === 'phone' || sortState.field === 'contact') {
-        const phoneA = formatPhoneNumber(a.phone);
-        const phoneB = formatPhoneNumber(b.phone);
+        const phoneA = formatPhoneNumber(a.phone || a.mobile);
+        const phoneB = formatPhoneNumber(b.phone || b.mobile);
+        const validA = phoneA !== "-";
+        const validB = phoneB !== "-";
+        if (!validA && !validB) return 0;
+        if (!validA) return 1;
+        if (!validB) return -1;
         const cmp = phoneA.localeCompare(phoneB, 'en', { sensitivity: 'base' });
         return sortState.direction === 'asc' ? cmp : -cmp;
+      }
+
+      if (sortState.field === 'status') {
+        const getStatusRank = (u: User) => {
+          const isInact = u.accountStatus === 'inactive' || u.employmentStatus === 'قطع همکاری' || u.status === 'inactive';
+          if (isInact) return 2;
+          const isOn = checkIsCurrentUser(u) || u.status === 'online' || Boolean(u.isOnline);
+          return isOn ? 0 : 1;
+        };
+        const rankA = getStatusRank(a);
+        const rankB = getStatusRank(b);
+        if (rankA !== rankB) {
+          return sortState.direction === 'asc' ? rankA - rankB : rankB - rankA;
+        }
+        const tA = (a.onlineSince || a.lastSeenAt) ? new Date(a.onlineSince || a.lastSeenAt!).getTime() : 0;
+        const tB = (b.onlineSince || b.lastSeenAt) ? new Date(b.onlineSince || b.lastSeenAt!).getTime() : 0;
+        if (tA !== tB) return tB - tA;
       }
 
       // 🟢 Priority 2: Default sorting (Online first, then recent activity)
@@ -1916,6 +1992,87 @@ export function AdminUsersTable({
   const activeNameOrGlobalQuery = deferredGlobalSearch || colFilters.userNameQuery;
   const renderHighlight = (text: string, query: string) =>
     query.trim() ? <HighlightMatch text={text} query={query} /> : text;
+
+  const handleTableScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const el = e.currentTarget;
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 260) {
+        setDisplayLimit((prev) =>
+          prev < filteredUsers.length ? Math.min(filteredUsers.length, prev + 60) : prev
+        );
+      }
+    },
+    [filteredUsers.length]
+  );
+
+  useEffect(() => {
+    const sentinel = loadMoreSentinelRef.current;
+    const root = scrollViewportRef.current;
+    if (!sentinel || !root || displayLimit >= filteredUsers.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setDisplayLimit((prev) =>
+            prev < filteredUsers.length ? Math.min(filteredUsers.length, prev + 60) : prev
+          );
+        }
+      },
+      { root, rootMargin: "240px 0px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [displayLimit, filteredUsers.length]);
+
+  const formatTenureDisplay = useCallback(
+    (days: number) => {
+      const safeDays = Math.max(0, Math.round(days));
+      const years = Math.floor(safeDays / 365);
+      const remAfterYears = safeDays % 365;
+      const months = Math.floor(remAfterYears / 30);
+      const remDays = remAfterYears % 30;
+
+      const fullBreakdown = isRtl
+        ? `${safeDays} روز (${years} سال و ${months} ماه و ${remDays} روز)`
+        : `${safeDays} days (${years} yrs, ${months} mos, ${remDays} days)`;
+
+      if (tenureUnit === "days") {
+        return {
+          primary: String(safeDays),
+          secondary: isRtl ? "روز" : "days",
+          tooltip: fullBreakdown,
+        };
+      }
+
+      if (years > 0 && months > 0) {
+        return {
+          primary: isRtl ? `${years} سال` : `${years} yr`,
+          secondary: isRtl ? `و ${months} ماه` : `${months} mo`,
+          tooltip: fullBreakdown,
+        };
+      }
+      if (years > 0) {
+        return {
+          primary: isRtl ? `${years} سال` : `${years} yr`,
+          secondary: remDays > 0 ? (isRtl ? `و ${remDays} روز` : `${remDays} d`) : (isRtl ? "تمام" : "exact"),
+          tooltip: fullBreakdown,
+        };
+      }
+      if (months > 0) {
+        return {
+          primary: isRtl ? `${months} ماه` : `${months} mo`,
+          secondary: remDays > 0 ? (isRtl ? `و ${remDays} روز` : `${remDays} d`) : (isRtl ? "تمام" : "exact"),
+          tooltip: fullBreakdown,
+        };
+      }
+      return {
+        primary: String(safeDays),
+        secondary: isRtl ? "روز" : "days",
+        tooltip: fullBreakdown,
+      };
+    },
+    [isRtl, tenureUnit]
+  );
 
   // Personnel Export & Import Modals State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -2343,7 +2500,8 @@ export function AdminUsersTable({
     onClear,
     children,
     align = "start",
-    className
+    className,
+    headerSubAction,
   }: {
     title: string;
     field: string;
@@ -2352,6 +2510,7 @@ export function AdminUsersTable({
     children: React.ReactNode;
     align?: "start" | "center";
     className?: string;
+    headerSubAction?: React.ReactNode;
   }) => {
     const isSorted = sortState.field === field;
     const sortDir = sortState.direction;
@@ -2363,6 +2522,10 @@ export function AdminUsersTable({
         isFiltered && "bg-primary/10 text-primary",
         className
       )}>
+        <div className={cn(
+          "inline-flex flex-col gap-0.5",
+          align === "start" ? "items-start" : "items-center"
+        )}>
         <div className={cn(
           "inline-flex items-center gap-1.5",
           align === "start" ? "justify-start" : "justify-center"
@@ -2483,6 +2646,8 @@ export function AdminUsersTable({
               </PopoverContent>
             </Popover>
           ) : null}
+        </div>
+        {headerSubAction}
         </div>
       </th>
     );
@@ -2830,6 +2995,8 @@ export function AdminUsersTable({
       <ScrollArea
         dir={isRtl ? "rtl" : "ltr"}
         showHorizontal={true}
+        viewportRef={scrollViewportRef}
+        onViewportScroll={handleTableScroll}
         className="flex-1 min-h-0 table-scroll border border-border/50 rounded-2xl bg-card shadow-inner mt-2.5 sm:mt-3.5 fa-num isolate overflow-hidden"
       >
         <table className="w-full text-sm text-start border-separate border-spacing-0 min-w-[850px]">
@@ -3056,37 +3223,70 @@ export function AdminUsersTable({
                 ),
               })}
 
-              {/* ── Column 4: Contract Type (نوع قرارداد) ── */}
+              {/* ── Column 4: Contract Type & Gender (نوع قرارداد و جنسیت) ── */}
               {renderExcelHeader({
-                title: isRtl ? "نوع قرارداد" : "Contract Type",
+                title: isRtl ? "نوع قرارداد / جنسیت" : "Contract / Gender",
                 field: "contractType" as any,
                 align: "start",
-                className: "w-[95px]",
-                isFiltered: colFilters.contractTypes.length > 0,
-                onClear: () => setColFilters(prev => ({ ...prev, contractTypes: [] })),
+                className: "w-[110px]",
+                isFiltered: colFilters.contractTypes.length > 0 || colFilters.genders.length > 0,
+                onClear: () => setColFilters(prev => ({ ...prev, contractTypes: [], genders: [] })),
                 children: (
-                  <div className="flex flex-col gap-1.5 min-w-[160px]">
-                    <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
-                    {CONTRACT_TYPE_OPTIONS.map(opt => {
-                      const isChecked = colFilters.contractTypes.includes(opt.key);
-                      return (
-                        <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <Checkbox
-                              checked={isChecked}
-                              onCheckedChange={() => setColFilters(prev => ({
-                                ...prev,
-                                contractTypes: toggleArrayItem(prev.contractTypes, opt.key)
-                              }))}
-                            />
-                            <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
-                          </div>
-                          <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
-                            {contractTypeCounts[opt.key] || 0}
-                          </span>
-                        </label>
-                      );
-                    })}
+                  <div className="flex flex-col gap-2 min-w-[175px]">
+                    <div className="flex flex-col gap-1.5">
+                      <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
+                      {CONTRACT_TYPE_OPTIONS.map(opt => {
+                        const isChecked = colFilters.contractTypes.includes(opt.key);
+                        return (
+                          <label key={opt.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <Checkbox
+                                checked={isChecked}
+                                onCheckedChange={() => setColFilters(prev => ({
+                                  ...prev,
+                                  contractTypes: toggleArrayItem(prev.contractTypes, opt.key)
+                                }))}
+                              />
+                              <span className="truncate">{isRtl ? opt.labelFa : opt.labelEn}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                              {contractTypeCounts[opt.key] || 0}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <div className="pt-2 border-t border-border/40 flex flex-col gap-1.5">
+                      <span className="font-semibold text-foreground/80 text-[10px]">
+                        {isRtl ? "جنسیت" : "Gender"}
+                      </span>
+                      {[
+                        { key: "female", label: isRtl ? "خانم" : "Female", icon: Venus, iconClass: "text-pink-500", count: genderCounts.female },
+                        { key: "male", label: isRtl ? "آقا" : "Male", icon: Mars, iconClass: "text-sky-500", count: genderCounts.male },
+                      ].map((g) => {
+                        const GIcon = g.icon;
+                        const isChecked = colFilters.genders.includes(g.key);
+                        return (
+                          <label key={g.key} className="flex items-center justify-between gap-2.5 cursor-pointer py-1 px-1.5 rounded-lg hover:bg-muted/60 transition-colors">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <Checkbox
+                                checked={isChecked}
+                                onCheckedChange={() => setColFilters(prev => ({
+                                  ...prev,
+                                  genders: toggleArrayItem(prev.genders, g.key)
+                                }))}
+                              />
+                              <GIcon className={cn("size-3.5 shrink-0", g.iconClass)} />
+                              <span className="truncate">{g.label}</span>
+                            </div>
+                            <span className="text-[10px] text-muted-foreground font-mono shrink-0 px-1.5 py-0.5 rounded bg-muted/80 fa-num">
+                              {g.count}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
                   </div>
                 )
               })}
@@ -3257,16 +3457,75 @@ export function AdminUsersTable({
                 )
               })}
 
-              {/* ── Column 8: Tenure (روزهای سابقه) ── */}
+              {/* ── Column 8: Tenure (روزهای سابقه / سال و ماه) ── */}
               {renderExcelHeader({
                 title: isRtl ? "سابقه" : "Tenure",
                 field: "daysInCompany",
                 align: "center",
-                className: "w-[58px]",
+                className: "w-[82px]",
                 isFiltered: colFilters.tenureRanges.length > 0,
                 onClear: () => setColFilters(prev => ({ ...prev, tenureRanges: [] })),
+                headerSubAction: (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setTenureUnit((prev) => (prev === "days" ? "ym" : "days"));
+                    }}
+                    className="h-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-semibold bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary border border-primary/20 transition-colors cursor-pointer leading-none"
+                    title={
+                      isRtl
+                        ? "کلیک برای تبدیل نمایش بین روز و سال و ماه"
+                        : "Click to toggle between Days and Years/Months"
+                    }
+                  >
+                    <span>
+                      {tenureUnit === "days"
+                        ? isRtl ? "روز ⇄ سال/ماه" : "Days ⇄ Y/M"
+                        : isRtl ? "سال/ماه ⇄ روز" : "Y/M ⇄ Days"}
+                    </span>
+                  </Button>
+                ),
                 children: (
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-1 pb-2 border-b border-border/40">
+                      <span className="font-semibold text-foreground/80 text-[10px]">
+                        {isRtl ? "واحد نمایش سابقه" : "Display Unit"}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-muted/60">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          onClick={() => setTenureUnit("days")}
+                          className={cn(
+                            "h-auto px-2 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer",
+                            tenureUnit === "days"
+                              ? "bg-background text-primary shadow-2xs hover:bg-background"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {isRtl ? "بر حسب روز" : "Days"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          onClick={() => setTenureUnit("ym")}
+                          className={cn(
+                            "h-auto px-2 py-1 rounded-md text-[10.5px] font-semibold transition-colors cursor-pointer",
+                            tenureUnit === "ym"
+                              ? "bg-background text-primary shadow-2xs hover:bg-background"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {isRtl ? "سال و ماه" : "Year / Month"}
+                        </Button>
+                      </div>
+                    </div>
+
                     <span className="font-semibold text-foreground/80 text-[10px]">{t("filterValues")}</span>
                     {[
                       { key: 'ge1500', label: t("tenureGe1500") },
@@ -3587,24 +3846,44 @@ export function AdminUsersTable({
                       })()}
                     </td>
 
-                    {/* Column 4: Contract Type (نوع قرارداد) */}
-                    <td className="py-2.5 px-2 text-start align-middle w-[95px]">
+                    {/* Column 4: Contract Type & Gender (نوع قرارداد و جنسیت) */}
+                    <td className="py-2.5 px-2 text-start align-middle w-[110px]">
                       {(() => {
                         const contractKey = normalizeContractTypeKey(user.contractType);
                         const opt = CONTRACT_TYPE_OPTIONS.find(o => o.key === contractKey) || CONTRACT_TYPE_OPTIONS[0];
                         const displayLabel = isRtl ? opt.labelFa : opt.labelEn;
+                        const female = isUserFemale(user);
+                        const genderLabel = isRtl ? (female ? "خانم" : "آقا") : (female ? "Female" : "Male");
                         return (
-                          <span
-                            className={cn(
-                              "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
-                              opt.badgeClass
-                            )}
-                            title={displayLabel}
-                          >
-                            <span className="truncate">
-                              {renderHighlight(displayLabel, deferredGlobalSearch)}
+                          <div className="flex flex-col items-start gap-1">
+                            <span
+                              className={cn(
+                                "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shadow-2xs select-none max-w-[130px]",
+                                opt.badgeClass
+                              )}
+                              title={displayLabel}
+                            >
+                              <span className="truncate">
+                                {renderHighlight(displayLabel, deferredGlobalSearch)}
+                              </span>
                             </span>
-                          </span>
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold border select-none",
+                                female
+                                  ? "bg-pink-500/10 text-pink-600 dark:text-pink-400 border-pink-500/20"
+                                  : "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20"
+                              )}
+                              title={genderLabel}
+                            >
+                              {female ? (
+                                <Venus className="size-3 shrink-0" />
+                              ) : (
+                                <Mars className="size-3 shrink-0" />
+                              )}
+                              <span>{renderHighlight(genderLabel, deferredGlobalSearch)}</span>
+                            </span>
+                          </div>
                         );
                       })()}
                     </td>
@@ -3701,11 +3980,25 @@ export function AdminUsersTable({
                       </div>
                     </td>
 
-                    {/* Column 8: Tenure (روزهای سابقه) */}
-                    <td className="py-2.5 px-1.5 text-center align-middle w-[58px]">
-                      <span className={cn("text-xs font-bold text-foreground font-mono leading-none", isRtl && "fa-num")}>
-                        {renderHighlight(String(tenureByUserId.get(user.id) ?? computeTenureDays(user)), deferredGlobalSearch)}
-                      </span>
+                    {/* Column 8: Tenure (روزهای سابقه / سال و ماه) */}
+                    <td className="py-2.5 px-1.5 text-center align-middle w-[82px]">
+                      {(() => {
+                        const daysVal = tenureByUserId.get(user.id) ?? computeTenureDays(user);
+                        const tenureInfo = formatTenureDisplay(daysVal);
+                        return (
+                          <div
+                            className={cn("inline-flex flex-col items-center justify-center leading-tight", isRtl && "fa-num")}
+                            title={tenureInfo.tooltip}
+                          >
+                            <span className="text-xs font-bold text-foreground font-mono">
+                              {renderHighlight(tenureInfo.primary, deferredGlobalSearch)}
+                            </span>
+                            <span className="text-[10px] font-medium text-muted-foreground mt-0.5">
+                              {tenureInfo.secondary}
+                            </span>
+                          </div>
+                        );
+                      })()}
                     </td>
 
                     {/* Column 9: Status (وضعیت اشتغال / قطع همکاری و آنلاین بودن) */}
@@ -4753,10 +5046,22 @@ export function AdminUsersTable({
               );
             })
           )}
+          {displayLimit < filteredUsers.length && (
+            <tbody ref={loadMoreSentinelRef}>
+              <tr>
+                <td colSpan={9} className="py-3 text-center text-[11px] text-muted-foreground/80">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Loader2 className="size-3.5 animate-spin text-primary" />
+                    <span>{isRtl ? "در حال بارگذاری کاربران بیشتر..." : "Loading more users..."}</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          )}
         </table>
       </ScrollArea>
 
-      {/* ── Load More & Total Count Footer ── */}
+      {/* ── Total Count Footer (Infinite Scroll) ── */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 pt-2.5 sm:pt-3.5 mt-2 border-t border-border/40 text-xs text-muted-foreground shrink-0">
         <div className="flex items-center gap-2">
           <span className="font-medium">
@@ -4766,34 +5071,10 @@ export function AdminUsersTable({
           </span>
           {displayLimit < filteredUsers.length && (
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted font-mono font-medium">
-              {filteredUsers.length - displayLimit} {isRtl ? "کاربر دیگر" : "more"}
+              {filteredUsers.length - displayLimit} {isRtl ? "باقی‌مانده (اسکرول کنید)" : "more (scroll down)"}
             </span>
           )}
         </div>
-
-        {displayLimit < filteredUsers.length && (
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDisplayLimit((prev) => prev + 100)}
-              className="h-8.5 px-4 rounded-xl font-bold border-primary/30 text-primary hover:bg-primary/10 gap-1.5 cursor-pointer shadow-xs transition-colors"
-            >
-              <ChevronDown className="size-4" />
-              <span>{isRtl ? "بارگذاری و نمایش ۱۰۰ کاربر بیشتر" : "Load 100 More Users"}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setDisplayLimit(filteredUsers.length)}
-              className="h-8.5 px-3 rounded-xl text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <span>{isRtl ? "نمایش همه" : "Show All"}</span>
-            </Button>
-          </div>
-        )}
       </div>
 
       {/* ─── Fullscreen Lightbox Modal ─────────────────────────────── */}
