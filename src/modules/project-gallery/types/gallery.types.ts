@@ -2,10 +2,12 @@
 
 export type GalleryLayoutMode = "masonry" | "grid" | "columns" | "list";
 export type GallerySortBy = "newest" | "oldest" | "sort_order";
+export type GalleryScope = "project" | "product";
 
 export interface GalleryCategory {
   id: string;
   slug: string;
+  scope: GalleryScope;
   name_en: string;
   name_fa: string;
   description_en?: string | null;
@@ -23,6 +25,7 @@ export interface GalleryCategoryCreateInput {
   description_en?: string;
   description_fa?: string;
   sort_order?: number;
+  scope?: GalleryScope;
 }
 
 export interface GalleryCategoryUpdateInput {
@@ -43,7 +46,8 @@ export interface GalleryTag {
 
 export interface GalleryPhoto {
   id: string;
-  project_id: string;
+  scope: GalleryScope;
+  project_id?: string | null;
   project_title?: string | null;
   project_code?: string | null;
   category_id: string;
@@ -90,7 +94,8 @@ export interface GalleryPhotoUpdateInput {
 }
 
 export interface GalleryUploadBatchInput {
-  project_id: string;
+  scope: GalleryScope;
+  project_id?: string;
   category_id: string;
   title?: string;
   description?: string;

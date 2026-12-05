@@ -8,16 +8,19 @@ import type {
   GalleryLayoutMode,
   GalleryPhoto,
   GalleryPhotoUpdateInput,
+  GalleryScope,
   GallerySortBy,
   GalleryTag,
 } from "../types/gallery.types";
 
 interface UseProjectGalleryOptions {
+  scope?: GalleryScope;
   initialProjectId?: string;
   pageSize?: number;
 }
 
 export function useProjectGallery({
+  scope = "project",
   initialProjectId = "",
   pageSize = 30,
 }: UseProjectGalleryOptions = {}) {
@@ -45,6 +48,16 @@ export function useProjectGallery({
   }, [initialProjectId]);
 
   useEffect(() => {
+    setCategoryId("");
+    setSelectedTag("");
+    setSearch("");
+    setDebouncedSearch("");
+    if (scope === "product") {
+      setProjectId("");
+    }
+  }, [scope]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
     }, 300);
@@ -54,15 +67,15 @@ export function useProjectGallery({
   const refreshTaxonomies = useCallback(async () => {
     try {
       const [cats, tagList] = await Promise.all([
-        projectGalleryService.listCategories(false),
-        projectGalleryService.listTags(projectId || undefined),
+        projectGalleryService.listCategories(false, scope),
+        projectGalleryService.listTags(scope === "project" ? projectId || undefined : undefined, scope),
       ]);
       setCategories(cats);
       setTags(tagList);
     } catch {
       // ignore taxonomy errors when unauthenticated
     }
-  }, [projectId]);
+  }, [projectId, scope]);
 
   const fetchPhotos = useCallback(
     async (targetPage = 1, append = false) => {
@@ -75,7 +88,8 @@ export function useProjectGallery({
 
       try {
         const res = await projectGalleryService.listPhotos({
-          project_id: projectId || undefined,
+          scope,
+          project_id: scope === "project" ? projectId || undefined : undefined,
           category_id: categoryId || undefined,
           tag: selectedTag || undefined,
           search: debouncedSearch || undefined,
@@ -95,7 +109,7 @@ export function useProjectGallery({
         setIsLoadingMore(false);
       }
     },
-    [projectId, categoryId, selectedTag, debouncedSearch, sortBy, pageSize]
+    [scope, projectId, categoryId, selectedTag, debouncedSearch, sortBy, pageSize]
   );
 
   useEffect(() => {

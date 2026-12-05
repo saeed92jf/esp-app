@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { projectGalleryService } from "../services/gallery.service";
 import type { SimplifiedProject } from "@/modules/projects/types/simplified-projects.types";
-import type { GalleryCategory, GalleryPhoto } from "../types/gallery.types";
+import type { GalleryCategory, GalleryPhoto, GalleryScope } from "../types/gallery.types";
 
 interface QueuedFile {
   id: string;
@@ -40,6 +40,7 @@ interface QueuedFile {
 interface GalleryUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  scope: GalleryScope;
   projects: SimplifiedProject[];
   categories: GalleryCategory[];
   defaultProjectId?: string;
@@ -50,6 +51,7 @@ interface GalleryUploadDialogProps {
 export function GalleryUploadDialog({
   open,
   onOpenChange,
+  scope,
   projects,
   categories,
   defaultProjectId = "",
@@ -110,7 +112,7 @@ export function GalleryUploadDialog({
   };
 
   const runUpload = async (targetItems: QueuedFile[]) => {
-    if (!projectId) {
+    if (scope === "project" && !projectId) {
       toast.error(t("upload.selectProjectError"));
       return;
     }
@@ -132,7 +134,8 @@ export function GalleryUploadDialog({
     try {
       const uploaded = await projectGalleryService.uploadPhotos(
         {
-          project_id: projectId,
+          scope,
+          project_id: scope === "project" ? projectId : undefined,
           category_id: categoryId,
           title: title.trim() || undefined,
           description: description.trim() || undefined,
@@ -268,25 +271,27 @@ export function GalleryUploadDialog({
 
             {/* Metadata Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">{t("fields.project")} *</Label>
-                <Select
-                  value={projectId}
-                  onValueChange={setProjectId}
-                  disabled={Boolean(lockedProjectId)}
-                >
-                  <SelectTrigger className="w-full h-9 text-xs">
-                    <SelectValue placeholder={t("upload.selectProject")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {projects.map((p) => (
-                      <SelectItem key={p.id} value={p.id} className="text-xs">
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {scope === "project" && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">{t("fields.project")} *</Label>
+                  <Select
+                    value={projectId}
+                    onValueChange={setProjectId}
+                    disabled={Boolean(lockedProjectId)}
+                  >
+                    <SelectTrigger className="w-full h-9 text-xs">
+                      <SelectValue placeholder={t("upload.selectProject")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id} className="text-xs">
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">{t("fields.category")} *</Label>

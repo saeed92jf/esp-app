@@ -29,11 +29,13 @@ import type { SimplifiedProject } from "@/modules/projects/types/simplified-proj
 import type {
   GalleryCategory,
   GalleryLayoutMode,
+  GalleryScope,
   GallerySortBy,
   GalleryTag,
 } from "../types/gallery.types";
 
 interface GalleryToolbarProps {
+  scope: GalleryScope;
   projects: SimplifiedProject[];
   lockedProjectId?: string;
   projectId: string;
@@ -58,6 +60,7 @@ interface GalleryToolbarProps {
 }
 
 export function GalleryToolbar({
+  scope,
   projects,
   lockedProjectId,
   projectId,
@@ -111,8 +114,8 @@ export function GalleryToolbar({
           )}
         </div>
 
-        {/* Project Selector */}
-        {!lockedProjectId && (
+        {/* Project Selector (Projects scope only) */}
+        {scope === "project" && !lockedProjectId && (
           <Select
             value={projectId || "__all__"}
             onValueChange={(val) => onProjectChange(val === "__all__" ? "" : val)}

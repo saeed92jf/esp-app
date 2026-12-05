@@ -16,17 +16,19 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { projectGalleryService } from "../services/gallery.service";
-import type { GalleryCategory } from "../types/gallery.types";
+import type { GalleryCategory, GalleryScope } from "../types/gallery.types";
 
 interface GalleryCategoryManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  scope: GalleryScope;
   onChanged: () => void;
 }
 
 export function GalleryCategoryManagerDialog({
   open,
   onOpenChange,
+  scope,
   onChanged,
 }: GalleryCategoryManagerDialogProps) {
   const t = useTranslations("ProjectGallery");
@@ -37,7 +39,7 @@ export function GalleryCategoryManagerDialog({
 
   const loadAll = async () => {
     try {
-      const list = await projectGalleryService.listCategories(true);
+      const list = await projectGalleryService.listCategories(true, scope);
       setCategories(list);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t("categories.loadError"));
@@ -47,7 +49,7 @@ export function GalleryCategoryManagerDialog({
   useEffect(() => {
     if (open) loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, scope]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +60,7 @@ export function GalleryCategoryManagerDialog({
         name_en: nameEn.trim(),
         name_fa: nameFa.trim(),
         sort_order: categories.length + 1,
+        scope,
       });
       setNameEn("");
       setNameFa("");

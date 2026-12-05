@@ -7,6 +7,7 @@ import type {
   GalleryPhoto,
   GalleryPhotoListResponse,
   GalleryPhotoUpdateInput,
+  GalleryScope,
   GallerySortBy,
   GalleryTag,
   GalleryUploadBatchInput,
@@ -41,8 +42,8 @@ async function parseError(res: Response): Promise<never> {
 }
 
 class ProjectGalleryService {
-  async listCategories(includeInactive = false): Promise<GalleryCategory[]> {
-    const res = await fetch(`${BASE_URL}/categories?include_inactive=${includeInactive}`, {
+  async listCategories(includeInactive = false, scope: GalleryScope = "project"): Promise<GalleryCategory[]> {
+    const res = await fetch(`${BASE_URL}/categories?scope=${scope}&include_inactive=${includeInactive}`, {
       headers: authHeaders({ Accept: "application/json" }),
     });
     if (!res.ok) await parseError(res);
@@ -77,9 +78,10 @@ class ProjectGalleryService {
     if (!res.ok) await parseError(res);
   }
 
-  async listTags(projectId?: string): Promise<GalleryTag[]> {
-    const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
-    const res = await fetch(`${BASE_URL}/tags${qs}`, {
+  async listTags(projectId?: string, scope: GalleryScope = "project"): Promise<GalleryTag[]> {
+    const sp = new URLSearchParams({ scope });
+    if (projectId) sp.set("project_id", projectId);
+    const res = await fetch(`${BASE_URL}/tags?${sp.toString()}`, {
       headers: authHeaders({ Accept: "application/json" }),
     });
     if (!res.ok) await parseError(res);
@@ -87,6 +89,7 @@ class ProjectGalleryService {
   }
 
   async listPhotos(params: {
+    scope?: GalleryScope;
     project_id?: string;
     category_id?: string;
     tag?: string;
@@ -96,6 +99,7 @@ class ProjectGalleryService {
     page_size?: number;
   }): Promise<GalleryPhotoListResponse> {
     const sp = new URLSearchParams();
+    sp.set("scope", params.scope || "project");
     if (params.project_id) sp.set("project_id", params.project_id);
     if (params.category_id) sp.set("category_id", params.category_id);
     if (params.tag) sp.set("tag", params.tag);
@@ -117,7 +121,8 @@ class ProjectGalleryService {
   ): Promise<GalleryPhoto[]> {
     return new Promise((resolve, reject) => {
       const form = new FormData();
-      form.append("project_id", input.project_id);
+      form.append("scope", input.scope);
+      if (input.project_id) form.append("project_id", input.project_id);
       form.append("category_id", input.category_id);
       if (input.title) form.append("title", input.title);
       if (input.description) form.append("description", input.description);

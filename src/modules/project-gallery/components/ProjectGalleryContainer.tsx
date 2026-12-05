@@ -65,7 +65,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
-  const gallery = useProjectGallery({ initialProjectId: lockedProjectId || "" });
+  const galleryScope = scope === "products" ? "product" : "project";
+  const gallery = useProjectGallery({ scope: galleryScope, initialProjectId: lockedProjectId || "" });
 
   useEffect(() => {
     const el = loadMoreSentinelRef.current;
@@ -94,15 +95,6 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       mounted = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (scope === "products" && !lockedProjectId) {
-      gallery.setCategoryId("cat-manufacturing");
-    } else if (scope === "projects" && gallery.categoryId === "cat-manufacturing") {
-      gallery.setCategoryId("");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, lockedProjectId]);
 
   const activeProject = projects.find((p) => p.id === (lockedProjectId || gallery.projectId));
 
@@ -256,6 +248,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
 
           {/* Toolbar */}
           <GalleryToolbar
+            scope={galleryScope}
             projects={projects}
             lockedProjectId={lockedProjectId}
             projectId={gallery.projectId}
@@ -345,6 +338,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       <GalleryUploadDialog
         open={isUploadOpen}
         onOpenChange={setIsUploadOpen}
+        scope={galleryScope}
         projects={projects}
         categories={gallery.categories}
         defaultProjectId={gallery.projectId}
@@ -367,6 +361,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
         <GalleryCategoryManagerDialog
           open={isCategoryManagerOpen}
           onOpenChange={setIsCategoryManagerOpen}
+          scope={galleryScope}
           onChanged={gallery.refreshTaxonomies}
         />
       )}
