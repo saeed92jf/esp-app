@@ -3,13 +3,14 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   AlertCircle,
   Camera,
   FolderKanban,
-  Images,
   Loader2,
+  Package,
   Trash2,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
@@ -45,6 +46,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const locale = useLocale();
   const isRtl = locale === "fa";
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const scope = searchParams.get("scope") === "products" ? "products" : "projects";
   const { user } = useAuth();
 
   const isAdmin = user?.role === "superadmin" || user?.role === "admin";
@@ -76,13 +79,22 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
     };
   }, []);
 
+  useEffect(() => {
+    if (scope === "products" && !lockedProjectId) {
+      gallery.setCategoryId("cat-manufacturing");
+    } else if (scope === "projects" && gallery.categoryId === "cat-manufacturing") {
+      gallery.setCategoryId("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, lockedProjectId]);
+
   const activeProject = projects.find((p) => p.id === (lockedProjectId || gallery.projectId));
 
   const handleProjectChange = (nextProjectId: string) => {
     if (nextProjectId) {
       router.push(`/projects/${encodeURIComponent(nextProjectId)}/gallery`);
     } else {
-      router.push("/projects/gallery");
+      router.push(scope === "products" ? "/projects/gallery?scope=products" : "/projects/gallery");
     }
   };
 
@@ -102,18 +114,18 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
 
   const navLinks = [
     {
-      id: "gallery",
-      label: t("nav.allPhotos"),
+      id: "projects",
+      label: t("nav.projects"),
       href: "/projects/gallery",
-      icon: Images,
-      active: !lockedProjectId,
+      icon: FolderKanban,
+      active: scope === "projects",
     },
     {
-      id: "projects",
-      label: t("nav.projectsList"),
-      href: "/projects",
-      icon: FolderKanban,
-      active: false,
+      id: "products",
+      label: t("nav.products"),
+      href: "/projects/gallery?scope=products",
+      icon: Package,
+      active: scope === "products",
     },
   ];
 
@@ -203,9 +215,15 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-foreground">
-                {activeProject ? `${t("pageTitle")} — ${activeProject.name}` : t("pageTitle")}
+                {activeProject
+                  ? `${t("pageTitle")} — ${activeProject.name}`
+                  : scope === "products"
+                    ? t("productsTitle")
+                    : t("pageTitle")}
               </h1>
-              <p className="text-xs text-muted-foreground mt-0.5">{t("pageSubtitle")}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {scope === "products" ? t("productsSubtitle") : t("pageSubtitle")}
+              </p>
             </div>
             {lockedProjectId && (
               <Button

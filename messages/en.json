@@ -3581,7 +3581,11 @@
   "ProjectGallery": {
     "pageTitle": "Project Photo Gallery",
     "pageSubtitle": "Centralized repository of engineering, manufacturing, inspection, and site progress photographs",
+    "productsTitle": "Product Photo Gallery",
+    "productsSubtitle": "Photographs of manufactured products, equipment, and quality inspection",
     "nav": {
+      "projects": "Projects",
+      "products": "Products",
       "allPhotos": "All Project Photos",
       "projectsList": "Projects List"
     },
