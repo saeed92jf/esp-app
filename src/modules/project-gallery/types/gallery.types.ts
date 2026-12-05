@@ -1,6 +1,6 @@
 // src/modules/project-gallery/types/gallery.types.ts
 
-export type GalleryLayoutMode = "masonry" | "grid";
+export type GalleryLayoutMode = "masonry" | "grid" | "columns" | "list";
 export type GallerySortBy = "newest" | "oldest" | "sort_order";
 
 export interface GalleryCategory {

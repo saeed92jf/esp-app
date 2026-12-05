@@ -15,6 +15,7 @@ import "yet-another-react-lightbox/plugins/captions.css";
 import { Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { withMediaAuth } from "../services/gallery.service";
+import { formatFileSize, getFileExtension } from "../utils/photo-metadata";
 import type { GalleryPhoto } from "../types/gallery.types";
 
 interface GalleryLightboxViewerProps {
@@ -44,8 +45,11 @@ export function GalleryLightboxViewer({
     () =>
       photos.map((p) => {
         const category = isRtl ? p.category_name_fa : p.category_name_en;
-        const metaLine = [p.project_title, category].filter(Boolean).join(" • ");
-        const desc = [metaLine, p.description].filter(Boolean).join("\n");
+        const ext = getFileExtension(p.original_filename, p.mime_type);
+        const techMeta = `${p.width}×${p.height} px • ${ext} • ${formatFileSize(p.file_size)}`;
+        const metaLine = [p.project_title, category, techMeta].filter(Boolean).join(" • ");
+        const tagsLine = p.tags.length > 0 ? p.tags.map((tag) => `#${tag}`).join(" ") : "";
+        const desc = [metaLine, tagsLine, p.description].filter(Boolean).join("\n");
         return {
           src: withMediaAuth(p.preview_url),
           width: p.width,

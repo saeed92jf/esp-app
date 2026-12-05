@@ -4,8 +4,10 @@
 import React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Columns3,
   Grid2x2,
   LayoutGrid,
+  List,
   Search,
   Settings2,
   Upload,
@@ -164,6 +166,26 @@ export function GalleryToolbar({
             title={t("toolbar.gridView")}
           >
             <Grid2x2 className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant={layoutMode === "columns" ? "default" : "ghost"}
+            size="icon-xs"
+            onClick={() => onLayoutModeChange("columns")}
+            className="size-8 rounded-lg"
+            title={t("toolbar.columnsView")}
+          >
+            <Columns3 className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant={layoutMode === "list" ? "default" : "ghost"}
+            size="icon-xs"
+            onClick={() => onLayoutModeChange("list")}
+            className="size-8 rounded-lg"
+            title={t("toolbar.listView")}
+          >
+            <List className="size-3.5" />
           </Button>
         </div>
 

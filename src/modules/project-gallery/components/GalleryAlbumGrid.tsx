@@ -3,14 +3,21 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { MasonryPhotoAlbum, RowsPhotoAlbum, type Photo } from "react-photo-album";
+import {
+  ColumnsPhotoAlbum,
+  MasonryPhotoAlbum,
+  RowsPhotoAlbum,
+  type Photo,
+} from "react-photo-album";
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
+import "react-photo-album/columns.css";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { withMediaAuth } from "../services/gallery.service";
+import { formatFileSize, getFileExtension } from "../utils/photo-metadata";
 import type { GalleryLayoutMode, GalleryPhoto } from "../types/gallery.types";
 
 type SubjectTone = "bright" | "medium" | "dark";
@@ -182,16 +189,146 @@ export function GalleryAlbumGrid({
             </div>
           </div>
 
-          <div className="text-start">
+          <div className="text-start space-y-0.5">
             <p className="text-[11px] font-semibold text-white truncate">{item.title}</p>
-            {item.project_title && (
-              <p className="text-[9.5px] text-white/75 truncate">{item.project_title}</p>
-            )}
+            <p className="text-[9.5px] text-white/80 font-mono truncate" dir="ltr">
+              {item.width}×{item.height} • {getFileExtension(item.original_filename, item.mime_type)} • {formatFileSize(item.file_size)}
+            </p>
           </div>
         </div>
       </div>
     );
   };
+
+  if (layoutMode === "list") {
+    return (
+      <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card overflow-hidden">
+        {photos.map((item, idx) => {
+          const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
+          const isProductCutout =
+            item.mime_type === "image/png" ||
+            item.category_slug === "manufacturing" ||
+            item.category_slug === "equipment";
+          const tone = toneMap[item.id] || "medium";
+          const ext = getFileExtension(item.original_filename, item.mime_type);
+
+          return (
+            <div
+              key={item.id}
+              onClick={() => onSelectPhoto(idx)}
+              className="flex items-center gap-3.5 p-3 hover:bg-muted/35 transition-colors cursor-pointer"
+            >
+              <div
+                className={cn(
+                  "size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
+                  isProductCutout ? cn(CUTOUT_BG_BY_TONE[tone], "p-2") : "bg-muted/30"
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={withMediaAuth(item.thumb_url)}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  onLoad={(e) => {
+                    if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
+                  }}
+                  className={cn("size-full", isProductCutout ? "object-contain" : "object-cover")}
+                />
+              </div>
+
+              <div className="flex-1 min-w-0 text-start space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{item.title}</p>
+                  <Badge variant="secondary" className="text-[10px] py-0 px-2">
+                    {categoryLabel}
+                  </Badge>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground font-mono" dir="ltr">
+                  <span>{ext}</span>
+                  <span>•</span>
+                  <span>{item.width}×{item.height} px</span>
+                  <span>•</span>
+                  <span>{formatFileSize(item.file_size)}</span>
+                  {item.project_title && (
+                    <>
+                      <span>•</span>
+                      <span className="font-sans truncate max-w-[200px]">{item.project_title}</span>
+                    </>
+                  )}
+                </div>
+
+                {item.tags.length > 0 && (
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {item.tags.slice(0, 5).map((tag) => (
+                      <Badge key={tag} variant="outline" className="text-[10px] py-0 px-1.5 text-muted-foreground">
+                        #{tag}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => onSelectPhoto(idx)}
+                  className="size-8 rounded-lg"
+                  title={t("actions.view")}
+                >
+                  <Eye className="size-4" />
+                </Button>
+                {item.can_edit && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => onEditPhoto(item)}
+                    className="size-8 rounded-lg"
+                    title={t("actions.edit")}
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                )}
+                {item.can_delete && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => onDeletePhoto(item)}
+                    className="size-8 rounded-lg text-muted-foreground hover:text-destructive"
+                    title={t("actions.delete")}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (layoutMode === "columns") {
+    return (
+      <ColumnsPhotoAlbum
+        photos={albumPhotos}
+        columns={(containerWidth) => {
+          if (containerWidth < 480) return 2;
+          if (containerWidth < 768) return 3;
+          if (containerWidth < 1024) return 4;
+          if (containerWidth < 1280) return 5;
+          return 6;
+        }}
+        spacing={10}
+        render={{ photo: renderPhoto }}
+      />
+    );
+  }
 
   if (layoutMode === "grid") {
     return (
