@@ -205,10 +205,12 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Active Selected Contact or New Contact Mode
+  // Active Selected Contact (Display-Only Preview)
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
+  const [isPreviewScrolled, setIsPreviewScrolled] = useState(false);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isMoreFieldsOpen, setIsMoreFieldsOpen] = useState(false);
 
@@ -348,17 +350,24 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
 
   // Ensure preview always has an active contact on desktop
   useEffect(() => {
-    if (!selectedContactId && !isCreatingNew && contacts.length > 0) {
+    if (!selectedContactId && contacts.length > 0) {
       setSelectedContactId(contacts[0].id);
-    } else if (selectedContactId && !isCreatingNew) {
+    } else if (selectedContactId) {
       const exists = contacts.some((c) => c.id === selectedContactId);
       if (!exists && contacts.length > 0) {
         setSelectedContactId(contacts[0].id);
+      } else if (!exists) {
+        setSelectedContactId(null);
       }
-    } else if (contacts.length === 0 && !isCreatingNew) {
-      setIsCreatingNew(true);
     }
-  }, [contacts, selectedContactId, isCreatingNew]);
+  }, [contacts, selectedContactId]);
+
+  useEffect(() => {
+    setIsPreviewScrolled(false);
+    if (previewScrollRef.current) {
+      previewScrollRef.current.scrollTop = 0;
+    }
+  }, [selectedContactId]);
 
   const selectedContact = useMemo(() => {
     return contacts.find((c) => c.id === selectedContactId) || null;
@@ -1025,11 +1034,33 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       const DeptIcon = deptConf.icon;
 
       return (
-        <div className="w-full h-full flex flex-col max-h-[85dvh] lg:max-h-full bg-card rounded-[24px] border border-border/80 shadow-md overflow-hidden animate-in fade-in duration-150">
-          {/* Top Bar - pinned */}
-          <div className="px-4 pe-11 lg:pe-4 py-3 bg-background/95 backdrop-blur-sm border-b border-border/60 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="font-bold text-xs sm:text-sm text-foreground truncate max-w-[170px]">
+        <div className="w-full h-full flex flex-col max-h-[85dvh] lg:max-h-full bg-card rounded-[24px] border border-border/80 shadow-md overflow-hidden relative animate-in fade-in duration-150">
+          {/* Sticky Top Bar (Transparent over hero at top -> Compact Mini Avatar + Name on scroll) */}
+          <div
+            className={cn(
+              "absolute top-0 inset-x-0 z-30 h-[48px] px-4 pe-11 lg:pe-4 flex items-center justify-between gap-2 transition-colors duration-200 rounded-t-[24px]",
+              isPreviewScrolled
+                ? "bg-background/95 backdrop-blur-md border-b border-border/60 text-foreground"
+                : "bg-transparent text-white border-b border-transparent"
+            )}
+          >
+            <div
+              className={cn(
+                "flex items-center gap-2 min-w-0 transition-all duration-200 ease-out",
+                isPreviewScrolled
+                  ? "opacity-100 scale-100 translate-y-0"
+                  : "opacity-0 scale-95 translate-y-1 pointer-events-none"
+              )}
+            >
+              <div className="size-7 rounded-full border border-border/60 bg-primary/10 text-primary flex items-center justify-center shrink-0 overflow-hidden text-xs font-bold">
+                {selectedContact.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={selectedContact.avatarUrl} alt={selectedContact.fullNameFa} className="size-full object-cover" />
+                ) : (
+                  selectedContact.fullNameFa.slice(0, 1)
+                )}
+              </div>
+              <span className="font-bold text-xs sm:text-sm truncate">
                 {selectedContact.fullNameFa}
               </span>
             </div>
@@ -1041,53 +1072,58 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                   variant="ghost"
                   size="icon-xs"
                   onClick={() => handlePromptDelete(selectedContact.id, selectedContact.fullNameFa)}
-                  className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg cursor-pointer"
+                  className={cn(
+                    "rounded-lg cursor-pointer",
+                    isPreviewScrolled
+                      ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      : "text-white/80 hover:text-white hover:bg-white/15"
+                  )}
                   title={isRtl ? "حذف مخاطب (مخصوص ادمین)" : "Delete contact (Admin only)"}
                 >
                   <Trash2 className="size-3.5" />
                 </Button>
               )}
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => handleStartEdit(selectedContact)}
-                className="text-muted-foreground hover:text-primary rounded-lg cursor-pointer"
-                title={isRtl ? "ویرایش" : "Edit"}
-              >
-                <Pencil className="size-3.5" />
-              </Button>
             </div>
           </div>
 
           {/* Scrollable Content Body */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden p-0 space-y-0 scrollbar-thin">
-            {/* Primary Hero Banner with Avatar */}
-            <div className="bg-primary text-primary-foreground p-6 pb-12 flex flex-col items-center justify-center relative shadow-inner text-center">
-              <div className="size-20 sm:size-24 rounded-full border-3 border-white/80 flex items-center justify-center bg-white/10 text-white shadow-md overflow-hidden">
-                {selectedContact.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={selectedContact.avatarUrl} alt={selectedContact.fullNameFa} className="size-full object-cover" />
-                ) : (
-                  <div className="text-2xl sm:text-3xl font-bold font-sans">
-                    {selectedContact.fullNameFa.slice(0, 1)}
-                  </div>
+          <div
+            ref={previewScrollRef}
+            onScroll={(e) => setIsPreviewScrolled(e.currentTarget.scrollTop > 12)}
+            className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-0 space-y-0 scrollbar-thin"
+          >
+            {/* Primary Hero Banner with Large Avatar (shrinks/fades into sticky header on scroll) */}
+            <div className="bg-primary text-primary-foreground pt-11 pb-12 px-6 flex flex-col items-center justify-center relative shadow-inner text-center">
+              <div
+                className={cn(
+                  "flex flex-col items-center transition-all duration-200 ease-out",
+                  isPreviewScrolled ? "opacity-0 scale-90" : "opacity-100 scale-100"
                 )}
-              </div>
+              >
+                <div className="size-20 sm:size-24 rounded-full border-3 border-white/80 flex items-center justify-center bg-white/10 text-white shadow-md overflow-hidden">
+                  {selectedContact.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={selectedContact.avatarUrl} alt={selectedContact.fullNameFa} className="size-full object-cover" />
+                  ) : (
+                    <div className="text-2xl sm:text-3xl font-bold font-sans">
+                      {selectedContact.fullNameFa.slice(0, 1)}
+                    </div>
+                  )}
+                </div>
 
-              <h3 className="text-lg sm:text-xl font-bold text-white mt-3 leading-snug">
-                {selectedContact.fullNameFa}
-              </h3>
-              {selectedContact.fullNameEn && (
-                <p className="text-xs sm:text-sm font-semibold text-white/90 font-sans tracking-wide mt-0.5">
-                  {selectedContact.fullNameEn}
+                <h3 className="text-lg sm:text-xl font-bold text-white mt-3 leading-snug">
+                  {selectedContact.fullNameFa}
+                </h3>
+                {selectedContact.fullNameEn && (
+                  <p className="text-xs sm:text-sm font-semibold text-white/90 font-sans tracking-wide mt-0.5">
+                    {selectedContact.fullNameEn}
+                  </p>
+                )}
+                <p className="text-xs sm:text-sm text-white/80 font-medium mt-1">
+                  {selectedContact.jobTitleFa}
+                  {selectedContact.jobTitleEn ? ` • ${selectedContact.jobTitleEn}` : ""}
                 </p>
-              )}
-              <p className="text-xs sm:text-sm text-white/80 font-medium mt-1">
-                {selectedContact.jobTitleFa}
-                {selectedContact.jobTitleEn ? ` • ${selectedContact.jobTitleEn}` : ""}
-              </p>
+              </div>
             </div>
 
             {/* Floating Card 1: Company Profile with Link & Industry Tag */}
@@ -1310,35 +1346,6 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
               )}
             </div>
           </div>
-
-          {/* Bottom Actions Bar - pinned */}
-          <div className="p-3 border-t border-border/60 bg-muted/10 flex items-center justify-end gap-2 shrink-0">
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={() => handleStartEdit(selectedContact)}
-                className="rounded-xl text-xs gap-1 h-7 px-2.5"
-              >
-                <Pencil className="size-3" />
-                <span>{isRtl ? "ویرایش" : "Edit"}</span>
-              </Button>
-
-              {isAdmin && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => handlePromptDelete(selectedContact.id, selectedContact.fullNameFa)}
-                  className="rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 size-7 cursor-pointer"
-                  title={isRtl ? "حذف مخاطب (مخصوص ادمین)" : "Delete contact (Admin only)"}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              )}
-            </div>
-          </div>
         </div>
       );
     }
@@ -1363,7 +1370,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
   return (
     <div className="w-full max-w-full">
       {/* ── Main Two-Column Layout (Fixed-Height Master-Detail, No Main Page Scroll) ── */}
-      <div className="flex flex-col lg:flex-row items-stretch gap-4 xl:gap-6 w-full min-w-0 lg:h-[calc(100dvh-var(--header-height,64px)-var(--footer-height,48px)-3rem)] lg:overflow-hidden">
+      <div className="flex flex-col lg:flex-row items-stretch gap-4 xl:gap-6 w-full min-w-0 lg:h-[calc(100dvh-var(--header-height,64px)-var(--footer-height,48px)-3.5rem)] lg:overflow-hidden">
         {/* ── LEFT COLUMN: Contact List ── */}
         <div className="flex-1 min-w-0 w-full flex flex-col gap-3.5 lg:h-full lg:overflow-hidden">
           {/* 1. Top Search Bar (White background, without microphone) */}
