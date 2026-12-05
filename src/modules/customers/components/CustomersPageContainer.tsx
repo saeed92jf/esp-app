@@ -22,6 +22,9 @@ import { CustomersDirectoryView } from "./CustomersDirectoryView";
 import { HoldingsDirectoryView } from "./HoldingsDirectoryView";
 import { PlantsDirectoryView } from "./PlantsDirectoryView";
 import { CreateCustomerView } from "./CreateCustomerView";
+import { CreateHoldingView } from "./CreateHoldingView";
+import { CreateLicensorView } from "./CreateLicensorView";
+import { CreateContactView } from "./CreateContactView";
 import { PhonebookDirectoryView } from "./PhonebookDirectoryView";
 import { LicensorsDirectoryView } from "./LicensorsDirectoryView";
 
@@ -214,18 +217,33 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
         </aside>
 
         {/* ── 3. Main Content Area ── */}
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-6 max-w-7xl mx-auto">
+        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto">
           {activeTab === "create" ? (
             <CreateCustomerView
               onCustomerCreated={handleCustomerCreated}
               onCancel={() => router.push("/customers")}
             />
+          ) : activeTab === "holdings" && actionQuery === "new" ? (
+            <CreateHoldingView
+              onHoldingCreated={() => router.push("/customers?tab=holdings")}
+              onCancel={() => router.push("/customers?tab=holdings")}
+            />
           ) : activeTab === "holdings" ? (
             <HoldingsDirectoryView />
           ) : activeTab === "plants" ? (
             <PlantsDirectoryView />
+          ) : activeTab === "licensors" && actionQuery === "new" ? (
+            <CreateLicensorView
+              onLicensorCreated={() => router.push("/customers?tab=licensors")}
+              onCancel={() => router.push("/customers?tab=licensors")}
+            />
           ) : activeTab === "licensors" ? (
             <LicensorsDirectoryView />
+          ) : activeTab === "phonebook" && actionQuery === "new" ? (
+            <CreateContactView
+              onContactCreated={() => router.push("/customers?tab=phonebook")}
+              onCancel={() => router.push("/customers?tab=phonebook")}
+            />
           ) : activeTab === "phonebook" ? (
             <PhonebookDirectoryView isAdmin={isAdmin} />
           ) : (

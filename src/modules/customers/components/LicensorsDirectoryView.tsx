@@ -213,16 +213,8 @@ export function LicensorsDirectoryView() {
   };
 
   const handleOpenCreateModal = () => {
-    setEditingLicensor(null);
-    setIsFormModalOpen(true);
+    router.push("/customers?tab=licensors&action=new");
   };
-
-  useEffect(() => {
-    if (actionQuery === "new") {
-      setEditingLicensor(null);
-      setIsFormModalOpen(true);
-    }
-  }, [actionQuery]);
 
   const handleOpenEditModal = (licensor: Licensor) => {
     setEditingLicensor(licensor);
