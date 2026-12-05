@@ -26,6 +26,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { projectGalleryService } from "../services/gallery.service";
+import { buildCategoryTreeOptions } from "../utils/photo-metadata";
 import type { SimplifiedProject } from "@/modules/projects/types/simplified-projects.types";
 import type { GalleryCategory, GalleryPhoto, GalleryScope } from "../types/gallery.types";
 
@@ -299,10 +300,10 @@ export function GalleryUploadDialog({
                   <SelectTrigger className="w-full h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
+                  <SelectContent className="max-h-72">
+                    {buildCategoryTreeOptions(categories, isRtl).map(({ category: c, pathLabel }) => (
                       <SelectItem key={c.id} value={c.id} className="text-xs">
-                        {isRtl ? c.name_fa : c.name_en}
+                        {pathLabel}
                       </SelectItem>
                     ))}
                   </SelectContent>

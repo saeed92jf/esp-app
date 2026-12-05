@@ -1,5 +1,50 @@
 // src/modules/project-gallery/utils/photo-metadata.ts
 
+import type { GalleryCategory } from "../types/gallery.types";
+
+export interface CategoryTreeOption {
+  category: GalleryCategory;
+  depth: number;
+  pathLabel: string;
+}
+
+/** Flatten a category list into depth-first tree order with breadcrumb path labels. */
+export function buildCategoryTreeOptions(
+  categories: GalleryCategory[],
+  isRtl: boolean
+): CategoryTreeOption[] {
+  const byId = new Map<string, GalleryCategory>();
+  const childrenMap = new Map<string, GalleryCategory[]>();
+
+  for (const c of categories) {
+    byId.set(c.id, c);
+  }
+  for (const c of categories) {
+    const pid = c.parent_id && byId.has(c.parent_id) ? c.parent_id : "__root__";
+    const list = childrenMap.get(pid) || [];
+    list.push(c);
+    childrenMap.set(pid, list);
+  }
+
+  const result: CategoryTreeOption[] = [];
+  const visit = (parentKey: string, depth: number, prefix: string[]) => {
+    const nodes = childrenMap.get(parentKey) || [];
+    for (const node of nodes) {
+      const label = isRtl ? node.name_fa : node.name_en;
+      const pathParts = [...prefix, label];
+      result.push({
+        category: node,
+        depth,
+        pathLabel: pathParts.join(" › "),
+      });
+      visit(node.id, depth + 1, pathParts);
+    }
+  };
+
+  visit("__root__", 0, []);
+  return result;
+}
+
 export function formatFileSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
   if (bytes < 1024) return `${bytes} B`;

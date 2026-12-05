@@ -1,9 +1,11 @@
 // src/modules/project-gallery/components/GalleryToolbar.tsx
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ChevronLeft,
+  ChevronRight,
   Columns3,
   Grid2x2,
   LayoutGrid,
@@ -86,6 +88,39 @@ export function GalleryToolbar({
   const t = useTranslations("ProjectGallery");
   const locale = useLocale();
   const isRtl = locale === "fa";
+
+  const { rootCategories, childrenByParent, activePathIds } = useMemo(() => {
+    const byId = new Map<string, GalleryCategory>();
+    const childrenMap = new Map<string, GalleryCategory[]>();
+    const roots: GalleryCategory[] = [];
+
+    for (const cat of categories) {
+      byId.set(cat.id, cat);
+    }
+    for (const cat of categories) {
+      if (cat.parent_id && byId.has(cat.parent_id)) {
+        const list = childrenMap.get(cat.parent_id) || [];
+        list.push(cat);
+        childrenMap.set(cat.parent_id, list);
+      } else {
+        roots.push(cat);
+      }
+    }
+
+    const pathIds: string[] = [];
+    let currId = categoryId;
+    const seen = new Set<string>();
+    while (currId && byId.has(currId) && !seen.has(currId)) {
+      seen.add(currId);
+      pathIds.unshift(currId);
+      currId = byId.get(currId)?.parent_id || "";
+    }
+
+    return { rootCategories: roots, childrenByParent: childrenMap, activePathIds: pathIds };
+  }, [categories, categoryId]);
+
+  const activeSet = useMemo(() => new Set(activePathIds), [activePathIds]);
+  const SubArrow = isRtl ? ChevronLeft : ChevronRight;
 
   return (
     <div className="space-y-3">
@@ -258,35 +293,72 @@ export function GalleryToolbar({
         </div>
       )}
 
-      {/* Row 3: Category Filter Pills */}
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <Button
-          type="button"
-          variant={categoryId === "" ? "default" : "outline"}
-          size="xs"
-          onClick={() => onCategoryChange("")}
-          className="h-7 rounded-full px-3 text-xs"
-        >
-          {t("categories.all")}
-        </Button>
-        {categories.map((cat) => {
-          const active = categoryId === cat.id;
+      {/* Row 3: Category Filter Pills (Hierarchical drill-down for nested categories) */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <Button
+            type="button"
+            variant={categoryId === "" ? "default" : "outline"}
+            size="xs"
+            onClick={() => onCategoryChange("")}
+            className="h-7 rounded-full px-3 text-xs"
+          >
+            {t("categories.all")}
+          </Button>
+          {rootCategories.map((cat) => {
+            const active = categoryId === cat.id || activeSet.has(cat.id);
+            return (
+              <Button
+                key={cat.id}
+                type="button"
+                variant={active ? "default" : "outline"}
+                size="xs"
+                onClick={() => onCategoryChange(categoryId === cat.id ? "" : cat.id)}
+                className="h-7 rounded-full px-3 text-xs gap-1.5"
+              >
+                <span>{isRtl ? cat.name_fa : cat.name_en}</span>
+                {cat.photo_count > 0 && (
+                  <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
+                    {formatLocaleNumber(cat.photo_count, isRtl)}
+                  </span>
+                )}
+              </Button>
+            );
+          })}
+        </div>
+
+        {activePathIds.map((ancestorId) => {
+          const children = childrenByParent.get(ancestorId);
+          if (!children || children.length === 0) return null;
           return (
-            <Button
-              key={cat.id}
-              type="button"
-              variant={active ? "default" : "outline"}
-              size="xs"
-              onClick={() => onCategoryChange(active ? "" : cat.id)}
-              className="h-7 rounded-full px-3 text-xs gap-1.5"
+            <div
+              key={`sub-${ancestorId}`}
+              className="flex items-center gap-1.5 flex-wrap ps-3 border-s-2 border-primary/30"
             >
-              <span>{isRtl ? cat.name_fa : cat.name_en}</span>
-              {cat.photo_count > 0 && (
-                <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
-                  {formatLocaleNumber(cat.photo_count, isRtl)}
-                </span>
-              )}
-            </Button>
+              <SubArrow className="size-3.5 text-muted-foreground shrink-0" />
+              {children.map((child) => {
+                const active = categoryId === child.id || activeSet.has(child.id);
+                return (
+                  <Button
+                    key={child.id}
+                    type="button"
+                    variant={active ? "default" : "outline"}
+                    size="xs"
+                    onClick={() =>
+                      onCategoryChange(categoryId === child.id ? (child.parent_id || "") : child.id)
+                    }
+                    className="h-7 rounded-full px-3 text-xs gap-1.5"
+                  >
+                    <span>{isRtl ? child.name_fa : child.name_en}</span>
+                    {child.photo_count > 0 && (
+                      <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
+                        {formatLocaleNumber(child.photo_count, isRtl)}
+                      </span>
+                    )}
+                  </Button>
+                );
+              })}
+            </div>
           );
         })}
       </div>

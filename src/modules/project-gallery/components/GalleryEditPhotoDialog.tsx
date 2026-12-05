@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { BG_TONE_OPTIONS } from "../utils/photo-metadata";
+import { BG_TONE_OPTIONS, buildCategoryTreeOptions } from "../utils/photo-metadata";
 import type { GalleryCategory, GalleryPhoto, GalleryPhotoUpdateInput } from "../types/gallery.types";
 
 interface GalleryEditPhotoDialogProps {
@@ -117,10 +117,10 @@ export function GalleryEditPhotoDialog({
                   <SelectTrigger className="w-full h-9 text-xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
+                  <SelectContent className="max-h-72">
+                    {buildCategoryTreeOptions(categories, isRtl).map(({ category: c, pathLabel }) => (
                       <SelectItem key={c.id} value={c.id} className="text-xs">
-                        {isRtl ? c.name_fa : c.name_en}
+                        {pathLabel}
                       </SelectItem>
                     ))}
                   </SelectContent>

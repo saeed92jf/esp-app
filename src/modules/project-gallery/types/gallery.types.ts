@@ -13,6 +13,7 @@ export interface GalleryCategory {
   description_en?: string | null;
   description_fa?: string | null;
   sort_order: number;
+  parent_id?: string | null;
   is_system: boolean;
   is_active: boolean;
   photo_count: number;
@@ -26,6 +27,7 @@ export interface GalleryCategoryCreateInput {
   description_fa?: string;
   sort_order?: number;
   scope?: GalleryScope;
+  parent_id?: string | null;
 }
 
 export interface GalleryCategoryUpdateInput {
@@ -34,6 +36,7 @@ export interface GalleryCategoryUpdateInput {
   description_en?: string;
   description_fa?: string;
   sort_order?: number;
+  parent_id?: string | null;
   is_active?: boolean;
 }
 
