@@ -418,7 +418,20 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
 
   const handleCopy = (text: string, fieldId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    navigator.clipboard.writeText(text);
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    } else if (typeof document !== "undefined") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {}
+      document.body.removeChild(ta);
+    }
     setCopiedField(fieldId);
     toast.success(isRtl ? "در حافظه کپی شد." : "Copied to clipboard.");
     setTimeout(() => {
@@ -435,12 +448,9 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
     }
   };
 
-  useEffect(() => {
-    if (actionQuery === "new") {
-      handleStartCreateNew();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [actionQuery]);
+  const goToCreateContact = () => {
+    router.push("/customers?tab=phonebook&action=new");
+  };
 
   const handleStartCreateNew = () => {
     setIsCreatingNew(true);
@@ -1015,9 +1025,9 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       const DeptIcon = deptConf.icon;
 
       return (
-        <div className="w-full flex flex-col max-h-[calc(100vh-var(--header-height,64px)-2rem)] bg-card rounded-[24px] border border-border/80 shadow-md overflow-hidden animate-in fade-in duration-150">
+        <div className="w-full h-full flex flex-col max-h-[85dvh] lg:max-h-full bg-card rounded-[24px] border border-border/80 shadow-md overflow-hidden animate-in fade-in duration-150">
           {/* Top Bar - pinned */}
-          <div className="px-4 py-3 bg-background/95 backdrop-blur-sm border-b border-border/60 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 pe-11 lg:pe-4 py-3 bg-background/95 backdrop-blur-sm border-b border-border/60 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="font-bold text-xs sm:text-sm text-foreground truncate max-w-[170px]">
                 {selectedContact.fullNameFa}
@@ -1047,17 +1057,6 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                 title={isRtl ? "ویرایش" : "Edit"}
               >
                 <Pencil className="size-3.5" />
-              </Button>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                onClick={handleStartCreateNew}
-                className="size-7 rounded-lg text-primary hover:bg-primary/10 cursor-pointer"
-                title={isRtl ? "ثبت مخاطب جدید" : "Create new"}
-              >
-                <UserPlus className="size-4" />
               </Button>
             </div>
           </div>
@@ -1313,25 +1312,14 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
           </div>
 
           {/* Bottom Actions Bar - pinned */}
-          <div className="p-3 border-t border-border/60 bg-muted/10 flex items-center justify-between gap-2 shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="xs"
-              onClick={handleStartCreateNew}
-              className="rounded-xl text-xs gap-1 border-primary/40 hover:bg-primary/10 text-primary h-7 px-2.5 font-semibold"
-            >
-              <UserPlus className="size-3.5" />
-              <span>{isRtl ? "مخاطب جدید" : "New Contact"}</span>
-            </Button>
-
-            <div className="flex items-center gap-1">
+          <div className="p-3 border-t border-border/60 bg-muted/10 flex items-center justify-end gap-2 shrink-0">
+            <div className="flex items-center gap-1.5">
               <Button
                 type="button"
                 variant="outline"
                 size="xs"
                 onClick={() => handleStartEdit(selectedContact)}
-                className="rounded-xl text-xs gap-1 h-7 px-2"
+                className="rounded-xl text-xs gap-1 h-7 px-2.5"
               >
                 <Pencil className="size-3" />
                 <span>{isRtl ? "ویرایش" : "Edit"}</span>
@@ -1362,30 +1350,22 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
         </div>
         <div className="space-y-1">
           <h4 className="text-sm font-bold text-foreground">
-            {isRtl ? "دفترچه تلفن آماده ثبت مخاطب است" : "Phonebook Ready"}
+            {isRtl ? "مخاطبی انتخاب نشده است" : "No Contact Selected"}
           </h4>
           <p className="text-xs text-muted-foreground max-w-[240px]">
-            {isRtl ? "برای ثبت مخاطب روی دکمه زیر کلیک کنید." : "Click below to add a contact."}
+            {isRtl ? "برای مشاهده جزئیات، یک مخاطب را از لیست سمت راست انتخاب کنید." : "Select a contact from the list to view details."}
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={handleStartCreateNew}
-          className="rounded-xl text-xs gap-1.5 h-8 px-3 font-semibold mt-1"
-        >
-          <UserPlus className="size-3.5" />
-          <span>{isRtl ? "ثبت مخاطب جدید" : "Add New Contact"}</span>
-        </Button>
       </div>
     );
   };
 
   return (
-    <div className="w-full max-w-full space-y-4">
-      {/* ── Main Two-Column Layout (Master-Detail with Persistent Sticky Preview) ── */}
-      <div className="flex flex-col lg:flex-row items-start gap-4 xl:gap-6 w-full min-w-0">
+    <div className="w-full max-w-full">
+      {/* ── Main Two-Column Layout (Fixed-Height Master-Detail, No Main Page Scroll) ── */}
+      <div className="flex flex-col lg:flex-row items-stretch gap-4 xl:gap-6 w-full min-w-0 lg:h-[calc(100dvh-var(--header-height,64px)-var(--footer-height,48px)-3rem)] lg:overflow-hidden">
         {/* ── LEFT COLUMN: Contact List ── */}
-        <div className="flex-1 min-w-0 w-full space-y-3.5">
+        <div className="flex-1 min-w-0 w-full flex flex-col gap-3.5 lg:h-full lg:overflow-hidden">
           {/* 1. Top Search Bar (White background, without microphone) */}
           <div className="flex items-center gap-2 p-1.5 ps-3 pe-2 rounded-2xl bg-white dark:bg-card border border-border/80 shadow-xs">
             <Search className="size-4 text-muted-foreground shrink-0" />
@@ -1507,7 +1487,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleStartCreateNew}
+                onClick={goToCreateContact}
                 className="rounded-xl text-xs gap-1.5"
               >
                 <UserPlus className="size-3.5" />
@@ -1515,7 +1495,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
               </Button>
             </div>
           ) : (
-            <div className="space-y-3.5 pt-1">
+            <div className="space-y-3.5 pt-1 flex-1 min-h-0 overflow-y-auto pe-1 scrollbar-thin">
               {alphabeticalGroups.map((group) => (
                 <div key={group.letter} className="flex items-start gap-2.5 sm:gap-3.5">
                   {/* Alphabet Letter on Side Margin */}
@@ -1626,21 +1606,10 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
             </div>
           )}
 
-          {/* Floating Action Button (FAB) for Adding Contact */}
-          <div className="sticky bottom-4 end-4 flex justify-end z-20 pointer-events-none">
-            <Button
-              type="button"
-              onClick={handleStartCreateNew}
-              className="size-11 sm:size-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center p-0 pointer-events-auto cursor-pointer hover:scale-105 active:scale-95 transition-all"
-              title={isRtl ? "ثبت مخاطب جدید" : "Create new contact"}
-            >
-              <UserPlus className="size-5" />
-            </Button>
-          </div>
         </div>
 
-        {/* ── RIGHT COLUMN (Desktop): Contact Detail / Create Form Card (ALWAYS PRESENT & STICKY BELOW HEADER) ── */}
-        <div className="hidden lg:block w-[440px] xl:w-[480px] 2xl:w-[520px] shrink-0 sticky top-[calc(var(--header-height,64px)+0.75rem)] self-start max-w-full z-20">
+        {/* ── RIGHT COLUMN (Desktop): Contact Detail Preview Card (Fixed Height, No Page Scroll) ── */}
+        <div className="hidden lg:block w-[440px] xl:w-[480px] 2xl:w-[520px] shrink-0 lg:h-full max-w-full z-20">
           {renderRightPanelContent()}
         </div>
       </div>
