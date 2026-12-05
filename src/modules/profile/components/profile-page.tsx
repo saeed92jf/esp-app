@@ -355,6 +355,28 @@ export function ProfilePage({
   const [editingField, setEditingField] = useState<string | null>(initialField);
   const [hasUnsavedDraft, setHasUnsavedDraft] = useState(false);
 
+  const draftStorageKey = useMemo(() => {
+    const uid = user?.id || user?.email;
+    return uid ? `esp_profile_edit_draft:${String(uid).trim().toLowerCase()}` : null;
+  }, [user?.id, user?.email]);
+
+  const saveDraftToSession = useCallback(
+    (draft: UserProfile) => {
+      if (!draftStorageKey || typeof window === "undefined") return;
+      try {
+        window.sessionStorage.setItem(draftStorageKey, JSON.stringify(draft));
+      } catch {}
+    },
+    [draftStorageKey]
+  );
+
+  const clearDraftFromSession = useCallback(() => {
+    if (!draftStorageKey || typeof window === "undefined") return;
+    try {
+      window.sessionStorage.removeItem(draftStorageKey);
+    } catch {}
+  }, [draftStorageKey]);
+
   const locale = useLocale();
   const isFa = locale === "fa";
   const isRtl = isFa;
@@ -522,10 +544,15 @@ export function ProfilePage({
       name: name.trim(),
       level: Math.min(5, Math.max(1, level))
     };
-    setFormData(prev => prev ? ({
-      ...prev,
-      skills: [...prev.skills, newSkill]
-    }) : prev);
+    setFormData(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, skills: [...prev.skills, newSkill] };
+      if (isAccountActive) {
+        setHasUnsavedDraft(true);
+        saveDraftToSession(next);
+      }
+      return next;
+    });
     setNewSkillName("");
     setIsAddingCustomSkill(false);
     toast.success(t("actions.skillAdded"));
@@ -547,10 +574,15 @@ export function ProfilePage({
   };
 
   const handleDeleteSkill = (id: string) => {
-    setFormData(prev => prev ? ({
-      ...prev,
-      skills: prev.skills.filter(s => s.id !== id)
-    }) : prev);
+    setFormData(prev => {
+      if (!prev) return prev;
+      const next = { ...prev, skills: prev.skills.filter(s => s.id !== id) };
+      if (isAccountActive) {
+        setHasUnsavedDraft(true);
+        saveDraftToSession(next);
+      }
+      return next;
+    });
     setEditingField(null);
     toast.success(t("actions.skillDeleted"));
   };
@@ -568,7 +600,12 @@ export function ProfilePage({
       if (!prev) return prev;
       const updated = (prev.projects || []).filter(p => p.id !== id);
       const updatedProfile = { ...prev, projects: updated };
-      updateProfile(updatedProfile);
+      if (isAccountActive) {
+        setHasUnsavedDraft(true);
+        saveDraftToSession(updatedProfile);
+      } else {
+        updateProfile(updatedProfile);
+      }
       return updatedProfile;
     });
     setEditingField(null);
@@ -593,7 +630,12 @@ export function ProfilePage({
       if (!prev) return prev;
       const updated = (prev.experiences || []).filter(e => e.id !== id);
       const updatedProfile = { ...prev, experiences: updated };
-      updateProfile(updatedProfile);
+      if (isAccountActive) {
+        setHasUnsavedDraft(true);
+        saveDraftToSession(updatedProfile);
+      } else {
+        updateProfile(updatedProfile);
+      }
       return updatedProfile;
     });
     setEditingField(null);
@@ -733,10 +775,22 @@ export function ProfilePage({
   };
 
   useEffect(() => {
-    if (profile) {
-      setFormData(profile);
+    if (!profile) return;
+    if (isAccountActive && draftStorageKey && typeof window !== "undefined") {
+      try {
+        const rawDraft = window.sessionStorage.getItem(draftStorageKey);
+        if (rawDraft) {
+          const parsedDraft = JSON.parse(rawDraft) as UserProfile;
+          if (parsedDraft && parsedDraft.personal) {
+            setFormData(parsedDraft);
+            setHasUnsavedDraft(true);
+            return;
+          }
+        }
+      } catch {}
     }
-  }, [profile]);
+    setFormData(profile);
+  }, [profile, isAccountActive, draftStorageKey]);
 
   if (isLoading) {
     return (
@@ -877,12 +931,19 @@ export function ProfilePage({
       setFormData(finalProfile);
 
       if (isAccountActive) {
-        // Active users only stage changes in draft until submitted and approved by a manager
+        // Active users stage changes in session draft until submitted and approved by a manager
         setHasUnsavedDraft(true);
+        saveDraftToSession(finalProfile);
         toast.info(
           isRtl
-            ? "تغییرات در پیش‌نویس ثبت شد؛ برای جایگزینی در پرونده، دکمه «ثبت درخواست تغییر اطلاعات» را بزنید."
-            : "Changes staged in draft. Submit a change request to apply them after manager approval."
+            ? "تغییرات در پیش‌نویس ثبت شد؛ برای جایگزینی در پرونده، درخواست را به مدیریت ارسال کنید."
+            : "Changes staged in draft. Submit a change request to apply them after manager approval.",
+          {
+            action: {
+              label: isRtl ? "ارسال درخواست" : "Submit Request",
+              onClick: () => setIsSubmitEditModalOpen(true),
+            },
+          }
         );
         return;
       }
@@ -946,7 +1007,10 @@ export function ProfilePage({
     }
   };
 
-  const validateProfileForSubmission = (data: UserProfile): { isValid: boolean; error: string; targetTab: string } => {
+  const validateProfileForSubmission = (
+    data: UserProfile,
+    mode: "onboarding" | "edit_profile" = "onboarding"
+  ): { isValid: boolean; error: string; targetTab: string } => {
     // 1. Personal Info
     const p = data.personal || {};
     const hasFirstName = Boolean(p.firstNameFa?.trim() || p.firstName?.trim());
@@ -957,6 +1021,17 @@ export function ProfilePage({
     if (!hasLastName) {
       return { isValid: false, error: isRtl ? "وارد کردن نام خانوادگی الزامی است." : "Last name is required.", targetTab: "personal" };
     }
+
+    if (mode === "edit_profile") {
+      if (p.phone?.trim() && !/^09\d{9}$/.test(p.phone.trim())) {
+        return { isValid: false, error: isRtl ? "شماره همراه باید با ۰۹ آغاز شده و ۱۱ رقم باشد." : "Mobile phone must start with 09 (11 digits).", targetTab: "personal" };
+      }
+      if (p.nationalId?.trim() && !/^\d{10}$/.test(p.nationalId.trim())) {
+        return { isValid: false, error: isRtl ? "کد ملی باید ۱۰ رقم باشد." : "National ID must be 10 digits.", targetTab: "personal" };
+      }
+      return { isValid: true, error: "", targetTab: "" };
+    }
+
     if (!p.phone?.trim() || !/^09\d{9}$/.test(p.phone.trim())) {
       return { isValid: false, error: isRtl ? "شماره همراه الزامی است و باید با ۰۹ آغاز شده و ۱۱ رقم باشد." : "Mobile phone is required and must start with 09 (11 digits).", targetTab: "personal" };
     }
@@ -1082,7 +1157,7 @@ export function ProfilePage({
   const handleSubmitProfileEditRequest = async () => {
     if (isSubmittingApproval || !formData) return;
 
-    const validation = validateProfileForSubmission(formData);
+    const validation = validateProfileForSubmission(formData, "edit_profile");
     if (!validation.isValid) {
       toast.error(validation.error);
       setActiveTab(validation.targetTab);
@@ -1150,6 +1225,7 @@ export function ProfilePage({
       } as any);
 
       setHasUnsavedDraft(false);
+      clearDraftFromSession();
       const nextCount = profileEditCount + 1;
       setFormData(prev => prev ? {
         ...prev,
@@ -4962,7 +5038,12 @@ export function ProfilePage({
       };
 
       setFormData(updatedProfile);
-      updateProfile(updatedProfile);
+      if (isAccountActive) {
+        setHasUnsavedDraft(true);
+        saveDraftToSession(updatedProfile);
+      } else {
+        updateProfile(updatedProfile);
+      }
       setActiveEducationRecord(null);
       setEditingField(null);
       toast.success(t("fields.deleteDegree"));
@@ -5012,10 +5093,26 @@ export function ProfilePage({
         };
 
         setFormData(updatedProfile);
-        updateProfile(updatedProfile);
+        if (isAccountActive) {
+          setHasUnsavedDraft(true);
+          saveDraftToSession(updatedProfile);
+          toast.info(
+            isRtl
+              ? "تغییرات تحصیلات در پیش‌نویس ثبت شد؛ برای جایگزینی در پرونده، درخواست را ارسال کنید."
+              : "Education changes staged in draft. Submit a change request to apply them.",
+            {
+              action: {
+                label: isRtl ? "ارسال درخواست" : "Submit Request",
+                onClick: () => setIsSubmitEditModalOpen(true),
+              },
+            }
+          );
+        } else {
+          updateProfile(updatedProfile);
+          toast.success(t("actions.save"));
+        }
         setActiveEducationRecord(null);
         setEditingField(null);
-        toast.success(t("actions.save"));
       };
 
       return (
@@ -5563,6 +5660,7 @@ export function ProfilePage({
                     variant="outline"
                     onClick={() => {
                       setHasUnsavedDraft(false);
+                      clearDraftFromSession();
                       refetch();
                       toast.info(isRtl ? "تغییرات پیش‌نویس لغو و اطلاعات اصلی بازیابی شد." : "Draft discarded and live record restored.");
                     }}

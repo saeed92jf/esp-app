@@ -80,6 +80,14 @@ export async function POST(req: NextRequest) {
         const remoteData = await remoteRes.json();
         return NextResponse.json(remoteData, { status: 201 });
       }
+      const errData = await remoteRes.json().catch(() => ({}));
+      return NextResponse.json(
+        {
+          error_code: errData?.error_code || "BACKEND_ERROR",
+          message: errData?.detail || errData?.message || "Failed to create request on server",
+        },
+        { status: remoteRes.status }
+      );
     } catch {}
 
     const created = createServerAdminRequest(body);

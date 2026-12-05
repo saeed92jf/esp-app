@@ -150,7 +150,7 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
       // Filter requests belonging to this user
       const userRequests = (res || []).filter((r) => {
         const matchesUser =
-          (user?.id && r.userId === user.id) ||
+          (user?.id && String(r.userId || "").trim().toLowerCase() === String(user.id).trim().toLowerCase()) ||
           (userEmail && r.email?.toLowerCase() === userEmail.toLowerCase());
         return matchesUser;
       });
