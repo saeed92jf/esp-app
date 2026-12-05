@@ -48,6 +48,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabQuery = searchParams.get("tab");
+  const actionQuery = searchParams.get("action");
 
   const isNewRoute = pathname.endsWith("/customers/new") || pathname.endsWith("/new");
 
@@ -63,16 +64,46 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const isCreateAction = activeTab === "create" || actionQuery === "new";
+
+  const headerTag = useMemo(() => {
+    if (activeTab === "holdings") return "ESP Holdings";
+    if (activeTab === "licensors") return "ESP Licensors";
+    if (activeTab === "phonebook") return "ESP Phonebook";
+    if (activeTab === "plants") return "ESP Plants";
+    return "ESP Clients";
+  }, [activeTab]);
+
   const navItems: NavItem[] = useMemo(() => {
+    if (activeTab === "holdings") {
+      return [
+        { id: "holdings", labelFa: "هولدینگ‌ها", labelEn: "Holdings", icon: Landmark, href: "/customers?tab=holdings" },
+        { id: "create", labelFa: "ساخت هولدینگ جدید", labelEn: "New Holding", icon: PlusCircle, href: "/customers?tab=holdings&action=new" },
+      ];
+    }
+    if (activeTab === "licensors") {
+      return [
+        { id: "licensors", labelFa: "لایسنسورها", labelEn: "Licensors", icon: Award, href: "/customers?tab=licensors" },
+        { id: "create", labelFa: "ساخت لایسنسور جدید", labelEn: "New Licensor", icon: PlusCircle, href: "/customers?tab=licensors&action=new" },
+      ];
+    }
+    if (activeTab === "phonebook") {
+      return [
+        { id: "phonebook", labelFa: "دفترچه تلفن", labelEn: "Phonebook", icon: BookUser, href: "/customers?tab=phonebook" },
+        { id: "create", labelFa: "ساخت مخاطب جدید", labelEn: "New Contact", icon: PlusCircle, href: "/customers?tab=phonebook&action=new" },
+      ];
+    }
+    if (activeTab === "plants") {
+      return [
+        { id: "plants", labelFa: "پلنت‌ها", labelEn: "Plants", icon: Factory, href: "/customers?tab=plants" },
+        { id: "create", labelFa: "ساخت کلاینت جدید", labelEn: "New Client", icon: PlusCircle, href: "/customers/new" },
+      ];
+    }
     return [
-      { id: "directory", labelFa: "مشتریان و مجتمع‌های صنعتی", labelEn: "Clients & Industrial Customers", icon: Building2, href: "/customers" },
-      { id: "holdings", labelFa: "هلدینگ‌ها", labelEn: "Holdings", icon: Landmark, href: "/customers?tab=holdings" },
-      { id: "plants", labelFa: "پلنت‌ها", labelEn: "Plants", icon: Factory, href: "/customers?tab=plants" },
-      { id: "licensors", labelFa: "لایسنسورها", labelEn: "Licensors", icon: Award, href: "/customers?tab=licensors" },
-      { id: "phonebook", labelFa: "دفترچه تلفن", labelEn: "Phonebook", icon: BookUser, href: "/customers?tab=phonebook" },
-      { id: "create", labelFa: "افزودن کارفرما", labelEn: "New Client", icon: PlusCircle, href: "/customers/new" },
+      { id: "directory", labelFa: "کلاینت‌ها", labelEn: "Clients", icon: Building2, href: "/customers" },
+      { id: "create", labelFa: "ساخت کلاینت جدید", labelEn: "New Client", icon: PlusCircle, href: "/customers/new" },
     ];
-  }, []);
+  }, [activeTab]);
 
   const handleCustomerCreated = (_newCustomer: Customer) => {
     router.push("/customers");
@@ -80,9 +111,9 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
-      {/* ── 1. Top Unified Header (Stable Title: ESP Customers - NO subTag) ── */}
+      {/* ── 1. Top Unified Header (Stable Section Title - NO subTag) ── */}
       <AppHeader
-        tag="ESP Customers"
+        tag={headerTag}
         onToggleMenu={() => setSidebarOpen(!sidebarOpen)}
         isMenuOpen={sidebarOpen}
         logoHref="/"
@@ -117,7 +148,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = item.id === "create" ? isCreateAction : !isCreateAction && activeTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (

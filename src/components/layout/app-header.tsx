@@ -80,6 +80,15 @@ const HEADER_TAG_PERSIAN_MAP: Record<string, string> = {
   "esp insights": "نکات و دانستنی‌ها",
   "customers": "مشتریان و واحدها",
   "esp customers": "مشتریان و واحدها",
+  "esp atlas": "اطلس",
+  "clients": "کلاینت‌ها",
+  "esp clients": "کلاینت‌ها",
+  "holdings": "هولدینگ‌ها",
+  "esp holdings": "هولدینگ‌ها",
+  "licensors": "لایسنسورها",
+  "esp licensors": "لایسنسورها",
+  "phonebook": "دفترچه تلفن",
+  "esp phonebook": "دفترچه تلفن",
   "community": "جامعه و گفتگو",
   "esp community": "جامعه و گفتگو",
   "coding": "سیستم کدینگ",
@@ -114,7 +123,7 @@ const HEADER_TAG_PERSIAN_MAP: Record<string, string> = {
   "esp search": "جستجو",
   "factory": "کارخانه",
   "esp factory": "کارخانه",
-  "atlas": "مشتریان و واحدها",
+  "atlas": "اطلس",
 };
 
 /**

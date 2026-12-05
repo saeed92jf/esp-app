@@ -4,7 +4,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   Search,
   MoreVertical,
@@ -177,9 +177,11 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
   const locale = useLocale();
   const isRtl = locale === "fa";
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   const initialCompany = searchParams.get("company") || "all";
   const initialSearch = searchParams.get("q") || "";
+  const actionQuery = searchParams.get("action");
 
   const [search, setSearch] = useState(initialSearch);
   const [selectedIndustry, setSelectedIndustry] = useState<"all" | ContactIndustry>("all");
@@ -433,6 +435,13 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
     }
   };
 
+  useEffect(() => {
+    if (actionQuery === "new") {
+      handleStartCreateNew();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionQuery]);
+
   const handleStartCreateNew = () => {
     setIsCreatingNew(true);
     setIsEditing(false);
@@ -457,6 +466,13 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       setIsMobileModalOpen(true);
     }
   };
+
+  useEffect(() => {
+    if (actionQuery === "new") {
+      handleStartCreateNew();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionQuery]);
 
   const handleStartEdit = (contact: CompanyContact) => {
     setIsEditing(true);
@@ -486,6 +502,13 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       setIsMobileModalOpen(true);
     }
   };
+
+  useEffect(() => {
+    if (actionQuery === "new") {
+      handleStartCreateNew();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionQuery]);
 
   const handleSaveContact = (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -557,6 +580,9 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       setIsEditing(false);
       setIsMobileModalOpen(false);
       refreshContacts();
+      if (actionQuery === "new") {
+        router.replace("/customers?tab=phonebook");
+      }
     } catch {
       toast.error(isRtl ? "خطا در ذخیره مخاطب" : "Failed to save contact");
     } finally {
@@ -617,6 +643,9 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                   setIsMobileModalOpen(false);
                   if (contacts.length > 0) {
                     setSelectedContactId(contacts[0].id);
+                  }
+                  if (actionQuery === "new") {
+                    router.replace("/customers?tab=phonebook");
                   }
                 }}
                 className="text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"

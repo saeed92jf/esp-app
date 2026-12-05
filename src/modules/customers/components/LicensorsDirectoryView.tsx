@@ -4,6 +4,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import {
   Award,
   Search,
@@ -87,7 +88,9 @@ export function LicensorsDirectoryView() {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialLicensorId = searchParams.get("id");
+  const actionQuery = searchParams.get("action");
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<LicensorCategory>("all");
@@ -213,6 +216,13 @@ export function LicensorsDirectoryView() {
     setEditingLicensor(null);
     setIsFormModalOpen(true);
   };
+
+  useEffect(() => {
+    if (actionQuery === "new") {
+      setEditingLicensor(null);
+      setIsFormModalOpen(true);
+    }
+  }, [actionQuery]);
 
   const handleOpenEditModal = (licensor: Licensor) => {
     setEditingLicensor(licensor);
@@ -887,7 +897,12 @@ export function LicensorsDirectoryView() {
       {/* ── 7. Create / Edit Licensor Modal ── */}
       <AddEditLicensorModal
         isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
+        onClose={() => {
+          setIsFormModalOpen(false);
+          if (actionQuery === "new") {
+            router.replace("/customers?tab=licensors");
+          }
+        }}
         onSave={handleSaveLicensor}
         licensor={editingLicensor}
       />

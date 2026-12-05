@@ -4,6 +4,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import {
   Building2,
   Search,
@@ -53,12 +54,25 @@ export function HoldingsDirectoryView() {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const searchParams = useSearchParams();
+  const router = useRouter();
   const urlHoldingId = searchParams.get("id");
+  const actionQuery = searchParams.get("action");
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<HoldingSortOption>("default");
   const [detailHolding, setDetailHolding] = useState<Holding | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+
+  // Custom Created Holdings (localStorage persistence)
+  const [customHoldings, setCustomHoldings] = useState<Holding[]>([]);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [newNameFa, setNewNameFa] = useState("");
+  const [newNameEn, setNewNameEn] = useState("");
+  const [newAbbrv, setNewAbbrv] = useState("");
+  const [newTseSymbol, setNewTseSymbol] = useState("");
+  const [newHqFa, setNewHqFa] = useState("");
+  const [newWebsite, setNewWebsite] = useState("");
+  const [newDescFa, setNewDescFa] = useState("");
 
   // Logo upload & editing states
   const [customLogos, setCustomLogos] = useState<Record<string, string>>({});
@@ -74,8 +88,65 @@ export function HoldingsDirectoryView() {
       if (storedLogos) {
         setCustomLogos(JSON.parse(storedLogos));
       }
+      const storedHoldings = localStorage.getItem("esp_custom_holdings_v1");
+      if (storedHoldings) {
+        setCustomHoldings(JSON.parse(storedHoldings));
+      }
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (actionQuery === "new") {
+      setIsCreateModalOpen(true);
+    }
+  }, [actionQuery]);
+
+  const allHoldings = useMemo(() => {
+    return [...customHoldings, ...IRANIAN_HOLDINGS];
+  }, [customHoldings]);
+
+  const closeCreateModal = () => {
+    setIsCreateModalOpen(false);
+    if (actionQuery === "new") {
+      router.replace("/customers?tab=holdings");
+    }
+  };
+
+  const handleCreateHolding = (e: React.FormEvent) => {
+    e.preventDefault();
+    const fa = newNameFa.trim();
+    const en = newNameEn.trim() || fa;
+    if (!fa) {
+      toast.error(isRtl ? "نام فارسی هولدینگ الزامی است." : "Persian holding name is required.");
+      return;
+    }
+    const created: Holding = {
+      id: `custom-holding-${Date.now()}`,
+      nameFa: fa,
+      nameEn: en,
+      companyAbbrv: newAbbrv.trim() || en.slice(0, 6).toUpperCase(),
+      tseSymbol: newTseSymbol.trim() || undefined,
+      headquartersFa: newHqFa.trim() || undefined,
+      website: newWebsite.trim() || undefined,
+      descriptionFa: newDescFa.trim() || fa,
+      subsidiaries: [],
+      tags: [],
+    };
+    const next = [created, ...customHoldings];
+    setCustomHoldings(next);
+    try {
+      localStorage.setItem("esp_custom_holdings_v1", JSON.stringify(next));
+    } catch {}
+    setNewNameFa("");
+    setNewNameEn("");
+    setNewAbbrv("");
+    setNewTseSymbol("");
+    setNewHqFa("");
+    setNewWebsite("");
+    setNewDescFa("");
+    toast.success(isRtl ? "هولدینگ جدید با موفقیت ثبت شد." : "New holding created successfully.");
+    closeCreateModal();
+  };
 
   const getHoldingLogo = (holding: Holding): string => {
     if (customLogos[holding.id] !== undefined) {
@@ -149,13 +220,13 @@ export function HoldingsDirectoryView() {
   // Auto-open modal if URL has ?id=xxx
   useEffect(() => {
     if (urlHoldingId) {
-      const found = IRANIAN_HOLDINGS.find((h) => h.id === urlHoldingId);
+      const found = allHoldings.find((h) => h.id === urlHoldingId);
       if (found) {
         setDetailHolding(found);
         setIsDetailModalOpen(true);
       }
     }
-  }, [urlHoldingId]);
+  }, [urlHoldingId, allHoldings]);
 
   const handleOpenDetail = (holding: Holding) => {
     setDetailHolding(holding);
@@ -164,7 +235,7 @@ export function HoldingsDirectoryView() {
 
   const filteredHoldings = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = IRANIAN_HOLDINGS.filter((h) => {
+    const list = allHoldings.filter((h) => {
       if (!q) return true;
 
       const matchName =
@@ -208,22 +279,22 @@ export function HoldingsDirectoryView() {
           return 0;
       }
     });
-  }, [search, sortBy, isRtl]);
+  }, [search, sortBy, isRtl, allHoldings]);
 
   // Aggregate Metrics
-  const totalHoldings = IRANIAN_HOLDINGS.length;
+  const totalHoldings = allHoldings.length;
   const totalSubsidiaries = useMemo(() => {
-    return IRANIAN_HOLDINGS.reduce((sum, h) => sum + h.subsidiaries.length, 0);
-  }, []);
+    return allHoldings.reduce((sum, h) => sum + h.subsidiaries.length, 0);
+  }, [allHoldings]);
   const listedHoldingsCount = useMemo(() => {
-    return IRANIAN_HOLDINGS.filter((h) => !!h.tseSymbol).length;
-  }, []);
+    return allHoldings.filter((h) => !!h.tseSymbol).length;
+  }, [allHoldings]);
   const totalLinkedPlants = useMemo(() => {
-    return IRANIAN_HOLDINGS.reduce(
+    return allHoldings.reduce(
       (sum, h) => sum + h.subsidiaries.filter((s) => !!s.plantId).length,
       0
     );
-  }, []);
+  }, [allHoldings]);
 
   return (
     <div className="space-y-6 w-full text-start animate-in fade-in duration-150">
@@ -664,6 +735,121 @@ export function HoldingsDirectoryView() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* ── 6. Create New Holding Dialog ── */}
+      <Dialog open={isCreateModalOpen} onOpenChange={(open) => !open && closeCreateModal()}>
+        <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl z-[120]">
+          <DialogHeader className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 text-start">
+            <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
+              <Building2 className="size-4.5 text-primary shrink-0" />
+              <span>{isRtl ? "ساخت هولدینگ جدید" : "Create New Holding"}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              {isRtl
+                ? "مشخصات هولدینگ یا گروه صنعتی جدید را وارد کنید."
+                : "Enter details for the new industrial holding or conglomerate."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleCreateHolding}>
+            <div className="p-4 sm:p-5 space-y-3.5 text-start">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "نام فارسی هولدینگ *" : "Holding Name (FA) *"}
+                  </Label>
+                  <Input
+                    value={newNameFa}
+                    onChange={(e) => setNewNameFa(e.target.value)}
+                    placeholder={isRtl ? "مثال: هلدینگ خلیج فارس" : "Persian name"}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "نام انگلیسی" : "Holding Name (EN)"}
+                  </Label>
+                  <Input
+                    value={newNameEn}
+                    onChange={(e) => setNewNameEn(e.target.value)}
+                    placeholder="e.g. Persian Gulf Holding"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "نام اختصاری" : "Abbreviation"}
+                  </Label>
+                  <Input
+                    value={newAbbrv}
+                    onChange={(e) => setNewAbbrv(e.target.value)}
+                    placeholder="PGPIC"
+                    dir="ltr"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "نماد بورسی (TSE)" : "Stock Symbol (TSE)"}
+                  </Label>
+                  <Input
+                    value={newTseSymbol}
+                    onChange={(e) => setNewTseSymbol(e.target.value)}
+                    placeholder={isRtl ? "فارس" : "Symbol"}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "دفتر مرکزی" : "Headquarters"}
+                  </Label>
+                  <Input
+                    value={newHqFa}
+                    onChange={(e) => setNewHqFa(e.target.value)}
+                    placeholder={isRtl ? "تهران" : "Tehran"}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">
+                    {isRtl ? "وب‌سایت" : "Website"}
+                  </Label>
+                  <Input
+                    value={newWebsite}
+                    onChange={(e) => setNewWebsite(e.target.value)}
+                    placeholder="https://example.com"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">
+                  {isRtl ? "توضیحات" : "Description"}
+                </Label>
+                <Input
+                  value={newDescFa}
+                  onChange={(e) => setNewDescFa(e.target.value)}
+                  placeholder={isRtl ? "توضیح کوتاه درباره حوزه فعالیت هولدینگ..." : "Short description..."}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="p-4 border-t border-border/60 bg-muted/10 flex items-center justify-end gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={closeCreateModal} className="text-xs rounded-xl">
+                {isRtl ? "انصراف" : "Cancel"}
+              </Button>
+              <Button type="submit" variant="default" size="sm" className="text-xs rounded-xl">
+                <Check className="size-3.5 me-1" />
+                <span>{isRtl ? "ثبت هولدینگ" : "Save Holding"}</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
