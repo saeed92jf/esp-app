@@ -5,6 +5,7 @@ import {
   createServerAdminUser,
 } from "@/lib/server/admin-store";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { generateSecureTempPassword } from "@/lib/server/password-utils";
 import type { UserRole } from "@/types/auth";
 
 export const dynamic = "force-dynamic";
@@ -87,7 +88,7 @@ export async function POST(req: NextRequest) {
 
     // Password is optional: generate a secure fallback password if omitted
     if (!body.password || !body.password.trim()) {
-      body.password = `Esp@${Math.random().toString(36).slice(-6)}!`;
+      body.password = generateSecureTempPassword();
     }
 
     // Company is exclusively Euroslot Pars

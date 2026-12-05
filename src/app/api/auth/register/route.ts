@@ -1,7 +1,7 @@
 // src/app/api/auth/register/route.ts
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { hashPasswordPbkdf2 } from "@/lib/server/password-utils";
 import {
   getServerAdminUsers,
   getServerAdminRequests,
@@ -132,8 +132,7 @@ export async function POST(req: NextRequest) {
     const fullNameFa = String(body?.fullNameFa || "").trim();
     const fullNameEn = String(body?.fullNameEn || body?.fullName || "").trim();
     const displayName = fullNameFa || fullNameEn || username;
-    const passwordHash =
-      "$esp$" + crypto.createHash("sha256").update(password, "utf8").digest("hex");
+    const passwordHash = hashPasswordPbkdf2(password);
 
     const reqRecord = createServerAdminRequest({
       email,

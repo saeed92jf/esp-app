@@ -2,6 +2,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerAdminUserById, updateServerAdminUser } from "@/lib/server/admin-store";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import {
+  generateSecureTempPassword,
+  hashPasswordPbkdf2,
+} from "@/lib/server/password-utils";
 
 export async function POST(
   req: NextRequest,
@@ -38,10 +42,11 @@ export async function POST(
       );
     }
 
-    const pwd = user.password || "EspDev2026!";
-    if (!user.password) {
-      updateServerAdminUser(id, { password: pwd });
-    }
+    const pwd = generateSecureTempPassword();
+    updateServerAdminUser(id, {
+      password: undefined,
+      password_hash: hashPasswordPbkdf2(pwd),
+    } as any);
 
     return NextResponse.json({
       success: true,

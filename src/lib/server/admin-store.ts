@@ -1,6 +1,11 @@
 // src/lib/server/admin-store.ts
 import fs from "fs";
 import path from "path";
+import {
+  generateSecureTempPassword,
+  hashPasswordPbkdf2,
+  stripSensitiveUserFields,
+} from "@/lib/server/password-utils";
 import type {
   User,
   PendingRequest,
@@ -170,7 +175,7 @@ function loadPersistentDiskAdminUsers(): User[] {
             const id = rawId || fallbackId;
             const name = merged.name || merged.fullNameFa || merged.fullName || (email ? email.split("@")[0] : "کاربر");
             return {
-              ...merged,
+              ...stripSensitiveUserFields(merged),
               id,
               name,
               firstNameFa: merged.firstNameFa,
@@ -204,7 +209,7 @@ function loadPersistentDiskAdminUsers(): User[] {
               adminApproved: true,
               managerApproved: true,
               hrApproved: true,
-              password: merged.password,
+              ...(merged.password_hash ? { password_hash: merged.password_hash } : {}),
               documents: [],
               subordinates: [],
               skills: merged.skills || [],
@@ -300,20 +305,23 @@ export function getServerAdminUsers(filters?: UserQueryParams): { data: User[]; 
   const page = Number(filters?.page) || 1;
   const limit = Number(filters?.limit) || 2000;
   const startIndex = (page - 1) * limit;
-  const paginated = list.slice(startIndex, startIndex + limit);
+  const paginated = list.slice(startIndex, startIndex + limit).map((u) => stripSensitiveUserFields(u) as User);
 
   return { data: paginated, total };
 }
 
 export function getServerAdminUserById(id: string): User | null {
   const users = globalThis.__espServerAdminUsers || [];
-  return users.find((u) => u.id === id || u.email === id) || null;
+  const found = users.find((u) => u.id === id || u.email === id) || null;
+  return found ? (stripSensitiveUserFields(found) as User) : null;
 }
 
-export function createServerAdminUser(payload: Partial<User> & { password?: string; fullNameFa?: string }): User {
+export function createServerAdminUser(payload: Partial<User> & { password?: string; password_hash?: string; fullNameFa?: string }): User {
   const users = globalThis.__espServerAdminUsers || [];
   const fullNameFa = payload.fullNameFa || (payload.firstNameFa && payload.lastNameFa ? `${payload.firstNameFa} ${payload.lastNameFa}` : payload.name || "کاربر جدید");
   const isCorporateEuroslot = payload.email?.endsWith("@euroslotpars.com");
+  const rawPwd = typeof payload.password === "string" ? payload.password.trim() : "";
+  const resolvedHash = payload.password_hash || hashPasswordPbkdf2(rawPwd || generateSecureTempPassword());
 
   const newUser: User = {
     id: payload.id || `u-${Date.now()}`,
@@ -375,12 +383,13 @@ export function createServerAdminUser(payload: Partial<User> & { password?: stri
     employeeId: payload.employeeId || `ESP-${Math.floor(1000 + Math.random() * 9000)}`,
     workLocation: payload.workLocation || "office",
     contractType: payload.contractType || "full_time",
-  };
+    password_hash: resolvedHash,
+  } as any;
 
   users.unshift(newUser);
   globalThis.__espServerAdminUsers = users;
   persistAdminUsersToDisk(users);
-  return newUser;
+  return stripSensitiveUserFields(newUser) as User;
 }
 
 function persistAdminUsersToDisk(users: User[]) {
@@ -401,16 +410,23 @@ export function updateServerAdminUser(id: string, updates: Partial<User>): User 
   if (index === -1) return null;
 
   const current = users[index];
+  const cleanUpdates: Record<string, any> = { ...updates };
+  if (typeof cleanUpdates.password === "string" && cleanUpdates.password.trim()) {
+    cleanUpdates.password_hash = hashPasswordPbkdf2(cleanUpdates.password.trim());
+  }
+  delete cleanUpdates.password;
+
   const updated: User = {
     ...current,
-    ...updates,
+    ...cleanUpdates,
     id: current.id, // Immutable ID
   };
+  delete (updated as any).password;
 
   users[index] = updated;
   globalThis.__espServerAdminUsers = users;
   persistAdminUsersToDisk(users);
-  return updated;
+  return stripSensitiveUserFields(updated) as User;
 }
 
 export function batchUpdateServerAdminUsers(
@@ -425,13 +441,19 @@ export function batchUpdateServerAdminUsers(
     );
     if (index !== -1) {
       const current = users[index];
+      const cleanUpdates: Record<string, any> = { ...item.updates };
+      if (typeof cleanUpdates.password === "string" && cleanUpdates.password.trim()) {
+        cleanUpdates.password_hash = hashPasswordPbkdf2(cleanUpdates.password.trim());
+      }
+      delete cleanUpdates.password;
       const updated: User = {
         ...current,
-        ...item.updates,
+        ...cleanUpdates,
         id: current.id,
       };
+      delete (updated as any).password;
       users[index] = updated;
-      updatedUsers.push(updated);
+      updatedUsers.push(stripSensitiveUserFields(updated) as User);
     }
   }
 
@@ -596,7 +618,7 @@ export function approveServerAdminRequestManager(
   if (!req) return null;
 
   const reqPasswordHash = (req as any).password_hash;
-  const tempPassword = reqPasswordHash ? "" : (options?.tempPassword || `ESP@${Math.floor(100000 + Math.random() * 900000)}`);
+  const tempPassword = reqPasswordHash ? "" : (options?.tempPassword || generateSecureTempPassword());
 
   const targetRole = options?.role || req.role || "user";
   req.role = targetRole;
@@ -605,8 +627,9 @@ export function approveServerAdminRequestManager(
   req.adminApprovedAt = new Date().toISOString();
   req.managerApproved = true;
   if (tempPassword) {
-    req.tempPassword = tempPassword;
+    (req as any).password_hash = hashPasswordPbkdf2(tempPassword);
   }
+  delete (req as any).tempPassword;
   if (options?.modulesAccess !== undefined) {
     req.modulesAccess = options.modulesAccess;
   } else {
@@ -702,7 +725,7 @@ export function approveServerAdminRequestManager(
   }
 
   globalThis.__espServerAdminRequests = reqs.filter((r) => r.id !== id);
-  return { request: req, tempPassword, user };
+  return { request: req, tempPassword, user: stripSensitiveUserFields(user) as User };
 }
 
 export function approveServerAdminRequestDispatch(
@@ -766,8 +789,9 @@ export function resendServerAdminRequestCredentials(id: string): { success: bool
   const req = reqs.find((r) => r.id === id);
   if (!req) return null;
 
-  const tempPassword = req.tempPassword || `ESP@${Math.floor(100000 + Math.random() * 900000)}`;
-  req.tempPassword = tempPassword;
+  const tempPassword = generateSecureTempPassword();
+  (req as any).password_hash = hashPasswordPbkdf2(tempPassword);
+  delete (req as any).tempPassword;
   globalThis.__espServerAdminRequests = reqs;
   return { success: true, tempPassword };
 }

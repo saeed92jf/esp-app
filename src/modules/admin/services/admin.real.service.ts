@@ -658,7 +658,7 @@ export class RealAdminService implements IAdminService {
     const res = await this.approveManager(requestId);
     return {
       email: res.request.email,
-      tempPassword: res.tempPassword || "ESP@123456",
+      tempPassword: res.tempPassword || "",
     };
   }
 

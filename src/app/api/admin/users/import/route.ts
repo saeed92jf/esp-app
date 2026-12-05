@@ -1,8 +1,10 @@
 // src/app/api/admin/users/import/route.ts
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { hashPasswordPbkdf2, stripSensitiveUserFields } from "@/lib/server/password-utils";
 import type { User } from "@/modules/admin/types/admin.types";
 
 export const dynamic = "force-dynamic";
@@ -139,16 +141,27 @@ export async function POST(req: NextRequest) {
         for (const [k, v] of Object.entries(item)) {
           if (v !== undefined && v !== "") cleaned[k] = v;
         }
+        const { password: rawCleanedPwd, ...safeCleaned } = cleaned;
+        const nextHash =
+          typeof rawCleanedPwd === "string" && rawCleanedPwd.trim()
+            ? hashPasswordPbkdf2(rawCleanedPwd.trim())
+            : (existing as any).password_hash;
+        const { password: _dropOldPwd, ...safeExisting } = existing as any;
         existingUsers[matchIdx] = {
-          ...existing,
-          ...cleaned,
+          ...safeExisting,
+          ...safeCleaned,
           id: existing.id, // Preserve original ID
-          password: cleaned.password || existing.password, // Preserve password
+          ...(nextHash ? { password_hash: nextHash } : {}),
         };
         updatedCount++;
       } else {
         // Create new
-        const prefix = email ? email.split("@")[0].replace(/[^\w]/g, "") : Math.random().toString(36).substring(2, 8);
+        const prefix = email ? email.split("@")[0].replace(/[^\w]/g, "") : crypto.randomBytes(4).toString("hex");
+        const { password: rawItemPwd, ...safeItem } = item as any;
+        const newHash =
+          typeof rawItemPwd === "string" && rawItemPwd.trim()
+            ? hashPasswordPbkdf2(rawItemPwd.trim())
+            : undefined;
         const newId = uId || `u-${prefix}`;
         const newUser: User = {
           id: newId,
@@ -162,7 +175,8 @@ export async function POST(req: NextRequest) {
           managerApproved: true,
           hrApproved: true,
           joinedAt: item.joinedAt || item.employmentDate || new Date().toISOString().slice(0, 10),
-          ...item,
+          ...safeItem,
+          ...(newHash ? { password_hash: newHash } : {}),
         };
         existingUsers.push(newUser);
         createdCount++;
@@ -171,13 +185,14 @@ export async function POST(req: NextRequest) {
 
     persistDiskUsers(existingUsers);
 
+    const sanitizedUsers = existingUsers.map((u) => stripSensitiveUserFields(u as any));
     return NextResponse.json({
       success: true,
       total: existingUsers.length,
       created: createdCount,
       updated: updatedCount,
-      data: existingUsers,
-      users: existingUsers,
+      data: sanitizedUsers,
+      users: sanitizedUsers,
     });
   } catch (err: any) {
     console.error("POST /api/admin/users/import error:", err);
