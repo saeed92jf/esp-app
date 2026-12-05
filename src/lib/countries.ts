@@ -48,11 +48,27 @@ export function validatePhone(countryCode: string, phone: string): boolean {
   const lengths: Record<string, number[]> = {
     "IR": [10], // Iran without leading zero is 10 digits
     "US": [10],
+    "CA": [10],
     "GB": [10], // GB without leading zero is 10
     "DE": [10, 11],
+    "FR": [9],
+    "IT": [9, 10],
+    "ES": [9],
+    "AU": [9],
     "AE": [8, 9], // AE without 0
     "TR": [10],
     "IQ": [10],
+    "CN": [11],
+    "JP": [10],
+    "IN": [10],
+    "RU": [10],
+    "BR": [10, 11],
+    "KR": [9, 10],
+    "MX": [10],
+    "SA": [9],
+    "QA": [8],
+    "OM": [8],
+    "KW": [8],
   };
 
   const validLengths = lengths[countryCode] || [8, 9, 10, 11, 12, 13, 14, 15];
@@ -70,6 +86,22 @@ export function validateMobile(countryCode: string, mobile: string): boolean {
   }
   
   return validatePhone(countryCode, mobile);
+}
+
+export function isValidInternationalPhone(value: string, isMobile: boolean = false): boolean {
+  const trimmed = (value || "").trim();
+  if (!trimmed) return false;
+  const parts = trimmed.split(/\s+/);
+  const dialCode = parts[0];
+  const matchedCountry = COUNTRIES.find((c) => c.dialCode === dialCode);
+  const countryCode = matchedCountry ? matchedCountry.code : "IR";
+  const numberPart = matchedCountry ? parts.slice(1).join("") : trimmed;
+  let digits = toEnglishDigits(numberPart).replace(/\D/g, "");
+  if (countryCode === "IR" && digits.startsWith("0") && digits.length === 11) {
+    digits = digits.slice(1);
+  }
+  if (!digits) return false;
+  return isMobile ? validateMobile(countryCode, digits) : validatePhone(countryCode, digits);
 }
 
 export function toEnglishDigits(str: string): string {

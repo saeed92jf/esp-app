@@ -27,6 +27,7 @@
     "createAccount": "ساخت حساب",
     "loading": "در حال بارگذاری...",
     "noResults": "موردی یافت نشد.",
+    "invalidNumber": "شماره تماس وارد شده معتبر نیست.",
     "language": "زبان",
     "locale": {
       "en": "انگلیسی",

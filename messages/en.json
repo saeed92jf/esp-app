@@ -27,6 +27,7 @@
     "createAccount": "Create Account",
     "loading": "Loading...",
     "noResults": "No results found.",
+    "invalidNumber": "Invalid phone number.",
     "language": "Language",
     "locale": {
       "en": "EN",

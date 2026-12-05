@@ -47,8 +47,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Logo } from "@/components/brand/logo";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { isValidInternationalPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 import { normalizeDigits } from "@/lib/validations/auth";
+
+const IDENTIFIER_ALLOWED_RE = /[^a-zA-Z0-9._@+-]/g;
+const IDENTIFIER_ASCII_RE = /^[a-zA-Z0-9._@+-]+$/;
+const EMAIL_ASCII_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const PERSIAN_NAME_STRIP_RE = /[^\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC\u200C ]/g;
+const PERSIAN_NAME_VALID_RE = /^[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC\u200C ]+$/;
+const ENGLISH_NAME_STRIP_RE = /[^a-zA-Z .'-]/g;
+const ENGLISH_NAME_VALID_RE = /^[a-zA-Z .'-]+$/;
 
 export default function RegisterPage() {
   const t = useTranslations("Auth");
@@ -86,6 +96,9 @@ export default function RegisterPage() {
     message?: string;
   } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [identHint, setIdentHint] = useState<string | null>(null);
+  const [faNameHint, setFaNameHint] = useState<string | null>(null);
+  const [enNameHint, setEnNameHint] = useState<string | null>(null);
 
   // Password validation rules aligned with FastAPI backend DTO
   const reqs = useMemo(
@@ -157,8 +170,13 @@ export default function RegisterPage() {
     if (!cleanIdent) {
       return isFa ? "وارد کردن ایمیل یا نام کاربری الزامی است." : "Email or username is required.";
     }
+    if (!IDENTIFIER_ASCII_RE.test(cleanIdent)) {
+      return isFa
+        ? "ایمیل یا نام کاربری فقط باید شامل حروف و کاراکترهای مجاز انگلیسی باشد."
+        : "Email or username must contain only English characters.";
+    }
     if (cleanIdent.includes("@")) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanIdent)) {
+      if (!EMAIL_ASCII_RE.test(cleanIdent)) {
         return isFa ? "فرمت نشانی ایمیل نامعتبر است." : "Invalid email address format.";
       }
     } else if (!/^[a-zA-Z0-9._-]{3,50}$/.test(cleanIdent)) {
@@ -199,17 +217,48 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!fullNameFa.trim()) {
+    const trimmedFa = fullNameFa.trim();
+    if (!trimmedFa) {
       setFormError(isFa ? "نام و نام خانوادگی به فارسی الزامی است." : "Persian full name is required.");
       return;
     }
-    if (!fullNameEn.trim()) {
+    if (
+      !PERSIAN_NAME_VALID_RE.test(trimmedFa) ||
+      !/[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC]/.test(trimmedFa)
+    ) {
+      setFormError(
+        isFa
+          ? "نام و نام خانوادگی فارسی فقط باید شامل حروف فارسی باشد."
+          : "Persian full name must contain only Persian letters."
+      );
+      return;
+    }
+
+    const trimmedEn = fullNameEn.trim();
+    if (!trimmedEn) {
       setFormError(isFa ? "نام و نام خانوادگی به انگلیسی الزامی است." : "English full name is required.");
       return;
     }
+    if (!ENGLISH_NAME_VALID_RE.test(trimmedEn) || !/[a-zA-Z]/.test(trimmedEn)) {
+      setFormError(
+        isFa
+          ? "نام و نام خانوادگی انگلیسی فقط باید شامل حروف انگلیسی باشد."
+          : "English full name must contain only English letters."
+      );
+      return;
+    }
+
     const cleanMobile = normalizeDigits(mobile).trim();
     if (!cleanMobile) {
       setFormError(isFa ? "شماره موبایل الزامی است." : "Mobile number is required.");
+      return;
+    }
+    if (!isValidInternationalPhone(cleanMobile, true)) {
+      setFormError(
+        isFa
+          ? "شماره موبایل وارد شده برای کشور انتخابی معتبر نیست."
+          : "Invalid mobile number for the selected country."
+      );
       return;
     }
     if (!joinDate) {
@@ -374,10 +423,9 @@ export default function RegisterPage() {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed pt-1">
-                    {submittedInfo?.message ||
-                      (isFa
-                        ? "پس از بررسی، ویرایش احتمالی اطلاعات و تأیید نهایی مدیر، حساب شما با دسترسی پایه فعال خواهد شد و می‌توانید با نام کاربری/ایمیل و رمز عبور انتخابی وارد شوید."
-                        : "After manager review and approval, your account will be activated with standard user access and you can sign in with your chosen password.")}
+                    {isFa
+                      ? "درخواست ساخت اکانت با موفقیت ثبت شد. پس از بررسی، ویرایش احتمالی اطلاعات و تأیید نهایی مدیر، حساب شما با دسترسی پایه فعال خواهد شد و می‌توانید با نام کاربری یا ایمیل و رمز عبور انتخابی وارد شوید."
+                      : "Your account request has been submitted successfully. After manager review and approval, your account will be activated with standard user access and you can sign in using your username or email and chosen password."}
                   </p>
                 </div>
 
@@ -419,15 +467,35 @@ export default function RegisterPage() {
                       id="identifier"
                       type="text"
                       autoComplete="username"
+                      inputMode="email"
                       dir="ltr"
                       required
-                      placeholder={isFa ? "name@euroslotpars.com یا نام کاربری" : "name@euroslotpars.com or username"}
+                      placeholder={isFa ? "name@euroslotpars.com یا username" : "name@euroslotpars.com or username"}
                       value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
+                      onChange={(e) => {
+                        const normalized = normalizeDigits(e.target.value);
+                        const filtered = normalized.replace(IDENTIFIER_ALLOWED_RE, "");
+                        if (filtered !== normalized) {
+                          setIdentHint(
+                            isFa
+                              ? "فقط حروف انگلیسی، اعداد و کاراکترهای مجاز ایمیل/نام کاربری پذیرفته می‌شود."
+                              : "Only English letters, numbers, and valid email/username characters are allowed."
+                          );
+                        } else {
+                          setIdentHint(null);
+                        }
+                        setIdentifier(filtered);
+                      }}
                       className="h-11 text-sm ps-10 pe-3 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
                     />
                     <User className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
                   </div>
+                  {identHint && (
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                      <AlertCircle className="size-3.5 shrink-0" />
+                      <span>{identHint}</span>
+                    </p>
+                  )}
                 </div>
 
                 {/* Password */}
@@ -464,13 +532,36 @@ export default function RegisterPage() {
                       required
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="h-11 text-sm ps-10 pe-10 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
+                      className={cn(
+                        "h-11 text-sm ps-10 pe-10 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left transition-colors",
+                        isConfirmValid &&
+                          "border-emerald-500 bg-emerald-500/5 focus:bg-emerald-500/5 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/25 dark:border-emerald-500/80 dark:bg-emerald-500/10",
+                        Boolean(confirmPassword) &&
+                          password !== confirmPassword &&
+                          "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/25"
+                      )}
                     />
-                    <Lock className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
+                    <Lock
+                      className={cn(
+                        "size-4.5 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none transition-colors",
+                        isConfirmValid
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : Boolean(confirmPassword) && password !== confirmPassword
+                          ? "text-destructive"
+                          : "text-muted-foreground/70"
+                      )}
+                    />
                   </div>
+                  {isConfirmValid && (
+                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                      <CheckCircle2 className="size-3.5 shrink-0" />
+                      <span>{isFa ? "رمز عبور مطابقت دارد." : "Passwords match."}</span>
+                    </p>
+                  )}
                   {confirmPassword && password !== confirmPassword && (
-                    <p className="text-[11px] text-destructive font-medium">
-                      {t("passwordsDoNotMatch")}
+                    <p className="text-[11px] text-destructive font-medium flex items-center gap-1">
+                      <AlertCircle className="size-3.5 shrink-0" />
+                      <span>{t("passwordsDoNotMatch")}</span>
                     </p>
                   )}
                 </div>
@@ -562,7 +653,7 @@ export default function RegisterPage() {
                 className="space-y-4"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {/* 1. Full Name FA (Mandatory) */}
+                  {/* 1. Full Name FA (Mandatory - Persian Only) */}
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                       <span>{isFa ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
@@ -570,15 +661,35 @@ export default function RegisterPage() {
                     </Label>
                     <Input
                       value={fullNameFa}
-                      onChange={(e) => setFullNameFa(e.target.value)}
-                      placeholder={isFa ? "مثلاً: علیرضا حسینی" : "e.g. Alireza Hosseini"}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const filtered = raw.replace(PERSIAN_NAME_STRIP_RE, "");
+                        if (filtered !== raw) {
+                          setFaNameHint(
+                            isFa
+                              ? "در این فیلد فقط حروف فارسی مجاز است."
+                              : "Only Persian letters are allowed in this field."
+                          );
+                        } else {
+                          setFaNameHint(null);
+                        }
+                        setFullNameFa(filtered);
+                      }}
+                      dir="rtl"
+                      placeholder={isFa ? "مثلاً: علیرضا حسینی" : "e.g. علیرضا حسینی"}
                       required
                       disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60"
+                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-right"
                     />
+                    {faNameHint && (
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{faNameHint}</span>
+                      </p>
+                    )}
                   </div>
 
-                  {/* 2. Full Name EN (Mandatory) */}
+                  {/* 2. Full Name EN (Mandatory - English Only) */}
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                       <span>{isFa ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
@@ -586,29 +697,46 @@ export default function RegisterPage() {
                     </Label>
                     <Input
                       value={fullNameEn}
-                      onChange={(e) => setFullNameEn(e.target.value)}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const filtered = raw.replace(ENGLISH_NAME_STRIP_RE, "");
+                        if (filtered !== raw) {
+                          setEnNameHint(
+                            isFa
+                              ? "در این فیلد فقط حروف انگلیسی مجاز است."
+                              : "Only English letters are allowed in this field."
+                          );
+                        } else {
+                          setEnNameHint(null);
+                        }
+                        setFullNameEn(filtered);
+                      }}
                       placeholder="e.g. Alireza Hosseini"
                       dir="ltr"
                       required
                       disabled={isSubmitting}
                       className="h-9 text-xs rounded-xl bg-background border-border/60 text-left"
                     />
+                    {enNameHint && (
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                        <AlertCircle className="size-3 shrink-0" />
+                        <span>{enNameHint}</span>
+                      </p>
+                    )}
                   </div>
 
-                  {/* 3. Mobile Number (Mandatory) */}
+                  {/* 3. Mobile Number (Mandatory - Country Code + Validation) */}
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
                       <span>{isFa ? "شماره موبایل" : "Mobile Number"}</span>
                       <span className="text-rose-500 text-[11px] font-bold">*</span>
                     </Label>
-                    <Input
+                    <PhoneInput
                       value={mobile}
-                      onChange={(e) => setMobile(e.target.value)}
-                      placeholder="09121234567"
-                      dir="ltr"
-                      required
+                      onChange={setMobile}
+                      isMobile={true}
                       disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                      className="h-9 rounded-xl bg-background border-border/60"
                     />
                   </div>
 

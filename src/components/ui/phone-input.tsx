@@ -4,6 +4,7 @@ import { CheckCircle2, AlertCircle } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 
 import { Combobox } from "@/components/ui/combobox"
+import { cn } from "@/lib/utils"
 import { 
   COUNTRIES, 
   getCountryByCode, 
@@ -21,6 +22,8 @@ export interface PhoneInputProps {
   placeholder?: string;
   errorText?: string;
   isMobile?: boolean;
+  disabled?: boolean;
+  className?: string;
 }
 
 export function PhoneInput({
@@ -29,6 +32,8 @@ export function PhoneInput({
   placeholder,
   errorText = "Invalid number",
   isMobile = false,
+  disabled = false,
+  className,
 }: PhoneInputProps) {
   const t = useTranslations("Common");
   const locale = useLocale();
@@ -36,7 +41,10 @@ export function PhoneInput({
   const [touched, setTouched] = useState(false);
   const hasValue = Boolean(value && value.trim().length > 0);
   
-  const resolvedErrorText = errorText === "Invalid number" ? (t ? t("invalidNumber") : errorText) : errorText;
+  const resolvedErrorText =
+    errorText === "Invalid number"
+      ? t("invalidNumber")
+      : errorText;
   
   const [countryCode, setCountryCode] = useState("IR");
   const [phoneRaw, setPhoneRaw] = useState(value);
@@ -66,6 +74,9 @@ export function PhoneInput({
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let rawDigits = cleanRawPhone(countryCode, e.target.value);
+    if (countryCode === "IR" && isMobile && rawDigits.length > 1 && rawDigits.startsWith("0")) {
+      rawDigits = rawDigits.slice(1);
+    }
     
     const maskToUse = isMobile && currentCountry.mobileMask ? currentCountry.mobileMask : currentCountry.mask;
     if (maskToUse) {
@@ -137,17 +148,24 @@ export function PhoneInput({
   return (
     <div className="space-y-0.5 w-full min-w-0 font-sans">
       <div
-        className={`relative flex items-center h-7 w-full min-w-0 rounded-lg border bg-white dark:bg-black transition-colors ${
+        dir="ltr"
+        className={cn(
+          "relative flex items-center h-7 w-full min-w-0 rounded-lg border bg-white dark:bg-black transition-colors",
           isInvalid
-            ? "border-destructive ring-1 ring-destructive"
-            : "border-input focus-within:border-focus-ring focus-within:ring-1 focus-within:ring-focus-ring"
-        }`}
+            ? "border-destructive ring-1 ring-destructive/30"
+            : isValid
+            ? "border-emerald-500 ring-1 ring-emerald-500/20"
+            : "border-input focus-within:border-focus-ring focus-within:ring-1 focus-within:ring-focus-ring",
+          disabled && "opacity-60 pointer-events-none",
+          className
+        )}
       >
         <div className="h-full border-r border-border/50 flex items-center shrink-0">
-           <Combobox
+          <Combobox
             options={options}
             value={countryCode}
             onChange={handleCountryChange}
+            disabled={disabled}
             className="h-full border-0 shadow-none bg-transparent w-[100px] px-1 text-[11px] [&>button]:h-full [&>button]:px-1"
             showSearch={true}
           />
@@ -158,12 +176,13 @@ export function PhoneInput({
           value={phoneRaw}
           onChange={handlePhoneChange}
           onBlur={() => setTouched(true)}
+          disabled={disabled}
           placeholder={resolvedPlaceholder}
           className="h-full text-xs flex-1 min-w-0 bg-transparent border-0 outline-none font-medium px-2 placeholder:text-muted-foreground/50 text-foreground text-left fa-num"
           dir="ltr"
         />
         {isValid && (
-          <CheckCircle2 className="size-3.5 shrink-0 text-form-primary mx-2" />
+          <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400 mx-2" />
         )}
       </div>
       {isInvalid && (
