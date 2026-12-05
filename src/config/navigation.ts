@@ -438,6 +438,16 @@ export const NAVIGATION: NavGroup[] = [
         public: true,
         free: false,
       },
+      {
+        labelKey: "projectGallery",
+        title: "ESP Gallery",
+        titleFa: "گالری پروژه‌ها",
+        href: "/projects/gallery",
+        icon: VideoCamera,
+        color: "emerald",
+        public: false,
+        free: false,
+      },
     ],
   },
   {

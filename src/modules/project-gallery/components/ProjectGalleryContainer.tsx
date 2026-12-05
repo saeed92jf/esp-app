@@ -1,0 +1,369 @@
+// src/modules/project-gallery/components/ProjectGalleryContainer.tsx
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import {
+  AlertCircle,
+  Camera,
+  FolderKanban,
+  Images,
+  Loader2,
+  Trash2,
+} from "lucide-react";
+import { AppHeader } from "@/components/layout/app-header";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { simplifiedProjectsService } from "@/modules/projects/services/simplified-projects.service";
+import type { SimplifiedProject } from "@/modules/projects/types/simplified-projects.types";
+import { useProjectGallery } from "../hooks/use-project-gallery";
+import { GalleryToolbar } from "./GalleryToolbar";
+import { GalleryAlbumGrid } from "./GalleryAlbumGrid";
+import { GalleryLightboxViewer } from "./GalleryLightboxViewer";
+import { GalleryUploadDialog } from "./GalleryUploadDialog";
+import { GalleryEditPhotoDialog } from "./GalleryEditPhotoDialog";
+import { GalleryCategoryManagerDialog } from "./GalleryCategoryManagerDialog";
+import type { GalleryPhoto } from "../types/gallery.types";
+
+interface ProjectGalleryContainerProps {
+  lockedProjectId?: string;
+}
+
+export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryContainerProps) {
+  const t = useTranslations("ProjectGallery");
+  const locale = useLocale();
+  const isRtl = locale === "fa";
+  const router = useRouter();
+  const { user } = useAuth();
+
+  const isAdmin = user?.role === "superadmin" || user?.role === "admin";
+  const canUpload = Boolean(user);
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [projects, setProjects] = useState<SimplifiedProject[]>(() => {
+    return simplifiedProjectsService.getCachedProjects() || [];
+  });
+
+  const [lightboxIndex, setLightboxIndex] = useState<number>(-1);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [editingPhoto, setEditingPhoto] = useState<GalleryPhoto | null>(null);
+  const [deletingPhoto, setDeletingPhoto] = useState<GalleryPhoto | null>(null);
+  const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
+
+  const gallery = useProjectGallery({ initialProjectId: lockedProjectId || "" });
+
+  useEffect(() => {
+    let mounted = true;
+    simplifiedProjectsService
+      .getProjects()
+      .then((list) => {
+        if (mounted) setProjects(list);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const activeProject = projects.find((p) => p.id === (lockedProjectId || gallery.projectId));
+
+  const handleProjectChange = (nextProjectId: string) => {
+    if (nextProjectId) {
+      router.push(`/projects/${encodeURIComponent(nextProjectId)}/gallery`);
+    } else {
+      router.push("/projects/gallery");
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingPhoto) return;
+    try {
+      await gallery.deletePhoto(deletingPhoto.id);
+      if (lightboxIndex >= 0) {
+        setLightboxIndex(-1);
+      }
+      toast.success(t("delete.success"));
+      setDeletingPhoto(null);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t("delete.failed"));
+    }
+  };
+
+  const navLinks = [
+    {
+      id: "gallery",
+      label: t("nav.allPhotos"),
+      href: "/projects/gallery",
+      icon: Images,
+      active: !lockedProjectId,
+    },
+    {
+      id: "projects",
+      label: t("nav.projectsList"),
+      href: "/projects",
+      icon: FolderKanban,
+      active: false,
+    },
+  ];
+
+  return (
+    <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
+      <AppHeader
+        tag="ESP Gallery"
+        onToggleMenu={() => setSidebarOpen(!sidebarOpen)}
+        isMenuOpen={sidebarOpen}
+        logoHref="/"
+      />
+
+      <div className="flex flex-1 w-full relative">
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        <aside
+          className={cn(
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
+            sidebarOpen
+              ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
+              : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 rtl:md:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
+          )}
+        >
+          <TooltipProvider>
+            <nav
+              className={cn(
+                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
+                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
+              )}
+            >
+              {navLinks.map((item) => {
+                const Icon = item.icon;
+                const linkEl = (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onMouseEnter={() => router.prefetch(item.href)}
+                    className={cn(
+                      "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 overflow-hidden shrink-0",
+                      sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
+                      item.active
+                        ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
+                        : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
+                    )}
+                    aria-label={item.label}
+                  >
+                    <div className="size-[42px] shrink-0 flex items-center justify-center">
+                      <Icon className="size-5 shrink-0" />
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 select-none",
+                        item.active ? "font-semibold text-white" : "font-medium",
+                        sidebarOpen ? "opacity-100 max-w-[170px] pe-3 ps-1" : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
+                      )}
+                    >
+                      {item.label}
+                    </span>
+                  </Link>
+                );
+
+                if (!sidebarOpen) {
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
+                      <TooltipContent side={isRtl ? "left" : "right"} className="text-xs font-medium">
+                        {item.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
+                return linkEl;
+              })}
+            </nav>
+          </TooltipProvider>
+        </aside>
+
+        <main className="flex-1 w-full relative z-10 px-4 sm:px-8 py-5 max-w-7xl mx-auto space-y-5 animate-in fade-in duration-150">
+          {/* Compact Content Heading */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 className="text-lg sm:text-xl font-bold text-foreground">
+                {activeProject ? `${t("pageTitle")} — ${activeProject.name}` : t("pageTitle")}
+              </h1>
+              <p className="text-xs text-muted-foreground mt-0.5">{t("pageSubtitle")}</p>
+            </div>
+            {lockedProjectId && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/projects/gallery")}
+                className="rounded-xl text-xs"
+              >
+                {t("toolbar.viewAllProjects")}
+              </Button>
+            )}
+          </div>
+
+          {/* Toolbar */}
+          <GalleryToolbar
+            projects={projects}
+            lockedProjectId={lockedProjectId}
+            projectId={gallery.projectId}
+            onProjectChange={handleProjectChange}
+            search={gallery.search}
+            onSearchChange={gallery.setSearch}
+            categories={gallery.categories}
+            categoryId={gallery.categoryId}
+            onCategoryChange={gallery.setCategoryId}
+            tags={gallery.tags}
+            selectedTag={gallery.selectedTag}
+            onTagChange={gallery.setSelectedTag}
+            sortBy={gallery.sortBy}
+            onSortChange={gallery.setSortBy}
+            layoutMode={gallery.layoutMode}
+            onLayoutModeChange={gallery.setLayoutMode}
+            total={gallery.total}
+            canUpload={canUpload}
+            isAdmin={isAdmin}
+            onOpenUpload={() => setIsUploadOpen(true)}
+            onOpenCategoryManager={() => setIsCategoryManagerOpen(true)}
+          />
+
+          {/* Content Area */}
+          {gallery.isLoading ? (
+            <div className="py-20 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+              <Loader2 className="size-7 animate-spin text-primary" />
+              <span className="text-xs">{t("states.loading")}</span>
+            </div>
+          ) : gallery.error ? (
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-6">
+              <AlertCircle className="size-8 text-destructive" />
+              <p className="text-xs text-muted-foreground">{gallery.error}</p>
+              <Button type="button" variant="outline" size="sm" onClick={gallery.reloadAll} className="rounded-xl text-xs">
+                {t("actions.retry")}
+              </Button>
+            </div>
+          ) : gallery.photos.length === 0 ? (
+            <div className="py-16 flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-6">
+              <Camera className="size-10 text-muted-foreground/50" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">{t("states.emptyTitle")}</p>
+                <p className="text-xs text-muted-foreground">{t("states.emptySubtitle")}</p>
+              </div>
+              {canUpload && (
+                <Button type="button" size="sm" onClick={() => setIsUploadOpen(true)} className="rounded-xl text-xs">
+                  {t("upload.button")}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-5">
+              <GalleryAlbumGrid
+                photos={gallery.photos}
+                layoutMode={gallery.layoutMode}
+                onSelectPhoto={(idx) => setLightboxIndex(idx)}
+                onEditPhoto={(photo) => setEditingPhoto(photo)}
+                onDeletePhoto={(photo) => setDeletingPhoto(photo)}
+              />
+
+              {gallery.hasMore && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={gallery.isLoadingMore}
+                    onClick={gallery.loadMore}
+                    className="rounded-xl text-xs px-6 gap-2"
+                  >
+                    {gallery.isLoadingMore && <Loader2 className="size-3.5 animate-spin" />}
+                    <span>{t("actions.loadMore")}</span>
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Fullscreen Lightbox */}
+      <GalleryLightboxViewer
+        photos={gallery.photos}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(-1)}
+        onIndexChange={setLightboxIndex}
+        onEditPhoto={(photo) => setEditingPhoto(photo)}
+        onDeletePhoto={(photo) => setDeletingPhoto(photo)}
+      />
+
+      {/* Upload Dialog */}
+      <GalleryUploadDialog
+        open={isUploadOpen}
+        onOpenChange={setIsUploadOpen}
+        projects={projects}
+        categories={gallery.categories}
+        defaultProjectId={gallery.projectId}
+        lockedProjectId={lockedProjectId}
+        onUploaded={() => {
+          gallery.reloadAll();
+        }}
+      />
+
+      {/* Edit Metadata Dialog */}
+      <GalleryEditPhotoDialog
+        photo={editingPhoto}
+        categories={gallery.categories}
+        onClose={() => setEditingPhoto(null)}
+        onSave={gallery.updatePhoto}
+      />
+
+      {/* Admin Category Manager */}
+      {isAdmin && (
+        <GalleryCategoryManagerDialog
+          open={isCategoryManagerOpen}
+          onOpenChange={setIsCategoryManagerOpen}
+          onChanged={gallery.refreshTaxonomies}
+        />
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={Boolean(deletingPhoto)} onOpenChange={(open) => !open && setDeletingPhoto(null)}>
+        <DialogContent className="sm:max-w-md rounded-2xl p-5 bg-card border-border">
+          <DialogHeader className="text-start">
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <Trash2 className="size-4 text-destructive" />
+              <span>{t("delete.dialogTitle")}</span>
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-xs text-muted-foreground leading-relaxed text-start">
+            {t("delete.confirmText", { title: deletingPhoto?.title || "" })}
+          </p>
+          <DialogFooter className="flex items-center justify-end gap-2 mt-4">
+            <Button type="button" variant="outline" size="sm" onClick={() => setDeletingPhoto(null)} className="rounded-xl text-xs">
+              {t("actions.cancel")}
+            </Button>
+            <Button type="button" variant="destructive" size="sm" onClick={handleConfirmDelete} className="rounded-xl text-xs">
+              {t("actions.delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

@@ -118,6 +118,7 @@
       "pending": "ESP Approval",
       "projects": "ESP Projects",
       "espExperience": "ESP Experience",
+      "projectGallery": "ESP Gallery",
       "overview": "Overview",
       "phases": "Phases",
       "boards": "Boards",
@@ -685,6 +686,7 @@
       "organization": "ESP Organization",
       "projects": "ESP Projects",
       "espExperience": "ESP Experience",
+      "projectGallery": "ESP Gallery",
       "media": "ESP Media"
     },
     "items": {
@@ -693,6 +695,7 @@
       "datasheetAI": "ESP Datasheet",
       "projects": "ESP Projects",
       "espExperience": "ESP Experience",
+      "projectGallery": "ESP Gallery",
       "tasks": "ESP Tasks",
       "dictionary": "ESP Dictionary",
       "didYouKnow": "ESP Insights",
@@ -749,6 +752,7 @@
       "phonebook": "Direct contacts, managers, and organizational phonebook.",
       "projects": "Define, organize, and track your engineering projects.",
       "espExperience": "Company project experience list, technical specs, and reference documents.",
+      "projectGallery": "Centralized project photo gallery, site progress, and manufacturing documentation.",
       "tasks": "Manage tasks, Kanban boards, and workflow progress.",
       "dictionary": "Engineering terminology, materials, and standards glossary.",
       "didYouKnow": "Engineering facts, empirical formulas, and design standards.",
@@ -3572,6 +3576,97 @@
       "unitLabel": "Unit of Measure",
       "minLevelLabel": "Min Reorder Level",
       "notesLabel": "Storage Notes & Conditions"
+    }
+  },
+  "ProjectGallery": {
+    "pageTitle": "Project Photo Gallery",
+    "pageSubtitle": "Centralized repository of engineering, manufacturing, inspection, and site progress photographs",
+    "nav": {
+      "allPhotos": "All Project Photos",
+      "projectsList": "Projects List"
+    },
+    "toolbar": {
+      "searchPlaceholder": "Search photos by title, description, filename...",
+      "clearSearch": "Clear search",
+      "allProjects": "All Projects",
+      "masonryView": "Masonry View",
+      "gridView": "Grid View",
+      "photosCount": "photos",
+      "tagsLabel": "Tags",
+      "clearTag": "Clear tag",
+      "viewAllProjects": "View All Projects"
+    },
+    "sort": {
+      "newest": "Newest First",
+      "oldest": "Oldest First",
+      "custom": "Custom Order"
+    },
+    "categories": {
+      "all": "All Categories",
+      "manage": "Categories",
+      "manageTitle": "Manage Photo Categories",
+      "nameEn": "Name (English)",
+      "nameFa": "Name (Persian)",
+      "systemBadge": "System",
+      "created": "Category created.",
+      "deleted": "Category deleted.",
+      "loadError": "Failed to load categories.",
+      "createError": "Failed to create category.",
+      "deleteError": "Failed to delete category."
+    },
+    "upload": {
+      "button": "Upload Photos",
+      "dialogTitle": "Upload Project Photographs",
+      "dialogSubtitle": "Select or drag & drop one or multiple images. Thumbnails and previews are generated automatically.",
+      "dropzoneTitle": "Drag & drop images here, or click to browse",
+      "dropzoneHint": "Supports JPG, PNG, WebP, GIF, BMP, TIFF up to 20 MB per file",
+      "selectProject": "Select project",
+      "titlePlaceholder": "Optional photo title (defaults to filename)",
+      "tagsPlaceholder": "e.g. welding, vessel, inspection (comma-separated)",
+      "descriptionPlaceholder": "Optional notes or technical context...",
+      "uploading": "Uploading and processing images...",
+      "submit": "Upload Now",
+      "retryFailed": "Retry Failed",
+      "success": "Photographs uploaded successfully.",
+      "failed": "Failed to upload photographs.",
+      "invalidFileType": "Only valid image files are supported.",
+      "selectProjectError": "Please select a project first.",
+      "selectFilesError": "Please select at least one image."
+    },
+    "edit": {
+      "dialogTitle": "Edit Photo Metadata",
+      "success": "Photo metadata updated.",
+      "failed": "Failed to update photo metadata."
+    },
+    "delete": {
+      "dialogTitle": "Delete Photograph",
+      "confirmText": "Are you sure you want to delete \"{title}\"? This action cannot be undone.",
+      "success": "Photograph deleted.",
+      "failed": "Failed to delete photograph."
+    },
+    "fields": {
+      "project": "Project",
+      "category": "Category",
+      "title": "Title",
+      "captureDate": "Capture Date",
+      "tags": "Tags",
+      "sortOrder": "Sort Order",
+      "description": "Description"
+    },
+    "actions": {
+      "view": "View Fullscreen",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save Changes",
+      "cancel": "Cancel",
+      "add": "Add",
+      "retry": "Retry",
+      "loadMore": "Load More Photos"
+    },
+    "states": {
+      "loading": "Loading project photographs...",
+      "emptyTitle": "No photographs found",
+      "emptySubtitle": "Upload project photos or adjust your search and category filters."
     }
   }
 }
