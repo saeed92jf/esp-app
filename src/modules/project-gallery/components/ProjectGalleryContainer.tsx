@@ -1,7 +1,7 @@
 // src/modules/project-gallery/components/ProjectGalleryContainer.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -63,8 +63,24 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const [editingPhoto, setEditingPhoto] = useState<GalleryPhoto | null>(null);
   const [deletingPhoto, setDeletingPhoto] = useState<GalleryPhoto | null>(null);
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
   const gallery = useProjectGallery({ initialProjectId: lockedProjectId || "" });
+
+  useEffect(() => {
+    const el = loadMoreSentinelRef.current;
+    if (!el || !gallery.hasMore || gallery.isLoading || gallery.isLoadingMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          gallery.loadMore();
+        }
+      },
+      { rootMargin: "320px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [gallery.hasMore, gallery.isLoading, gallery.isLoadingMore, gallery.loadMore]);
 
   useEffect(() => {
     let mounted = true;
@@ -301,18 +317,13 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
               />
 
               {gallery.hasMore && (
-                <div className="flex justify-center pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={gallery.isLoadingMore}
-                    onClick={gallery.loadMore}
-                    className="rounded-xl text-xs px-6 gap-2"
-                  >
-                    {gallery.isLoadingMore && <Loader2 className="size-3.5 animate-spin" />}
-                    <span>{t("actions.loadMore")}</span>
-                  </Button>
+                <div ref={loadMoreSentinelRef} className="flex justify-center py-4">
+                  {gallery.isLoadingMore && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="size-4 animate-spin text-primary" />
+                      <span>{t("states.loading")}</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

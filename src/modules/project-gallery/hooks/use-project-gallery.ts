@@ -19,7 +19,7 @@ interface UseProjectGalleryOptions {
 
 export function useProjectGallery({
   initialProjectId = "",
-  pageSize = 24,
+  pageSize = 30,
 }: UseProjectGalleryOptions = {}) {
   const [projectId, setProjectId] = useState<string>(initialProjectId);
   const [categoryId, setCategoryId] = useState<string>("");
