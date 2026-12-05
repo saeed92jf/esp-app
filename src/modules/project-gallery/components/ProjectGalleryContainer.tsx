@@ -99,11 +99,15 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const activeProject = projects.find((p) => p.id === (lockedProjectId || gallery.projectId));
 
   const handleProjectChange = (nextProjectId: string) => {
-    if (nextProjectId) {
-      router.push(`/projects/${encodeURIComponent(nextProjectId)}/gallery`);
-    } else {
-      router.push(scope === "products" ? "/projects/gallery?scope=products" : "/projects/gallery");
+    if (lockedProjectId) {
+      if (nextProjectId) {
+        router.push(`/projects/${encodeURIComponent(nextProjectId)}/gallery`);
+      } else {
+        router.push("/projects/gallery");
+      }
+      return;
     }
+    gallery.setProjectId(nextProjectId);
   };
 
   const handleConfirmDelete = async () => {
@@ -302,6 +306,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
           ) : (
             <div className="space-y-5">
               <GalleryAlbumGrid
+                scope={galleryScope}
                 photos={gallery.photos}
                 layoutMode={gallery.layoutMode}
                 onSelectPhoto={(idx) => setLightboxIndex(idx)}

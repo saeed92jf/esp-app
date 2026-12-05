@@ -12,21 +12,24 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { formatLocaleNumber } from "@/lib/format-number";
 import { withMediaAuth } from "../services/gallery.service";
 import { BG_TONE_CLASS_MAP, formatFileSize, getFileExtension } from "../utils/photo-metadata";
-import type { GalleryLayoutMode, GalleryPhoto } from "../types/gallery.types";
+import type { GalleryLayoutMode, GalleryPhoto, GalleryScope } from "../types/gallery.types";
 
 type SubjectTone = "bright" | "medium" | "dark";
 
 interface AlbumPhotoItem extends Photo {
   meta: GalleryPhoto;
+  globalIndex: number;
 }
 
 interface GalleryAlbumGridProps {
+  scope?: GalleryScope;
   photos: GalleryPhoto[];
   layoutMode: GalleryLayoutMode;
   onSelectPhoto: (index: number) => void;
@@ -79,6 +82,7 @@ const CUTOUT_BG_BY_TONE: Record<SubjectTone, string> = {
 };
 
 export function GalleryAlbumGrid({
+  scope = "project",
   photos,
   layoutMode,
   onSelectPhoto,
@@ -95,18 +99,59 @@ export function GalleryAlbumGrid({
     setToneMap((prev) => (prev[photoId] === tone ? prev : { ...prev, [photoId]: tone }));
   }, []);
 
-  const albumPhotos: AlbumPhotoItem[] = useMemo(
-    () =>
-      photos.map((p) => ({
+  const toAlbumItems = useCallback(
+    (itemsWithIndex: Array<{ photo: GalleryPhoto; globalIndex: number }>): AlbumPhotoItem[] =>
+      itemsWithIndex.map(({ photo: p, globalIndex }) => ({
         src: withMediaAuth(p.thumb_url),
         width: Math.max(1, p.width),
         height: Math.max(1, p.height),
         alt: p.title,
         title: p.title,
         meta: p,
+        globalIndex,
       })),
-    [photos]
+    []
   );
+
+  const groupedPhotos = useMemo(() => {
+    if (scope !== "project") {
+      return [
+        {
+          key: "__all__",
+          projectCode: "",
+          projectTitle: "",
+          items: photos.map((photo, globalIndex) => ({ photo, globalIndex })),
+        },
+      ];
+    }
+
+    const groupsMap = new Map<
+      string,
+      {
+        key: string;
+        projectCode: string;
+        projectTitle: string;
+        items: Array<{ photo: GalleryPhoto; globalIndex: number }>;
+      }
+    >();
+
+    photos.forEach((photo, globalIndex) => {
+      const key = photo.project_id || "__unassigned__";
+      let group = groupsMap.get(key);
+      if (!group) {
+        group = {
+          key,
+          projectCode: photo.project_code || "",
+          projectTitle: photo.project_title || "",
+          items: [],
+        };
+        groupsMap.set(key, group);
+      }
+      group.items.push({ photo, globalIndex });
+    });
+
+    return Array.from(groupsMap.values());
+  }, [photos, scope]);
 
   const renderPhoto = (
     _props: unknown,
@@ -114,10 +159,7 @@ export function GalleryAlbumGrid({
   ) => {
     const item = context.photo.meta;
     const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
-    const isProductCutout =
-      item.mime_type === "image/png" ||
-      item.category_slug === "manufacturing" ||
-      item.category_slug === "equipment";
+    const isProductCutout = item.scope === "product" && item.mime_type === "image/png";
     const tone = toneMap[item.id] || "medium";
     const bgClass =
       item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
@@ -127,7 +169,7 @@ export function GalleryAlbumGrid({
     return (
       <div
         key={item.id}
-        onClick={() => onSelectPhoto(context.index)}
+        onClick={() => onSelectPhoto(context.photo.globalIndex)}
         className={cn(
           "group relative w-full overflow-hidden rounded-xl border border-border/80 shadow-xs hover:shadow-md hover:border-primary/50 transition-all duration-300 cursor-pointer",
           isProductCutout ? cn(bgClass, "p-3") : "bg-card"
@@ -144,7 +186,7 @@ export function GalleryAlbumGrid({
             if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
           }}
           className={cn(
-            "size-full transition-transform duration-300 group-hover:scale-[1.05]",
+            "size-full block transition-transform duration-300 group-hover:scale-[1.05]",
             isProductCutout ? "object-contain drop-shadow-sm" : "object-cover"
           )}
         />
@@ -152,15 +194,22 @@ export function GalleryAlbumGrid({
         {/* Minimal Hover Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-2">
           <div className="flex items-center justify-between gap-1">
-            <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/55 text-white border-white/15 backdrop-blur-xs">
-              {categoryLabel}
-            </Badge>
-            <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-1 min-w-0">
+              {item.project_code && (
+                <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-primary/85 text-white border-white/15 font-mono shrink-0" dir="ltr">
+                  {item.project_code}
+                </Badge>
+              )}
+              <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/55 text-white border-white/15 backdrop-blur-xs truncate">
+                {categoryLabel}
+              </Badge>
+            </div>
+            <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                onClick={() => onSelectPhoto(context.index)}
+                onClick={() => onSelectPhoto(context.photo.globalIndex)}
                 className="size-6 rounded-md bg-black/45 text-white hover:bg-black/70"
                 title={t("actions.view")}
               >
@@ -204,127 +253,149 @@ export function GalleryAlbumGrid({
     );
   };
 
-  if (layoutMode === "list") {
-    return (
-      <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card overflow-hidden">
-        {photos.map((item, idx) => {
-          const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
-          const isProductCutout =
-            item.mime_type === "image/png" ||
-            item.category_slug === "manufacturing" ||
-            item.category_slug === "equipment";
-          const tone = toneMap[item.id] || "medium";
-          const bgClass =
-            item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
-              ? BG_TONE_CLASS_MAP[item.bg_tone]
-              : CUTOUT_BG_BY_TONE[tone];
-          const ext = getFileExtension(item.original_filename, item.mime_type);
+  const renderGroupContent = (itemsWithIndex: Array<{ photo: GalleryPhoto; globalIndex: number }>) => {
+    if (layoutMode === "list") {
+      return (
+        <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card overflow-hidden">
+          {itemsWithIndex.map(({ photo: item, globalIndex }) => {
+            const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
+            const isProductCutout = item.scope === "product" && item.mime_type === "image/png";
+            const tone = toneMap[item.id] || "medium";
+            const bgClass =
+              item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
+                ? BG_TONE_CLASS_MAP[item.bg_tone]
+                : CUTOUT_BG_BY_TONE[tone];
+            const ext = getFileExtension(item.original_filename, item.mime_type);
 
-          return (
-            <div
-              key={item.id}
-              onClick={() => onSelectPhoto(idx)}
-              className="flex items-center gap-3.5 p-3 hover:bg-muted/35 transition-colors cursor-pointer"
-            >
+            return (
               <div
-                className={cn(
-                  "size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
-                  isProductCutout ? cn(bgClass, "p-2") : "bg-muted/30"
-                )}
+                key={item.id}
+                onClick={() => onSelectPhoto(globalIndex)}
+                className="flex items-center gap-3.5 p-3 hover:bg-muted/35 transition-colors cursor-pointer"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={withMediaAuth(item.thumb_url)}
-                  alt={item.title}
-                  loading="lazy"
-                  decoding="async"
-                  onLoad={(e) => {
-                    if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
-                  }}
-                  className={cn("size-full", isProductCutout ? "object-contain" : "object-cover")}
-                />
-              </div>
-
-              <div className="flex-1 min-w-0 text-start space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{item.title}</p>
-                  <Badge variant="secondary" className="text-[10px] py-0 px-2">
-                    {categoryLabel}
-                  </Badge>
+                <div
+                  className={cn(
+                    "size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
+                    isProductCutout ? cn(bgClass, "p-2") : "bg-muted/30"
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={withMediaAuth(item.thumb_url)}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={(e) => {
+                      if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
+                    }}
+                    className={cn("size-full block", isProductCutout ? "object-contain" : "object-cover")}
+                  />
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground font-mono" dir="ltr">
-                  <span>{ext}</span>
-                  <span>•</span>
-                  <span>{item.width}×{item.height} px</span>
-                  <span>•</span>
-                  <span>{formatFileSize(item.file_size)}</span>
-                  {item.project_title && (
-                    <>
-                      <span>•</span>
-                      <span className="font-sans truncate max-w-[200px]">{item.project_title}</span>
-                    </>
+                <div className="flex-1 min-w-0 text-start space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-xs sm:text-sm font-semibold text-foreground truncate">{item.title}</p>
+                    {item.project_code && (
+                      <Badge variant="outline" className="text-[10px] py-0 px-2 font-mono" dir="ltr">
+                        {item.project_code}
+                      </Badge>
+                    )}
+                    <Badge variant="secondary" className="text-[10px] py-0 px-2">
+                      {categoryLabel}
+                    </Badge>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground font-mono" dir="ltr">
+                    <span>{ext}</span>
+                    <span>•</span>
+                    <span>{item.width}×{item.height} px</span>
+                    <span>•</span>
+                    <span>{formatFileSize(item.file_size)}</span>
+                    {item.project_title && (
+                      <>
+                        <span>•</span>
+                        <span className="font-sans truncate max-w-[240px]">{item.project_title}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => onSelectPhoto(globalIndex)}
+                    className="size-8 rounded-lg"
+                    title={t("actions.view")}
+                  >
+                    <Eye className="size-4" />
+                  </Button>
+                  {item.can_edit && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => onEditPhoto(item)}
+                      className="size-8 rounded-lg"
+                      title={t("actions.edit")}
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                  )}
+                  {item.can_delete && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => onDeletePhoto(item)}
+                      className="size-8 rounded-lg text-muted-foreground hover:text-destructive"
+                      title={t("actions.delete")}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
                   )}
                 </div>
-
-                {item.tags.length > 0 && (
-                  <div className="flex items-center gap-1 flex-wrap">
-                    {item.tags.slice(0, 5).map((tag) => (
-                      <Badge key={tag} variant="outline" className="text-[10px] py-0 px-1.5 text-muted-foreground">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
               </div>
+            );
+          })}
+        </div>
+      );
+    }
 
-              <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => onSelectPhoto(idx)}
-                  className="size-8 rounded-lg"
-                  title={t("actions.view")}
-                >
-                  <Eye className="size-4" />
-                </Button>
-                {item.can_edit && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={() => onEditPhoto(item)}
-                    className="size-8 rounded-lg"
-                    title={t("actions.edit")}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                {item.can_delete && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={() => onDeletePhoto(item)}
-                    className="size-8 rounded-lg text-muted-foreground hover:text-destructive"
-                    title={t("actions.delete")}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
+    const groupAlbumPhotos = toAlbumItems(itemsWithIndex);
 
-  if (layoutMode === "columns") {
+    if (layoutMode === "columns") {
+      return (
+        <ColumnsPhotoAlbum
+          photos={groupAlbumPhotos}
+          columns={(containerWidth) => {
+            if (containerWidth < 480) return 2;
+            if (containerWidth < 768) return 3;
+            if (containerWidth < 1024) return 4;
+            if (containerWidth < 1280) return 5;
+            return 6;
+          }}
+          spacing={10}
+          render={{ photo: renderPhoto }}
+        />
+      );
+    }
+
+    if (layoutMode === "grid") {
+      return (
+        <RowsPhotoAlbum
+          photos={groupAlbumPhotos}
+          targetRowHeight={170}
+          spacing={10}
+          render={{ photo: renderPhoto }}
+        />
+      );
+    }
+
     return (
-      <ColumnsPhotoAlbum
-        photos={albumPhotos}
+      <MasonryPhotoAlbum
+        photos={groupAlbumPhotos}
         columns={(containerWidth) => {
           if (containerWidth < 480) return 2;
           if (containerWidth < 768) return 3;
@@ -336,32 +407,38 @@ export function GalleryAlbumGrid({
         render={{ photo: renderPhoto }}
       />
     );
-  }
+  };
 
-  if (layoutMode === "grid") {
-    return (
-      <RowsPhotoAlbum
-        photos={albumPhotos}
-        targetRowHeight={170}
-        spacing={10}
-        render={{ photo: renderPhoto }}
-      />
-    );
+  if (scope !== "project") {
+    return <>{renderGroupContent(groupedPhotos[0]?.items || [])}</>;
   }
 
   return (
-    <MasonryPhotoAlbum
-      photos={albumPhotos}
-      columns={(containerWidth) => {
-        if (containerWidth < 480) return 2;
-        if (containerWidth < 768) return 3;
-        if (containerWidth < 1024) return 4;
-        if (containerWidth < 1280) return 5;
-        return 6;
-      }}
-      spacing={10}
-      render={{ photo: renderPhoto }}
-    />
+    <div className="space-y-6">
+      {groupedPhotos.map((group) => (
+        <section key={group.key} className="space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/70">
+            <div className="flex items-center gap-2 min-w-0">
+              <FolderKanban className="size-4 text-primary shrink-0" />
+              {group.projectCode && (
+                <Badge variant="default" className="text-[11px] font-mono px-2.5 py-0.5 rounded-lg shrink-0" dir="ltr">
+                  {group.projectCode}
+                </Badge>
+              )}
+              {group.projectTitle && (
+                <h2 className="text-xs sm:text-sm font-semibold text-foreground truncate">
+                  {group.projectTitle}
+                </h2>
+              )}
+            </div>
+            <Badge variant="secondary" className={cn("text-[11px] rounded-lg shrink-0", isRtl && "fa-num")}>
+              {formatLocaleNumber(group.items.length, isRtl)} {t("toolbar.photosCount")}
+            </Badge>
+          </div>
+          {renderGroupContent(group.items)}
+        </section>
+      ))}
+    </div>
   );
 }
 

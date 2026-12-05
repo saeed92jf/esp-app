@@ -285,7 +285,7 @@ export function GalleryUploadDialog({
                     <SelectContent>
                       {projects.map((p) => (
                         <SelectItem key={p.id} value={p.id} className="text-xs">
-                          {p.name}
+                          {p.espNumber ? `${p.espNumber} — ${p.name}` : p.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

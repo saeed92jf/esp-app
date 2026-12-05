@@ -47,9 +47,8 @@ export function GalleryLightboxViewer({
         const category = isRtl ? p.category_name_fa : p.category_name_en;
         const ext = getFileExtension(p.original_filename, p.mime_type);
         const techMeta = `${p.width}×${p.height} px • ${ext} • ${formatFileSize(p.file_size)}`;
-        const metaLine = [p.project_title, category, techMeta].filter(Boolean).join(" • ");
-        const tagsLine = p.tags.length > 0 ? p.tags.map((tag) => `#${tag}`).join(" ") : "";
-        const desc = [metaLine, tagsLine, p.description].filter(Boolean).join("\n");
+        const metaLine = [p.project_code, p.project_title, category, techMeta].filter(Boolean).join(" • ");
+        const desc = [metaLine, p.description].filter(Boolean).join("\n");
         return {
           src: withMediaAuth(p.preview_url),
           width: p.width,

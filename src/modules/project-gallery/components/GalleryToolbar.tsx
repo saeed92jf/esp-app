@@ -129,7 +129,7 @@ export function GalleryToolbar({
               </SelectItem>
               {projects.map((proj) => (
                 <SelectItem key={proj.id} value={proj.id} className="text-xs">
-                  {proj.name}
+                  {proj.espNumber ? `${proj.espNumber} — ${proj.name}` : proj.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -225,7 +225,40 @@ export function GalleryToolbar({
         </div>
       </div>
 
-      {/* Row 2: Category Filter Pills */}
+      {/* Row 2: Project Number Filter Pills (Projects scope only) */}
+      {scope === "project" && !lockedProjectId && projects.length > 0 && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <Button
+            type="button"
+            variant={projectId === "" ? "default" : "outline"}
+            size="xs"
+            onClick={() => onProjectChange("")}
+            className="h-7 rounded-full px-3 text-xs"
+          >
+            {t("toolbar.allProjects")}
+          </Button>
+          {projects.map((proj) => {
+            const active = projectId === proj.id;
+            const codeLabel = proj.espNumber || proj.name;
+            return (
+              <Button
+                key={proj.id}
+                type="button"
+                variant={active ? "default" : "outline"}
+                size="xs"
+                onClick={() => onProjectChange(active ? "" : proj.id)}
+                title={proj.name}
+                className="h-7 rounded-full px-3 text-xs font-mono"
+                dir="ltr"
+              >
+                {codeLabel}
+              </Button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Row 3: Category Filter Pills */}
       <div className="flex items-center gap-1.5 flex-wrap">
         <Button
           type="button"
@@ -257,44 +290,6 @@ export function GalleryToolbar({
           );
         })}
       </div>
-
-      {/* Row 3: Tag Filter Pills (when tags exist) */}
-      {tags.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-medium text-muted-foreground me-1">
-            {t("toolbar.tagsLabel")}:
-          </span>
-          {selectedTag && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => onTagChange("")}
-              className="h-6 rounded-full px-2 text-[11px] text-muted-foreground"
-            >
-              {t("toolbar.clearTag")}
-            </Button>
-          )}
-          {tags.slice(0, 15).map((tag) => {
-            const active = selectedTag.toLowerCase() === tag.name.toLowerCase();
-            return (
-              <Button
-                key={tag.id}
-                type="button"
-                variant={active ? "secondary" : "ghost"}
-                size="xs"
-                onClick={() => onTagChange(active ? "" : tag.name)}
-                className={cn(
-                  "h-6 rounded-full px-2.5 text-[11px] border",
-                  active ? "border-primary/40 text-primary bg-primary/10" : "border-border/60 text-muted-foreground"
-                )}
-              >
-                #{tag.name}
-              </Button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }
