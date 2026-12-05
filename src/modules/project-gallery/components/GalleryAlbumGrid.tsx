@@ -9,6 +9,7 @@ import "react-photo-album/rows.css";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { withMediaAuth } from "../services/gallery.service";
 import type { GalleryLayoutMode, GalleryPhoto } from "../types/gallery.types";
 
@@ -54,12 +55,21 @@ export function GalleryAlbumGrid({
   ) => {
     const item = context.photo.meta;
     const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
+    const isProductCutout =
+      item.mime_type === "image/png" ||
+      item.category_slug === "manufacturing" ||
+      item.category_slug === "equipment";
 
     return (
       <div
         key={item.id}
         onClick={() => onSelectPhoto(context.index)}
-        className="group relative w-full overflow-hidden rounded-xl bg-muted/40 border border-border/50 cursor-pointer"
+        className={cn(
+          "group relative w-full overflow-hidden rounded-2xl border border-border/80 shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-200 cursor-pointer",
+          isProductCutout
+            ? "bg-gradient-to-br from-white via-slate-50 to-slate-100/90 dark:from-slate-800/90 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-5"
+            : "bg-card"
+        )}
         style={{ aspectRatio: `${context.photo.width} / ${context.photo.height}` }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -68,7 +78,10 @@ export function GalleryAlbumGrid({
           alt={item.title}
           loading="lazy"
           decoding="async"
-          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className={cn(
+            "size-full transition-transform duration-300 group-hover:scale-[1.04]",
+            isProductCutout ? "object-contain drop-shadow-sm" : "object-cover"
+          )}
         />
 
         {/* Minimal Hover Overlay */}
