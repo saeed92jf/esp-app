@@ -42,9 +42,14 @@ async function parseError(res: Response): Promise<never> {
 }
 
 class ProjectGalleryService {
-  async listCategories(includeInactive = false, scope: GalleryScope = "project"): Promise<GalleryCategory[]> {
+  async listCategories(
+    includeInactive = false,
+    scope: GalleryScope = "project",
+    signal?: AbortSignal
+  ): Promise<GalleryCategory[]> {
     const res = await fetch(`${BASE_URL}/categories?scope=${scope}&include_inactive=${includeInactive}`, {
       headers: authHeaders({ Accept: "application/json" }),
+      signal,
     });
     if (!res.ok) await parseError(res);
     return res.json();
@@ -88,16 +93,19 @@ class ProjectGalleryService {
     return res.json();
   }
 
-  async listPhotos(params: {
-    scope?: GalleryScope;
-    project_id?: string;
-    category_id?: string;
-    tag?: string;
-    search?: string;
-    sort_by?: GallerySortBy;
-    page?: number;
-    page_size?: number;
-  }): Promise<GalleryPhotoListResponse> {
+  async listPhotos(
+    params: {
+      scope?: GalleryScope;
+      project_id?: string;
+      category_id?: string;
+      tag?: string;
+      search?: string;
+      sort_by?: GallerySortBy;
+      page?: number;
+      page_size?: number;
+    },
+    signal?: AbortSignal
+  ): Promise<GalleryPhotoListResponse> {
     const sp = new URLSearchParams();
     sp.set("scope", params.scope || "project");
     if (params.project_id) sp.set("project_id", params.project_id);
@@ -110,6 +118,7 @@ class ProjectGalleryService {
 
     const res = await fetch(`${BASE_URL}/photos?${sp.toString()}`, {
       headers: authHeaders({ Accept: "application/json" }),
+      signal,
     });
     if (!res.ok) await parseError(res);
     return res.json();

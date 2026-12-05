@@ -1,17 +1,21 @@
 // src/modules/project-gallery/hooks/use-project-gallery.ts
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { projectGalleryService } from "../services/gallery.service";
 import type {
   GalleryCategory,
   GalleryLayoutMode,
   GalleryPhoto,
+  GalleryPhotoListResponse,
   GalleryPhotoUpdateInput,
   GalleryScope,
   GallerySortBy,
   GalleryTag,
 } from "../types/gallery.types";
+
+const photosCache = new Map<string, GalleryPhotoListResponse>();
+const categoriesCache = new Map<GalleryScope, GalleryCategory[]>();
 
 interface UseProjectGalleryOptions {
   scope?: GalleryScope;
@@ -37,11 +41,18 @@ export function useProjectGallery({
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isFiltering, setIsFiltering] = useState<boolean>(false);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [categories, setCategories] = useState<GalleryCategory[]>([]);
-  const [tags, setTags] = useState<GalleryTag[]>([]);
+  const [categories, setCategories] = useState<GalleryCategory[]>(() => categoriesCache.get(scope) || []);
+  const [tags] = useState<GalleryTag[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+  const hasPhotosRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    hasPhotosRef.current = photos.length > 0;
+  }, [photos.length]);
 
   useEffect(() => {
     setProjectId(initialProjectId);
@@ -66,38 +77,78 @@ export function useProjectGallery({
 
   const refreshTaxonomies = useCallback(async () => {
     try {
-      const [cats, tagList] = await Promise.all([
-        projectGalleryService.listCategories(false, scope),
-        projectGalleryService.listTags(scope === "project" ? projectId || undefined : undefined, scope),
-      ]);
+      const cachedCats = categoriesCache.get(scope);
+      if (cachedCats) {
+        setCategories(cachedCats);
+      }
+      const cats = await projectGalleryService.listCategories(false, scope);
+      categoriesCache.set(scope, cats);
       setCategories(cats);
-      setTags(tagList);
     } catch {
       // ignore taxonomy errors when unauthenticated
     }
-  }, [projectId, scope]);
+  }, [scope]);
 
   const fetchPhotos = useCallback(
-    async (targetPage = 1, append = false) => {
-      if (append) {
-        setIsLoadingMore(true);
-      } else {
-        setIsLoading(true);
-      }
-      setError(null);
+    async (targetPage = 1, append = false, bypassCache = false) => {
+      const queryParams = {
+        scope,
+        project_id: scope === "project" ? projectId || undefined : undefined,
+        category_id: categoryId || undefined,
+        tag: selectedTag || undefined,
+        search: debouncedSearch || undefined,
+        sort_by: sortBy,
+        page: targetPage,
+        page_size: pageSize,
+      };
+      const cacheKey = JSON.stringify(queryParams);
 
+      if (!append) {
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+
+        const cached = !bypassCache ? photosCache.get(cacheKey) : undefined;
+        if (cached) {
+          setPhotos(cached.items);
+          setTotal(cached.total);
+          setPage(cached.page);
+          setHasMore(cached.has_more);
+          setIsLoading(false);
+          setIsFiltering(true);
+        } else if (hasPhotosRef.current) {
+          setIsFiltering(true);
+        } else {
+          setIsLoading(true);
+        }
+
+        setError(null);
+        try {
+          const res = await projectGalleryService.listPhotos(queryParams, controller.signal);
+          if (controller.signal.aborted) return;
+          photosCache.set(cacheKey, res);
+          setPhotos(res.items);
+          setTotal(res.total);
+          setPage(res.page);
+          setHasMore(res.has_more);
+        } catch (err: unknown) {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          const message = err instanceof Error ? err.message : "Failed to load project photos";
+          setError(message);
+        } finally {
+          if (!controller.signal.aborted) {
+            setIsLoading(false);
+            setIsFiltering(false);
+          }
+        }
+        return;
+      }
+
+      setIsLoadingMore(true);
+      setError(null);
       try {
-        const res = await projectGalleryService.listPhotos({
-          scope,
-          project_id: scope === "project" ? projectId || undefined : undefined,
-          category_id: categoryId || undefined,
-          tag: selectedTag || undefined,
-          search: debouncedSearch || undefined,
-          sort_by: sortBy,
-          page: targetPage,
-          page_size: pageSize,
-        });
-        setPhotos((prev) => (append ? [...prev, ...res.items] : res.items));
+        const res = await projectGalleryService.listPhotos(queryParams);
+        setPhotos((prev) => [...prev, ...res.items]);
         setTotal(res.total);
         setPage(res.page);
         setHasMore(res.has_more);
@@ -105,7 +156,6 @@ export function useProjectGallery({
         const message = err instanceof Error ? err.message : "Failed to load project photos";
         setError(message);
       } finally {
-        setIsLoading(false);
         setIsLoadingMore(false);
       }
     },
@@ -118,6 +168,9 @@ export function useProjectGallery({
 
   useEffect(() => {
     fetchPhotos(1, false);
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [fetchPhotos]);
 
   const loadMore = useCallback(() => {
@@ -126,12 +179,16 @@ export function useProjectGallery({
   }, [hasMore, isLoadingMore, page, fetchPhotos]);
 
   const reloadAll = useCallback(async () => {
-    await Promise.all([fetchPhotos(1, false), refreshTaxonomies()]);
+    photosCache.clear();
+    categoriesCache.clear();
+    await Promise.all([fetchPhotos(1, false, true), refreshTaxonomies()]);
   }, [fetchPhotos, refreshTaxonomies]);
 
   const updatePhoto = useCallback(
     async (photoId: string, input: GalleryPhotoUpdateInput): Promise<GalleryPhoto> => {
       const updated = await projectGalleryService.updatePhoto(photoId, input);
+      photosCache.clear();
+      categoriesCache.clear();
       setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
       refreshTaxonomies();
       return updated;
@@ -142,6 +199,8 @@ export function useProjectGallery({
   const deletePhoto = useCallback(
     async (photoId: string): Promise<void> => {
       await projectGalleryService.deletePhoto(photoId);
+      photosCache.clear();
+      categoriesCache.clear();
       setPhotos((prev) => prev.filter((p) => p.id !== photoId));
       setTotal((prev) => Math.max(0, prev - 1));
       refreshTaxonomies();
@@ -166,6 +225,7 @@ export function useProjectGallery({
     total,
     hasMore,
     isLoading,
+    isFiltering,
     isLoadingMore,
     error,
     categories,

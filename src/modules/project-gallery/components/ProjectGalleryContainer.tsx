@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -277,12 +278,35 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
           />
 
           {/* Content Area */}
-          {gallery.isLoading ? (
-            <div className="py-20 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-              <Loader2 className="size-7 animate-spin text-primary" />
-              <span className="text-xs">{t("states.loading")}</span>
+          {gallery.isLoading && gallery.photos.length === 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5">
+              {[
+                "aspect-[4/3]",
+                "aspect-[3/4]",
+                "aspect-square",
+                "aspect-[16/10]",
+                "aspect-[3/4]",
+                "aspect-[4/3]",
+                "aspect-square",
+                "aspect-[4/3]",
+                "aspect-[3/4]",
+                "aspect-[16/10]",
+                "aspect-square",
+                "aspect-[4/3]",
+              ].map((ratio, idx) => (
+                <div
+                  key={idx}
+                  className={cn(
+                    "relative w-full rounded-xl overflow-hidden border border-border/60 bg-muted/40 flex items-center justify-center",
+                    ratio
+                  )}
+                >
+                  <Skeleton className="absolute inset-0 rounded-none" />
+                  <Camera className="size-5 text-muted-foreground/30 relative z-10 animate-pulse" />
+                </div>
+              ))}
             </div>
-          ) : gallery.error ? (
+          ) : gallery.error && gallery.photos.length === 0 ? (
             <div className="py-16 flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-6">
               <AlertCircle className="size-8 text-destructive" />
               <p className="text-xs text-muted-foreground">{gallery.error}</p>
@@ -304,15 +328,22 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
               )}
             </div>
           ) : (
-            <div className="space-y-5">
-              <GalleryAlbumGrid
-                scope={galleryScope}
-                photos={gallery.photos}
-                layoutMode={gallery.layoutMode}
-                onSelectPhoto={(idx) => setLightboxIndex(idx)}
-                onEditPhoto={(photo) => setEditingPhoto(photo)}
-                onDeletePhoto={(photo) => setDeletingPhoto(photo)}
-              />
+            <div className="space-y-4">
+              {gallery.isFiltering && (
+                <div className="h-0.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-full w-1/3 rounded-full bg-primary animate-pulse" />
+                </div>
+              )}
+              <div className={cn("transition-opacity duration-150", gallery.isFiltering && "opacity-75")}>
+                <GalleryAlbumGrid
+                  scope={galleryScope}
+                  photos={gallery.photos}
+                  layoutMode={gallery.layoutMode}
+                  onSelectPhoto={(idx) => setLightboxIndex(idx)}
+                  onEditPhoto={(photo) => setEditingPhoto(photo)}
+                  onDeletePhoto={(photo) => setDeletingPhoto(photo)}
+                />
+              </div>
 
               {gallery.hasMore && (
                 <div ref={loadMoreSentinelRef} className="flex justify-center py-4">

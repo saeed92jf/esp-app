@@ -12,9 +12,10 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
+import { Camera, Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { withMediaAuth } from "../services/gallery.service";
@@ -93,11 +94,22 @@ export function GalleryAlbumGrid({
   const isRtl = locale === "fa";
   const t = useTranslations("ProjectGallery");
   const [toneMap, setToneMap] = useState<Record<string, SubjectTone>>({});
+  const [loadedIds, setLoadedIds] = useState<Record<string, boolean>>({});
 
-  const handleImageLoad = useCallback((photoId: string, img: HTMLImageElement) => {
-    const tone = detectSubjectTone(img);
-    setToneMap((prev) => (prev[photoId] === tone ? prev : { ...prev, [photoId]: tone }));
+  const markLoaded = useCallback((photoId: string) => {
+    setLoadedIds((prev) => (prev[photoId] ? prev : { ...prev, [photoId]: true }));
   }, []);
+
+  const handleImageLoad = useCallback(
+    (photoId: string, img: HTMLImageElement, isCutout: boolean) => {
+      markLoaded(photoId);
+      if (isCutout) {
+        const tone = detectSubjectTone(img);
+        setToneMap((prev) => (prev[photoId] === tone ? prev : { ...prev, [photoId]: tone }));
+      }
+    },
+    [markLoaded]
+  );
 
   const toAlbumItems = useCallback(
     (itemsWithIndex: Array<{ photo: GalleryPhoto; globalIndex: number }>): AlbumPhotoItem[] =>
@@ -166,6 +178,9 @@ export function GalleryAlbumGrid({
         ? BG_TONE_CLASS_MAP[item.bg_tone]
         : CUTOUT_BG_BY_TONE[tone];
 
+    const isLoaded = Boolean(loadedIds[item.id]);
+    const isPriority = context.photo.globalIndex < 12;
+
     return (
       <div
         key={item.id}
@@ -176,18 +191,30 @@ export function GalleryAlbumGrid({
         )}
         style={{ aspectRatio: `${context.photo.width} / ${context.photo.height}` }}
       >
+        {!isLoaded && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-muted/65 pointer-events-none">
+            <Skeleton className="absolute inset-0 rounded-none" />
+            <Camera className="size-5 text-muted-foreground/35 relative z-10 animate-pulse" />
+          </div>
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          ref={(el) => {
+            if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
+              handleImageLoad(item.id, el, isProductCutout);
+            }
+          }}
           src={context.photo.src}
           alt={item.title}
-          loading="lazy"
+          loading={isPriority ? "eager" : "lazy"}
+          fetchPriority={isPriority ? "high" : "auto"}
           decoding="async"
-          onLoad={(e) => {
-            if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
-          }}
+          onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
+          onError={() => markLoaded(item.id)}
           className={cn(
-            "size-full block transition-transform duration-300 group-hover:scale-[1.05]",
-            isProductCutout ? "object-contain drop-shadow-sm" : "object-cover"
+            "size-full block transition-all duration-300 group-hover:scale-[1.05]",
+            isProductCutout ? "object-contain drop-shadow-sm" : "object-cover",
+            isLoaded ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
           )}
         />
 
@@ -275,20 +302,31 @@ export function GalleryAlbumGrid({
               >
                 <div
                   className={cn(
-                    "size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
+                    "relative size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
                     isProductCutout ? cn(bgClass, "p-2") : "bg-muted/30"
                   )}
                 >
+                  {!loadedIds[item.id] && (
+                    <Skeleton className="absolute inset-0 rounded-none" />
+                  )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    ref={(el) => {
+                      if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
+                        handleImageLoad(item.id, el, isProductCutout);
+                      }
+                    }}
                     src={withMediaAuth(item.thumb_url)}
                     alt={item.title}
-                    loading="lazy"
+                    loading={globalIndex < 12 ? "eager" : "lazy"}
                     decoding="async"
-                    onLoad={(e) => {
-                      if (isProductCutout) handleImageLoad(item.id, e.currentTarget);
-                    }}
-                    className={cn("size-full block", isProductCutout ? "object-contain" : "object-cover")}
+                    onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
+                    onError={() => markLoaded(item.id)}
+                    className={cn(
+                      "size-full block transition-opacity duration-200",
+                      isProductCutout ? "object-contain" : "object-cover",
+                      loadedIds[item.id] ? "opacity-100" : "opacity-0"
+                    )}
                   />
                 </div>
 
