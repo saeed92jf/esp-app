@@ -363,7 +363,7 @@ export function GalleryUploadDialog({
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t border-border/70 bg-muted/10 flex items-center justify-between gap-2">
+          <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/70 bg-muted/10 flex items-center justify-between gap-2">
             {failedItems.length > 0 && !isUploading ? (
               <Button
                 type="button"

@@ -23,6 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { BG_TONE_OPTIONS } from "../utils/photo-metadata";
 import type { GalleryCategory, GalleryPhoto, GalleryPhotoUpdateInput } from "../types/gallery.types";
 
 interface GalleryEditPhotoDialogProps {
@@ -48,6 +50,7 @@ export function GalleryEditPhotoDialog({
   const [tagsRaw, setTagsRaw] = useState("");
   const [captureDate, setCaptureDate] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
+  const [bgTone, setBgTone] = useState("auto");
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -58,6 +61,7 @@ export function GalleryEditPhotoDialog({
       setTagsRaw(photo.tags.join(", "));
       setCaptureDate(photo.capture_date ? photo.capture_date.slice(0, 10) : "");
       setSortOrder(String(photo.sort_order ?? 0));
+      setBgTone(photo.bg_tone || "auto");
     }
   }, [photo]);
 
@@ -78,6 +82,7 @@ export function GalleryEditPhotoDialog({
         tags: parsedTags,
         capture_date: captureDate ? `${captureDate}T00:00:00Z` : null,
         sort_order: Number(sortOrder) || 0,
+        bg_tone: bgTone === "auto" ? "" : bgTone,
       });
       toast.success(t("edit.success"));
       onClose();
@@ -152,6 +157,31 @@ export function GalleryEditPhotoDialog({
             </div>
 
             <div className="space-y-1.5">
+              <Label className="text-xs font-medium">{t("fields.cardBackground")}</Label>
+              <div className="flex items-center gap-2 flex-wrap">
+                {BG_TONE_OPTIONS.map((opt) => {
+                  const active = bgTone === opt.id;
+                  return (
+                    <Button
+                      key={opt.id}
+                      type="button"
+                      variant={active ? "default" : "outline"}
+                      size="xs"
+                      onClick={() => setBgTone(opt.id)}
+                      className={cn(
+                        "h-8 px-2.5 rounded-xl text-[11px] gap-1.5",
+                        active && "ring-2 ring-primary/30"
+                      )}
+                    >
+                      <span className={cn("size-3.5 rounded-full border border-border/80 shrink-0", opt.swatchClass)} />
+                      <span>{t(`bgTones.${opt.labelKey}`)}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
               <Label className="text-xs font-medium">{t("fields.description")}</Label>
               <Textarea
                 value={description}
@@ -162,7 +192,7 @@ export function GalleryEditPhotoDialog({
             </div>
           </div>
 
-          <DialogFooter className="p-4 border-t border-border/70 bg-muted/10 flex items-center justify-end gap-2">
+          <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/70 bg-muted/10 flex items-center justify-end gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
               {t("actions.cancel")}
             </Button>

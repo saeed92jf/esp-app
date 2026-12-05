@@ -63,6 +63,7 @@ export interface GalleryPhoto {
   width: number;
   height: number;
   sort_order: number;
+  bg_tone?: string | null;
   thumb_url: string;
   preview_url: string;
   original_url: string;
@@ -85,6 +86,7 @@ export interface GalleryPhotoUpdateInput {
   tags?: string[];
   capture_date?: string | null;
   sort_order?: number;
+  bg_tone?: string | null;
 }
 
 export interface GalleryUploadBatchInput {

@@ -3657,7 +3657,17 @@
       "captureDate": "Capture Date",
       "tags": "Tags",
       "sortOrder": "Sort Order",
+      "cardBackground": "Card Background",
       "description": "Description"
+    },
+    "bgTones": {
+      "auto": "Auto",
+      "lightWhite": "Light White",
+      "lightSlate": "Light Gray",
+      "lightSky": "Light Ice",
+      "darkSlate": "Dark Slate",
+      "darkCharcoal": "Dark Charcoal",
+      "darkObsidian": "Deep Black"
     },
     "actions": {
       "view": "View Fullscreen",

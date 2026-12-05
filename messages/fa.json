@@ -3655,7 +3655,17 @@
       "captureDate": "تاریخ ثبت عکس",
       "tags": "تگ‌ها",
       "sortOrder": "ترتیب نمایش",
+      "cardBackground": "رنگ پس‌زمینه کارت",
       "description": "توضیحات"
+    },
+    "bgTones": {
+      "auto": "تشخیص خودکار",
+      "lightWhite": "سفید روشن",
+      "lightSlate": "طوسی روشن",
+      "lightSky": "آبی یخی",
+      "darkSlate": "سرمه‌ای تیره",
+      "darkCharcoal": "ذغالی تیره",
+      "darkObsidian": "مشکی عمیق"
     },
     "actions": {
       "view": "نمایش تمام‌صفحه",

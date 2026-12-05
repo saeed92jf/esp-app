@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { withMediaAuth } from "../services/gallery.service";
-import { formatFileSize, getFileExtension } from "../utils/photo-metadata";
+import { BG_TONE_CLASS_MAP, formatFileSize, getFileExtension } from "../utils/photo-metadata";
 import type { GalleryLayoutMode, GalleryPhoto } from "../types/gallery.types";
 
 type SubjectTone = "bright" | "medium" | "dark";
@@ -119,6 +119,10 @@ export function GalleryAlbumGrid({
       item.category_slug === "manufacturing" ||
       item.category_slug === "equipment";
     const tone = toneMap[item.id] || "medium";
+    const bgClass =
+      item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
+        ? BG_TONE_CLASS_MAP[item.bg_tone]
+        : CUTOUT_BG_BY_TONE[tone];
 
     return (
       <div
@@ -126,7 +130,7 @@ export function GalleryAlbumGrid({
         onClick={() => onSelectPhoto(context.index)}
         className={cn(
           "group relative w-full overflow-hidden rounded-xl border border-border/80 shadow-xs hover:shadow-md hover:border-primary/50 transition-all duration-300 cursor-pointer",
-          isProductCutout ? cn(CUTOUT_BG_BY_TONE[tone], "p-3") : "bg-card"
+          isProductCutout ? cn(bgClass, "p-3") : "bg-card"
         )}
         style={{ aspectRatio: `${context.photo.width} / ${context.photo.height}` }}
       >
@@ -210,6 +214,10 @@ export function GalleryAlbumGrid({
             item.category_slug === "manufacturing" ||
             item.category_slug === "equipment";
           const tone = toneMap[item.id] || "medium";
+          const bgClass =
+            item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
+              ? BG_TONE_CLASS_MAP[item.bg_tone]
+              : CUTOUT_BG_BY_TONE[tone];
           const ext = getFileExtension(item.original_filename, item.mime_type);
 
           return (
@@ -221,7 +229,7 @@ export function GalleryAlbumGrid({
               <div
                 className={cn(
                   "size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
-                  isProductCutout ? cn(CUTOUT_BG_BY_TONE[tone], "p-2") : "bg-muted/30"
+                  isProductCutout ? cn(bgClass, "p-2") : "bg-muted/30"
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
