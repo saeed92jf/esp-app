@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # Euroslot Pars - Professional Production Deployment Pipeline
 # Zero-Downtime Deployment with Automated Pre-Flight Quality Gate & Data Backup
 # ==============================================================================
@@ -45,10 +45,10 @@ if ($LASTEXITCODE -ne 0) {
     git -C "$prodRoot\esp-app" pull origin master
 }
 
-git -C "$prodRoot\ESP-Web-Backend" pull dev main
+git -C "$prodRoot\esp-core-api" pull dev main
 if ($LASTEXITCODE -ne 0) {
     Write-Host "  Pull from dev remote failed, fetching origin..." -ForegroundColor Yellow
-    git -C "$prodRoot\ESP-Web-Backend" pull origin main
+    git -C "$prodRoot\esp-core-api" pull origin main
 }
 
 # Sync project public documentation if any new files were added

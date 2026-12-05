@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const LIVE_DATA_PATH = "C:\\ESP_DATA\\live\\data\\admin_users.json";
-const BACKEND_DATA_PATH = path.resolve(process.cwd(), "../ESP-Web-Backend/app/data/admin_users.json");
+const BACKEND_DATA_PATH = path.resolve(process.cwd(), "../esp-core-api/app/data/admin_users.json");
 
 function readDiskUsers(): User[] {
   // 1. Try Live Production Path

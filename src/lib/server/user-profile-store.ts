@@ -12,9 +12,9 @@ declare global {
 }
 
 const LIVE_PROFILES_PATH = "C:\\ESP_DATA\\live\\data\\user_profiles.json";
-const BACKEND_PROFILES_PATH = path.resolve(process.cwd(), "../ESP-Web-Backend/app/data/user_profiles.json");
+const BACKEND_PROFILES_PATH = path.resolve(process.cwd(), "../esp-core-api/app/data/user_profiles.json");
 const LIVE_ADMIN_USERS_PATH = "C:\\ESP_DATA\\live\\data\\admin_users.json";
-const BACKEND_ADMIN_USERS_PATH = path.resolve(process.cwd(), "../ESP-Web-Backend/app/data/admin_users.json");
+const BACKEND_ADMIN_USERS_PATH = path.resolve(process.cwd(), "../esp-core-api/app/data/admin_users.json");
 
 function resolveProfilesPath(): string {
   if (fs.existsSync(LIVE_PROFILES_PATH)) return LIVE_PROFILES_PATH;

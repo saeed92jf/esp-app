@@ -102,13 +102,13 @@ export async function GET(req: NextRequest) {
     const possibleUserPaths = [
       process.env.ADMIN_USERS_FILE || "",
       "C:\\ESP_DATA\\live\\data\\admin_users.json",
-      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "admin_users.json"),
+      path.join(process.cwd(), "..", "esp-core-api", "app", "data", "admin_users.json"),
     ].filter(Boolean);
 
     const possibleProfilePaths = [
       process.env.USER_PROFILES_FILE || "",
       "C:\\ESP_DATA\\live\\data\\user_profiles.json",
-      path.join(process.cwd(), "..", "ESP-Web-Backend", "app", "data", "user_profiles.json"),
+      path.join(process.cwd(), "..", "esp-core-api", "app", "data", "user_profiles.json"),
     ].filter(Boolean);
 
     if (!loadedFromBackend) {

@@ -263,7 +263,7 @@ for c, cnt in category_stats.items():
 
 output_paths = [
     r"C:\ESP_DATA\live\data\warehouse_items.json",
-    r"c:\Users\s.jalili\Repositories\ESP-Web-Backend\app\data\warehouse_items.json",
+    r"c:\Users\s.jalili\Repositories\esp-core-api\app\data\warehouse_items.json",
     r"c:\Users\s.jalili\Repositories\esp-app\src\data\mock\warehouse_items.json",
 ]
 

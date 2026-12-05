@@ -157,7 +157,7 @@ function getDataDir(): string {
   if (fs.existsSync(persistentProdDir)) {
     return persistentProdDir;
   }
-  const backendDataDir = path.resolve(process.cwd(), "..", "ESP-Web-Backend", "app", "data");
+  const backendDataDir = path.resolve(process.cwd(), "..", "esp-core-api", "app", "data");
   if (fs.existsSync(backendDataDir)) {
     return backendDataDir;
   }

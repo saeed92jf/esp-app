@@ -13,7 +13,7 @@ $prodRoot = "C:\ESP_PRODUCTION"
 
 Write-Host "Reverting production git commits to HEAD~1..." -ForegroundColor Yellow
 git -C "$prodRoot\esp-app" reset --hard HEAD~1
-git -C "$prodRoot\ESP-Web-Backend" reset --hard HEAD~1
+git -C "$prodRoot\esp-core-api" reset --hard HEAD~1
 
 Write-Host "Rebuilding frontend..." -ForegroundColor Yellow
 Set-Location "$prodRoot\esp-app"
