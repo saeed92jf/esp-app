@@ -7,41 +7,44 @@ import {
   getServerAdminRequests,
   createServerAdminRequest,
 } from "@/lib/server/admin-store";
-
-function normalizeAsciiDigits(value: string): string {
-  return value
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
-}
+import { companyEmailRe, normalizeDigits } from "@/lib/validations/auth";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const rawIdent = normalizeAsciiDigits(
-      String(body?.identifier || body?.email || body?.username || "")
+    const rawEmail = normalizeDigits(
+      String(body?.email || body?.identifier || "")
     )
       .trim()
       .toLowerCase();
 
-    if (!rawIdent) {
+    if (!rawEmail) {
       return NextResponse.json(
-        { error_code: "VALIDATION_ERROR", message: "ایمیل یا نام کاربری متقاضی الزامی است." },
+        {
+          error_code: "CORPORATE_EMAIL_REQUIRED",
+          message:
+            "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است.",
+        },
         { status: 422 }
       );
     }
 
-    const isEmail = rawIdent.includes("@");
-    if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawIdent)) {
-      return NextResponse.json(
-        { error_code: "VALIDATION_ERROR", message: "فرمت ایمیل وارد شده نامعتبر است." },
-        { status: 422 }
-      );
-    }
-    if (!isEmail && !/^[a-zA-Z0-9._-]{3,50}$/.test(rawIdent)) {
+    if (!rawEmail.includes("@") || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
       return NextResponse.json(
         {
           error_code: "VALIDATION_ERROR",
-          message: "نام کاربری باید حداقل ۳ کاراکتر و شامل حروف انگلیسی، عدد، نقطه یا خط تیره باشد.",
+          message: "فرمت ایمیل وارد شده نامعتبر است؛ لطفاً ایمیل شرکتی معتبر وارد کنید.",
+        },
+        { status: 422 }
+      );
+    }
+
+    if (!companyEmailRe.test(rawEmail)) {
+      return NextResponse.json(
+        {
+          error_code: "CORPORATE_EMAIL_REQUIRED",
+          message:
+            "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است؛ پس از تأیید مدیر، رمز عبور و اطلاعات ورود به همین نشانی ایمیل می‌شود.",
         },
         { status: 422 }
       );
@@ -91,10 +94,11 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Resilient fallback when backend service is unreachable
-    const username = isEmail
-      ? String(body?.username || rawIdent.split("@")[0]).trim().toLowerCase()
-      : rawIdent;
-    const email = isEmail ? rawIdent : `${username}@euroslotpars.com`;
+    const email = rawEmail;
+    const username = String(body?.username || rawEmail.split("@")[0])
+      .trim()
+      .toLowerCase();
+    const isNpceram = email.endsWith("@npceram.com");
 
     const { data: users } = getServerAdminUsers();
     const existingUser = users.find(
@@ -151,8 +155,8 @@ export async function POST(req: NextRequest) {
       jobTitle: body?.jobTitle || "کارشناس",
       workLocation: body?.workLocation || "factory",
       contractType: body?.contractType || "تمام وقت",
-      company: "یورواسلات پارس",
-      companyId: "esp",
+      company: isNpceram ? "نوین پژوهان سرام" : "یورواسلات پارس",
+      companyId: isNpceram ? "npceram" : "euroslot",
       role: "user",
       modulesAccess: [],
       requestType: "registration",

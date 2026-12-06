@@ -11,8 +11,9 @@ export function normalizeDigits(str: string): string {
 export const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const mobileRe = /^09\d{9}$/;
 
-// Allowed corporate email domains: @euroslotpars.com, @npceram.com, or general corporate
-export const companyEmailRe = /^[a-zA-Z0-9._%+-]+@(euroslotpars\.com|npceram\.com|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/i;
+export const ALLOWED_COMPANY_EMAIL_DOMAINS = ["euroslotpars.com", "npceram.com"] as const;
+// Allowed corporate email domains: strictly @euroslotpars.com or @npceram.com
+export const companyEmailRe = /^[a-zA-Z0-9._%+-]+@(euroslotpars\.com|npceram\.com)$/i;
 
 export const getLoginSchema = (t?: (key: string) => string) => {
   const trans = t || ((k: string) => k);

@@ -6,9 +6,9 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   CheckCircle2,
   Circle,
-  User,
   Lock,
   UserPlus,
+  Mail,
   ArrowRight,
   ArrowLeft,
   AlertCircle,
@@ -51,10 +51,9 @@ import { AuthCardStage, AuthRobotMascot } from "@core/auth-core";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { isValidInternationalPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
-import { normalizeDigits } from "@/lib/validations/auth";
+import { companyEmailRe, normalizeDigits } from "@/lib/validations/auth";
 
-const IDENTIFIER_ALLOWED_RE = /[^a-zA-Z0-9._@+-]/g;
-const IDENTIFIER_ASCII_RE = /^[a-zA-Z0-9._@+-]+$/;
+const EMAIL_ALLOWED_RE = /[^a-zA-Z0-9._%+@+-]/g;
 const EMAIL_ASCII_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const PERSIAN_NAME_STRIP_RE = /[^\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC\u200C ]/g;
 const PERSIAN_NAME_VALID_RE = /^[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC\u200C ]+$/;
@@ -169,21 +168,17 @@ export default function RegisterPage() {
   const validateStep1 = (): string | null => {
     const cleanIdent = normalizeDigits(identifier).trim().toLowerCase();
     if (!cleanIdent) {
-      return isFa ? "وارد کردن ایمیل یا نام کاربری الزامی است." : "Email or username is required.";
+      return isFa ? "وارد کردن ایمیل شرکتی الزامی است." : "Corporate email is required.";
     }
-    if (!IDENTIFIER_ASCII_RE.test(cleanIdent)) {
+    if (!cleanIdent.includes("@") || !EMAIL_ASCII_RE.test(cleanIdent)) {
       return isFa
-        ? "ایمیل یا نام کاربری فقط باید شامل حروف و کاراکترهای مجاز انگلیسی باشد."
-        : "Email or username must contain only English characters.";
+        ? "لطفاً نشانی ایمیل شرکتی معتبر با حروف انگلیسی وارد کنید."
+        : "Please enter a valid corporate email address in English.";
     }
-    if (cleanIdent.includes("@")) {
-      if (!EMAIL_ASCII_RE.test(cleanIdent)) {
-        return isFa ? "فرمت نشانی ایمیل نامعتبر است." : "Invalid email address format.";
-      }
-    } else if (!/^[a-zA-Z0-9._-]{3,50}$/.test(cleanIdent)) {
+    if (!companyEmailRe.test(cleanIdent)) {
       return isFa
-        ? "نام کاربری باید حداقل ۳ کاراکتر و شامل حروف انگلیسی، عدد، نقطه یا خط تیره باشد."
-        : "Username must be at least 3 characters (letters, numbers, dot, underscore or hyphen).";
+        ? "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است؛ پس از تأیید مدیر، رمز عبور به این ایمیل ارسال می‌شود."
+        : "Registration is restricted to corporate emails (@euroslotpars.com or @npceram.com); your credentials will be sent here after approval.";
     }
     if (!isPasswordValid) {
       return isFa
@@ -278,9 +273,8 @@ export default function RegisterPage() {
 
       const res = await api.auth.register({
         identifier: cleanIdent,
-        ...(cleanIdent.includes("@")
-          ? { email: cleanIdent, username: cleanIdent.split("@")[0] }
-          : { username: cleanIdent }),
+        email: cleanIdent,
+        username: cleanIdent.split("@")[0],
         password,
         confirmPassword,
         fullNameFa: fullNameFa.trim(),
@@ -375,8 +369,8 @@ export default function RegisterPage() {
                   : "Your account request has been sent to the Administrator Review Queue."
                 : step === 1
                 ? isFa
-                  ? "مرحله اول: نام کاربری یا ایمیل و رمز عبور حساب خود را تعیین کنید."
-                  : "Step 1: Set your email or username and account password."
+                  ? "مرحله اول: ایمیل شرکتی و رمز عبور حساب خود را تعیین کنید."
+                  : "Step 1: Enter your corporate email and set your account password."
                 : isFa
                 ? "مرحله دوم: اطلاعات پایه هویتی و سازمانی (حالت سریع)"
                 : "Step 2: Complete your basic identity and organizational details."}
@@ -429,7 +423,7 @@ export default function RegisterPage() {
                 <div className="p-4 rounded-2xl bg-muted/40 border border-border/60 text-xs sm:text-sm space-y-2.5 text-start">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/40">
                     <span className="text-muted-foreground">
-                      {isFa ? "شناسه ثبت‌شده:" : "Account ID:"}
+                      {isFa ? "ایمیل شرکتی ثبت‌شده:" : "Corporate Email:"}
                     </span>
                     <span className="font-mono font-bold text-primary" dir="ltr">
                       {submittedInfo?.identifier}
@@ -446,8 +440,8 @@ export default function RegisterPage() {
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed pt-1">
                     {isFa
-                      ? "درخواست ساخت اکانت با موفقیت ثبت شد. پس از بررسی، ویرایش احتمالی اطلاعات و تأیید نهایی مدیر، حساب شما با دسترسی پایه فعال خواهد شد و می‌توانید با نام کاربری یا ایمیل و رمز عبور انتخابی وارد شوید."
-                      : "Your account request has been submitted successfully. After manager review and approval, your account will be activated with standard user access and you can sign in using your username or email and chosen password."}
+                      ? "درخواست ساخت اکانت با موفقیت ثبت شد. پس از بررسی و تأیید نهایی مدیر، حساب شما فعال گردیده و تأییدیه و اطلاعات ورود به ایمیل شرکتی شما ارسال خواهد شد."
+                      : "Your account request has been submitted successfully. After manager review and approval, your account will be activated and confirmation and login details will be sent to your corporate email."}
                   </p>
                 </div>
 
@@ -475,33 +469,34 @@ export default function RegisterPage() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
+                noValidate
                 onSubmit={handleGoToStep2}
                 className="space-y-4"
               >
-                {/* Email or Username */}
+                {/* Corporate Email */}
                 <div className="space-y-1.5">
                   <Label htmlFor="identifier" className="text-xs sm:text-sm font-medium">
-                    {isFa ? "ایمیل یا نام کاربری" : "Email or Username"}{" "}
+                    {isFa ? "ایمیل شرکتی" : "Corporate Email"}{" "}
                     <span className="text-rose-500 font-bold">*</span>
                   </Label>
                   <div className="relative">
                     <Input
                       id="identifier"
-                      type="text"
-                      autoComplete="username"
+                      type="email"
+                      autoComplete="email"
                       inputMode="email"
                       dir="ltr"
                       required
-                      placeholder={isFa ? "name@euroslotpars.com یا username" : "name@euroslotpars.com or username"}
+                      placeholder="name@euroslotpars.com"
                       value={identifier}
                       onChange={(e) => {
                         const normalized = normalizeDigits(e.target.value);
-                        const filtered = normalized.replace(IDENTIFIER_ALLOWED_RE, "");
+                        const filtered = normalized.replace(EMAIL_ALLOWED_RE, "");
                         if (filtered !== normalized) {
                           setIdentHint(
                             isFa
-                              ? "فقط حروف انگلیسی، اعداد و کاراکترهای مجاز ایمیل/نام کاربری پذیرفته می‌شود."
-                              : "Only English letters, numbers, and valid email/username characters are allowed."
+                              ? "فقط حروف انگلیسی، اعداد و کاراکترهای مجاز ایمیل شرکتی پذیرفته می‌شود."
+                              : "Only English letters, numbers, and valid email characters are allowed."
                           );
                         } else {
                           setIdentHint(null);
@@ -510,8 +505,13 @@ export default function RegisterPage() {
                       }}
                       className="h-11 text-sm ps-10 pe-3 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
                     />
-                    <User className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
+                    <Mail className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
                   </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {isFa
+                      ? "فقط ایمیل شرکتی (@euroslotpars.com یا @npceram.com) مجاز است؛ پس از تأیید، رمز عبور به این ایمیل ارسال می‌شود."
+                      : "Only corporate emails (@euroslotpars.com or @npceram.com) are accepted; your password will be emailed here after approval."}
+                  </p>
                   {identHint && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
                       <AlertCircle className="size-3.5 shrink-0" />
