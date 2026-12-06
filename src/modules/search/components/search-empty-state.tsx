@@ -1,8 +1,19 @@
 "use client";
 
 import React from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
+import {
+  ROBOT_VISOR_CLIP_PATH,
+  ROBOT_LEFT_ARM_PATHS,
+  ROBOT_LEGS_PATHS,
+  ROBOT_TORSO_PATHS,
+  ROBOT_HEAD_BASE_PATHS,
+  ROBOT_LEFT_EYE_PATHS,
+  ROBOT_HEAD_EAR_PATHS,
+  ROBOT_RIGHT_EYE_PATHS,
+  ROBOT_RIGHT_ARM_PATHS,
+} from "../data/thinking-robot-paths";
 
 interface SearchEmptyStateProps {
   query: string;
@@ -11,540 +22,386 @@ interface SearchEmptyStateProps {
 }
 
 /**
- * Fun Animated SVG: The Inquisitive Robot Detective & Scanner
- * High-tech, expressive, whimsical, and fully theme-adaptive.
+ * Animated SVG: Thinking Robot Mascot (Extracted from Asset 1 / oktober-05 vector artwork)
+ * Layered anatomically: grounded legs, gentle breathing torso, relaxed left arm,
+ * curious head tilt, blinking & glancing eyes inside visor, chin-pondering right arm,
+ * and floating thought-cloud question mark.
  */
-function FunSearchingRobot({ isRtl }: { isRtl?: boolean }) {
+function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <div className="relative flex items-center justify-center w-full max-w-[280px] sm:max-w-[320px] aspect-[4/3] select-none mx-auto">
-      {/* Soft Ambient Radial Blur Behind Illustration (Fixed Cool Cyber Glow) */}
+    <div className="relative flex items-center justify-center w-full max-w-[215px] sm:max-w-[245px] aspect-[535/760] select-none mx-auto">
+      {/* Soft Ambient Radial Glow Behind Character */}
       <motion.div
-        animate={{
-          scale: [0.92, 1.08, 0.92],
-          opacity: [0.2, 0.35, 0.2],
-        }}
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                scale: [0.94, 1.06, 0.94],
+                opacity: [0.22, 0.36, 0.22],
+              }
+        }
         transition={{
-          duration: 4,
+          duration: 4.2,
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="pointer-events-none absolute inset-x-12 top-6 bottom-10 rounded-full blur-2xl bg-gradient-to-tr from-cyan-500/20 via-sky-400/20 to-indigo-500/20 dark:from-cyan-500/25 dark:via-sky-500/20 dark:to-indigo-500/25"
+        className="pointer-events-none absolute inset-x-6 top-14 bottom-12 rounded-full blur-2xl bg-gradient-to-tr from-sky-400/25 via-blue-500/20 to-indigo-500/20 dark:from-sky-400/30 dark:via-blue-500/25 dark:to-indigo-500/25"
       />
 
       <svg
-        viewBox="0 0 320 240"
+        viewBox="245 145 535 760"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="relative z-10 w-full h-full overflow-visible drop-shadow-sm"
+        role="img"
+        aria-label="Thinking robot"
       >
         <defs>
-          {/* Gradients */}
-          <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" className="dark:[stop-color:#2a314b]" />
-            <stop offset="50%" stopColor="#f1f5f9" className="dark:[stop-color:#1c2237]" />
-            <stop offset="100%" stopColor="#cbd5e1" className="dark:[stop-color:#141828]" />
-          </linearGradient>
-
-          <linearGradient id="robotVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0b0f19" />
-            <stop offset="100%" stopColor="#020617" />
-          </linearGradient>
-
-          <linearGradient id="lensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#6366f1" stopOpacity="0.08" />
-          </linearGradient>
+          <clipPath id="thinking-robot-visor-clip">
+            <path d={ROBOT_VISOR_CLIP_PATH} />
+          </clipPath>
         </defs>
 
-        {/* ── 1. Ground Shadow (Breathes with floating robot) ── */}
+        {/* ── 1. Ground Contact Shadow ── */}
         <motion.ellipse
-          cx="160"
-          cy="218"
-          rx="52"
-          ry="9"
-          className="fill-slate-900/15 dark:fill-black/40"
-          animate={{
-            scaleX: [1, 0.82, 1],
-            scaleY: [1, 0.78, 1],
-            opacity: [0.25, 0.12, 0.25],
-          }}
+          cx="542"
+          cy="892"
+          rx="145"
+          ry="17"
+          className="fill-slate-900/15 dark:fill-black/45"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scaleX: [1, 0.94, 1],
+                  opacity: [0.24, 0.16, 0.24],
+                }
+          }
           transition={{
-            duration: 3.2,
+            duration: 3.6,
             repeat: Infinity,
             ease: "easeInOut",
           }}
+          style={{ transformOrigin: "542px 892px" }}
         />
 
-
-
-        {/* ── 3. Floating Detective Robot (Main Body Group) ── */}
+        {/* ── 2. Anchored Legs & Far Hanging Arm ── */}
         <motion.g
-          animate={{
-            y: [0, -10, 0],
-            rotate: [-1.2, 1.2, -1.2],
-          }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  rotate: [0, 0.45, 0, -0.35, 0],
+                }
+          }
           transition={{
-            duration: 3.2,
+            duration: 5.2,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          style={{ transformOrigin: "160px 140px" }}
+          style={{ transformOrigin: "535px 885px" }}
         >
-          {/* Antenna Rod */}
+          {/* Far Left Arm sits behind torso */}
+          <motion.g
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotate: [1.4, -1.8, 1.4],
+                  }
+            }
+            transition={{
+              duration: 3.6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{ transformOrigin: "618px 515px" }}
+          >
+            {ROBOT_LEFT_ARM_PATHS.map((p, i) => (
+              <path key={`la-${i}`} d={p.d} fill={p.fill} />
+            ))}
+          </motion.g>
+
+          {/* Pelvis, Legs & Boots */}
+          {ROBOT_LEGS_PATHS.map((p, i) => (
+            <path key={`lg-${i}`} d={p.d} fill={p.fill} />
+          ))}
+        </motion.g>
+
+        {/* ── 3. Upper Body Group (Breathing Torso, Head & Thinking Hand) ── */}
+        <motion.g
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  y: [0, -5, 0],
+                  rotate: [-0.7, 0.9, -0.7],
+                }
+          }
+          transition={{
+            duration: 3.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          style={{ transformOrigin: "525px 650px" }}
+        >
+          {/* Torso & Collar */}
+          {ROBOT_TORSO_PATHS.map((p, i) => (
+            <path key={`tr-${i}`} d={p.d} fill={p.fill} />
+          ))}
+
+          {/* ── 3A. Head + Visor + Blinking & Glancing Eyes ── */}
+          <motion.g
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotate: [-3.0, 2.2, -1.2, 2.6, -3.0],
+                  }
+            }
+            transition={{
+              duration: 5.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{ transformOrigin: "522px 468px" }}
+          >
+            {ROBOT_HEAD_BASE_PATHS.map((p, i) => (
+              <path key={`hb-${i}`} d={p.d} fill={p.fill} />
+            ))}
+
+            {/* Left Eye: subtle upward thinking glance + blink */}
+            <motion.g
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      x: [0, 3, 3, -1.5, 0],
+                      y: [0, -2.5, -2.5, -1, 0],
+                      scaleY: [1, 1, 0.08, 1, 1],
+                    }
+              }
+              transition={{
+                x: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
+                y: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
+                scaleY: {
+                  duration: 4.0,
+                  repeat: Infinity,
+                  times: [0, 0.88, 0.92, 0.96, 1],
+                  ease: "easeInOut",
+                },
+              }}
+              style={{ transformOrigin: "534px 330px" }}
+            >
+              {ROBOT_LEFT_EYE_PATHS.map((p, i) => (
+                <path key={`le-${i}`} d={p.d} fill={p.fill} />
+              ))}
+            </motion.g>
+
+            {/* Neck Base & Side Earpiece */}
+            {ROBOT_HEAD_EAR_PATHS.map((p, i) => (
+              <path key={`he-${i}`} d={p.d} fill={p.fill} />
+            ))}
+
+            {/* Right Eye inside Visor Clip */}
+            <g clipPath="url(#thinking-robot-visor-clip)">
+              <motion.g
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        x: [0, 3, 3, -1.5, 0],
+                        y: [0, -2.5, -2.5, -1, 0],
+                        scaleY: [1, 1, 0.08, 1, 1],
+                      }
+                }
+                transition={{
+                  x: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
+                  y: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
+                  scaleY: {
+                    duration: 4.0,
+                    repeat: Infinity,
+                    times: [0, 0.88, 0.92, 0.96, 1],
+                    ease: "easeInOut",
+                  },
+                }}
+                style={{ transformOrigin: "622px 336px" }}
+              >
+                {ROBOT_RIGHT_EYE_PATHS.map((p, i) => (
+                  <path key={`re-${i}`} d={p.d} fill={p.fill} />
+                ))}
+              </motion.g>
+            </g>
+          </motion.g>
+
+          {/* ── 3B. Thinking Right Arm & Hand Touching Chin ── */}
+          <motion.g
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotate: [-1.4, 2.0, 0.4, 2.0, -1.4],
+                    y: [0, -2.5, -0.5, -2.5, 0],
+                  }
+            }
+            transition={{
+              duration: 4.4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{ transformOrigin: "432px 508px" }}
+          >
+            {ROBOT_RIGHT_ARM_PATHS.map((p, i) => (
+              <path key={`ra-${i}`} d={p.d} fill={p.fill} />
+            ))}
+          </motion.g>
+        </motion.g>
+
+        {/* ── 4. Floating Thought Trail & Question Bubble ── */}
+        <motion.circle
+          cx="648"
+          cy="296"
+          r="8"
+          className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
+          strokeWidth="3.5"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: [0.82, 1.12, 0.82],
+                  opacity: [0.65, 1, 0.65],
+                }
+          }
+          transition={{
+            duration: 2.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          style={{ transformOrigin: "648px 296px" }}
+        />
+
+        <motion.circle
+          cx="676"
+          cy="266"
+          r="12.5"
+          className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
+          strokeWidth="3.5"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: [0.86, 1.14, 0.86],
+                  opacity: [0.7, 1, 0.7],
+                }
+          }
+          transition={{
+            duration: 2.6,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 0.35,
+          }}
+          style={{ transformOrigin: "676px 266px" }}
+        />
+
+        {/* Thought Cloud + Animated "?" */}
+        <motion.g
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  y: [0, -9, 0],
+                  rotate: [-2, 2.5, -2],
+                }
+          }
+          transition={{
+            duration: 3.4,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          style={{ transformOrigin: "718px 205px" }}
+        >
           <path
-            d="M 160 74 L 160 52"
-            stroke="currentColor"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            className="text-slate-400 dark:text-slate-500"
+            d="M 684 242 C 668 242 658 231 660 218 C 652 211 654 195 667 189 C 667 171 686 158 708 162 C 722 152 746 158 751 174 C 767 176 774 191 767 205 C 774 218 765 234 748 236 C 739 245 721 246 708 241 C 700 244 691 244 684 242 Z"
+            className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
+            strokeWidth="4"
+            strokeLinejoin="round"
           />
-
-          {/* Antenna Glowing Signal Sphere (Warm Beacon) */}
-          <motion.circle
-            cx="160"
-            cy="48"
-            r="6"
-            fill="#fbbf24"
-            animate={{
-              scale: [1, 1.35, 1],
-              opacity: [0.85, 1, 0.85],
-            }}
-            transition={{
-              duration: 1.6,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-
-          {/* Antenna Pulse Ripples */}
-          <motion.circle
-            cx="160"
-            cy="48"
-            r="6"
-            stroke="#fbbf24"
-            strokeWidth="2"
-            fill="none"
-            animate={{
-              r: [6, 18],
-              opacity: [0.9, 0],
-            }}
-            transition={{
-              duration: 1.6,
-              repeat: Infinity,
-              ease: "easeOut",
-            }}
-          />
-
-          {/* Robot Ears / Side Sensors */}
-          <rect
-            x="108"
-            y="108"
-            width="8"
-            height="18"
-            rx="4"
-            className="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600"
-            strokeWidth="1.5"
-          />
-          <circle cx="112" cy="117" r="1.5" fill="#00f5d4" />
-
-          <rect
-            x="204"
-            y="108"
-            width="8"
-            height="18"
-            rx="4"
-            className="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600"
-            strokeWidth="1.5"
-          />
-          <circle cx="208" cy="117" r="1.5" fill="#00f5d4" />
-
-          {/* Main Pod Body (Head + Torso combined in friendly round shape) */}
-          <rect
-            x="114"
-            y="72"
-            width="92"
-            height="90"
-            rx="40"
-            fill="url(#robotBodyGrad)"
-            className="stroke-slate-300/80 dark:stroke-slate-700/80 shadow-inner"
-            strokeWidth="2.5"
-          />
-
-          {/* Belly Badge Indicator (Fixed Cyber Cyan) */}
-          <circle
-            cx="160"
-            cy="146"
-            r="4.5"
-            fill="#00f5d4"
-            opacity="0.85"
-          />
-
-          {/* Visor Area (Dark curved high-gloss screen) */}
-          <rect
-            x="125"
-            y="90"
-            width="70"
-            height="42"
-            rx="20"
-            fill="url(#robotVisorGrad)"
-            className="stroke-slate-700/60 dark:stroke-slate-800"
-            strokeWidth="1.5"
-          />
-
-          {/* Expressive Animated Digital Eyes (Fixed Radiant Cyan with White Pupils) */}
           <motion.g
-            animate={{
-              x: [0, -4, -4, 4, 4, 0],
-              scaleY: [1, 1, 1, 0.12, 1, 1],
-            }}
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    scale: [0.92, 1.1, 0.92],
+                    rotate: [-5, 6, -5],
+                  }
+            }
             transition={{
-              duration: 3.8,
-              repeat: Infinity,
-              times: [0, 0.25, 0.5, 0.72, 0.78, 1],
-              ease: "easeInOut",
-            }}
-            style={{ transformOrigin: "160px 111px" }}
-          >
-            {/* Left Eye */}
-            <circle
-              cx="147"
-              cy="111"
-              r="6.5"
-              fill="#00f5d4"
-            />
-            <circle cx="149" cy="109" r="2" fill="#ffffff" opacity="0.95" />
-
-            {/* Right Eye */}
-            <circle
-              cx="173"
-              cy="111"
-              r="6.5"
-              fill="#00f5d4"
-            />
-            <circle cx="175" cy="109" r="2" fill="#ffffff" opacity="0.95" />
-          </motion.g>
-
-          {/* Left Shoulder Joint Socket (Firmly anchored on the robot body) */}
-          <circle
-            cx="114"
-            cy="124"
-            r="4.5"
-            className="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600"
-            strokeWidth="1.5"
-          />
-          <circle cx="114" cy="124" r="1.5" fill="#00f5d4" opacity="0.85" />
-
-          {/* ── Left Arm with Robotic Claw (Subtle pivot around shoulder joint) ── */}
-          <motion.g
-            animate={{
-              rotate: [-2.5, 3.5, -2.5],
-            }}
-            transition={{
-              duration: 3.0,
+              duration: 2.4,
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            style={{ transformOrigin: "114px 124px" }}
+            style={{ transformOrigin: "713px 202px" }}
           >
-            {/* Left Arm Limb extending cleanly from shoulder socket */}
             <path
-              d="M 114 124 Q 102 134 96 144"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-              className="text-slate-300 dark:text-slate-600"
-            />
-            {/* Left Wrist Swivel */}
-            <circle
-              cx="96"
-              cy="144"
-              r="4"
-              className="fill-slate-400 dark:fill-slate-500"
-            />
-            <circle cx="96" cy="144" r="1.5" fill="#00f5d4" />
-
-            {/* Left Hand Robotic Claw (چنگک ربات) */}
-            <path
-              d="M 94 141 C 88 139 84 144 87 149"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              className="text-slate-400 dark:text-slate-300"
-              fill="none"
-            />
-            <path
-              d="M 98 146 C 95 152 101 156 104 150"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              className="text-slate-400 dark:text-slate-300"
-              fill="none"
-            />
-          </motion.g>
-
-          {/* Right Shoulder Joint Socket (Anchored on the robot body) */}
-          <circle
-            cx="206"
-            cy="122"
-            r="4.5"
-            className="fill-slate-300 dark:fill-slate-700 stroke-slate-400 dark:stroke-slate-600"
-            strokeWidth="1.5"
-          />
-          <circle cx="206" cy="122" r="1.5" fill="#00f5d4" opacity="0.85" />
-
-          {/* ── 4. Right Arm + Gripper Claw + Fixed Magnifying Glass (Subtle pivot around right shoulder) ── */}
-          <motion.g
-            animate={{
-              rotate: isRtl ? [-3, 4, -3] : [-4, 4, -4],
-            }}
-            transition={{
-              duration: 3.2,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{ transformOrigin: "206px 122px" }}
-          >
-            {/* Right Arm Limb extending from shoulder to wrist */}
-            <path
-              d="M 206 122 Q 220 128 226 140"
-              stroke="currentColor"
+              d="M 702 190 C 702 180 710 175 717 177 C 724 179 727 186 723 192 C 720 197 713 199 713 205 L 713 210"
+              stroke="#004b96"
+              className="dark:stroke-sky-300"
               strokeWidth="5.5"
               strokeLinecap="round"
-              className="text-slate-300 dark:text-slate-600"
-            />
-
-            {/* Magnifying Glass Handle - Firmly locked through robot gripper at (226, 140) */}
-            <path
-              d="M 218 150 L 243 118"
-              stroke="currentColor"
-              strokeWidth="6"
-              strokeLinecap="round"
-              className="text-slate-600 dark:text-slate-400"
-            />
-            {/* Handle Grip Cyan Collar */}
-            <path
-              d="M 231 133 L 237 125"
-              stroke="#38bdf8"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-
-            {/* Right Wrist Swivel Base */}
-            <circle
-              cx="226"
-              cy="140"
-              r="4.5"
-              className="fill-slate-400 dark:fill-slate-500"
-            />
-
-            {/* Right Hand Robotic Claw (چنگک ربات) clamping securely over the handle */}
-            {/* Upper Claw Pincer */}
-            <path
-              d="M 225 136 C 227 129 237 130 236 137"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              className="text-slate-400 dark:text-slate-300"
               fill="none"
             />
-            {/* Lower Claw Pincer */}
-            <path
-              d="M 225 144 C 228 150 237 148 235 142"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              className="text-slate-400 dark:text-slate-300"
-              fill="none"
-            />
-            {/* Wrist Rivet Pin */}
-            <circle cx="226" cy="140" r="1.5" fill="#00f5d4" />
-
-            {/* Lens Outer Rim (Positioned clearly to the side at cx=252, cy=102) */}
             <circle
-              cx="252"
-              cy="102"
-              r="22"
-              className="fill-slate-100/90 dark:fill-slate-900/90"
-              stroke="#0284c7"
-              strokeWidth="3.5"
+              cx="713"
+              cy="222"
+              r="3.5"
+              fill="#004b96"
+              className="dark:fill-sky-300"
             />
-
-            {/* Lens Glass Fill */}
-            <circle
-              cx="252"
-              cy="102"
-              r="18.5"
-              fill="url(#lensGrad)"
-            />
-
-            {/* Subtle Optical Guide Ring */}
-            <circle
-              cx="252"
-              cy="102"
-              r="13"
-              stroke="#38bdf8"
-              strokeWidth="0.8"
-              opacity="0.25"
-            />
-
-            {/* Glass Curved Glare / Reflection Arc */}
-            <path
-              d="M 240 92 A 15 15 0 0 1 264 94"
-              stroke="#ffffff"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              opacity="0.6"
-            />
-
-            {/* Center Reticle Dot */}
-            <circle
-              cx="252"
-              cy="102"
-              r="2.2"
-              fill="#00f5d4"
-            />
-
-            {/* Curious Question Mark inside lens (gently pulses in place) */}
-            <motion.text
-              x="252"
-              y="108"
-              textAnchor="middle"
-              className="fill-primary font-bold text-[16px] select-none"
-              animate={{
-                opacity: [0.75, 1, 0.75],
-                scale: [0.95, 1.05, 0.95],
-              }}
-              transition={{
-                duration: 2.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{ transformOrigin: "252px 102px" }}
-            >
-              ?
-            </motion.text>
           </motion.g>
         </motion.g>
 
-        {/* ── 5. Floating Whimsical Particle Elements ── */}
-        {/* Floating Mini Question Mark 1 */}
-        <motion.g
-          animate={{
-            y: [-3, -16, -3],
-            x: [-2, 3, -2],
-            opacity: [0.2, 0.85, 0.2],
-          }}
-          transition={{
-            duration: 3.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        >
-          <text
-            x="88"
-            y="95"
-            className="fill-sky-400 font-bold text-sm select-none"
-          >
-            ?
-          </text>
-        </motion.g>
-
-        {/* Floating Mini Twinkle Star ✦ (Fixed Amber, Floating Above Lens) */}
+        {/* Subtle Twinkle Sparkles */}
         <motion.path
-          d="M 270 52 L 272 57 L 277 59 L 272 61 L 270 66 L 268 61 L 263 59 L 268 57 Z"
-          fill="#f59e0b"
-          animate={{
-            rotate: [0, 90, 180, 270, 360],
-            scale: [0.7, 1.25, 0.7],
-            opacity: [0.35, 0.95, 0.35],
-          }}
+          d="M 326 266 L 330 276 L 340 280 L 330 284 L 326 294 L 322 284 L 312 280 L 322 276 Z"
+          fill="#fbbf24"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: [0.7, 1.15, 0.7],
+                  rotate: [0, 45, 0],
+                  opacity: [0.45, 0.95, 0.45],
+                }
+          }
           transition={{
-            duration: 4.2,
+            duration: 3.6,
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          style={{ transformOrigin: "270px 59px" }}
+          style={{ transformOrigin: "326px 280px" }}
         />
 
-        {/* Floating Secondary Twinkle Star (Fixed Indigo/Purple) */}
         <motion.path
-          d="M 96 160 L 97.5 163.5 L 101 165 L 97.5 166.5 L 96 170 L 94.5 166.5 L 91 165 L 94.5 163.5 Z"
-          fill="#818cf8"
-          animate={{
-            scale: [1, 0.5, 1],
-            opacity: [0.85, 0.25, 0.85],
-          }}
+          d="M 744 356 L 747 363 L 754 366 L 747 369 L 744 376 L 741 369 L 734 366 L 741 363 Z"
+          fill="#38bdf8"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: [1, 0.65, 1],
+                  opacity: [0.85, 0.3, 0.85],
+                }
+          }
           transition={{
             duration: 2.8,
             repeat: Infinity,
             ease: "easeInOut",
-            delay: 0.6,
+            delay: 0.5,
           }}
-          style={{ transformOrigin: "96px 165px" }}
+          style={{ transformOrigin: "744px 366px" }}
         />
-
-        {/* Floating Document Sheet (Positioned high up in upper-left, completely clear of the hand) */}
-        <motion.g
-          animate={{
-            y: [0, -8, 0],
-            rotate: [-6, 6, -6],
-          }}
-          transition={{
-            duration: 3.8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 0.3,
-          }}
-          style={{ transformOrigin: "68px 64px" }}
-        >
-          {/* Paper Sheet with Folded Corner */}
-          <path
-            d="M 58 52 H 72 L 78 58 V 76 H 58 Z"
-            className="fill-slate-100 dark:fill-slate-800/90 stroke-slate-300 dark:stroke-slate-700"
-            strokeWidth="1.3"
-            strokeLinejoin="round"
-          />
-          {/* Folded Dog-Ear Corner */}
-          <path
-            d="M 72 52 V 58 H 78"
-            className="fill-slate-200 dark:fill-slate-700 stroke-slate-300 dark:stroke-slate-600"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          {/* Document Text Lines */}
-          <line
-            x1="62"
-            y1="62"
-            x2="71"
-            y2="62"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            className="text-slate-300 dark:text-slate-600"
-          />
-          <line
-            x1="62"
-            y1="67"
-            x2="74"
-            y2="67"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            className="text-slate-300 dark:text-slate-600"
-          />
-          <line
-            x1="62"
-            y1="72"
-            x2="68"
-            y2="72"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            className="text-slate-300 dark:text-slate-600"
-          />
-        </motion.g>
-
-
       </svg>
     </div>
   );
