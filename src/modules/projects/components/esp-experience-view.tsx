@@ -20,7 +20,6 @@ import {
   Layers,
   MessageSquareText,
   PlusCircle,
-  Quote,
   Ruler,
   Send,
   SlidersHorizontal,
@@ -43,6 +42,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { resolveEndUserLogo } from "../utils/end-user-logo";
+import { parseRemarkBlocks } from "../utils/format-remark";
 
 const PRODUCTION_BADGE_PALETTE = [
   "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
@@ -1143,12 +1143,7 @@ export function EspExperienceView() {
             );
 
             const remarkText = isValidVal(detailRow.Remark) ? String(detailRow.Remark).trim() : "";
-            const remarkParagraphs = remarkText
-              ? remarkText
-                  .split(/\r?\n+/)
-                  .map((p) => p.trim())
-                  .filter(Boolean)
-              : [];
+            const remarkBlocks = remarkText ? parseRemarkBlocks(remarkText) : [];
 
             const quickHighlights = [
               isValidVal(detailRow.Client) && {
@@ -1255,7 +1250,7 @@ export function EspExperienceView() {
                   </div>
                 </DialogHeader>
 
-                <Tabs value={detailTab} onValueChange={setDetailTab} className="w-full gap-0">
+                <Tabs value={detailTab} onValueChange={setDetailTab} className="w-full min-w-0 gap-0">
                   <div className="px-5 pt-2 border-b border-border/50 bg-muted/10 overflow-x-auto">
                     <TabsList variant="line" className="w-full justify-start gap-2 h-10 bg-transparent p-0">
                       <TabsTrigger value="overview" className="text-xs px-3 gap-1.5 data-active:text-primary">
@@ -1286,7 +1281,7 @@ export function EspExperienceView() {
                     </TabsList>
                   </div>
 
-                  <div className="p-5 h-[430px] max-h-[56vh] overflow-y-auto custom-scrollbar">
+                  <div className="p-5 h-[430px] max-h-[56vh] overflow-y-auto overflow-x-hidden custom-scrollbar min-w-0">
                     {/* Overview Tab */}
                     <TabsContent value="overview" className="mt-0 animate-in fade-in duration-150">
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1421,50 +1416,81 @@ export function EspExperienceView() {
                     </TabsContent>
 
                     {/* Remark Tab */}
-                    <TabsContent value="remark" className="mt-0 animate-in fade-in duration-150">
-                      {remarkParagraphs.length === 0 ? (
-                        <div className="py-12 flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-border/70 bg-muted/15 p-6">
+                    <TabsContent value="remark" className="mt-0 min-w-0 w-full animate-in fade-in duration-150">
+                      {remarkBlocks.length === 0 ? (
+                        <div className="h-full min-h-[280px] flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-border/70 bg-muted/15 p-6">
                           <MessageSquareText className="size-8 text-muted-foreground/40" />
                           <p className="text-xs text-muted-foreground">
                             {isRtl ? "توضیحات یا یادداشتی برای این ردیف ثبت نشده است." : "No remarks recorded for this project."}
                           </p>
                         </div>
                       ) : (
-                        <div className="relative overflow-hidden rounded-2xl border border-primary/20 border-s-4 border-s-primary bg-gradient-to-br from-primary/[0.04] via-card to-muted/30 p-5 sm:p-6 shadow-xs">
-                          <Quote className="size-16 text-primary/[0.07] absolute top-3 end-4 pointer-events-none select-none" />
-                          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border/50">
-                            <div className="flex items-center gap-2">
-                              <span className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                                <MessageSquareText className="size-3.5" />
-                              </span>
-                              <span className="text-xs font-bold text-foreground">
-                                {isRtl ? "یادداشت و توضیحات فنی پروژه" : "Engineering & Project Remarks"}
-                              </span>
-                            </div>
+                        <div className="space-y-2.5 min-w-0 w-full">
+                          <div className="flex justify-end">
                             <Button
                               type="button"
-                              variant="outline"
+                              variant="ghost"
                               size="xs"
                               onClick={() => {
                                 navigator.clipboard?.writeText(remarkText);
                                 toast.success(isRtl ? "متن توضیحات کپی شد" : "Remark copied");
                               }}
-                              className="h-7 rounded-lg text-[11px] gap-1.5"
+                              className="h-7 rounded-lg text-[11px] gap-1.5 text-muted-foreground hover:text-primary"
                             >
                               <Copy className="size-3" />
                               <span>{isRtl ? "کپی متن" : "Copy"}</span>
                             </Button>
                           </div>
 
-                          <div className="space-y-3.5 relative z-10">
-                            {remarkParagraphs.map((para, idx) => (
-                              <p
-                                key={idx}
-                                className="text-sm sm:text-[15px] leading-8 text-foreground/90 font-normal tracking-normal text-justify whitespace-pre-line"
-                              >
-                                <HighlightText text={para} query={searchQuery} />
-                              </p>
-                            ))}
+                          <div className="space-y-2 min-w-0 w-full text-start" dir="ltr">
+                            {remarkBlocks.map((block, idx) => {
+                              if (block.type === "heading") {
+                                return (
+                                  <h4
+                                    key={idx}
+                                    className="text-xs sm:text-[13px] font-bold text-primary tracking-wide pt-3 first:pt-0 pb-1 border-b border-border/50 break-words [overflow-wrap:anywhere]"
+                                  >
+                                    <HighlightText text={block.text} query={searchQuery} />
+                                  </h4>
+                                );
+                              }
+                              if (block.type === "kv") {
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs sm:text-[13px] leading-6 min-w-0 break-words [overflow-wrap:anywhere]"
+                                  >
+                                    <span className="font-semibold text-muted-foreground shrink-0">
+                                      {block.key}:
+                                    </span>
+                                    <span className="font-medium text-foreground break-words [overflow-wrap:anywhere]">
+                                      <HighlightText text={block.value} query={searchQuery} />
+                                    </span>
+                                  </div>
+                                );
+                              }
+                              if (block.type === "bullet") {
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="flex items-start gap-2.5 ps-2 text-xs sm:text-[13px] leading-6 text-foreground/90 min-w-0"
+                                  >
+                                    <span className="size-1.5 rounded-full bg-primary/80 mt-2.5 shrink-0" />
+                                    <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                                      <HighlightText text={block.text} query={searchQuery} />
+                                    </span>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <p
+                                  key={idx}
+                                  className="text-xs sm:text-[13.5px] leading-7 text-foreground/90 break-words [overflow-wrap:anywhere]"
+                                >
+                                  <HighlightText text={block.text} query={searchQuery} />
+                                </p>
+                              );
+                            })}
                           </div>
                         </div>
                       )}
