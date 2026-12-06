@@ -1286,21 +1286,36 @@ export function EspExperienceView() {
                     </TabsList>
                   </div>
 
-                  <div className="p-5 max-h-[58vh] overflow-y-auto custom-scrollbar">
+                  <div className="p-5 h-[430px] max-h-[56vh] overflow-y-auto custom-scrollbar">
                     {/* Overview Tab */}
                     <TabsContent value="overview" className="mt-0 animate-in fade-in duration-150">
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         {overviewEntries.map(([k, v]) => (
                           <div
                             key={k}
-                            className="p-3 rounded-2xl bg-muted/20 border border-border/50 flex flex-col gap-1 hover:border-primary/30 transition-colors"
+                            className="group p-3 rounded-2xl bg-muted/20 border border-border/50 flex items-start justify-between gap-2 hover:border-primary/30 transition-colors"
                           >
-                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
-                              {k.replace(/_/g, " ")}
-                            </span>
-                            <span className="text-xs sm:text-[13px] font-semibold text-foreground break-words">
-                              <HighlightText text={String(v)} query={searchQuery} />
-                            </span>
+                            <div className="min-w-0 flex-1 flex flex-col gap-1">
+                              <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
+                                {k.replace(/_/g, " ")}
+                              </span>
+                              <span className="text-xs sm:text-[13px] font-semibold text-foreground break-words">
+                                <HighlightText text={String(v)} query={searchQuery} />
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(String(v));
+                                toast.success(isRtl ? `${k.replace(/_/g, " ")} کپی شد` : `${k.replace(/_/g, " ")} copied`);
+                              }}
+                              className="size-6 rounded-lg shrink-0 opacity-60 group-hover:opacity-100 hover:text-primary"
+                              title={isRtl ? "کپی مقدار" : "Copy value"}
+                            >
+                              <Copy className="size-3" />
+                            </Button>
                           </div>
                         ))}
                       </div>
@@ -1309,7 +1324,7 @@ export function EspExperienceView() {
                     {/* Technical Specs Tab */}
                     <TabsContent value="specs" className="mt-0 animate-in fade-in duration-150">
                       {techSpecEntries.length === 0 ? (
-                        <div className="py-12 text-center text-xs text-muted-foreground">
+                        <div className="h-full min-h-[280px] flex items-center justify-center text-xs text-muted-foreground">
                           {isRtl ? "مشخصات فنی تکمیلی برای این ردیف ثبت نشده است." : "No additional technical specifications recorded."}
                         </div>
                       ) : (
@@ -1317,14 +1332,29 @@ export function EspExperienceView() {
                           {techSpecEntries.map(([k, v]) => (
                             <div
                               key={k}
-                              className="p-3 rounded-2xl bg-background border border-border/60 flex flex-col gap-1 shadow-2xs hover:border-primary/35 transition-colors"
+                              className="group p-3 rounded-2xl bg-background border border-border/60 flex items-start justify-between gap-2 shadow-2xs hover:border-primary/35 transition-colors"
                             >
-                              <span className="text-[10px] text-muted-foreground font-medium">
-                                {k.replace(/_/g, " ")}
-                              </span>
-                              <span className="text-xs font-semibold text-foreground break-words">
-                                <HighlightText text={String(v)} query={searchQuery} />
-                              </span>
+                              <div className="min-w-0 flex-1 flex flex-col gap-1">
+                                <span className="text-[10px] text-muted-foreground font-medium">
+                                  {k.replace(/_/g, " ")}
+                                </span>
+                                <span className="text-xs font-semibold text-foreground break-words">
+                                  <HighlightText text={String(v)} query={searchQuery} />
+                                </span>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(String(v));
+                                  toast.success(isRtl ? `${k.replace(/_/g, " ")} کپی شد` : `${k.replace(/_/g, " ")} copied`);
+                                }}
+                                className="size-6 rounded-lg shrink-0 opacity-60 group-hover:opacity-100 hover:text-primary"
+                                title={isRtl ? "کپی مقدار" : "Copy value"}
+                              >
+                                <Copy className="size-3" />
+                              </Button>
                             </div>
                           ))}
                         </div>
