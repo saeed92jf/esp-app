@@ -76,21 +76,21 @@ function CommandInput({
     <div
       data-slot="command-input-wrapper"
       className={cn(
-        "border-b border-primary/25 bg-primary/15 p-2 dark:border-primary/30 dark:bg-primary/20",
+        "relative z-10 border-b border-black/10 bg-black/[0.05] p-1.5 shadow-[0_2px_4px_-1px_rgba(0,0,0,0.08)] dark:border-white/10 dark:bg-black/30 dark:shadow-[0_2px_6px_-1px_rgba(0,0,0,0.35)]",
         wrapperClassName
       )}
     >
-      <InputGroup className="h-9! rounded-lg! border-primary/35 bg-white shadow-none! transition-colors focus-within:border-blue-500! focus-within:ring-1! focus-within:ring-blue-500/35! dark:border-primary/40 dark:bg-black *:data-[slot=input-group-addon]:ps-2.5!">
+      <InputGroup className="h-8.5! rounded-lg! border-input bg-white shadow-none! transition-colors focus-within:border-blue-500! focus-within:ring-1! focus-within:ring-blue-500/35! dark:border-white/15 dark:bg-black *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
-            "w-full text-sm font-medium placeholder:font-normal placeholder:text-muted-foreground/75 outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "w-full text-sm outline-hidden placeholder:text-muted-foreground/70 disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 text-primary" />
+          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
         </InputGroupAddon>
       </InputGroup>
     </div>
