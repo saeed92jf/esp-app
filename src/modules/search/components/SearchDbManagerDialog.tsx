@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -220,13 +221,14 @@ export function SearchDbManagerDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        showCloseButton={false}
         dir={isRtl ? "rtl" : "ltr"}
-        className="sm:max-w-3xl p-0 overflow-hidden rounded-2xl border-border/70 shadow-2xl"
+        className="sm:max-w-3xl h-[min(680px,88dvh)] p-0 overflow-hidden rounded-2xl border-border/70 shadow-2xl flex flex-col gap-0"
       >
         {/* Sleek Top Header */}
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/60 bg-gradient-to-b from-muted/35 to-background">
+        <DialogHeader className="shrink-0 px-6 pt-5 pb-4 border-b border-border/60 bg-gradient-to-b from-muted/35 to-background">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
                 <Database className="size-5" />
               </div>
@@ -242,17 +244,30 @@ export function SearchDbManagerDialog({
               </div>
             </div>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleReindex}
-              disabled={isReindexing || isLoading}
-              className="h-8.5 rounded-lg px-3 text-xs gap-1.5 shrink-0"
-            >
-              <RefreshCw className={cn("size-3.5", isReindexing && "animate-spin")} />
-              <span>{isRtl ? "بازسازی ایندکس" : "Re-index DB"}</span>
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleReindex}
+                disabled={isReindexing || isLoading}
+                className="h-8.5 rounded-lg px-3 text-xs gap-1.5 shrink-0"
+              >
+                <RefreshCw className={cn("size-3.5", isReindexing && "animate-spin")} />
+                <span>{isRtl ? "بازسازی ایندکس" : "Re-index DB"}</span>
+              </Button>
+              <DialogClose asChild>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  className="rounded-lg text-muted-foreground hover:text-foreground shrink-0"
+                  aria-label={isRtl ? "بستن" : "Close"}
+                >
+                  <X className="size-4" />
+                </Button>
+              </DialogClose>
+            </div>
           </div>
 
           {/* 4 Compact Stat Cards */}
@@ -351,8 +366,8 @@ export function SearchDbManagerDialog({
           </div>
         </DialogHeader>
 
-        {/* Body Content */}
-        <div className="max-h-[58vh] overflow-y-auto px-6 py-4">
+        {/* Fixed-Height Scrollable Body Content */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           {activeTab === "add" && (
             <form id="search-db-form" onSubmit={handleSaveItem} className="space-y-4">
               {editingId && (
@@ -557,7 +572,7 @@ export function SearchDbManagerDialog({
         </div>
 
         {/* Footer */}
-        <DialogFooter className="mx-0 mb-0 px-6 py-3.5 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-3">
+        <DialogFooter className="shrink-0 mx-0 mb-0 px-6 py-3.5 border-t border-border/60 bg-muted/20 flex items-center justify-between gap-3">
           <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-muted-foreground me-auto">
             <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
             <span>SQLite FTS5 + RapidFuzz</span>

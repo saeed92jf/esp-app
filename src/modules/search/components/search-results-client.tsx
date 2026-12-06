@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useTransition, useMemo } from "react";
+import React, { useState, useEffect, useTransition, useMemo, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   SlidersHorizontal,
   ChevronDown,
   Database,
+  RotateCcw,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { GoogleSearchBox } from "@/components/features/search/GoogleSearchBox";
@@ -107,6 +109,20 @@ export function SearchResultsClient() {
   const [isAdvancedMenuOpen, setIsAdvancedMenuOpen] = useState(false);
   const [sortBy, setSortBy] = useState<"most_relevant" | "newest" | "oldest">("most_relevant");
   const [selectedModule, setSelectedModule] = useState<string>("all");
+  const settingsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isAdvancedMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-slot="popover-content"]')) return;
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(target)) {
+        setIsAdvancedMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isAdvancedMenuOpen]);
 
   const allCategoryDefs: { id: SearchCategory; label: string; alwaysShow?: boolean }[] = [
     { id: "all", label: t("tabs.all"), alwaysShow: true },
@@ -310,7 +326,7 @@ export function SearchResultsClient() {
 
             <nav
               aria-label="Search Categories"
-              className="flex items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar rtl:space-x-reverse"
+              className="flex flex-1 min-w-0 items-center space-x-1 sm:space-x-2 overflow-x-auto no-scrollbar rtl:space-x-reverse"
             >
               {categoryTabs.map((tab) => {
                 const isActive = category === tab.id;
@@ -351,22 +367,8 @@ export function SearchResultsClient() {
               })}
             </nav>
 
-            {/* Search DB Admin Button + Dedicated Search Settings Button */}
-            <div className="ms-auto flex items-center gap-2 shrink-0">
-              {isAdminUser && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setIsSearchDbOpen(true)}
-                  className="h-8 rounded-full px-3 text-xs gap-1.5 border-border/70"
-                >
-                  <Database className="size-3.5 text-primary" />
-                  <span className="hidden md:inline">
-                    {isRtl ? "دیتابیس جستجو" : "Search DB"}
-                  </span>
-                </Button>
-              )}
+            {/* Dedicated Search Settings Trigger on the Left (RTL end / explicit left side) with Animated Menu + Inside Search DB */}
+            <div ref={settingsMenuRef} className="ms-auto relative shrink-0 ps-2">
               <Button
                 type="button"
                 size="sm"
@@ -376,6 +378,7 @@ export function SearchResultsClient() {
                   "h-8 rounded-full px-3 text-xs gap-1.5 shrink-0 border-border/70",
                   isAdvancedMenuOpen && "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
                 )}
+                aria-expanded={isAdvancedMenuOpen}
                 aria-label={isRtl ? "تنظیمات سرچ" : "Search Settings"}
               >
                 <SlidersHorizontal className="size-3.5 shrink-0" />
@@ -383,6 +386,143 @@ export function SearchResultsClient() {
                   {isRtl ? "تنظیمات سرچ" : "Search Settings"}
                 </span>
               </Button>
+
+              <AnimatePresence>
+                {isAdvancedMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className={cn(
+                      "absolute top-full mt-2 z-50 w-[280px] rounded-2xl border border-border/75 bg-popover/95 backdrop-blur-xl shadow-2xl p-3.5 space-y-3.5",
+                      isRtl ? "left-0" : "right-0"
+                    )}
+                  >
+                    {/* Section 1: Sort Options */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-1.5"
+                    >
+                      <div className="px-1 text-[11px] font-semibold text-muted-foreground">
+                        {isRtl ? "مرتب‌سازی نتایج" : "Sort Results"}
+                      </div>
+                      <div className="space-y-1">
+                        {[
+                          { id: "most_relevant", label: t("sort.mostRelevant") },
+                          { id: "newest", label: t("sort.newest") },
+                          { id: "oldest", label: t("sort.oldest") },
+                        ].map((opt, idx) => (
+                          <motion.div
+                            key={opt.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.22,
+                              delay: 0.05 + idx * 0.035,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                          >
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSortBy(opt.id as typeof sortBy)}
+                              className={cn(
+                                "w-full justify-between px-2.5 h-8 rounded-lg text-xs font-medium",
+                                sortBy === opt.id
+                                  ? "bg-primary/10 text-primary font-semibold hover:bg-primary/15"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                              )}
+                            >
+                              <span>{opt.label}</span>
+                              {sortBy === opt.id && (
+                                <span className="size-1.5 rounded-full bg-primary" />
+                              )}
+                            </Button>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    {/* Section 2: Module Filter Combobox */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-1.5 pt-2 border-t border-border/50"
+                    >
+                      <div className="px-1 text-[11px] font-semibold text-muted-foreground">
+                        {isRtl ? "فیلتر بر اساس ماژول" : "Filter by Module"}
+                      </div>
+                      <Combobox
+                        options={moduleOptions}
+                        value={selectedModule}
+                        onChange={(val) => setSelectedModule(val || "all")}
+                        placeholder={t("filterModule.placeholder")}
+                        searchPlaceholder={t("filterModule.placeholder")}
+                        size="sm"
+                        className="w-full"
+                        triggerClassName="w-full justify-between rtl:text-right text-xs h-8.5"
+                        align={isRtl ? "end" : "start"}
+                        allowClear={false}
+                      />
+                    </motion.div>
+
+                    {/* Section 3: Search DB Inside Search Settings (for Admins) */}
+                    {isAdminUser && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, delay: 0.19, ease: [0.16, 1, 0.3, 1] }}
+                        className="pt-2 border-t border-border/50"
+                      >
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setIsAdvancedMenuOpen(false);
+                            setIsSearchDbOpen(true);
+                          }}
+                          className="w-full justify-between h-9 rounded-xl px-3 text-xs font-medium border-border/70 bg-background/70 hover:bg-muted/70"
+                        >
+                          <span className="flex items-center gap-2">
+                            <Database className="size-3.5 text-primary shrink-0" />
+                            <span>{isRtl ? "مدیریت دیتابیس سرچ (Search DB)" : "Manage Search DB"}</span>
+                          </span>
+                        </Button>
+                      </motion.div>
+                    )}
+
+                    {/* Section 4: Reset Filters */}
+                    {(sortBy !== "most_relevant" || selectedModule !== "all") && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: 0.23, ease: [0.16, 1, 0.3, 1] }}
+                        className="pt-1 border-t border-border/50"
+                      >
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          onClick={() => {
+                            setSortBy("most_relevant");
+                            setSelectedModule("all");
+                          }}
+                          className="w-full justify-center gap-1.5 text-[11px] text-primary hover:text-primary"
+                        >
+                          <RotateCcw className="size-3" />
+                          <span>{t("resetFilters")}</span>
+                        </Button>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -399,73 +539,8 @@ export function SearchResultsClient() {
       {/* ──────────────────────────────────────────────────────────── */}
       <main className="w-full flex-1 px-2.5 sm:px-6 py-5">
         <div className="flex flex-col sm:flex-row items-start w-full">
-          {/* Side Menu & Spacer: Anchored to START_OFFSET_CLASS so results NEVER move/shift */}
-          <aside
-            className={cn(
-              "self-start pe-3 sm:pe-4 transition-all duration-150",
-              START_OFFSET_CLASS,
-              isAdvancedMenuOpen
-                ? "block mb-5 sm:mb-0 sm:sticky sm:top-[calc(var(--header-height)+16px)]"
-                : "hidden sm:block sm:invisible pointer-events-none select-none"
-            )}
-            aria-hidden={!isAdvancedMenuOpen}
-          >
-            <div className="space-y-4 pt-0.5">
-              {/* Sorting: جدیدترین - منطبق‌ترین - قدیمی‌ترین */}
-              <div className="space-y-1">
-                {[
-                  { id: "newest", label: t("sort.newest") },
-                  { id: "most_relevant", label: t("sort.mostRelevant") },
-                  { id: "oldest", label: t("sort.oldest") },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setSortBy(opt.id as typeof sortBy)}
-                    className={cn(
-                      "w-full text-start px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between",
-                      sortBy === opt.id
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    )}
-                  >
-                    <span>{opt.label}</span>
-                    {sortBy === opt.id && <span className="size-1.5 rounded-full bg-primary" />}
-                  </button>
-                ))}
-              </div>
-
-              {/* Modules Combobox */}
-              <div>
-                <Combobox
-                  options={moduleOptions}
-                  value={selectedModule}
-                  onChange={(val) => setSelectedModule(val || "all")}
-                  placeholder={t("filterModule.placeholder")}
-                  searchPlaceholder={t("filterModule.placeholder")}
-                  size="sm"
-                  className="w-full"
-                  triggerClassName="w-full justify-between rtl:text-right text-xs h-8 bg-transparent hover:bg-muted/40 border-border/60"
-                  align={isRtl ? "end" : "start"}
-                  allowClear={false}
-                />
-              </div>
-
-              {/* Reset Filters Link */}
-              {(sortBy !== "most_relevant" || selectedModule !== "all") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSortBy("most_relevant");
-                    setSelectedModule("all");
-                  }}
-                  className="text-[11px] text-primary hover:underline cursor-pointer block px-1"
-                >
-                  {t("resetFilters")}
-                </button>
-              )}
-            </div>
-          </aside>
+          {/* Spacer aligned with Logo + SideMenu so results stay under header search box */}
+          <div className={cn("hidden sm:block", START_OFFSET_CLASS)} aria-hidden="true" />
 
           <div className="w-full max-w-3xl min-w-0">
             {/* Search Stats Line (Google Style) */}
