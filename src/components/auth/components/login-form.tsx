@@ -192,8 +192,8 @@ export function LoginForm({
       const isAuthError = error?.status === 401 || error?.status === 400;
       setErrorMsg(
         isAuthError
-          ? t('errors.invalidCredentials') || (isFa ? 'نام کاربری یا رمز عبور نامعتبر است.' : 'Invalid username or password.')
-          : error?.message || t('errors.invalidCredentials') || (isFa ? 'نام کاربری یا رمز عبور نامعتبر است.' : 'Invalid username or password.')
+          ? t('errors.invalidCredentials') || (isFa ? 'ایمیل یا رمز عبور نامعتبر است.' : 'Invalid email or password.')
+          : error?.message || t('errors.invalidCredentials') || (isFa ? 'ایمیل یا رمز عبور نامعتبر است.' : 'Invalid email or password.')
       );
       setIsLoading(false);
     }
@@ -230,22 +230,24 @@ export function LoginForm({
 
         <CardContent className="p-0">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <div className="space-y-4">
-                {/* Identifier (Email / Mobile / Username) */}
+                {/* Corporate Email */}
                 <FormField
                   control={form.control}
                   name="identifier"
                   render={({ field }: { field: any }) => (
                     <FormItem className="space-y-1.5">
                       <FormLabel className="text-xs sm:text-sm font-medium">
-                        {t('emailOrMobile') || (isFa ? 'ایمیل، نام کاربری یا شماره موبایل' : 'Email, Username or Mobile')}
+                        {t('email') || (isFa ? 'ایمیل' : 'Email')}
                       </FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input
-                            placeholder={isFa ? 'ایمیل یا نام کاربری' : 'name@company.com'}
-                            autoComplete="username"
+                            type="email"
+                            placeholder="name@euroslotpars.com"
+                            autoComplete="email"
+                            inputMode="email"
                             dir="ltr"
                             disabled={isLoading}
                             className="h-11 sm:h-12 text-sm sm:text-base pl-10 pr-3.5 text-left font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors auth-input-ltr"

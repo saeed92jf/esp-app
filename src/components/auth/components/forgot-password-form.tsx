@@ -78,12 +78,11 @@ export function ForgotPasswordForm({
 
     const cleanIdent = email.trim().toLowerCase();
     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanIdent);
-    const isValidUsername = /^[a-zA-Z0-9._-]{3,50}$/.test(cleanIdent);
-    if (!cleanIdent || (!isValidEmail && !isValidUsername)) {
+    if (!cleanIdent || !isValidEmail) {
       setFormError(
         isFa
-          ? 'لطفاً نشانی ایمیل یا نام کاربری معتبر وارد کنید.'
-          : 'Please enter a valid email address or username.'
+          ? 'لطفاً نشانی ایمیل معتبر وارد کنید.'
+          : 'Please enter a valid email address.'
       );
       return;
     }
@@ -197,19 +196,20 @@ export function ForgotPasswordForm({
                 </div>
               </motion.div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form noValidate onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1.5">
                   <Label htmlFor="email" className="text-xs sm:text-sm font-medium">
-                    {isFa ? 'ایمیل یا نام کاربری' : 'Email or Username'}
+                    {t('email') || (isFa ? 'ایمیل' : 'Email')}
                   </Label>
                   <div className="relative">
                     <Input
                       id="email"
-                      type="text"
+                      type="email"
+                      inputMode="email"
                       value={email}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
-                      placeholder={isFa ? 'name@euroslotpars.com یا نام کاربری' : 'user@euroslotpars.com or username'}
-                      autoComplete="username"
+                      placeholder="name@euroslotpars.com"
+                      autoComplete="email"
                       dir="ltr"
                       disabled={isSubmitting}
                       className="h-11 sm:h-12 text-sm sm:text-base pl-10 pr-3.5 text-left font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors auth-input-ltr"

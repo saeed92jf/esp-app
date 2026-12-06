@@ -14,7 +14,6 @@ import {
   cn,
 } from '@core/ui';
 import { AuthCardStage } from './auth-card-stage';
-import { AuthRobotMascot } from './auth-robot-mascot';
 
 export interface WelcomeViewProps {
   user?: any;
@@ -64,16 +63,7 @@ export function WelcomeView({
     );
   };
 
-  const illustrationNode =
-    welcomeIllustration !== undefined ? (
-      welcomeIllustration
-    ) : (
-      <AuthRobotMascot
-        variant="welcome"
-        isFa={isFa}
-        message={isFa ? 'هورا! خوشحالم که اینجایی!' : "Woohoo! Welcome aboard!"}
-      />
-    );
+  const illustrationNode = welcomeIllustration ?? null;
 
   return (
     <AuthCardStage illustration={illustrationNode}>

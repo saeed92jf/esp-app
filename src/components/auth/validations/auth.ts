@@ -25,7 +25,7 @@ export const getLoginSchema = (t?: (key: string) => string) => {
       .transform(normalizeDigits)
       .refine(
         (v) => emailRe.test(v) || mobileRe.test(v) || v.length >= 2,
-        { message: trans('invalidIdentifier') || 'شناسه کاربری یا ایمیل نامعتبر است' }
+        { message: trans('invalidEmail') || 'فرمت آدرس ایمیل نامعتبر است' }
       ),
     password: z.string().min(1, { message: trans('required') || 'این فیلد الزامی است' }),
   });

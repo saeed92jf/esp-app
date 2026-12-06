@@ -7,7 +7,7 @@
       "customer": "مشتری"
     },
     "errors": {
-      "invalidForm": "ایمیل/شماره موبایل یا رمز عبور نامعتبر است.",
+      "invalidForm": "ایمیل یا رمز عبور نامعتبر است.",
       "invalidCredentials": "حساب کاربری یافت نشد. فقط حساب‌های آزمایشی مجاز هستند."
     },
     "loggingIn": "در حال ورود...",
@@ -16,9 +16,9 @@
     "register": "ثبت‌نام",
     "logout": "خروج",
     "submit": "ثبت",
-    "loginSubtitle": "برای ادامه، وارد حساب کاربری خود شوید",
-    "identifier": "ایمیل یا شماره موبایل",
-    "identifierPlaceholder": "example@mail.com یا 09xxxxxxxxx",
+    "loginSubtitle": "برای ادامه، با ایمیل خود وارد حساب کاربری خود شوید",
+    "identifier": "ایمیل",
+    "identifierPlaceholder": "name@euroslotpars.com",
     "password": "رمز عبور",
     "userMenu": "منوی کاربر",
     "demoTitle": "حساب‌های آزمایشی",

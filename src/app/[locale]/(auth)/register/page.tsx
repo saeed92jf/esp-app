@@ -47,7 +47,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Logo } from "@/components/brand/logo";
-import { AuthCardStage, AuthRobotMascot } from "@core/auth-core";
+import { AuthCardStage } from "@core/auth-core";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { isValidInternationalPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ export default function RegisterPage() {
   const BackArrow = isFa ? ArrowRight : ArrowLeft;
   const NextArrow = isFa ? ArrowLeft : ArrowRight;
 
-  // Step 1: Credentials (Email or Username, Password, Confirm Password)
+  // Step 1: Credentials (Corporate Email, Password, Confirm Password)
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -314,31 +314,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthCardStage
-      maxWidthClass={step === 2 && !isSuccess ? "max-w-[980px]" : "max-w-[880px]"}
-      illustration={
-        <AuthRobotMascot
-          variant="register"
-          isFa={isFa}
-          message={
-            isSuccess
-              ? isFa
-                ? "ایول! درخواستت ثبت شد!"
-                : "Woohoo! Request submitted!"
-              : step === 2
-              ? isFa
-                ? "فقط یه قدم دیگه مونده!"
-                : "Almost there! One last step!"
-              : isFa
-              ? "بزن بریم اکانتت رو بسازیم!"
-              : "Let's build your account!"
-          }
-        />
-      }
-    >
+    <AuthCardStage>
       <Card
         className={cn(
-          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden order-2 lg:order-1",
+          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden my-auto",
           step === 2 && !isSuccess ? "max-w-[600px]" : "max-w-[475px]"
         )}
       >
