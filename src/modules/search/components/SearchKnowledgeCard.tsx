@@ -24,9 +24,7 @@ import {
   Images,
   Users,
 } from "@phosphor-icons/react";
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/ui/app-icon";
 import { IconGradients } from "@/components/ui/icon-gradients";
 import { NAVIGATION, resolveNavIconGradient, type NavColor } from "@/config/navigation";
@@ -34,217 +32,33 @@ import { HighlightMatch } from "@/components/ui/highlight-match";
 import { cn } from "@/lib/utils";
 import type { SearchItem } from "../types/search.types";
 
-interface Sitelink {
-  labelFa: string;
-  labelEn: string;
-  href: string;
-}
-
 interface ModuleConfig {
   icon: PhosphorIcon;
   color: NavColor;
-  badgeFa: string;
-  badgeEn: string;
-  sitelinks: Sitelink[];
+  shortFa?: string;
+  shortEn?: string;
 }
 
 const MODULE_REGISTRY: Record<string, ModuleConfig> = {
-  "/ESP-Flow": {
-    icon: TreeStructure,
-    color: "violet",
-    badgeFa: "ماژول اصلی محاسبات فرایندی",
-    badgeEn: "Process Simulation & Vessel Design",
-    sitelinks: [
-      { labelFa: "محاسبات مخازن ASME", labelEn: "ASME Calculations", href: "/ESP-Flow" },
-      { labelFa: "شبیه‌سازی جریان فرایند", labelEn: "Process Simulation", href: "/ESP-Flow" },
-      { labelFa: "هندسه، هد و متریال", labelEn: "Geometry & Materials", href: "/ESP-Flow" },
-    ],
-  },
-  "/projects": {
-    icon: Kanban,
-    color: "blue",
-    badgeFa: "سامانه جامع مدیریت پروژه‌ها",
-    badgeEn: "Engineering Projects & VDIS",
-    sitelinks: [
-      { labelFa: "فهرست پروژه‌های فعال", labelEn: "Active Projects", href: "/projects" },
-      { labelFa: "ثبت و تعریف پروژه جدید", labelEn: "New Project", href: "/projects/new" },
-      { labelFa: "کارتابل ترنسمیتال و نامه‌ها", labelEn: "Letters & Transmittals", href: "/projects/letters" },
-    ],
-  },
-  "/tasks": {
-    icon: ListChecks,
-    color: "sky",
-    badgeFa: "سامانه مدیریت وظایف و تسک‌ها",
-    badgeEn: "Tasks & Kanban Workflow",
-    sitelinks: [
-      { labelFa: "تخته کانبان تسک‌ها", labelEn: "Kanban Board", href: "/tasks" },
-      { labelFa: "ثبت تسک جدید", labelEn: "New Task", href: "/tasks/new" },
-      { labelFa: "تسک‌های یورواسلات پارس", labelEn: "Euroslot Tasks", href: "/tasks?company=euroslot" },
-      { labelFa: "تسک‌های نانو پالایش سرام", labelEn: "Nano Ceram Tasks", href: "/tasks?company=nano" },
-    ],
-  },
-  "/customers": {
-    icon: Buildings,
-    color: "teal",
-    badgeFa: "اطلس جامع صنایع و لایسنسورها (ESP Customers)",
-    badgeEn: "ESP Customers - Clients & Licensors",
-    sitelinks: [
-      { labelFa: "مشتریان و صنایع", labelEn: "Clients & Complexes", href: "/customers" },
-      { labelFa: "دایرکتوری لایسنسورها", labelEn: "Licensors Directory", href: "/customers?tab=licensors" },
-      { labelFa: "ثبت کارفرمای جدید", labelEn: "Add Customer", href: "/customers/new" },
-    ],
-  },
-  "/assets": {
-    icon: Gauge,
-    color: "cyan",
-    badgeFa: "مدیریت ماشین‌آلات و تجهیزات (ESP Asset)",
-    badgeEn: "ESP Asset - Industrial Machinery",
-    sitelinks: [
-      { labelFa: "شناسنامه ماشین‌آلات", labelEn: "Machinery Registry", href: "/assets" },
-      { labelFa: "دسته‌بندی تجهیزات", labelEn: "Asset Categories", href: "/assets" },
-      { labelFa: "موقعیت‌های استقرار", labelEn: "Plant Locations", href: "/assets" },
-    ],
-  },
-  "/warehouse": {
-    icon: Warehouse,
-    color: "amber",
-    badgeFa: "انبارداری و قطعات کارخانه (ESP Warehouse)",
-    badgeEn: "ESP Warehouse - Factory Inventory",
-    sitelinks: [
-      { labelFa: "موجودی قطعات و اقلام", labelEn: "Inventory & SKUs", href: "/warehouse" },
-      { labelFa: "قفسه‌بندی و جایگاه‌ها", labelEn: "Bays & Locations", href: "/warehouse" },
-      { labelFa: "گردش کالا و ترانزاکشن", labelEn: "Stock Transactions", href: "/warehouse" },
-    ],
-  },
-  "/datasheet-ai": {
-    icon: FileMagnifyingGlass,
-    color: "cyan",
-    badgeFa: "سامانه هوش مصنوعی استخراج دیتاشیت",
-    badgeEn: "Datasheet AI Extractor",
-    sitelinks: [
-      { labelFa: "بارگذاری دیتاشیت PDF", labelEn: "Upload Datasheet", href: "/datasheet-ai" },
-      { labelFa: "تحلیل پارامترها و جداول", labelEn: "Parameters & Tables", href: "/datasheet-ai" },
-    ],
-  },
-  "/dictionary": {
-    icon: BookOpenText,
-    color: "emerald",
-    badgeFa: "واژه‌نامه تخصصی مهندسی و استانداردها",
-    badgeEn: "Engineering Dictionary & Standards",
-    sitelinks: [
-      { labelFa: "جستجوی واژگان تخصصی", labelEn: "Search Terms", href: "/dictionary" },
-      { labelFa: "کدهای استاندارد ASME / API", labelEn: "ASME & API Codes", href: "/dictionary" },
-    ],
-  },
-  "/did-you-know": {
-    icon: Lightbulb,
-    color: "amber",
-    badgeFa: "دانستنی‌های علمی و فرمول‌های مهندسی",
-    badgeEn: "Scientific & Engineering Insights",
-    sitelinks: [
-      { labelFa: "کارت‌های علمی و دانستنی‌ها", labelEn: "Science Insights", href: "/did-you-know" },
-    ],
-  },
-  "/aparat": {
-    icon: VideoCamera,
-    color: "rose",
-    badgeFa: "ویدیوها و دوره‌های آموزشی مهندسی",
-    badgeEn: "Video Tutorials & Webinars",
-    sitelinks: [
-      { labelFa: "ویدیوها و آموزش‌های آپارات", labelEn: "Video Tutorials", href: "/aparat" },
-    ],
-  },
-  "/bug-reports": {
-    icon: Lifebuoy,
-    color: "rose",
-    badgeFa: "مرکز گزارش خطا و ایشو سنتر",
-    badgeEn: "System Issue Center",
-    sitelinks: [
-      { labelFa: "ثبت گزارش باگ جدید", labelEn: "Report Issue", href: "/bug-reports" },
-      { labelFa: "پیگیری گزارش‌های من", labelEn: "My Bug Reports", href: "/bug-reports" },
-    ],
-  },
-  "/directory": {
-    icon: AddressBook,
-    color: "sky",
-    badgeFa: "دفترچه تلفن پرسنل و چارت سازمانی",
-    badgeEn: "Personnel Directory",
-    sitelinks: [
-      { labelFa: "شماره‌های داخلی پرسنل", labelEn: "Internal Extensions", href: "/directory" },
-      { labelFa: "چارت سازمانی", labelEn: "Organization Chart", href: "/directory" },
-    ],
-  },
-  "/community": {
-    icon: ChatCircleDots,
-    color: "indigo",
-    badgeFa: "تالار گفتگو و پرسش و پاسخ تخصصی",
-    badgeEn: "Engineering Community & Q&A",
-    sitelinks: [
-      { labelFa: "پرسش‌های فنی اخیر", labelEn: "Recent Questions", href: "/community" },
-      { labelFa: "ثبت پرسش جدید", labelEn: "Ask Question", href: "/community" },
-    ],
-  },
-  "/dashboard": {
-    icon: House,
-    color: "blue",
-    badgeFa: "میز کار و داشبورد مرکزی",
-    badgeEn: "Central Management Dashboard",
-    sitelinks: [
-      { labelFa: "پروژه‌های من", labelEn: "My Projects", href: "/dashboard?tab=projects" },
-      { labelFa: "تسک‌های من", labelEn: "My Tasks", href: "/dashboard?tab=tasks" },
-      { labelFa: "تقویم کاری", labelEn: "Work Calendar", href: "/dashboard?tab=calendar" },
-    ],
-  },
-  "/engineering/esp-coding": {
-    icon: TreeStructure,
-    color: "emerald",
-    badgeFa: "کدگذاری قطعات و محصولات (ESP Coding)",
-    badgeEn: "ESP Coding - Equipment & Product Codification",
-    sitelinks: [
-      { labelFa: "ورک‌بنچ کدگذاری", labelEn: "Coding Workbench", href: "/engineering/esp-coding/workbench" },
-      { labelFa: "محصولات ثبت‌شده", labelEn: "Registered Products", href: "/engineering/esp-coding/products" },
-      { labelFa: "کدگذاری فرم و متریال", labelEn: "Form & Material Coding", href: "/engineering/esp-coding/form-coding" },
-    ],
-  },
-  "/engineering/esp-material": {
-    icon: Database,
-    color: "teal",
-    badgeFa: "مستر دیتای متریال (ESP Material)",
-    badgeEn: "ESP Material - Master Material Database",
-    sitelinks: [
-      { labelFa: "مستر متریال", labelEn: "Material Master", href: "/engineering/esp-material/master" },
-      { labelFa: "طبقه‌بندی متریال", labelEn: "Material Classification", href: "/engineering/esp-material/classification" },
-    ],
-  },
-  "/projects/experience": {
-    icon: FileMagnifyingGlass,
-    color: "indigo",
-    badgeFa: "بانک سوابق پروژه‌ها (ESP Experience)",
-    badgeEn: "ESP Experience - Project Track Record",
-    sitelinks: [
-      { labelFa: "سوابق پروژه‌های شرکت", labelEn: "Experience List", href: "/projects/experience" },
-    ],
-  },
-  "/projects/gallery": {
-    icon: Images,
-    color: "teal",
-    badgeFa: "گالری تصاویر پروژه‌ها (ESP Gallery)",
-    badgeEn: "ESP Gallery - Project Photo Archive",
-    sitelinks: [
-      { labelFa: "گالری تصاویر پروژه‌ها", labelEn: "All Project Photos", href: "/projects/gallery" },
-    ],
-  },
-  "/admin": {
-    icon: ShieldCheck,
-    color: "slate",
-    badgeFa: "پنل مدیریت کاربران و سیستم",
-    badgeEn: "System Administration Panel",
-    sitelinks: [
-      { labelFa: "مدیریت کاربران و دسترسی‌ها", labelEn: "User Management", href: "/admin/users" },
-      { labelFa: "درخواست‌های عضویت", labelEn: "Registration Requests", href: "/admin/requests" },
-      { labelFa: "لاگ‌ها و مانیتورینگ", labelEn: "Audit Logs", href: "/admin/audit-logs" },
-    ],
-  },
+  "/ESP-Flow": { icon: TreeStructure, color: "violet", shortFa: "ESP Flow", shortEn: "ESP Flow" },
+  "/projects": { icon: Kanban, color: "blue", shortFa: "پروژه‌ها", shortEn: "ESP Projects" },
+  "/tasks": { icon: ListChecks, color: "sky", shortFa: "وظایف", shortEn: "ESP Tasks" },
+  "/customers": { icon: Buildings, color: "teal", shortFa: "اطلس صنایع", shortEn: "ESP Atlas" },
+  "/assets": { icon: Gauge, color: "cyan", shortFa: "تجهیزات", shortEn: "ESP Asset" },
+  "/warehouse": { icon: Warehouse, color: "amber", shortFa: "انبار", shortEn: "ESP Warehouse" },
+  "/engineering/esp-coding": { icon: TreeStructure, color: "emerald", shortFa: "کدینگ", shortEn: "ESP Coding" },
+  "/engineering/esp-material": { icon: Database, color: "teal", shortFa: "متریال", shortEn: "ESP Material" },
+  "/projects/experience": { icon: FileMagnifyingGlass, color: "indigo", shortFa: "سوابق پروژه", shortEn: "ESP Experience" },
+  "/projects/gallery": { icon: Images, color: "teal", shortFa: "گالری", shortEn: "ESP Gallery" },
+  "/datasheet-ai": { icon: FileMagnifyingGlass, color: "cyan", shortFa: "دیتاشیت AI", shortEn: "ESP Datasheet" },
+  "/dictionary": { icon: BookOpenText, color: "emerald", shortFa: "واژه‌نامه", shortEn: "ESP Dictionary" },
+  "/did-you-know": { icon: Lightbulb, color: "amber", shortFa: "دانستنی‌ها", shortEn: "ESP Insights" },
+  "/aparat": { icon: VideoCamera, color: "rose", shortFa: "ویدیوها", shortEn: "ESP Videos" },
+  "/bug-reports": { icon: Lifebuoy, color: "rose", shortFa: "گزارش خطا", shortEn: "Issue Center" },
+  "/directory": { icon: AddressBook, color: "sky", shortFa: "پرسنل", shortEn: "ESP Personnel" },
+  "/community": { icon: ChatCircleDots, color: "indigo", shortFa: "تالار گفتگو", shortEn: "ESP Community" },
+  "/dashboard": { icon: House, color: "blue", shortFa: "داشبورد", shortEn: "ESP Dashboard" },
+  "/admin": { icon: ShieldCheck, color: "slate", shortFa: "مدیریت سیستم", shortEn: "ESP Admin" },
 };
 
 interface SearchKnowledgeCardProps {
@@ -264,7 +78,6 @@ export function SearchKnowledgeCard({
   const isQueryFa = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(query);
   const showEnglish = isQueryEn || (locale === "en" && !isQueryFa);
 
-  // Match module configuration by normalized path or dynamically from NAVIGATION
   const normalizedHref = item.href.split("?")[0].replace(/\/+$/, "");
   const navMatch = NAVIGATION.flatMap((g) => g.items.map((it) => ({ item: it, group: g }))).find(
     ({ item: navItem }) =>
@@ -279,16 +92,18 @@ export function SearchKnowledgeCard({
       normalizedHref.toLowerCase() === key.toLowerCase()
     )?.[1];
 
-  const isModule = Boolean(
-    modConfig ||
-    navMatch ||
-    item.category === "modules" ||
-    item.id.startsWith("mod-")
-  );
-
   const displayTitle = showEnglish && item.titleEn ? item.titleEn : item.title;
+  const displaySnippet = showEnglish && item.snippetEn ? item.snippetEn : item.snippet;
 
-  // Icon & color determination
+  // Crisp short name inside the vertical module card
+  const rawShort = showEnglish
+    ? modConfig?.shortEn || navMatch?.item.title || displayTitle.split("—")[0].split(":")[0]
+    : modConfig?.shortFa ||
+      (navMatch?.item.titleFa && navMatch.item.titleFa !== navMatch.item.title
+        ? navMatch.item.titleFa
+        : displayTitle.split("—")[0].split("(")[0]);
+  const shortCardName = (rawShort || displayTitle).trim();
+
   const PhosphorIconComponent: PhosphorIcon = modConfig
     ? modConfig.icon
     : navMatch?.item.icon || navMatch?.group.icon
@@ -339,59 +154,65 @@ export function SearchKnowledgeCard({
     ? "indigo"
     : "violet";
 
-  const actionText = showEnglish ? "Open" : "ورود";
   const pathPreview = `esp.app${item.href.split("?")[0]}`;
 
   return (
     <div
       dir={showEnglish ? "ltr" : isRtl ? "rtl" : "ltr"}
       className={cn(
-        "mb-4 flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/80 px-3.5 py-2.5 transition-colors hover:border-border",
+        "mb-5 flex flex-col xs:flex-row items-stretch xs:items-center gap-3.5 sm:gap-4",
         showEnglish ? "text-left" : isRtl ? "text-right" : "text-left"
       )}
     >
       <IconGradients />
 
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      {/* Vertical Module Card (Icon + Module Name only) */}
+      <Link
+        href={item.href}
+        className="group/modcard w-full xs:w-[134px] sm:w-[144px] shrink-0 flex flex-col items-center justify-center gap-2 rounded-2xl border border-border/75 bg-card px-3 py-3.5 text-center shadow-2xs transition-colors hover:border-[#1a0dab]/35 dark:hover:border-[#8ab4f8]/40 hover:bg-muted/35 focus:outline-none"
+      >
         <div
           className={cn(
-            "size-9 rounded-lg flex items-center justify-center shrink-0 border border-border/60 bg-muted/40",
+            "size-10 rounded-xl flex items-center justify-center shrink-0 border border-border/55 bg-muted/45 transition-transform duration-150 group-hover/modcard:scale-105",
             resolveNavIconGradient(colorToken)
           )}
         >
-          <AppIcon icon={PhosphorIconComponent} className="size-5" />
+          <AppIcon icon={PhosphorIconComponent} className="size-5.5" />
         </div>
+        <span className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[#1a0dab] dark:text-[#8ab4f8] group-hover/modcard:underline line-clamp-2">
+          {shortCardName}
+        </span>
+      </Link>
 
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[14.5px] sm:text-[15px] font-medium leading-tight truncate">
-            <Link
-              href={item.href}
-              className="text-[#1a0dab] hover:underline dark:text-[#8ab4f8] focus:outline-none focus:underline"
-            >
-              <HighlightMatch
-                text={displayTitle}
-                query={query}
-                highlightClassName="font-bold text-[#1a0dab] dark:text-[#8ab4f8]"
-              />
-            </Link>
-          </h2>
-          <p className="text-[11.5px] text-[#4d5156] dark:text-[#9aa0a6] truncate mt-0.5 font-mono">
-            {pathPreview}
+      {/* Title, Path & Description OUTSIDE next to the Vertical Card */}
+      <div className="min-w-0 flex-1 flex flex-col justify-center gap-1">
+        <span className="text-[12px] text-[#4d5156] dark:text-[#9aa0a6] font-mono truncate">
+          {pathPreview}
+        </span>
+
+        <h2 className="text-[16px] sm:text-[17.5px] font-normal leading-snug">
+          <Link
+            href={item.href}
+            className="text-[#1a0dab] hover:text-[#1558d6] dark:text-[#8ab4f8] dark:hover:text-[#aecbfa] hover:underline focus:outline-none focus:underline"
+          >
+            <HighlightMatch
+              text={displayTitle}
+              query={query}
+              highlightClassName="font-semibold text-[#1a0dab] dark:text-[#8ab4f8]"
+            />
+          </Link>
+        </h2>
+
+        {displaySnippet && (
+          <p className="text-[13px] sm:text-[13.5px] leading-[1.58] text-[#4d5156] dark:text-[#bdc1c6] line-clamp-2 max-w-2xl">
+            <HighlightMatch
+              text={displaySnippet}
+              query={query}
+              highlightClassName="font-semibold text-[#202124] dark:text-[#e8eaed]"
+            />
           </p>
-        </div>
+        )}
       </div>
-
-      <Button
-        asChild
-        size="sm"
-        variant="outline"
-        className="h-8 rounded-lg px-3 text-xs font-medium shrink-0 gap-1 text-[#1a0dab] dark:text-[#8ab4f8] border-border/70 hover:bg-muted/60"
-      >
-        <Link href={item.href}>
-          <span>{actionText}</span>
-          <ArrowUpRight className="size-3.5 rtl:rotate-[-90deg] ltr:rotate-0" />
-        </Link>
-      </Button>
     </div>
   );
 }

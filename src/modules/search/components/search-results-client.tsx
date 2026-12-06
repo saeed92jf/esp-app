@@ -23,20 +23,14 @@ import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
 import { HighlightMatch } from "@/components/ui/highlight-match";
 import { cn } from "@/lib/utils";
 import { SearchEmptyState } from "./search-empty-state";
-import { SearchFooter } from "./search-footer";
+import { Footer } from "@/components/layout/footer";
+import { SideMenu } from "@/components/layout/side-menu";
 import { SearchKnowledgeCard } from "./SearchKnowledgeCard";
 import { SearchDbManagerDialog } from "./SearchDbManagerDialog";
 import { ALL_AUTO_MODULE_DOCS } from "@/lib/navigation-search";
 import { useUniversalSearch } from "../hooks/use-universal-search";
 import type { SearchCategory, SearchItem } from "../types/search.types";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 
 const START_OFFSET_CLASS = "sm:w-[220px] md:w-[240px] shrink-0";
 
@@ -247,29 +241,11 @@ export function SearchResultsClient() {
         <div className="w-full h-full px-2.5 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-6">
           {/* Start Section: Positioned Logo + Search Box */}
           <div className="flex items-center flex-1 min-w-0">
-            {/* Logo + Side Menu Button for Advanced Search */}
+            {/* Logo + Main App Side Menu Trigger */}
             <div className={cn("flex items-center", START_OFFSET_CLASS)}>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setIsAdvancedMenuOpen((prev) => !prev)}
-                      className={cn(
-                        HEADER_ICON_BUTTON_CLASS,
-                        "me-1.5 sm:me-2.5 shrink-0 cursor-pointer text-foreground/80 hover:text-foreground",
-                        isAdvancedMenuOpen && "bg-foreground/10 text-foreground"
-                      )}
-                      aria-label={isRtl ? "تنظیمات پیشرفته جستجو" : "Advanced Search Settings"}
-                    >
-                      <AnimatedHamburger isOpen={isAdvancedMenuOpen} />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    {isRtl ? "ابزارهای پیشرفته جستجو" : "Advanced Search Tools"}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <div className="me-1.5 sm:me-2.5 shrink-0">
+                <SideMenu />
+              </div>
 
               <Link
                 href="/"
@@ -375,7 +351,7 @@ export function SearchResultsClient() {
               })}
             </nav>
 
-            {/* Search DB Admin Button + Advanced Filters Toggle Button */}
+            {/* Search DB Admin Button + Dedicated Search Settings Button */}
             <div className="ms-auto flex items-center gap-2 shrink-0">
               {isAdminUser && (
                 <Button
@@ -391,28 +367,22 @@ export function SearchResultsClient() {
                   </span>
                 </Button>
               )}
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setIsAdvancedMenuOpen((prev) => !prev)}
-                      className={cn(
-                        "size-8 flex items-center justify-center rounded-full border transition-colors cursor-pointer shrink-0",
-                        isAdvancedMenuOpen
-                          ? "bg-primary/10 border-primary/40 text-primary"
-                          : "border-border/70 hover:bg-muted text-muted-foreground hover:text-foreground"
-                      )}
-                      aria-label={t("advancedSearch")}
-                    >
-                      <SlidersHorizontal className="size-3.5" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    {t("advancedSearch")}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Button
+                type="button"
+                size="sm"
+                variant={isAdvancedMenuOpen ? "secondary" : "outline"}
+                onClick={() => setIsAdvancedMenuOpen((prev) => !prev)}
+                className={cn(
+                  "h-8 rounded-full px-3 text-xs gap-1.5 shrink-0 border-border/70",
+                  isAdvancedMenuOpen && "border-primary/40 bg-primary/10 text-primary hover:bg-primary/15"
+                )}
+                aria-label={isRtl ? "تنظیمات سرچ" : "Search Settings"}
+              >
+                <SlidersHorizontal className="size-3.5 shrink-0" />
+                <span className="hidden sm:inline">
+                  {isRtl ? "تنظیمات سرچ" : "Search Settings"}
+                </span>
+              </Button>
             </div>
           </div>
         </div>
@@ -607,9 +577,9 @@ export function SearchResultsClient() {
     </main>
 
     {/* ──────────────────────────────────────────────────────────── */}
-    {/* 4. DEDICATED SEARCH RESULTS FOOTER                          */}
+    {/* 4. MAIN APPLICATION FOOTER                                  */}
     {/* ──────────────────────────────────────────────────────────── */}
-    <SearchFooter startOffsetClass={START_OFFSET_CLASS} />
+    <Footer startOffsetClass={START_OFFSET_CLASS} className="px-2.5 sm:px-6" />
     {isAdminUser && (
       <SearchDbManagerDialog
         open={isSearchDbOpen}
