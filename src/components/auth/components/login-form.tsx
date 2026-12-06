@@ -50,6 +50,7 @@ export interface LoginFormProps {
   onSuccessRedirect?: (user: any) => void;
   Link?: React.ComponentType<{ href: string; className?: string; children?: React.ReactNode }>;
   router?: { replace: (url: string) => void; refresh?: () => void };
+  welcomeIllustration?: React.ReactNode;
 }
 
 export function LoginForm({
@@ -66,6 +67,7 @@ export function LoginForm({
   onSuccessRedirect,
   Link: CustomLink,
   router: customRouter,
+  welcomeIllustration,
 }: LoginFormProps): React.JSX.Element {
   const t = useTranslations('Auth');
   const locale = useLocale();
@@ -196,11 +198,15 @@ export function LoginForm({
     }
   }
 
-  return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-      <Card className="w-full max-w-[480px] shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden">
-        {/* Subtle Ambient Radial Glow — Driven by Primary Brand Color */}
-        <div className="pointer-events-none absolute -top-16 start-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
+  const cardElement = (
+    <Card
+      className={cn(
+        'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden',
+        welcomeIllustration ? 'max-w-[460px] order-2 lg:order-1' : 'max-w-[480px] my-auto'
+      )}
+    >
+      {/* Subtle Ambient Radial Glow — Driven by Primary Brand Color */}
+      <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
 
         {/* Header */}
         <CardHeader className="space-y-3 text-center p-0 pb-6">
@@ -366,6 +372,20 @@ export function LoginForm({
           </Form>
         </CardContent>
       </Card>
+  );
+
+  return (
+    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
+      {welcomeIllustration ? (
+        <div className="w-full max-w-[860px] flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-12 my-auto">
+          {cardElement}
+          <div className="order-1 lg:order-2 flex items-center justify-center shrink-0">
+            {welcomeIllustration}
+          </div>
+        </div>
+      ) : (
+        cardElement
+      )}
     </div>
   );
 }
