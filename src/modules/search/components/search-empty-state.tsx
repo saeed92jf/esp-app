@@ -61,6 +61,10 @@ const ROBOT_CSS_ANIMATIONS = `
   0%, 100% { transform: translate3d(0, 0px, 0) rotate(-5.5deg); }
   50% { transform: translate3d(0, -10px, 0) rotate(5.5deg); }
 }
+@keyframes espRobotQuestionMarkLtr {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(5.5deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(-5.5deg); }
+}
 .esp-robot-anim {
   will-change: transform;
 }
@@ -75,8 +79,13 @@ const ROBOT_CSS_ANIMATIONS = `
 /**
  * Animated SVG: Thinking Robot Mascot (Extracted from Asset 1 / oktober-05 vector artwork)
  * Uses pure GPU-composited CSS @keyframes transforms (zero JS frame loop, zero layout reflow).
+ * In RTL (Persian) the robot faces right; in LTR (English) the entire robot pose & motion mirror to face left.
  */
-const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
+const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter({
+  isRtl = true,
+}: {
+  isRtl?: boolean;
+}) {
   return (
     <div className="relative flex items-center justify-center w-full max-w-[180px] sm:max-w-[205px] aspect-[420/830] select-none mx-auto [contain:layout_style]">
       <style>{ROBOT_CSS_ANIMATIONS}</style>
@@ -84,7 +93,9 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
       {/* Static Ambient Radial Glow Behind Character (zero per-frame blur recomposite) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-20 bottom-12 rounded-full blur-2xl opacity-25 dark:opacity-30 bg-gradient-to-tr from-sky-400 via-blue-500 to-indigo-500"
+        className={`pointer-events-none absolute inset-x-4 top-20 bottom-12 rounded-full blur-2xl opacity-25 dark:opacity-30 ${
+          !isRtl ? "bg-gradient-to-tl" : "bg-gradient-to-tr"
+        } from-sky-400 via-blue-500 to-indigo-500`}
       />
 
       <svg
@@ -101,7 +112,9 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
           </clipPath>
         </defs>
 
-        {/* ── 1. Ground Contact Shadow ── */}
+        {/* Mirrored horizontally around viewBox center (x=525 -> 2*525=1050) for English/LTR so robot faces left */}
+        <g transform={!isRtl ? "translate(1050, 0) scale(-1, 1)" : undefined}>
+          {/* ── 1. Ground Contact Shadow ── */}
         <ellipse
           cx="542"
           cy="892"
@@ -213,15 +226,19 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
             ))}
           </g>
         </g>
+        </g>
 
         {/* ── 4. Bold Floating "?" Directly Above Head ── */}
-        <g
-          className="esp-robot-anim"
-          style={{
-            transformOrigin: "535px 162px",
-            animation: "espRobotQuestionMark 3.2s ease-in-out infinite",
-          }}
-        >
+        <g transform={!isRtl ? "translate(-20, 0)" : undefined}>
+          <g
+            className="esp-robot-anim"
+            style={{
+              transformOrigin: "535px 162px",
+              animation: `${
+                !isRtl ? "espRobotQuestionMarkLtr" : "espRobotQuestionMark"
+              } 3.2s ease-in-out infinite`,
+            }}
+          >
           {/* Cartoon Deep Ink Outline (Matches robot armor outline) */}
           <path
             d="M 514 143 C 514 122 556 121 556 142 C 556 155 535 160 535 174"
@@ -261,6 +278,7 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
             fill="none"
             opacity="0.85"
           />
+          </g>
         </g>
       </svg>
     </div>
@@ -275,6 +293,7 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
  */
 export function SearchEmptyState({
   query,
+  isRtl = true,
   t,
 }: SearchEmptyStateProps) {
   return (
@@ -304,7 +323,7 @@ export function SearchEmptyState({
 
       {/* ── 2. Animated Robot SVG Underneath ── */}
       <div className="w-full flex justify-center py-2 sm:py-4">
-        <ThinkingRobotCharacter />
+        <ThinkingRobotCharacter isRtl={isRtl} />
       </div>
     </div>
   );
