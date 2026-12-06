@@ -1438,24 +1438,24 @@ export function EspExperienceView() {
                           </p>
                         </div>
                       ) : (
-                        <div className="space-y-2.5 min-w-0 w-full">
-                          <div className="flex justify-end">
+                        <div className="relative min-w-0 w-full">
+                          <div className="sticky top-0 z-20 flex justify-end pointer-events-none -mb-6">
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="outline"
                               size="xs"
                               onClick={() => {
                                 navigator.clipboard?.writeText(remarkText);
                                 toast.success(isRtl ? "متن توضیحات کپی شد" : "Remark copied");
                               }}
-                              className="h-7 rounded-lg text-[11px] gap-1.5 text-muted-foreground hover:text-primary"
+                              className="pointer-events-auto h-7 rounded-lg text-[11px] gap-1.5 bg-card/90 backdrop-blur-xs border-border/70 text-muted-foreground hover:text-primary shadow-xs"
                             >
                               <Copy className="size-3" />
                               <span>{isRtl ? "کپی متن" : "Copy"}</span>
                             </Button>
                           </div>
 
-                          <div className="space-y-2 min-w-0 w-full text-start" dir="ltr">
+                          <div className="space-y-2.5 min-w-0 w-full px-3 sm:px-6 pt-1 pb-4 text-start" dir="ltr">
                             {remarkBlocks.map((block, idx) => {
                               if (block.type === "heading") {
                                 return (
