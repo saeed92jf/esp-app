@@ -96,41 +96,27 @@ export function ModuleSidebarToggle({
       aria-label={label}
       aria-expanded={isOpen}
       className={cn(
-        "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
+        "group relative flex items-center justify-center size-[42px] shrink-0 rounded-full border-0 bg-transparent shadow-none outline-none cursor-pointer select-none transition-all duration-200 active:scale-90",
         isOpen
-          ? "w-full h-[42px] bg-primary/10 hover:bg-primary/15 text-primary border border-primary/25"
-          : "w-[42px] h-[42px] bg-foreground/[0.04] hover:bg-foreground/[0.09] text-foreground/75 hover:text-foreground border border-border/40 hover:border-border/70",
+          ? "text-primary hover:text-primary/80"
+          : "text-foreground/55 hover:text-foreground",
         className
       )}
     >
-      <div className="size-[42px] shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+      <span className="flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110">
         <AnimatedSidebarRailIcon isOpen={isOpen} />
-      </div>
-      <span
-        className={cn(
-          "inline-block text-xs font-medium whitespace-nowrap truncate overflow-hidden transition-all duration-300 select-none",
-          isOpen
-            ? "opacity-100 max-w-[170px] pe-3 ps-1"
-            : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
-        )}
-      >
-        {label}
       </span>
     </button>
   );
 
-  if (!isOpen) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>{buttonEl}</TooltipTrigger>
-        <TooltipContent side={isFa ? "left" : "right"} className="text-xs font-medium">
-          {label}
-        </TooltipContent>
-      </Tooltip>
-    );
-  }
-
-  return buttonEl;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{buttonEl}</TooltipTrigger>
+      <TooltipContent side={isFa ? "left" : "right"} className="text-xs font-medium">
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 /**
