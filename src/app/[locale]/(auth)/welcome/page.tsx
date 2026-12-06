@@ -28,6 +28,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Logo } from "@/components/brand/logo";
+import { AuthCardStage, AuthRobotMascot } from "@core/auth-core";
 
 export default function WelcomePage() {
   const t = useTranslations("Auth");
@@ -57,10 +58,27 @@ export default function WelcomePage() {
   ];
 
   return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-      <Card className="w-full max-w-[540px] shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden">
+    <AuthCardStage
+      maxWidthClass="max-w-[920px]"
+      illustration={
+        <AuthRobotMascot
+          variant="welcome"
+          isFa={isFa}
+          message={
+            user
+              ? isFa
+                ? "هورا! به تیم یورواسلات خوش اومدی!"
+                : "Woohoo! Welcome to the team!"
+              : isFa
+              ? "آماده‌ای بزنیم به دل کار؟"
+              : "Ready to jump right in?"
+          }
+        />
+      }
+    >
+      <Card className="w-full max-w-[520px] shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden order-2 lg:order-1">
         {/* Subtle Ambient Radial Glow */}
-        <div className="pointer-events-none absolute -top-16 start-1/2 -translate-x-1/2 w-72 h-36 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
+        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-36 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
 
         {/* Header */}
         <CardHeader className="space-y-3 text-center p-0 pb-6">
@@ -162,6 +180,6 @@ export default function WelcomePage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </AuthCardStage>
   );
 }

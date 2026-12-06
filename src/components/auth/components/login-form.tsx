@@ -18,6 +18,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 
 import { getLoginSchema, type LoginInput } from '../validations/auth';
+import { AuthCardStage } from './auth-card-stage';
 import {
   Button,
   Input,
@@ -375,17 +376,8 @@ export function LoginForm({
   );
 
   return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-      {welcomeIllustration ? (
-        <div className="w-full max-w-[860px] flex flex-col lg:flex-row items-center justify-center gap-4 sm:gap-6 lg:gap-12 my-auto">
-          {cardElement}
-          <div className="order-1 lg:order-2 flex items-center justify-center shrink-0">
-            {welcomeIllustration}
-          </div>
-        </div>
-      ) : (
-        cardElement
-      )}
-    </div>
+    <AuthCardStage illustration={welcomeIllustration}>
+      {cardElement}
+    </AuthCardStage>
   );
 }

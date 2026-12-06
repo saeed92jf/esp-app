@@ -47,6 +47,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Logo } from "@/components/brand/logo";
+import { AuthCardStage, AuthRobotMascot } from "@core/auth-core";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { isValidInternationalPhone } from "@/lib/countries";
 import { cn } from "@/lib/utils";
@@ -319,15 +320,36 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
+    <AuthCardStage
+      maxWidthClass={step === 2 && !isSuccess ? "max-w-[980px]" : "max-w-[880px]"}
+      illustration={
+        <AuthRobotMascot
+          variant="register"
+          isFa={isFa}
+          message={
+            isSuccess
+              ? isFa
+                ? "ایول! درخواستت ثبت شد!"
+                : "Woohoo! Request submitted!"
+              : step === 2
+              ? isFa
+                ? "فقط یه قدم دیگه مونده!"
+                : "Almost there! One last step!"
+              : isFa
+              ? "بزن بریم اکانتت رو بسازیم!"
+              : "Let's build your account!"
+          }
+        />
+      }
+    >
       <Card
         className={cn(
-          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden",
-          step === 2 && !isSuccess ? "max-w-[640px]" : "max-w-[490px]"
+          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden order-2 lg:order-1",
+          step === 2 && !isSuccess ? "max-w-[600px]" : "max-w-[475px]"
         )}
       >
         {/* Subtle Ambient Radial Glow */}
-        <div className="pointer-events-none absolute -top-16 start-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-30 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
+        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-30 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
 
         {/* Header */}
         <CardHeader className="space-y-3 text-center p-0 pb-5">
@@ -926,6 +948,6 @@ export default function RegisterPage() {
           </AnimatePresence>
         </CardContent>
       </Card>
-    </div>
+    </AuthCardStage>
   );
 }

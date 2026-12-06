@@ -16,6 +16,7 @@ import {
   CardTitle,
   cn,
 } from '@core/ui';
+import { AuthCardStage, resolveMascotNode, type MascotRenderer } from './auth-card-stage';
 
 export interface ForgotPasswordFormProps {
   onForgotPassword: (email: string) => Promise<{ message?: string } | any>;
@@ -23,6 +24,7 @@ export interface ForgotPasswordFormProps {
   loginHref?: string;
   homeHref?: string;
   Link?: React.ComponentType<{ href: string; className?: string; children?: React.ReactNode }>;
+  welcomeIllustration?: MascotRenderer;
 }
 
 export function ForgotPasswordForm({
@@ -31,6 +33,7 @@ export function ForgotPasswordForm({
   loginHref = '/login',
   homeHref = '/',
   Link: CustomLink,
+  welcomeIllustration,
 }: ForgotPasswordFormProps): React.JSX.Element {
   const t = useTranslations('Auth');
   const locale = useLocale();
@@ -105,11 +108,18 @@ export function ForgotPasswordForm({
     }
   };
 
+  const illustrationNode = resolveMascotNode(welcomeIllustration, success);
+
   return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-      <Card className="w-full max-w-[480px] shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 my-auto shrink-0 transition-all relative overflow-hidden">
+    <AuthCardStage illustration={illustrationNode}>
+      <Card
+        className={cn(
+          'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden',
+          illustrationNode ? 'max-w-[460px] order-2 lg:order-1' : 'max-w-[480px] my-auto'
+        )}
+      >
         {/* Subtle Ambient Radial Glow — Primary Brand Color */}
-        <div className="pointer-events-none absolute -top-16 start-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
+        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
 
         {/* Header */}
         <CardHeader className="space-y-3 text-center p-0 pb-6">
@@ -264,6 +274,6 @@ export function ForgotPasswordForm({
           </AnimatePresence>
         </CardContent>
       </Card>
-    </div>
+    </AuthCardStage>
   );
 }
