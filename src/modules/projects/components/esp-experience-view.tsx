@@ -26,6 +26,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { DataGrid, type DataGridColumnMeta } from "@/components/ui/data-grid";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -696,6 +697,7 @@ export function EspExperienceView() {
       />
 
       <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -721,6 +723,7 @@ export function EspExperienceView() {
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {sideNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = item.id === "experience";

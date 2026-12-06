@@ -141,6 +141,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getRoleGradient, getRoleGlowHover } from "@/lib/role-avatar";
 import { AvatarCropEditor } from "./avatar-crop-editor";
@@ -5501,6 +5502,7 @@ export function ProfilePage({
       </AppHeader>
       
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {/* Mobile Backdrop Overlay */}
         {sidebarOpen && (
           <div
@@ -5527,6 +5529,7 @@ export function ProfilePage({
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatPersonName } from "@/lib/person-names";
 import { communityService } from "../services/community.service";
@@ -776,6 +777,7 @@ export function CommunityPage() {
       </AppHeader>
 
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {/* Mobile Backdrop Overlay */}
         {sidebarOpen && (
           <div
@@ -802,6 +804,7 @@ export function CommunityPage() {
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {communityNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeNav === item.id;

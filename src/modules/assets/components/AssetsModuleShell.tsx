@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { AssetsPageContainer } from "./AssetsPageContainer";
 import { AssetCategoriesView } from "./AssetCategoriesView";
 import { AssetLocationsView } from "./AssetLocationsView";
@@ -115,6 +116,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
       />
 
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {/* Mobile Backdrop Overlay */}
         {sidebarOpen && (
           <div
@@ -141,6 +143,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const isActive = activeTab === item.id;
                 const Icon = item.icon;

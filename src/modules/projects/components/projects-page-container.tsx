@@ -16,6 +16,7 @@ import {
   MailCheck,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -159,6 +160,7 @@ export function ProjectsPageContainer({
       />
 
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {/* Mobile Backdrop Overlay */}
         {sidebarOpen && (
           <div
@@ -185,6 +187,7 @@ export function ProjectsPageContainer({
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id && !selectedProject;

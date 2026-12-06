@@ -15,6 +15,7 @@ import {
   ListChecks,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -202,6 +203,7 @@ export function TasksPage({
 
       <div className="flex flex-1 w-full relative">
         {/* Mobile Backdrop Overlay */}
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -227,6 +229,7 @@ export function TasksPage({
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id && !selectedTask;

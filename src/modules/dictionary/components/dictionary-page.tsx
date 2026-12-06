@@ -45,6 +45,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1322,6 +1323,7 @@ export function DictionaryPage() {
 
       <div className="flex flex-1 w-full relative">
         {/* Mobile Backdrop Overlay */}
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -1342,6 +1344,7 @@ export function DictionaryPage() {
         >
           <TooltipProvider>
             <nav className={cn("flex flex-col gap-2.5 w-full", sidebarOpen ? "items-start ps-3 sm:ps-6" : "items-center px-0")}>
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;

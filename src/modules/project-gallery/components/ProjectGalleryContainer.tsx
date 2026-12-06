@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -152,6 +153,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       />
 
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
@@ -176,6 +178,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navLinks.map((item) => {
                 const Icon = item.icon;
                 const linkEl = (

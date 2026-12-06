@@ -21,6 +21,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -269,6 +270,7 @@ export function BugReportsModule({
       </AppHeader>
 
       <div className="flex flex-1 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
         {/* Mobile Backdrop Overlay */}
         {sidebarOpen && (
           <div
@@ -295,6 +297,7 @@ export function BugReportsModule({
                 sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
               )}
             >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {/* Primary Views (Superadmin only) */}
               {isSuperAdmin &&
                 navItems.map((item) => {

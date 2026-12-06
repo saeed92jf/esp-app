@@ -16,6 +16,7 @@ import {
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -127,6 +128,7 @@ export function AdminSidebar({
 
   return (
     <>
+      <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen?.(true)} />
       {/* Mobile Backdrop Overlay */}
       {sidebarOpen && (
         <div
@@ -152,6 +154,9 @@ export function AdminSidebar({
               sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
             )}
           >
+            {setSidebarOpen && (
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />
+            )}
             {ADMIN_NAV_ITEMS.map((item) => {
               if (item.superAdminOnly && !isSuperAdmin) {
                 return null;

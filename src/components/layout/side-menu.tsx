@@ -104,9 +104,18 @@ export function SideMenu() {
         side={side}
         belowHeader={true}
         showCloseButton={false}
-        className="top-[calc(var(--header-height)+8px)] bottom-[calc(var(--footer-height)+8px)] data-[side=left]:top-[calc(var(--header-height)+8px)] data-[side=left]:bottom-[calc(var(--footer-height)+8px)] data-[side=left]:h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)] data-[side=right]:top-[calc(var(--header-height)+8px)] data-[side=right]:bottom-[calc(var(--footer-height)+8px)] data-[side=right]:h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)] max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)] flex w-[min(320px,calc(100vw-28px))] sm:w-85 flex-col gap-0 p-0 bg-popover rounded-none border-border/40 shadow-xl overflow-hidden"
+        className={cn(
+          "top-[calc(var(--header-height)+8px)] bottom-[calc(var(--footer-height)+8px)]",
+          "data-[side=left]:top-[calc(var(--header-height)+8px)] data-[side=left]:bottom-[calc(var(--footer-height)+8px)] data-[side=left]:h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
+          "data-[side=right]:top-[calc(var(--header-height)+8px)] data-[side=right]:bottom-[calc(var(--footer-height)+8px)] data-[side=right]:h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
+          "max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
+          "flex w-[min(320px,calc(100vw-28px))] sm:w-[340px] flex-col gap-0 p-0",
+          "bg-popover/95 backdrop-blur-2xl",
+          "rounded-s-none rounded-e-[22px] sm:rounded-e-[26px]",
+          "border-y border-e border-s-0 border-border/40 shadow-2xl overflow-hidden"
+        )}
       >
-        <SideMenuContent onClose={() => setOpen(false)} />
+        <SideMenuContent onClose={() => setOpen(false)} showCloseButton={true} />
       </SheetContent>
     </Sheet>
   );

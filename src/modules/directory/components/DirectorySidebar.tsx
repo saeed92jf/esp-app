@@ -5,6 +5,7 @@ import { Users, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -50,6 +51,7 @@ export function DirectorySidebar({
 
   return (
     <>
+      <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
       {/* Mobile Backdrop Overlay */}
       {sidebarOpen && (
         <div
@@ -76,6 +78,7 @@ export function DirectorySidebar({
               sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
             )}
           >
+            <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.isActive;

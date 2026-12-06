@@ -7,6 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
+import { SideMenu } from "@/components/layout/side-menu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { HelpPopover } from "@/components/layout/help-popover";
@@ -232,25 +233,11 @@ export function AppHeader({
         className
       )}
     >
-      {/* ── Left Side: Side Menu Button + Logo + Page Tag ── */}
+      {/* ── Left Side: Global Main Side Menu Button + Logo + Page Tag ── */}
       <div className="flex items-center min-w-0 flex-1 me-2 sm:me-3 overflow-hidden">
         {(menuTrigger || showMenuButton) && (
           <div className="w-[52px] sm:w-[64px] h-[var(--header-height)] flex items-center justify-center shrink-0">
-            {menuTrigger ? (
-              menuTrigger
-            ) : (
-              <button
-                type="button"
-                onClick={onToggleMenu}
-                aria-label="Menu"
-                className={cn(
-                  HEADER_ICON_BUTTON_CLASS,
-                  isMenuOpen && "bg-foreground/[0.08] text-foreground"
-                )}
-              >
-                <AnimatedHamburger isOpen={Boolean(isMenuOpen)} />
-              </button>
-            )}
+            {menuTrigger ?? <SideMenu />}
           </div>
         )}
 
