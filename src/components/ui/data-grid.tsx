@@ -276,6 +276,8 @@ export function DataGrid<TData>({
 }: DataGridProps<TData>) {
   const isRtl = dir === "rtl";
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const headerScrollRef = useRef<HTMLDivElement | null>(null);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
 
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -419,6 +421,19 @@ export function DataGrid<TData>({
   const visibleLeafColumns = table.getVisibleLeafColumns();
   const visibleColCount = visibleLeafColumns.length;
 
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const sbw = Math.max(0, el.offsetWidth - el.clientWidth);
+      setScrollbarWidth((prev) => (prev === sbw ? prev : sbw));
+    };
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [rows.length, visibleColCount, loading]);
+
   const nonSelectTotalSize = useMemo(() => {
     let sum = 0;
     for (const col of visibleLeafColumns) {
@@ -462,113 +477,161 @@ export function DataGrid<TData>({
         />
       )}
 
-      {/* Virtualized Scroll Container */}
+      {/* Header + Body Split so Vertical Scrollbar Starts Below Header */}
       <div
-        ref={scrollContainerRef}
         style={height === "100%" ? undefined : { height }}
         className={cn(
-          "relative w-full overflow-y-auto",
-          fitWidth ? "overflow-x-hidden" : "overflow-x-auto",
-          height === "100%" && "flex-1 min-h-0"
+          "flex flex-col w-full min-h-0",
+          height === "100%" && "flex-1"
         )}
       >
-        <table
-          style={
-            fitWidth
-              ? { width: "100%" }
-              : {
-                  width: "100%",
-                  minWidth: table.getCenterTotalSize(),
-                }
-          }
-          className="w-full border-separate border-spacing-0 table-fixed text-xs"
+        {/* Fixed Header Table (horizontally synced with body scroll) */}
+        <div
+          ref={headerScrollRef}
+          style={{ paddingInlineEnd: scrollbarWidth }}
+          className="w-full overflow-x-hidden shrink-0 bg-muted/95 backdrop-blur-xs border-b border-border/70"
         >
-          <thead className="sticky top-0 z-20 bg-muted/95 backdrop-blur-xs">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  const meta = header.column.columnDef.meta as DataGridColumnMeta | undefined;
-                  const isSelectCol = enableRowSelection && header.column.id === "__select__";
-                  const isPinned = meta?.pinned === "start" || isSelectCol;
-                  const pinnedOffset = isPinned ? (pinnedOffsets[header.column.id] ?? 0) : undefined;
-                  const colWidth =
-                    fitWidth && !isSelectCol && nonSelectTotalSize > 0
-                      ? `${((header.getSize() / nonSelectTotalSize) * 100).toFixed(3)}%`
-                      : header.getSize();
-                  const canSort = header.column.getCanSort();
-                  const sorted = header.column.getIsSorted();
-                  const sortIndex = header.column.getSortIndex();
+          <table
+            style={
+              fitWidth
+                ? { width: "100%" }
+                : {
+                    width: "100%",
+                    minWidth: table.getCenterTotalSize(),
+                  }
+            }
+            className="w-full border-separate border-spacing-0 table-fixed text-xs"
+          >
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    const meta = header.column.columnDef.meta as DataGridColumnMeta | undefined;
+                    const isSelectCol = enableRowSelection && header.column.id === "__select__";
+                    const isPinned = meta?.pinned === "start" || isSelectCol;
+                    const pinnedOffset = isPinned ? (pinnedOffsets[header.column.id] ?? 0) : undefined;
+                    const colWidth =
+                      fitWidth && !isSelectCol && nonSelectTotalSize > 0
+                        ? `${((header.getSize() / nonSelectTotalSize) * 100).toFixed(3)}%`
+                        : header.getSize();
+                    const canSort = header.column.getCanSort();
+                    const sorted = header.column.getIsSorted();
+                    const sortIndex = header.column.getSortIndex();
 
-                  return (
-                    <th
-                      key={header.id}
-                      style={{
-                        width: colWidth,
-                        ...(isSelectCol ? { minWidth: 40, maxWidth: 40 } : {}),
-                        ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
-                      }}
-                      className={cn(
-                        "relative select-none px-2.5 py-2 text-[11px] font-semibold text-foreground align-top border-b border-border/70 border-e border-border/40 last:border-e-0",
-                        meta?.align === "center" && "text-center",
-                        meta?.align === "end" && "text-end",
-                        (!meta?.align || meta.align === "start") && "text-start",
-                        isPinned && "sticky z-30 bg-slate-100 dark:bg-slate-900 shadow-[inset_-1px_0_0_0_rgba(0,0,0,0.08)] dark:shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.1)]"
-                      )}
-                    >
-                      <div
-                        onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
+                    return (
+                      <th
+                        key={header.id}
+                        style={{
+                          width: colWidth,
+                          ...(isSelectCol ? { minWidth: 40, maxWidth: 40 } : {}),
+                          ...(isPinned ? { insetInlineStart: pinnedOffset } : {}),
+                        }}
                         className={cn(
-                          "flex items-center gap-1 min-w-0",
-                          meta?.align === "center" && "justify-center",
-                          canSort && "cursor-pointer hover:text-primary"
+                          "relative select-none px-2.5 py-2 text-[11px] font-semibold text-foreground align-top border-e border-border/40 last:border-e-0",
+                          meta?.align === "center" && "text-center",
+                          meta?.align === "end" && "text-end",
+                          (!meta?.align || meta.align === "start") && "text-start",
+                          isPinned && "sticky z-30 bg-slate-100 dark:bg-slate-900 shadow-[inset_-1px_0_0_0_rgba(0,0,0,0.08)] dark:shadow-[inset_-1px_0_0_0_rgba(255,255,255,0.1)]"
                         )}
                       >
-                        <span className="truncate">
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(header.column.columnDef.header, header.getContext())}
-                        </span>
-                        {canSort && (
-                          <span className="inline-flex items-center shrink-0 text-muted-foreground">
-                            {sorted === "asc" ? (
-                              <ArrowUp className="size-3 text-primary" />
-                            ) : sorted === "desc" ? (
-                              <ArrowDown className="size-3 text-primary" />
-                            ) : (
-                              <ArrowUpDown className="size-3 opacity-40" />
-                            )}
-                            {sorted && sorting.length > 1 && (
-                              <span className="text-[9px] font-bold text-primary ms-0.5 tabular-nums">
-                                {sortIndex + 1}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </div>
-
-                      {enableColumnFilters && header.column.getCanFilter() && (
-                        <ColumnFilterInput column={header.column} isRtl={isRtl} />
-                      )}
-
-                      {enableColumnResizing && header.column.getCanResize() && (
                         <div
-                          onMouseDown={header.getResizeHandler()}
-                          onTouchStart={header.getResizeHandler()}
-                          onDoubleClick={() => header.column.resetSize()}
+                          onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
                           className={cn(
-                            "absolute top-0 end-0 h-full w-1.5 cursor-col-resize select-none touch-none hover:bg-primary/50",
-                            header.column.getIsResizing() && "bg-primary"
+                            "flex items-center gap-1 min-w-0",
+                            meta?.align === "center" && "justify-center",
+                            canSort && "cursor-pointer hover:text-primary"
                           )}
-                        />
-                      )}
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
+                        >
+                          <span className="truncate">
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(header.column.columnDef.header, header.getContext())}
+                          </span>
+                          {canSort && (
+                            <span className="inline-flex items-center shrink-0 text-muted-foreground">
+                              {sorted === "asc" ? (
+                                <ArrowUp className="size-3 text-primary" />
+                              ) : sorted === "desc" ? (
+                                <ArrowDown className="size-3 text-primary" />
+                              ) : (
+                                <ArrowUpDown className="size-3 opacity-40" />
+                              )}
+                              {sorted && sorting.length > 1 && (
+                                <span className="text-[9px] font-bold text-primary ms-0.5 tabular-nums">
+                                  {sortIndex + 1}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
 
-          <tbody>
+                        {enableColumnFilters && header.column.getCanFilter() && (
+                          <ColumnFilterInput column={header.column} isRtl={isRtl} />
+                        )}
+
+                        {enableColumnResizing && header.column.getCanResize() && (
+                          <div
+                            onMouseDown={header.getResizeHandler()}
+                            onTouchStart={header.getResizeHandler()}
+                            onDoubleClick={() => header.column.resetSize()}
+                            className={cn(
+                              "absolute top-0 end-0 h-full w-1.5 cursor-col-resize select-none touch-none hover:bg-primary/50",
+                              header.column.getIsResizing() && "bg-primary"
+                            )}
+                          />
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+          </table>
+        </div>
+
+        {/* Virtualized Body Scroll Container (scrollbar starts strictly below header) */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={(e) => {
+            if (headerScrollRef.current) {
+              headerScrollRef.current.scrollLeft = e.currentTarget.scrollLeft;
+            }
+          }}
+          className={cn(
+            "relative flex-1 min-h-0 w-full overflow-y-auto",
+            fitWidth ? "overflow-x-hidden" : "overflow-x-auto"
+          )}
+        >
+          <table
+            style={
+              fitWidth
+                ? { width: "100%" }
+                : {
+                    width: "100%",
+                    minWidth: table.getCenterTotalSize(),
+                  }
+            }
+            className="w-full border-separate border-spacing-0 table-fixed text-xs"
+          >
+            <colgroup>
+              {visibleLeafColumns.map((col) => {
+                const isSelectCol = enableRowSelection && col.id === "__select__";
+                const colWidth =
+                  fitWidth && !isSelectCol && nonSelectTotalSize > 0
+                    ? `${((col.getSize() / nonSelectTotalSize) * 100).toFixed(3)}%`
+                    : col.getSize();
+                return (
+                  <col
+                    key={col.id}
+                    style={{
+                      width: colWidth,
+                      ...(isSelectCol ? { minWidth: 40, maxWidth: 40 } : {}),
+                    }}
+                  />
+                );
+              })}
+            </colgroup>
+            <tbody>
             {loading ? (
               <tr>
                 <td colSpan={visibleColCount} className="py-16 text-center text-muted-foreground">
@@ -617,8 +680,9 @@ export function DataGrid<TData>({
                 )}
               </>
             )}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Footer Status Bar */}
