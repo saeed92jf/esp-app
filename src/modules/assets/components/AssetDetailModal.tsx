@@ -158,18 +158,18 @@ export const AssetDetailModal: React.FC<AssetDetailModalProps> = ({
 
         <div className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-6">
-              <TabsTrigger value="overview" className="text-xs sm:text-sm gap-1.5">
-                <Activity className="w-4 h-4" />
-                {t("modal.overview")}
+            <TabsList className="mb-5">
+              <TabsTrigger value="overview">
+                <Activity />
+                <span>{t("modal.overview")}</span>
               </TabsTrigger>
-              <TabsTrigger value="specs" className="text-xs sm:text-sm gap-1.5">
-                <Settings2 className="w-4 h-4" />
-                {t("modal.specs")}
+              <TabsTrigger value="specs">
+                <Settings2 />
+                <span>{t("modal.specs")}</span>
               </TabsTrigger>
-              <TabsTrigger value="documents" className="text-xs sm:text-sm gap-1.5">
-                <FileText className="w-4 h-4" />
-                {t("modal.docs")} ({asset.documents?.length || 0})
+              <TabsTrigger value="documents">
+                <FileText />
+                <span>{t("modal.docs")} ({asset.documents?.length || 0})</span>
               </TabsTrigger>
             </TabsList>
 

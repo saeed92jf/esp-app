@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { NewTask } from "../services/new-tasks.service";
 import { TaskCreateWizard } from "./TaskCreateWizard";
@@ -154,27 +155,22 @@ export function AdminTasksView({ tasks, currentUser, onRefresh, onTasksChange }:
           </div>
 
           {/* Tab Nav */}
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-muted/40 border border-border/40 w-fit">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer",
-                    isActive
-                      ? "bg-primary text-white shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-background/60"
-                  )}
-                >
-                  <Icon className="size-4" />
-                  <span>{isRtl ? tab.labelFa : tab.labelEn}</span>
-                </button>
-              );
-            })}
-          </div>
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as AdminTab)}
+          >
+            <TabsList>
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <TabsTrigger key={tab.id} value={tab.id}>
+                    <Icon />
+                    <span>{isRtl ? tab.labelFa : tab.labelEn}</span>
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </Tabs>
         </div>
       </div>
 

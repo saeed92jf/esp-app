@@ -25,23 +25,25 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list relative inline-flex w-fit items-center justify-center rounded-lg p-0.75 text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list relative inline-flex w-full max-w-full items-center justify-start text-muted-foreground group-data-horizontal/tabs:h-11 group-data-horizontal/tabs:overflow-x-auto group-data-horizontal/tabs:overflow-y-hidden no-scrollbar group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:items-stretch",
   {
     variants: {
       variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent group-data-horizontal/tabs:h-10",
+        line: "gap-2 sm:gap-4 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
+        default:
+          "gap-2 sm:gap-4 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
+        pill: "w-fit gap-1 rounded-xl bg-muted/70 p-1 group-data-horizontal/tabs:h-9.5",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "line",
     },
   },
 );
 
 function TabsList({
   className,
-  variant = "default",
+  variant = "line",
   children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
@@ -53,9 +55,11 @@ function TabsList({
     ready: boolean;
   }>({ left: 0, width: 0, ready: false });
 
+  const isLineMode = variant !== "pill";
+
   const updateIndicator = React.useCallback(() => {
     const el = listRef.current;
-    if (!el || variant !== "line") return;
+    if (!el || !isLineMode) return;
     const active = el.querySelector('[data-state="active"]') as HTMLElement | null;
     if (!active) {
       setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
@@ -68,14 +72,15 @@ function TabsList({
         ? prev
         : { left: nextLeft, width: nextWidth, ready: nextWidth > 0 }
     );
-  }, [variant]);
+  }, [isLineMode]);
 
   React.useLayoutEffect(() => {
-    if (variant !== "line") return;
+    if (!isLineMode) return;
     updateIndicator();
+    const raf = requestAnimationFrame(updateIndicator);
 
     const el = listRef.current;
-    if (!el) return;
+    if (!el) return () => cancelAnimationFrame(raf);
 
     const mutationObserver = new MutationObserver(() => {
       updateIndicator();
@@ -91,25 +96,30 @@ function TabsList({
     });
     resizeObserver.observe(el);
 
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(updateIndicator).catch(() => {});
+    }
+
     return () => {
+      cancelAnimationFrame(raf);
       mutationObserver.disconnect();
       resizeObserver.disconnect();
     };
-  }, [variant, updateIndicator, children]);
+  }, [isLineMode, updateIndicator, children]);
 
   return (
     <TabsPrimitive.List
       ref={listRef}
       data-slot="tabs-list"
-      data-variant={variant}
+      data-variant={isLineMode ? "line" : "pill"}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
     >
       {children}
-      {variant === "line" && (
+      {isLineMode && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 h-[2.5px] rounded-full bg-primary transition-[left,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-vertical/tabs:hidden"
+          className="pointer-events-none absolute -bottom-px h-[2.5px] rounded-full bg-primary transition-[left,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-vertical/tabs:hidden"
           style={{
             left: `${indicator.left}px`,
             width: `${indicator.width}px`,
@@ -129,13 +139,15 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-colors group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:pb-2.5 group-data-[variant=line]/tabs-list:pt-1.5 group-data-[variant=line]/tabs-list:focus-visible:ring-0 group-data-[variant=line]/tabs-list:focus-visible:outline-none group-data-[variant=line]/tabs-list:focus-visible:border-transparent",
-        "group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none group-data-[variant=line]/tabs-list:data-[state=active]:text-primary group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold",
-        "group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:border-transparent group-data-[variant=line]/tabs-list:data-active:shadow-none group-data-[variant=line]/tabs-list:data-active:text-primary group-data-[variant=line]/tabs-list:data-active:font-semibold",
-        "dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:text-primary",
-        "group-data-[variant=default]/tabs-list:data-active:bg-background group-data-[variant=default]/tabs-list:data-active:text-foreground dark:group-data-[variant=default]/tabs-list:data-active:border-input dark:group-data-[variant=default]/tabs-list:data-active:bg-input/30 dark:group-data-[variant=default]/tabs-list:data-active:text-foreground",
-        "group-data-vertical/tabs:after:absolute group-data-vertical/tabs:after:bg-primary group-data-vertical/tabs:after:opacity-0 group-data-vertical/tabs:after:transition-opacity group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-inset-e-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:group-data-vertical/tabs:data-active:after:opacity-100",
+        "relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-[13px] sm:text-sm font-medium text-muted-foreground transition-colors cursor-pointer select-none outline-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        // Line / Default minimal style
+        "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:rounded-t-lg group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:px-3 sm:group-data-[variant=line]/tabs-list:px-3.5 group-data-[variant=line]/tabs-list:pt-2 group-data-[variant=line]/tabs-list:pb-2.5 group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:hover:bg-foreground/[0.03] group-data-[variant=line]/tabs-list:hover:text-foreground",
+        "group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:text-primary group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-primary group-data-[variant=line]/tabs-list:data-active:font-semibold",
+        "dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:text-primary",
+        // Optional pill variant
+        "group-data-[variant=pill]/tabs-list:h-full group-data-[variant=pill]/tabs-list:rounded-lg group-data-[variant=pill]/tabs-list:px-3 group-data-[variant=pill]/tabs-list:py-1 group-data-[variant=pill]/tabs-list:hover:text-foreground group-data-[variant=pill]/tabs-list:data-active:bg-background group-data-[variant=pill]/tabs-list:data-active:text-foreground group-data-[variant=pill]/tabs-list:data-active:shadow-xs",
+        // Vertical indicator fallback
+        "group-data-vertical/tabs:after:absolute group-data-vertical/tabs:after:bg-primary group-data-vertical/tabs:after:opacity-0 group-data-vertical/tabs:after:transition-opacity group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-inset-e-px group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:group-data-vertical/tabs:data-[state=active]:after:opacity-100",
         className,
       )}
       {...props}

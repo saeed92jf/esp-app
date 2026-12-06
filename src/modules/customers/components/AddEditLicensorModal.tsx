@@ -270,25 +270,25 @@ export function AddEditLicensorModal({
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0 gap-0 overflow-hidden">
             {/* Tabs List */}
-            <div className="px-5 py-2 border-b border-border/70 bg-muted/15 shrink-0 overflow-x-auto no-scrollbar">
-              <TabsList className="h-9 gap-1 sm:gap-2 p-1 bg-muted/60 rounded-xl">
-                <TabsTrigger value="identity" className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all">
-                  <Award className="size-3.5" />
+            <div className="px-5 pt-2 bg-muted/10 shrink-0">
+              <TabsList>
+                <TabsTrigger value="identity">
+                  <Award />
                   <span>{isRtl ? "اطلاعات هویتی و ثبتی" : "Identity & Status"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger value="location" className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all">
-                  <MapPin className="size-3.5" />
+                <TabsTrigger value="location">
+                  <MapPin />
                   <span>{isRtl ? "موقعیت و نشانی" : "Location & Address"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger value="contacts" className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all">
-                  <Phone className="size-3.5" />
+                <TabsTrigger value="contacts">
+                  <Phone />
                   <span>{isRtl ? "راه‌های ارتباطی و رابط" : "Contacts & Rep"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger value="history" className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all">
-                  <BookOpen className="size-3.5" />
+                <TabsTrigger value="history">
+                  <BookOpen />
                   <span>{isRtl ? "تاریخچه و معرفی" : "History & Overview"}</span>
                 </TabsTrigger>
               </TabsList>

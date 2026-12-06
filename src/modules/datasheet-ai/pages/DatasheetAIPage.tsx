@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { datasheetApi } from "../services/datasheet-api";
@@ -146,28 +147,22 @@ export function DatasheetAIPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant={activeTab === "workspace" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setActiveTab("workspace")}
-            className="rounded-xl text-xs gap-1.5 h-9 cursor-pointer"
+        <div className="flex items-center gap-3 flex-wrap">
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as "workspace" | "upload")}
           >
-            <Layers className="size-3.5" />
-            <span>{isRtl ? "میز کار تحلیل" : "Analysis Workspace"}</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant={activeTab === "upload" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setActiveTab("upload")}
-            className="rounded-xl text-xs gap-1.5 h-9 cursor-pointer"
-          >
-            <UploadCloud className="size-3.5" />
-            <span>{isRtl ? "بارگذاری سند جدید" : "Upload Document"}</span>
-          </Button>
+            <TabsList>
+              <TabsTrigger value="workspace">
+                <Layers />
+                <span>{isRtl ? "میز کار تحلیل" : "Analysis Workspace"}</span>
+              </TabsTrigger>
+              <TabsTrigger value="upload">
+                <UploadCloud />
+                <span>{isRtl ? "بارگذاری سند جدید" : "Upload Document"}</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
           <Button
             type="button"

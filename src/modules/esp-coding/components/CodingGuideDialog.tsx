@@ -84,21 +84,21 @@ export function CodingGuideDialog({
 
         <div className="p-5 max-h-[75vh] overflow-y-auto custom-scrollbar">
           <Tabs defaultValue={defaultTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 mb-4 rounded-xl h-auto p-1 gap-1">
-              <TabsTrigger value="product" className="gap-1.5 text-xs rounded-lg py-1.5">
-                <Binary className="size-3.5" />
+            <TabsList className="mb-4">
+              <TabsTrigger value="product">
+                <Binary />
                 <span>{isRtl ? "کد محصول (۲۲)" : "Product (22)"}</span>
               </TabsTrigger>
-              <TabsTrigger value="form" className="gap-1.5 text-xs rounded-lg py-1.5">
-                <Shapes className="size-3.5" />
+              <TabsTrigger value="form">
+                <Shapes />
                 <span>{isRtl ? "فرم و MTO (۱۲+)" : "Form & MTO (12+)"}</span>
               </TabsTrigger>
-              <TabsTrigger value="material" className="gap-1.5 text-xs rounded-lg py-1.5">
-                <Atom className="size-3.5" />
+              <TabsTrigger value="material">
+                <Atom />
                 <span>{isRtl ? "متریال (۱۶)" : "Material (16)"}</span>
               </TabsTrigger>
-              <TabsTrigger value="architecture" className="gap-1.5 text-xs rounded-lg py-1.5">
-                <ShieldCheck className="size-3.5" />
+              <TabsTrigger value="architecture">
+                <ShieldCheck />
                 <span>{isRtl ? "معماری و MTO" : "Architecture & QA"}</span>
               </TabsTrigger>
             </TabsList>

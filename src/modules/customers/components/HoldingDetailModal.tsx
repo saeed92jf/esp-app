@@ -245,32 +245,23 @@ export function HoldingDetailModal({
             className="flex-1 flex flex-col min-h-0 gap-0"
           >
             {/* Tabs Navigation Bar */}
-            <div className="px-4 sm:px-6 pt-3 border-b border-border/80 bg-background/95 shrink-0 overflow-x-auto no-scrollbar">
-              <TabsList variant="line" className="h-10 gap-2 sm:gap-4 p-0">
-                <TabsTrigger
-                  value="overview"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Building2 className="size-4" />
+            <div className="px-4 sm:px-6 pt-2 bg-background/95 shrink-0">
+              <TabsList>
+                <TabsTrigger value="overview">
+                  <Building2 />
                   <span>{isRtl ? "مشخصات و اطلاعات سازمانی" : "Corporate Overview & Contact"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="subsidiaries"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Factory className="size-4" />
+                <TabsTrigger value="subsidiaries">
+                  <Factory />
                   <span>{isRtl ? "شرکت‌ها و مجتمع‌های تابعه" : "Subsidiaries & Plants"}</span>
                   <Badge variant="default" className="text-[10px] py-0 px-1.5 h-4.5 rounded-full font-bold bg-primary text-primary-foreground">
                     {formatLocaleNumber(holding.subsidiaries.length, isRtl)}
                   </Badge>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="sources"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <ShieldCheck className="size-4" />
+                <TabsTrigger value="sources">
+                  <ShieldCheck />
                   <span>{isRtl ? "سامانه کدال و مراجع رسمی" : "Official References"}</span>
                 </TabsTrigger>
               </TabsList>

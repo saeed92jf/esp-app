@@ -8,6 +8,7 @@ import {
   Layers,
   Database,
   LayoutDashboard,
+  ScanSearch,
   Atom,
   Shapes,
 } from "lucide-react";
@@ -35,6 +36,13 @@ export default function EspCodingLayout({ children }: LayoutProps) {
       href: "/engineering/esp-coding/workbench",
       icon: LayoutDashboard,
       isActive: pathname.startsWith("/engineering/esp-coding/workbench"),
+    },
+    {
+      id: "decoding",
+      label: isRtl ? "دیکدینگ (رمزگشایی کد)" : "Code Decoding (Reverse Lookup)",
+      href: "/engineering/esp-coding/decoding",
+      icon: ScanSearch,
+      isActive: pathname.startsWith("/engineering/esp-coding/decoding"),
     },
   ];
 

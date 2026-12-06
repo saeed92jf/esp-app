@@ -263,32 +263,23 @@ export function LicensorDetailModal({
             className="flex-1 flex flex-col min-h-0 gap-0"
           >
             {/* Tabs Bar */}
-            <div className="px-4 sm:px-6 py-2 border-b border-border/70 bg-muted/15 shrink-0 overflow-x-auto no-scrollbar">
-              <TabsList className="h-9 gap-1 sm:gap-2 p-1 bg-muted/60 rounded-xl">
-                <TabsTrigger
-                  value="overview"
-                  className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all"
-                >
-                  <Building2 className="size-3.5" />
+            <div className="px-4 sm:px-6 pt-2 bg-muted/10 shrink-0">
+              <TabsList>
+                <TabsTrigger value="overview">
+                  <Building2 />
                   <span>{isRtl ? "مشخصات و ارتباطات" : "Overview & Contacts"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="processes"
-                  className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all"
-                >
-                  <Cpu className="size-3.5" />
+                <TabsTrigger value="processes">
+                  <Cpu />
                   <span>{isRtl ? "فرآیندها و تکنولوژی‌ها" : "Processes & Tech"}</span>
                   <Badge variant="secondary" className="text-[10px] py-0 px-1.5 h-4 rounded-full">
                     {licensor.keyTechnologies.length}
                   </Badge>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="plants"
-                  className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all"
-                >
-                  <Factory className="size-3.5" />
+                <TabsTrigger value="plants">
+                  <Factory />
                   <span>{isRtl ? "واحدهای لایسنس‌شده ایران" : "Licensed Units"}</span>
                   <Badge
                     variant={licensor.licensedPlants.length > 0 ? "default" : "outline"}
@@ -301,11 +292,8 @@ export function LicensorDetailModal({
                   </Badge>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="history"
-                  className="gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg data-active:bg-background data-active:text-primary data-active:shadow-xs transition-all"
-                >
-                  <BookOpen className="size-3.5" />
+                <TabsTrigger value="history">
+                  <BookOpen />
                   <span>{isRtl ? "تاریخچه و مراجع" : "History & Sources"}</span>
                 </TabsTrigger>
               </TabsList>

@@ -1017,10 +1017,11 @@ export function ProductCodingView() {
                     return (
                       <div
                         key={item.id}
+                        dir="ltr"
                         className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 first:pt-0 last:pb-0"
                       >
-                        {/* Title beside the combobox */}
-                        <div className="flex items-center gap-2.5 sm:w-48 md:w-56 lg:w-64 shrink-0">
+                        {/* Title on the LEFT beside the combobox */}
+                        <div dir={isRtl ? "rtl" : "ltr"} className="flex items-center gap-2.5 sm:w-52 md:w-60 shrink-0">
                           <span className="size-6 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs fa-num shrink-0">
                             {item.num}
                           </span>
@@ -1043,6 +1044,7 @@ export function ProductCodingView() {
                             onChange={(val) => setFieldAndValidate(item.id, val)}
                             disabled={item.disabled}
                             placeholder={placeholder}
+                            dir="ltr"
                             options={item.options.map((opt) => ({
                               value: opt.name,
                               label: opt.name,

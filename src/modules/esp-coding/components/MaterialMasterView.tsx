@@ -633,22 +633,22 @@ export function MaterialMasterView() {
 
             return (
               <Tabs defaultValue="mechanical" className="flex-1 flex flex-col min-h-0">
-                <div className="px-5 sm:px-6 pt-3 bg-muted/10 border-b border-border/40 shrink-0">
-                  <TabsList className="h-10 bg-muted/50 p-1 rounded-xl gap-1">
-                    <TabsTrigger value="mechanical" className="text-xs font-medium rounded-lg gap-1.5">
-                      <Sparkles className="size-3.5 text-emerald-500" />
+                <div className="px-5 sm:px-6 pt-2 bg-muted/10 shrink-0">
+                  <TabsList>
+                    <TabsTrigger value="mechanical">
+                      <Sparkles className="text-emerald-500" />
                       <span>{isRtl ? "مکانیکی و فیزیکی" : "Mechanical & Physical"}</span>
                     </TabsTrigger>
-                    <TabsTrigger value="metallurgy" className="text-xs font-medium rounded-lg gap-1.5">
-                      <Layers className="size-3.5 text-violet-500" />
+                    <TabsTrigger value="metallurgy">
+                      <Layers className="text-violet-500" />
                       <span>{isRtl ? "جوش و متالورژی" : "Welding & Metallurgy"}</span>
                     </TabsTrigger>
-                    <TabsTrigger value="thermal" className="text-xs font-medium rounded-lg gap-1.5">
-                      <Flame className="size-3.5 text-amber-500" />
+                    <TabsTrigger value="thermal">
+                      <Flame className="text-amber-500" />
                       <span>{isRtl ? "حرارتی و فرمول‌ها" : "Thermal & Formulas"}</span>
                     </TabsTrigger>
-                    <TabsTrigger value="documents" className="text-xs font-medium rounded-lg gap-1.5">
-                      <FileDown className="size-3.5 text-blue-500" />
+                    <TabsTrigger value="documents">
+                      <FileDown className="text-blue-500" />
                       <span>{isRtl ? "مستندات و PDFها" : "Documents & PDFs"}</span>
                       {docEntries.length > 0 && (
                         <Badge variant="secondary" className="size-4 p-0 flex items-center justify-center text-[10px] rounded-full ms-1">
@@ -656,8 +656,8 @@ export function MaterialMasterView() {
                         </Badge>
                       )}
                     </TabsTrigger>
-                    <TabsTrigger value="allProperties" className="text-xs font-medium rounded-lg gap-1.5">
-                      <FileText className="size-3.5 text-primary" />
+                    <TabsTrigger value="allProperties">
+                      <FileText className="text-primary" />
                       <span>{isRtl ? "کلیه ویژگی‌ها (۱۶۵)" : "All Raw Attributes"}</span>
                     </TabsTrigger>
                   </TabsList>

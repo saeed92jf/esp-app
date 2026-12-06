@@ -1254,21 +1254,21 @@ export function EspExperienceView() {
                 </DialogHeader>
 
                 <Tabs value={detailTab} onValueChange={setDetailTab} className="w-full min-w-0 gap-0">
-                  <div className="px-5 pt-2 border-b border-border/50 bg-muted/10 overflow-x-auto">
-                    <TabsList variant="line" className="w-full justify-start gap-2 h-10 bg-transparent p-0">
-                      <TabsTrigger value="overview" className="text-xs px-3 gap-1.5 data-active:text-primary">
-                        <FolderKanban className="size-3.5" />
+                  <div className="px-5 pt-2 bg-muted/10">
+                    <TabsList>
+                      <TabsTrigger value="overview">
+                        <FolderKanban />
                         <span>{isRtl ? "اطلاعات کلی" : "Overview"}</span>
                       </TabsTrigger>
-                      <TabsTrigger value="specs" className="text-xs px-3 gap-1.5 data-active:text-primary">
-                        <Wrench className="size-3.5" />
+                      <TabsTrigger value="specs">
+                        <Wrench />
                         <span>{isRtl ? "مشخصات فنی" : "Technical Specs"}</span>
                         <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
                           {techSpecEntries.length}
                         </Badge>
                       </TabsTrigger>
-                      <TabsTrigger value="doc" className="text-xs px-3 gap-1.5 data-active:text-primary">
-                        <FileText className="size-3.5" />
+                      <TabsTrigger value="doc">
+                        <FileText />
                         <span>{isRtl ? "مستندات (Doc)" : "Doc"}</span>
                         {docEntries.length > 0 && (
                           <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
@@ -1276,8 +1276,8 @@ export function EspExperienceView() {
                           </Badge>
                         )}
                       </TabsTrigger>
-                      <TabsTrigger value="remark" className="text-xs px-3 gap-1.5 data-active:text-primary">
-                        <MessageSquareText className="size-3.5" />
+                      <TabsTrigger value="remark">
+                        <MessageSquareText />
                         <span>{isRtl ? "توضیحات (Remark)" : "Remark"}</span>
                         {remarkText && <span className="size-1.5 rounded-full bg-primary" />}
                       </TabsTrigger>

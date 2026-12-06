@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { universalSearchService } from "../services/search.service";
@@ -308,62 +309,41 @@ export function SearchDbManagerDialog({
             </div>
           </div>
 
-          {/* Segmented Navigation Bar */}
-          <div className="mt-3.5 inline-flex rounded-xl bg-muted/60 p-1 border border-border/50 w-full sm:w-auto">
-            <Button
-              type="button"
-              size="sm"
-              variant={activeTab === "add" ? "default" : "ghost"}
-              onClick={() => setActiveTab("add")}
-              className={cn(
-                "flex-1 sm:flex-initial h-7.5 rounded-lg px-3 text-xs gap-1.5",
-                activeTab !== "add" && "text-muted-foreground"
-              )}
-            >
-              {editingId ? <Pencil className="size-3.5" /> : <Plus className="size-3.5" />}
-              <span>
-                {editingId
-                  ? isRtl
-                    ? "ویرایش آیتم"
-                    : "Edit Item"
-                  : isRtl
-                  ? "افزودن آیتم جدید"
-                  : "Add Item"}
-              </span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={activeTab === "items" ? "default" : "ghost"}
-              onClick={() => setActiveTab("items")}
-              className={cn(
-                "flex-1 sm:flex-initial h-7.5 rounded-lg px-3 text-xs gap-1.5 fa-num",
-                activeTab !== "items" && "text-muted-foreground"
-              )}
-            >
-              <Sparkles className="size-3.5" />
-              <span>
-                {isRtl ? `آیتم‌های دستی (${customItems.length})` : `Custom (${customItems.length})`}
-              </span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={activeTab === "sources" ? "default" : "ghost"}
-              onClick={() => setActiveTab("sources")}
-              className={cn(
-                "flex-1 sm:flex-initial h-7.5 rounded-lg px-3 text-xs gap-1.5 fa-num",
-                activeTab !== "sources" && "text-muted-foreground"
-              )}
-            >
-              <Layers className="size-3.5" />
-              <span>
-                {isRtl
-                  ? `منابع ایندکس (${stats?.sources.length || 0})`
-                  : `Sources (${stats?.sources.length || 0})`}
-              </span>
-            </Button>
-          </div>
+          {/* Unified Global Tabs Navigation Bar */}
+          <Tabs
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as "add" | "items" | "sources")}
+            className="mt-3.5"
+          >
+            <TabsList>
+              <TabsTrigger value="add">
+                {editingId ? <Pencil /> : <Plus />}
+                <span>
+                  {editingId
+                    ? isRtl
+                      ? "ویرایش آیتم"
+                      : "Edit Item"
+                    : isRtl
+                    ? "افزودن آیتم جدید"
+                    : "Add Item"}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="items" className="fa-num">
+                <Sparkles />
+                <span>
+                  {isRtl ? `آیتم‌های دستی (${customItems.length})` : `Custom (${customItems.length})`}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="sources" className="fa-num">
+                <Layers />
+                <span>
+                  {isRtl
+                    ? `منابع ایندکس (${stats?.sources.length || 0})`
+                    : `Sources (${stats?.sources.length || 0})`}
+                </span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </DialogHeader>
 
         {/* Fixed-Height Scrollable Body Content */}

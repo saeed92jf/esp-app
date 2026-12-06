@@ -1178,13 +1178,13 @@ export function CodingWorkbench() {
         onValueChange={(v) => setActiveTab(v as "product" | "form-material")}
         className="flex flex-col gap-3 lg:flex-1 lg:min-h-0"
       >
-        <TabsList className="w-fit shrink-0">
-          <TabsTrigger value="product" className="gap-1.5 text-xs">
-            <Binary className="size-3.5" />
+        <TabsList className="shrink-0">
+          <TabsTrigger value="product">
+            <Binary />
             <span>{isRtl ? "۱. کدگذاری محصول و راهنمای تصویری" : "1. Product Coding & Visual Guide"}</span>
           </TabsTrigger>
-          <TabsTrigger value="form-material" className="gap-1.5 text-xs">
-            <Shapes className="size-3.5" />
+          <TabsTrigger value="form-material">
+            <Shapes />
             <span>{isRtl ? "۲. فرم، متریال و راهنمای تصویری" : "2. Form, Material & Visual Guide"}</span>
           </TabsTrigger>
         </TabsList>
@@ -1282,22 +1282,36 @@ export function CodingWorkbench() {
                   : selectedOpt?.code || ""
                 : "";
               return (
-                <div key={field.key} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
+                <div
+                  key={field.key}
+                  dir="ltr"
+                  className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3"
+                >
+                  {/* Exception for Product Coding: title sits to the physical LEFT of the combobox */}
+                  <div
+                    dir={isRtl ? "rtl" : "ltr"}
+                    className="sm:w-44 md:w-52 shrink-0 flex items-center justify-between sm:justify-start gap-1.5"
+                  >
+                    <Label className="text-[11px] font-medium text-muted-foreground text-start leading-tight">
+                      {field.label}
+                    </Label>
                     {isMtoConsolidated && (
-                      <span className="text-[9.5px] font-medium text-emerald-600 dark:text-emerald-400">
-                        {isRtl ? "پارامتر MTO (کد ثابت)" : "MTO Param (Fixed Code)"}
-                      </span>
+                      <Badge
+                        variant="outline"
+                        className="text-[9px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0"
+                      >
+                        MTO
+                      </Badge>
                     )}
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex-1 min-w-0 flex items-center gap-1.5">
                     <Combobox
                       value={field.val}
                       onChange={field.onChange}
                       options={field.opts.map((o) => ({ value: o.value, label: o.value }))}
                       placeholder={`Select ${field.label}`}
                       size="sm"
+                      dir="ltr"
                       className="flex-1"
                     />
                     <span
@@ -1500,16 +1514,25 @@ export function CodingWorkbench() {
                 ? String(!Number.isNaN(parseInt(mtoItem.originalThkCode || "", 10)) && parseInt(mtoItem.originalThkCode || "", 10) > 0 ? parseInt(mtoItem.originalThkCode || "", 10) : mtoIdx + 1)
                 : "";
               return (
-                <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
-                    {dynamicProdLabels.mtoParam}
-                  </Label>
-                  <div className="flex items-center gap-1.5">
+                <div
+                  dir="ltr"
+                  className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3"
+                >
+                  <div
+                    dir={isRtl ? "rtl" : "ltr"}
+                    className="sm:w-44 md:w-52 shrink-0 flex items-center gap-1.5"
+                  >
+                    <Label className="text-[11px] font-medium text-muted-foreground text-start leading-tight">
+                      {dynamicProdLabels.mtoParam}
+                    </Label>
+                  </div>
+                  <div className="flex-1 min-w-0 flex items-center gap-1.5">
                     <Combobox
                       value={selectedMtoDimValue}
                       onChange={setSelectedMtoDimValue}
                       options={allowedMtoDimensions.map((d) => ({ value: d.allowedValue, label: d.allowedValue }))}
                       size="sm"
+                      dir="ltr"
                       className="flex-1"
                     />
                     <span

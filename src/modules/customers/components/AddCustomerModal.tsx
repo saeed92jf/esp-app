@@ -284,17 +284,17 @@ export function AddCustomerModal({
         </div>
 
         {/* Tab Selector */}
-        <div className="px-5 pt-3 pb-2 border-b border-border/60 bg-background shrink-0">
+        <div className="px-5 pt-2 bg-background shrink-0">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-            <TabsList className="grid grid-cols-3 w-full h-9.5 p-1 bg-muted/60 rounded-xl">
-              <TabsTrigger value="general" className="text-xs font-semibold rounded-lg">
-                {isRtl ? "۱. مشخصات شرکت" : "1. Company"}
+            <TabsList>
+              <TabsTrigger value="general">
+                <span>{isRtl ? "۱. مشخصات شرکت" : "1. Company"}</span>
               </TabsTrigger>
-              <TabsTrigger value="petro" className="text-xs font-semibold rounded-lg">
-                {isRtl ? "۲. مشخصات فنی پلنت" : "2. Petro Specs"}
+              <TabsTrigger value="petro">
+                <span>{isRtl ? "۲. مشخصات فنی پلنت" : "2. Petro Specs"}</span>
               </TabsTrigger>
-              <TabsTrigger value="legal" className="text-xs font-semibold rounded-lg">
-                {isRtl ? "۳. اطلاعات حقوقی" : "3. Legal"}
+              <TabsTrigger value="legal">
+                <span>{isRtl ? "۳. اطلاعات حقوقی" : "3. Legal"}</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>

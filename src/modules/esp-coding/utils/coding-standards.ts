@@ -262,6 +262,42 @@ export function toBase62FourChar(value: number): string {
 }
 
 /**
+ * Decodes a single Base-62 character into its integer value (0..61), or -1 if invalid.
+ */
+export function fromBase62Char(ch: string): number {
+  if (!ch || ch.length !== 1) return -1;
+  return BASE62_ALPHABET.indexOf(ch);
+}
+
+/**
+ * Decodes a Base-62 string into a non-negative integer, or -1 if invalid.
+ */
+export function fromBase62String(str: string): number {
+  const s = (str || "").trim();
+  if (!s) return -1;
+  let val = 0;
+  for (let i = 0; i < s.length; i++) {
+    const d = BASE62_ALPHABET.indexOf(s[i]);
+    if (d < 0) return -1;
+    val = val * 62 + d;
+  }
+  return val;
+}
+
+/**
+ * Unpacks a 4-character Base-62 dimension block back into discrete (u1, u2, u3) units (0..244).
+ */
+export function unpackDimsFromBase62(code4: string): { u1: number; u2: number; u3: number; packed: number } | null {
+  const packed = fromBase62String(code4);
+  if (packed < 0 || packed >= 245 ** 3) return null;
+  const u3 = packed % 245;
+  const q = Math.floor(packed / 245);
+  const u2 = q % 245;
+  const u1 = Math.floor(q / 245);
+  return { u1, u2, u3, packed };
+}
+
+/**
  * Packs 3 discrete dimension units (each 0..244) into a single integer < 62^4
  * and encodes as a fixed 4-character Base-62 string.
  * (245^3 = 14,706,125 < 14,776,336 = 62^4)

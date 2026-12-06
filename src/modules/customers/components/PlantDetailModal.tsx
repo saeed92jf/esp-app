@@ -240,21 +240,15 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
             className="flex-1 flex flex-col min-h-0 gap-0"
           >
             {/* Tabs Navigation Bar */}
-            <div className="px-4 sm:px-6 pt-3 border-b border-border/80 bg-background/95 shrink-0 overflow-x-auto no-scrollbar">
-              <TabsList variant="line" className="h-10 gap-2 sm:gap-4 p-0">
-                <TabsTrigger
-                  value="overview"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Factory className="size-4" />
+            <div className="px-4 sm:px-6 pt-2 bg-background/95 shrink-0">
+              <TabsList>
+                <TabsTrigger value="overview">
+                  <Factory />
                   <span>{isRtl ? "مشخصات و ظرفیت تولید" : "Overview & Capacity"}</span>
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="technology"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Cpu className="size-4" />
+                <TabsTrigger value="technology">
+                  <Cpu />
                   <span>{isRtl ? "لایسنسورها و فرآیند" : "Licensors & Process"}</span>
                   {plant.licensors?.length > 0 && (
                     <Badge variant="default" className="text-[10px] py-0 px-1.5 h-4.5 rounded-full font-bold bg-primary text-primary-foreground">
@@ -263,11 +257,8 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                   )}
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="euroslot"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Sparkles className="size-4" />
+                <TabsTrigger value="euroslot">
+                  <Sparkles />
                   <span>{isRtl ? "تجهیزات بومی‌سازی شده ESP" : "Euroslot Pars Installed Base"}</span>
                   {plant.espInstalledBase && (
                     <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4.5 rounded-full font-bold border-primary text-primary bg-primary/10">
@@ -276,11 +267,8 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                   )}
                 </TabsTrigger>
 
-                <TabsTrigger
-                  value="governance"
-                  className="gap-2 text-xs sm:text-sm font-semibold pb-2.5 data-active:text-primary"
-                >
-                  <Landmark className="size-4" />
+                <TabsTrigger value="governance">
+                  <Landmark />
                   <span>{isRtl ? "هلدینگ، سهامداری و مراجع" : "Holding & Governance"}</span>
                 </TabsTrigger>
               </TabsList>

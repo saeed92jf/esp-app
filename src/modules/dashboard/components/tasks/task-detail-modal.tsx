@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { formatPersonName } from "@/lib/person-names";
 import type {
@@ -215,49 +216,29 @@ export function TaskDetailModal({
           </div>
 
           {/* ── Sub Navigation Tabs ── */}
-          <div className="flex items-center gap-2 px-4 border-b border-border/40 bg-muted/10 shrink-0 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab("details")}
-              className={cn(
-                "py-2.5 border-b-2 font-medium transition-colors outline-none",
-                activeTab === "details"
-                  ? "border-primary text-primary font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
+          <div className="px-4 bg-muted/10 shrink-0">
+            <Tabs
+              value={activeTab}
+              onValueChange={(v) => setActiveTab(v as "details" | "comments" | "files")}
             >
-              {t("tabDetails")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("comments")}
-              className={cn(
-                "py-2.5 border-b-2 font-medium transition-colors outline-none flex items-center gap-1.5",
-                activeTab === "comments"
-                  ? "border-primary text-primary font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{t("tabComments")}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-muted font-mono fa-num">
-                {task.comments.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("files")}
-              className={cn(
-                "py-2.5 border-b-2 font-medium transition-colors outline-none flex items-center gap-1.5",
-                activeTab === "files"
-                  ? "border-primary text-primary font-semibold"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{t("tabFiles")}</span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-muted font-mono fa-num">
-                {task.attachments.length}
-              </span>
-            </button>
+              <TabsList>
+                <TabsTrigger value="details">
+                  <span>{t("tabDetails")}</span>
+                </TabsTrigger>
+                <TabsTrigger value="comments">
+                  <span>{t("tabComments")}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted font-mono fa-num">
+                    {task.comments.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger value="files">
+                  <span>{t("tabFiles")}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted font-mono fa-num">
+                    {task.attachments.length}
+                  </span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           {/* ── Tab Contents ── */}
