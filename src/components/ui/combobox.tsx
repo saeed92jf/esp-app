@@ -256,8 +256,7 @@ export function Combobox({
           <CommandList
             className={cn(
               "relative z-10 p-1",
-              shouldShowSearch &&
-                "pt-2 [mask-image:linear-gradient(to_bottom,transparent_0px,black_12px,black_100%)]"
+              shouldShowSearch && "-mt-[54px] max-h-80 pt-[54px] scroll-pt-[58px]"
             )}
           >
             <CommandEmpty>{resolvedEmptyText}</CommandEmpty>
