@@ -35,12 +35,12 @@ function loadDataset(): {
   const prodSet = new Set<string>();
   for (const p of parsed.projects) {
     const prod = String(p.Production || "").trim();
-    if (prod) {
+    if (prod && prod !== "--") {
       counts[prod] = (counts[prod] || 0) + 1;
       prodSet.add(prod);
     }
     const orient = String(p.Orientation || "").trim();
-    if (orient) orientSet.add(orient);
+    if (orient && orient !== "--") orientSet.add(orient);
   }
   cachedDataset = parsed;
   cachedFieldCounts = counts;
@@ -113,6 +113,15 @@ export async function GET(request: NextRequest) {
         for (const cf of parsedColFilters) {
           const cellVal = p[cf.id];
           const needle = String(cf.value).trim().toLowerCase();
+          if (needle === "__empty__") {
+            const isEmpty =
+              cellVal === null ||
+              cellVal === undefined ||
+              String(cellVal).trim() === "" ||
+              String(cellVal).trim() === "--";
+            if (!isEmpty) return false;
+            continue;
+          }
           if (cellVal === null || cellVal === undefined) return false;
           if (cf.id === "Orientation" || cf.id === "Production") {
             if (String(cellVal).trim().toLowerCase() !== needle) return false;

@@ -18,9 +18,20 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, ArrowUpDown, Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CircleOff, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
+import { Input } from "@/components/ui/input";
 import { DataGridToolbar, type DataGridToolbarProps } from "./data-grid-toolbar";
+
+export const EMPTY_CELL_FILTER_VALUE = "__EMPTY__";
+
+function isCellValueEmpty(val: unknown): boolean {
+  if (val === null || val === undefined) return true;
+  const s = String(val).trim();
+  return s === "" || s === "--";
+}
 
 export interface DataGridColumnMeta {
   filterVariant?: "text" | "number" | "select";
@@ -75,41 +86,89 @@ function ColumnFilterInput<TData>({
 
   if (variant === "select") {
     const faceted = column.getFacetedUniqueValues();
-    const options =
+    const rawOptions =
       meta?.filterOptions ??
       Array.from(faceted.keys())
-        .filter((v) => v !== null && v !== undefined && String(v).trim() !== "")
+        .filter((v) => !isCellValueEmpty(v))
         .map(String)
         .sort();
 
+    const comboOptions: ComboboxOption[] = [
+      {
+        value: EMPTY_CELL_FILTER_VALUE,
+        label: isRtl ? "سلول‌های خالی" : "Empty cells",
+        hint: "∅",
+      },
+      ...rawOptions
+        .filter((opt) => !isCellValueEmpty(opt))
+        .map((opt) => ({
+          value: opt,
+          label: opt,
+        })),
+    ];
+
     return (
-      <select
-        value={(value as string) ?? ""}
-        onChange={(e) => column.setFilterValue(e.target.value || undefined)}
+      <div className="mt-1" onClick={(e) => e.stopPropagation()}>
+        <Combobox
+          options={comboOptions}
+          value={(value as string) ?? ""}
+          onChange={(nextVal) => column.setFilterValue(nextVal || undefined)}
+          placeholder={isRtl ? "همه" : "All"}
+          searchPlaceholder={isRtl ? "جستجو..." : "Search..."}
+          searchThreshold={8}
+          allowClear
+          size="xs"
+          triggerClassName="h-6 w-full rounded border border-border/60 bg-background px-1.5 text-[11px] font-normal text-foreground"
+          popoverClassName="min-w-[190px]"
+        />
+      </div>
+    );
+  }
+
+  const isEmptyActive = value === EMPTY_CELL_FILTER_VALUE;
+
+  if (isEmptyActive) {
+    return (
+      <div
+        className="mt-1 h-6 w-full rounded border border-primary/40 bg-primary/10 px-1.5 flex items-center justify-between gap-1 text-[11px] font-medium text-primary"
         onClick={(e) => e.stopPropagation()}
-        aria-label={`Filter ${column.id}`}
-        className="mt-1 h-6 w-full rounded border border-border/60 bg-background px-1 text-[11px] font-normal text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40"
       >
-        <option value="">{isRtl ? "همه" : "All"}</option>
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
+        <span className="truncate">{isRtl ? "سلول‌های خالی" : "Empty cells"}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          onClick={() => column.setFilterValue(undefined)}
+          className="size-4 rounded hover:bg-primary/20 text-primary shrink-0"
+          title={isRtl ? "حذف فیلتر" : "Clear filter"}
+        >
+          <X className="size-3" />
+        </Button>
+      </div>
     );
   }
 
   return (
-    <input
-      type={variant === "number" ? "number" : "text"}
-      value={(value as string) ?? ""}
-      onChange={(e) => column.setFilterValue(e.target.value || undefined)}
-      onClick={(e) => e.stopPropagation()}
-      placeholder={isRtl ? "فیلتر..." : "Filter..."}
-      aria-label={`Filter ${column.id}`}
-      className="mt-1 h-6 w-full rounded border border-border/60 bg-background px-1.5 text-[11px] font-normal text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary/40"
-    />
+    <div className="relative mt-1" onClick={(e) => e.stopPropagation()}>
+      <Input
+        type={variant === "number" ? "number" : "text"}
+        value={(value as string) ?? ""}
+        onChange={(e) => column.setFilterValue(e.target.value || undefined)}
+        placeholder={isRtl ? "فیلتر..." : "Filter..."}
+        aria-label={`Filter ${column.id}`}
+        className="h-6 w-full rounded border border-border/60 bg-background ps-1.5 pe-6 text-[11px] font-normal text-foreground placeholder:text-muted-foreground/70"
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        onClick={() => column.setFilterValue(EMPTY_CELL_FILTER_VALUE)}
+        className="size-5 rounded text-muted-foreground/70 hover:text-primary absolute top-1/2 -translate-y-1/2 end-0.5"
+        title={isRtl ? "فیلتر سلول‌های خالی" : "Filter empty cells"}
+      >
+        <CircleOff className="size-3" />
+      </Button>
+    </div>
   );
 }
 
@@ -276,6 +335,25 @@ export function DataGrid<TData>({
       globalFilter,
       columnVisibility,
       rowSelection,
+    },
+    defaultColumn: {
+      filterFn: (row, columnId, filterValue) => {
+        const cellVal = row.getValue(columnId);
+        if (filterValue === EMPTY_CELL_FILTER_VALUE) {
+          return isCellValueEmpty(cellVal);
+        }
+        if (filterValue === undefined || filterValue === null || String(filterValue).trim() === "") {
+          return true;
+        }
+        if (isCellValueEmpty(cellVal)) return false;
+        const colDef = row.getAllCells().find((c) => c.column.id === columnId)?.column.columnDef;
+        const meta = colDef?.meta as DataGridColumnMeta | undefined;
+        const needle = String(filterValue).trim().toLowerCase();
+        if (meta?.filterVariant === "select") {
+          return String(cellVal).trim().toLowerCase() === needle;
+        }
+        return String(cellVal).toLowerCase().includes(needle);
+      },
     },
     getRowId,
     enableRowSelection,
