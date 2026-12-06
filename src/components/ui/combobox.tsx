@@ -257,7 +257,7 @@ export function Combobox({
             className={cn(
               "p-1",
               shouldShowSearch &&
-                "pt-2.5 [mask-image:linear-gradient(to_bottom,transparent_0px,black_14px,black_100%)]"
+                "pt-2 [mask-image:linear-gradient(to_bottom,transparent_0px,black_12px,black_100%)]"
             )}
           >
             <CommandEmpty>{resolvedEmptyText}</CommandEmpty>

@@ -76,7 +76,7 @@ function CommandInput({
     <div
       data-slot="command-input-wrapper"
       className={cn(
-        "relative z-10 bg-black/[0.05] p-2.5 shadow-[0_4px_10px_-4px_rgba(0,0,0,0.1)] dark:bg-black/30 dark:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.35)]",
+        "relative z-10 bg-gradient-to-b from-black/[0.065] via-black/[0.03] to-transparent px-2.5 pt-2.5 pb-3 dark:from-black/35 dark:via-black/15 dark:to-transparent",
         wrapperClassName
       )}
     >
