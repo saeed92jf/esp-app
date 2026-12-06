@@ -179,17 +179,21 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter({
               <path key={`hb-${i}`} d={p.d} fill={p.fill} />
             ))}
 
-            {/* Left Eye: subtle upward thinking glance + blink */}
-            <g
-              className="esp-robot-anim"
-              style={{
-                transformOrigin: "534px 330px",
-                animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
-              }}
-            >
-              {ROBOT_LEFT_EYE_PATHS.map((p, i) => (
-                <path key={`le-${i}`} d={p.d} fill={p.fill} />
-              ))}
+            {/* Left Eye: aligned along visor tilt (~3deg) + upward thinking glance & blink */}
+            <g transform="rotate(3, 534.9, 333)">
+              <g
+                className="esp-robot-anim"
+                style={{
+                  transformOrigin: "534.9px 333px",
+                  animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
+                }}
+              >
+                <g transform="rotate(-3, 534.9, 333)">
+                  {ROBOT_LEFT_EYE_PATHS.map((p, i) => (
+                    <path key={`le-${i}`} d={p.d} fill={p.fill} />
+                  ))}
+                </g>
+              </g>
             </g>
 
             {/* Neck Base & Side Earpiece */}
@@ -197,18 +201,22 @@ const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter({
               <path key={`he-${i}`} d={p.d} fill={p.fill} />
             ))}
 
-            {/* Right Eye inside Visor Clip */}
+            {/* Right Eye inside Visor Clip (aligned along visor tilt ~7.5deg) */}
             <g clipPath="url(#thinking-robot-visor-clip)">
-              <g
-                className="esp-robot-anim"
-                style={{
-                  transformOrigin: "622px 336px",
-                  animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
-                }}
-              >
-                {ROBOT_RIGHT_EYE_PATHS.map((p, i) => (
-                  <path key={`re-${i}`} d={p.d} fill={p.fill} />
-                ))}
+              <g transform="rotate(7.5, 622.4, 338.4)">
+                <g
+                  className="esp-robot-anim"
+                  style={{
+                    transformOrigin: "622.4px 338.4px",
+                    animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
+                  }}
+                >
+                  <g transform="rotate(-7.5, 622.4, 338.4)">
+                    {ROBOT_RIGHT_EYE_PATHS.map((p, i) => (
+                      <path key={`re-${i}`} d={p.d} fill={p.fill} />
+                    ))}
+                  </g>
+                </g>
               </g>
             </g>
           </g>

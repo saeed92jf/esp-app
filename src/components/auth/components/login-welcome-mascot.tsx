@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Sparkles } from "lucide-react";
 import { cn } from "@core/ui";
 import {
   WELCOME_HIP_ARM_PATHS,
@@ -75,14 +74,6 @@ const WELCOME_ROBOT_CSS_ANIMATIONS = `
   60% { transform: rotate(11deg); }
   80% { transform: rotate(-6deg); }
 }
-@keyframes espWelcomeWaveArc {
-  0%, 100% { opacity: 0.2; transform: scale(0.94); }
-  50% { opacity: 0.85; transform: scale(1.06); }
-}
-@keyframes espWelcomeSparkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); }
-  50% { opacity: 1; transform: scale(1.15) rotate(35deg); }
-}
 .esp-welcome-anim {
   will-change: transform;
 }
@@ -122,10 +113,7 @@ export const LoginWelcomeMascot = React.memo(function LoginWelcomeMascot({
         className="relative order-2 lg:order-1 z-20 esp-welcome-anim"
         style={{ animation: "espWelcomeBubbleFloat 3.4s ease-in-out infinite" }}
       >
-        <div className="relative inline-flex items-center gap-2 rounded-2xl border border-primary/25 bg-card/95 dark:bg-slate-900/90 px-4 py-2 shadow-lg shadow-primary/10 backdrop-blur-md">
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary/15 text-primary shrink-0">
-            <Sparkles className="size-3" />
-          </span>
+        <div className="relative inline-flex items-center justify-center rounded-2xl border border-primary/25 bg-card/95 dark:bg-slate-900/90 px-4 py-2 shadow-lg shadow-primary/10 backdrop-blur-md">
           <span className="text-xs sm:text-sm font-bold tracking-tight text-foreground whitespace-nowrap">
             {isFa ? "سلام، خوش آمدید!" : "Hello, Welcome!"}
           </span>
@@ -138,7 +126,7 @@ export const LoginWelcomeMascot = React.memo(function LoginWelcomeMascot({
       </div>
 
       {/* Waving Robot Character Stage */}
-      <div className="relative order-1 lg:order-2 flex items-center justify-center w-[92px] sm:w-[110px] lg:w-[265px] xl:w-[285px] aspect-[510/720] shrink-0">
+      <div className="relative order-1 lg:order-2 flex items-center justify-center w-[88px] sm:w-[104px] lg:w-[245px] xl:w-[265px] aspect-[440/720] shrink-0">
         {/* Static Ambient Radial Glow (no per-frame blur recalculation) */}
         <div
           aria-hidden="true"
@@ -149,7 +137,7 @@ export const LoginWelcomeMascot = React.memo(function LoginWelcomeMascot({
         />
 
         <svg
-          viewBox="250 1015 510 720"
+          viewBox="285 1015 440 720"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="relative z-10 w-full h-full"
@@ -237,34 +225,42 @@ export const LoginWelcomeMascot = React.memo(function LoginWelcomeMascot({
                   <path key={`hb-${i}`} d={p.d} fill={p.fill} />
                 ))}
 
-                {/* Left Eye */}
-                <g
-                  className="esp-welcome-anim"
-                  style={{
-                    transformOrigin: "535px 1160px",
-                    animation: "espWelcomeEyes 4.2s ease-in-out infinite",
-                  }}
-                >
-                  {WELCOME_LEFT_EYE_PATHS.map((p, i) => (
-                    <path key={`le-${i}`} d={p.d} fill={p.fill} />
-                  ))}
+                {/* Left Eye (aligned along tilted visor curve ~27deg so blink follows head tilt) */}
+                <g transform="rotate(27, 535.4, 1160.7)">
+                  <g
+                    className="esp-welcome-anim"
+                    style={{
+                      transformOrigin: "535.4px 1160.7px",
+                      animation: "espWelcomeEyes 4.2s ease-in-out infinite",
+                    }}
+                  >
+                    <g transform="rotate(-27, 535.4, 1160.7)">
+                      {WELCOME_LEFT_EYE_PATHS.map((p, i) => (
+                        <path key={`le-${i}`} d={p.d} fill={p.fill} />
+                      ))}
+                    </g>
+                  </g>
                 </g>
 
                 {WELCOME_HEAD_MID_PATHS.map((p, i) => (
                   <path key={`hm-${i}`} d={p.d} fill={p.fill} />
                 ))}
 
-                {/* Right Eye */}
-                <g
-                  className="esp-welcome-anim"
-                  style={{
-                    transformOrigin: "616px 1190px",
-                    animation: "espWelcomeEyes 4.2s ease-in-out infinite",
-                  }}
-                >
-                  {WELCOME_RIGHT_EYE_PATHS.map((p, i) => (
-                    <path key={`re-${i}`} d={p.d} fill={p.fill} />
-                  ))}
+                {/* Right Eye (aligned along tilted visor curve ~15deg so blink follows head tilt) */}
+                <g transform="rotate(15, 617.1, 1191.6)">
+                  <g
+                    className="esp-welcome-anim"
+                    style={{
+                      transformOrigin: "617.1px 1191.6px",
+                      animation: "espWelcomeEyes 4.2s ease-in-out infinite",
+                    }}
+                  >
+                    <g transform="rotate(-15, 617.1, 1191.6)">
+                      {WELCOME_RIGHT_EYE_PATHS.map((p, i) => (
+                        <path key={`re-${i}`} d={p.d} fill={p.fill} />
+                      ))}
+                    </g>
+                  </g>
                 </g>
 
                 {WELCOME_HEAD_FRONT_PATHS.map((p, i) => (
@@ -299,55 +295,9 @@ export const LoginWelcomeMascot = React.memo(function LoginWelcomeMascot({
                   {WELCOME_WAVING_FOREARM_HAND_PATHS.map((p, i) => (
                     <path key={`wf-${i}`} d={p.d} fill={p.fill} />
                   ))}
-
-                  {/* Crisp Wave Energy Arcs outside Raised Hand */}
-                  <g
-                    className="esp-welcome-anim"
-                    style={{
-                      transformOrigin: "296px 1150px",
-                      animation: "espWelcomeWaveArc 1.9s ease-in-out infinite",
-                    }}
-                  >
-                    <path
-                      d="M 294 1170 C 287 1152 291 1134 303 1122"
-                      stroke="#38bdf8"
-                      strokeWidth="4.5"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-                    <path
-                      d="M 280 1166 C 274 1148 279 1129 292 1116"
-                      stroke="#004b96"
-                      className="dark:stroke-sky-300"
-                      strokeWidth="3.5"
-                      strokeLinecap="round"
-                      opacity="0.7"
-                      fill="none"
-                    />
-                  </g>
                 </g>
               </g>
             </g>
-
-            {/* Subtle Cheerful Sparkles near Raised Hand */}
-            <path
-              d="M 332 1082 L 336 1091 L 345 1095 L 336 1099 L 332 1108 L 328 1099 L 319 1095 L 328 1091 Z"
-              fill="#38bdf8"
-              className="esp-welcome-anim"
-              style={{
-                transformOrigin: "332px 1095px",
-                animation: "espWelcomeSparkle 2.8s ease-in-out infinite",
-              }}
-            />
-            <path
-              d="M 695 1078 L 698 1085 L 705 1088 L 698 1091 L 695 1098 L 692 1091 L 685 1088 L 692 1085 Z"
-              fill="#fbbf24"
-              className="esp-welcome-anim"
-              style={{
-                transformOrigin: "695px 1088px",
-                animation: "espWelcomeSparkle 3.3s ease-in-out infinite 0.6s",
-              }}
-            />
           </g>
         </svg>
       </div>
