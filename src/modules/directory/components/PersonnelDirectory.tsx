@@ -17,9 +17,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppHeader } from "@/components/layout/app-header";
+import {
+  ModuleContentSkeleton,
+  useModuleRouteTransition,
+} from "@/components/layout/module-sidebar-toggle";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PersonnelCard } from "./PersonnelCard";
 import { PersonnelDetailModal } from "./PersonnelDetailModal";
@@ -52,6 +56,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
   const isFa = locale === "fa";
   const t = useTranslations("Directory");
   const pathname = usePathname();
+  const router = useRouter();
   useOrganizationStructure();
 
   const isSettingsRoute = pathname.endsWith("/directory/settings") || pathname.endsWith("/settings");
@@ -68,6 +73,11 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const activeTab: "directory" | "settings" = initialTab || (isSettingsRoute ? "settings" : "directory");
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<"directory" | "settings">(activeTab);
 
   // Fetch personnel directory from API
   const fetchDirectory = async () => {
@@ -240,13 +250,22 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
         <DirectorySidebar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
-          activeTab={activeTab}
+          activeTab={displayTab ?? activeTab}
+          onTabChange={(tab) =>
+            navigate(tab, () =>
+              router.push(tab === "settings" ? "/directory/settings" : "/directory")
+            )
+          }
         />
 
         {/* Main Content Area */}
         <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6">
           <div className="max-w-[1440px] mx-auto w-full space-y-6">
-            {/* Minimalist Title Header */}
+            {isNavigating ? (
+              <ModuleContentSkeleton />
+            ) : (
+              <>
+                {/* Minimalist Title Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
               <div className="space-y-1">
                 <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
@@ -641,6 +660,8 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
                     </table>
                   </div>
                 )}
+              </>
+            )}
               </>
             )}
           </div>

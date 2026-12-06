@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useLocale } from "next-intl";
 import { Sling as Hamburger } from "hamburger-react";
 import {
@@ -9,6 +16,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
@@ -23,10 +31,130 @@ interface SidebarRectSnapshot {
   height: number;
   activeKey: string;
   timestamp: number;
+  animUntil?: number;
 }
 
 // Preserves the last indicator geometry per module across route transitions
 const LAST_SIDEBAR_RECTS = new Map<string, SidebarRectSnapshot>();
+
+/**
+ * Coordinates instant optimistic sidebar selection and in-content loading state
+ * during Next.js App Router navigations so the sidebar animation plays at t=0ms
+ * and the main content area swaps immediately to a loading skeleton.
+ */
+export function useModuleRouteTransition<T extends string>(
+  resolvedActiveKey: T | null | undefined
+) {
+  const [pendingKey, setPendingKey] = useState<T | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!isPending && pendingKey !== null) {
+      setPendingKey(null);
+    }
+  }, [isPending, pendingKey]);
+
+  useEffect(() => {
+    if (pendingKey !== null && resolvedActiveKey === pendingKey) {
+      setPendingKey(null);
+    }
+  }, [resolvedActiveKey, pendingKey]);
+
+  const activeKey = (isPending && pendingKey ? pendingKey : resolvedActiveKey) ?? null;
+  const isNavigating = Boolean(
+    isPending && pendingKey && pendingKey !== resolvedActiveKey
+  );
+
+  const navigate = useCallback(
+    (targetKey: T, performNavigation: () => void) => {
+      if (targetKey === (pendingKey ?? resolvedActiveKey)) {
+        return;
+      }
+      setPendingKey(targetKey);
+      startTransition(() => {
+        performNavigation();
+      });
+    },
+    [pendingKey, resolvedActiveKey]
+  );
+
+  const handleLinkClick = useCallback(
+    (
+      e: React.MouseEvent,
+      targetKey: T,
+      performNavigation: () => void,
+      onBeforeNavigate?: () => void
+    ) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      e.preventDefault();
+      onBeforeNavigate?.();
+      navigate(targetKey, performNavigation);
+    },
+    [navigate]
+  );
+
+  return {
+    activeKey,
+    pendingKey,
+    isNavigating,
+    navigate,
+    handleLinkClick,
+  };
+}
+
+/**
+ * Local in-content skeleton rendered inside <main> while navigating between
+ * sidebar routes/tabs, keeping AppHeader and the module sidebar persistent.
+ */
+export function ModuleContentSkeleton({
+  showHeading = true,
+  className,
+}: {
+  showHeading?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "w-full space-y-5 animate-in fade-in duration-100",
+        className
+      )}
+      aria-busy="true"
+    >
+      {showHeading && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/40">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-10 rounded-xl shrink-0" />
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-48 sm:w-64 rounded-lg" />
+              <Skeleton className="h-3.5 w-64 sm:w-80 rounded-md" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-24 rounded-xl" />
+            <Skeleton className="h-9 w-28 rounded-xl" />
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl hidden lg:block" />
+      </div>
+
+      <div className="rounded-3xl border border-border/40 bg-card/40 p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Skeleton className="h-9 w-56 rounded-xl" />
+          <Skeleton className="h-9 w-32 rounded-xl" />
+        </div>
+        <Skeleton className="h-56 w-full rounded-2xl" />
+      </div>
+    </div>
+  );
+}
 
 export interface ModuleSidebarNavProps {
   navKey: string;
@@ -82,6 +210,7 @@ export function ModuleSidebarNav({
   const hasIndicatorRef = useRef(false);
   const activeSlideStopRef = useRef<Array<{ stop: () => void }>>([]);
   const isSlidingRef = useRef(false);
+  const animUntilRef = useRef(0);
 
   const stopSlideAnimations = () => {
     for (const ctrl of activeSlideStopRef.current) {
@@ -98,6 +227,7 @@ export function ModuleSidebarNav({
     if (!normalizedKey) {
       stopSlideAnimations();
       isSlidingRef.current = false;
+      animUntilRef.current = 0;
       hasIndicatorRef.current = false;
       setHasIndicator(false);
       prevActiveKeyRef.current = null;
@@ -139,6 +269,12 @@ export function ModuleSidebarNav({
       cached !== undefined &&
       cached.activeKey !== normalizedKey &&
       Date.now() - cached.timestamp < 5000;
+    const isResumingInFlight =
+      prevKeyInMemory === null &&
+      cached !== undefined &&
+      cached.activeKey === normalizedKey &&
+      cached.animUntil !== undefined &&
+      Date.now() < cached.animUntil;
 
     let fromTop = next.top;
     let shouldElasticSlide = false;
@@ -146,7 +282,7 @@ export function ModuleSidebarNav({
     if (prevKeyInMemory !== null && prevKeyInMemory !== normalizedKey) {
       fromTop = wasVisible ? yMV.get() : next.top;
       shouldElasticSlide = true;
-    } else if (isFreshCrossRouteSwitch && cached) {
+    } else if ((isFreshCrossRouteSwitch || isResumingInFlight) && cached) {
       xMV.set(cached.left);
       yMV.set(cached.top);
       wMV.set(cached.width);
@@ -160,6 +296,7 @@ export function ModuleSidebarNav({
     if (shouldElasticSlide && absDy > 2 && !prefersReducedMotion) {
       stopSlideAnimations();
       isSlidingRef.current = true;
+      animUntilRef.current = Date.now() + 430;
 
       const isCollapsedCircle = next.width <= 54;
       const peakStretchY = isCollapsedCircle
@@ -188,6 +325,7 @@ export function ModuleSidebarNav({
         mass: 0.72,
         onComplete: () => {
           isSlidingRef.current = false;
+          animUntilRef.current = 0;
         },
       });
       const syAnim = animate(
@@ -213,6 +351,7 @@ export function ModuleSidebarNav({
     } else {
       stopSlideAnimations();
       isSlidingRef.current = false;
+      animUntilRef.current = 0;
       scaleXMV.set(1);
       scaleYMV.set(1);
       xMV.set(next.left);
@@ -229,6 +368,7 @@ export function ModuleSidebarNav({
       height: next.height,
       activeKey: normalizedKey,
       timestamp: Date.now(),
+      animUntil: animUntilRef.current || undefined,
     });
 
     const syncOnResize = () => {
@@ -242,11 +382,12 @@ export function ModuleSidebarNav({
       }
       LAST_SIDEBAR_RECTS.set(navKey, {
         left: updated.left,
-        top: updated.top,
+        top: isSlidingRef.current ? yMV.get() : updated.top,
         width: updated.width,
         height: updated.height,
         activeKey: normalizedKey,
         timestamp: Date.now(),
+        animUntil: animUntilRef.current || undefined,
       });
     };
 
@@ -262,9 +403,25 @@ export function ModuleSidebarNav({
 
   useLayoutEffect(() => {
     return () => {
+      if (
+        isSlidingRef.current &&
+        prevActiveKeyRef.current &&
+        Date.now() < animUntilRef.current
+      ) {
+        LAST_SIDEBAR_RECTS.set(navKey, {
+          left: xMV.get(),
+          top: yMV.get(),
+          width: wMV.get(),
+          height: hMV.get(),
+          activeKey: prevActiveKeyRef.current,
+          timestamp: Date.now(),
+          animUntil: animUntilRef.current,
+        });
+      }
       stopSlideAnimations();
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navKey]);
 
   const navClasses = className
     ? cn("relative", className)

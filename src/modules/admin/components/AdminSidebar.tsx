@@ -212,8 +212,18 @@ export function AdminSidebar({
                   data-sidebar-active={isActive ? "true" : undefined}
                   onMouseEnter={() => router.prefetch(item.href)}
                   onFocus={() => router.prefetch(item.href)}
-                  onClick={() => {
-                    setActiveTab?.(item.id);
+                  onClick={(e) => {
+                    if (
+                      setActiveTab &&
+                      e.button === 0 &&
+                      !e.metaKey &&
+                      !e.ctrlKey &&
+                      !e.shiftKey &&
+                      !e.altKey
+                    ) {
+                      e.preventDefault();
+                      setActiveTab(item.id);
+                    }
                     if (typeof window !== "undefined" && window.innerWidth < 768) {
                       setSidebarOpen?.(false);
                     }

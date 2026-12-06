@@ -17,10 +17,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -87,6 +89,11 @@ export function ProjectsPageContainer({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<SimplifiedProject | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    handleLinkClick,
+  } = useModuleRouteTransition<ProjectTab>(selectedProject ? null : activeTab);
 
   const targetProjectId = initialProjectId || searchParams?.get("id");
 
@@ -188,13 +195,13 @@ export function ProjectsPageContainer({
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="projects"
-              activeKey={selectedProject ? null : activeTab}
+              activeKey={selectedProject && !isNavigating ? null : displayTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id && !selectedProject;
+                const isActive = (!selectedProject || isNavigating) && displayTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -204,12 +211,19 @@ export function ProjectsPageContainer({
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
-                    onClick={() => {
-                      setSelectedProject(null);
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href),
+                        () => {
+                          setSelectedProject(null);
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
@@ -257,7 +271,11 @@ export function ProjectsPageContainer({
 
         {/* ── 3. Main Content Area ── */}
         <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-6 max-w-7xl mx-auto">
-          {/* Header Action / Summary Toolbar */}
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : (
+            <>
+              {/* Header Action / Summary Toolbar */}
           {!selectedProject && (
             <div className="mb-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -369,6 +387,8 @@ export function ProjectsPageContainer({
                 />
               )}
             </div>
+          )}
+            </>
           )}
         </main>
       </div>

@@ -15,10 +15,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -74,6 +76,12 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isCreateAction = activeTab === "create" || actionQuery === "new";
+  const resolvedNavKey = isCreateAction ? "create" : activeTab;
+  const {
+    activeKey: displayNavKey,
+    isNavigating,
+    handleLinkClick,
+  } = useModuleRouteTransition<CustomerTab>(resolvedNavKey);
 
   const headerTag = useMemo(() => {
     if (activeTab === "holdings") return "ESP Holdings";
@@ -152,13 +160,13 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="customers"
-              activeKey={isCreateAction ? "create" : activeTab}
+              activeKey={displayNavKey}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = item.id === "create" ? isCreateAction : !isCreateAction && activeTab === item.id;
+                const isActive = displayNavKey === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -168,11 +176,18 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
-                    onClick={() => {
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href),
+                        () => {
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
@@ -220,7 +235,9 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
 
         {/* ── 3. Main Content Area ── */}
         <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto">
-          {activeTab === "create" ? (
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : activeTab === "create" ? (
             <CreateCustomerView
               onCustomerCreated={handleCustomerCreated}
               onCancel={() => router.push("/customers")}

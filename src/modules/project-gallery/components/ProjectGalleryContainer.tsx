@@ -15,10 +15,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -137,16 +139,19 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       label: t("nav.projects"),
       href: "/projects/gallery",
       icon: FolderKanban,
-      active: scope === "projects",
     },
     {
       id: "products",
       label: t("nav.products"),
       href: "/projects/gallery?scope=products",
       icon: Package,
-      active: scope === "products",
     },
   ];
+  const {
+    activeKey: displayScope,
+    isNavigating,
+    handleLinkClick,
+  } = useModuleRouteTransition<"projects" | "products">(scope);
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -179,19 +184,32 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="project-gallery"
-              activeKey={navLinks.find((item) => item.active)?.id}
+              activeKey={displayScope}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navLinks.map((item) => {
                 const Icon = item.icon;
+                const isActive = displayScope === item.id;
                 const linkEl = (
                   <Link
                     key={item.id}
                     href={item.href}
-                    data-sidebar-active={item.active ? "true" : undefined}
+                    data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
-                    className={getModuleSidebarItemClass(sidebarOpen, item.active)}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id as "projects" | "products",
+                        () => router.push(item.href),
+                        () => {
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={item.label}
                   >
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
@@ -200,7 +218,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     <span
                       className={cn(
                         "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 select-none",
-                        item.active ? "font-semibold text-white" : "font-medium",
+                        isActive ? "font-semibold text-white" : "font-medium",
                         sidebarOpen ? "opacity-100 max-w-[170px] pe-3 ps-1" : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
                       )}
                     >
@@ -226,7 +244,11 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
         </aside>
 
         <main className="flex-1 w-full relative z-10 px-4 sm:px-8 py-5 max-w-7xl mx-auto space-y-5 animate-in fade-in duration-150">
-          {/* Compact Content Heading */}
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : (
+            <>
+              {/* Compact Content Heading */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-foreground">
@@ -358,6 +380,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                 </div>
               )}
             </div>
+          )}
+            </>
           )}
         </main>
       </div>

@@ -94,8 +94,18 @@ export function DirectorySidebar({
                   data-sidebar-active={isActive ? "true" : undefined}
                   onMouseEnter={() => router.prefetch(item.href)}
                   onFocus={() => router.prefetch(item.href)}
-                  onClick={() => {
-                    onTabChange?.(item.id);
+                  onClick={(e) => {
+                    if (
+                      onTabChange &&
+                      e.button === 0 &&
+                      !e.metaKey &&
+                      !e.ctrlKey &&
+                      !e.shiftKey &&
+                      !e.altKey
+                    ) {
+                      e.preventDefault();
+                      onTabChange(item.id);
+                    }
                     if (
                       typeof window !== "undefined" &&
                       window.innerWidth < 768

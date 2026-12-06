@@ -46,10 +46,12 @@ import {
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -96,6 +98,11 @@ export function DictionaryPage() {
   const initialQuery = searchParams.get("q") || "";
 
   const [activeTab, setActiveTab] = useState(initialTab);
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition(activeTab);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -1352,7 +1359,7 @@ export function DictionaryPage() {
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="dictionary"
-              activeKey={activeTab}
+              activeKey={displayTab}
               isOpen={sidebarOpen}
               className={cn(
                 "flex flex-col gap-2.5 w-full",
@@ -1362,7 +1369,7 @@ export function DictionaryPage() {
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = displayTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -1371,7 +1378,7 @@ export function DictionaryPage() {
                     type="button"
                     data-sidebar-active={isActive ? "true" : undefined}
                     onClick={() => {
-                      setActiveTab(item.id);
+                      navigate(item.id, () => setActiveTab(item.id));
                       if (window.innerWidth < 768) setSidebarOpen(false);
                     }}
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
@@ -1419,11 +1426,19 @@ export function DictionaryPage() {
 
         {/* 3. Main Content Area */}
         <main className="flex-1 bg-transparent w-full relative z-10 min-h-0">
-          {activeTab === "browse" && renderBrowseView()}
-          {activeTab === "add" && renderAddWordView()}
-          {activeTab === "bookmarks" && renderBookmarksView()}
-          {activeTab === "flashcards" && renderFlashcardsView()}
-          {activeTab === "manage" && renderManageView()}
+          {isNavigating ? (
+            <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+              <ModuleContentSkeleton />
+            </div>
+          ) : (
+            <>
+              {activeTab === "browse" && renderBrowseView()}
+              {activeTab === "add" && renderAddWordView()}
+              {activeTab === "bookmarks" && renderBookmarksView()}
+              {activeTab === "flashcards" && renderFlashcardsView()}
+              {activeTab === "manage" && renderManageView()}
+            </>
+          )}
         </main>
       </div>
 

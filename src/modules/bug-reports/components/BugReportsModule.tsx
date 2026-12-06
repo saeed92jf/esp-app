@@ -22,10 +22,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +77,11 @@ export function BugReportsModule({
 
   const [activeTab, setActiveTab] = useState<ModuleTab>(initialTab);
   const [selectedReport, setSelectedReport] = useState<BugReport | null>(null);
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<ModuleTab>(selectedReport ? null : activeTab);
   const [reports, setReports] = useState<BugReport[]>(
     () => bugReportsService.getCachedReports() || []
   );
@@ -298,7 +305,7 @@ export function BugReportsModule({
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="bug-reports"
-              activeKey={isSuperAdmin && !selectedReport ? activeTab : null}
+              activeKey={isSuperAdmin && (!selectedReport || isNavigating) ? displayTab : null}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
@@ -306,7 +313,7 @@ export function BugReportsModule({
               {isSuperAdmin &&
                 navItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = !selectedReport && activeTab === item.id;
+                  const isActive = (!selectedReport || isNavigating) && displayTab === item.id;
                   const label = isRtl ? item.labelFa : item.labelEn;
 
                   const buttonElement = (
@@ -317,7 +324,7 @@ export function BugReportsModule({
                       data-sidebar-active={isActive ? "true" : undefined}
                       onClick={() => {
                         setSelectedReport(null);
-                        setActiveTab(item.id);
+                        navigate(item.id, () => setActiveTab(item.id));
                         if (typeof window !== "undefined" && window.innerWidth < 768) {
                           setSidebarOpen(false);
                         }
@@ -417,7 +424,9 @@ export function BugReportsModule({
         {/* Main Content Area */}
         <main className="flex-1 bg-transparent w-full relative z-10 p-3 sm:p-6 lg:p-8 pb-28 min-h-0 animate-in fade-in duration-150">
           <div className="max-w-7xl mx-auto w-full space-y-6">
-            {!isSuperAdmin ? (
+            {isNavigating ? (
+              <ModuleContentSkeleton />
+            ) : !isSuperAdmin ? (
               <div className="max-w-xl mx-auto py-12 px-4 text-center space-y-6">
                 <div className="size-20 rounded-3xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 mx-auto flex items-center justify-center border border-amber-500/20 shadow-inner">
                   <ShieldAlert className="size-10" />

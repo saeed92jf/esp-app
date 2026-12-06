@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -83,6 +85,11 @@ export function TasksPage({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<NewTask | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    handleLinkClick,
+  } = useModuleRouteTransition<TaskTab>(selectedTask ? null : activeTab);
 
   const targetTaskId = initialTaskId || searchParams?.get("id");
 
@@ -230,13 +237,13 @@ export function TasksPage({
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="tasks"
-              activeKey={selectedTask ? null : activeTab}
+              activeKey={selectedTask && !isNavigating ? null : displayTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id && !selectedTask;
+                const isActive = (!selectedTask || isNavigating) && displayTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -246,12 +253,19 @@ export function TasksPage({
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
-                    onClick={() => {
-                      setSelectedTask(null);
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href),
+                        () => {
+                          setSelectedTask(null);
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
@@ -299,7 +313,11 @@ export function TasksPage({
 
         {/* ── 3. Main Content Area ── */}
         <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-6 max-w-7xl mx-auto">
-          {/* Header Action / Summary Toolbar */}
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : (
+            <>
+              {/* Header Action / Summary Toolbar */}
           {!selectedTask && (
             <div className="mb-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -435,13 +453,15 @@ export function TasksPage({
               )}
             </AnimatePresence>
           ) : (
-            /* Regular User View: Only Assigned Tasks */
-            <UserTasksView
-              tasks={tasks}
-              currentUser={user!}
-              onRefresh={fetchTasks}
-              onTasksChange={setTasks}
-            />
+              /* Regular User View: Only Assigned Tasks */
+              <UserTasksView
+                tasks={tasks}
+                currentUser={user!}
+                onRefresh={fetchTasks}
+                onTasksChange={setTasks}
+              />
+            )}
+            </>
           )}
         </main>
       </div>

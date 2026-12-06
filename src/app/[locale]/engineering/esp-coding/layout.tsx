@@ -14,10 +14,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -50,6 +52,12 @@ export default function EspCodingLayout({ children }: LayoutProps) {
       isActive: pathname.startsWith("/engineering/esp-coding/decoding"),
     },
   ];
+  const resolvedTab = navItems.find((i) => i.isActive)?.id ?? null;
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition(resolvedTab);
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -86,12 +94,12 @@ export default function EspCodingLayout({ children }: LayoutProps) {
           <TooltipProvider delayDuration={150}>
             <ModuleSidebarNav
               navKey="esp-coding"
-              activeKey={navItems.find((i) => i.isActive)?.id}
+              activeKey={displayTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
-                const isActive = item.isActive;
+                const isActive = displayTab ? displayTab === item.id : item.isActive;
                 const Icon = item.icon;
 
                 const buttonEl = (
@@ -102,7 +110,7 @@ export default function EspCodingLayout({ children }: LayoutProps) {
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
                     onClick={() => {
-                      router.push(item.href);
+                      navigate(item.id, () => router.push(item.href));
                       if (typeof window !== "undefined" && window.innerWidth < 768) {
                         setSidebarOpen(false);
                       }
@@ -150,7 +158,7 @@ export default function EspCodingLayout({ children }: LayoutProps) {
         {/* ── 3. Main Content Container (Rule F: Pure Opacity Fade, No Vertical Slide) ── */}
         <main className="flex-1 min-w-0 w-full p-4 sm:p-6 lg:p-8 animate-in fade-in duration-150 overflow-x-hidden">
           <div className="w-full mx-auto max-w-7xl 2xl:max-w-[1720px]">
-            {children}
+            {isNavigating ? <ModuleContentSkeleton /> : children}
           </div>
         </main>
       </div>

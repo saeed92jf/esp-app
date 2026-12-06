@@ -55,10 +55,12 @@ import { TaskDetailView } from "./task-detail-view";
 import { TaskCreateView } from "./task-create-view";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
@@ -220,6 +222,12 @@ export function TasksManagementPage({ initialTab, initialTaskId }: TasksManageme
     }
     return initialTab || "kanban";
   });
+
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<TaskTab>(activeTab);
 
   useEffect(() => {
     if (queryTab === "table") {
@@ -1200,13 +1208,13 @@ export function TasksManagementPage({ initialTab, initialTaskId }: TasksManageme
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="tasks-management"
-              activeKey={activeTab}
+              activeKey={displayTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {availableNavItems.map((item: NavItem) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = displayTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -1215,7 +1223,7 @@ export function TasksManagementPage({ initialTab, initialTaskId }: TasksManageme
                     type="button"
                     data-sidebar-active={isActive ? "true" : undefined}
                     onClick={() => {
-                      setActiveTab(item.id);
+                      navigate(item.id, () => setActiveTab(item.id));
                       if (window.innerWidth < 768) setSidebarOpen(false);
                     }}
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
@@ -1266,12 +1274,20 @@ export function TasksManagementPage({ initialTab, initialTaskId }: TasksManageme
         {/* ── 3. Main Content Area ── */}
         <main className="flex-1 bg-transparent w-full relative z-10">
           <div className="pb-10">
-            {(activeTab === "kanban" || activeTab === "table") && renderTasksWorkflowView()}
-            {(activeTab === "timeline" || activeTab === "analytics") && renderTimelineView()}
-            {activeTab === "create" && renderCreateView()}
-            {activeTab === "detail" && renderDetailView()}
-            {activeTab === "companies" && renderCompaniesView()}
-            {activeTab === "settings" && renderSettingsView()}
+            {isNavigating ? (
+              <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+                <ModuleContentSkeleton />
+              </div>
+            ) : (
+              <>
+                {(activeTab === "kanban" || activeTab === "table") && renderTasksWorkflowView()}
+                {(activeTab === "timeline" || activeTab === "analytics") && renderTimelineView()}
+                {activeTab === "create" && renderCreateView()}
+                {activeTab === "detail" && renderDetailView()}
+                {activeTab === "companies" && renderCompaniesView()}
+                {activeTab === "settings" && renderSettingsView()}
+              </>
+            )}
           </div>
         </main>
       </div>

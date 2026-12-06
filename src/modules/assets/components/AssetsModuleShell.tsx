@@ -5,10 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { AssetsPageContainer } from "./AssetsPageContainer";
 import { AssetCategoriesView } from "./AssetCategoriesView";
@@ -84,6 +86,12 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
     [t, isRtl]
   );
 
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<AssetTab>(activeTab);
+
   const activeNavItem = useMemo(
     () => navItems.find((item) => item.id === activeTab) || navItems[0],
     [navItems, activeTab]
@@ -91,8 +99,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
   const ActiveIcon = activeNavItem.icon;
 
   const handleTabClick = (tabId: AssetTab) => {
-    if (tabId === activeTab) return;
-    router.push(`/assets/${tabId}`);
+    navigate(tabId, () => router.push(`/assets/${tabId}`));
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       setSidebarOpen(false);
     }
@@ -144,12 +151,12 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
           <TooltipProvider delayDuration={150}>
             <ModuleSidebarNav
               navKey="assets"
-              activeKey={activeTab}
+              activeKey={displayTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
-                const isActive = activeTab === item.id;
+                const isActive = displayTab === item.id;
                 const Icon = item.icon;
 
                 const buttonEl = (
@@ -201,24 +208,30 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
         {/* ── 3. Main Content Container (Jump-Free Pure Fade Transition) ── */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-150">
           <div className="max-w-7xl mx-auto space-y-6">
-            {/* Content Heading */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/40">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <ActiveIcon className="size-5" />
+            {isNavigating ? (
+              <ModuleContentSkeleton />
+            ) : (
+              <>
+                {/* Content Heading */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/40">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <ActiveIcon className="size-5" />
+                    </div>
+                    <div>
+                      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                        {activeNavItem.label}
+                      </h1>
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                        {activeNavItem.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    {activeNavItem.label}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                    {activeNavItem.description}
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            {renderActiveView()}
+                {renderActiveView()}
+              </>
+            )}
           </div>
         </main>
       </div>

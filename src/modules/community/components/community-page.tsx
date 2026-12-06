@@ -6,10 +6,12 @@ import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatPersonName } from "@/lib/person-names";
@@ -159,6 +161,11 @@ export function CommunityPage() {
   // Role check and Community Navigation state
   const isAdmin = Boolean(user && (user.role === "superadmin" || user.role === "admin"));
   const [activeNav, setActiveNav] = useState<"home" | "settings">("home");
+  const {
+    activeKey: displayNav,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<"home" | "settings">(activeNav);
 
   useEffect(() => {
     if (!isAdmin && activeNav === "settings") {
@@ -805,13 +812,13 @@ export function CommunityPage() {
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="community"
-              activeKey={activeNav}
+              activeKey={displayNav}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {communityNavItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeNav === item.id;
+                const isActive = displayNav === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const buttonElement = (
@@ -820,10 +827,12 @@ export function CommunityPage() {
                     type="button"
                     data-sidebar-active={isActive ? "true" : undefined}
                     onClick={() => {
-                      setActiveNav(item.id);
-                      if (item.id === "home") {
-                        setActiveCategory("all");
-                      }
+                      navigate(item.id, () => {
+                        setActiveNav(item.id);
+                        if (item.id === "home") {
+                          setActiveCategory("all");
+                        }
+                      });
                       if (window.innerWidth < 768) setSidebarOpen(false);
                     }}
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
@@ -870,7 +879,9 @@ export function CommunityPage() {
 
         {/* ── Main Community Content Area ── */}
         <div className="flex-1 bg-transparent w-full relative z-10 p-3 sm:p-6 pb-24 min-h-0 max-w-5xl mx-auto">
-          {activeNav === "settings" ? (
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : activeNav === "settings" ? (
             <div className="space-y-6 animate-in fade-in duration-200">
               {/* Settings Header Action Banner */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-card/70 backdrop-blur-md border border-border/60 rounded-2xl p-4 sm:p-5 shadow-xs">

@@ -142,10 +142,12 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getRoleGradient, getRoleGlowHover } from "@/lib/role-avatar";
@@ -388,16 +390,21 @@ export function ProfilePage({
   const isRtl = isFa;
   const isAdmin = Boolean(user?.role && ['superadmin', 'admin', 'dept_admin', 'office_admin'].includes(user.role.toLowerCase()));
 
-  const [activeTab, _setActiveTab] = useState(currentTabFromPath);
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    handleLinkClick,
+    navigate,
+  } = useModuleRouteTransition<string>(currentTabFromPath);
 
-  useEffect(() => {
-    _setActiveTab(currentTabFromPath);
-  }, [currentTabFromPath]);
+  const activeTab = displayTab ?? currentTabFromPath;
 
-  const setActiveTab = useCallback((tab: string) => {
-    _setActiveTab(tab);
-    router.push(tab === "home" ? "/profile" : `/profile/${tab}`);
-  }, [router]);
+  const setActiveTab = useCallback(
+    (tab: string) => {
+      navigate(tab, () => router.push(tab === "home" ? "/profile" : `/profile/${tab}`));
+    },
+    [navigate, router]
+  );
 
   const [activeDocCategory, setActiveDocCategory] = useState<DocumentCategory | null>(null);
   const handleTabChange = (newTab: string) => {
@@ -5547,15 +5554,22 @@ export function ProfilePage({
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
-                    onClick={() => {
-                      setEditingField(null);
-                      setActiveEducationRecord(null);
-                      setIsAddingCustomSkill(false);
-                      setActiveDocCategory(null);
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href),
+                        () => {
+                          setEditingField(null);
+                          setActiveEducationRecord(null);
+                          setIsAddingCustomSkill(false);
+                          setActiveDocCategory(null);
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
@@ -5598,7 +5612,11 @@ export function ProfilePage({
 
         {/* Main Content Area */}
         <div className="flex-1 bg-transparent w-full relative z-10 p-3 sm:p-6 pb-28 min-h-0">
-          {/* Active Account Profile Change Submission Bar (Unlimited Requests -> Manager Approval) */}
+          {isNavigating ? (
+            <ModuleContentSkeleton className="max-w-4xl mx-auto py-4" />
+          ) : (
+            <>
+              {/* Active Account Profile Change Submission Bar (Unlimited Requests -> Manager Approval) */}
           {isAccountActive && activeTab !== "settings" && activeTab !== "requests" && activeTab !== "organizational" && (
             <div className="max-w-4xl mx-auto mb-6 p-4 sm:p-5 rounded-3xl bg-card/90 backdrop-blur-md border border-border/70 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in duration-150">
               <div className="flex items-center gap-3.5">
@@ -5701,6 +5719,8 @@ export function ProfilePage({
             activeTab === "education" ? renderEducationView() :
             activeTab === "settings" ? renderSettingsView() :
             null}
+            </>
+          )}
 
           {/* Modal Dialog for Submitting Profile Edit Request */}
           <Dialog open={isSubmitEditModalOpen} onOpenChange={setIsSubmitEditModalOpen}>

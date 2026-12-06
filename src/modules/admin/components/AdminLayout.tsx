@@ -1,10 +1,15 @@
 "use client";
 
-import React, { ReactNode } from "react";
+import React, { ReactNode, useCallback } from "react";
 import { AppHeader } from "@/components/layout/app-header";
 import { AdminSidebar } from "./AdminSidebar";
+import type { AdminTab } from "../context/AdminContext";
 import { useAdmin } from "../hooks/useAdmin";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ModuleContentSkeleton,
+  useModuleRouteTransition,
+} from "@/components/layout/module-sidebar-toggle";
 import {
   ServerConnectionError,
 } from "@/components/ui/server-connection-error";
@@ -36,6 +41,19 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     navigateToTab,
   } = useAdmin();
 
+  const {
+    activeKey: displayTab,
+    isNavigating,
+    navigate,
+  } = useModuleRouteTransition<AdminTab>(activeTab);
+
+  const handleAdminTabChange = useCallback(
+    (tab: AdminTab) => {
+      navigate(tab, () => navigateToTab(tab));
+    },
+    [navigate, navigateToTab]
+  );
+
   return (
     <div
       className={cn(
@@ -57,8 +75,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         <AdminSidebar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
-          activeTab={activeTab}
-          setActiveTab={navigateToTab}
+          activeTab={displayTab ?? activeTab}
+          setActiveTab={handleAdminTabChange}
           currentUser={currentUser}
         />
 
@@ -81,6 +99,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               targetUrl={BACKEND_URL}
               variant="full"
             />
+          ) : isNavigating ? (
+            <div
+              key="admin-route-transition-skeleton"
+              className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 py-3 flex-1 min-h-0"
+            >
+              <ModuleContentSkeleton />
+            </div>
           ) : (
             <div
               key={pathname}

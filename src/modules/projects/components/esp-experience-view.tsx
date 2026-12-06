@@ -27,10 +27,12 @@ import {
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
+  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
+  useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { DataGrid, type DataGridColumnMeta } from "@/components/ui/data-grid";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -271,6 +273,11 @@ export function EspExperienceView() {
     ],
     []
   );
+  const {
+    activeKey: displaySideTab,
+    isNavigating,
+    handleLinkClick,
+  } = useModuleRouteTransition<string>("experience");
 
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -724,13 +731,13 @@ export function EspExperienceView() {
           <TooltipProvider>
             <ModuleSidebarNav
               navKey="projects"
-              activeKey="experience"
+              activeKey={displaySideTab}
               isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {sideNavItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = item.id === "experience";
+                const isActive = displaySideTab === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
 
                 const btn = (
@@ -740,11 +747,18 @@ export function EspExperienceView() {
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
-                    onClick={() => {
-                      if (typeof window !== "undefined" && window.innerWidth < 768) {
-                        setSidebarOpen(false);
-                      }
-                    }}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href),
+                        () => {
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
@@ -787,7 +801,11 @@ export function EspExperienceView() {
         </aside>
 
         <main className="flex-1 min-w-0 min-h-0 w-full max-w-[1680px] mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5 lg:overflow-hidden">
-          {/* Compact Top Heading */}
+          {isNavigating ? (
+            <ModuleContentSkeleton />
+          ) : (
+            <>
+              {/* Compact Top Heading */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-card/85 border border-border/60 shadow-2xs shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20">
@@ -1100,6 +1118,8 @@ export function EspExperienceView() {
             />
           </section>
         </div>
+            </>
+          )}
       </main>
       </div>
 
