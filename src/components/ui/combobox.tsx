@@ -295,7 +295,7 @@ export function Combobox({
                   }} 
                   disabled={opt.disabled}
                   className={cn(
-                    "group rtl:text-right w-full flex items-center justify-between gap-2 px-2.5 py-1.5 cursor-pointer",
+                    "rtl:text-right w-full flex items-center justify-between gap-2 px-2.5 py-1.5 cursor-pointer transition-none",
                     opt.disabled && "opacity-40 cursor-not-allowed pointer-events-none"
                   )}
                 >
@@ -305,22 +305,24 @@ export function Combobox({
                     {opt.hint && (
                       <span
                         className={cn(
-                          "ms-auto text-[11px] font-semibold px-1.5 py-0.5 rounded-md transition-colors duration-150 shrink-0 select-none",
-                          "text-muted-foreground/80 bg-muted/60 dark:bg-muted/30",
-                          "group-hover:text-white group-hover:bg-white/20",
-                          "group-hover/command-item:text-white group-hover/command-item:bg-white/20",
-                          "group-data-[selected=true]:text-white group-data-[selected=true]:bg-white/20",
-                          "group-data-selected/command-item:text-white group-data-selected/command-item:bg-white/20",
+                          "ms-auto shrink-0 select-none rounded-md px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-tight transition-none",
+                          "bg-black/[0.06] text-foreground/70 ring-1 ring-inset ring-black/[0.06] dark:bg-white/[0.08] dark:text-foreground/75 dark:ring-white/[0.08]",
                           isRtl && "fa-num",
                           hintClassName,
-                          opt.hintClassName
+                          opt.hintClassName,
+                          "group-data-selected/command-item:bg-white/20! group-data-selected/command-item:text-white! group-data-selected/command-item:ring-white/25! group-data-selected/command-item:opacity-100!"
                         )}
                       >
                         {opt.hint}
                       </span>
                     )}
                   </div>
-                  <Check className={cn('ms-auto size-3.5 shrink-0 text-primary group-hover:text-white group-data-[selected=true]:text-white group-data-selected/command-item:text-white', value === opt.value ? 'opacity-100' : 'opacity-0')} />
+                  <Check
+                    className={cn(
+                      "ms-auto size-3.5 shrink-0 text-primary transition-none group-data-selected/command-item:text-white!",
+                      value === opt.value ? "opacity-100" : "opacity-0"
+                    )}
+                  />
                 </CommandItem>
               ))}
             </CommandGroup>
