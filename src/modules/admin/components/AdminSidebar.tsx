@@ -16,7 +16,12 @@ import {
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
-import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
+import {
+  ModuleMobileSidebarTrigger,
+  ModuleSidebarNav,
+  ModuleSidebarToggle,
+  getModuleSidebarItemClass,
+} from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
   TooltipContent,
@@ -125,6 +130,21 @@ export function AdminSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const tooltipSide = locale === "fa" ? "left" : "right";
+  const resolvedActiveTab =
+    activeTab ||
+    ADMIN_NAV_ITEMS.find((item) => {
+      if (item.superAdminOnly && !isSuperAdmin) return false;
+      if (
+        isOfficeAdmin &&
+        !["executiveDashboard", "home", "usersTable", "add", "requests"].includes(item.id)
+      ) {
+        return false;
+      }
+      return item.exact
+        ? pathname === item.href
+        : pathname === item.href || pathname.startsWith(`${item.href}/`);
+    })?.id ||
+    null;
 
   return (
     <>
@@ -148,11 +168,10 @@ export function AdminSidebar({
         )}
       >
         <TooltipProvider>
-          <nav
-            className={cn(
-              "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
-              sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
-            )}
+          <ModuleSidebarNav
+            navKey="admin"
+            activeKey={resolvedActiveTab}
+            isOpen={sidebarOpen}
           >
             {setSidebarOpen && (
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} />
@@ -190,6 +209,7 @@ export function AdminSidebar({
                 <Link
                   key={item.id}
                   href={item.href}
+                  data-sidebar-active={isActive ? "true" : undefined}
                   onMouseEnter={() => router.prefetch(item.href)}
                   onFocus={() => router.prefetch(item.href)}
                   onClick={() => {
@@ -198,13 +218,7 @@ export function AdminSidebar({
                       setSidebarOpen?.(false);
                     }
                   }}
-                  className={cn(
-                    "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
-                    sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
-                    isActive
-                      ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
-                      : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
-                  )}
+                  className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                   aria-label={label}
                   aria-current={isActive ? "page" : undefined}
                 >
@@ -253,7 +267,7 @@ export function AdminSidebar({
 
               return linkElement;
             })}
-          </nav>
+          </ModuleSidebarNav>
         </TooltipProvider>
       </aside>
     </>

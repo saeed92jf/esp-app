@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
-import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
+import {
+  ModuleMobileSidebarTrigger,
+  ModuleSidebarNav,
+  ModuleSidebarToggle,
+  getModuleSidebarItemClass,
+} from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatPersonName } from "@/lib/person-names";
 import { communityService } from "../services/community.service";
@@ -798,11 +803,10 @@ export function CommunityPage() {
           )}
         >
           <TooltipProvider>
-            <nav
-              className={cn(
-                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
-                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
-              )}
+            <ModuleSidebarNav
+              navKey="community"
+              activeKey={activeNav}
+              isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {communityNavItems.map((item) => {
@@ -814,6 +818,7 @@ export function CommunityPage() {
                   <button
                     key={item.id}
                     type="button"
+                    data-sidebar-active={isActive ? "true" : undefined}
                     onClick={() => {
                       setActiveNav(item.id);
                       if (item.id === "home") {
@@ -821,13 +826,7 @@ export function CommunityPage() {
                       }
                       if (window.innerWidth < 768) setSidebarOpen(false);
                     }}
-                    className={cn(
-                      "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
-                      sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
-                      isActive
-                        ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
-                        : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
-                    )}
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
@@ -865,7 +864,7 @@ export function CommunityPage() {
 
                 return buttonElement;
               })}
-            </nav>
+            </ModuleSidebarNav>
           </TooltipProvider>
         </aside>
 

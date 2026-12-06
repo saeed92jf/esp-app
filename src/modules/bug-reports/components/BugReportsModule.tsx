@@ -21,7 +21,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
-import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
+import {
+  ModuleMobileSidebarTrigger,
+  ModuleSidebarNav,
+  ModuleSidebarToggle,
+  getModuleSidebarItemClass,
+} from "@/components/layout/module-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -291,11 +296,10 @@ export function BugReportsModule({
           )}
         >
           <TooltipProvider>
-            <nav
-              className={cn(
-                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
-                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
-              )}
+            <ModuleSidebarNav
+              navKey="bug-reports"
+              activeKey={isSuperAdmin && !selectedReport ? activeTab : null}
+              isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {/* Primary Views (Superadmin only) */}
@@ -310,6 +314,7 @@ export function BugReportsModule({
                       key={item.id}
                       type="button"
                       variant="ghost"
+                      data-sidebar-active={isActive ? "true" : undefined}
                       onClick={() => {
                         setSelectedReport(null);
                         setActiveTab(item.id);
@@ -317,13 +322,7 @@ export function BugReportsModule({
                           setSidebarOpen(false);
                         }
                       }}
-                      className={cn(
-                        "group relative flex items-center rounded-full outline-hidden cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0 p-0 justify-start h-[42px]",
-                        sidebarOpen ? "w-full" : "w-[42px]",
-                        isActive
-                          ? "bg-primary text-white border border-primary shadow-xs ring-1 ring-primary/30 hover:bg-primary/90 hover:text-white"
-                          : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
-                      )}
+                      className={getModuleSidebarItemClass(sidebarOpen, isActive, "p-0 justify-start")}
                       aria-label={label}
                     >
                       {/* Fixed 42px circle icon aligned with header button */}
@@ -411,7 +410,7 @@ export function BugReportsModule({
                   )}
                 </Tooltip>
               )}
-            </nav>
+            </ModuleSidebarNav>
           </TooltipProvider>
         </aside>
 

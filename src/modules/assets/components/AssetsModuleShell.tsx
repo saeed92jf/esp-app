@@ -4,7 +4,12 @@ import React, { useState, useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { AppHeader } from "@/components/layout/app-header";
-import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
+import {
+  ModuleMobileSidebarTrigger,
+  ModuleSidebarNav,
+  ModuleSidebarToggle,
+  getModuleSidebarItemClass,
+} from "@/components/layout/module-sidebar-toggle";
 import { AssetsPageContainer } from "./AssetsPageContainer";
 import { AssetCategoriesView } from "./AssetCategoriesView";
 import { AssetLocationsView } from "./AssetLocationsView";
@@ -137,11 +142,10 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
           )}
         >
           <TooltipProvider delayDuration={150}>
-            <nav
-              className={cn(
-                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
-                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
-              )}
+            <ModuleSidebarNav
+              navKey="assets"
+              activeKey={activeTab}
+              isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
@@ -152,14 +156,9 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
                   <button
                     key={item.id}
                     type="button"
+                    data-sidebar-active={isActive ? "true" : undefined}
                     onClick={() => handleTabClick(item.id)}
-                    className={cn(
-                      "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
-                      sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
-                      isActive
-                        ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
-                        : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
-                    )}
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={item.label}
                   >
                     {/* Fixed 42px circle icon - 100% fixed position, aligned with header button */}
@@ -195,7 +194,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
 
                 return buttonEl;
               })}
-            </nav>
+            </ModuleSidebarNav>
           </TooltipProvider>
         </aside>
 

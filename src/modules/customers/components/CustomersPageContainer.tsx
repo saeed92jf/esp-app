@@ -14,7 +14,12 @@ import {
   Award,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
-import { ModuleMobileSidebarTrigger, ModuleSidebarToggle } from "@/components/layout/module-sidebar-toggle";
+import {
+  ModuleMobileSidebarTrigger,
+  ModuleSidebarNav,
+  ModuleSidebarToggle,
+  getModuleSidebarItemClass,
+} from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
@@ -145,11 +150,10 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
           )}
         >
           <TooltipProvider>
-            <nav
-              className={cn(
-                "flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
-                sidebarOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
-              )}
+            <ModuleSidebarNav
+              navKey="customers"
+              activeKey={isCreateAction ? "create" : activeTab}
+              isOpen={sidebarOpen}
             >
               <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
               {navItems.map((item) => {
@@ -161,6 +165,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
                   <Link
                     key={item.id}
                     href={item.href}
+                    data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
                     onClick={() => {
@@ -168,13 +173,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
                         setSidebarOpen(false);
                       }
                     }}
-                    className={cn(
-                      "group relative flex items-center rounded-full outline-none cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
-                      sidebarOpen ? "w-full h-[42px]" : "w-[42px] h-[42px]",
-                      isActive
-                        ? "bg-primary text-white border-primary shadow-xs ring-1 ring-primary/30"
-                        : "bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60"
-                    )}
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={label}
                   >
                     {/* Fixed 42px circle icon */}
@@ -215,7 +214,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
 
                 return buttonElement;
               })}
-            </nav>
+            </ModuleSidebarNav>
           </TooltipProvider>
         </aside>
 
