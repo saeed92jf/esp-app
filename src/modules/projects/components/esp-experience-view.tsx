@@ -1234,10 +1234,10 @@ export function EspExperienceView() {
                               >
                                 <Icon className="size-3.5 text-primary shrink-0" />
                                 <div className="min-w-0">
-                                  <span className="text-[9.5px] text-muted-foreground block leading-none">
+                                  <span className="text-[11px] font-normal text-muted-foreground block leading-tight">
                                     {item.label}
                                   </span>
-                                  <span className="text-[11px] font-semibold text-foreground truncate block mt-0.5">
+                                  <span className="text-xs font-medium text-foreground truncate block mt-0.5">
                                     {item.value}
                                   </span>
                                 </div>
@@ -1291,10 +1291,10 @@ export function EspExperienceView() {
                             className="group p-3 rounded-2xl bg-muted/20 border border-border/50 flex items-start justify-between gap-2 hover:border-primary/30 transition-colors"
                           >
                             <div className="min-w-0 flex-1 flex flex-col gap-1">
-                              <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
+                              <span className="text-[11px] text-muted-foreground font-normal">
                                 {k.replace(/_/g, " ")}
                               </span>
-                              <span className="text-xs sm:text-[13px] font-semibold text-foreground break-words">
+                              <span className="text-xs sm:text-[13px] font-medium text-foreground break-words">
                                 <HighlightText text={String(v)} query={searchQuery} />
                               </span>
                             </div>
@@ -1330,10 +1330,10 @@ export function EspExperienceView() {
                               className="group p-3 rounded-2xl bg-background border border-border/60 flex items-start justify-between gap-2 shadow-2xs hover:border-primary/35 transition-colors"
                             >
                               <div className="min-w-0 flex-1 flex flex-col gap-1">
-                                <span className="text-[10px] text-muted-foreground font-medium">
+                                <span className="text-[11px] text-muted-foreground font-normal">
                                   {k.replace(/_/g, " ")}
                                 </span>
-                                <span className="text-xs font-semibold text-foreground break-words">
+                                <span className="text-xs sm:text-[13px] font-medium text-foreground break-words">
                                   <HighlightText text={String(v)} query={searchQuery} />
                                 </span>
                               </div>
@@ -1377,37 +1377,50 @@ export function EspExperienceView() {
                             return (
                               <div
                                 key={doc.nameKey}
-                                className="group p-3.5 rounded-2xl bg-muted/20 border border-border/60 hover:border-primary/40 hover:bg-muted/35 transition-all flex items-start gap-3"
+                                className="group rounded-2xl border border-border/60 bg-background hover:border-primary/40 hover:shadow-xs transition-all overflow-hidden flex flex-col"
                               >
-                                <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 font-mono text-[10px] font-bold">
-                                  {ext}
+                                <div className="px-3.5 py-2 bg-muted/25 border-b border-border/50 flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <FileText className="size-3.5 text-primary shrink-0" />
+                                    <span className="text-xs font-medium text-foreground truncate">
+                                      {isRtl ? doc.labelFa : doc.labelEn}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <Badge
+                                      variant="secondary"
+                                      className="text-[10px] font-medium px-2 py-0 h-5 rounded-md bg-primary/10 text-primary border-0"
+                                    >
+                                      {ext}
+                                    </Badge>
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon-xs"
+                                      onClick={() => {
+                                        navigator.clipboard?.writeText(String(filePath || fileName || ""));
+                                        toast.success(isRtl ? "مسیر فایل کپی شد" : "Document reference copied");
+                                      }}
+                                      className="size-6 rounded-md text-muted-foreground hover:text-primary"
+                                      title={isRtl ? "کپی مرجع فایل" : "Copy reference"}
+                                    >
+                                      <Copy className="size-3" />
+                                    </Button>
+                                  </div>
                                 </div>
-                                <div className="min-w-0 flex-1 space-y-1">
-                                  <span className="text-[11px] font-bold text-primary block">
-                                    {isRtl ? doc.labelFa : doc.labelEn}
-                                  </span>
-                                  <p className="text-xs font-semibold text-foreground break-all leading-relaxed" dir="ltr">
+                                <div className="px-3.5 py-3 space-y-1 min-w-0 flex-1" dir="ltr">
+                                  <p className="text-xs sm:text-[13px] font-medium text-foreground break-words [overflow-wrap:anywhere] leading-relaxed">
                                     {displayName}
                                   </p>
                                   {filePath && fileName && String(filePath) !== String(fileName) && (
-                                    <p className="text-[10px] text-muted-foreground truncate font-mono" dir="ltr" title={String(filePath)}>
+                                    <p
+                                      className="text-[11px] font-normal text-muted-foreground truncate"
+                                      title={String(filePath)}
+                                    >
                                       {String(filePath)}
                                     </p>
                                   )}
                                 </div>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon-xs"
-                                  onClick={() => {
-                                    navigator.clipboard?.writeText(String(filePath || fileName || ""));
-                                    toast.success(isRtl ? "مسیر فایل کپی شد" : "Document reference copied");
-                                  }}
-                                  className="size-7 rounded-lg shrink-0 opacity-70 group-hover:opacity-100"
-                                  title={isRtl ? "کپی مرجع فایل" : "Copy reference"}
-                                >
-                                  <Copy className="size-3.5" />
-                                </Button>
                               </div>
                             );
                           })}

@@ -61,6 +61,32 @@ html[lang="en"] {
   direction: auto;
 }
 
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Keep small UI text crisp and readable without overly heavy bold strokes */
+.text-\[9px\],
+.text-\[9\.5px\],
+.text-\[10px\],
+.text-\[11px\] {
+  letter-spacing: 0;
+}
+
+.text-\[9px\].font-bold,
+.text-\[9\.5px\].font-bold,
+.text-\[10px\].font-bold,
+.text-\[11px\].font-bold,
+.text-\[9px\].font-semibold,
+.text-\[9\.5px\].font-semibold,
+.text-\[10px\].font-semibold,
+.text-\[11px\].font-semibold {
+  font-weight: 500;
+}
+
 /* Interactive elements default ultra-responsive 120ms transitions */
 button,
 a,

@@ -40,19 +40,19 @@
   src: url('/fonts/Shabnam/Shabnam-Medium.woff2') format('woff2'),
     url('/fonts/Shabnam/Shabnam-Medium.woff') format('woff'),
     url('/fonts/Shabnam/Shabnam-Medium.ttf') format('truetype');
-  font-weight: 500;
+  font-weight: 500 600;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
 }
 
-/* SemiBold 600 & Bold 700 - native Shabnam-Bold to avoid synthetic faux bold */
+/* Bold 700+ - native Shabnam-Bold (SemiBold 600 uses Medium above so small text stays crisp) */
 @font-face {
   font-family: 'Shabnam';
   src: url('/fonts/Shabnam/Shabnam-Bold.woff2') format('woff2'),
     url('/fonts/Shabnam/Shabnam-Bold.woff') format('woff'),
     url('/fonts/Shabnam/Shabnam-Bold.ttf') format('truetype');
-  font-weight: 600 900;
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
