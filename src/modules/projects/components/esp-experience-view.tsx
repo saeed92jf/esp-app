@@ -6,8 +6,10 @@ import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import {
+  Building2,
   CheckSquare,
   ChevronDown,
+  ClipboardList,
   Copy,
   Database,
   Download,
@@ -15,9 +17,14 @@ import {
   FileText,
   Filter,
   FolderKanban,
+  Layers,
+  MessageSquareText,
   PlusCircle,
+  Quote,
+  Ruler,
   Send,
   SlidersHorizontal,
+  Wrench,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import { DataGrid, type DataGridColumnMeta } from "@/components/ui/data-grid";
@@ -33,6 +40,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { resolveEndUserLogo } from "../utils/end-user-logo";
 
@@ -285,12 +293,14 @@ export function EspExperienceView() {
   // Selection & Modals
   const [selectedRows, setSelectedRows] = useState<EspProjectRecord[]>([]);
   const [detailRow, setDetailRow] = useState<EspProjectRecord | null>(null);
+  const [detailTab, setDetailTab] = useState<string>("overview");
   const [endUserLogoUrl, setEndUserLogoUrl] = useState<string | null>(null);
   const [logoLoadError, setLogoLoadError] = useState(false);
   const [sendModalOpen, setSendModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
+    setDetailTab("overview");
     setEndUserLogoUrl(null);
     setLogoLoadError(false);
     if (!detailRow) return;
@@ -1091,137 +1101,349 @@ export function EspExperienceView() {
       </main>
       </div>
 
-      {/* Row Click Modal: Full Project Technical Dossier (All non-empty columns without horizontal scroll) */}
+      {/* Row Click Modal: Full Project Technical Dossier */}
       <Dialog open={Boolean(detailRow)} onOpenChange={(o) => !o && setDetailRow(null)}>
         <DialogContent
           dir={isRtl ? "rtl" : "ltr"}
           className="w-[95vw] max-w-4xl sm:max-w-4xl p-0 gap-0 rounded-3xl border border-border/60 bg-card shadow-2xl overflow-hidden"
         >
-          {detailRow && (
-            <>
-              <DialogHeader className="m-0 p-5 pb-4 border-b border-border/40 bg-muted/20">
-                <div className="flex items-center gap-4 pe-8">
-                  {endUserLogoUrl && !logoLoadError ? (
-                    <div
-                      className="size-24 sm:size-28 rounded-2xl bg-white dark:bg-zinc-900 border border-border/80 p-2.5 sm:p-3 flex items-center justify-center shrink-0 shadow-md ring-1 ring-black/5 dark:ring-white/10 overflow-hidden"
-                      title={String(detailRow.End_User || detailRow.Plant || "")}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={endUserLogoUrl}
-                        alt={String(detailRow.End_User || detailRow.Plant || "End User")}
-                        className="max-h-full max-w-full object-contain select-none"
-                        onError={() => setLogoLoadError(true)}
-                      />
-                    </div>
-                  ) : (
-                    <div className="size-12 sm:size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
-                      <FolderKanban className="size-6" />
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <DialogTitle className="text-base sm:text-lg font-bold text-foreground font-mono">
-                        {String(detailRow.ESP_Job_No || "ESP Project")}
-                      </DialogTitle>
-                      {detailRow.Production && String(detailRow.Production).trim() !== "--" && (
-                        <Badge
-                          variant="outline"
-                          className={cn("text-[11px] font-semibold", getProductionBadgeClass(String(detailRow.Production)))}
-                        >
-                          {String(detailRow.Production)}
-                        </Badge>
-                      )}
-                      {detailRow.Orientation && String(detailRow.Orientation).trim() !== "--" && (
-                        <Badge
-                          variant="outline"
-                          className={cn("text-[11px] font-semibold", getOrientationBadgeClass(String(detailRow.Orientation)))}
-                        >
-                          {String(detailRow.Orientation)}
-                        </Badge>
-                      )}
-                      {detailRow.Tag_No && (
-                        <Badge variant="outline" className="text-[11px] font-mono">
-                          {String(detailRow.Tag_No)}
-                        </Badge>
-                      )}
-                    </div>
-                    <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
-                      {[detailRow.Service, detailRow.End_User, detailRow.Plant]
-                        .filter(Boolean)
-                        .join(" • ")}
-                    </DialogDescription>
-                  </div>
-                </div>
-              </DialogHeader>
+          {detailRow && (() => {
+            const OVERVIEW_KEYS = new Set([
+              "ESP_Job_No",
+              "Quotation_No",
+              "Draw_No",
+              "Tag_No",
+              "Orientation",
+              "Service",
+              "Client",
+              "End_User",
+              "Plant",
+              "Activity_Field",
+              "Production",
+            ]);
+            const isValidVal = (v: unknown) =>
+              v !== null && v !== undefined && String(v).trim() !== "" && String(v).trim() !== "--";
 
-              <div className="p-5 space-y-4 max-h-[68vh] overflow-y-auto custom-scrollbar">
-                {/* Engineering Documents */}
-                {DOC_REF_KEYS.some((d) => detailRow[d.nameKey] || detailRow[d.pathKey]) && (
-                  <div className="space-y-2">
-                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                      <FileText className="size-3.5 text-primary" />
-                      {isRtl ? "مستندات و نقشه‌های مرجع" : "Engineering Documents"}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {DOC_REF_KEYS.map((doc) => {
-                        const fileName = detailRow[doc.nameKey];
-                        const filePath = detailRow[doc.pathKey];
-                        if (!fileName && !filePath) return null;
-                        return (
-                          <div
-                            key={doc.nameKey}
-                            className="p-2.5 rounded-xl bg-muted/30 border border-border/50 space-y-0.5"
+            const overviewEntries = Array.from(OVERVIEW_KEYS)
+              .filter((k) => isValidVal(detailRow[k]))
+              .map((k) => [k, detailRow[k]] as [string, unknown]);
+
+            const techSpecEntries = Object.entries(detailRow).filter(
+              ([k, v]) =>
+                isValidVal(v) &&
+                !OVERVIEW_KEYS.has(k) &&
+                k !== "Remark" &&
+                !/^(id|.*_id)$/i.test(k) &&
+                !k.endsWith("_Ref") &&
+                !k.endsWith("_Ref_Name")
+            );
+
+            const docEntries = DOC_REF_KEYS.filter(
+              (doc) => isValidVal(detailRow[doc.nameKey]) || isValidVal(detailRow[doc.pathKey])
+            );
+
+            const remarkText = isValidVal(detailRow.Remark) ? String(detailRow.Remark).trim() : "";
+            const remarkParagraphs = remarkText
+              ? remarkText
+                  .split(/\r?\n+/)
+                  .map((p) => p.trim())
+                  .filter(Boolean)
+              : [];
+
+            const quickHighlights = [
+              isValidVal(detailRow.Client) && {
+                icon: Building2,
+                label: isRtl ? "کارفرما" : "Client",
+                value: String(detailRow.Client),
+              },
+              isValidVal(detailRow.Vessel_Diameter) && {
+                icon: Ruler,
+                label: isRtl ? "قطر تجهیز" : "Vessel Ø",
+                value: `${String(detailRow.Vessel_Diameter)} mm`,
+              },
+              isValidVal(detailRow.Material) && {
+                icon: Layers,
+                label: isRtl ? "متریال" : "Material",
+                value: String(detailRow.Material),
+              },
+              isValidVal(detailRow.Quotation_No) && {
+                icon: ClipboardList,
+                label: isRtl ? "شماره پیشنهاد" : "Quotation",
+                value: String(detailRow.Quotation_No),
+              },
+            ].filter(Boolean) as Array<{ icon: React.ComponentType<{ className?: string }>; label: string; value: string }>;
+
+            return (
+              <>
+                <DialogHeader className="m-0 p-5 pb-4 border-b border-border/40 bg-gradient-to-b from-muted/35 to-muted/10">
+                  <div className="flex items-center gap-4 pe-8">
+                    {endUserLogoUrl && !logoLoadError ? (
+                      <div
+                        className="size-20 sm:size-24 rounded-2xl bg-white dark:bg-zinc-900 border border-border/80 p-2.5 flex items-center justify-center shrink-0 shadow-md ring-1 ring-black/5 dark:ring-white/10 overflow-hidden"
+                        title={String(detailRow.End_User || detailRow.Plant || "")}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={endUserLogoUrl}
+                          alt={String(detailRow.End_User || detailRow.Plant || "End User")}
+                          className="max-h-full max-w-full object-contain select-none"
+                          onError={() => setLogoLoadError(true)}
+                        />
+                      </div>
+                    ) : (
+                      <div className="size-12 sm:size-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-xs">
+                        <FolderKanban className="size-6" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <DialogTitle className="text-base sm:text-lg font-bold text-foreground font-mono">
+                          {String(detailRow.ESP_Job_No || "ESP Project")}
+                        </DialogTitle>
+                        {detailRow.Production && String(detailRow.Production).trim() !== "--" && (
+                          <Badge
+                            variant="outline"
+                            className={cn("text-[11px] font-semibold", getProductionBadgeClass(String(detailRow.Production)))}
                           >
-                            <span className="text-[10px] font-semibold text-primary block">
-                              {isRtl ? doc.labelFa : doc.labelEn}
-                            </span>
-                            <p className="text-[11px] font-medium text-foreground truncate" dir="ltr">
-                              {String(fileName || filePath)}
-                            </p>
-                          </div>
-                        );
-                      })}
+                            {String(detailRow.Production)}
+                          </Badge>
+                        )}
+                        {detailRow.Orientation && String(detailRow.Orientation).trim() !== "--" && (
+                          <Badge
+                            variant="outline"
+                            className={cn("text-[11px] font-semibold", getOrientationBadgeClass(String(detailRow.Orientation)))}
+                          >
+                            {String(detailRow.Orientation)}
+                          </Badge>
+                        )}
+                        {detailRow.Tag_No && (
+                          <Badge variant="outline" className="text-[11px] font-mono">
+                            {String(detailRow.Tag_No)}
+                          </Badge>
+                        )}
+                      </div>
+                      <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1 leading-relaxed">
+                        {[detailRow.Service, detailRow.End_User, detailRow.Plant]
+                          .filter(Boolean)
+                          .join(" • ")}
+                      </DialogDescription>
+
+                      {quickHighlights.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+                          {quickHighlights.map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <div
+                                key={item.label}
+                                className="rounded-xl bg-background/80 border border-border/60 px-2.5 py-1.5 flex items-center gap-2 min-w-0"
+                              >
+                                <Icon className="size-3.5 text-primary shrink-0" />
+                                <div className="min-w-0">
+                                  <span className="text-[9.5px] text-muted-foreground block leading-none">
+                                    {item.label}
+                                  </span>
+                                  <span className="text-[11px] font-semibold text-foreground truncate block mt-0.5">
+                                    {item.value}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   </div>
-                )}
+                </DialogHeader>
 
-                {/* All Non-Empty Technical Specifications */}
-                <div className="space-y-2">
-                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <Filter className="size-3.5 text-primary" />
-                    {isRtl ? "کلیه مشخصات فنی و پروژه" : "Technical Specifications"}
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    {Object.entries(detailRow)
-                      .filter(
-                        ([k, v]) =>
-                          v !== null &&
-                          v !== undefined &&
-                          String(v).trim() !== "" &&
-                          String(v).trim() !== "--" &&
-                          !/^(id|.*_id)$/i.test(k) &&
-                          !k.endsWith("_Ref") &&
-                          !k.endsWith("_Ref_Name")
-                      )
-                      .map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="p-2.5 rounded-xl bg-background border border-border/40 flex flex-col gap-0.5"
-                        >
-                          <span className="text-[10px] text-muted-foreground font-medium">
-                            {k.replace(/_/g, " ")}
-                          </span>
-                          <span className="text-xs font-semibold text-foreground break-words">
-                            <HighlightText text={String(v)} query={searchQuery} />
-                          </span>
-                        </div>
-                      ))}
+                <Tabs value={detailTab} onValueChange={setDetailTab} className="w-full gap-0">
+                  <div className="px-5 pt-2 border-b border-border/50 bg-muted/10 overflow-x-auto">
+                    <TabsList variant="line" className="w-full justify-start gap-2 h-10 bg-transparent p-0">
+                      <TabsTrigger value="overview" className="text-xs px-3 gap-1.5 data-active:text-primary">
+                        <FolderKanban className="size-3.5" />
+                        <span>{isRtl ? "اطلاعات کلی" : "Overview"}</span>
+                      </TabsTrigger>
+                      <TabsTrigger value="specs" className="text-xs px-3 gap-1.5 data-active:text-primary">
+                        <Wrench className="size-3.5" />
+                        <span>{isRtl ? "مشخصات فنی" : "Technical Specs"}</span>
+                        <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
+                          {techSpecEntries.length}
+                        </Badge>
+                      </TabsTrigger>
+                      <TabsTrigger value="doc" className="text-xs px-3 gap-1.5 data-active:text-primary">
+                        <FileText className="size-3.5" />
+                        <span>{isRtl ? "مستندات (Doc)" : "Doc"}</span>
+                        {docEntries.length > 0 && (
+                          <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
+                            {docEntries.length}
+                          </Badge>
+                        )}
+                      </TabsTrigger>
+                      <TabsTrigger value="remark" className="text-xs px-3 gap-1.5 data-active:text-primary">
+                        <MessageSquareText className="size-3.5" />
+                        <span>{isRtl ? "توضیحات (Remark)" : "Remark"}</span>
+                        {remarkText && <span className="size-1.5 rounded-full bg-primary" />}
+                      </TabsTrigger>
+                    </TabsList>
                   </div>
-                </div>
-              </div>
-            </>
-          )}
+
+                  <div className="p-5 max-h-[58vh] overflow-y-auto custom-scrollbar">
+                    {/* Overview Tab */}
+                    <TabsContent value="overview" className="mt-0 animate-in fade-in duration-150">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        {overviewEntries.map(([k, v]) => (
+                          <div
+                            key={k}
+                            className="p-3 rounded-2xl bg-muted/20 border border-border/50 flex flex-col gap-1 hover:border-primary/30 transition-colors"
+                          >
+                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">
+                              {k.replace(/_/g, " ")}
+                            </span>
+                            <span className="text-xs sm:text-[13px] font-semibold text-foreground break-words">
+                              <HighlightText text={String(v)} query={searchQuery} />
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </TabsContent>
+
+                    {/* Technical Specs Tab */}
+                    <TabsContent value="specs" className="mt-0 animate-in fade-in duration-150">
+                      {techSpecEntries.length === 0 ? (
+                        <div className="py-12 text-center text-xs text-muted-foreground">
+                          {isRtl ? "مشخصات فنی تکمیلی برای این ردیف ثبت نشده است." : "No additional technical specifications recorded."}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {techSpecEntries.map(([k, v]) => (
+                            <div
+                              key={k}
+                              className="p-3 rounded-2xl bg-background border border-border/60 flex flex-col gap-1 shadow-2xs hover:border-primary/35 transition-colors"
+                            >
+                              <span className="text-[10px] text-muted-foreground font-medium">
+                                {k.replace(/_/g, " ")}
+                              </span>
+                              <span className="text-xs font-semibold text-foreground break-words">
+                                <HighlightText text={String(v)} query={searchQuery} />
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </TabsContent>
+
+                    {/* Doc Tab */}
+                    <TabsContent value="doc" className="mt-0 animate-in fade-in duration-150">
+                      {docEntries.length === 0 ? (
+                        <div className="py-12 flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-border/70 bg-muted/15 p-6">
+                          <FileText className="size-8 text-muted-foreground/40" />
+                          <p className="text-xs text-muted-foreground">
+                            {isRtl ? "هیچ مستند یا نقشه مرجعی برای این پروژه ثبت نشده است." : "No engineering documents attached to this record."}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {docEntries.map((doc) => {
+                            const fileName = detailRow[doc.nameKey];
+                            const filePath = detailRow[doc.pathKey];
+                            const displayName = String(fileName || filePath || "");
+                            const extMatch = displayName.match(/\.([a-zA-Z0-9]+)$/);
+                            const ext = extMatch ? extMatch[1].toUpperCase() : "DOC";
+
+                            return (
+                              <div
+                                key={doc.nameKey}
+                                className="group p-3.5 rounded-2xl bg-muted/20 border border-border/60 hover:border-primary/40 hover:bg-muted/35 transition-all flex items-start gap-3"
+                              >
+                                <div className="size-10 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 font-mono text-[10px] font-bold">
+                                  {ext}
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <span className="text-[11px] font-bold text-primary block">
+                                    {isRtl ? doc.labelFa : doc.labelEn}
+                                  </span>
+                                  <p className="text-xs font-semibold text-foreground break-all leading-relaxed" dir="ltr">
+                                    {displayName}
+                                  </p>
+                                  {filePath && fileName && String(filePath) !== String(fileName) && (
+                                    <p className="text-[10px] text-muted-foreground truncate font-mono" dir="ltr" title={String(filePath)}>
+                                      {String(filePath)}
+                                    </p>
+                                  )}
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  onClick={() => {
+                                    navigator.clipboard?.writeText(String(filePath || fileName || ""));
+                                    toast.success(isRtl ? "مسیر فایل کپی شد" : "Document reference copied");
+                                  }}
+                                  className="size-7 rounded-lg shrink-0 opacity-70 group-hover:opacity-100"
+                                  title={isRtl ? "کپی مرجع فایل" : "Copy reference"}
+                                >
+                                  <Copy className="size-3.5" />
+                                </Button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </TabsContent>
+
+                    {/* Remark Tab */}
+                    <TabsContent value="remark" className="mt-0 animate-in fade-in duration-150">
+                      {remarkParagraphs.length === 0 ? (
+                        <div className="py-12 flex flex-col items-center justify-center gap-2 text-center rounded-2xl border border-dashed border-border/70 bg-muted/15 p-6">
+                          <MessageSquareText className="size-8 text-muted-foreground/40" />
+                          <p className="text-xs text-muted-foreground">
+                            {isRtl ? "توضیحات یا یادداشتی برای این ردیف ثبت نشده است." : "No remarks recorded for this project."}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="relative overflow-hidden rounded-2xl border border-primary/20 border-s-4 border-s-primary bg-gradient-to-br from-primary/[0.04] via-card to-muted/30 p-5 sm:p-6 shadow-xs">
+                          <Quote className="size-16 text-primary/[0.07] absolute top-3 end-4 pointer-events-none select-none" />
+                          <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-border/50">
+                            <div className="flex items-center gap-2">
+                              <span className="size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                                <MessageSquareText className="size-3.5" />
+                              </span>
+                              <span className="text-xs font-bold text-foreground">
+                                {isRtl ? "یادداشت و توضیحات فنی پروژه" : "Engineering & Project Remarks"}
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(remarkText);
+                                toast.success(isRtl ? "متن توضیحات کپی شد" : "Remark copied");
+                              }}
+                              className="h-7 rounded-lg text-[11px] gap-1.5"
+                            >
+                              <Copy className="size-3" />
+                              <span>{isRtl ? "کپی متن" : "Copy"}</span>
+                            </Button>
+                          </div>
+
+                          <div className="space-y-3.5 relative z-10">
+                            {remarkParagraphs.map((para, idx) => (
+                              <p
+                                key={idx}
+                                className="text-sm sm:text-[15px] leading-8 text-foreground/90 font-normal tracking-normal text-justify whitespace-pre-line"
+                              >
+                                <HighlightText text={para} query={searchQuery} />
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </TabsContent>
+                  </div>
+                </Tabs>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
