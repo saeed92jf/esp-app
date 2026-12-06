@@ -253,7 +253,13 @@ export function Combobox({
               className="rtl:text-right"
             />
           )}
-          <CommandList className="p-1">
+          <CommandList
+            className={cn(
+              "p-1",
+              shouldShowSearch &&
+                "pt-2.5 [mask-image:linear-gradient(to_bottom,transparent_0px,black_14px,black_100%)]"
+            )}
+          >
             <CommandEmpty>{resolvedEmptyText}</CommandEmpty>
             {showCreateOption && (
               <CommandGroup>
