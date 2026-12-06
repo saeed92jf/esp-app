@@ -652,9 +652,9 @@ export function SearchResultsClient() {
     </main>
 
     {/* ──────────────────────────────────────────────────────────── */}
-    {/* 4. MAIN APPLICATION FOOTER                                  */}
+    {/* 4. MAIN APPLICATION FOOTER (Full width like all pages)      */}
     {/* ──────────────────────────────────────────────────────────── */}
-    <Footer startOffsetClass={START_OFFSET_CLASS} className="px-2.5 sm:px-6" />
+    <Footer />
     {isAdminUser && (
       <SearchDbManagerDialog
         open={isSearchDbOpen}

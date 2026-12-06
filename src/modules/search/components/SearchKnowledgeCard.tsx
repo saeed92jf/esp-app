@@ -160,31 +160,37 @@ export function SearchKnowledgeCard({
     <div
       dir={showEnglish ? "ltr" : isRtl ? "rtl" : "ltr"}
       className={cn(
-        "mb-5 flex flex-col xs:flex-row items-stretch xs:items-center gap-3.5 sm:gap-4",
+        "mb-5 flex flex-row items-center gap-3.5 sm:gap-5",
         showEnglish ? "text-left" : isRtl ? "text-right" : "text-left"
       )}
     >
       <IconGradients />
 
-      {/* Vertical Module Card (Icon + Module Name only) */}
+      {/* Quick-Access Styled Module Tile (exact dimensions & hover/bubble styling) */}
       <Link
         href={item.href}
-        className="group/modcard w-full xs:w-[134px] sm:w-[144px] shrink-0 flex flex-col items-center justify-center gap-2 rounded-2xl border border-border/75 bg-card px-3 py-3.5 text-center shadow-2xs transition-colors hover:border-[#1a0dab]/35 dark:hover:border-[#8ab4f8]/40 hover:bg-muted/35 focus:outline-none"
+        title={shortCardName}
+        className="group relative flex flex-col items-center justify-start w-[84px] sm:w-[104px] h-[96px] sm:h-[116px] shrink-0 focus:outline-none text-center rounded-[12px] sm:rounded-[14px] overflow-hidden bg-transparent active:scale-95 transition-transform duration-150 transform-gpu cursor-pointer"
       >
-        <div
-          className={cn(
-            "size-10 rounded-xl flex items-center justify-center shrink-0 border border-border/55 bg-muted/45 transition-transform duration-150 group-hover/modcard:scale-105",
-            resolveNavIconGradient(colorToken)
-          )}
-        >
-          <AppIcon icon={PhosphorIconComponent} className="size-5.5" />
+        <span
+          className="absolute inset-0 rounded-[inherit] bg-accent opacity-0 transition-opacity duration-100 ease-out group-hover:opacity-100 group-hover:duration-0 pointer-events-none"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col items-center justify-start w-full h-full pt-3 sm:pt-4 pointer-events-none">
+          <div className="flex size-10 sm:size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 shadow-xs">
+            <AppIcon
+              icon={PhosphorIconComponent}
+              className={cn("size-5 sm:size-6", resolveNavIconGradient(colorToken))}
+              aria-hidden="true"
+            />
+          </div>
+          <span className="mt-2 sm:mt-3 text-[11px] sm:text-[12.5px] font-medium tracking-normal text-foreground/90 leading-tight block w-full max-w-[68px] sm:max-w-[84px] truncate text-center">
+            {shortCardName}
+          </span>
         </div>
-        <span className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[#1a0dab] dark:text-[#8ab4f8] group-hover/modcard:underline line-clamp-2">
-          {shortCardName}
-        </span>
       </Link>
 
-      {/* Title, Path & Description OUTSIDE next to the Vertical Card */}
+      {/* Title, Path & Description OUTSIDE next to the Module Card */}
       <div className="min-w-0 flex-1 flex flex-col justify-center gap-1">
         <span className="text-[12px] text-[#4d5156] dark:text-[#9aa0a6] font-mono truncate">
           {pathPreview}
