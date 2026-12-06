@@ -11,13 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { 
   IndustrialAsset, 
   AssetCategory, 
@@ -201,70 +195,62 @@ export const AssetUpsertModal: React.FC<AssetUpsertModalProps> = ({
                 <label className="text-xs font-semibold text-foreground mb-1 block">
                   {t("form.category")}
                 </label>
-                <Select value={categoryId} onValueChange={setCategoryId}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t("category")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {isRtl ? c.name_fa : (c.name_en || c.name_fa)} ({c.code})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  value={categoryId}
+                  onChange={setCategoryId}
+                  placeholder={t("category")}
+                  options={categories.map((c) => ({
+                    value: c.id,
+                    label: `${isRtl ? c.name_fa : (c.name_en || c.name_fa)} (${c.code})`,
+                  }))}
+                />
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-foreground mb-1 block">
                   {t("form.location")}
                 </label>
-                <Select value={locationId} onValueChange={setLocationId}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder={t("location")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {locations.map((l) => (
-                      <SelectItem key={l.id} value={l.id}>
-                        {isRtl ? l.name_fa : (l.name_en || l.name_fa)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  value={locationId}
+                  onChange={setLocationId}
+                  placeholder={t("location")}
+                  options={locations.map((l) => ({
+                    value: l.id,
+                    label: isRtl ? l.name_fa : (l.name_en || l.name_fa),
+                  }))}
+                />
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-foreground mb-1 block">
                   {t("form.status")}
                 </label>
-                <Select value={status} onValueChange={(v) => setStatus(v as AssetStatus)}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="OPERATIONAL">{t("status.operational")}</SelectItem>
-                    <SelectItem value="STANDBY">{t("status.standby")}</SelectItem>
-                    <SelectItem value="UNDER_MAINTENANCE">{t("status.underMaintenance")}</SelectItem>
-                    <SelectItem value="OUT_OF_SERVICE">{t("status.outOfService")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  value={status}
+                  onChange={(v) => setStatus(v as AssetStatus)}
+                  options={[
+                    { value: "OPERATIONAL", label: t("status.operational") },
+                    { value: "STANDBY", label: t("status.standby") },
+                    { value: "UNDER_MAINTENANCE", label: t("status.underMaintenance") },
+                    { value: "OUT_OF_SERVICE", label: t("status.outOfService") },
+                  ]}
+                />
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-foreground mb-1 block">
                   {t("form.criticality")}
                 </label>
-                <Select value={criticality} onValueChange={(v) => setCriticality(v as AssetCriticality)}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="LOW">{t("criticality.low")}</SelectItem>
-                    <SelectItem value="MEDIUM">{t("criticality.medium")}</SelectItem>
-                    <SelectItem value="HIGH">{t("criticality.high")}</SelectItem>
-                    <SelectItem value="CRITICAL">{t("criticality.critical")}</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  value={criticality}
+                  onChange={(v) => setCriticality(v as AssetCriticality)}
+                  options={[
+                    { value: "LOW", label: t("criticality.low") },
+                    { value: "MEDIUM", label: t("criticality.medium") },
+                    { value: "HIGH", label: t("criticality.high") },
+                    { value: "CRITICAL", label: t("criticality.critical") },
+                  ]}
+                />
               </div>
             </div>
 

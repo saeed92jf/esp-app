@@ -3996,17 +3996,14 @@ ${req.description || "بدون توضیحات تکمیلی"}
                   <UserCheck className="size-3.5 text-primary" />
                   <span>{isRtl ? "همکار مسئول و مجری کار:" : "Responsible Assignee:"}</span>
                 </Label>
-                <select
+                <Combobox
                   value={dispatchAssignedUserId}
-                  onChange={(e) => handleAssigneeChange(e.target.value)}
-                  className="w-full h-10 text-xs rounded-xl border border-border/70 bg-background px-3 font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-                >
-                  {users.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name || u.fullNameFa || u.fullName || u.email} ({u.department || u.role}) - {u.email}
-                    </option>
-                  ))}
-                </select>
+                  onChange={handleAssigneeChange}
+                  options={users.map((u) => ({
+                    value: u.id,
+                    label: `${u.name || u.fullNameFa || u.fullName || u.email} (${u.department || u.role}) - ${u.email}`,
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -4014,15 +4011,15 @@ ${req.description || "بدون توضیحات تکمیلی"}
                   <Sparkles className="size-3.5 text-amber-500" />
                   <span>{isRtl ? "درجه اولویت و فوریت اقدام:" : "Priority Level:"}</span>
                 </Label>
-                <select
+                <Combobox
                   value={dispatchPriority}
-                  onChange={(e) => setDispatchPriority(e.target.value as any)}
-                  className="w-full h-10 text-xs rounded-xl border border-border/70 bg-background px-3 font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-                >
-                  <option value="normal">{isRtl ? "عادی (Normal)" : "Normal"}</option>
-                  <option value="high">{isRtl ? "فوری (High)" : "High"}</option>
-                  <option value="urgent">{isRtl ? "اضطراری (Urgent)" : "Urgent"}</option>
-                </select>
+                  onChange={(v) => setDispatchPriority(v as any)}
+                  options={[
+                    { value: "normal", label: isRtl ? "عادی (Normal)" : "Normal" },
+                    { value: "high", label: isRtl ? "فوری (High)" : "High" },
+                    { value: "urgent", label: isRtl ? "اضطراری (Urgent)" : "Urgent" },
+                  ]}
+                />
               </div>
             </div>
 

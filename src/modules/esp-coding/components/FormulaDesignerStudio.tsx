@@ -24,13 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
@@ -259,18 +253,18 @@ export function FormulaDesignerStudio() {
           <Label className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
             {t("selectProfile")}:
           </Label>
-          <Select value={selectedProfileId} onValueChange={handleProfileChange}>
-            <SelectTrigger className="h-9 w-64 rounded-xl text-xs bg-background">
-              <SelectValue placeholder="Select Profile" />
-            </SelectTrigger>
-            <SelectContent>
-              {profiles.map((p) => (
-                <SelectItem key={p.profileId} value={p.profileId} className="text-xs">
-                  {isRtl ? p.nameFa : p.nameEn}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            value={selectedProfileId}
+            onChange={handleProfileChange}
+            options={profiles.map((p) => ({
+              value: p.profileId,
+              label: isRtl ? p.nameFa : p.nameEn,
+            }))}
+            placeholder="Select Profile"
+            size="md"
+            fullWidth={false}
+            className="w-64"
+          />
         </div>
       </div>
 
@@ -398,19 +392,19 @@ export function FormulaDesignerStudio() {
               <Label className="text-xs text-muted-foreground">
                 {t("separatorLabel")}
               </Label>
-              <Select value={separator} onValueChange={(val: any) => setSeparator(val)}>
-                <SelectTrigger className="h-9 rounded-xl text-xs bg-background">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none" className="text-xs">{t("separatorNone")}</SelectItem>
-                  <SelectItem value="hyphen" className="text-xs">{t("separatorHyphen")}</SelectItem>
-                  <SelectItem value="underscore" className="text-xs">{t("separatorUnderscore")}</SelectItem>
-                  <SelectItem value="dot" className="text-xs">{t("separatorDot")}</SelectItem>
-                  <SelectItem value="slash" className="text-xs">{t("separatorSlash")}</SelectItem>
-                  <SelectItem value="custom" className="text-xs">{t("separatorCustom")}</SelectItem>
-                </SelectContent>
-              </Select>
+              <Combobox
+                value={separator}
+                onChange={(val) => setSeparator(val as SeparatorType)}
+                options={[
+                  { value: "none", label: t("separatorNone") },
+                  { value: "hyphen", label: t("separatorHyphen") },
+                  { value: "underscore", label: t("separatorUnderscore") },
+                  { value: "dot", label: t("separatorDot") },
+                  { value: "slash", label: t("separatorSlash") },
+                  { value: "custom", label: t("separatorCustom") },
+                ]}
+                size="md"
+              />
             </div>
 
             {separator === "custom" && (

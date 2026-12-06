@@ -32,13 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
@@ -1615,28 +1609,17 @@ export function FormAndMaterialCodingView({
                       <div className="flex-1 min-w-0 flex items-center gap-2">
                         <div className="flex-1 min-w-0">
                           {item.isCombo ? (
-                            <Select value={item.value} onValueChange={item.onChange}>
-                              <SelectTrigger className="h-9 rounded-xl text-xs sm:text-[13px] bg-background w-full">
-                                <SelectValue placeholder={isRtl ? "انتخاب کنید..." : "Select..."} />
-                              </SelectTrigger>
-                              <SelectContent className="max-h-64">
-                                {item.options.map((opt) => {
-                                  const optVal = (opt as any).value || opt.name;
-                                  return (
-                                    <SelectItem key={optVal} value={optVal} className="text-xs sm:text-[13px]">
-                                      <div className="flex items-center justify-between w-full gap-3">
-                                        <span className="truncate">{opt.name}</span>
-                                        {opt.code && (
-                                          <span className="font-mono text-[11px] text-muted-foreground shrink-0 ms-2">
-                                            ({opt.code})
-                                          </span>
-                                        )}
-                                      </div>
-                                    </SelectItem>
-                                  );
-                                })}
-                              </SelectContent>
-                            </Select>
+                            <Combobox
+                              value={item.value}
+                              onChange={item.onChange}
+                              options={item.options.map((opt) => ({
+                                value: (opt as any).value || opt.name,
+                                label: opt.name,
+                                hint: opt.code ? `(${opt.code})` : undefined,
+                              }))}
+                              placeholder={isRtl ? "انتخاب کنید..." : "Select..."}
+                              size="md"
+                            />
                           ) : (
                             <Input
                               type={item.isNumberInput ? "number" : "text"}
@@ -1823,25 +1806,17 @@ export function FormAndMaterialCodingView({
                       {/* Combobox */}
                       <div className="flex-1 min-w-0 flex items-center gap-2">
                         <div className="flex-1 min-w-0">
-                          <Select value={item.value} onValueChange={item.onChange}>
-                            <SelectTrigger className="h-9 rounded-xl text-xs sm:text-[13px] bg-background w-full">
-                              <SelectValue placeholder={isRtl ? "انتخاب کنید..." : "Select..."} />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-64">
-                              {item.options.map((opt) => (
-                                <SelectItem key={opt.name} value={opt.name} className="text-xs sm:text-[13px]">
-                                  <div className="flex items-center justify-between w-full gap-3">
-                                    <span className="truncate">{opt.name}</span>
-                                    {opt.code && (
-                                      <span className="font-mono text-[11px] text-muted-foreground shrink-0 ms-2">
-                                        ({opt.code})
-                                      </span>
-                                    )}
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <Combobox
+                            value={item.value}
+                            onChange={item.onChange}
+                            options={item.options.map((opt) => ({
+                              value: opt.name,
+                              label: opt.name,
+                              hint: opt.code ? `(${opt.code})` : undefined,
+                            }))}
+                            placeholder={isRtl ? "انتخاب کنید..." : "Select..."}
+                            size="md"
+                          />
                         </div>
 
                         {/* Distinct Code Badge / Box */}
@@ -2012,24 +1987,20 @@ export function FormAndMaterialCodingView({
           </div>
 
           <div className="flex items-center gap-2">
-            <Select value={selectedUnit} onValueChange={setSelectedUnit}>
-              <SelectTrigger className="h-8 w-24 text-xs font-medium rounded-lg">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[
-                  { value: "Kg", label: isRtl ? "Kg (کیلوگرم)" : "Kg" },
-                  { value: "pcs", label: isRtl ? "pcs (عدد)" : "pcs" },
-                  { value: "Sheet", label: isRtl ? "Sheet (ورق)" : "Sheet" },
-                  { value: "m", label: isRtl ? "m (متر)" : "m" },
-                  { value: "m²", label: isRtl ? "m² (متر مربع)" : "m²" },
-                ].map((u) => (
-                  <SelectItem key={u.value} value={u.value} className="text-xs">
-                    {u.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              value={selectedUnit}
+              onChange={setSelectedUnit}
+              options={[
+                { value: "Kg", label: isRtl ? "Kg (کیلوگرم)" : "Kg" },
+                { value: "pcs", label: isRtl ? "pcs (عدد)" : "pcs" },
+                { value: "Sheet", label: isRtl ? "Sheet (ورق)" : "Sheet" },
+                { value: "m", label: isRtl ? "m (متر)" : "m" },
+                { value: "m²", label: isRtl ? "m² (متر مربع)" : "m²" },
+              ]}
+              size="sm"
+              fullWidth={false}
+              className="w-28"
+            />
           </div>
 
           <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-xl border border-primary/20">

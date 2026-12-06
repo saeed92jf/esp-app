@@ -27,6 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getAllUnifiedPlants } from "../utils/petro-unifier";
@@ -362,19 +363,22 @@ export function PlantsDirectoryView() {
                 <ArrowUpDown className="size-3.5 text-primary" />
                 <span>{isRtl ? "مرتب‌سازی:" : "Sort By:"}</span>
               </span>
-              <select
+              <Combobox
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as PlantSortOption)}
-                className="h-8 px-2.5 text-xs rounded-xl border border-border/80 bg-background text-foreground font-medium focus:outline-hidden focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-              >
-                <option value="default">{isRtl ? "پیش‌فرض فرآیندی" : "Default Process Order"}</option>
-                <option value="capacity_desc">{isRtl ? "بیشترین ظرفیت اسمی (نزولی)" : "Highest Capacity"}</option>
-                <option value="capacity_asc">{isRtl ? "کمترین ظرفیت اسمی (صعودی)" : "Lowest Capacity"}</option>
-                <option value="year_desc">{isRtl ? "جدیدترین سال احداث / راه‌اندازی" : "Newest Commissioned"}</option>
-                <option value="year_asc">{isRtl ? "قدیمی‌ترین واحد / پیشگامان تاریخی" : "Oldest / Historical"}</option>
-                <option value="code_asc">{isRtl ? "شماره واحد (الفین ۱ تا ۱۳ و...)" : "Unit Code"}</option>
-                <option value="name_asc">{isRtl ? "نام واحد (الفبایی)" : "Alphabetical (A-Z)"}</option>
-              </select>
+                onChange={(v) => setSortBy(v as PlantSortOption)}
+                size="sm"
+                fullWidth={false}
+                className="w-56"
+                options={[
+                  { value: "default", label: isRtl ? "پیش‌فرض فرآیندی" : "Default Process Order" },
+                  { value: "capacity_desc", label: isRtl ? "بیشترین ظرفیت اسمی (نزولی)" : "Highest Capacity" },
+                  { value: "capacity_asc", label: isRtl ? "کمترین ظرفیت اسمی (صعودی)" : "Lowest Capacity" },
+                  { value: "year_desc", label: isRtl ? "جدیدترین سال احداث / راه‌اندازی" : "Newest Commissioned" },
+                  { value: "year_asc", label: isRtl ? "قدیمی‌ترین واحد / پیشگامان تاریخی" : "Oldest / Historical" },
+                  { value: "code_asc", label: isRtl ? "شماره واحد (الفین ۱ تا ۱۳ و...)" : "Unit Code" },
+                  { value: "name_asc", label: isRtl ? "نام واحد (الفبایی)" : "Alphabetical (A-Z)" },
+                ]}
+              />
             </div>
           </div>
 

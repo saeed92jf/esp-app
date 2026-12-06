@@ -1037,17 +1037,14 @@ export function TasksManagementPage({ initialTab, initialTaskId }: TasksManageme
               <label className="text-xs font-bold text-foreground block">
                 {t("roles.switchPerspective")}
               </label>
-              <select
+              <Combobox
                 value={currentUserName}
-                onChange={(e) => setCurrentUserName(e.target.value)}
-                className="w-full h-10 rounded-xl bg-background border border-border/70 px-3 text-xs font-semibold text-foreground cursor-pointer"
-              >
-                {allAssignees.map((a) => (
-                  <option key={a.name} value={a.name}>
-                    {formatPersonName(a.name, locale)}
-                  </option>
-                ))}
-              </select>
+                onChange={setCurrentUserName}
+                options={allAssignees.map((a) => ({
+                  value: a.name,
+                  label: formatPersonName(a.name, locale),
+                }))}
+              />
               <p className="text-[11px] text-muted-foreground">
                 {t("roles.userNotice")}
               </p>

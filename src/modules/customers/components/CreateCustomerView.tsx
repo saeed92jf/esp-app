@@ -7,13 +7,7 @@ import { Building2, Factory, ShieldCheck, UploadCloud, Loader2 } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { customersService } from "../services/customers.service";
 import { IRANIAN_HOLDINGS } from "../data/holdings.data";
@@ -290,33 +284,29 @@ export function CreateCustomerView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "هلدینگ بالادستی" : "Parent Holding"}</Label>
-            <Select value={holdingId} onValueChange={setHoldingId}>
-              <SelectTrigger className="w-full h-9 text-xs">
-                <SelectValue placeholder={isRtl ? "انتخاب هلدینگ (اختیاری)" : "Select holding (optional)"} />
-              </SelectTrigger>
-              <SelectContent>
-                {IRANIAN_HOLDINGS.map((h) => (
-                  <SelectItem key={h.id} value={h.id} className="text-xs">
-                    {h.nameFa}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              value={holdingId}
+              onChange={setHoldingId}
+              placeholder={isRtl ? "انتخاب هلدینگ (اختیاری)" : "Select holding (optional)"}
+              size="md"
+              options={IRANIAN_HOLDINGS.map((h) => ({
+                value: h.id,
+                label: h.nameFa,
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "نوع فرآیند" : "Process Type"}</Label>
-            <Select value={processType} onValueChange={setProcessType}>
-              <SelectTrigger className="w-full h-9 text-xs">
-                <SelectValue placeholder={isRtl ? "انتخاب نوع فرآیند (اختیاری)" : "Select process type (optional)"} />
-              </SelectTrigger>
-              <SelectContent>
-                {PROCESS_OPTIONS.map((p) => (
-                  <SelectItem key={p.id} value={p.id} className="text-xs">
-                    {isRtl ? p.labelFa : p.labelEn}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              value={processType}
+              onChange={setProcessType}
+              placeholder={isRtl ? "انتخاب نوع فرآیند (اختیاری)" : "Select process type (optional)"}
+              size="md"
+              options={PROCESS_OPTIONS.map((p) => ({
+                value: p.id,
+                label: isRtl ? p.labelFa : p.labelEn,
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "نوع واحد" : "Unit Type"}</Label>

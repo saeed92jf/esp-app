@@ -3467,17 +3467,18 @@ export function ProfilePage({
                       <Label className="rtl:text-end block font-medium text-muted-foreground">
                         {isRtl ? "نوع همکاری" : "Employment Type"}
                       </Label>
-                      <select
+                      <Combobox
                         value={experience.employmentType || "full_time"}
-                        onChange={(e) => updateExpField({ employmentType: e.target.value })}
-                        className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                      >
-                        <option value="full_time">{isRtl ? "تمام وقت (Full Time)" : "Full Time"}</option>
-                        <option value="part_time">{isRtl ? "پاره وقت (Part Time)" : "Part Time"}</option>
-                        <option value="contractual">{isRtl ? "قراردادی / پروژه‌ای" : "Contractual"}</option>
-                        <option value="remote">{isRtl ? "دورکاری / فریلنس" : "Remote / Freelance"}</option>
-                        <option value="internship">{isRtl ? "کارآموزی" : "Internship"}</option>
-                      </select>
+                        onChange={(v) => updateExpField({ employmentType: v })}
+                        size="lg"
+                        options={[
+                          { value: "full_time", label: isRtl ? "تمام وقت (Full Time)" : "Full Time" },
+                          { value: "part_time", label: isRtl ? "پاره وقت (Part Time)" : "Part Time" },
+                          { value: "contractual", label: isRtl ? "قراردادی / پروژه‌ای" : "Contractual" },
+                          { value: "remote", label: isRtl ? "دورکاری / فریلنس" : "Remote / Freelance" },
+                          { value: "internship", label: isRtl ? "کارآموزی" : "Internship" },
+                        ]}
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label className="rtl:text-end block font-medium text-muted-foreground">

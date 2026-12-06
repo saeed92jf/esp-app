@@ -6,13 +6,6 @@ import { User, UserModuleAccess, MonthlyBonusItem } from "../types/admin.types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Combobox } from "@/components/ui/combobox";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -2813,14 +2806,15 @@ export function AdminUserConfig({
                                       />
                                     </div>
                                     <div>
-                                      <select
+                                      <Combobox
                                         value={newProjType}
-                                        onChange={(e) => setNewProjType(e.target.value as "esp" | "personal")}
-                                        className="h-9 w-full bg-background border border-border/50 rounded-xl text-xs px-2 text-foreground"
-                                      >
-                                        <option value="esp">{isRtl ? "پروژه ESP (سازمانی)" : "ESP (Corporate)"}</option>
-                                        <option value="personal">{isRtl ? "پروژه شخصی / آزاد" : "Personal / Freelance"}</option>
-                                      </select>
+                                        onChange={(v) => setNewProjType(v as "esp" | "personal")}
+                                        size="md"
+                                        options={[
+                                          { value: "esp", label: isRtl ? "پروژه ESP (سازمانی)" : "ESP (Corporate)" },
+                                          { value: "personal", label: isRtl ? "پروژه شخصی / آزاد" : "Personal / Freelance" },
+                                        ]}
+                                      />
                                     </div>
                                     <div>
                                       <Input
@@ -3010,14 +3004,15 @@ export function AdminUserConfig({
                                       />
                                     </div>
                                     <div>
-                                      <select
+                                      <Combobox
                                         value={newExpType}
-                                        onChange={(e) => setNewExpType(e.target.value as "esp" | "personal")}
-                                        className="h-9 w-full bg-background border border-border/50 rounded-xl text-xs px-2 text-foreground"
-                                      >
-                                        <option value="esp">{isRtl ? "سابقه درون ESP" : "Within ESP"}</option>
-                                        <option value="personal">{isRtl ? "سابقه در سایر شرکت‌ها" : "External Company"}</option>
-                                      </select>
+                                        onChange={(v) => setNewExpType(v as "esp" | "personal")}
+                                        size="md"
+                                        options={[
+                                          { value: "esp", label: isRtl ? "سابقه درون ESP" : "Within ESP" },
+                                          { value: "personal", label: isRtl ? "سابقه در سایر شرکت‌ها" : "External Company" },
+                                        ]}
+                                      />
                                     </div>
                                     <div>
                                       <Input

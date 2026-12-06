@@ -13,13 +13,7 @@ import {
   DialogTitle, 
   DialogFooter 
 } from "@/components/ui/dialog";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { AssetLocation } from "../types/assets.types";
 import { AssetsService } from "../services/assets.service";
 import { MapPin, Plus, Factory, Building, Wrench, Zap } from "lucide-react";
@@ -169,18 +163,18 @@ export const AssetLocationsView: React.FC = () => {
 
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">{t("type")}</label>
-              <Select value={type} onValueChange={(v: any) => setType(v)}>
-                <SelectTrigger className="w-full text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PLANT">Plant</SelectItem>
-                  <SelectItem value="WORKSHOP">Workshop</SelectItem>
-                  <SelectItem value="LINE">Line</SelectItem>
-                  <SelectItem value="UTILITY">Utility</SelectItem>
-                  <SelectItem value="STATION">Station</SelectItem>
-                </SelectContent>
-              </Select>
+              <Combobox
+                value={type}
+                onChange={(v) => setType(v as any)}
+                options={[
+                  { value: "PLANT", label: "Plant" },
+                  { value: "WORKSHOP", label: "Workshop" },
+                  { value: "LINE", label: "Line" },
+                  { value: "UTILITY", label: "Utility" },
+                  { value: "STATION", label: "Station" },
+                ]}
+                size="md"
+              />
             </div>
 
             <div>

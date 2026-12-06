@@ -51,6 +51,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Tooltip,
   TooltipContent,
@@ -796,19 +797,20 @@ export function DictionaryPage() {
             <Label htmlFor="catSelect" className="font-semibold text-xs sm:text-sm">
               {isRtl ? "دسته‌بندی تخصصی *" : "Category *"}
             </Label>
-            <select
+            <Combobox
               id="catSelect"
               value={newTermForm.category}
-              onChange={(e) => setNewTermForm({ ...newTermForm, category: e.target.value as any })}
-              className="w-full h-11 rounded-xl bg-background border border-border/80 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="materials">{isRtl ? "متریال و فولادها" : "Materials & Metallurgy"}</option>
-              <option value="equipment">{isRtl ? "تجهیزات و اتصالات" : "Equipment & Components"}</option>
-              <option value="jargon">{isRtl ? "اصطلاحات کارگاهی" : "Field & Workshop Jargon"}</option>
-              <option value="inspection">{isRtl ? "بازرسی و آزمون" : "Inspection & Testing"}</option>
-              <option value="experience">{isRtl ? "فوت‌وفن و تجربیات" : "Field Experience & Tips"}</option>
-              <option value="corporate">{isRtl ? "واژگان شرکتی و پروژه" : "Corporate & Projects"}</option>
-            </select>
+              onChange={(v) => setNewTermForm({ ...newTermForm, category: v as any })}
+              size="lg"
+              options={[
+                { value: "materials", label: isRtl ? "متریال و فولادها" : "Materials & Metallurgy" },
+                { value: "equipment", label: isRtl ? "تجهیزات و اتصالات" : "Equipment & Components" },
+                { value: "jargon", label: isRtl ? "اصطلاحات کارگاهی" : "Field & Workshop Jargon" },
+                { value: "inspection", label: isRtl ? "بازرسی و آزمون" : "Inspection & Testing" },
+                { value: "experience", label: isRtl ? "فوت‌وفن و تجربیات" : "Field Experience & Tips" },
+                { value: "corporate", label: isRtl ? "واژگان شرکتی و پروژه" : "Corporate & Projects" },
+              ]}
+            />
           </div>
         </div>
 

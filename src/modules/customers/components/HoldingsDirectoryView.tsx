@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -343,17 +344,20 @@ export function HoldingsDirectoryView() {
               <ArrowUpDown className="size-3.5 text-primary" />
               <span>{isRtl ? "مرتب‌سازی:" : "Sort:"}</span>
             </span>
-            <select
+            <Combobox
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as HoldingSortOption)}
-              className="h-9 px-3 text-xs rounded-xl border border-border/80 bg-background text-foreground font-medium focus:outline-hidden focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-            >
-              <option value="default">{isRtl ? "اهمیت صنعتی و پیش‌فرض" : "Industrial Importance"}</option>
-              <option value="subs_desc">{isRtl ? "بیشترین شرکت‌های زیرمجموعه" : "Most Subsidiaries"}</option>
-              <option value="year_desc">{isRtl ? "جدیدترین سال تاسیس" : "Newest Est."}</option>
-              <option value="year_asc">{isRtl ? "با سابقه‌ترین و قدیمی‌ترین" : "Oldest Est."}</option>
-              <option value="name_asc">{isRtl ? "نام هلدینگ (الفبایی)" : "Alphabetical (A-Z)"}</option>
-            </select>
+              onChange={(v) => setSortBy(v as HoldingSortOption)}
+              size="md"
+              fullWidth={false}
+              className="w-56"
+              options={[
+                { value: "default", label: isRtl ? "اهمیت صنعتی و پیش‌فرض" : "Industrial Importance" },
+                { value: "subs_desc", label: isRtl ? "بیشترین شرکت‌های زیرمجموعه" : "Most Subsidiaries" },
+                { value: "year_desc", label: isRtl ? "جدیدترین سال تاسیس" : "Newest Est." },
+                { value: "year_asc", label: isRtl ? "با سابقه‌ترین و قدیمی‌ترین" : "Oldest Est." },
+                { value: "name_asc", label: isRtl ? "نام هلدینگ (الفبایی)" : "Alphabetical (A-Z)" },
+              ]}
+            />
           </div>
         </div>
       </div>

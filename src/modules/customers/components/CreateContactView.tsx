@@ -7,13 +7,7 @@ import { UserPlus, Phone, FileText } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { contactsService } from "../services/contacts.service";
@@ -157,33 +151,27 @@ export function CreateContactView({ onContactCreated, onCancel }: CreateContactV
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "حوزه صنعت" : "Industry"}</Label>
-            <Select value={industry} onValueChange={(v) => setIndustry(v as ContactIndustry)}>
-              <SelectTrigger className="w-full h-9 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {INDUSTRIES.map((ind) => (
-                  <SelectItem key={ind.id} value={ind.id} className="text-xs">
-                    {isRtl ? ind.labelFa : ind.labelEn}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              value={industry}
+              onChange={(v) => setIndustry(v as ContactIndustry)}
+              size="md"
+              options={INDUSTRIES.map((ind) => ({
+                value: ind.id,
+                label: isRtl ? ind.labelFa : ind.labelEn,
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "واحد سازمانی" : "Department"}</Label>
-            <Select value={department} onValueChange={(v) => setDepartment(v as ContactDepartment)}>
-              <SelectTrigger className="w-full h-9 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DEPARTMENTS.map((dept) => (
-                  <SelectItem key={dept.id} value={dept.id} className="text-xs">
-                    {isRtl ? dept.labelFa : dept.labelEn}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              value={department}
+              onChange={(v) => setDepartment(v as ContactDepartment)}
+              size="md"
+              options={DEPARTMENTS.map((dept) => ({
+                value: dept.id,
+                label: isRtl ? dept.labelFa : dept.labelEn,
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "عنوان شغلی (فارسی)" : "Job Title (FA)"}</Label>

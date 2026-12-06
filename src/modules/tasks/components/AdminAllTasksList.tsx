@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { NewTask, newTasksService } from "../services/new-tasks.service";
 import { toast } from "sonner";
@@ -131,15 +132,16 @@ export function AdminAllTasksList({
             className="ps-9 rounded-xl"
           />
         </div>
-        <select
+        <Combobox
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-        >
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{isRtl ? o.labelFa : o.labelEn}</option>
-          ))}
-        </select>
+          onChange={setStatusFilter}
+          fullWidth={false}
+          className="w-44"
+          options={STATUS_OPTIONS.map((o) => ({
+            value: o.value,
+            label: isRtl ? o.labelFa : o.labelEn,
+          }))}
+        />
       </div>
 
       {/* Results count */}

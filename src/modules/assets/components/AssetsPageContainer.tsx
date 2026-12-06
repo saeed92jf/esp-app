@@ -4,13 +4,7 @@ import React, { useState, useEffect, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { AssetCard } from "./AssetCard";
 import { AssetDetailModal } from "./AssetDetailModal";
 import { AssetUpsertModal } from "./AssetUpsertModal";
@@ -201,33 +195,35 @@ export const AssetsPageContainer: React.FC = () => {
             />
           </div>
 
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-full sm:w-48 h-9 text-xs">
-              <SelectValue placeholder={t("actions.allCategories")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">{t("actions.allCategories")}</SelectItem>
-              {categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {isRtl ? c.name_fa : (c.name_en || c.name_fa)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            placeholder={t("actions.allCategories")}
+            size="md"
+            className="w-full sm:w-48"
+            options={[
+              { value: "ALL", label: t("actions.allCategories") },
+              ...categories.map((c) => ({
+                value: c.id,
+                label: isRtl ? c.name_fa : (c.name_en || c.name_fa),
+              })),
+            ]}
+          />
 
-          <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-            <SelectTrigger className="w-full sm:w-48 h-9 text-xs">
-              <SelectValue placeholder={t("actions.allLocations")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">{t("actions.allLocations")}</SelectItem>
-              {locations.map((l) => (
-                <SelectItem key={l.id} value={l.id}>
-                  {isRtl ? l.name_fa : (l.name_en || l.name_fa)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Combobox
+            value={selectedLocation}
+            onChange={setSelectedLocation}
+            placeholder={t("actions.allLocations")}
+            size="md"
+            className="w-full sm:w-48"
+            options={[
+              { value: "ALL", label: t("actions.allLocations") },
+              ...locations.map((l) => ({
+                value: l.id,
+                label: isRtl ? l.name_fa : (l.name_en || l.name_fa),
+              })),
+            ]}
+          />
         </div>
 
         <div className="flex items-center gap-2">

@@ -358,7 +358,6 @@ export function MaterialMasterView() {
             emptyText={isRtl ? "متریالی یافت نشد." : "No materials found."}
             allowClear={true}
             className="w-full"
-            triggerClassName="h-11 rounded-xl text-xs sm:text-sm bg-background border-border/60 shadow-2xs"
             renderTrigger={(selected) => (
               <div className="flex items-center gap-2.5 min-w-0 flex-1 text-start">
                 <Search className="size-4 text-muted-foreground shrink-0" />

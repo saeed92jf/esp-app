@@ -27,6 +27,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { customersService } from "../services/customers.service";
@@ -289,18 +290,18 @@ export function CustomersDirectoryView({
 
             {/* City Filter */}
             <div className="w-full sm:w-48">
-              <select
+              <Combobox
                 value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="w-full h-11 px-3 text-xs sm:text-sm rounded-xl border border-border bg-background text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="ALL">{isRtl ? "همه شهرها" : "All Cities"}</option>
-                {citiesList.map((cty) => (
-                  <option key={cty} value={cty}>
-                    {getCustomerDisplayCity(cty, isRtl) || cty}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedCity}
+                size="lg"
+                options={[
+                  { value: "ALL", label: isRtl ? "همه شهرها" : "All Cities" },
+                  ...citiesList.map((cty) => ({
+                    value: cty,
+                    label: getCustomerDisplayCity(cty, isRtl) || cty,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Logo Toggle */}

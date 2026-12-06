@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { api } from "@/services";
 import { PendingRequest } from "@/modules/admin/types/admin.types";
@@ -447,18 +448,16 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
                   </p>
                 </div>
               </div>
-              <select
+              <Combobox
                 id="req-dept"
                 value={targetDepartment}
-                onChange={(e) => setTargetDepartment(e.target.value)}
-                className="w-full h-11 text-xs sm:text-sm rounded-xl border border-border/70 bg-background px-3 font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-              >
-                {TARGET_DEPARTMENTS.map((dept) => (
-                  <option key={dept.value} value={dept.value}>
-                    {isRtl ? dept.labelFa : dept.labelEn}
-                  </option>
-                ))}
-              </select>
+                onChange={setTargetDepartment}
+                size="lg"
+                options={TARGET_DEPARTMENTS.map((dept) => ({
+                  value: dept.value,
+                  label: isRtl ? dept.labelFa : dept.labelEn,
+                }))}
+              />
             </div>
 
             {/* 4. Priority */}

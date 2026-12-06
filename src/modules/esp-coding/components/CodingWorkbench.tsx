@@ -30,13 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
@@ -1269,18 +1263,14 @@ export function CodingWorkbench() {
                 <div key={field.key} className="space-y-1">
                   <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                   <div className="flex items-center gap-1.5">
-                    <Select value={field.val} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
-                        <SelectValue placeholder={`Select ${field.label}`} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {field.opts.map((o) => (
-                          <SelectItem key={o.value} value={o.value} className="text-xs">
-                            {o.value}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      value={field.val}
+                      onChange={field.onChange}
+                      options={field.opts.map((o) => ({ value: o.value, label: o.value }))}
+                      placeholder={`Select ${field.label}`}
+                      size="sm"
+                      className="flex-1"
+                    />
                     <span
                       className={cn(
                         "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
@@ -1306,21 +1296,14 @@ export function CodingWorkbench() {
                         {isRtl ? vf.labelFa : vf.labelEn}
                       </Label>
                       {vf.kind === "select" && vf.options ? (
-                        <Select
+                        <Combobox
                           value={vesselFieldVals[vf.key] ?? vf.defaultValue}
-                          onValueChange={(v) => setVesselFieldVals((prev) => ({ ...prev, [vf.key]: v }))}
-                        >
-                          <SelectTrigger className="h-8 w-full text-xs rounded-lg font-mono" dir="ltr">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {vf.options.map((opt) => (
-                              <SelectItem key={opt} value={opt} className="text-xs font-mono">
-                                {opt}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          onChange={(v) => setVesselFieldVals((prev) => ({ ...prev, [vf.key]: v }))}
+                          options={vf.options.map((opt) => ({ value: opt, label: opt }))}
+                          size="sm"
+                          dir="ltr"
+                          className="font-mono"
+                        />
                       ) : (
                         <Input
                           value={vesselFieldVals[vf.key] ?? vf.defaultValue}
@@ -1423,18 +1406,13 @@ export function CodingWorkbench() {
                     {dynamicProdLabels.mtoParam}
                   </Label>
                   <div className="flex items-center gap-1.5">
-                    <Select value={selectedMtoDimValue} onValueChange={setSelectedMtoDimValue}>
-                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {allowedMtoDimensions.map((d) => (
-                          <SelectItem key={d.mtoParamId} value={d.allowedValue} className="text-xs">
-                            {d.allowedValue}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      value={selectedMtoDimValue}
+                      onChange={setSelectedMtoDimValue}
+                      options={allowedMtoDimensions.map((d) => ({ value: d.allowedValue, label: d.allowedValue }))}
+                      size="sm"
+                      className="flex-1"
+                    />
                     <span
                       className={cn(
                         "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
@@ -1699,18 +1677,14 @@ export function CodingWorkbench() {
                 <div key={field.label} className="space-y-1">
                   <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                   <div className="flex items-center gap-1.5">
-                    <Select value={field.val} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
-                        <SelectValue placeholder={`Select ${field.label}`} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {field.opts.map((o) => (
-                          <SelectItem key={o.value} value={o.value} className="text-xs">
-                            {o.value}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      value={field.val}
+                      onChange={field.onChange}
+                      options={field.opts.map((o) => ({ value: o.value, label: o.value }))}
+                      placeholder={`Select ${field.label}`}
+                      size="sm"
+                      className="flex-1"
+                    />
                     <span
                       className={cn(
                         "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
@@ -1756,18 +1730,18 @@ export function CodingWorkbench() {
                       const optCode = field.options.find((opt) => opt.value === val)?.code ?? "";
                       return (
                         <div className="flex items-center gap-1.5">
-                          <Select value={val} onValueChange={setVal}>
-                            <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg font-mono" dir="ltr">
-                              <SelectValue placeholder={fieldLabel} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {field.options.map((opt) => (
-                                <SelectItem key={opt.value} value={opt.value} className="text-xs font-mono">
-                                  {opt.value}{opt.meta ? ` (${opt.meta} mm)` : ""}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <Combobox
+                            value={val}
+                            onChange={setVal}
+                            options={field.options.map((opt) => ({
+                              value: opt.value,
+                              label: `${opt.value}${opt.meta ? ` (${opt.meta} mm)` : ""}`,
+                            }))}
+                            placeholder={fieldLabel}
+                            size="sm"
+                            dir="ltr"
+                            className="flex-1 font-mono"
+                          />
                           <span
                             className={cn(
                               "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",
@@ -1891,18 +1865,14 @@ export function CodingWorkbench() {
                 <div key={field.label} className="space-y-1">
                   <Label className="text-[11px] text-muted-foreground">{field.label}</Label>
                   <div className="flex items-center gap-1.5">
-                    <Select value={field.val} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-8 flex-1 min-w-0 text-xs rounded-lg">
-                        <SelectValue placeholder={`Select ${field.label}`} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {field.opts.map((o) => (
-                          <SelectItem key={o.value} value={o.value} className="text-xs">
-                            {o.value}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Combobox
+                      value={field.val}
+                      onChange={field.onChange}
+                      options={field.opts.map((o) => ({ value: o.value, label: o.value }))}
+                      placeholder={`Select ${field.label}`}
+                      size="sm"
+                      className="flex-1"
+                    />
                     <span
                       className={cn(
                         "size-8 shrink-0 rounded-lg border font-mono text-xs font-bold flex items-center justify-center select-none",

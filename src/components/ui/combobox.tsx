@@ -44,7 +44,16 @@ export interface ComboboxProps {
   /**
    * Size presets for the combobox trigger (used mainly with "outline" and "ghost")
    */
-  size?: "xs" | "sm" | "default" | "lg";
+  size?: "xs" | "sm" | "md" | "default" | "lg";
+  /**
+   * Whether the trigger stretches to full container width (default: true).
+   * Set to false for compact inline filters or toolbar controls.
+   */
+  fullWidth?: boolean;
+  /**
+   * Optional explicit text direction override (defaults to current locale direction)
+   */
+  dir?: "rtl" | "ltr";
   /**
    * Popover alignment relative to trigger
    */
@@ -76,11 +85,12 @@ export interface ComboboxProps {
   renderTrigger?: (selected: ComboboxOption | undefined, open: boolean) => React.ReactNode;
 }
 
-const sizeClasses: Record<"xs" | "sm" | "default" | "lg", string> = {
+const sizeClasses: Record<"xs" | "sm" | "md" | "default" | "lg", string> = {
   xs: "h-7 text-xs px-2",
   sm: "h-8 text-xs px-2.5",
+  md: "h-9 text-xs sm:text-sm px-2.5",
   default: "h-10 text-sm px-2.5",
-  lg: "h-12 text-base px-3",
+  lg: "h-11 text-sm sm:text-base px-3",
 };
 
 export function Combobox({
@@ -99,6 +109,8 @@ export function Combobox({
   disabled,
   variant = "outline",
   size = "default",
+  fullWidth = true,
+  dir,
   align = "start",
   sideOffset,
   allowClear = false,
@@ -157,6 +169,8 @@ export function Combobox({
         opt.label.toLowerCase() === trimmedSearch.toLowerCase()
     );
 
+  const resolvedDir = dir ?? (isRtl ? "rtl" : "ltr");
+
   const isUnderline = variant === "underline";
 
   return (
@@ -175,10 +189,11 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          dir={isRtl ? "rtl" : "ltr"}
+          dir={resolvedDir}
           className={cn(
             // Base styles: match Input geometry, border, background, shadow-none, and focus ring
-            "w-full min-w-0 text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
+            fullWidth ? "w-full" : "w-auto",
+            "min-w-0 text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
             isUnderline
               ? cn(
                   "h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base sm:text-lg flex items-center justify-between hover:border-primary/50 focus:border-primary focus-visible:border-primary shadow-none",
@@ -241,7 +256,7 @@ export function Combobox({
         }}
         align={align}
         sideOffset={sideOffset ?? 4}
-        dir={isRtl ? "rtl" : "ltr"}
+        dir={resolvedDir}
         onWheel={(e) => e.stopPropagation()}
       >
         <Command shouldFilter={!isLargeList} className="p-0">

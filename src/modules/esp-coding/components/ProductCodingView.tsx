@@ -26,13 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
@@ -895,27 +889,17 @@ export function ProductCodingView() {
 
                       {/* Combobox */}
                       <div className="flex-1 min-w-0 flex items-center">
-                        <Select
+                        <Combobox
                           value={item.value}
-                          onValueChange={(val) => setFieldAndValidate(item.id, val)}
+                          onChange={(val) => setFieldAndValidate(item.id, val)}
                           disabled={item.disabled}
-                        >
-                          <SelectTrigger className="h-10 rounded-xl text-xs sm:text-[13px] bg-background w-full">
-                            <SelectValue placeholder={placeholder} />
-                          </SelectTrigger>
-                          <SelectContent className="max-h-64">
-                            {item.options.map((opt) => (
-                              <SelectItem key={opt.name} value={opt.name} className="text-xs sm:text-[13px]">
-                                <div className="flex items-center justify-between w-full gap-3">
-                                  <span className="truncate">{opt.name}</span>
-                                  <span className="font-mono text-[11px] text-muted-foreground shrink-0 ms-2">
-                                    ({opt.code})
-                                  </span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          placeholder={placeholder}
+                          options={item.options.map((opt) => ({
+                            value: opt.name,
+                            label: opt.name,
+                            hint: `(${opt.code})`,
+                          }))}
+                        />
                       </div>
                     </div>
                   );
