@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -278,52 +278,53 @@ export function Combobox({
               </CommandGroup>
             )}
             <CommandGroup>
-              {visibleOptions.map((opt, idx) => (
-                <CommandItem 
-                  key={`${opt.value}-${idx}`} 
-                  value={opt.label || opt.value} 
-                  keywords={opt.searchTerms || [opt.label, opt.value]} 
-                  onSelect={() => { 
-                    if (opt.disabled) return;
-                    if (allowClear && opt.value === value) {
-                      onChange?.("");
-                    } else {
-                      onChange?.(opt.value);
-                    }
-                    setOpen(false); 
-                  }} 
-                  disabled={opt.disabled}
-                  className={cn(
-                    "rtl:text-right w-full flex items-center justify-between gap-2 px-2.5 py-1.5 cursor-pointer transition-none",
-                    opt.disabled && "opacity-40 cursor-not-allowed pointer-events-none"
-                  )}
-                >
-                  <div className="flex-1 flex items-center gap-2 rtl:text-right min-w-0">
-                    {opt.icon && <span className="shrink-0 flex items-center justify-center">{opt.icon}</span>}
-                    <span className="truncate">{opt.label}</span>
-                    {opt.hint && (
-                      <span
-                        className={cn(
-                          "ms-auto shrink-0 select-none rounded-md px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-tight transition-none",
-                          "bg-black/[0.06] text-foreground/70 ring-1 ring-inset ring-black/[0.06] dark:bg-white/[0.08] dark:text-foreground/75 dark:ring-white/[0.08]",
-                          isRtl && "fa-num",
-                          hintClassName,
-                          opt.hintClassName,
-                          "group-data-selected/command-item:bg-white/20! group-data-selected/command-item:text-white! group-data-selected/command-item:ring-white/25! group-data-selected/command-item:opacity-100!"
-                        )}
-                      >
-                        {opt.hint}
-                      </span>
-                    )}
-                  </div>
-                  <Check
+              {visibleOptions.map((opt, idx) => {
+                const isActive = value === opt.value;
+                return (
+                  <CommandItem 
+                    key={`${opt.value}-${idx}`} 
+                    value={opt.label || opt.value} 
+                    keywords={opt.searchTerms || [opt.label, opt.value]} 
+                    onSelect={() => { 
+                      if (opt.disabled) return;
+                      if (allowClear && isActive) {
+                        onChange?.("");
+                      } else {
+                        onChange?.(opt.value);
+                      }
+                      setOpen(false); 
+                    }} 
+                    disabled={opt.disabled}
                     className={cn(
-                      "ms-auto size-3.5 shrink-0 text-primary transition-none group-data-selected/command-item:text-white!",
-                      value === opt.value ? "opacity-100" : "opacity-0"
+                      "rtl:text-right w-full flex items-center justify-between gap-2 px-2.5 py-1.5 cursor-pointer transition-none",
+                      isActive &&
+                        "bg-blue-600/12 text-blue-700 font-semibold ring-1 ring-inset ring-blue-600/25 dark:bg-blue-400/18 dark:text-blue-200 dark:ring-blue-400/30 data-selected:bg-blue-600! data-selected:text-white! data-selected:ring-0! dark:data-selected:bg-blue-500!",
+                      opt.disabled && "opacity-40 cursor-not-allowed pointer-events-none"
                     )}
-                  />
-                </CommandItem>
-              ))}
+                  >
+                    <div className="flex-1 flex items-center gap-2 rtl:text-right min-w-0">
+                      {opt.icon && <span className="shrink-0 flex items-center justify-center">{opt.icon}</span>}
+                      <span className="truncate">{opt.label}</span>
+                      {opt.hint && (
+                        <span
+                          className={cn(
+                            "ms-auto shrink-0 select-none rounded-md px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-tight transition-none",
+                            isActive
+                              ? "bg-blue-600/15 text-blue-700 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-400/20 dark:text-blue-200 dark:ring-blue-400/25"
+                              : "bg-black/[0.06] text-foreground/70 ring-1 ring-inset ring-black/[0.06] dark:bg-white/[0.08] dark:text-foreground/75 dark:ring-white/[0.08]",
+                            isRtl && "fa-num",
+                            hintClassName,
+                            opt.hintClassName,
+                            "group-data-selected/command-item:bg-white/20! group-data-selected/command-item:text-white! group-data-selected/command-item:ring-white/25! group-data-selected/command-item:opacity-100!"
+                          )}
+                        >
+                          {opt.hint}
+                        </span>
+                      )}
+                    </div>
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           </CommandList>
         </Command>
