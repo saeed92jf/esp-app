@@ -76,11 +76,11 @@ function CommandInput({
     <div
       data-slot="command-input-wrapper"
       className={cn(
-        "relative z-10 bg-gradient-to-b from-black/[0.065] via-black/[0.03] to-transparent px-2.5 pt-2.5 pb-3 dark:from-black/35 dark:via-black/15 dark:to-transparent",
+        "pointer-events-none relative z-0 -mb-6 bg-gradient-to-b from-black/[0.07] via-black/[0.04] via-60% to-transparent px-2.5 pt-2.5 pb-8 dark:from-black/35 dark:via-black/20 dark:via-60% dark:to-transparent",
         wrapperClassName
       )}
     >
-      <InputGroup className="h-8.5! rounded-lg! border-input bg-white shadow-none! focus-within:border-input! focus-within:ring-0! dark:border-white/15 dark:bg-black dark:focus-within:border-white/15! *:data-[slot=input-group-addon]:ps-2!">
+      <InputGroup className="pointer-events-auto h-8.5! rounded-lg! border-input bg-white shadow-none! focus-within:border-input! focus-within:ring-0! dark:border-white/15 dark:bg-black dark:focus-within:border-white/15! *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
