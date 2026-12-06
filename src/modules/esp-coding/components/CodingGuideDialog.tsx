@@ -327,7 +327,7 @@ export function CodingGuideDialog({
                   {isRtl ? "تضمین کیفیت بدون برخورد (Zero-Collision QA)" : "Zero-Collision Quality Assurance"}
                 </p>
                 <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
-                  <li>{isRtl ? "محصولات پایه: ۳,۴۲۵ کد یکتا (طول ۲۲) — ۰ برخورد" : "Base Products: 3,425 unique codes (Len 22) — 0 collisions"}</li>
+                  <li>{isRtl ? "محصولات پایه: ۳,۴۲۵ ردیف ← کد کامل ثابت ۲۲ کاراکتری / کد فشرده یکسان دقیقاً ۸ کاراکتری Base-62 (۰ برخورد)" : "Base Products: 3,425 rows → Fixed 22-char full / Uniform 8-char Base-62 (0 collisions)"}</li>
                   <li>{isRtl ? "فرم و MTO: ۲۸۲ کد یکتا (طول ۱۲ پایه) — ۰ برخورد" : "Forms & MTO: 282 unique base codes (Len 12) — 0 collisions"}</li>
                   <li>{isRtl ? "متریال: ۱,۳۹۶ کد یکتا (طول ۱۶) — ۰ برخورد" : "Materials: 1,396 unique codes (Len 16) — 0 collisions"}</li>
                 </ul>

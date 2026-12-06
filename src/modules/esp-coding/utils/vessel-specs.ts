@@ -3,7 +3,7 @@
  * Derived from ESP IN-HOUSE SOFTWARE screenshots 50.png .. 62.png
  */
 
-import { toBase62Fixed, toBase62OneChar } from "./coding-standards";
+import { toBase62OneChar } from "./coding-standards";
 
 export interface VesselFieldDef {
   key: string;
@@ -126,79 +126,37 @@ export function resolveVesselMtoConsolidation(params: {
     if (!clean || clean === "--" || clean === "-") return "00";
     return clean.padStart(2, "0").slice(-2);
   };
-  const sameAs = (a: string, b: string) =>
-    Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
-
   const p2 = params.productionCategory ? pad2(params.codes.prodCode) : "00";
   const ip2 = params.internalProduct ? pad2(params.codes.ipCode) : "00";
-  const pt2 = params.productType
-    ? sameAs(params.productType, params.internalProduct)
-      ? "00"
-      : pad2(params.codes.ptCode)
-    : "00";
-  const sh2 = params.shape
-    ? isVesselPlaceholderValue(params.shape) || sameAs(params.shape, params.productType)
-      ? "00"
-      : pad2(params.codes.shapeCode)
-    : "00";
+  const pt2 = params.productType ? pad2(params.codes.ptCode) : "00";
+  const sh2 = isVesselPlaceholderValue(params.shape)
+    ? "00"
+    : pad2(params.codes.shapeCode);
   const ty2 = isTypeMtoOnly || isVesselPlaceholderValue(params.type)
     ? "00"
-    : params.type
-    ? sameAs(params.type, params.shape)
-      ? "00"
-      : pad2(params.codes.typeCode)
-    : "00";
+    : pad2(params.codes.typeCode);
   const lf2 = isLiftMtoOnly || isVesselPlaceholderValue(params.liftHoleSize)
     ? "00"
-    : params.liftHoleSize
-    ? sameAs(params.liftHoleSize, params.type)
-      ? "00"
-      : pad2(params.codes.liftCode)
-    : "00";
+    : pad2(params.codes.liftCode);
   const tk2 = isThkMtoOnly || isVesselPlaceholderValue(params.thk) || params.thk === "MTO_Parameter"
     ? "00"
-    : params.thk
-    ? pad2(params.codes.thkCode)
-    : "00";
+    : pad2(params.codes.thkCode);
 
   const consolidatedFullCode = `E-${p2}-${ip2}-${pt2}-${sh2}-${ty2}-${lf2}-${tk2}`.toUpperCase();
 
-  // Compact Base-62 Base Product Code: fixed 8-slot or trimmed trailing-zero-free?
-  // Omit pure zero placeholders after Product Type when no structural variant exists so base code stays concise (4-7 chars)
+  // Fixed uniform 8-character Base-62 Product Code (E + 7 Base-62 slots), matching all other categories
   const segments: Array<{ code: string; label?: string; isEmpty?: boolean }> = [
     { code: params.productionCategory ? "E" : "-", label: "ESP", isEmpty: !params.productionCategory },
-    { code: params.productionCategory ? toBase62OneChar(p2) : "-", label: "Vessel", isEmpty: !params.productionCategory },
+    { code: params.productionCategory ? toBase62OneChar(p2) : "-", label: "Production", isEmpty: !params.productionCategory },
     { code: params.internalProduct ? toBase62OneChar(ip2) : "-", label: "Internal Product", isEmpty: !params.internalProduct },
     { code: params.productType ? toBase62OneChar(pt2) : "-", label: "Product Type", isEmpty: !params.productType },
+    { code: params.shape || isVesselPlaceholderValue(params.shape) ? toBase62OneChar(sh2) : "-", label: "Shape", isEmpty: !params.shape },
+    { code: isTypeMtoOnly || params.type ? toBase62OneChar(ty2) : "-", label: "Variant", isEmpty: !isTypeMtoOnly && !params.type },
+    { code: isLiftMtoOnly || params.liftHoleSize ? toBase62OneChar(lf2) : "-", label: "Spec Slot", isEmpty: !isLiftMtoOnly && !params.liftHoleSize },
+    { code: params.thk || tk2 !== "00" ? toBase62OneChar(tk2) : "0", label: "Tech Spec", isEmpty: false },
   ];
 
-  const hasShape = sh2 !== "00";
-  const hasType = ty2 !== "00";
-  const hasLift = lf2 !== "00";
-  const hasThk = tk2 !== "00";
-
-  if (hasShape) {
-    segments.push({ code: toBase62OneChar(sh2), label: "Shape", isEmpty: false });
-  }
-  if (hasType || hasLift || hasThk) {
-    const tyNum = parseInt(ty2, 10) || 0;
-    segments.push({
-      code: tyNum > 61 ? toBase62Fixed(ty2, 2) : toBase62OneChar(ty2),
-      label: "Variant",
-      isEmpty: false,
-    });
-  }
-  if (hasLift || hasThk) {
-    segments.push({ code: toBase62OneChar(lf2), label: "Spec Slot", isEmpty: false });
-  }
-  if (hasThk) {
-    segments.push({ code: toBase62OneChar(tk2), label: "Config/Rating", isEmpty: false });
-  }
-
-  const consolidatedCompactCode = segments
-    .filter((s) => !s.isEmpty)
-    .map((s) => s.code)
-    .join("");
+  const consolidatedCompactCode = `E${toBase62OneChar(p2)}${toBase62OneChar(ip2)}${toBase62OneChar(pt2)}${toBase62OneChar(sh2)}${toBase62OneChar(ty2)}${toBase62OneChar(lf2)}${toBase62OneChar(tk2)}`;
 
   const mtoAttributes: Array<{ labelEn: string; labelFa: string; value: string }> = [];
   if (isTypeMtoOnly && params.type && !isVesselPlaceholderValue(params.type)) {

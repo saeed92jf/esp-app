@@ -43,7 +43,6 @@ import {
   CODING_COMBO_LABELS,
   explainFormDimensionBase62,
   parseDefaultDetailForms,
-  toBase62Fixed,
   toBase62OneChar,
   tokenizeMaterialForm,
   validateAndExplainFlatDimensions,
@@ -872,34 +871,27 @@ export function CodingWorkbench() {
     const pCode = prodCat ? (prodQuery.productionCategories.find((o) => o.value === prodCat)?.code || "0") : "";
     const ipCode = intProd ? (prodQuery.internalProducts.find((o) => o.value === intProd)?.code || "0") : "";
     const ptCode = prodType ? (prodQuery.productTypes.find((o) => o.value === prodType)?.code || "0") : "";
-    const shCode = shape
-      ? isSameAsPrev(shape, prodType)
-        ? "0"
-        : prodQuery.shapes.find((o) => o.value === shape)?.code || "0"
-      : "";
-    const tpCode = subType
-      ? isSameAsPrev(subType, shape)
-        ? "0"
-        : prodQuery.types.find((o) => o.value === subType)?.code || "0"
-      : "";
-    const lfCode = liftSize
-      ? isSameAsPrev(liftSize, subType)
-        ? "0"
-        : prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0"
-      : "";
+    const shCode = shape ? (prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "";
+    const tpCode = subType ? (prodQuery.types.find((o) => o.value === subType)?.code || "0") : "";
+    const lfCode = liftSize ? (prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "";
 
     const isAutoMto = prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter";
-    const techRaw = !isAutoMto && thk ? (prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0";
+    const techRaw =
+      allowedMtoDimensions.length > 0 && selectedMtoDimValue
+        ? selectedMtoDimCode
+        : !isAutoMto && thk
+        ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0")
+        : "0";
 
     if (isVesselBody) {
       const legacyCode =
         (selectedProductRow?.fullProductCode || "").replace(/-/g, "") ||
         vesselConsolidation.consolidatedFullCode.replace(/-/g, "");
-      const compactCode = vesselConsolidation.consolidatedCompactCode || "E8";
+      const compactCode = vesselConsolidation.consolidatedCompactCode || "E8000000";
 
       rows.push({
         key: "vessel-summary",
-        label: isRtl ? "فول کد مخزن ← کد پایه تجمیع‌شده MTO" : "Vessel Full → Consolidated MTO Base",
+        label: isRtl ? "فول کد مخزن ← کد یکسان ۸ کاراکتری Base-62" : "Vessel Full → Uniform 8-Char Base-62",
         from: `${legacyCode} (${legacyCode.length})`,
         to: `${compactCode} (${compactCode.length})`,
         dotClass: "bg-indigo-500",
@@ -925,12 +917,11 @@ export function CodingWorkbench() {
     if (selectedProductRow) {
       const legacyCode =
         (selectedProductRow.fullProductCode || "").replace(/-/g, "") ||
-        `E${pCode.padStart(2, "0")}${ipCode.padStart(2, "0")}${ptCode.padStart(2, "0")}${shCode.padStart(2, "0")}${tpCode.padStart(2, "0")}${lfCode.padStart(2, "0")}${techRaw.padStart(2, "0")}`;
-      const mtoChar = allowedMtoDimensions.length > 0 && selectedMtoDimValue ? selectedMtoDimCode : "";
-      const option1Code = `E${toBase62OneChar(pCode)}${toBase62OneChar(ipCode)}${toBase62OneChar(ptCode)}${toBase62OneChar(shCode)}${toBase62Fixed(tpCode, 2)}${toBase62OneChar(lfCode)}${toBase62OneChar(techRaw)}${mtoChar}`;
+        `E${pCode.padStart(2, "0")}${ipCode.padStart(2, "0")}${ptCode.padStart(2, "0")}${shCode.padStart(2, "0")}${tpCode.padStart(2, "0")}${lfCode.padStart(2, "0")}${(selectedProductRow.thkCode || "0").padStart(2, "0")}`;
+      const option1Code = `E${toBase62OneChar(pCode)}${toBase62OneChar(ipCode)}${toBase62OneChar(ptCode)}${toBase62OneChar(shCode)}${toBase62OneChar(tpCode)}${toBase62OneChar(lfCode)}${techRaw}`;
       rows.push({
         key: "full-summary",
-        label: isRtl ? "فول کد ← کد فشرده Base-62" : "Full Code → Compact Base-62",
+        label: isRtl ? "فول کد ← کد یکسان ۸ کاراکتری Base-62" : "Full Code → Uniform 8-Char Base-62",
         from: `${legacyCode} (${legacyCode.length})`,
         to: `${option1Code} (${option1Code.length})`,
         dotClass: "bg-indigo-500",
@@ -1230,44 +1221,31 @@ export function CodingWorkbench() {
                       isEmpty: !prodType,
                     },
                     {
-                      code: shape
-                        ? isSameAsPrev(shape, prodType)
-                          ? "0"
-                          : toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0")
-                        : "-",
+                      code: shape ? toBase62OneChar(prodQuery.shapes.find((o) => o.value === shape)?.code || "0") : "-",
                       label: dynamicProdLabels.shape,
                       isEmpty: !shape,
                     },
                     {
-                      code: subType
-                        ? isSameAsPrev(subType, shape)
-                          ? "00"
-                          : toBase62Fixed(prodQuery.types.find((o) => o.value === subType)?.code || "0", 2)
-                        : "--",
+                      code: subType ? toBase62OneChar(prodQuery.types.find((o) => o.value === subType)?.code || "0") : "-",
                       label: dynamicProdLabels.type,
                       isEmpty: !subType,
                     },
                     {
-                      code: liftSize
-                        ? isSameAsPrev(liftSize, subType)
-                          ? "0"
-                          : toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0")
-                        : "-",
+                      code: liftSize ? toBase62OneChar(prodQuery.liftSizes.find((o) => o.value === liftSize)?.code || "0") : "-",
                       label: dynamicProdLabels.liftHoleSize,
                       isEmpty: !liftSize,
                     },
-                    ...(prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
-                      ? [{ code: "0", label: "MTO_Parameter", isEmpty: !liftSize }]
+                    ...(allowedMtoDimensions.length > 0
+                      ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "0", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: false }]
+                      : prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter"
+                      ? [{ code: "0", label: "MTO_Parameter", isEmpty: false }]
                       : [
                           {
-                            code: thk ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "-",
+                            code: thk ? toBase62OneChar(prodQuery.thicknesses.find((o) => o.value === thk)?.code || "0") : "0",
                             label: "Tech Spec",
-                            isEmpty: !thk,
+                            isEmpty: false,
                           },
                         ]),
-                    ...(allowedMtoDimensions.length > 0
-                      ? [{ code: selectedMtoDimValue ? selectedMtoDimCode : "-", label: allowedMtoDimensions[0].parameterName || "MTO", isEmpty: !selectedMtoDimValue }]
-                      : []),
                   ]
             }
             onCopy={(c) => copyText(c, isRtl ? "کد محصول" : "Product Code")}
@@ -1295,12 +1273,11 @@ export function CodingWorkbench() {
                 : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, isMtoSlot: vesselConsolidation.isThkMtoOnly, onChange: setThk }]),
             ].map((field) => {
               const selectedOpt = field.opts.find((o) => o.value === field.val);
-              const sameParent = field.val && field.prevVal && isSameAsPrev(field.val, field.prevVal);
               const isMtoConsolidated = field.isMtoSlot;
               const badgeCode = isMtoConsolidated
                 ? "MTO"
                 : field.val
-                ? sameParent || (isVesselBody && isVesselPlaceholderValue(field.val))
+                ? isVesselBody && isVesselPlaceholderValue(field.val)
                   ? "0"
                   : selectedOpt?.code || ""
                 : "";
@@ -1722,8 +1699,8 @@ export function CodingWorkbench() {
                           ? "در بخش Vessel Body و Support تمام ابعاد عددی، بازه‌های قطر (مثل ۸۰ ردیف Saddle)، سایزهای Body Flange/پروفیل/پیچ و اجزای فرعی BOM بدون تغییر کد محصول در مشخصات MTO نگهداری می‌شوند تا تعداد کدهای پایه کاتالوگ ثابت و محدود بماند."
                           : "In Vessel Body & Support, continuous dimensions, Saddle diameter bands, Body Flange/Leg/Lug sizes, and BOM sub-components attach as MTO specs so the Base Product Code count never explodes."
                         : isRtl
-                        ? "هر بخش ۲ رقمی کد کامل در مبنای ۶۲ به ۱ کاراکتر (و بخش Type تا ۸۱ به ۲ کاراکتر) فشرده می‌شود تا کد بدون نیاز به فایل مرجع قابل خواندن بماند."
-                        : "Each 2-digit segment of the full code compresses to 1 Base-62 char (and Type up to 81 to 2 chars), keeping the code self-describing without lookup files."}
+                        ? "تمامی محصولات (از جمله Vessel Body و Support) به فرمت یکپارچه و طول ثابت دقیقاً ۸ کاراکتری Base-62 (پیشوند E + ۷ بخش تک‌کاراکتری) بدون تغییر طول کدگذاری می‌شوند."
+                        : "Every product (including Vessel Body & Support) encodes into a uniform, fixed 8-character Base-62 code (prefix E + 7 single-char slots) with zero length variance."}
                     </div>
                     {isVesselBody && vesselConsolidation.mtoAttributes.length > 0 && (
                       <div className="px-2 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-800 dark:text-emerald-200 flex flex-wrap items-center gap-1.5">
