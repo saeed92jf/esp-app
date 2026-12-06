@@ -1089,7 +1089,7 @@ export function EspExperienceView() {
                       type="number"
                       value={diameterTolerance}
                       onChange={(e) => setDiameterTolerance(e.target.value)}
-                      placeholder="500"
+                      placeholder="5000"
                       className="h-8 w-24 text-xs rounded-lg bg-background"
                     />
                   </div>
