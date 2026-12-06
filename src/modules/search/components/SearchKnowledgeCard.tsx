@@ -24,9 +24,8 @@ import {
   Images,
   Users,
 } from "@phosphor-icons/react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/ui/app-icon";
 import { IconGradients } from "@/components/ui/icon-gradients";
@@ -288,8 +287,6 @@ export function SearchKnowledgeCard({
   );
 
   const displayTitle = showEnglish && item.titleEn ? item.titleEn : item.title;
-  const displaySubtitle = showEnglish ? item.title : item.titleEn;
-  const displaySnippet = showEnglish && item.snippetEn ? item.snippetEn : item.snippet;
 
   // Icon & color determination
   const PhosphorIconComponent: PhosphorIcon = modConfig
@@ -342,154 +339,59 @@ export function SearchKnowledgeCard({
     ? "indigo"
     : "violet";
 
-  const badgeText = isModule
-    ? modConfig
-      ? showEnglish
-        ? modConfig.badgeEn
-        : modConfig.badgeFa
-      : showEnglish
-      ? item.badgeEn || "Official System Module"
-      : item.badge || "ماژول رسمی سامانه"
-    : showEnglish
-    ? item.badgeEn || item.category
-    : item.badge || item.category;
-
-  const actionText = isModule
-    ? showEnglish
-      ? "Launch Module"
-      : "ورود به ماژول"
-    : item.category === "projects"
-    ? showEnglish
-      ? "View Project"
-      : "مشاهده پروژه"
-    : item.category === "videos"
-    ? showEnglish
-      ? "Watch Video"
-      : "مشاهده ویدیو"
-    : item.category === "dictionary"
-    ? showEnglish
-      ? "View in Glossary"
-      : "مشاهده در واژه‌نامه"
-    : showEnglish
-    ? "Open"
-    : "مشاهده";
-
-  const sitelinks = modConfig?.sitelinks || [];
+  const actionText = showEnglish ? "Open" : "ورود";
+  const pathPreview = `esp.app${item.href.split("?")[0]}`;
 
   return (
     <div
       dir={showEnglish ? "ltr" : isRtl ? "rtl" : "ltr"}
       className={cn(
-        "mb-6 sm:mb-7 rounded-2xl sm:rounded-3xl border border-border/80 bg-gradient-to-b from-card to-card/60 p-4 sm:p-5 shadow-xs hover:border-primary/40 hover:shadow-md transition-all text-start relative overflow-hidden group/knowledge",
+        "mb-4 flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/80 px-3.5 py-2.5 transition-colors hover:border-border",
         showEnglish ? "text-left" : isRtl ? "text-right" : "text-left"
       )}
     >
       <IconGradients />
 
-      {/* Decorative top glow border */}
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent opacity-60" />
-
-      {/* Header Row: Icon + Names + Direct Launch CTA */}
-      <div className="flex items-start justify-between gap-3 sm:gap-4">
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-          {/* Module / Entity Icon in Google Squircle */}
-          <div
-            className={cn(
-              "size-12 sm:size-14 rounded-2xl flex items-center justify-center shrink-0 border border-border/70 shadow-2xs bg-muted/40 transition-transform group-hover/knowledge:scale-105",
-              resolveNavIconGradient(colorToken)
-            )}
-          >
-            <AppIcon icon={PhosphorIconComponent} className="size-7 sm:size-8" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            {/* Tagline / Source Breadcrumbs & Badge */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
-              <Badge
-                variant="secondary"
-                className="text-[10.5px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md gap-1 bg-primary/10 text-primary border border-primary/20"
-              >
-                <Sparkles className="size-3 text-primary shrink-0" />
-                <span>{badgeText}</span>
-              </Badge>
-
-              <span className="text-[11px] text-muted-foreground/80 font-mono truncate hidden xs:inline-block">
-                esp.app{item.href.split("?")[0]}
-              </span>
-            </div>
-
-            {/* Entity Title */}
-            <h2 className="text-base sm:text-lg md:text-xl font-bold text-foreground leading-snug truncate">
-              <Link
-                href={item.href}
-                className="text-foreground hover:text-primary transition-colors focus:outline-none focus:underline"
-              >
-                <HighlightMatch
-                  text={displayTitle}
-                  query={query}
-                  highlightClassName="bg-primary/15 text-primary font-bold px-0.5 rounded-xs"
-                />
-              </Link>
-            </h2>
-
-            {/* Subtitle / Alternate Language */}
-            {displaySubtitle && (
-              <p className="text-xs text-muted-foreground font-mono truncate mt-0.5 opacity-85">
-                {displaySubtitle}
-              </p>
-            )}
-          </div>
+      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div
+          className={cn(
+            "size-9 rounded-lg flex items-center justify-center shrink-0 border border-border/60 bg-muted/40",
+            resolveNavIconGradient(colorToken)
+          )}
+        >
+          <AppIcon icon={PhosphorIconComponent} className="size-5" />
         </div>
 
-        {/* Primary CTA Button (Google Style) */}
-        <Button
-          asChild
-          size="sm"
-          className="rounded-xl h-9 px-3.5 text-xs font-semibold gap-1.5 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs cursor-pointer"
-        >
-          <Link href={item.href}>
-            <span>{actionText}</span>
-            <ArrowUpRight className="size-3.5 rtl:rotate-[-90deg] ltr:rotate-0" />
-          </Link>
-        </Button>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[14.5px] sm:text-[15px] font-medium leading-tight truncate">
+            <Link
+              href={item.href}
+              className="text-[#1a0dab] hover:underline dark:text-[#8ab4f8] focus:outline-none focus:underline"
+            >
+              <HighlightMatch
+                text={displayTitle}
+                query={query}
+                highlightClassName="font-bold text-[#1a0dab] dark:text-[#8ab4f8]"
+              />
+            </Link>
+          </h2>
+          <p className="text-[11.5px] text-[#4d5156] dark:text-[#9aa0a6] truncate mt-0.5 font-mono">
+            {pathPreview}
+          </p>
+        </div>
       </div>
 
-      {/* Description Snippet */}
-      <p className="mt-3 text-xs sm:text-[13.5px] text-muted-foreground leading-relaxed max-w-4xl">
-        <HighlightMatch
-          text={displaySnippet}
-          query={query}
-          highlightClassName="font-semibold text-foreground dark:text-white bg-black/5 dark:bg-white/10 px-0.5 rounded-xs"
-        />
-      </p>
-
-      {/* Sitelinks / Quick Actions (Google Sitelinks Under Card) */}
-      {sitelinks.length > 0 && (
-        <div className="pt-3.5 mt-3.5 border-t border-border/60">
-          <div className="mb-2 text-[11px] font-semibold text-muted-foreground flex items-center justify-between">
-            <span>{isRtl ? "دسترسی‌های سریع و امکانات ماژول:" : "Quick Actions & Features:"}</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-            {sitelinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="flex items-center justify-between p-2 sm:p-2.5 rounded-xl bg-muted/30 hover:bg-muted/70 text-xs font-medium text-foreground transition-colors group/link border border-transparent hover:border-border/60"
-              >
-                <span className="truncate group-hover/link:text-primary transition-colors text-[11.5px] sm:text-xs">
-                  {showEnglish ? link.labelEn : link.labelFa}
-                </span>
-                {isRtl ? (
-                  <ChevronLeft className="size-3 text-muted-foreground group-hover/link:text-primary transition-colors shrink-0 ms-1" />
-                ) : (
-                  <ChevronRight className="size-3 text-muted-foreground group-hover/link:text-primary transition-colors shrink-0 ms-1" />
-                )}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      <Button
+        asChild
+        size="sm"
+        variant="outline"
+        className="h-8 rounded-lg px-3 text-xs font-medium shrink-0 gap-1 text-[#1a0dab] dark:text-[#8ab4f8] border-border/70 hover:bg-muted/60"
+      >
+        <Link href={item.href}>
+          <span>{actionText}</span>
+          <ArrowUpRight className="size-3.5 rtl:rotate-[-90deg] ltr:rotate-0" />
+        </Link>
+      </Button>
     </div>
   );
 }

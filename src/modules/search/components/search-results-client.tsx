@@ -5,8 +5,6 @@ import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
-  ArrowRight,
-  ArrowLeft,
   SlidersHorizontal,
   ChevronDown,
   Database,
@@ -519,7 +517,7 @@ export function SearchResultsClient() {
           {/* RESULTS LIST                                                 */}
           {/* ──────────────────────────────────────────────────────────── */}
           {displayedResults.length > 0 ? (
-            <div className="space-y-7 w-full">
+            <div className="space-y-5 w-full">
               {/* Google-like Knowledge / Entity Card for "ALL" category */}
               {featuredEntity && (
                 <SearchKnowledgeCard
@@ -541,7 +539,6 @@ export function SearchResultsClient() {
                       query={response.query}
                       locale={locale}
                       isRtl={isRtl}
-                      t={t}
                     />
 
                     {/* Engineering-Style Related Searches (In the middle of results, No Icons, No Fillet / Sharp Corners) */}
@@ -625,20 +622,18 @@ export function SearchResultsClient() {
 }
 
 /**
- * Individual Google Search Result Card (Language-adaptive based on query)
+ * Individual Google Search Result Card (Blue & Grey Google Search palette)
  */
 function SearchResultCard({
   item,
   query,
   locale,
   isRtl,
-  t,
 }: {
   item: SearchItem;
   query: string;
   locale: string;
   isRtl: boolean;
-  t: (key: string) => string;
 }) {
   const isQueryEn = /[a-zA-Z]/.test(query) && !/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(query);
   const isQueryFa = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(query);
@@ -651,25 +646,14 @@ function SearchResultCard({
       ? item.breadcrumbsEn
       : item.breadcrumbs;
   const displayBadge = showEnglish && item.badgeEn ? item.badgeEn : item.badge;
-
-  const actionLabel = showEnglish
-    ? item.category === "modules"
-      ? "Open Tool"
-      : item.category === "videos"
-      ? "Watch Video"
-      : item.category === "tasks"
-      ? "View Project"
-      : "View in Dictionary"
-    : item.category === "modules"
-    ? t("openModule")
-    : item.category === "videos"
-    ? t("openVideo")
-    : item.category === "tasks"
-    ? t("openProject")
-    : t("openTerm");
-
-  const standardLabel = showEnglish ? "Standard" : t("standard");
   const cardDir = showEnglish ? "ltr" : isRtl ? "rtl" : "ltr";
+
+  const metaParts = [
+    displayBadge,
+    item.metadata?.standard,
+    item.metadata?.duration,
+    item.metadata?.status,
+  ].filter(Boolean);
 
   return (
     <article
@@ -679,81 +663,53 @@ function SearchResultCard({
         showEnglish ? "text-left" : isRtl ? "text-right" : "text-left"
       )}
     >
-      {/* 1. Breadcrumbs / URL Source Line */}
-      <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground mb-1">
-        <span className="size-2 rounded-full bg-primary/70 shrink-0" aria-hidden="true" />
-        <span className="font-medium text-foreground/80">esp.app</span>
+      {/* 1. Breadcrumbs / URL Source Line (Classic Google Grey) */}
+      <div className="flex items-center gap-1.5 text-[12px] text-[#4d5156] dark:text-[#9aa0a6] mb-0.5">
+        <span className="font-medium text-[#202124] dark:text-[#dadce0]">esp.app</span>
         {displayBreadcrumbs.map((crumb, idx) => (
           <React.Fragment key={idx}>
-            <span className="opacity-50">›</span>
+            <span className="opacity-60">›</span>
             <span className="truncate max-w-[140px] sm:max-w-[200px]">{crumb}</span>
           </React.Fragment>
         ))}
       </div>
 
-      {/* 2. Link Title */}
-      <h3 className="text-[17px] sm:text-[19px] font-medium leading-snug">
+      {/* 2. Link Title (Google Search Blue) */}
+      <h3 className="text-[18px] sm:text-[19px] font-normal leading-snug">
         <Link
           href={item.href}
-          className="text-primary hover:underline focus:outline-none focus:underline"
+          className="text-[#1a0dab] hover:text-[#1558d6] dark:text-[#8ab4f8] dark:hover:text-[#aecbfa] hover:underline focus:outline-none focus:underline"
         >
           <HighlightMatch
             text={displayTitle}
             query={query}
-            highlightClassName="bg-primary/10 dark:bg-primary/20 text-primary font-bold px-0.5 rounded-xs"
+            highlightClassName="font-semibold text-[#1a0dab] dark:text-[#8ab4f8]"
           />
         </Link>
       </h3>
 
-      {/* 3. Snippet / Excerpt */}
-      <p className="mt-1 text-[13.5px] sm:text-[14px] leading-relaxed text-muted-foreground max-w-4xl">
-        <HighlightMatch
-          text={displaySnippet}
-          query={query}
-          highlightClassName="font-semibold text-foreground dark:text-white bg-black/5 dark:bg-white/10 px-0.5 rounded-xs"
-        />
-      </p>
+      {/* 3. Snippet / Excerpt (Classic Google Grey) */}
+      {displaySnippet && (
+        <p className="mt-1 text-[13.5px] sm:text-[14px] leading-[1.58] text-[#4d5156] dark:text-[#bdc1c6] max-w-3xl line-clamp-2">
+          <HighlightMatch
+            text={displaySnippet}
+            query={query}
+            highlightClassName="font-semibold text-[#202124] dark:text-[#e8eaed]"
+          />
+        </p>
+      )}
 
-      {/* 4. Badges & Meta Chips */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-        {displayBadge && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-            {displayBadge}
-          </span>
-        )}
-
-        {item.metadata?.standard && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-            {standardLabel}: {item.metadata.standard}
-          </span>
-        )}
-
-        {item.metadata?.duration && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-            {item.metadata.duration}
-          </span>
-        )}
-
-        {item.metadata?.status && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            {item.metadata.status}
-          </span>
-        )}
-
-        <Link
-          href={item.href}
-          className="ms-auto inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline group-hover/card:text-primary/90"
-        >
-          <span>{actionLabel}</span>
-          {showEnglish ? (
-            <ArrowRight className="size-3" />
-          ) : isRtl ? (
-            <ArrowLeft className="size-3" />
-          ) : (
-            <ArrowRight className="size-3" />
-          )}
-        </Link>
-      </div>
+      {/* 4. Subtle Grey Meta Line */}
+      {metaParts.length > 0 && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[#70757a] dark:text-[#9aa0a6]">
+          {metaParts.map((part, idx) => (
+            <React.Fragment key={`${part}-${idx}`}>
+              {idx > 0 && <span aria-hidden="true">·</span>}
+              <span>{part}</span>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
     </article>
   );
 }
