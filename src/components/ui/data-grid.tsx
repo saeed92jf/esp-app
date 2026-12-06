@@ -149,21 +149,24 @@ function ColumnFilterInput<TData>({
   }
 
   return (
-    <div className="relative mt-1" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="mt-1 h-6 w-full flex items-center rounded border border-border/60 bg-background focus-within:ring-1 focus-within:ring-primary/40 overflow-hidden"
+      onClick={(e) => e.stopPropagation()}
+    >
       <Input
         type={variant === "number" ? "number" : "text"}
         value={(value as string) ?? ""}
         onChange={(e) => column.setFilterValue(e.target.value || undefined)}
         placeholder={isRtl ? "فیلتر..." : "Filter..."}
         aria-label={`Filter ${column.id}`}
-        className="h-6 w-full rounded border border-border/60 bg-background ps-1.5 pe-6 text-[11px] font-normal text-foreground placeholder:text-muted-foreground/70"
+        className="h-full flex-1 min-w-0 border-0 rounded-none bg-transparent px-1.5 text-[11px] font-normal text-foreground placeholder:text-muted-foreground/70 shadow-none focus-visible:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <Button
         type="button"
         variant="ghost"
         size="icon-xs"
         onClick={() => column.setFilterValue(EMPTY_CELL_FILTER_VALUE)}
-        className="size-5 rounded text-muted-foreground/70 hover:text-primary absolute top-1/2 -translate-y-1/2 end-0.5"
+        className="size-5 rounded-none border-s border-border/40 text-muted-foreground/70 hover:text-primary shrink-0"
         title={isRtl ? "فیلتر سلول‌های خالی" : "Filter empty cells"}
       >
         <CircleOff className="size-3" />
