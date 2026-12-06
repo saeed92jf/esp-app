@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { Search } from "lucide-react";
 import {
   ROBOT_VISOR_CLIP_PATH,
@@ -21,40 +20,78 @@ interface SearchEmptyStateProps {
   t: (key: string, values?: Record<string, string | number>) => string;
 }
 
+const ROBOT_CSS_ANIMATIONS = `
+@keyframes espRobotShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.24; }
+  50% { transform: scaleX(0.94); opacity: 0.16; }
+}
+@keyframes espRobotLegs {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(0.45deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(-0.35deg); }
+}
+@keyframes espRobotLeftArm {
+  0%, 100% { transform: rotate(1.4deg); }
+  50% { transform: rotate(-1.8deg); }
+}
+@keyframes espRobotUpperBody {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(-0.7deg); }
+  50% { transform: translate3d(0, -5px, 0) rotate(0.9deg); }
+}
+@keyframes espRobotHead {
+  0%, 100% { transform: rotate(-3deg); }
+  25% { transform: rotate(2.2deg); }
+  50% { transform: rotate(-1.2deg); }
+  75% { transform: rotate(2.6deg); }
+}
+@keyframes espRobotEyeLookAndBlink {
+  0%, 86%, 100% { transform: translate3d(0px, 0px, 0) scaleY(1); }
+  28%, 55% { transform: translate3d(3px, -2.5px, 0) scaleY(1); }
+  75% { transform: translate3d(-1.5px, -1px, 0) scaleY(1); }
+  90% { transform: translate3d(0px, 0px, 0) scaleY(0.08); }
+  95% { transform: translate3d(0px, 0px, 0) scaleY(1); }
+}
+@keyframes espRobotRightArm {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(-1.4deg); }
+  28%, 75% { transform: translate3d(0, -2.5px, 0) rotate(2deg); }
+  50% { transform: translate3d(0, -0.5px, 0) rotate(0.4deg); }
+}
+@keyframes espRobotQuestionMark {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(-5.5deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(5.5deg); }
+}
+.esp-robot-anim {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esp-robot-anim {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+`;
+
 /**
  * Animated SVG: Thinking Robot Mascot (Extracted from Asset 1 / oktober-05 vector artwork)
- * Layered anatomically: grounded legs, gentle breathing torso, relaxed left arm,
- * curious head tilt, blinking & glancing eyes inside visor, chin-pondering right arm,
- * and floating thought-cloud question mark.
+ * Uses pure GPU-composited CSS @keyframes transforms (zero JS frame loop, zero layout reflow).
  */
-function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
-  const prefersReducedMotion = useReducedMotion();
-
+const ThinkingRobotCharacter = React.memo(function ThinkingRobotCharacter() {
   return (
-    <div className="relative flex items-center justify-center w-full max-w-[215px] sm:max-w-[245px] aspect-[535/760] select-none mx-auto">
-      {/* Soft Ambient Radial Glow Behind Character */}
-      <motion.div
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : {
-                scale: [0.94, 1.06, 0.94],
-                opacity: [0.22, 0.36, 0.22],
-              }
-        }
-        transition={{
-          duration: 4.2,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="pointer-events-none absolute inset-x-6 top-14 bottom-12 rounded-full blur-2xl bg-gradient-to-tr from-sky-400/25 via-blue-500/20 to-indigo-500/20 dark:from-sky-400/30 dark:via-blue-500/25 dark:to-indigo-500/25"
+    <div className="relative flex items-center justify-center w-full max-w-[180px] sm:max-w-[205px] aspect-[420/830] select-none mx-auto [contain:layout_style]">
+      <style>{ROBOT_CSS_ANIMATIONS}</style>
+
+      {/* Static Ambient Radial Glow Behind Character (zero per-frame blur recomposite) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-20 bottom-12 rounded-full blur-2xl opacity-25 dark:opacity-30 bg-gradient-to-tr from-sky-400 via-blue-500 to-indigo-500"
       />
 
       <svg
-        viewBox="245 145 535 760"
+        viewBox="315 80 420 830"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10 w-full h-full overflow-visible drop-shadow-sm"
+        className="relative z-10 w-full h-full"
         role="img"
         aria-label="Thinking robot"
       >
@@ -65,87 +102,52 @@ function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
         </defs>
 
         {/* ── 1. Ground Contact Shadow ── */}
-        <motion.ellipse
+        <ellipse
           cx="542"
           cy="892"
           rx="145"
           ry="17"
-          className="fill-slate-900/15 dark:fill-black/45"
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scaleX: [1, 0.94, 1],
-                  opacity: [0.24, 0.16, 0.24],
-                }
-          }
-          transition={{
-            duration: 3.6,
-            repeat: Infinity,
-            ease: "easeInOut",
+          className="fill-slate-900/15 dark:fill-black/45 esp-robot-anim"
+          style={{
+            transformOrigin: "542px 892px",
+            animation: "espRobotShadow 3.6s ease-in-out infinite",
           }}
-          style={{ transformOrigin: "542px 892px" }}
         />
 
         {/* ── 2. Anchored Legs & Far Hanging Arm ── */}
-        <motion.g
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  rotate: [0, 0.45, 0, -0.35, 0],
-                }
-          }
-          transition={{
-            duration: 5.2,
-            repeat: Infinity,
-            ease: "easeInOut",
+        <g
+          className="esp-robot-anim"
+          style={{
+            transformOrigin: "535px 885px",
+            animation: "espRobotLegs 5.2s ease-in-out infinite",
           }}
-          style={{ transformOrigin: "535px 885px" }}
         >
           {/* Far Left Arm sits behind torso */}
-          <motion.g
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    rotate: [1.4, -1.8, 1.4],
-                  }
-            }
-            transition={{
-              duration: 3.6,
-              repeat: Infinity,
-              ease: "easeInOut",
+          <g
+            className="esp-robot-anim"
+            style={{
+              transformOrigin: "618px 515px",
+              animation: "espRobotLeftArm 3.6s ease-in-out infinite",
             }}
-            style={{ transformOrigin: "618px 515px" }}
           >
             {ROBOT_LEFT_ARM_PATHS.map((p, i) => (
               <path key={`la-${i}`} d={p.d} fill={p.fill} />
             ))}
-          </motion.g>
+          </g>
 
           {/* Pelvis, Legs & Boots */}
           {ROBOT_LEGS_PATHS.map((p, i) => (
             <path key={`lg-${i}`} d={p.d} fill={p.fill} />
           ))}
-        </motion.g>
+        </g>
 
         {/* ── 3. Upper Body Group (Breathing Torso, Head & Thinking Hand) ── */}
-        <motion.g
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  y: [0, -5, 0],
-                  rotate: [-0.7, 0.9, -0.7],
-                }
-          }
-          transition={{
-            duration: 3.6,
-            repeat: Infinity,
-            ease: "easeInOut",
+        <g
+          className="esp-robot-anim"
+          style={{
+            transformOrigin: "525px 650px",
+            animation: "espRobotUpperBody 3.6s ease-in-out infinite",
           }}
-          style={{ transformOrigin: "525px 650px" }}
         >
           {/* Torso & Collar */}
           {ROBOT_TORSO_PATHS.map((p, i) => (
@@ -153,52 +155,29 @@ function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
           ))}
 
           {/* ── 3A. Head + Visor + Blinking & Glancing Eyes ── */}
-          <motion.g
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    rotate: [-3.0, 2.2, -1.2, 2.6, -3.0],
-                  }
-            }
-            transition={{
-              duration: 5.2,
-              repeat: Infinity,
-              ease: "easeInOut",
+          <g
+            className="esp-robot-anim"
+            style={{
+              transformOrigin: "522px 468px",
+              animation: "espRobotHead 5.2s ease-in-out infinite",
             }}
-            style={{ transformOrigin: "522px 468px" }}
           >
             {ROBOT_HEAD_BASE_PATHS.map((p, i) => (
               <path key={`hb-${i}`} d={p.d} fill={p.fill} />
             ))}
 
             {/* Left Eye: subtle upward thinking glance + blink */}
-            <motion.g
-              animate={
-                prefersReducedMotion
-                  ? undefined
-                  : {
-                      x: [0, 3, 3, -1.5, 0],
-                      y: [0, -2.5, -2.5, -1, 0],
-                      scaleY: [1, 1, 0.08, 1, 1],
-                    }
-              }
-              transition={{
-                x: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
-                y: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
-                scaleY: {
-                  duration: 4.0,
-                  repeat: Infinity,
-                  times: [0, 0.88, 0.92, 0.96, 1],
-                  ease: "easeInOut",
-                },
+            <g
+              className="esp-robot-anim"
+              style={{
+                transformOrigin: "534px 330px",
+                animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
               }}
-              style={{ transformOrigin: "534px 330px" }}
             >
               {ROBOT_LEFT_EYE_PATHS.map((p, i) => (
                 <path key={`le-${i}`} d={p.d} fill={p.fill} />
               ))}
-            </motion.g>
+            </g>
 
             {/* Neck Base & Side Earpiece */}
             {ROBOT_HEAD_EAR_PATHS.map((p, i) => (
@@ -207,205 +186,86 @@ function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
 
             {/* Right Eye inside Visor Clip */}
             <g clipPath="url(#thinking-robot-visor-clip)">
-              <motion.g
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : {
-                        x: [0, 3, 3, -1.5, 0],
-                        y: [0, -2.5, -2.5, -1, 0],
-                        scaleY: [1, 1, 0.08, 1, 1],
-                      }
-                }
-                transition={{
-                  x: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
-                  y: { duration: 4.6, repeat: Infinity, ease: "easeInOut" },
-                  scaleY: {
-                    duration: 4.0,
-                    repeat: Infinity,
-                    times: [0, 0.88, 0.92, 0.96, 1],
-                    ease: "easeInOut",
-                  },
+              <g
+                className="esp-robot-anim"
+                style={{
+                  transformOrigin: "622px 336px",
+                  animation: "espRobotEyeLookAndBlink 4.2s ease-in-out infinite",
                 }}
-                style={{ transformOrigin: "622px 336px" }}
               >
                 {ROBOT_RIGHT_EYE_PATHS.map((p, i) => (
                   <path key={`re-${i}`} d={p.d} fill={p.fill} />
                 ))}
-              </motion.g>
+              </g>
             </g>
-          </motion.g>
+          </g>
 
           {/* ── 3B. Thinking Right Arm & Hand Touching Chin ── */}
-          <motion.g
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    rotate: [-1.4, 2.0, 0.4, 2.0, -1.4],
-                    y: [0, -2.5, -0.5, -2.5, 0],
-                  }
-            }
-            transition={{
-              duration: 4.4,
-              repeat: Infinity,
-              ease: "easeInOut",
+          <g
+            className="esp-robot-anim"
+            style={{
+              transformOrigin: "432px 508px",
+              animation: "espRobotRightArm 4.4s ease-in-out infinite",
             }}
-            style={{ transformOrigin: "432px 508px" }}
           >
             {ROBOT_RIGHT_ARM_PATHS.map((p, i) => (
               <path key={`ra-${i}`} d={p.d} fill={p.fill} />
             ))}
-          </motion.g>
-        </motion.g>
+          </g>
+        </g>
 
-        {/* ── 4. Floating Thought Trail & Question Bubble ── */}
-        <motion.circle
-          cx="648"
-          cy="296"
-          r="8"
-          className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
-          strokeWidth="3.5"
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scale: [0.82, 1.12, 0.82],
-                  opacity: [0.65, 1, 0.65],
-                }
-          }
-          transition={{
-            duration: 2.6,
-            repeat: Infinity,
-            ease: "easeInOut",
+        {/* ── 4. Bold Floating "?" Directly Above Head ── */}
+        <g
+          className="esp-robot-anim"
+          style={{
+            transformOrigin: "535px 162px",
+            animation: "espRobotQuestionMark 3.2s ease-in-out infinite",
           }}
-          style={{ transformOrigin: "648px 296px" }}
-        />
-
-        <motion.circle
-          cx="676"
-          cy="266"
-          r="12.5"
-          className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
-          strokeWidth="3.5"
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scale: [0.86, 1.14, 0.86],
-                  opacity: [0.7, 1, 0.7],
-                }
-          }
-          transition={{
-            duration: 2.6,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 0.35,
-          }}
-          style={{ transformOrigin: "676px 266px" }}
-        />
-
-        {/* Thought Cloud + Animated "?" */}
-        <motion.g
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  y: [0, -9, 0],
-                  rotate: [-2, 2.5, -2],
-                }
-          }
-          transition={{
-            duration: 3.4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          style={{ transformOrigin: "718px 205px" }}
         >
+          {/* Cartoon Deep Ink Outline (Matches robot armor outline) */}
           <path
-            d="M 684 242 C 668 242 658 231 660 218 C 652 211 654 195 667 189 C 667 171 686 158 708 162 C 722 152 746 158 751 174 C 767 176 774 191 767 205 C 774 218 765 234 748 236 C 739 245 721 246 708 241 C 700 244 691 244 684 242 Z"
-            className="fill-white dark:fill-slate-800 stroke-[#14035e] dark:stroke-sky-300"
-            strokeWidth="4"
-            strokeLinejoin="round"
+            d="M 514 143 C 514 122 556 121 556 142 C 556 155 535 160 535 174"
+            className="stroke-[#14035e] dark:stroke-slate-900"
+            strokeWidth="22"
+            strokeLinecap="round"
+            fill="none"
           />
-          <motion.g
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : {
-                    scale: [0.92, 1.1, 0.92],
-                    rotate: [-5, 6, -5],
-                  }
-            }
-            transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{ transformOrigin: "713px 202px" }}
-          >
-            <path
-              d="M 702 190 C 702 180 710 175 717 177 C 724 179 727 186 723 192 C 720 197 713 199 713 205 L 713 210"
-              stroke="#004b96"
-              className="dark:stroke-sky-300"
-              strokeWidth="5.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <circle
-              cx="713"
-              cy="222"
-              r="3.5"
-              fill="#004b96"
-              className="dark:fill-sky-300"
-            />
-          </motion.g>
-        </motion.g>
+          <circle
+            cx="535"
+            cy="197"
+            r="11.5"
+            className="fill-[#14035e] dark:fill-slate-900"
+          />
 
-        {/* Subtle Twinkle Sparkles */}
-        <motion.path
-          d="M 326 266 L 330 276 L 340 280 L 330 284 L 326 294 L 322 284 L 312 280 L 322 276 Z"
-          fill="#fbbf24"
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scale: [0.7, 1.15, 0.7],
-                  rotate: [0, 45, 0],
-                  opacity: [0.45, 0.95, 0.45],
-                }
-          }
-          transition={{
-            duration: 3.6,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          style={{ transformOrigin: "326px 280px" }}
-        />
+          {/* Bold Primary Core Fill */}
+          <path
+            d="M 514 143 C 514 122 556 121 556 142 C 556 155 535 160 535 174"
+            className="stroke-[#004b96] dark:stroke-sky-400"
+            strokeWidth="13.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <circle
+            cx="535"
+            cy="197"
+            r="7.2"
+            className="fill-[#004b96] dark:fill-sky-400"
+          />
 
-        <motion.path
-          d="M 744 356 L 747 363 L 754 366 L 747 369 L 744 376 L 741 369 L 734 366 L 741 363 Z"
-          fill="#38bdf8"
-          animate={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  scale: [1, 0.65, 1],
-                  opacity: [0.85, 0.3, 0.85],
-                }
-          }
-          transition={{
-            duration: 2.8,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 0.5,
-          }}
-          style={{ transformOrigin: "744px 366px" }}
-        />
+          {/* Glossy Highlight Accent */}
+          <path
+            d="M 518 138 C 522 128 536 125 546 129"
+            stroke="#c9e1ff"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.85"
+          />
+        </g>
       </svg>
     </div>
   );
-}
+});
 
 /**
  * SearchEmptyState Component
@@ -415,7 +275,6 @@ function FunSearchingRobot({ isRtl: _isRtl }: { isRtl?: boolean }) {
  */
 export function SearchEmptyState({
   query,
-  isRtl,
   t,
 }: SearchEmptyStateProps) {
   return (
@@ -445,7 +304,7 @@ export function SearchEmptyState({
 
       {/* ── 2. Animated Robot SVG Underneath ── */}
       <div className="w-full flex justify-center py-2 sm:py-4">
-        <FunSearchingRobot isRtl={isRtl} />
+        <ThinkingRobotCharacter />
       </div>
     </div>
   );
