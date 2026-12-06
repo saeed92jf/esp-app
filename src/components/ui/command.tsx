@@ -67,21 +67,30 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  wrapperClassName,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  wrapperClassName?: string
+}) {
   return (
-    <div data-slot="command-input-wrapper" className="p-1 pb-0">
-      <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!">
+    <div
+      data-slot="command-input-wrapper"
+      className={cn(
+        "border-b border-primary/25 bg-primary/15 p-2 dark:border-primary/30 dark:bg-primary/20",
+        wrapperClassName
+      )}
+    >
+      <InputGroup className="h-9! rounded-lg! border-primary/35 bg-white shadow-none! transition-colors focus-within:border-blue-500! focus-within:ring-1! focus-within:ring-blue-500/35! dark:border-primary/40 dark:bg-black *:data-[slot=input-group-addon]:ps-2.5!">
         <CommandPrimitive.Input
           data-slot="command-input"
           className={cn(
-            "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+            "w-full text-sm font-medium placeholder:font-normal placeholder:text-muted-foreground/75 outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon className="size-4 shrink-0 text-primary" />
         </InputGroupAddon>
       </InputGroup>
     </div>

@@ -244,7 +244,7 @@ export function Combobox({
         dir={isRtl ? "rtl" : "ltr"}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command shouldFilter={!isLargeList}>
+        <Command shouldFilter={!isLargeList} className="p-0">
           {shouldShowSearch && (
             <CommandInput
               value={searchValue}
@@ -253,7 +253,7 @@ export function Combobox({
               className="rtl:text-right"
             />
           )}
-          <CommandList>
+          <CommandList className="p-1">
             <CommandEmpty>{resolvedEmptyText}</CommandEmpty>
             {showCreateOption && (
               <CommandGroup>
