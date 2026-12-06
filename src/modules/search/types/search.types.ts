@@ -4,15 +4,23 @@
 
 export type SearchCategory =
   | "all"
-  | "videos"
+  | "modules"
   | "projects"
   | "tasks"
-  | "modules"
+  | "customers"
+  | "assets"
+  | "warehouse"
+  | "coding"
+  | "personnel"
+  | "community"
+  | "gallery"
+  | "videos"
   | "dictionary"
   | "didYouKnow";
 
 export interface SearchItem {
   id: string;
+  sourceType?: string;
   title: string;
   titleEn?: string;
   category: SearchCategory;
@@ -22,6 +30,7 @@ export interface SearchItem {
   breadcrumbs: string[];
   breadcrumbsEn?: string[];
   iconName?: string;
+  color?: string;
   badge?: string;
   badgeEn?: string;
   metadata?: {
@@ -32,15 +41,26 @@ export interface SearchItem {
     views?: string;
     categoryName?: string;
     status?: string;
+    espNumber?: string;
+    customSource?: string;
   };
   keywords: string[];
+  isManual?: boolean;
   score?: number;
 }
 
 export interface SearchSuggestion {
+  id?: string;
   text: string;
   category?: SearchCategory;
   categoryLabel?: string;
+  href?: string;
+  badge?: string;
+  badgeEn?: string;
+  subtitle?: string[];
+  iconName?: string;
+  color?: string;
+  isDirect?: boolean;
 }
 
 export interface SearchStats {
@@ -54,6 +74,39 @@ export interface SearchResponse {
   total: number;
   query: string;
   executionTime: number;
-  categoryCounts: Record<SearchCategory, number>;
+  categoryCounts: Partial<Record<SearchCategory, number>> & Record<string, number>;
   relatedSearches: string[];
+}
+
+export interface SearchSourceState {
+  sourceKey: string;
+  docCount: number;
+  indexedAt: string;
+}
+
+export interface SearchDbStats {
+  totalDocuments: number;
+  manualDocuments: number;
+  byCategory: Record<string, number>;
+  bySource: Record<string, number>;
+  sources: SearchSourceState[];
+}
+
+export interface SearchDocumentInput {
+  id?: string;
+  titleFa: string;
+  titleEn?: string;
+  href: string;
+  category: SearchCategory | string;
+  sourceType?: string;
+  snippetFa?: string;
+  snippetEn?: string;
+  badgeFa?: string;
+  badgeEn?: string;
+  iconName?: string;
+  color?: string;
+  keywords: string[] | string;
+  standard?: string;
+  popularityBoost?: number;
+  isActive?: boolean;
 }

@@ -1,175 +1,428 @@
 // src/modules/search/services/search.service.ts
 // ─────────────────────────────────────────────────────────────────────────────
-// Universal High-Precision Search Engine (Bilingual & Multi-Domain)
+// Hybrid Search Engine: Client-Side MiniSearch (0ms) + Backend SQLite FTS5/RapidFuzz DB
 
-import { normalizeSearchText } from "@/lib/navigation-search";
+import MiniSearch from "minisearch";
+import { getAuthToken } from "@/lib/auth/token-storage";
+import { ALL_AUTO_MODULE_DOCS, normalizeSearchText } from "@/lib/navigation-search";
 import {
   ALL_SEARCH_ITEMS,
   SEARCH_SUGGESTIONS_LEXICON,
 } from "../data/search-items";
 import type {
   SearchCategory,
+  SearchDbStats,
+  SearchDocumentInput,
   SearchItem,
   SearchResponse,
   SearchSuggestion,
 } from "../types/search.types";
 
-/**
- * Bidirectional bilingual concept mapping for high-precision cross-language search
- */
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/real";
+const IS_FAKE_MODE = process.env.NEXT_PUBLIC_API_MODE === "fake";
+
 const BILINGUAL_SYNONYMS: Record<string, string[]> = {
   vessel: ["مخزن", "مخازن", "تحت فشار", "پوسته", "عدسی", "asme"],
   tank: ["مخزن", "ذخیره", "اتمسفریک", "api 650", "کروی"],
-  pressure: ["فشار", "طراحی", "عملیاتی", "تست", "بار"],
-  heat: ["حرارت", "حرارتی", "مبدل", "دما", "انتقال حرارت"],
-  exchanger: ["مبدل", "پوسته و لوله", "تیوب", "تیوب شیت", "tema"],
+  pressure: ["فشار", "طراحی", "عملیاتی", "تست"],
+  heat: ["حرارت", "حرارتی", "مبدل", "دما"],
+  exchanger: ["مبدل", "پوسته و لوله", "تیوب", "tema"],
   thickness: ["ضخامت", "محاسبه ضخامت", "پوسته", "شل", "کلاهک"],
   shell: ["پوسته", "شل", "استوانه", "ضخامت"],
-  head: ["عدسی", "هد", "کلاهک", "بیضوی", "توریسفریکال"],
-  material: ["متریال", "فولاد", "آلیاژ", "ورق", "کربن استیل", "استنلس استیل"],
-  stress: ["تنش", "تنش مجاز", "تنش تسلیم", "تحلیل تنش"],
-  saddle: ["زین", "سدل", "ساپورت", "زیک", "مخزن افقی"],
-  nozzle: ["نازل", "فلنج", "تقویت نازل", "لوله"],
-  test: ["تست", "آزمون", "هیدرواستاتیک", "بازرسی", "ndt"],
-  hydrostatic: ["هیدرواستاتیک", "هیدروتست", "فشار تست"],
-  video: ["ویدیو", "فیلم", "آموزش", "آپارات", "کلیپ"],
-  tutorial: ["آموزش", "راهنما", "دوره", "گام به گام"],
-  task: ["تسک", "فعالیت", "وظیفه", "اقدام", "کار"],
-  project: ["پروژه", "پروژه‌ها", "طراحی", "مهندسی"],
-  dictionary: ["واژه‌نامه", "دیکشنری", "اصطلاحات", "تعاریف", "معنی"],
-  standard: ["استاندارد", "کد", "آیین‌نامه", "asme", "api", "tema", "astm"],
-  asme: ["ازمی", "ازمه", "کد مخازن", "سکشن ۸"],
-  api: ["ای پی آی", "مخازن ذخیره", "نفت"],
-
-  // Persian to English
-  مخزن: ["vessel", "tank", "pressure vessel", "storage tank", "asme"],
+  head: ["عدسی", "هد", "کلاهک"],
+  material: ["متریال", "فولاد", "آلیاژ", "ورق"],
+  coding: ["کدینگ", "کدگذاری", "کد محصول", "esp coding"],
+  asset: ["اسست", "تجهیز", "تجهیزات", "ماشین آلات", "دارایی"],
+  warehouse: ["ویرهاوس", "انبار", "انبارداری", "موجودی", "قطعات", "sku"],
+  customer: ["مشتری", "کارفرما", "اطلس", "کلاینت"],
+  customers: ["مشتریان", "کارفرمایان", "اطلس", "کلاینت ها"],
+  gallery: ["گالری", "تصاویر", "عکس"],
+  directory: ["دایرکتوری", "دفترچه تلفن", "پرسنل", "همکاران"],
+  community: ["کامیونیتی", "تالار گفتگو", "انجمن", "پرسش و پاسخ"],
+  project: ["پروژه", "پروژه‌ها", "طراحی"],
+  task: ["تسک", "فعالیت", "وظیفه"],
+  dictionary: ["واژه‌نامه", "دیکشنری", "اصطلاحات"],
+  video: ["ویدیو", "فیلم", "آموزش", "آپارات"],
+  مخزن: ["vessel", "tank", "pressure vessel", "asme"],
   مخازن: ["vessels", "tanks", "pressure vessels"],
-  فشار: ["pressure", "design pressure", "operating pressure"],
-  مبدل: ["heat exchanger", "exchanger", "shell and tube", "tema"],
-  ضخامت: ["thickness", "shell thickness", "head thickness"],
-  پوسته: ["shell", "cylinder", "body"],
-  شل: ["shell", "casing"],
-  عدسی: ["head", "ellipsoidal", "torispherical"],
-  هد: ["head", "end closure"],
-  متریال: ["material", "steel", "alloy", "plate", "sa-516"],
-  تنش: ["stress", "allowable stress", "yield strength", "analysis"],
-  سدل: ["saddle", "saddle support", "zick method"],
-  زین: ["saddle", "support"],
-  نازل: ["nozzle", "flange", "reinforcement"],
-  تست: ["test", "hydrostatic test", "inspection", "ndt"],
-  هیدرواستاتیک: ["hydrostatic", "hydrotest", "test pressure"],
-  ویدیو: ["video", "tutorial", "webinar", "course"],
-  فیلم: ["video", "tutorial", "movie"],
-  آموزش: ["tutorial", "learning", "guide", "training"],
-  تسک: ["task", "activity", "todo"],
-  پروژه: ["project", "engineering project", "design project"],
-  دیکشنری: ["dictionary", "glossary", "terms"],
-  "واژه نامه": ["dictionary", "glossary", "technical terms"],
-  استاندارد: ["standard", "code", "asme", "api", "tema", "astm"],
-  ازمی: ["asme", "bpvc", "section viii"],
-  ازمه: ["asme", "bpvc"],
+  کدینگ: ["coding", "esp coding", "product code"],
+  متریال: ["material", "esp material", "steel", "alloy"],
+  اسست: ["asset", "assets", "equipment", "machinery"],
+  تجهیزات: ["assets", "equipment", "machinery"],
+  انبار: ["warehouse", "inventory", "stock", "sku"],
+  مشتریان: ["customers", "clients", "atlas"],
+  کارفرما: ["customer", "client", "atlas"],
+  گالری: ["gallery", "photos", "images"],
+  پرسنل: ["personnel", "directory", "staff", "contacts"],
+  پروژه: ["project", "projects"],
+  تسک: ["task", "tasks", "kanban"],
+  وظایف: ["tasks", "todo"],
+  ویدیو: ["video", "videos", "aparat"],
+  دیتاشیت: ["datasheet", "datasheet ai", "pdf"],
 };
 
-export interface ISearchService {
-  search(query: string, category?: SearchCategory, locale?: string): Promise<SearchResponse>;
-  getSuggestions(query: string, locale?: string): Promise<SearchSuggestion[]>;
+const ALL_CATEGORIES: SearchCategory[] = [
+  "all",
+  "modules",
+  "projects",
+  "tasks",
+  "customers",
+  "assets",
+  "warehouse",
+  "coding",
+  "personnel",
+  "community",
+  "gallery",
+  "videos",
+  "dictionary",
+  "didYouKnow",
+];
+
+function emptyCategoryCounts(): Record<SearchCategory, number> {
+  return ALL_CATEGORIES.reduce(
+    (acc, k) => {
+      acc[k] = 0;
+      return acc;
+    },
+    {} as Record<SearchCategory, number>
+  );
 }
 
-/**
- * Detects whether a string contains Persian / Arabic characters
- */
 export function isPersianQuery(text: string): boolean {
   return /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text);
 }
 
-/**
- * Detects whether a string is an English query (contains latin letters and no Persian characters)
- */
 export function isEnglishQuery(text: string): boolean {
   return /[a-zA-Z]/.test(text) && !isPersianQuery(text);
 }
 
+interface IndexedLocalDoc {
+  id: string;
+  title: string;
+  titleEn: string;
+  keywordsText: string;
+  snippet: string;
+  snippetEn: string;
+}
+
+const LOCAL_ITEMS_BY_ID = new Map<string, SearchItem>();
+let miniSearchInstance: MiniSearch<IndexedLocalDoc> | null = null;
+
+function withZwnjVariants(raw: string): string {
+  const spaced = normalizeSearchText(raw);
+  const compact = normalizeSearchText((raw || "").replace(/[\u200C\u200D]/g, ""));
+  return compact && compact !== spaced ? `${spaced} ${compact}` : spaced;
+}
+
+function getMiniSearch(): MiniSearch<IndexedLocalDoc> {
+  if (miniSearchInstance) return miniSearchInstance;
+
+  LOCAL_ITEMS_BY_ID.clear();
+  for (const item of ALL_SEARCH_ITEMS) {
+    LOCAL_ITEMS_BY_ID.set(item.id, item);
+  }
+
+  const docs: IndexedLocalDoc[] = ALL_SEARCH_ITEMS.map((item) => ({
+    id: item.id,
+    title: withZwnjVariants(item.title),
+    titleEn: normalizeSearchText(item.titleEn || ""),
+    keywordsText: withZwnjVariants(item.keywords.join(" ")),
+    snippet: withZwnjVariants(item.snippet),
+    snippetEn: normalizeSearchText(item.snippetEn || ""),
+  }));
+
+  const ms = new MiniSearch<IndexedLocalDoc>({
+    fields: ["title", "titleEn", "keywordsText", "snippet", "snippetEn"],
+    storeFields: ["id"],
+    processTerm: (term) => {
+      const n = normalizeSearchText(term);
+      return n.length >= 1 ? n : null;
+    },
+    tokenize: (text) => normalizeSearchText(text).split(/\s+/).filter(Boolean),
+    searchOptions: {
+      boost: { title: 4.5, titleEn: 4.5, keywordsText: 3.0, snippet: 1.0, snippetEn: 1.0 },
+      prefix: true,
+      fuzzy: (term) => (term.length >= 4 ? 0.22 : false),
+      combineWith: "AND",
+    },
+  });
+
+  ms.addAll(docs);
+  miniSearchInstance = ms;
+  return ms;
+}
+
+function expandQueryTokens(tokens: string[]): string[] {
+  const expanded = new Set<string>(tokens);
+  for (const token of tokens) {
+    for (const [key, syns] of Object.entries(BILINGUAL_SYNONYMS)) {
+      const nk = normalizeSearchText(key);
+      if (nk === token || (token.length >= 3 && nk.startsWith(token))) {
+        for (const syn of syns) {
+          for (const piece of normalizeSearchText(syn).split(/\s+/)) {
+            if (piece) expanded.add(piece);
+          }
+        }
+      }
+    }
+  }
+  return Array.from(expanded);
+}
+
+// ── Automatic Navigation Module Sync to Search DB ─────────────────────────────
+
+let moduleSyncAttempted = false;
+
+export async function syncNavigationModulesToDb(): Promise<void> {
+  if (IS_FAKE_MODE || moduleSyncAttempted || typeof window === "undefined") return;
+  moduleSyncAttempted = true;
+
+  try {
+    const syncHash = `v2-${ALL_AUTO_MODULE_DOCS.map((m) => `${m.id}:${m.titleFa}:${m.titleEn}`).join("|").length}-${ALL_AUTO_MODULE_DOCS.length}`;
+    const lastHash = sessionStorage.getItem("esp-search-modules-sync-hash");
+    if (lastHash === syncHash) return;
+
+    const res = await fetch(`${API_BASE}/search/sync-modules`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modules: ALL_AUTO_MODULE_DOCS }),
+    });
+    if (res.ok) {
+      sessionStorage.setItem("esp-search-modules-sync-hash", syncHash);
+    }
+  } catch {
+    // Silent: client MiniSearch & backend defaults still handle queries seamlessly
+  }
+}
+
+// ── Small LRU Cache for Ultra-Fast Repeated Queries ──────────────────────────
+
+class QueryCache<V> {
+  private map = new Map<string, { val: V; exp: number }>();
+  constructor(private readonly ttlMs: number, private readonly maxSize = 80) {}
+
+  get(key: string): V | null {
+    const entry = this.map.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.exp) {
+      this.map.delete(key);
+      return null;
+    }
+    return entry.val;
+  }
+
+  set(key: string, val: V): void {
+    if (this.map.size >= this.maxSize) {
+      const firstKey = this.map.keys().next().value;
+      if (firstKey) this.map.delete(firstKey);
+    }
+    this.map.set(key, { val, exp: Date.now() + this.ttlMs });
+  }
+
+  clear(): void {
+    this.map.clear();
+  }
+}
+
+const searchCache = new QueryCache<SearchResponse>(20_000, 60);
+const suggestCache = new QueryCache<SearchSuggestion[]>(25_000, 100);
+
+function buildAuthHeaders(json = true): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (json) headers["Content-Type"] = "application/json";
+  const token = getAuthToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
+}
+
+export interface ISearchService {
+  search(query: string, category?: SearchCategory, locale?: string, signal?: AbortSignal): Promise<SearchResponse>;
+  getSuggestions(query: string, locale?: string, signal?: AbortSignal): Promise<SearchSuggestion[]>;
+  getInstantSuggestions(query: string, locale?: string): SearchSuggestion[];
+}
+
 export class UniversalSearchService implements ISearchService {
+  private searchLocalMiniSearch(rawQuery: string): SearchItem[] {
+    const normalizedQuery = normalizeSearchText(rawQuery);
+    if (!normalizedQuery) return [];
+
+    const isEn = isEnglishQuery(rawQuery);
+    const ms = getMiniSearch();
+
+    // Primary AND prefix + fuzzy match
+    let hits = ms.search(normalizedQuery);
+    // Fallback to bilingual expanded OR match if few direct hits
+    if (hits.length < 6) {
+      const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+      const expanded = expandQueryTokens(tokens);
+      const orQuery = expanded.join(" ");
+      if (orQuery) {
+        const relaxedHits = ms.search(orQuery, { combineWith: "OR" });
+        const seen = new Set(hits.map((h) => h.id));
+        for (const rh of relaxedHits) {
+          if (!seen.has(rh.id)) {
+            hits.push({ ...rh, score: rh.score * 0.55 });
+          }
+        }
+      }
+    }
+
+    const out: SearchItem[] = [];
+    for (const h of hits) {
+      const item = LOCAL_ITEMS_BY_ID.get(String(h.id));
+      if (!item) continue;
+
+      let boostedScore = h.score * 12;
+      const tFa = normalizeSearchText(item.title);
+      const tEn = normalizeSearchText(item.titleEn || "");
+      if (isEn && tEn.includes(normalizedQuery)) boostedScore += 180;
+      if (!isEn && tFa.includes(normalizedQuery)) boostedScore += 180;
+      if (item.category === "modules" || item.id.startsWith("mod-")) boostedScore += 95;
+
+      out.push({ ...item, score: boostedScore });
+    }
+    return out.sort((a, b) => (b.score || 0) - (a.score || 0));
+  }
+
   /**
-   * Generates fast, high-quality Google-style autocomplete suggestions (language-aware)
+   * 0ms synchronous instant suggestions powered by in-memory MiniSearch + lexicon.
    */
-  async getSuggestions(query: string, locale = "fa"): Promise<SearchSuggestion[]> {
+  getInstantSuggestions(query: string, locale = "fa"): SearchSuggestion[] {
     const raw = query.trim();
     if (!raw) return [];
 
-    const isEn = isEnglishQuery(raw);
-    const normalizedQuery = normalizeSearchText(raw);
-    if (!normalizedQuery) return [];
+    const cacheKey = `${locale}::${raw}`;
+    const cached = suggestCache.get(cacheKey);
+    if (cached) return cached;
 
-    const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
-    const seen = new Set<string>();
+    const isEn = isEnglishQuery(raw) || (locale === "en" && !isPersianQuery(raw));
+    const normQuery = normalizeSearchText(raw);
+    const queryTokens = normQuery.split(/\s+/).filter(Boolean);
+
+    const localHits = this.searchLocalMiniSearch(raw);
     const suggestions: SearchSuggestion[] = [];
+    const seen = new Set<string>();
 
-    // Helper to evaluate and add a phrase
-    const considerPhrase = (phrase?: string, cat?: SearchCategory, catLabel?: string) => {
-      if (!phrase) return;
-      const cleanPhrase = phrase.trim();
-      const normPhrase = normalizeSearchText(cleanPhrase);
-      if (!normPhrase || seen.has(normPhrase.toLowerCase())) return;
+    // 1. Direct matched Modules & Knowledge Entities first
+    for (const item of localHits.slice(0, 6)) {
+      const text = isEn && item.titleEn ? item.titleEn : item.title;
+      const key = `${item.href}::${normalizeSearchText(text)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
 
-      // Filter by language match (English queries get English suggestions, Persian gets Persian)
-      const phraseIsEn = isEnglishQuery(cleanPhrase);
-      if (isEn && !phraseIsEn) return;
-      if (!isEn && phraseIsEn) return;
-
-      // Check if all query tokens match this phrase
-      const allTokensMatch = queryTokens.every((token) => normPhrase.includes(token));
-      if (!allTokensMatch) return;
-
-      seen.add(normPhrase.toLowerCase());
       suggestions.push({
-        text: cleanPhrase,
-        category: cat,
-        categoryLabel: catLabel,
+        id: item.id,
+        text,
+        category: item.category,
+        categoryLabel: isEn ? item.badgeEn : item.badge,
+        href: item.href,
+        badge: item.badge,
+        badgeEn: item.badgeEn,
+        subtitle: isEn ? item.breadcrumbsEn : item.breadcrumbs,
+        iconName: item.iconName,
+        color: item.color,
+        isDirect: true,
       });
-    };
+      if (suggestions.length >= 6) break;
+    }
 
-    // 1. Check our curated high-relevance suggestions lexicon (language-matched)
+    // 2. Natural query phrase completions from lexicon matching query language
     for (const phrase of SEARCH_SUGGESTIONS_LEXICON) {
-      considerPhrase(phrase);
       if (suggestions.length >= 8) break;
-    }
+      const phraseIsEn = isEnglishQuery(phrase);
+      if (isEn && !phraseIsEn) continue;
+      if (!isEn && phraseIsEn) continue;
 
-    // 2. If we need more, check titles in the matching language first
-    if (suggestions.length < 8) {
-      for (const item of ALL_SEARCH_ITEMS) {
-        if (isEn) {
-          if (item.titleEn) considerPhrase(item.titleEn, item.category);
-        } else {
-          considerPhrase(item.title, item.category);
-        }
-        if (suggestions.length >= 8) break;
-      }
-    }
+      const normPhrase = normalizeSearchText(phrase);
+      if (!queryTokens.every((tok) => normPhrase.includes(tok))) continue;
+      const key = `lex::${normPhrase}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
 
-    // 3. If still needed, look into item keywords matching language
-    if (suggestions.length < 8) {
-      for (const item of ALL_SEARCH_ITEMS) {
-        for (const kw of item.keywords) {
-          if (kw.length > 2) {
-            considerPhrase(kw, item.category);
-            if (suggestions.length >= 8) break;
-          }
-        }
-        if (suggestions.length >= 8) break;
-      }
+      suggestions.push({
+        text: phrase,
+        isDirect: false,
+      });
     }
 
     return suggestions.slice(0, 8);
   }
 
   /**
-   * Main universal multi-domain search function
+   * Hybrid Suggestions: Instant 0ms MiniSearch + Live SQLite FTS5 Backend Search DB.
+   */
+  async getSuggestions(
+    query: string,
+    locale = "fa",
+    signal?: AbortSignal
+  ): Promise<SearchSuggestion[]> {
+    const raw = query.trim();
+    if (!raw) return [];
+
+    const cacheKey = `${locale}::${raw}`;
+    const cached = suggestCache.get(cacheKey);
+    if (cached) return cached;
+
+    const localInstant = this.getInstantSuggestions(raw, locale);
+    if (IS_FAKE_MODE) {
+      suggestCache.set(cacheKey, localInstant);
+      return localInstant;
+    }
+
+    syncNavigationModulesToDb();
+
+    try {
+      const url = `${API_BASE}/search/suggest?q=${encodeURIComponent(raw)}&locale=${encodeURIComponent(locale)}&limit=8`;
+      const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+      if (!res.ok) return localInstant;
+
+      const data = await res.json();
+      const remoteList: SearchSuggestion[] = Array.isArray(data?.suggestions)
+        ? data.suggestions
+        : [];
+
+      // Interleave remote direct entities (projects, customers, coding, assets, personnel, modules)
+      // while preserving top instant module hits
+      const merged: SearchSuggestion[] = [];
+      const seen = new Set<string>();
+
+      const pushUnique = (s: SearchSuggestion) => {
+        const key = `${s.href || "lex"}::${normalizeSearchText(s.text)}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push(s);
+      };
+
+      // First modules / custom direct matches from remote & local
+      for (const item of remoteList) {
+        if (item.category === "modules") pushUnique(item);
+      }
+      for (const item of localInstant) {
+        if (item.isDirect && item.category === "modules") pushUnique(item);
+      }
+      for (const item of remoteList) {
+        pushUnique(item);
+      }
+      for (const item of localInstant) {
+        pushUnique(item);
+      }
+
+      const finalSuggestions = merged.slice(0, 8);
+      suggestCache.set(cacheKey, finalSuggestions);
+      return finalSuggestions;
+    } catch {
+      return localInstant;
+    }
+  }
+
+  /**
+   * Main Hybrid Search: Executes SQLite FTS5 + RapidFuzz DB query & merges local MiniSearch results.
    */
   async search(
     query: string,
     category: SearchCategory = "all",
-    locale = "fa"
+    locale = "fa",
+    signal?: AbortSignal
   ): Promise<SearchResponse> {
     const startTime = performance.now();
     const rawQuery = query.trim();
@@ -180,224 +433,187 @@ export class UniversalSearchService implements ISearchService {
         total: 0,
         query: "",
         executionTime: 0.01,
-        categoryCounts: { all: 0, modules: 0, tasks: 0, projects: 0, videos: 0, dictionary: 0, didYouKnow: 0 },
+        categoryCounts: emptyCategoryCounts(),
         relatedSearches: [],
       };
     }
+
+    const cacheKey = `${locale}::${category}::${rawQuery}`;
+    const cached = searchCache.get(cacheKey);
+    if (cached) return cached;
+
+    syncNavigationModulesToDb();
 
     const isEn = isEnglishQuery(rawQuery);
     const normalizedQuery = normalizeSearchText(rawQuery);
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
 
-    // Collect cross-language expanded tokens
-    const expandedTokens = new Set<string>(queryTokens);
-    for (const token of queryTokens) {
-      for (const [key, synonyms] of Object.entries(BILINGUAL_SYNONYMS)) {
-        const normKey = normalizeSearchText(key);
-        if (normKey === token || normKey.includes(token) || token.includes(normKey)) {
-          for (const syn of synonyms) {
-            expandedTokens.add(normalizeSearchText(syn));
+    // Run ultra-fast client MiniSearch immediately
+    const localItems = this.searchLocalMiniSearch(rawQuery);
+
+    // Fetch live DB FTS5 + RapidFuzz results from FastAPI backend
+    let remoteItems: SearchItem[] = [];
+    if (!IS_FAKE_MODE) {
+      try {
+        const url = `${API_BASE}/search?q=${encodeURIComponent(rawQuery)}&category=all&locale=${encodeURIComponent(locale)}&limit=80`;
+        const res = await fetch(url, { signal, headers: { Accept: "application/json" } });
+        if (res.ok) {
+          const payload = await res.json();
+          if (Array.isArray(payload?.results)) {
+            remoteItems = payload.results;
           }
         }
+      } catch {
+        // Fallback smoothly to local MiniSearch results
       }
     }
-    const allSearchTokens = Array.from(expandedTokens);
 
-    // Score each item in the universal catalog (Google-style language prioritization)
-    const scoredItems: SearchItem[] = [];
-
-    for (const item of ALL_SEARCH_ITEMS) {
-      const normTitle = normalizeSearchText(item.title);
-      const normTitleEn = normalizeSearchText(item.titleEn || "");
-      const normSnippet = normalizeSearchText(item.snippet);
-      const normSnippetEn = normalizeSearchText(item.snippetEn || "");
-      const normKeywords = item.keywords.map(normalizeSearchText);
-
-      let score = 0;
-
-      if (isEn) {
-        // ── ENGLISH SEARCH QUERY SCORING ──
-        // 1. Exact phrase match in English title
-        if (normTitleEn && normTitleEn.includes(normalizedQuery)) {
-          score += 220;
-        } else if (normTitle.includes(normalizedQuery)) {
-          score += 60;
-        }
-
-        // 2. Query token matches in English title
-        for (const token of queryTokens) {
-          if (normTitleEn.startsWith(token) || normTitleEn.includes(` ${token}`)) {
-            score += 80;
-          } else if (normTitleEn.includes(token)) {
-            score += 55;
-          }
-          if (normTitle.includes(token)) {
-            score += 20;
-          }
-        }
-
-        // 3. Token matches in keywords
-        for (const token of queryTokens) {
-          const matchingKw = normKeywords.find((k) => k === token || k.includes(token));
-          if (matchingKw) {
-            score += matchingKw === token ? 50 : 30;
-          }
-        }
-
-        // 4. Token matches in English snippet
-        for (const token of queryTokens) {
-          if (normSnippetEn && normSnippetEn.includes(token)) {
-            score += 30;
-          } else if (normSnippet.includes(token)) {
-            score += 10;
-          }
-        }
-
-        // 5. Cross-language expanded token matches
-        for (const expToken of allSearchTokens) {
-          if (normTitleEn.includes(expToken)) {
-            score += 25;
-          } else if (normTitle.includes(expToken)) {
-            score += 12;
-          }
-        }
+    // Merge remote DB items & local MiniSearch items cleanly without duplicates
+    const mergedMap = new Map<string, SearchItem>();
+    for (const item of remoteItems) {
+      const dedupeKey = item.href ? `${item.sourceType || item.category}::${item.href}` : item.id;
+      mergedMap.set(dedupeKey, item);
+    }
+    for (const item of localItems) {
+      const dedupeKey = item.href ? `${item.sourceType || item.category}::${item.href}` : item.id;
+      const existing = mergedMap.get(dedupeKey);
+      if (!existing) {
+        mergedMap.set(dedupeKey, item);
       } else {
-        // ── PERSIAN SEARCH QUERY SCORING ──
-        // 1. Exact phrase match in Persian title
-        if (normTitle.includes(normalizedQuery)) {
-          score += 220;
-        } else if (normTitleEn && normTitleEn.includes(normalizedQuery)) {
-          score += 60;
+        // Keep highest score & richest keywords/metadata
+        if ((item.score || 0) > (existing.score || 0)) {
+          existing.score = item.score;
         }
-
-        // 2. Query token matches in Persian title
-        for (const token of queryTokens) {
-          if (normTitle.startsWith(token) || normTitle.includes(` ${token}`)) {
-            score += 80;
-          } else if (normTitle.includes(token)) {
-            score += 55;
-          }
-          if (normTitleEn.includes(token)) {
-            score += 20;
-          }
-        }
-
-        // 3. Token matches in keywords
-        for (const token of queryTokens) {
-          const matchingKw = normKeywords.find((k) => k === token || k.includes(token));
-          if (matchingKw) {
-            score += matchingKw === token ? 50 : 30;
-          }
-        }
-
-        // 4. Token matches in Persian snippet
-        for (const token of queryTokens) {
-          if (normSnippet.includes(token)) {
-            score += 30;
-          } else if (normSnippetEn && normSnippetEn.includes(token)) {
-            score += 10;
-          }
-        }
-
-        // 5. Cross-language expanded token matches
-        for (const expToken of allSearchTokens) {
-          if (normTitle.includes(expToken)) {
-            score += 25;
-          } else if (normTitleEn.includes(expToken)) {
-            score += 12;
-          }
-        }
-      }
-
-      if (score > 0) {
-        scoredItems.push({
-          ...item,
-          score,
-        });
       }
     }
 
-    // Sort scored items by relevance descending
-    scoredItems.sort((a, b) => (b.score || 0) - (a.score || 0));
+    const allScored = Array.from(mergedMap.values()).sort(
+      (a, b) => (b.score || 0) - (a.score || 0)
+    );
 
-    // Calculate category counts across all results
-    const isModule = (i: SearchItem) =>
-      i.category === "modules" || i.id.startsWith("mod-");
+    const categoryCounts = emptyCategoryCounts();
+    categoryCounts.all = allScored.length;
+    for (const item of allScored) {
+      const cat = (item.category || "modules") as SearchCategory;
+      categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+    }
 
-    const isProject = (i: SearchItem) =>
-      !isModule(i) && (i.category === "projects" || i.id.startsWith("proj-") || Boolean(i.href?.includes("/projects")));
-
-    const isTask = (i: SearchItem) =>
-      !isModule(i) && !isProject(i) && (i.category === "tasks" || i.id.startsWith("task-") || Boolean(i.href?.includes("/tasks")));
-
-    const isVideo = (i: SearchItem) =>
-      !isModule(i) && (i.category === "videos" || i.id.startsWith("vid-") || Boolean(i.href?.includes("/aparat")));
-
-    const categoryCounts: Record<SearchCategory, number> = {
-      all: scoredItems.length,
-      modules: scoredItems.filter(isModule).length,
-      videos: scoredItems.filter(isVideo).length,
-      projects: scoredItems.filter(isProject).length,
-      tasks: scoredItems.filter(isTask).length,
-      dictionary: scoredItems.filter((i) => i.category === "dictionary").length,
-      didYouKnow: scoredItems.filter((i) => i.category === "didYouKnow").length,
-    };
-
-    // Filter by selected category
     const filteredResults =
       category === "all"
-        ? scoredItems
-        : category === "modules"
-        ? scoredItems.filter(isModule)
-        : category === "projects"
-        ? scoredItems.filter(isProject)
-        : category === "tasks"
-        ? scoredItems.filter(isTask)
-        : category === "videos"
-        ? scoredItems.filter(isVideo)
-        : scoredItems.filter((item) => item.category === category);
+        ? allScored
+        : allScored.filter((item) => item.category === category);
 
-    // Generate related searches matching query language (Google style)
     const relatedSearches = SEARCH_SUGGESTIONS_LEXICON.filter((p) => {
       const phraseIsEn = isEnglishQuery(p);
       if (isEn !== phraseIsEn) return false;
-
       const norm = normalizeSearchText(p);
-      return (
-        norm !== normalizedQuery &&
-        queryTokens.some((tok) => norm.includes(tok))
-      );
+      return norm !== normalizedQuery && queryTokens.some((tok) => norm.includes(tok));
     }).slice(0, 6);
 
-    const endTime = performance.now();
-    const timeMs = Number(((endTime - startTime) / 1000).toFixed(2)) || 0.03;
-
-    return {
+    const elapsed = Number(Math.max(0.01, (performance.now() - startTime) / 1000).toFixed(2));
+    const response: SearchResponse = {
       results: filteredResults,
       total: filteredResults.length,
       query: rawQuery,
-      executionTime: timeMs,
+      executionTime: elapsed,
       categoryCounts,
       relatedSearches,
     };
-  }
-}
 
-export class RealSearchService implements ISearchService {
-  private engine = new UniversalSearchService();
-
-  async getSuggestions(query: string, locale = "fa"): Promise<SearchSuggestion[]> {
-    // In real mode, tries backend or falls back to robust local suggestion index
-    return this.engine.getSuggestions(query, locale);
+    searchCache.set(cacheKey, response);
+    return response;
   }
 
-  async search(
-    query: string,
-    category: SearchCategory = "all",
-    locale = "fa"
-  ): Promise<SearchResponse> {
-    // Real implementation with fast fallback
-    return this.engine.search(query, category, locale);
+  // ── Search Database Management (CRUD & Re-index) ──────────────────────────
+
+  async getStats(): Promise<SearchDbStats | null> {
+    if (IS_FAKE_MODE) return null;
+    const res = await fetch(`${API_BASE}/search/stats`, {
+      headers: buildAuthHeaders(false),
+    });
+    if (!res.ok) return null;
+    return res.json();
+  }
+
+  async listDbItems(params?: {
+    manualOnly?: boolean;
+    category?: string;
+    q?: string;
+    limit?: number;
+  }): Promise<{ items: SearchItem[]; total: number }> {
+    if (IS_FAKE_MODE) return { items: [], total: 0 };
+    const qs = new URLSearchParams();
+    if (params?.manualOnly !== undefined) qs.set("manual_only", String(params.manualOnly));
+    if (params?.category) qs.set("category", params.category);
+    if (params?.q) qs.set("q", params.q);
+    if (params?.limit) qs.set("limit", String(params.limit));
+
+    const res = await fetch(`${API_BASE}/search/items?${qs.toString()}`, {
+      headers: buildAuthHeaders(false),
+    });
+    if (!res.ok) throw new Error("Failed to load search DB items");
+    return res.json();
+  }
+
+  async addDbItem(payload: SearchDocumentInput): Promise<SearchItem> {
+    const res = await fetch(`${API_BASE}/search/items`, {
+      method: "POST",
+      headers: buildAuthHeaders(true),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || "Failed to add search item");
+    }
+    searchCache.clear();
+    suggestCache.clear();
+    const data = await res.json();
+    return data.item;
+  }
+
+  async updateDbItem(docId: string, payload: SearchDocumentInput): Promise<SearchItem> {
+    const res = await fetch(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
+      method: "PUT",
+      headers: buildAuthHeaders(true),
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || "Failed to update search item");
+    }
+    searchCache.clear();
+    suggestCache.clear();
+    const data = await res.json();
+    return data.item;
+  }
+
+  async deleteDbItem(docId: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
+      method: "DELETE",
+      headers: buildAuthHeaders(false),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || "Failed to delete search item");
+    }
+    searchCache.clear();
+    suggestCache.clear();
+  }
+
+  async reindexDb(force = true): Promise<{ reindex: any; stats: SearchDbStats }> {
+    moduleSyncAttempted = false;
+    await syncNavigationModulesToDb();
+    const res = await fetch(`${API_BASE}/search/reindex?force=${force}`, {
+      method: "POST",
+      headers: buildAuthHeaders(false),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || "Failed to reindex search database");
+    }
+    searchCache.clear();
+    suggestCache.clear();
+    return res.json();
   }
 }
 

@@ -20,6 +20,9 @@ import {
   Archive,
   Gauge,
   Warehouse,
+  Database,
+  Images,
+  Users,
 } from "@phosphor-icons/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -27,7 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/ui/app-icon";
 import { IconGradients } from "@/components/ui/icon-gradients";
-import { resolveNavIconGradient, type NavColor } from "@/config/navigation";
+import { NAVIGATION, resolveNavIconGradient, type NavColor } from "@/config/navigation";
 import { HighlightMatch } from "@/components/ui/highlight-match";
 import { cn } from "@/lib/utils";
 import type { SearchItem } from "../types/search.types";
@@ -193,6 +196,45 @@ const MODULE_REGISTRY: Record<string, ModuleConfig> = {
       { labelFa: "تقویم کاری", labelEn: "Work Calendar", href: "/dashboard?tab=calendar" },
     ],
   },
+  "/engineering/esp-coding": {
+    icon: TreeStructure,
+    color: "emerald",
+    badgeFa: "کدگذاری قطعات و محصولات (ESP Coding)",
+    badgeEn: "ESP Coding - Equipment & Product Codification",
+    sitelinks: [
+      { labelFa: "ورک‌بنچ کدگذاری", labelEn: "Coding Workbench", href: "/engineering/esp-coding/workbench" },
+      { labelFa: "محصولات ثبت‌شده", labelEn: "Registered Products", href: "/engineering/esp-coding/products" },
+      { labelFa: "کدگذاری فرم و متریال", labelEn: "Form & Material Coding", href: "/engineering/esp-coding/form-coding" },
+    ],
+  },
+  "/engineering/esp-material": {
+    icon: Database,
+    color: "teal",
+    badgeFa: "مستر دیتای متریال (ESP Material)",
+    badgeEn: "ESP Material - Master Material Database",
+    sitelinks: [
+      { labelFa: "مستر متریال", labelEn: "Material Master", href: "/engineering/esp-material/master" },
+      { labelFa: "طبقه‌بندی متریال", labelEn: "Material Classification", href: "/engineering/esp-material/classification" },
+    ],
+  },
+  "/projects/experience": {
+    icon: FileMagnifyingGlass,
+    color: "indigo",
+    badgeFa: "بانک سوابق پروژه‌ها (ESP Experience)",
+    badgeEn: "ESP Experience - Project Track Record",
+    sitelinks: [
+      { labelFa: "سوابق پروژه‌های شرکت", labelEn: "Experience List", href: "/projects/experience" },
+    ],
+  },
+  "/projects/gallery": {
+    icon: Images,
+    color: "teal",
+    badgeFa: "گالری تصاویر پروژه‌ها (ESP Gallery)",
+    badgeEn: "ESP Gallery - Project Photo Archive",
+    sitelinks: [
+      { labelFa: "گالری تصاویر پروژه‌ها", labelEn: "All Project Photos", href: "/projects/gallery" },
+    ],
+  },
   "/admin": {
     icon: ShieldCheck,
     color: "slate",
@@ -223,8 +265,14 @@ export function SearchKnowledgeCard({
   const isQueryFa = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(query);
   const showEnglish = isQueryEn || (locale === "en" && !isQueryFa);
 
-  // Match module configuration by normalized path
+  // Match module configuration by normalized path or dynamically from NAVIGATION
   const normalizedHref = item.href.split("?")[0].replace(/\/+$/, "");
+  const navMatch = NAVIGATION.flatMap((g) => g.items.map((it) => ({ item: it, group: g }))).find(
+    ({ item: navItem }) =>
+      navItem.href.toLowerCase() === item.href.toLowerCase() ||
+      navItem.href.split("?")[0].toLowerCase() === normalizedHref.toLowerCase()
+  );
+
   const modConfig =
     MODULE_REGISTRY[item.href] ||
     MODULE_REGISTRY[normalizedHref] ||
@@ -234,6 +282,7 @@ export function SearchKnowledgeCard({
 
   const isModule = Boolean(
     modConfig ||
+    navMatch ||
     item.category === "modules" ||
     item.id.startsWith("mod-")
   );
@@ -245,8 +294,24 @@ export function SearchKnowledgeCard({
   // Icon & color determination
   const PhosphorIconComponent: PhosphorIcon = modConfig
     ? modConfig.icon
+    : navMatch?.item.icon || navMatch?.group.icon
+    ? (navMatch.item.icon || navMatch.group.icon)!
     : item.category === "projects"
     ? Archive
+    : item.category === "customers"
+    ? Buildings
+    : item.category === "assets"
+    ? Gauge
+    : item.category === "warehouse"
+    ? Warehouse
+    : item.category === "coding"
+    ? TreeStructure
+    : item.category === "personnel"
+    ? Users
+    : item.category === "community"
+    ? ChatCircleDots
+    : item.category === "gallery"
+    ? Images
     : item.category === "videos"
     ? VideoCamera
     : item.category === "dictionary"
@@ -257,14 +322,24 @@ export function SearchKnowledgeCard({
 
   const colorToken: NavColor = modConfig
     ? modConfig.color
+    : navMatch
+    ? (navMatch.item.color || navMatch.group.color || "blue")
     : item.category === "projects"
     ? "blue"
+    : item.category === "customers" || item.category === "gallery"
+    ? "teal"
+    : item.category === "assets"
+    ? "cyan"
+    : item.category === "warehouse"
+    ? "amber"
+    : item.category === "coding" || item.category === "dictionary"
+    ? "emerald"
     : item.category === "videos"
     ? "rose"
-    : item.category === "dictionary"
-    ? "emerald"
-    : item.category === "tasks"
+    : item.category === "tasks" || item.category === "personnel"
     ? "sky"
+    : item.category === "community"
+    ? "indigo"
     : "violet";
 
   const badgeText = isModule
@@ -273,27 +348,11 @@ export function SearchKnowledgeCard({
         ? modConfig.badgeEn
         : modConfig.badgeFa
       : showEnglish
-      ? "Official System Module"
-      : "ماژول رسمی سامانه"
-    : item.category === "projects"
-    ? showEnglish
-      ? "Engineering Project"
-      : "پروژه مهندسی"
-    : item.category === "videos"
-    ? showEnglish
-      ? "Video Tutorial"
-      : "ویدیوی آموزشی"
-    : item.category === "dictionary"
-    ? showEnglish
-      ? "Dictionary Definition"
-      : "تعریف واژه‌نامه تخصصی"
-    : item.category === "tasks"
-    ? showEnglish
-      ? "Engineering Task"
-      : "تسک و وظیفه مهندسی"
+      ? item.badgeEn || "Official System Module"
+      : item.badge || "ماژول رسمی سامانه"
     : showEnglish
-    ? "System Feature"
-    : "قابلیت سامانه";
+    ? item.badgeEn || item.category
+    : item.badge || item.category;
 
   const actionText = isModule
     ? showEnglish

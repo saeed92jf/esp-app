@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   SlidersHorizontal,
   ChevronDown,
+  Database,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { GoogleSearchBox } from "@/components/features/search/GoogleSearchBox";
@@ -26,6 +27,8 @@ import { cn } from "@/lib/utils";
 import { SearchEmptyState } from "./search-empty-state";
 import { SearchFooter } from "./search-footer";
 import { SearchKnowledgeCard } from "./SearchKnowledgeCard";
+import { SearchDbManagerDialog } from "./SearchDbManagerDialog";
+import { ALL_AUTO_MODULE_DOCS } from "@/lib/navigation-search";
 import { useUniversalSearch } from "../hooks/use-universal-search";
 import type { SearchCategory, SearchItem } from "../types/search.types";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -58,10 +61,14 @@ export function SearchResultsClient() {
     setCategory,
     response,
     isSearching,
+    refresh,
   } = useUniversalSearch({
     initialQuery: urlQuery,
     initialCategory: urlCategory,
   });
+
+  const [isSearchDbOpen, setIsSearchDbOpen] = useState(false);
+  const isAdminUser = user?.role === "admin" || user?.role === "superadmin";
 
   const [, startTransition] = useTransition();
 
@@ -109,30 +116,33 @@ export function SearchResultsClient() {
   const [sortBy, setSortBy] = useState<"most_relevant" | "newest" | "oldest">("most_relevant");
   const [selectedModule, setSelectedModule] = useState<string>("all");
 
-  const categoryTabs: { id: SearchCategory; label: string }[] = [
-    { id: "all", label: t("tabs.all") },
-    { id: "modules", label: isRtl ? "ماژول‌ها" : "Modules" },
-    { id: "videos", label: t("tabs.videos") },
-    { id: "projects", label: t("tabs.projects") },
-    { id: "tasks", label: t("tabs.tasks") },
+  const allCategoryDefs: { id: SearchCategory; label: string; alwaysShow?: boolean }[] = [
+    { id: "all", label: t("tabs.all"), alwaysShow: true },
+    { id: "modules", label: isRtl ? "ماژول‌ها" : "Modules", alwaysShow: true },
+    { id: "projects", label: t("tabs.projects"), alwaysShow: true },
+    { id: "tasks", label: t("tabs.tasks"), alwaysShow: true },
+    { id: "customers", label: isRtl ? "کارفرمایان" : "Clients" },
+    { id: "assets", label: isRtl ? "تجهیزات" : "Assets" },
+    { id: "warehouse", label: isRtl ? "انبار" : "Warehouse" },
+    { id: "coding", label: isRtl ? "کدینگ" : "Coding" },
+    { id: "personnel", label: isRtl ? "پرسنل" : "Personnel" },
+    { id: "gallery", label: isRtl ? "گالری" : "Gallery" },
+    { id: "community", label: isRtl ? "انجمن" : "Community" },
+    { id: "videos", label: t("tabs.videos"), alwaysShow: true },
+    { id: "dictionary", label: isRtl ? "واژه‌نامه" : "Dictionary" },
   ];
+
+  const categoryTabs = allCategoryDefs.filter(
+    (tab) => tab.alwaysShow || category === tab.id || (response.categoryCounts[tab.id] ?? 0) > 0
+  );
 
   const moduleOptions: ComboboxOption[] = useMemo(
     () => [
       { value: "all", label: t("filterModule.allModules") },
-      { value: "esp-flow", label: "ESP-Flow (محاسبات فرایندی)" },
-      { value: "projects", label: isRtl ? "مدیریت پروژه‌ها (VDIS)" : "Projects Management (VDIS)" },
-      { value: "tasks", label: isRtl ? "مدیریت تسک‌ها و وظایف" : "Tasks & Kanban Management" },
-      { value: "customers", label: isRtl ? "اطلاعات کارفرماها و لایسنسورها" : "Clients & Licensors" },
-      { value: "datasheet-ai", label: isRtl ? "استخراج دیتاشیت (Datasheet AI)" : "Datasheet AI Extractor" },
-      { value: "dictionary", label: isRtl ? "واژه‌نامه تخصصی مهندسی" : "Engineering Dictionary" },
-      { value: "did-you-know", label: isRtl ? "دانستنی‌های علمی" : "Did You Know" },
-      { value: "aparat", label: isRtl ? "ویدیوها و آموزش‌ها" : "Video Tutorials" },
-      { value: "bug-reports", label: isRtl ? "مرکز گزارش خطا و ایشو سنتر" : "Issue Center" },
-      { value: "directory", label: isRtl ? "دفترچه تلفن پرسنل" : "Personnel Directory" },
-      { value: "community", label: isRtl ? "تالار گفتگو و پرسش و پاسخ" : "Community" },
-      { value: "dashboard", label: isRtl ? "داشبورد مرکزی" : "Central Dashboard" },
-      { value: "admin", label: isRtl ? "پنل ادمین و سیستم" : "Admin Panel" },
+      ...ALL_AUTO_MODULE_DOCS.map((m) => ({
+        value: m.href,
+        label: isRtl ? m.titleFa : m.titleEn,
+      })),
     ],
     [isRtl, t]
   );
@@ -140,23 +150,25 @@ export function SearchResultsClient() {
   const displayedResults = useMemo<SearchItem[]>(() => {
     let list = [...response.results];
 
-    // Module filter from Combobox
+    // Module filter from Combobox (matches dynamically against module href prefix or category)
     if (selectedModule && selectedModule !== "all") {
+      const needle = selectedModule.split("?")[0].toLowerCase();
       list = list.filter((item) => {
-        if (selectedModule === "esp-flow") return item.id.includes("esp-flow") || item.href.includes("ESP-Flow");
-        if (selectedModule === "projects") return item.category === "projects" || item.id.startsWith("proj-") || item.href.includes("/projects");
-        if (selectedModule === "tasks") return item.category === "tasks" || item.id.startsWith("task-") || item.href.includes("/tasks");
-        if (selectedModule === "customers") return item.id.includes("customers") || item.href.includes("/customers");
-        if (selectedModule === "datasheet-ai") return item.id.includes("datasheet") || item.href.includes("/datasheet-ai");
-        if (selectedModule === "dictionary") return item.category === "dictionary" || item.href.includes("/dictionary");
-        if (selectedModule === "did-you-know") return item.category === "didYouKnow" || item.href.includes("/did-you-know");
-        if (selectedModule === "aparat") return item.category === "videos" || item.href.includes("/aparat");
-        if (selectedModule === "bug-reports") return item.id.includes("bug-reports") || item.href.includes("/bug-reports");
-        if (selectedModule === "directory") return item.id.includes("directory") || item.href.includes("/directory");
-        if (selectedModule === "community") return item.id.includes("community") || item.href.includes("/community");
-        if (selectedModule === "dashboard") return item.id.includes("dashboard") || item.href.includes("/dashboard");
-        if (selectedModule === "admin") return item.id.includes("admin") || item.href.includes("/admin");
-        return true;
+        const h = (item.href || "").toLowerCase();
+        if (h === selectedModule.toLowerCase() || h.startsWith(needle)) return true;
+        if (needle === "/projects" && item.category === "projects") return true;
+        if (needle === "/tasks" && item.category === "tasks") return true;
+        if (needle === "/customers" && item.category === "customers") return true;
+        if (needle === "/assets" && item.category === "assets") return true;
+        if (needle === "/warehouse" && item.category === "warehouse") return true;
+        if (needle === "/engineering/esp-coding" && item.category === "coding") return true;
+        if (needle === "/directory" && item.category === "personnel") return true;
+        if (needle === "/projects/gallery" && item.category === "gallery") return true;
+        if (needle === "/community" && item.category === "community") return true;
+        if (needle === "/dictionary" && item.category === "dictionary") return true;
+        if (needle === "/did-you-know" && item.category === "didYouKnow") return true;
+        if (needle === "/aparat" && item.category === "videos") return true;
+        return false;
       });
     }
 
@@ -212,6 +224,9 @@ export function SearchResultsClient() {
     if (
       top.category === "projects" ||
       top.category === "tasks" ||
+      top.category === "customers" ||
+      top.category === "assets" ||
+      top.category === "coding" ||
       top.category === "videos" ||
       top.category === "dictionary"
     ) {
@@ -362,29 +377,45 @@ export function SearchResultsClient() {
               })}
             </nav>
 
-            {/* Advanced Filters Toggle Button (Icon only) */}
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setIsAdvancedMenuOpen((prev) => !prev)}
-                    className={cn(
-                      "ms-auto size-8 flex items-center justify-center rounded-full border transition-colors cursor-pointer shrink-0",
-                      isAdvancedMenuOpen
-                        ? "bg-primary/10 border-primary/40 text-primary"
-                        : "border-border/70 hover:bg-muted text-muted-foreground hover:text-foreground"
-                    )}
-                    aria-label={t("advancedSearch")}
-                  >
-                    <SlidersHorizontal className="size-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  {t("advancedSearch")}
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            {/* Search DB Admin Button + Advanced Filters Toggle Button */}
+            <div className="ms-auto flex items-center gap-2 shrink-0">
+              {isAdminUser && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setIsSearchDbOpen(true)}
+                  className="h-8 rounded-full px-3 text-xs gap-1.5 border-border/70"
+                >
+                  <Database className="size-3.5 text-primary" />
+                  <span className="hidden md:inline">
+                    {isRtl ? "دیتابیس جستجو" : "Search DB"}
+                  </span>
+                </Button>
+              )}
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setIsAdvancedMenuOpen((prev) => !prev)}
+                      className={cn(
+                        "size-8 flex items-center justify-center rounded-full border transition-colors cursor-pointer shrink-0",
+                        isAdvancedMenuOpen
+                          ? "bg-primary/10 border-primary/40 text-primary"
+                          : "border-border/70 hover:bg-muted text-muted-foreground hover:text-foreground"
+                      )}
+                      aria-label={t("advancedSearch")}
+                    >
+                      <SlidersHorizontal className="size-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    {t("advancedSearch")}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </div>
         </div>
       </div>
@@ -582,6 +613,13 @@ export function SearchResultsClient() {
     {/* 4. DEDICATED SEARCH RESULTS FOOTER                          */}
     {/* ──────────────────────────────────────────────────────────── */}
     <SearchFooter startOffsetClass={START_OFFSET_CLASS} />
+    {isAdminUser && (
+      <SearchDbManagerDialog
+        open={isSearchDbOpen}
+        onOpenChange={setIsSearchDbOpen}
+        onMutated={refresh}
+      />
+    )}
     </div>
   );
 }

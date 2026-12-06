@@ -9,6 +9,7 @@ import {
   Headphones,
   UserPlus,
   LogIn,
+  Database,
 } from "lucide-react";
 import { Kanban, ListChecks, SquaresFour, UserGear } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,10 @@ import { EngineeringDictionary } from "@/modules/home/components/engineering-dic
 import { DidYouKnowSection } from "@/modules/home/components/did-you-know-section";
 import { SupportSection } from "@/modules/home/components/support-section";
 import { MultiButton, MultiButtonGroup } from "@/components/ui/multi-button";
+import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
+import { SearchDbManagerDialog } from "@/modules/search/components/SearchDbManagerDialog";
+import { syncNavigationModulesToDb } from "@/modules/search/services/search.service";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 16 },
@@ -77,7 +81,13 @@ export function HomeClient() {
   }, []);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchDbOpen, setIsSearchDbOpen] = useState(false);
   const [isQuickAccessEditing, setIsQuickAccessEditing] = useState(false);
+  const isAdminUser = user?.role === "admin" || user?.role === "superadmin";
+
+  useEffect(() => {
+    syncNavigationModulesToDb();
+  }, []);
 
   const [activeGuestTab, setActiveGuestTab] = useState<GuestTab>("insights");
   const guestScrollRef = useRef<HTMLDivElement>(null);
@@ -223,8 +233,27 @@ export function HomeClient() {
                         <ListChecks className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
                         <span>{t("hero.tags.tasks")}</span>
                       </Link>
+
+                      {isAdminUser && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsSearchDbOpen(true)}
+                          className="group inline-flex h-auto items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95 cursor-pointer"
+                        >
+                          <Database className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" />
+                          <span>{isRtl ? "دیتابیس سرچ" : "Search DB"}</span>
+                        </Button>
+                      )}
                     </motion.div>
                   </div>
+
+                  {isAdminUser && (
+                    <SearchDbManagerDialog
+                      open={isSearchDbOpen}
+                      onOpenChange={setIsSearchDbOpen}
+                    />
+                  )}
 
                   {/* Quick Access Shortcuts - Spaced harmoniously relative to search and tags */}
                   <motion.div variants={fadeUp} className="mt-6 sm:mt-7 w-full">

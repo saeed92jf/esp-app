@@ -47,22 +47,23 @@ export class RealSearchService implements ISearchService {
 
   async search(payload: SearchPayload): Promise<SearchResponse> {
     try {
-      const params = Object.fromEntries(
-        Object.entries(payload).filter(([, value]) => value !== undefined),
-      ) as Record<string, string | number | boolean | undefined>;
-
-      return await this.http.get<SearchResponse>("/search", { params });
-    } catch {
-      const q = (payload.query || "").toLowerCase().trim();
-      if (q.length < 1) return { results: [], total: 0, query: payload.query };
-
-      const uniRes = await universalSearchService.search(q, "all", payload.locale || "fa");
+      const uniRes = await universalSearchService.search(
+        payload.query || "",
+        "all",
+        payload.locale || "fa"
+      );
       const results: SearchResult[] = uniRes.results.map((item) => ({
         href: item.href,
-        title: item.title,
+        title: payload.locale === "en" && item.titleEn ? item.titleEn : item.title,
         section: item.breadcrumbs[item.breadcrumbs.length - 1] || item.category,
-        type: (item.category === "modules" ? "navigation" : item.category === "tasks" ? "project" : "document") as SearchResult["type"],
-        excerpt: item.snippet,
+        type: (item.category === "modules"
+          ? "navigation"
+          : item.category === "projects" || item.category === "tasks"
+          ? "project"
+          : item.category === "personnel"
+          ? "user"
+          : "document") as SearchResult["type"],
+        excerpt: payload.locale === "en" && item.snippetEn ? item.snippetEn : item.snippet,
       }));
 
       const filtered = payload.types ? results.filter((r) => payload.types!.includes(r.type)) : results;
@@ -71,6 +72,13 @@ export class RealSearchService implements ISearchService {
         total: filtered.length,
         query: payload.query,
       };
+    } catch {
+      const params = {
+        q: payload.query,
+        locale: payload.locale,
+        limit: payload.limit,
+      };
+      return await this.http.get<SearchResponse>("/search", { params });
     }
   }
 

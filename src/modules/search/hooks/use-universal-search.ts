@@ -1,6 +1,6 @@
 // src/modules/search/hooks/use-universal-search.ts
 // ─────────────────────────────────────────────────────────────────────────────
-// Universal Search Custom Hook
+// Universal Search Custom Hook (0ms Instant MiniSearch + Live SQLite FTS5 Backend)
 
 "use client";
 
@@ -28,17 +28,19 @@ export function useUniversalSearch(options: UseUniversalSearchOptions = {}) {
     results: [],
     total: 0,
     query: options.initialQuery || "",
-    executionTime: 0.03,
-    categoryCounts: { all: 0, modules: 0, tasks: 0, projects: 0, videos: 0, dictionary: 0, didYouKnow: 0 },
+    executionTime: 0.02,
+    categoryCounts: { all: 0 },
     relatedSearches: [],
   });
   const [isSearching, setIsSearching] = useState(false);
   const [, startTransition] = useTransition();
 
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    abortRef.current?.abort();
 
     const trimmed = query.trim();
     if (!trimmed) {
@@ -47,7 +49,7 @@ export function useUniversalSearch(options: UseUniversalSearchOptions = {}) {
         total: 0,
         query: "",
         executionTime: 0.01,
-        categoryCounts: { all: 0, modules: 0, tasks: 0, projects: 0, videos: 0, dictionary: 0, didYouKnow: 0 },
+        categoryCounts: { all: 0 },
         relatedSearches: [],
       });
       setIsSearching(false);
@@ -56,21 +58,25 @@ export function useUniversalSearch(options: UseUniversalSearchOptions = {}) {
 
     setIsSearching(true);
     debounceTimerRef.current = setTimeout(() => {
+      const ac = new AbortController();
+      abortRef.current = ac;
       universalSearchService
-        .search(trimmed, category, locale)
+        .search(trimmed, category, locale, ac.signal)
         .then((res) => {
+          if (ac.signal.aborted) return;
           startTransition(() => {
             setResponse(res);
             setIsSearching(false);
           });
         })
         .catch(() => {
-          setIsSearching(false);
+          if (!ac.signal.aborted) setIsSearching(false);
         });
-    }, 150);
+    }, 90);
 
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      abortRef.current?.abort();
     };
   }, [query, category, locale]);
 
@@ -81,19 +87,33 @@ export function useUniversalSearch(options: UseUniversalSearchOptions = {}) {
     setCategory,
     response,
     isSearching,
+    refresh: () => {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+      setIsSearching(true);
+      universalSearchService
+        .search(trimmed, category, locale)
+        .then((res) => {
+          startTransition(() => {
+            setResponse(res);
+            setIsSearching(false);
+          });
+        })
+        .catch(() => setIsSearching(false));
+    },
   };
 }
 
-export function useSearchSuggestions(query: string, delay = 140) {
+export function useSearchSuggestions(query: string, delay = 85) {
   const locale = useLocale();
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [, startTransition] = useTransition();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
+    if (timerRef.current) clearTimeout(timerRef.current);
+    abortRef.current?.abort();
 
     const trimmed = query.trim();
     if (trimmed.length < 1) {
@@ -101,25 +121,28 @@ export function useSearchSuggestions(query: string, delay = 140) {
       return;
     }
 
-    // Debounce to prevent lag/stutter during fast typing or rapid backspacing
+    // 1. 0ms Instant client MiniSearch suggestions immediately on keystroke
+    const instant = universalSearchService.getInstantSuggestions(trimmed, locale);
+    setSuggestions(instant);
+
+    // 2. Fast background SQLite FTS5 + RapidFuzz DB enrichment (85ms debounce)
     timerRef.current = setTimeout(() => {
-      let active = true;
-      universalSearchService.getSuggestions(trimmed, locale).then((list) => {
-        if (active) {
+      const ac = new AbortController();
+      abortRef.current = ac;
+      universalSearchService
+        .getSuggestions(trimmed, locale, ac.signal)
+        .then((list) => {
+          if (ac.signal.aborted) return;
           startTransition(() => {
             setSuggestions(list);
           });
-        }
-      });
-      return () => {
-        active = false;
-      };
+        })
+        .catch(() => {});
     }, delay);
 
     return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      if (timerRef.current) clearTimeout(timerRef.current);
+      abortRef.current?.abort();
     };
   }, [query, locale, delay]);
 
