@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CodingGuideDialog } from "./CodingGuideDialog";
 import { cn } from "@/lib/utils";
 import {
   fromBase62Char,
@@ -443,38 +444,39 @@ export function DecodingView() {
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full animate-in fade-in duration-150">
-      {/* Header + Unified Global Tabs */}
+    <div dir={isRtl ? "rtl" : "ltr"} className="flex flex-col gap-3 w-full max-w-7xl mx-auto animate-in fade-in duration-150">
+      {/* Header + Unified Global Tabs (aligned 1:1 with Unified Engineering Coding Workbench width) */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center border border-primary/20 shrink-0">
-              <ScanSearch className="size-4.5" />
-            </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+          <div>
+            <h1 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
+              <ScanSearch className="size-5 text-primary" />
+              <span>
                 {isRtl ? "دیکدینگ و رمزگشایی هوشمند کدها" : "Universal ESP Code Decoder"}
-              </h1>
-              <p className="text-[11px] sm:text-xs text-muted-foreground">
-                {isRtl
-                  ? "رمزگشایی فوری کدهای ۸ کاراکتری Base-62، کدهای کامل ۲۲ کاراکتری، فرم، متریال و کدهای ترکیبی"
-                  : "Instant reverse decoding for 8-char Base-62, full 22-char ERP, Form, Material & composite codes"}
-              </p>
-            </div>
+              </span>
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {isRtl
+                ? "رمزگشایی فوری کدهای ۸ کاراکتری Base-62، کدهای کامل ۲۲ کاراکتری، فرم، متریال و کدهای ترکیبی"
+                : "Instant reverse decoding for 8-char Base-62, full 22-char ERP, Form, Material & composite codes"}
+            </p>
           </div>
 
-          {codeInput && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setCodeInput("")}
-              className="h-8 rounded-xl gap-1.5 text-xs"
-            >
-              <RotateCcw className="size-3.5" />
-              <span>{isRtl ? "پاک کردن" : "Clear"}</span>
-            </Button>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            <CodingGuideDialog defaultTab="product" triggerClassName="h-8 text-xs" />
+            {codeInput && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCodeInput("")}
+                className="h-8 rounded-xl gap-1.5 text-xs"
+              >
+                <RotateCcw className="size-3.5" />
+                <span>{isRtl ? "پاک کردن" : "Clear"}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         <Tabs
