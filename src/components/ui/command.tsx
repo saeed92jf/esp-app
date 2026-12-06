@@ -76,13 +76,13 @@ function CommandInput({
     <div
       data-slot="command-input-wrapper"
       className={cn(
-        "relative z-20 p-2.5",
+        "relative z-20 bg-popover p-2.5",
         wrapperClassName
       )}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -bottom-4 -z-10 bg-popover/80 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-full h-4 bg-gradient-to-b from-popover to-transparent"
       />
       <InputGroup className="h-8.5! rounded-lg! border-input bg-white shadow-none! focus-within:border-input! focus-within:ring-0! dark:border-white/15 dark:bg-black dark:focus-within:border-white/15! *:data-[slot=input-group-addon]:ps-2!">
         <CommandPrimitive.Input

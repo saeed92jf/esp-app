@@ -256,7 +256,7 @@ export function Combobox({
           <CommandList
             className={cn(
               "relative z-10 p-1",
-              shouldShowSearch && "-mt-[54px] max-h-80 pt-[54px] scroll-pt-[58px]"
+              shouldShowSearch && "pt-3"
             )}
           >
             <CommandEmpty>{resolvedEmptyText}</CommandEmpty>
