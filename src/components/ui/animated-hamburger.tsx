@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -15,28 +14,12 @@ export interface AnimatedHamburgerProps {
   lineClassName?: string;
 }
 
-/** Snappy spring physics for smooth morphing of dots */
-const dotSpring = {
-  type: "spring" as const,
-  stiffness: 460,
-  damping: 28,
-  mass: 0.7,
-};
-
-/** Staggered line spring transitions */
-const createLineTransition = (delayOpen: number, delayClose: number, isOpen: boolean) => ({
-  type: "spring" as const,
-  stiffness: 420,
-  damping: 26,
-  mass: 0.65,
-  delay: isOpen ? delayOpen : delayClose,
-});
+const ROW_TOP_POSITIONS = ["top-[23%]", "top-1/2", "top-[77%]"] as const;
 
 /**
- * Animated Side Menu Trigger Icon:
- * - Closed: Three vertical dots ("سه تا نقطه عمودی") centered and balanced.
- * - Open: The 3 dots slide to the side, and 3 horizontal lines smoothly shoot out in front of them
- *   with an energetic cascading spring animation ("با باز شدن سه تا خط جلوش با انیمیت خفن ظاهر بشه").
+ * Animated Side Menu Trigger Icon (100% GPU-composited CSS transforms):
+ * - Closed: Three balanced vertical dots centered inside the trigger box.
+ * - Open: Dots glide to the opening edge while three staggered rounded lines expand outward.
  */
 export function AnimatedHamburger({
   isOpen,
@@ -53,114 +36,51 @@ export function AnimatedHamburger({
     }
   }
 
-  // Row vertical positions in 24x24 SVG
-  const yTop = 5.5;
-  const yMid = 12;
-  const yBot = 18.5;
-
-  // Horizontal positions based on RTL/LTR reading direction:
-  // In RTL, drawer is on the right, so dots anchor at x=18.5 and lines extend to the left (x=4.5).
-  // In LTR, drawer is on the left, so dots anchor at x=5.5 and lines extend to the right (x=19.5).
-  const dotClosedX = 12;
-  const dotOpenX = isRtl ? 18.5 : 5.5;
-  const lineStartX = isRtl ? 14.5 : 9.5;
-  const lineEndX = isRtl ? 4.5 : 19.5;
-
   return (
     <div
       className={cn(
-        "relative size-[20px] sm:size-[22px] flex items-center justify-center select-none pointer-events-none",
+        "relative size-[20px] sm:size-[22px] select-none pointer-events-none",
+        lineClassName,
         className
       )}
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 24 24"
-        className={cn("w-full h-full overflow-visible", lineClassName)}
-        fill="none"
-        shapeRendering="geometricPrecision"
-      >
-        {/* ── Row 1: Top Dot & Line ── */}
-        <motion.circle
-          initial={false}
-          animate={{
-            cx: isOpen ? dotOpenX : dotClosedX,
-            cy: yTop,
-            r: isOpen ? 1.85 : 2.15,
-            opacity: 1,
-          }}
-          transition={dotSpring}
-          fill="currentColor"
-        />
-        <motion.line
-          initial={false}
-          animate={{
-            x1: isOpen ? lineStartX : dotClosedX,
-            x2: isOpen ? lineEndX : dotClosedX,
-            y1: yTop,
-            y2: yTop,
-            opacity: isOpen ? 1 : 0,
-          }}
-          transition={createLineTransition(0.04, 0.08, isOpen)}
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
+      {ROW_TOP_POSITIONS.map((topClass, idx) => (
+        <span
+          key={topClass}
+          className={cn(
+            "absolute inset-x-0 -translate-y-1/2 flex items-center justify-center",
+            topClass
+          )}
+        >
+          {/* Dot */}
+          <span
+            style={{
+              transform: isOpen
+                ? `translate3d(${isRtl ? 6.2 : -6.2}px, 0, 0) scale(0.86)`
+                : "translate3d(0, 0, 0) scale(1)",
+            }}
+            className="size-[4px] sm:size-[4.3px] rounded-full bg-current will-change-transform transition-transform duration-[155ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          />
 
-        {/* ── Row 2: Middle Dot & Line ── */}
-        <motion.circle
-          initial={false}
-          animate={{
-            cx: isOpen ? dotOpenX : dotClosedX,
-            cy: yMid,
-            r: isOpen ? 1.85 : 2.15,
-            opacity: 1,
-          }}
-          transition={dotSpring}
-          fill="currentColor"
-        />
-        <motion.line
-          initial={false}
-          animate={{
-            x1: isOpen ? lineStartX : dotClosedX,
-            x2: isOpen ? lineEndX : dotClosedX,
-            y1: yMid,
-            y2: yMid,
-            opacity: isOpen ? 1 : 0,
-          }}
-          transition={createLineTransition(0.09, 0.04, isOpen)}
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-
-        {/* ── Row 3: Bottom Dot & Line ── */}
-        <motion.circle
-          initial={false}
-          animate={{
-            cx: isOpen ? dotOpenX : dotClosedX,
-            cy: yBot,
-            r: isOpen ? 1.85 : 2.15,
-            opacity: 1,
-          }}
-          transition={dotSpring}
-          fill="currentColor"
-        />
-        <motion.line
-          initial={false}
-          animate={{
-            x1: isOpen ? lineStartX : dotClosedX,
-            x2: isOpen ? lineEndX : dotClosedX,
-            y1: yBot,
-            y2: yBot,
-            opacity: isOpen ? 1 : 0,
-          }}
-          transition={createLineTransition(0.14, 0.0, isOpen)}
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-      </svg>
+          {/* Shooting horizontal line */}
+          <span
+            style={{
+              transform: isOpen
+                ? "translate3d(0, 0, 0) scaleX(1)"
+                : `translate3d(${isRtl ? 3 : -3}px, 0, 0) scaleX(0)`,
+              transitionDelay: `${isOpen ? idx * 18 : (2 - idx) * 12}ms`,
+            }}
+            className={cn(
+              "absolute h-[2px] w-[44%] rounded-full bg-current will-change-[transform,opacity] transition-[transform,opacity] motion-reduce:transition-none",
+              isRtl ? "right-[38%] origin-right" : "left-[38%] origin-left",
+              isOpen
+                ? "opacity-100 duration-[155ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                : "opacity-0 duration-[115ms] ease-out"
+            )}
+          />
+        </span>
+      ))}
     </div>
   );
 }

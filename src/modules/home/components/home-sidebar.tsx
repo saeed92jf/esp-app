@@ -40,9 +40,9 @@ export function HomeSidebar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
             onClick={close}
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs sm:hidden"
+            className="fixed inset-0 z-40 bg-black/45 will-change-[opacity] sm:hidden"
             aria-hidden="true"
           />
 
@@ -50,24 +50,21 @@ export function HomeSidebar() {
             key="home-sidebar-panel"
             initial={{
               x: isRtl ? "100%" : "-100%",
-              opacity: 0,
             }}
             animate={{
               x: 0,
-              opacity: 1,
             }}
             exit={{
               x: isRtl ? "100%" : "-100%",
-              opacity: 0,
             }}
             transition={{
-              duration: 0.3,
-              ease: [0.16, 1, 0.3, 1],
+              duration: 0.185,
+              ease: [0.22, 1, 0.36, 1],
             }}
             className={cn(
-              "fixed top-[calc(var(--header-height)+8px)] bottom-[calc(var(--footer-height)+8px)] start-0 z-50 w-[min(320px,calc(100vw-28px))] sm:w-[340px] flex flex-col p-0",
+              "fixed top-[calc(var(--header-height)+8px)] bottom-[calc(var(--footer-height)+8px)] start-0 z-50 w-[min(320px,calc(100vw-28px))] sm:w-[340px] flex flex-col p-0 will-change-transform",
               "h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)] max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
-              "bg-popover/95 backdrop-blur-2xl",
+              "bg-popover",
               "rounded-s-none rounded-e-[22px] sm:rounded-e-[26px]",
               "border-y border-e border-s-0 border-border/40",
               "overflow-hidden shadow-2xl sm:shadow-none"

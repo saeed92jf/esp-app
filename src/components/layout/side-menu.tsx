@@ -110,7 +110,7 @@ export function SideMenu() {
           "data-[side=right]:top-[calc(var(--header-height)+8px)] data-[side=right]:bottom-[calc(var(--footer-height)+8px)] data-[side=right]:h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
           "max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-16px)]",
           "flex w-[min(320px,calc(100vw-28px))] sm:w-[340px] flex-col gap-0 p-0",
-          "bg-popover/95 backdrop-blur-2xl",
+          "bg-popover",
           "rounded-s-none rounded-e-[22px] sm:rounded-e-[26px]",
           "border-y border-e border-s-0 border-border/40 shadow-2xl overflow-hidden"
         )}

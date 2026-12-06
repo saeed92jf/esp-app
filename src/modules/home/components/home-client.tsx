@@ -145,15 +145,15 @@ export function HomeClient() {
             width: isOpen && !isMobile ? 340 : 0,
           }}
           transition={{
-            duration: 0.3,
-            ease: [0.16, 1, 0.3, 1],
+            duration: 0.185,
+            ease: [0.22, 1, 0.36, 1],
           }}
           className="shrink-0 overflow-hidden pointer-events-none hidden sm:block"
           aria-hidden="true"
         />
 
         {/* Center content container */}
-        <div className="flex-1 min-w-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] relative flex flex-col self-stretch min-h-0">
+        <div className="flex-1 min-w-0 relative flex flex-col self-stretch min-h-0">
           {/* Backdrop click catcher when sidebar is open on desktop */}
           {isOpen && !isMobile && (
             <div
