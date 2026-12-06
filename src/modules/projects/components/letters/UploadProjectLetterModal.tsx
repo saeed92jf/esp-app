@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
@@ -217,18 +218,18 @@ export function UploadProjectLetterModal({
               <Building2 className="size-3.5 text-primary" />
               <span>{isRtl ? "پروژه مربوطه *" : "Related Project *"}</span>
             </Label>
-            <select
+            <Combobox
+              options={projects.map((p) => ({
+                value: p.id,
+                label: `${p.espNumber} — ${p.name}`,
+                hint: p.client,
+              }))}
               value={selectedProjectId}
-              onChange={(e) => handleProjectSelect(e.target.value)}
-              className="w-full h-11 rounded-xl bg-muted/30 border border-border/60 px-3 text-xs sm:text-sm font-medium text-foreground focus:ring-2 focus:ring-primary/20 outline-none"
-              required
-            >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.espNumber} — {p.name} ({p.client})
-                </option>
-              ))}
-            </select>
+              onChange={(val) => val && handleProjectSelect(val)}
+              placeholder={isRtl ? "انتخاب پروژه..." : "Select project..."}
+              className="w-full h-11 rounded-xl text-xs sm:text-sm"
+              allowClear={false}
+            />
           </div>
 
           {/* 2. Letter Number & Date */}
@@ -320,17 +321,16 @@ export function UploadProjectLetterModal({
               <Label className="text-xs font-bold text-muted-foreground">
                 {isRtl ? "نوع مکاتبه" : "Type"}
               </Label>
-              <select
+              <Combobox
+                options={LETTER_TYPES.map((t) => ({
+                  value: t.id,
+                  label: isRtl ? t.labelFa : t.labelEn,
+                }))}
                 value={letterType}
-                onChange={(e) => setLetterType(e.target.value as LetterType)}
-                className="w-full h-10 rounded-xl bg-muted/30 border border-border/60 px-3 text-xs font-medium text-foreground outline-none"
-              >
-                {LETTER_TYPES.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {isRtl ? t.labelFa : t.labelEn}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => val && setLetterType(val as LetterType)}
+                className="w-full h-10 rounded-xl text-xs"
+                allowClear={false}
+              />
             </div>
           </div>
 

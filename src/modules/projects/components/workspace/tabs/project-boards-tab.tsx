@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -502,17 +503,20 @@ export function ProjectBoardsTab({
             <div className="grid grid-cols-2 gap-3">
               <div className={`space-y-1.5 ${isRtl ? "text-end" : "text-start"}`}>
                 <Label htmlFor="task-priority">{t("boards.priority")}</Label>
-                <select
+                <Combobox
                   id="task-priority"
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                  options={[
+                    { value: "low", label: isRtl ? "کم / عادی" : "Low / Normal" },
+                    { value: "medium", label: isRtl ? "متوسط" : "Medium" },
+                    { value: "high", label: isRtl ? "بالا" : "High" },
+                    { value: "urgent", label: isRtl ? "فوری و بحرانی" : "Urgent / Critical" },
+                  ]}
                   value={taskPriority}
-                  onChange={(e) => setTaskPriority(e.target.value as any)}
-                >
-                  <option value="low">{isRtl ? "کم / عادی" : "Low / Normal"}</option>
-                  <option value="medium">{isRtl ? "متوسط" : "Medium"}</option>
-                  <option value="high">{isRtl ? "بالا" : "High"}</option>
-                  <option value="urgent">{isRtl ? "فوری و بحرانی" : "Urgent / Critical"}</option>
-                </select>
+                  onChange={(val) => val && setTaskPriority(val as any)}
+                  className="w-full h-9 text-xs"
+                  size="sm"
+                  allowClear={false}
+                />
               </div>
               <div className={`space-y-1.5 ${isRtl ? "text-end" : "text-start"}`}>
                 <Label htmlFor="task-sprint">{t("boards.sprint")}</Label>

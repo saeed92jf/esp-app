@@ -128,6 +128,26 @@ export function Combobox({
       : options.length > searchThreshold);
 
   const trimmedSearch = searchValue.trim();
+  const isLargeList = options.length > 100;
+
+  const visibleOptions = React.useMemo(() => {
+    if (!isLargeList) return options;
+    const q = trimmedSearch.toLowerCase();
+    const matched = q
+      ? options.filter((opt) => {
+          if (opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q)) return true;
+          if (opt.hint && opt.hint.toLowerCase().includes(q)) return true;
+          if (opt.searchTerms?.some((t) => t.toLowerCase().includes(q))) return true;
+          return false;
+        })
+      : options;
+    const sliced = matched.slice(0, 100);
+    if (!q && selected && !sliced.some((o) => o.value === selected.value)) {
+      return [selected, ...sliced.slice(0, 99)];
+    }
+    return sliced;
+  }, [options, isLargeList, trimmedSearch, selected]);
+
   const showCreateOption =
     creatable &&
     trimmedSearch.length > 0 &&
@@ -157,20 +177,21 @@ export function Combobox({
           disabled={disabled}
           dir={isRtl ? "rtl" : "ltr"}
           className={cn(
-            // Base styles: never resize or scale on click
-            "w-full text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
+            // Base styles: match Input geometry, border, background, shadow-none, and focus ring
+            "w-full min-w-0 text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
             isUnderline
               ? cn(
                   "h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base sm:text-lg flex items-center justify-between hover:border-primary/50 focus:border-primary focus-visible:border-primary shadow-none",
                   open && "border-primary"
                 )
               : variant === "ghost"
-              ? cn("flex items-center justify-between gap-2 rounded-xl bg-transparent hover:bg-muted/40", sizeClasses[size])
+              ? cn("flex items-center justify-between gap-2 rounded-lg bg-transparent hover:bg-muted/40 shadow-none", sizeClasses[size])
               : variant === "unstyled"
-              ? "flex items-center justify-between"
+              ? "flex items-center justify-between shadow-none"
               : cn(
-                  // Default outline
-                  "flex items-center justify-between gap-2 border border-border/50 bg-white dark:bg-card text-foreground hover:border-primary/50 hover:bg-muted/40 shadow-xs rounded-xl",
+                  // Default outline: aligned 1:1 with <Input> (border-input, no shadow, identical focus ring)
+                  "flex items-center justify-between gap-2 border border-input bg-white dark:bg-black text-foreground rounded-lg shadow-none focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 dark:disabled:bg-muted/30",
+                  open && "border-blue-500 ring-1 ring-blue-500/35",
                   sizeClasses[size]
                 ),
             !selected && !value && (isUnderline ? "text-muted-foreground/60" : "text-muted-foreground"),
@@ -209,17 +230,21 @@ export function Combobox({
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent 
+      <PopoverContent
         className={cn(
-          "w-[--radix-popover-trigger-width] min-w-[200px] p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-xl data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",
+          "w-[var(--radix-popover-trigger-width)] min-w-[200px] max-w-[calc(100vw-24px)] p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-lg data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",
           popoverClassName
-        )} 
+        )}
+        style={{
+          width: "max(var(--radix-popover-trigger-width), 200px)",
+          maxWidth: "calc(100vw - 24px)",
+        }}
         align={align}
         sideOffset={sideOffset ?? 4}
         dir={isRtl ? "rtl" : "ltr"}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command>
+        <Command shouldFilter={!isLargeList}>
           {shouldShowSearch && (
             <CommandInput
               value={searchValue}
@@ -248,7 +273,7 @@ export function Combobox({
               </CommandGroup>
             )}
             <CommandGroup>
-              {options.map((opt, idx) => (
+              {visibleOptions.map((opt, idx) => (
                 <CommandItem 
                   key={`${opt.value}-${idx}`} 
                   value={opt.label || opt.value} 

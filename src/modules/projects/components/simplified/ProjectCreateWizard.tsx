@@ -91,6 +91,79 @@ const DEFAULT_SCHEDULE_PHASES: { id: string; title: string; titleEn: string; def
   { id: "ph5", title: "بسته‌بندی و بارگیری (Packaging & Loading)", titleEn: "Packaging & Loading", defaultDays: 10 },
 ];
 
+// Module-level caches for instant load on re-entry to Create New Project
+let cachedPersonnel: PersonnelItem[] | null = null;
+let cachedCustomers: ComboboxOption[] | null = null;
+let inflightPersonnelReq: Promise<PersonnelItem[]> | null = null;
+let inflightCustomersReq: Promise<ComboboxOption[]> | null = null;
+
+async function fetchPersonnelCached(): Promise<PersonnelItem[]> {
+  if (cachedPersonnel) return cachedPersonnel;
+  if (inflightPersonnelReq) return inflightPersonnelReq;
+  inflightPersonnelReq = fetch("/api/admin/users")
+    .then(async (res) => {
+      if (!res.ok) return [];
+      const json = await res.json();
+      const items: any[] = Array.isArray(json) ? json : (json.data || json.users || []);
+      const mapped = items.map((u) => ({
+        id: u.id,
+        name: u.fullNameFa || u.name || u.fullName || u.email?.split("@")[0] || "کاربر",
+        email: u.email || "",
+        jobTitle: u.jobTitle || u.role || "کارشناس",
+        role: u.role,
+        company: u.company || (u.companyId === "nano" ? "نانو پالایش سرام" : "یورو اسلات پارس"),
+        avatarColor: u.avatarColor || "#0284c7",
+      }));
+      if (mapped.length > 0) cachedPersonnel = mapped;
+      return mapped;
+    })
+    .catch(() => [])
+    .finally(() => {
+      inflightPersonnelReq = null;
+    });
+  return inflightPersonnelReq;
+}
+
+async function fetchCustomersCached(): Promise<ComboboxOption[]> {
+  if (cachedCustomers) return cachedCustomers;
+  if (inflightCustomersReq) return inflightCustomersReq;
+  inflightCustomersReq = customersService
+    .getCustomerOptions(undefined, 800)
+    .then((opts) => {
+      if (!opts.length) return DEFAULT_CLIENT_OPTIONS;
+      const seen = new Set<string>();
+      const mapped: ComboboxOption[] = [];
+      for (const c of opts) {
+        let val = (c.value || c.label || "").trim();
+        if (!val) continue;
+        if (seen.has(val)) {
+          const extra = c.company_name_en && c.company_name_en !== val ? c.company_name_en : c.city;
+          val = extra ? `${val} (${extra})` : `${val} - ${c.id}`;
+        }
+        if (!seen.has(val)) {
+          seen.add(val);
+          const petroHint = c.holding_name_fa
+            ? `هلدینگ ${c.holding_name_fa}`
+            : c.is_petrochemical
+              ? "صنایع پتروشیمی"
+              : undefined;
+          mapped.push({
+            value: val,
+            label: val,
+            hint: petroHint || (c.industry ? `${c.industry}${c.city ? ` - ${c.city}` : ""}` : c.city || undefined),
+          });
+        }
+      }
+      if (mapped.length > 0) cachedCustomers = mapped;
+      return mapped.length > 0 ? mapped : DEFAULT_CLIENT_OPTIONS;
+    })
+    .catch(() => DEFAULT_CLIENT_OPTIONS)
+    .finally(() => {
+      inflightCustomersReq = null;
+    });
+  return inflightCustomersReq;
+}
+
 export function ProjectCreateWizard({
   currentUser,
   onProjectCreated,
@@ -101,14 +174,16 @@ export function ProjectCreateWizard({
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Customer options loading & modal
-  const [customerOptions, setCustomerOptions] = useState<ComboboxOption[]>([]);
-  const [isLoadingCustomers, setIsLoadingCustomers] = useState(true);
+  // Customer options loading & modal (seeded from cache or defaults for zero wait)
+  const [customerOptions, setCustomerOptions] = useState<ComboboxOption[]>(
+    () => cachedCustomers || DEFAULT_CLIENT_OPTIONS
+  );
+  const [isLoadingCustomers, setIsLoadingCustomers] = useState(!cachedCustomers);
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
 
   // Personnel loading
-  const [personnelList, setPersonnelList] = useState<PersonnelItem[]>([]);
-  const [isLoadingPersonnel, setIsLoadingPersonnel] = useState(true);
+  const [personnelList, setPersonnelList] = useState<PersonnelItem[]>(() => cachedPersonnel || []);
+  const [isLoadingPersonnel, setIsLoadingPersonnel] = useState(!cachedPersonnel);
 
   // Step 1: Base Details
   const [name, setName] = useState("");
@@ -137,83 +212,23 @@ export function ProjectCreateWizard({
   const [isUploadingDocs, setIsUploadingDocs] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load personnel
+  // Load personnel & customers in parallel with in-memory caching
   useEffect(() => {
     let isMounted = true;
-    async function loadPersonnel() {
-      setIsLoadingPersonnel(true);
-      try {
-        const res = await fetch("/api/admin/users");
-        if (res.ok) {
-          const json = await res.json();
-          const items: any[] = Array.isArray(json) ? json : (json.data || json.users || []);
-          if (isMounted) {
-            const mapped = items.map((u) => ({
-              id: u.id,
-              name: u.fullNameFa || u.name || u.fullName || u.email?.split("@")[0] || "کاربر",
-              email: u.email || "",
-              jobTitle: u.jobTitle || u.role || "کارشناس",
-              role: u.role,
-              company: u.company || (u.companyId === "nano" ? "نانو پالایش سرام" : "یورو اسلات پارس"),
-              avatarColor: u.avatarColor || "#0284c7",
-            }));
-            setPersonnelList(mapped);
-          }
+    Promise.allSettled([fetchPersonnelCached(), fetchCustomersCached()]).then(
+      ([personnelRes, customersRes]) => {
+        if (!isMounted) return;
+        if (personnelRes.status === "fulfilled" && personnelRes.value.length > 0) {
+          setPersonnelList(personnelRes.value);
         }
-      } catch (err) {
-        console.warn("Failed to load personnel:", err);
-      } finally {
-        if (isMounted) setIsLoadingPersonnel(false);
-      }
-    }
-    loadPersonnel();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+        setIsLoadingPersonnel(false);
 
-  // Load Customers options
-  useEffect(() => {
-    let isMounted = true;
-    async function loadCustomers() {
-      try {
-        setIsLoadingCustomers(true);
-        const opts = await customersService.getCustomerOptions(undefined, 800);
-        if (isMounted && opts.length > 0) {
-          const seen = new Set<string>();
-          const mapped: ComboboxOption[] = [];
-          for (const c of opts) {
-            let val = (c.value || c.label || "").trim();
-            if (!val) continue;
-            if (seen.has(val)) {
-              const extra = (c.company_name_en && c.company_name_en !== val) ? c.company_name_en : c.city;
-              if (extra) {
-                val = `${val} (${extra})`;
-              } else {
-                val = `${val} - ${c.id}`;
-              }
-            }
-            if (!seen.has(val)) {
-              seen.add(val);
-              const petroHint = c.holding_name_fa ? `هلدینگ ${c.holding_name_fa}` : (c.is_petrochemical ? "صنایع پتروشیمی" : undefined);
-              mapped.push({
-                value: val,
-                label: val,
-                hint: petroHint || (c.industry ? `${c.industry}${c.city ? ` - ${c.city}` : ""}` : c.city || undefined),
-              });
-            }
-          }
-          setCustomerOptions(mapped);
-        } else if (isMounted) {
-          setCustomerOptions(DEFAULT_CLIENT_OPTIONS);
+        if (customersRes.status === "fulfilled" && customersRes.value.length > 0) {
+          setCustomerOptions(customersRes.value);
         }
-      } catch {
-        if (isMounted) setCustomerOptions(DEFAULT_CLIENT_OPTIONS);
-      } finally {
-        if (isMounted) setIsLoadingCustomers(false);
+        setIsLoadingCustomers(false);
       }
-    }
-    loadCustomers();
+    );
     return () => {
       isMounted = false;
     };
@@ -227,7 +242,11 @@ export function ProjectCreateWizard({
       label: custName,
       hint: petroHint || (newCust.industry ? `${newCust.industry}${newCust.city ? ` - ${newCust.city}` : ""}` : newCust.city || undefined),
     };
-    setCustomerOptions((prev) => [newOpt, ...prev]);
+    setCustomerOptions((prev) => {
+      const updated = [newOpt, ...prev];
+      cachedCustomers = updated;
+      return updated;
+    });
     setClient(custName);
     toast.success(
       isRtl ? `کارفرمای «${custName}» انتخاب شد.` : `Client "${custName}" selected.`
@@ -372,6 +391,24 @@ export function ProjectCreateWizard({
     }
   };
 
+  const managerOptions: ComboboxOption[] = useMemo(() => {
+    if (personnelList.length > 0) {
+      return personnelList.map((p) => ({
+        value: p.id,
+        label: formatPersonName(p.name, locale),
+        hint: p.jobTitle ? formatRoleName(p.jobTitle, locale) : undefined,
+        searchTerms: [p.name, p.email, p.jobTitle || "", formatPersonName(p.name, locale)],
+      }));
+    }
+    return [
+      {
+        value: currentUser.id || "current-user",
+        label: formatPersonName(managerName, locale),
+        hint: currentUser.role ? formatRoleName(currentUser.role, locale) : undefined,
+      },
+    ];
+  }, [personnelList, locale, currentUser.id, currentUser.role, managerName]);
+
   const categoryOptions: ComboboxOption[] = useMemo(
     () => [
       { value: "COLUMN INT.", label: "COLUMN INT. (اینترنال‌های برج)", hint: "سینی‌های تقطیر، غربالی، پکینگ‌های ساختاریافته" },
@@ -488,7 +525,7 @@ export function ProjectCreateWizard({
                   value={category}
                   onChange={(val) => setCategory((val || "COLUMN INT.") as ProjectCategory)}
                   placeholder={isRtl ? "انتخاب دسته‌بندی تجهیزات..." : "Select equipment category..."}
-                  className="w-full h-11 rounded-xl text-sm"
+                  className="w-full h-11 rounded-xl text-sm bg-background"
                   allowClear={false}
                 />
               </div>
@@ -519,7 +556,7 @@ export function ProjectCreateWizard({
                         ? (isRtl ? "در حال دریافت کارفرمایان..." : "Loading clients...")
                         : (isRtl ? "انتخاب یا جستجوی کارفرما..." : "Select client...")
                     }
-                    className="w-full h-11 rounded-xl text-sm"
+                    className="w-full h-11 rounded-xl text-sm bg-background"
                     allowClear={false}
                   />
                 </div>
@@ -556,25 +593,25 @@ export function ProjectCreateWizard({
                     <UserCheck className="size-4 text-primary" />
                     <span>{isRtl ? "مدیر پروژه (Project Manager)" : "Project Manager"}</span>
                   </label>
-                  <select
-                    value={managerId}
-                    onChange={(e) => {
-                      setManagerId(e.target.value);
-                      const found = personnelList.find((p) => p.id === e.target.value);
+                  <Combobox
+                    options={managerOptions}
+                    value={managerId || (currentUser.id || "current-user")}
+                    onChange={(val) => {
+                      if (!val) return;
+                      setManagerId(val);
+                      const found = personnelList.find((p) => p.id === val);
                       if (found) setManagerName(found.name);
                     }}
-                    className="w-full h-11 rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  >
-                    {personnelList.length > 0 ? (
-                      personnelList.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {formatPersonName(p.name, locale)}
-                        </option>
-                      ))
-                    ) : (
-                      <option value={currentUser.id}>{formatPersonName(managerName, locale)}</option>
-                    )}
-                  </select>
+                    placeholder={
+                      isLoadingPersonnel && personnelList.length === 0
+                        ? (isRtl ? "در حال دریافت مدیران..." : "Loading managers...")
+                        : (isRtl ? "انتخاب یا جستجوی مدیر پروژه..." : "Select project manager...")
+                    }
+                    searchPlaceholder={isRtl ? "جستجوی مدیر پروژه..." : "Search manager..."}
+                    className="w-full h-11 rounded-xl text-sm bg-background"
+                    allowClear={false}
+                    searchThreshold={5}
+                  />
                 </div>
               </div>
 

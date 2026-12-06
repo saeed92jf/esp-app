@@ -18,13 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import type { SimplifiedProject } from "@/modules/projects/types/simplified-projects.types";
@@ -151,37 +145,34 @@ export function GalleryToolbar({
 
         {/* Project Selector (Projects scope only) */}
         {scope === "project" && !lockedProjectId && (
-          <Select
+          <Combobox
             value={projectId || "__all__"}
-            onValueChange={(val) => onProjectChange(val === "__all__" ? "" : val)}
-          >
-            <SelectTrigger className="w-[210px] h-9 text-xs rounded-xl bg-card">
-              <SelectValue placeholder={t("toolbar.allProjects")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__" className="text-xs">
-                {t("toolbar.allProjects")}
-              </SelectItem>
-              {projects.map((proj) => (
-                <SelectItem key={proj.id} value={proj.id} className="text-xs">
-                  {proj.espNumber ? `${proj.espNumber} — ${proj.name}` : proj.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(val) => onProjectChange(val === "__all__" ? "" : val)}
+            allowClear={false}
+            placeholder={t("toolbar.allProjects")}
+            triggerClassName="w-[210px] h-9 text-xs rounded-xl bg-card"
+            options={[
+              { value: "__all__", label: t("toolbar.allProjects") },
+              ...projects.map((proj) => ({
+                value: proj.id,
+                label: proj.espNumber ? `${proj.espNumber} — ${proj.name}` : proj.name,
+              })),
+            ]}
+          />
         )}
 
         {/* Sort */}
-        <Select value={sortBy} onValueChange={(v) => onSortChange(v as GallerySortBy)}>
-          <SelectTrigger className="w-[150px] h-9 text-xs rounded-xl bg-card">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest" className="text-xs">{t("sort.newest")}</SelectItem>
-            <SelectItem value="oldest" className="text-xs">{t("sort.oldest")}</SelectItem>
-            <SelectItem value="sort_order" className="text-xs">{t("sort.custom")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <Combobox
+          value={sortBy}
+          onChange={(v) => onSortChange(v as GallerySortBy)}
+          allowClear={false}
+          triggerClassName="w-[150px] h-9 text-xs rounded-xl bg-card"
+          options={[
+            { value: "newest", label: t("sort.newest") },
+            { value: "oldest", label: t("sort.oldest") },
+            { value: "sort_order", label: t("sort.custom") },
+          ]}
+        />
 
         {/* Layout Mode Switch */}
         <div className="flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">

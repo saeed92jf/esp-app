@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
   DialogContent,
@@ -185,39 +186,37 @@ export function ProjectStrategicOkrsTab({
             <div className="grid grid-cols-2 gap-3">
               <div className={cn("space-y-1.5", isRtl ? "text-end" : "text-start")}>
                 <Label htmlFor="goal-category">{isRtl ? "محور توسعه" : "Strategic Area"}</Label>
-                <select
+                <Combobox
                   id="goal-category"
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                  options={[
+                    { value: isRtl ? "توسعه بازارهای صادراتی" : "Export Market Expansion", label: isRtl ? "توسعه صادرات" : "Export Growth" },
+                    { value: isRtl ? "بومی‌سازی و خودکفایی تکنولوژیک" : "Technological Localization", label: isRtl ? "بومی‌سازی تکنولوژی" : "Tech Localization" },
+                    { value: isRtl ? "افزایش ظرفیت تولید و کاهش سربار" : "Capacity Expansion & Overhead Reduction", label: isRtl ? "افزایش ظرفیت" : "Capacity Growth" },
+                    { value: isRtl ? "کسب استانداردهای بین‌المللی ASME" : "ASME International Certification", label: isRtl ? "استانداردهای بین‌المللی" : "International Standards" },
+                  ]}
                   value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                >
-                  <option value={isRtl ? "توسعه بازارهای صادراتی" : "Export Market Expansion"}>
-                    {isRtl ? "توسعه صادرات" : "Export Growth"}
-                  </option>
-                  <option value={isRtl ? "بومی‌سازی و خودکفایی تکنولوژیک" : "Technological Localization"}>
-                    {isRtl ? "بومی‌سازی تکنولوژی" : "Tech Localization"}
-                  </option>
-                  <option value={isRtl ? "افزایش ظرفیت تولید و کاهش سربار" : "Capacity Expansion & Overhead Reduction"}>
-                    {isRtl ? "افزایش ظرفیت" : "Capacity Growth"}
-                  </option>
-                  <option value={isRtl ? "کسب استانداردهای بین‌المللی ASME" : "ASME International Certification"}>
-                    {isRtl ? "استانداردهای بین‌المللی" : "International Standards"}
-                  </option>
-                </select>
+                  onChange={(val) => val && setNewCategory(val)}
+                  size="sm"
+                  className="w-full h-9 text-xs"
+                  allowClear={false}
+                />
               </div>
 
               <div className={cn("space-y-1.5", isRtl ? "text-end" : "text-start")}>
                 <Label htmlFor="goal-impact">{isRtl ? "سطح اثرگذاری" : "Impact Level"}</Label>
-                <select
+                <Combobox
                   id="goal-impact"
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                  options={[
+                    { value: "strategic", label: isRtl ? "استراتژیک و حیاتی" : "Strategic & Critical" },
+                    { value: "high", label: isRtl ? "بالا" : "High" },
+                    { value: "medium", label: isRtl ? "متوسط" : "Medium" },
+                  ]}
                   value={newImpact}
-                  onChange={(e) => setNewImpact(e.target.value as any)}
-                >
-                  <option value="strategic">{isRtl ? "استراتژیک و حیاتی" : "Strategic & Critical"}</option>
-                  <option value="high">{isRtl ? "بالا" : "High"}</option>
-                  <option value="medium">{isRtl ? "متوسط" : "Medium"}</option>
-                </select>
+                  onChange={(val) => val && setNewImpact(val as any)}
+                  size="sm"
+                  className="w-full h-9 text-xs"
+                  allowClear={false}
+                />
               </div>
             </div>
 

@@ -258,21 +258,21 @@ export function ProjectRisksTab({
                 <span>{formatPersonName(risk.responsiblePerson, locale)}</span>
               </div>
 
-              <select
-                value={risk.status}
-                onChange={(e) =>
-                  onUpdateRiskStatus(risk.id, e.target.value as any)
-                }
-                className={cn(
-                  "px-2 py-0.5 rounded-md border font-bold text-[10px] outline-none cursor-pointer bg-background",
-                  getStatusBadge(risk.status)
-                )}
-              >
-                <option value="identified">{isRtl ? "شناسایی شده" : "Identified"}</option>
-                <option value="mitigating">{isRtl ? "در حال اقدام کنترلی" : "Mitigating"}</option>
-                <option value="controlled">{isRtl ? "کنترل شده" : "Controlled"}</option>
-                <option value="closed">{isRtl ? "بسته شده" : "Closed"}</option>
-              </select>
+              <div className="w-36 shrink-0">
+                <Combobox
+                  options={[
+                    { value: "identified", label: isRtl ? "شناسایی شده" : "Identified" },
+                    { value: "mitigating", label: isRtl ? "در حال اقدام کنترلی" : "Mitigating" },
+                    { value: "controlled", label: isRtl ? "کنترل شده" : "Controlled" },
+                    { value: "closed", label: isRtl ? "بسته شده" : "Closed" },
+                  ]}
+                  value={risk.status}
+                  onChange={(val) => val && onUpdateRiskStatus(risk.id, val as any)}
+                  size="xs"
+                  triggerClassName={cn("h-6 text-[10px] font-medium px-2 rounded-md", getStatusBadge(risk.status))}
+                  allowClear={false}
+                />
+              </div>
             </div>
           </div>
         ))}

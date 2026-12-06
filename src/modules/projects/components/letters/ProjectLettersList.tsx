@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
@@ -307,18 +308,23 @@ export function ProjectLettersList({
 
           {/* Project selector (only if not scoped) */}
           {!scopedProjectId && (
-            <select
-              value={selectedProjectFilter}
-              onChange={(e) => setSelectedProjectFilter(e.target.value)}
-              className="h-10 rounded-xl bg-card border border-border/60 px-3 text-xs font-medium text-foreground outline-none"
-            >
-              <option value="all">{isRtl ? "همه پروژه‌ها" : "All Projects"}</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.espNumber} — {p.name}
-                </option>
-              ))}
-            </select>
+            <div className="w-60 sm:w-72">
+              <Combobox
+                options={[
+                  { value: "all", label: isRtl ? "همه پروژه‌ها" : "All Projects" },
+                  ...projects.map((p) => ({
+                    value: p.id,
+                    label: `${p.espNumber} — ${p.name}`,
+                  })),
+                ]}
+                value={selectedProjectFilter}
+                onChange={(val) => setSelectedProjectFilter(val || "all")}
+                placeholder={isRtl ? "همه پروژه‌ها" : "All Projects"}
+                className="h-10 rounded-xl bg-card text-xs font-medium"
+                size="default"
+                allowClear={false}
+              />
+            </div>
           )}
 
           {/* Status filter pills */}

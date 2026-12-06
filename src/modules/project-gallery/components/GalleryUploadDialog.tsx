@@ -16,13 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { projectGalleryService } from "../services/gallery.service";
@@ -275,39 +269,33 @@ export function GalleryUploadDialog({
               {scope === "project" && (
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium">{t("fields.project")} *</Label>
-                  <Select
+                  <Combobox
                     value={projectId}
-                    onValueChange={setProjectId}
+                    onChange={setProjectId}
                     disabled={Boolean(lockedProjectId)}
-                  >
-                    <SelectTrigger className="w-full h-9 text-xs">
-                      <SelectValue placeholder={t("upload.selectProject")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {projects.map((p) => (
-                        <SelectItem key={p.id} value={p.id} className="text-xs">
-                          {p.espNumber ? `${p.espNumber} — ${p.name}` : p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    allowClear={false}
+                    placeholder={t("upload.selectProject")}
+                    triggerClassName="h-9 text-xs"
+                    options={projects.map((p) => ({
+                      value: p.id,
+                      label: p.espNumber ? `${p.espNumber} — ${p.name}` : p.name,
+                    }))}
+                  />
                 </div>
               )}
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">{t("fields.category")} *</Label>
-                <Select value={categoryId} onValueChange={setCategoryId}>
-                  <SelectTrigger className="w-full h-9 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-72">
-                    {buildCategoryTreeOptions(categories, isRtl).map(({ category: c, pathLabel }) => (
-                      <SelectItem key={c.id} value={c.id} className="text-xs">
-                        {pathLabel}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Combobox
+                  value={categoryId}
+                  onChange={setCategoryId}
+                  allowClear={false}
+                  triggerClassName="h-9 text-xs"
+                  options={buildCategoryTreeOptions(categories, isRtl).map(({ category: c, pathLabel }) => ({
+                    value: c.id,
+                    label: pathLabel,
+                  }))}
+                />
               </div>
 
               <div className="space-y-1.5">
