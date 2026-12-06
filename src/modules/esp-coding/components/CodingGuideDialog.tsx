@@ -160,8 +160,8 @@ export function CodingGuideDialog({
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed pt-1">
                   {isRtl
-                    ? "در دسته 08 (Vessel Body): Cylinderical=01، Concentric Cone=02، E-Centric Cone=03 و سایر اجزا (Head، Body Flange، Support و...) به‌ترتیب 04 تا 10 کدگذاری شده‌اند. برای ردیف‌های Package (09) و Support نیز کد Type_Code به‌صورت کاملاً یکتا تخصیص داده شده است."
-                    : "In Vessel Body (08): Cylinderical=01, Concentric Cone=02, E-Centric Cone=03, and remaining items 04–10. Package (09) and Support Type_Codes are uniquely disambiguated."}
+                    ? "در دسته 08 (Vessel Body) و Support تمام ابعاد پیوسته، بازه‌های قطر (مثل ۸۰ ردیف Saddle)، سایز پروفیل/پیچ، سایز Body Flange و اجزای فرعی BOM در لایه MTO نگهداری می‌شوند و کد پایه محصول با مقدار 00 ثابت می‌ماند تا کل کاتالوگ Vessel Body به ۷۴ کد پایه محدود شود (بخش Support از ۱۱۰ ردیف به ۱۰ کد پایه و Body Flange از ۸۹ به ۵ کد کاهش یافته است)."
+                    : "In Vessel Body (08) & Support, continuous dimensions, 80 Saddle diameter bands, profile/bolt/NPS sizes, and Support BOM sub-components stay in the MTO/Engineering spec layer with 00 slots—bounding Vessel Body to 74 canonical base codes (Support reduced from 110 rows to 10 base codes, Body Flange from 89 to 5)."}
                 </p>
               </div>
 

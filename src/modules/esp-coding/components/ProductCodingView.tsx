@@ -32,6 +32,11 @@ import { cn } from "@/lib/utils";
 import { EspCodingClientService } from "../services/esp-coding.service";
 import { CodeGenerationResult, ProductTreeCombination } from "../types";
 import { CODING_COMBO_LABELS } from "../utils/coding-standards";
+import {
+  isVesselBodyCategory,
+  isVesselPlaceholderValue,
+  resolveVesselMtoConsolidation,
+} from "../utils/vessel-specs";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 
 function naturalCompare(a: string, b: string): number {
@@ -374,6 +379,43 @@ export function ProductCodingView() {
     }
   };
 
+  // Auto-select single placeholder options inside Vessel Body so hidden placeholder combos don't stall cascade
+  useEffect(() => {
+    if (!isVesselBodyCategory(selectedCategory)) return;
+    if (selectedInternalProduct && !selectedProductType && productTypeOptions.length === 1 && productTypeOptions[0].name.toLowerCase() === selectedInternalProduct.toLowerCase()) {
+      setSelectedProductType(productTypeOptions[0].name);
+      return;
+    }
+    if (selectedProductType && !selectedShape && shapeOptions.length === 1 && isVesselPlaceholderValue(shapeOptions[0].name)) {
+      setSelectedShape(shapeOptions[0].name);
+      return;
+    }
+    if (selectedShape && !selectedType && typeOptions.length === 1 && isVesselPlaceholderValue(typeOptions[0].name)) {
+      setSelectedType(typeOptions[0].name);
+      return;
+    }
+    if (selectedType && !selectedLiftSize && liftSizeOptions.length === 1 && isVesselPlaceholderValue(liftSizeOptions[0].name)) {
+      setSelectedLiftSize(liftSizeOptions[0].name);
+      return;
+    }
+    if (selectedLiftSize && !selectedThickness && thicknessOptions.length === 1 && isVesselPlaceholderValue(thicknessOptions[0].name)) {
+      setSelectedThickness(thicknessOptions[0].name);
+    }
+  }, [
+    selectedCategory,
+    selectedInternalProduct,
+    selectedProductType,
+    selectedShape,
+    selectedType,
+    selectedLiftSize,
+    selectedThickness,
+    productTypeOptions,
+    shapeOptions,
+    typeOptions,
+    liftSizeOptions,
+    thicknessOptions,
+  ]);
+
   // Active matching drawing / image from production tree
   const activeProductPic = useMemo(() => {
     const matching = getMatchingRecords();
@@ -432,6 +474,38 @@ export function ProductCodingView() {
     thicknessOptions,
   ]);
 
+  const vesselConsolidation = useMemo(
+    () =>
+      resolveVesselMtoConsolidation({
+        productionCategory: selectedCategory,
+        internalProduct: selectedInternalProduct,
+        productType: selectedProductType,
+        shape: selectedShape,
+        type: selectedType,
+        liftHoleSize: selectedLiftSize,
+        thk: selectedThickness,
+        codes: {
+          prodCode: activeCodes.catCode,
+          ipCode: activeCodes.ipCode,
+          ptCode: activeCodes.ptCode,
+          shapeCode: activeCodes.shapeCode,
+          typeCode: activeCodes.typeCode,
+          liftCode: activeCodes.liftCode,
+          thkCode: activeCodes.thkCode,
+        },
+      }),
+    [
+      selectedCategory,
+      selectedInternalProduct,
+      selectedProductType,
+      selectedShape,
+      selectedType,
+      selectedLiftSize,
+      selectedThickness,
+      activeCodes,
+    ]
+  );
+
   // Recalculate standardized fixed-length code (E-PP-II-TT-SS-YY-LL-XX) whenever selections change
   useEffect(() => {
     const pad2 = (v: string) => (v && v !== "--" ? v.trim().padStart(2, "0").slice(-2) : "00");
@@ -442,7 +516,9 @@ export function ProductCodingView() {
     const ty = selectedType ? pad2(activeCodes.typeCode) : "00";
     const lift = selectedLiftSize ? pad2(activeCodes.liftCode) : "00";
     const tech = selectedThickness ? pad2(activeCodes.thkCode) : "00";
-    const code = `E-${cat}-${ip}-${pt}-${shape}-${ty}-${lift}-${tech}`;
+    const code = vesselConsolidation.isVesselBody
+      ? vesselConsolidation.consolidatedFullCode
+      : `E-${cat}-${ip}-${pt}-${shape}-${ty}-${lift}-${tech}`;
 
     setGeneratedResult({
       code,
@@ -452,9 +528,9 @@ export function ProductCodingView() {
         { segmentId: "ip", fieldKey: "Internal_Product_Code", labelEn: "Internal Product", labelFa: "محصول داخلی", rawValue: activeCodes.ipCode, formattedValue: ip, separator: "-" },
         { segmentId: "pt", fieldKey: "Product_Type_Code", labelEn: "Product Type", labelFa: "نوع محصول", rawValue: activeCodes.ptCode, formattedValue: pt, separator: "-" },
         { segmentId: "sh", fieldKey: "Shape_Code", labelEn: "Shape", labelFa: "شکل", rawValue: activeCodes.shapeCode, formattedValue: shape, separator: "-" },
-        { segmentId: "ty", fieldKey: "Type_Code", labelEn: "Type", labelFa: "تیپ", rawValue: activeCodes.typeCode, formattedValue: ty, separator: "-" },
-        { segmentId: "lf", fieldKey: "Lift_Size_Code", labelEn: "Lift Size", labelFa: "لیفت", rawValue: activeCodes.liftCode, formattedValue: lift, separator: "-" },
-        { segmentId: "th", fieldKey: "Tech_Spec_Code", labelEn: "Tech Spec", labelFa: "مشخصه فنی", rawValue: activeCodes.thkCode, formattedValue: tech, separator: "-" },
+        { segmentId: "ty", fieldKey: "Type_Code", labelEn: "Type", labelFa: "تیپ", rawValue: activeCodes.typeCode, formattedValue: vesselConsolidation.isTypeMtoOnly ? "00" : ty, separator: "-" },
+        { segmentId: "lf", fieldKey: "Lift_Size_Code", labelEn: "Lift Size", labelFa: "لیفت", rawValue: activeCodes.liftCode, formattedValue: vesselConsolidation.isLiftMtoOnly ? "00" : lift, separator: "-" },
+        { segmentId: "th", fieldKey: "Tech_Spec_Code", labelEn: "Tech Spec", labelFa: "مشخصه فنی", rawValue: activeCodes.thkCode, formattedValue: vesselConsolidation.isThkMtoOnly ? "00" : tech, separator: "-" },
       ],
       profileId: "prof_general_production",
       versionId: "ver_prod_2_0",
@@ -472,6 +548,7 @@ export function ProductCodingView() {
     selectedLiftSize,
     selectedThickness,
     activeCodes,
+    vesselConsolidation,
   ]);
 
   const handleCopyCode = () => {
@@ -492,7 +569,31 @@ export function ProductCodingView() {
       const lf = pad2(c.liftCode);
       const th = pad2(c.thkCode);
       const code = `E-${cat}-${ip}-${pt}-${sh}-${ty}-${lf}-${th}`.toUpperCase();
-      return { combo: c, code, compactCode: `E${cat}${ip}${pt}${sh}${ty}${lf}${th}`.toUpperCase() };
+      const consolidated = resolveVesselMtoConsolidation({
+        productionCategory: c.cat,
+        internalProduct: c.ip,
+        productType: c.pt,
+        shape: c.shape,
+        type: c.type,
+        liftHoleSize: c.lift,
+        thk: c.thk,
+        codes: {
+          prodCode: c.catCode,
+          ipCode: c.ipCode,
+          ptCode: c.ptCode,
+          shapeCode: c.shapeCode,
+          typeCode: c.typeCode,
+          liftCode: c.liftCode,
+          thkCode: c.thkCode,
+        },
+      });
+      return {
+        combo: c,
+        code,
+        compactCode: `E${cat}${ip}${pt}${sh}${ty}${lf}${th}`.toUpperCase(),
+        consolidatedCode: consolidated.consolidatedFullCode,
+        consolidatedCompact: consolidated.consolidatedCompactCode.toUpperCase(),
+      };
     });
   }, [combinations]);
 
@@ -507,8 +608,14 @@ export function ProductCodingView() {
       return;
     }
 
-    // Exact match lookup (supports both E-PP-II-TT-SS-YY-LL-XX and compact form)
-    const found = combinationsWithCodes.find((item) => item.code === clean || item.compactCode === compact);
+    // Exact match lookup (supports full legacy, consolidated MTO base, and compact forms)
+    const found = combinationsWithCodes.find(
+      (item) =>
+        item.code === clean ||
+        item.compactCode === compact ||
+        item.consolidatedCode === clean ||
+        item.consolidatedCompact === compact
+    );
     if (found) {
       const c = found.combo;
       setMatchedCombination(c);
@@ -865,45 +972,87 @@ export function ProductCodingView() {
               </div>
             )}
 
+            {codingMode === "forward" && vesselConsolidation.isVesselBody && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/8 border border-emerald-500/25 flex items-center justify-between flex-wrap gap-2 text-[11px]">
+                <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                  {isRtl
+                    ? "کد پایه تجمیع‌شده Vessel Body / Support (بدون افزایش کد از روی ابعاد و سایزها)"
+                    : "Consolidated Vessel Body / Support Base Code (Sizes stored in MTO)"}
+                </span>
+                <div className="flex items-center gap-1.5 flex-wrap" dir="ltr">
+                  <Badge variant="outline" className="font-mono text-[10.5px] bg-background">
+                    Base-62: {vesselConsolidation.consolidatedCompactCode}
+                  </Badge>
+                  {vesselConsolidation.mtoAttributes.map((attr) => (
+                    <Badge key={attr.labelEn} variant="secondary" className="font-mono text-[10px]">
+                      {isRtl ? attr.labelFa : attr.labelEn}: {attr.value}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {codingMode === "forward" ? (
-              /* Forward Mode: 7 Comboboxes stacked vertically */
+              /* Forward Mode: 7 Comboboxes stacked vertically (hiding redundant Vessel Body placeholders) */
               <div className="flex flex-col divide-y divide-border/25">
-                {comboConfig.map((item) => {
-                  const label = isRtl ? item.labelFa : item.labelEn;
-                  const placeholder = isRtl ? item.placeholderFa : item.placeholderEn;
+                {comboConfig
+                  .filter((item) => {
+                    if (!isVesselBodyCategory(selectedCategory)) return true;
+                    if (
+                      (item.id === "shape" || item.id === "type" || item.id === "lift" || item.id === "thk") &&
+                      item.options.length === 1 &&
+                      isVesselPlaceholderValue(item.options[0]?.name)
+                    ) {
+                      return false;
+                    }
+                    return true;
+                  })
+                  .map((item) => {
+                    const label = isRtl ? item.labelFa : item.labelEn;
+                    const placeholder = isRtl ? item.placeholderFa : item.placeholderEn;
+                    const isMtoConsolidated =
+                      (item.id === "type" && vesselConsolidation.isTypeMtoOnly) ||
+                      (item.id === "lift" && vesselConsolidation.isLiftMtoOnly);
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 first:pt-0 last:pb-0"
-                    >
-                      {/* Title beside the combobox */}
-                      <div className="flex items-center gap-2.5 sm:w-48 md:w-56 lg:w-64 shrink-0">
-                        <span className="size-6 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs fa-num shrink-0">
-                          {item.num}
-                        </span>
-                        <Label className="text-xs sm:text-[13px] font-semibold text-foreground truncate cursor-pointer select-none">
-                          {label}
-                        </Label>
-                      </div>
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 first:pt-0 last:pb-0"
+                      >
+                        {/* Title beside the combobox */}
+                        <div className="flex items-center gap-2.5 sm:w-48 md:w-56 lg:w-64 shrink-0">
+                          <span className="size-6 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs fa-num shrink-0">
+                            {item.num}
+                          </span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <Label className="text-xs sm:text-[13px] font-semibold text-foreground truncate cursor-pointer select-none">
+                              {label}
+                            </Label>
+                            {isMtoConsolidated && (
+                              <Badge variant="outline" className="text-[9.5px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
+                                MTO
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
 
-                      {/* Combobox */}
-                      <div className="flex-1 min-w-0 flex items-center">
-                        <Combobox
-                          value={item.value}
-                          onChange={(val) => setFieldAndValidate(item.id, val)}
-                          disabled={item.disabled}
-                          placeholder={placeholder}
-                          options={item.options.map((opt) => ({
-                            value: opt.name,
-                            label: opt.name,
-                            hint: `(${opt.code})`,
-                          }))}
-                        />
+                        {/* Combobox */}
+                        <div className="flex-1 min-w-0 flex items-center">
+                          <Combobox
+                            value={item.value}
+                            onChange={(val) => setFieldAndValidate(item.id, val)}
+                            disabled={item.disabled}
+                            placeholder={placeholder}
+                            options={item.options.map((opt) => ({
+                              value: opt.name,
+                              label: opt.name,
+                              hint: isMtoConsolidated ? "(MTO • 00)" : `(${opt.code})`,
+                            }))}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             ) : (
               /* Reverse Mode: Decoded Specifications View (NO comboboxes) */
