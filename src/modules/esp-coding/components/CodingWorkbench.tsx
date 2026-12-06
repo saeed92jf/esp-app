@@ -1098,24 +1098,6 @@ export function CodingWorkbench() {
         </div>
       </div>
 
-      {/* Compact Validation Alerts (if any) */}
-      {(composite.errors.length > 0 || composite.warnings.length > 0) && (
-        <Card className="p-3 rounded-2xl border-amber-500/30 bg-amber-500/5 flex flex-col gap-1">
-          {composite.errors.map((err, i) => (
-            <div key={`err-${i}`} className="flex items-center gap-2 text-xs text-destructive font-medium">
-              <AlertTriangle className="size-3.5 shrink-0" />
-              <span>{isRtl ? err.messageFa : err.messageEn}</span>
-            </div>
-          ))}
-          {composite.warnings.map((w, i) => (
-            <div key={`warn-${i}`} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="size-3.5 shrink-0" />
-              <span>{isRtl ? w.messageFa : w.messageEn}</span>
-            </div>
-          ))}
-        </Card>
-      )}
-
       {/* 2-Tab Interactive Workbench */}
       <Tabs
         value={activeTab}
@@ -1501,6 +1483,22 @@ export function CodingWorkbench() {
             </div>
           </div>
           <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-3">
+            {(composite.errors.length > 0 || composite.warnings.length > 0) && (
+              <div className="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 flex flex-col gap-1">
+                {composite.errors.map((err, i) => (
+                  <div key={`err-${i}`} className="flex items-center gap-2 text-xs text-destructive font-medium">
+                    <AlertTriangle className="size-3.5 shrink-0" />
+                    <span>{isRtl ? err.messageFa : err.messageEn}</span>
+                  </div>
+                ))}
+                {composite.warnings.map((w, i) => (
+                  <div key={`warn-${i}`} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
+                    <AlertTriangle className="size-3.5 shrink-0" />
+                    <span>{isRtl ? w.messageFa : w.messageEn}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[190px] max-h-[230px] overflow-hidden">
               {productPicUrl ? (
                 <img
@@ -1991,6 +1989,22 @@ export function CodingWorkbench() {
             </div>
           )}
           <div className="flex-1 lg:overflow-y-auto px-1 py-0.5 space-y-2.5">
+            {(composite.errors.length > 0 || composite.warnings.length > 0) && (
+              <div className="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 flex flex-col gap-1">
+                {composite.errors.map((err, i) => (
+                  <div key={`err-${i}`} className="flex items-center gap-2 text-xs text-destructive font-medium">
+                    <AlertTriangle className="size-3.5 shrink-0" />
+                    <span>{isRtl ? err.messageFa : err.messageEn}</span>
+                  </div>
+                ))}
+                {composite.warnings.map((w, i) => (
+                  <div key={`warn-${i}`} className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
+                    <AlertTriangle className="size-3.5 shrink-0" />
+                    <span>{isRtl ? w.messageFa : w.messageEn}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="rounded-xl border border-border/50 bg-muted/20 p-3 flex items-center justify-center min-h-[160px] max-h-[200px] overflow-hidden">
               {activeTab2PicUrl ? (
                 <img
