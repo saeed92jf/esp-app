@@ -25,6 +25,7 @@ import { DidYouKnowSection } from "@/modules/home/components/did-you-know-sectio
 import { SupportSection } from "@/modules/home/components/support-section";
 import { MultiButton, MultiButtonGroup } from "@/components/ui/multi-button";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link, useRouter } from "@/i18n/navigation";
 import { SearchDbManagerDialog } from "@/modules/search/components/SearchDbManagerDialog";
 import { syncNavigationModulesToDb } from "@/modules/search/services/search.service";
@@ -190,6 +191,32 @@ export function HomeClient() {
                         placeholder={t("hero.searchPlaceholder")}
                         onOpenChange={setIsSearchOpen}
                         showAiModeButton={false}
+                        endAdornment={
+                          isAdminUser ? (
+                            <TooltipProvider delayDuration={150}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setIsSearchDbOpen(true);
+                                    }}
+                                    aria-label={isRtl ? "دیتابیس سرچ" : "Search DB"}
+                                    className="size-8.5 sm:size-9 rounded-full shrink-0 bg-gradient-to-br from-primary/15 via-sky-500/10 to-indigo-500/15 hover:from-primary/25 hover:via-sky-500/20 hover:to-indigo-500/25 dark:from-primary/25 dark:via-sky-400/15 dark:to-indigo-400/25 dark:hover:from-primary/35 dark:hover:via-sky-400/25 dark:hover:to-indigo-400/35 text-primary border border-primary/20 hover:border-primary/40 dark:border-primary/30 dark:hover:border-primary/50 shadow-xs hover:shadow-sm transition-all duration-150 active:scale-95 cursor-pointer"
+                                  >
+                                    <Database className="size-4 sm:size-[17px] stroke-[2]" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" className="text-xs font-medium">
+                                  {isRtl ? "دیتابیس سرچ" : "Search DB"}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : undefined
+                        }
                       />
                     </motion.div>
 
@@ -233,18 +260,6 @@ export function HomeClient() {
                         <ListChecks className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
                         <span>{t("hero.tags.tasks")}</span>
                       </Link>
-
-                      {isAdminUser && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setIsSearchDbOpen(true)}
-                          className="group inline-flex h-auto items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95 cursor-pointer"
-                        >
-                          <Database className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" />
-                          <span>{isRtl ? "دیتابیس سرچ" : "Search DB"}</span>
-                        </Button>
-                      )}
                     </motion.div>
                   </div>
 

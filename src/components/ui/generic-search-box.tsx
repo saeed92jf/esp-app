@@ -46,6 +46,7 @@ export interface GenericSearchBoxProps<T> {
   value?: string;
   initialQuery?: string;
   compact?: boolean;
+  endAdornment?: React.ReactNode;
 }
 
 export function GenericSearchBox<T>({
@@ -69,6 +70,7 @@ export function GenericSearchBox<T>({
   value,
   initialQuery,
   compact = false,
+  endAdornment,
 }: GenericSearchBoxProps<T>) {
   const locale = useLocale();
   const t = useTranslations('Common');
@@ -365,14 +367,16 @@ export function GenericSearchBox<T>({
                     : "Search...")
             }
             className={cn(
-              "flex-1 border-none bg-transparent text-start font-normal leading-normal outline-none focus:placeholder-transparent focus:ring-0",
+              "flex-1 min-w-0 border-none bg-transparent text-start font-normal leading-normal outline-none focus:placeholder-transparent focus:ring-0",
               hasAiMode
                 ? shouldShowClear && query.trim().length > 0
                   ? (compact ? "pe-28 sm:pe-30" : "pe-32 sm:pe-36")
                   : (compact ? "pe-20 sm:pe-22" : "pe-24 sm:pe-28")
-                : shouldShowClear && query.trim().length > 0
-                  ? (compact ? "pe-9 sm:pe-10" : "pe-10 sm:pe-12")
-                  : (compact ? "pe-3" : "pe-4"),
+                : endAdornment
+                  ? (compact ? "pe-1.5" : "pe-2")
+                  : shouldShowClear && query.trim().length > 0
+                    ? (compact ? "pe-9 sm:pe-10" : "pe-10 sm:pe-12")
+                    : (compact ? "pe-3" : "pe-4"),
               compact ? "text-[13.5px] sm:text-[14px]" : "text-[14.5px] sm:text-[15px]",
               darkFlatWhite
                 ? "text-foreground dark:text-zinc-900 placeholder:text-muted-foreground/90 dark:placeholder:text-zinc-500"
@@ -383,7 +387,7 @@ export function GenericSearchBox<T>({
             spellCheck="false"
           />
 
-          {shouldShowClear && query.trim().length > 0 && (
+          {shouldShowClear && query.trim().length > 0 && !endAdornment && (
             <button
               type="button"
               tabIndex={-1}
@@ -407,6 +411,35 @@ export function GenericSearchBox<T>({
             >
               <X className={cn(compact ? "size-3.5" : "size-4", "stroke-[2]")} />
             </button>
+          )}
+
+          {endAdornment && !hasAiMode && (
+            <div className={cn("flex items-center gap-1.5 shrink-0", compact ? "-me-1 sm:-me-1.5" : "-me-1.5 sm:-me-2")}>
+              {shouldShowClear && query.trim().length > 0 && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => {
+                    setInternalQuery("");
+                    onQueryChange?.("");
+                    if (inputRef.current) {
+                      inputRef.current.focus();
+                    }
+                  }}
+                  aria-label="Clear search"
+                  className={cn(
+                    "flex items-center justify-center rounded-full transition-colors cursor-pointer",
+                    compact ? "size-6 sm:size-7" : "size-7 sm:size-8",
+                    darkFlatWhite
+                      ? "text-zinc-400 hover:text-zinc-700 hover:bg-black/5 dark:text-zinc-500 dark:hover:text-zinc-900 dark:hover:bg-black/10"
+                      : "text-muted-foreground hover:text-foreground hover:bg-black/5 dark:text-muted-foreground/70 dark:hover:text-foreground dark:hover:bg-white/10"
+                  )}
+                >
+                  <X className={cn(compact ? "size-3.5" : "size-4", "stroke-[2]")} />
+                </button>
+              )}
+              {endAdornment}
+            </div>
           )}
 
           {hasAiMode && (

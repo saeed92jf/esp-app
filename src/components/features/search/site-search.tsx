@@ -14,6 +14,7 @@ export function SiteSearch({
   placeholder,
   showAiModeButton = true,
   showClearButton = false,
+  endAdornment,
 }: {
   className?: string;
   onOpenChange?: (open: boolean) => void;
@@ -21,6 +22,7 @@ export function SiteSearch({
   placeholder?: string;
   showAiModeButton?: boolean;
   showClearButton?: boolean;
+  endAdornment?: React.ReactNode;
 }) {
   return (
     <GoogleSearchBox
@@ -31,6 +33,7 @@ export function SiteSearch({
       compact={false}
       showAiModeButton={showAiModeButton}
       showClearButton={showClearButton}
+      endAdornment={endAdornment}
     />
   );
 }

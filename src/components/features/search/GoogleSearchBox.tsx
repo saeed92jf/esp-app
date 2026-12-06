@@ -23,6 +23,7 @@ interface GoogleSearchBoxProps {
   darkFlatWhite?: boolean;
   showAiModeButton?: boolean;
   showClearButton?: boolean;
+  endAdornment?: React.ReactNode;
 }
 
 export function GoogleSearchBox({
@@ -37,6 +38,7 @@ export function GoogleSearchBox({
   darkFlatWhite = false,
   showAiModeButton,
   showClearButton,
+  endAdornment,
 }: GoogleSearchBoxProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -179,6 +181,7 @@ export function GoogleSearchBox({
       onOpenChange={onOpenChange}
       showAiModeButton={finalShowAiModeButton}
       showClearButton={finalShowClearButton}
+      endAdornment={endAdornment}
       darkFlatWhite={darkFlatWhite}
       compact={compact}
       value={value}
