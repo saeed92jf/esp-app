@@ -247,12 +247,13 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent
         className={cn(
-          "w-[var(--radix-popover-trigger-width)] min-w-[200px] max-w-[calc(100vw-24px)] p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-lg data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",
+          "w-max p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-lg data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",
           popoverClassName
         )}
         style={{
-          width: "max(var(--radix-popover-trigger-width), 200px)",
-          maxWidth: "calc(100vw - 24px)",
+          minWidth: "max(var(--radix-popover-trigger-width), 220px)",
+          maxWidth:
+            "min(calc(100vw - 24px), var(--radix-popover-content-available-width, calc(100vw - 24px)), 540px)",
         }}
         align={align}
         sideOffset={sideOffset ?? 4}
@@ -288,7 +289,7 @@ export function Combobox({
                   className="group rtl:text-right w-full flex items-center gap-2 px-2.5 py-1.5 cursor-pointer text-primary font-medium border-b border-border/30 mb-1"
                 >
                   <Plus className="size-3.5 shrink-0" />
-                  <span className="truncate">{t("create", { value: trimmedSearch })}</span>
+                  <span className="leading-snug break-words">{t("create", { value: trimmedSearch })}</span>
                 </CommandItem>
               </CommandGroup>
             )}
@@ -317,13 +318,17 @@ export function Combobox({
                       opt.disabled && "opacity-40 cursor-not-allowed pointer-events-none"
                     )}
                   >
-                    <div className="flex-1 flex items-center gap-2 rtl:text-right min-w-0">
-                      {opt.icon && <span className="shrink-0 flex items-center justify-center">{opt.icon}</span>}
-                      <span className="truncate">{opt.label}</span>
+                    <div className="flex-1 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 rtl:text-right min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {opt.icon && (
+                          <span className="shrink-0 flex items-center justify-center">{opt.icon}</span>
+                        )}
+                        <span className="leading-snug break-words">{opt.label}</span>
+                      </div>
                       {opt.hint && (
                         <span
                           className={cn(
-                            "ms-auto shrink-0 select-none rounded-md px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-tight transition-none",
+                            "shrink-0 max-w-full select-none rounded-md px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-tight transition-none",
                             isActive
                               ? "bg-blue-600/15 text-blue-700 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-400/20 dark:text-blue-200 dark:ring-blue-400/25"
                               : "bg-black/[0.06] text-foreground/70 ring-1 ring-inset ring-black/[0.06] dark:bg-white/[0.08] dark:text-foreground/75 dark:ring-white/[0.08]",

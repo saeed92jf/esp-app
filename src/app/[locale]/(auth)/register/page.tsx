@@ -84,7 +84,7 @@ export default function RegisterPage() {
   const NextArrow = isFa ? ArrowLeft : ArrowRight;
 
   // Step 1: Credentials (Corporate Email, Password, Confirm Password)
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -366,6 +366,57 @@ export default function RegisterPage() {
     }
   };
 
+  const validateStep2 = (): string | null => {
+    const trimmedFa = fullNameFa.trim();
+    if (!trimmedFa) {
+      return isFa ? "نام و نام خانوادگی به فارسی الزامی است." : "Persian full name is required.";
+    }
+    if (
+      !PERSIAN_NAME_VALID_RE.test(trimmedFa) ||
+      !/[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC]/.test(trimmedFa)
+    ) {
+      return isFa
+        ? "نام و نام خانوادگی فارسی فقط باید شامل حروف فارسی باشد."
+        : "Persian full name must contain only Persian letters.";
+    }
+
+    const trimmedEn = fullNameEn.trim();
+    if (!trimmedEn) {
+      return isFa ? "نام و نام خانوادگی به انگلیسی الزامی است." : "English full name is required.";
+    }
+    if (!ENGLISH_NAME_VALID_RE.test(trimmedEn) || !/[a-zA-Z]/.test(trimmedEn)) {
+      return isFa
+        ? "نام و نام خانوادگی انگلیسی فقط باید شامل حروف انگلیسی باشد."
+        : "English full name must contain only English letters.";
+    }
+
+    const cleanMobile = normalizeDigits(mobile).trim();
+    if (!cleanMobile) {
+      return isFa ? "شماره موبایل الزامی است." : "Mobile number is required.";
+    }
+    if (!isValidInternationalPhone(cleanMobile, true)) {
+      return isFa
+        ? "شماره موبایل وارد شده برای کشور انتخابی معتبر نیست."
+        : "Invalid mobile number for the selected country.";
+    }
+    if (!joinDate) {
+      return isFa ? "تاریخ شروع به کار الزامی است." : "Join date is required.";
+    }
+
+    return null;
+  };
+
+  const handleGoToStep3 = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = validateStep2();
+    if (err) {
+      setFormError(err);
+      return;
+    }
+    setFormError(null);
+    setStep(3);
+  };
+
   const handleSubmitFinal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -377,52 +428,17 @@ export default function RegisterPage() {
       return;
     }
 
-    const trimmedFa = fullNameFa.trim();
-    if (!trimmedFa) {
-      setFormError(isFa ? "نام و نام خانوادگی به فارسی الزامی است." : "Persian full name is required.");
-      return;
-    }
-    if (
-      !PERSIAN_NAME_VALID_RE.test(trimmedFa) ||
-      !/[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06C0\u06CC]/.test(trimmedFa)
-    ) {
-      setFormError(
-        isFa
-          ? "نام و نام خانوادگی فارسی فقط باید شامل حروف فارسی باشد."
-          : "Persian full name must contain only Persian letters."
-      );
-      return;
-    }
-
-    const trimmedEn = fullNameEn.trim();
-    if (!trimmedEn) {
-      setFormError(isFa ? "نام و نام خانوادگی به انگلیسی الزامی است." : "English full name is required.");
-      return;
-    }
-    if (!ENGLISH_NAME_VALID_RE.test(trimmedEn) || !/[a-zA-Z]/.test(trimmedEn)) {
-      setFormError(
-        isFa
-          ? "نام و نام خانوادگی انگلیسی فقط باید شامل حروف انگلیسی باشد."
-          : "English full name must contain only English letters."
-      );
+    const step2Err = validateStep2();
+    if (step2Err) {
+      setFormError(step2Err);
+      setStep(2);
       return;
     }
 
     const cleanMobile = normalizeDigits(mobile).trim();
-    if (!cleanMobile) {
-      setFormError(isFa ? "شماره موبایل الزامی است." : "Mobile number is required.");
-      return;
-    }
-    if (!isValidInternationalPhone(cleanMobile, true)) {
-      setFormError(
-        isFa
-          ? "شماره موبایل وارد شده برای کشور انتخابی معتبر نیست."
-          : "Invalid mobile number for the selected country."
-      );
-      return;
-    }
     if (!joinDate) {
       setFormError(isFa ? "تاریخ شروع به کار الزامی است." : "Join date is required.");
+      setStep(2);
       return;
     }
 
@@ -482,7 +498,9 @@ export default function RegisterPage() {
         className={cn(
           "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-4 sm:p-5 shrink-0 transition-all relative overflow-hidden my-auto font-sans",
           step === 2 && !isSuccess
-            ? "max-w-[680px]"
+            ? "max-w-[640px]"
+            : step === 3 && !isSuccess
+            ? "max-w-[520px]"
             : isSuccess
             ? "max-w-[475px]"
             : "max-w-[495px]"
@@ -519,10 +537,44 @@ export default function RegisterPage() {
                   ? isFa
                     ? "ایمیل شرکتی و رمز عبور حساب خود را تعیین کنید."
                     : "Enter your corporate email and set your account password."
+                  : step === 2
+                  ? isFa
+                    ? "اطلاعات پایه و هویتی خود را وارد کنید."
+                    : "Enter your basic personal and identity details."
                   : isFa
-                  ? "اطلاعات پایه هویتی و سازمانی خود را تکمیل کنید."
-                  : "Complete your basic identity and organizational details."}
+                  ? "اطلاعات سازمانی و محل خدمت خود را مشخص کنید."
+                  : "Specify your organizational department, role, and location."}
               </CardDescription>
+              {/* 3 minimal step dots directly below title/subtitle */}
+              <div
+                className="flex items-center justify-center gap-2 pt-1.5"
+                aria-label={isFa ? `مرحله ${step} از ۳` : `Step ${step} of 3`}
+              >
+                {[1, 2, 3].map((s) => {
+                  const isActive = step === s;
+                  const isCompleted = step > s;
+                  return (
+                    <span
+                      key={s}
+                      className={cn(
+                        "relative inline-flex items-center justify-center rounded-full transition-all duration-200",
+                        isActive
+                          ? "size-2 bg-primary"
+                          : isCompleted
+                          ? "size-1.5 bg-primary/60"
+                          : "size-1.5 bg-muted-foreground/25 dark:bg-muted-foreground/30"
+                      )}
+                    >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -inset-1 rounded-full bg-primary/30 animate-pulse motion-reduce:animate-none"
+                        />
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           </CardHeader>
         )}
@@ -805,47 +857,34 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                <Button
-                  type="submit"
-                  disabled={isCheckingContinue}
-                  className="w-full h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {isCheckingContinue ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      <span>{isFa ? "در حال بررسی ایمیل..." : "Verifying email..."}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{isFa ? "ادامه: تکمیل اطلاعات پایه" : "Continue: Basic Details"}</span>
-                      <NextArrow className="size-4" />
-                    </>
-                  )}
-                </Button>
-
-                {/* Bottom Links */}
-                <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs gap-2">
-                  <Link
-                    href="/"
-                    className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 font-medium"
+                <div className="pt-3">
+                  <Button
+                    type="submit"
+                    disabled={isCheckingContinue}
+                    className="w-full h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
                   >
-                    <BackArrow className="size-3.5" /> {t("backToHome")}
-                  </Link>
-                  <div>
-                    <span className="text-muted-foreground">{t("haveAccount")}</span>{" "}
-                    <Link href="/login" className="font-semibold text-primary hover:underline">
-                      {t("login")}
-                    </Link>
-                  </div>
+                    {isCheckingContinue ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        <span>{isFa ? "در حال بررسی ایمیل..." : "Verifying email..."}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{isFa ? "ادامه: اطلاعات پایه" : "Continue: Basic Identity"}</span>
+                        <NextArrow className="size-4" />
+                      </>
+                    )}
+                  </Button>
                 </div>
               </motion.form>
-            ) : (
+            ) : step === 2 ? (
               <motion.form
                 key="register-step-2"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                onSubmit={handleSubmitFinal}
+                noValidate
+                onSubmit={handleGoToStep3}
                 className="space-y-3"
               >
                 <div className="space-y-3">
@@ -986,62 +1025,106 @@ export default function RegisterPage() {
                       />
                     </div>
                   </div>
+                </div>
 
-                  {/* Row 4: Organizational Role & Location */}
-                  <div className="pt-2.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
-                        <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
-                      </Label>
-                      <Combobox
-                        options={getOrganizationDepartmentOptions(isFa)}
-                        value={department}
-                        onChange={(val) => {
-                          setDepartment(val);
-                          const roles = getOrganizationRoleOptions(val, isFa);
-                          if (roles.length > 0 && !roles.some((r) => r.value === jobTitle)) {
-                            setJobTitle(roles[0].value);
-                          }
-                        }}
-                        allowClear={false}
-                        size="sm"
-                        disabled={isSubmitting}
-                        triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                      />
-                    </div>
+                {formError &&
+                  !(
+                    (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
+                    emailCheck.message === formError
+                  ) && (
+                  <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
+                    <AlertCircle className="size-4 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
 
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
-                        <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
-                      </Label>
-                      <Combobox
-                        options={getOrganizationRoleOptions(department, isFa)}
-                        value={jobTitle}
-                        onChange={(val) => setJobTitle(val)}
-                        allowClear={false}
-                        size="sm"
-                        disabled={isSubmitting}
-                        triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                      />
-                    </div>
+                <div className="flex items-center gap-2.5 pt-2.5 mt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setFormError(null);
+                      setStep(1);
+                    }}
+                    disabled={isSubmitting}
+                    className="h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                  >
+                    <BackArrow className="size-3.5" />
+                    <span>{isFa ? "مرحله قبل" : "Back"}</span>
+                  </Button>
 
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
-                        <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
-                      </Label>
-                      <Combobox
-                        options={toComboboxOptions(ESP_LOCATIONS, isFa)}
-                        value={normalizeWorkLocation(workLocation)}
-                        onChange={(val) => setWorkLocation(val)}
-                        allowClear={false}
-                        size="sm"
-                        disabled={isSubmitting}
-                        triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                      />
-                    </div>
+                  <Button
+                    type="submit"
+                    className="flex-1 h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <span>{isFa ? "ادامه: اطلاعات سازمانی" : "Continue: Organization"}</span>
+                    <NextArrow className="size-4" />
+                  </Button>
+                </div>
+              </motion.form>
+            ) : (
+              <motion.form
+                key="register-step-3"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                noValidate
+                onSubmit={handleSubmitFinal}
+                className="space-y-3"
+              >
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                      <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={getOrganizationDepartmentOptions(isFa)}
+                      value={department}
+                      onChange={(val) => {
+                        setDepartment(val);
+                        const roles = getOrganizationRoleOptions(val, isFa);
+                        if (roles.length > 0 && !roles.some((r) => r.value === jobTitle)) {
+                          setJobTitle(roles[0].value);
+                        }
+                      }}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                      <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={getOrganizationRoleOptions(department, isFa)}
+                      value={jobTitle}
+                      onChange={(val) => setJobTitle(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                      <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
+                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                    </Label>
+                    <Combobox
+                      options={toComboboxOptions(ESP_LOCATIONS, isFa)}
+                      value={normalizeWorkLocation(workLocation)}
+                      onChange={(val) => setWorkLocation(val)}
+                      allowClear={false}
+                      size="sm"
+                      disabled={isSubmitting}
+                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                    />
                   </div>
                 </div>
 
@@ -1056,13 +1139,13 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-2.5 pt-0.5">
+                <div className="flex items-center gap-2.5 pt-2.5 mt-1">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => {
                       setFormError(null);
-                      setStep(1);
+                      setStep(2);
                     }}
                     disabled={isSubmitting}
                     className="h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
@@ -1091,6 +1174,23 @@ export default function RegisterPage() {
               </motion.form>
             )}
           </AnimatePresence>
+
+          {!isSuccess && (
+            <div className="pt-2.5 mt-4 border-t border-border/40 flex items-center justify-between text-xs gap-2">
+              <Link
+                href="/"
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 font-medium"
+              >
+                <BackArrow className="size-3.5" /> {t("backToHome")}
+              </Link>
+              <div>
+                <span className="text-muted-foreground">{t("haveAccount")}</span>{" "}
+                <Link href="/login" className="font-semibold text-primary hover:underline">
+                  {t("login")}
+                </Link>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </AuthCardStage>
