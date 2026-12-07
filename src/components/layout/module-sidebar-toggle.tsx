@@ -174,7 +174,7 @@ export function getModuleSidebarItemClass(
   extraClassName?: string
 ) {
   return cn(
-    "group relative z-10 flex items-center h-[42px] rounded-full outline-none cursor-pointer select-none transition-[width,color,background-color,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
+    "group relative z-10 flex items-center h-[42px] rounded-full outline-none cursor-pointer select-none transition-[width,color,background-color,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0",
     isOpen ? "w-full" : "w-[42px]",
     isActive
       ? "bg-transparent text-white border border-transparent hover:bg-transparent hover:text-white"
@@ -371,6 +371,7 @@ export function ModuleSidebarNav({
       animUntil: animUntilRef.current || undefined,
     });
 
+    let resizeRaf: number | null = null;
     const syncOnResize = () => {
       const updated = measureActive();
       if (!updated) return;
@@ -391,11 +392,22 @@ export function ModuleSidebarNav({
       });
     };
 
-    const observer = new ResizeObserver(syncOnResize);
+    const scheduleSyncOnResize = () => {
+      if (resizeRaf !== null) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = null;
+        syncOnResize();
+      });
+    };
+
+    const observer = new ResizeObserver(scheduleSyncOnResize);
     observer.observe(navEl);
     observer.observe(next.el);
 
     return () => {
+      if (resizeRaf !== null) {
+        window.cancelAnimationFrame(resizeRaf);
+      }
       observer.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -426,7 +438,7 @@ export function ModuleSidebarNav({
   const navClasses = className
     ? cn("relative", className)
     : cn(
-        "relative flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-all duration-300",
+        "relative flex flex-col gap-2.5 w-full ps-[5px] sm:ps-[11px] items-start transition-[padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
         isOpen ? "pe-3 sm:pe-4" : "pe-[5px] sm:pe-[11px]"
       );
 

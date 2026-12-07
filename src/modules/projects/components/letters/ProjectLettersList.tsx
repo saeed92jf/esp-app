@@ -70,8 +70,14 @@ export function ProjectLettersList({
   const locale = useLocale();
   const isRtl = locale === "fa";
 
-  const [letters, setLetters] = useState<ProjectLetter[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [letters, setLetters] = useState<ProjectLetter[]>(() => {
+    if (scopedProjectId) return [];
+    return projectLettersService.getCachedLetters({ projectId: scopedProjectId }) || [];
+  });
+  const [isLoading, setIsLoading] = useState(() => {
+    if (scopedProjectId) return true;
+    return !projectLettersService.getCachedLetters({ projectId: scopedProjectId });
+  });
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -82,22 +88,28 @@ export function ProjectLettersList({
   const [reviewLetter, setReviewLetter] = useState<ProjectLetter | null>(null);
   const [detailsLetter, setDetailsLetter] = useState<ProjectLetter | null>(null);
 
-  const fetchLetters = useCallback(async () => {
-    setIsLoading(true);
+  const fetchLetters = useCallback(async (forceRefresh = false) => {
+    const queryParams = {
+      status: statusFilter !== "all" ? statusFilter : undefined,
+      projectId: selectedProjectFilter !== "all" ? selectedProjectFilter : undefined,
+      search: searchQuery.trim() || undefined,
+    };
+    const hasCached = !scopedProjectId && Boolean(projectLettersService.getCachedLetters(queryParams));
+    if (!forceRefresh && !hasCached) {
+      setIsLoading(true);
+    }
     try {
       if (scopedProjectId) {
         const data = await projectLettersService.getProjectLetters(scopedProjectId);
         setLetters(data);
       } else {
-        const data = await projectLettersService.getLetters({
-          status: statusFilter !== "all" ? statusFilter : undefined,
-          projectId: selectedProjectFilter !== "all" ? selectedProjectFilter : undefined,
-          search: searchQuery.trim() || undefined,
-        });
+        const data = await projectLettersService.getLetters(queryParams, forceRefresh);
         setLetters(data);
       }
     } catch (err: any) {
-      toast.error(err?.message || "Failed to load letters");
+      if (!hasCached) {
+        toast.error(err?.message || "Failed to load letters");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +121,7 @@ export function ProjectLettersList({
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await fetchLetters();
+    await fetchLetters(true);
     setIsRefreshing(false);
   };
 

@@ -1,11 +1,10 @@
 // src/modules/projects/components/projects-page-container.tsx
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { motion, AnimatePresence } from "motion/react";
 import {
   PlusCircle,
   RefreshCw,
@@ -32,6 +31,7 @@ import { ProjectCreateWizard } from "./simplified/ProjectCreateWizard";
 import { ProjectDetailView } from "./simplified/ProjectDetailView";
 import { ProjectLettersList } from "./letters/ProjectLettersList";
 import { PROJECTS_SIDE_NAV_ITEMS, type ProjectNavKey } from "../config/projects-nav";
+import { useProjectsShell } from "./projects-shell";
 
 type ProjectTab = ProjectNavKey;
 
@@ -79,6 +79,38 @@ export function ProjectsPageContainer({
   const [selectedProject, setSelectedProject] = useState<SimplifiedProject | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const {
+    isInShell,
+    setProjectDetailOpen,
+    clearProjectDetailSeq,
+    setQueryTabOverride,
+  } = useProjectsShell();
+  const prevClearSeqRef = useRef(clearProjectDetailSeq);
+
+  useEffect(() => {
+    if (!isInShell) return;
+    setProjectDetailOpen(Boolean(selectedProject));
+    return () => {
+      setProjectDetailOpen(false);
+    };
+  }, [isInShell, selectedProject, setProjectDetailOpen]);
+
+  useEffect(() => {
+    if (!isInShell) return;
+    setQueryTabOverride(activeTab !== "roadmap" ? activeTab : null);
+    return () => {
+      setQueryTabOverride(null);
+    };
+  }, [isInShell, activeTab, setQueryTabOverride]);
+
+  useEffect(() => {
+    if (!isInShell) return;
+    if (clearProjectDetailSeq !== prevClearSeqRef.current) {
+      prevClearSeqRef.current = clearProjectDetailSeq;
+      setSelectedProject(null);
+    }
+  }, [isInShell, clearProjectDetailSeq]);
+
+  const {
     activeKey: displayTab,
     isNavigating,
     handleLinkClick,
@@ -124,7 +156,7 @@ export function ProjectsPageContainer({
   const handleProjectCreated = (newProject: SimplifiedProject) => {
     setProjects((prev) => [newProject, ...prev]);
     setSelectedProject(newProject);
-    router.push("/projects");
+    router.push("/projects", { scroll: false });
   };
 
   const handleProjectUpdated = (updatedProject: SimplifiedProject) => {
@@ -142,6 +174,128 @@ export function ProjectsPageContainer({
   };
 
   const navItems = PROJECTS_SIDE_NAV_ITEMS;
+
+  const contentInner = (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 flex-1 animate-in fade-in duration-150">
+      {/* Header Action / Summary Toolbar */}
+      {!selectedProject && (
+        <div className="mb-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-2.5">
+                <span>
+                  {activeTab === "create"
+                    ? isRtl ? "ساخت پروژه جدید" : "Create New Project"
+                    : activeTab === "letters"
+                    ? isRtl ? "مکاتبات و تایید نامه‌ها" : "Project Letters & Approvals"
+                    : isRtl ? "پروژه‌های اخیر" : "Recent Projects"}
+                </span>
+                {isAdmin && (
+                  <Badge variant="outline" className="text-xs border-primary/30 text-primary font-semibold">
+                    {isRtl ? "پنل مدیریت" : "Admin Panel"}
+                  </Badge>
+                )}
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                {activeTab === "create"
+                  ? isRtl
+                    ? "فرم ساده ثبت و تعریف پروژه جدید همراه با زمان‌بندی و مستندات"
+                    : "Simple project wizard with schedule breakdown and document uploads"
+                  : activeTab === "letters"
+                  ? isRtl
+                    ? "کارتابل بارگذاری نامه‌ها توسط بخش اداری، بررسی، کامنت و تایید/رد توسط مدیر پروژه، و ثبت ارسال"
+                    : "Correspondence management: office drafts, manager review/comments, and dispatch tracking"
+                  : isRtl
+                  ? "رصد پیشرفت پروژه‌های اخیر، وضعیت فازهای مهندسی و ساخت، و کانبان اجرا"
+                  : "Track recent projects progress, engineering DFA, fabrication, and deliverable status"}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRefresh}
+                disabled={isRefreshing || isLoading}
+                className="rounded-xl gap-2 text-xs h-9 cursor-pointer"
+              >
+                <RefreshCw className={cn("size-3.5", (isRefreshing || isLoading) && "animate-spin")} />
+                <span>{isRtl ? "به‌روزرسانی" : "Refresh"}</span>
+              </Button>
+
+              {activeTab !== "create" && (
+                <Button
+                  asChild
+                  size="sm"
+                  className="rounded-xl gap-1.5 text-xs h-9 font-bold bg-primary text-white shadow-xs cursor-pointer"
+                >
+                  <Link href="/projects/new" scroll={false} onClick={() => setSelectedProject(null)}>
+                    <PlusCircle className="size-4" />
+                    <span>{isRtl ? "پروژه جدید" : "New Project"}</span>
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loading state */}
+      {isLoading && !isRefreshing && (
+        <div className="py-24 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+          <RefreshCw className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium">{isRtl ? "در حال دریافت اطلاعات پروژه‌ها..." : "Loading projects..."}</p>
+        </div>
+      )}
+
+      {/* Error state */}
+      {!isLoading && error && (
+        <div className="p-6 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-3 my-4">
+          <AlertCircle className="size-5 shrink-0" />
+          <div className="flex-1 text-sm font-semibold">{error}</div>
+          <Button variant="outline" size="sm" onClick={() => fetchProjects()} className="rounded-xl">
+            {isRtl ? "تلاش مجدد" : "Retry"}
+          </Button>
+        </div>
+      )}
+
+      {/* Main Views */}
+      {!isLoading && !error && (
+        <div>
+          {selectedProject ? (
+            <ProjectDetailView
+              project={selectedProject}
+              isAdmin={isAdmin}
+              onProjectUpdated={handleProjectUpdated}
+              onProjectDeleted={handleProjectDeleted}
+              onBack={() => setSelectedProject(null)}
+            />
+          ) : activeTab === "create" ? (
+            <ProjectCreateWizard
+              currentUser={user || ({} as any)}
+              onProjectCreated={handleProjectCreated}
+              onCancel={() => router.push("/projects", { scroll: false })}
+            />
+          ) : activeTab === "letters" ? (
+            <ProjectLettersList
+              projects={projects}
+              onLettersChange={fetchProjects}
+            />
+          ) : (
+            <ProjectRoadmapView
+              projects={projects}
+              onSelectProject={(proj) => setSelectedProject(proj)}
+              onCreateNewClick={() => router.push("/projects/new", { scroll: false })}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (isInShell) {
+    return contentInner;
+  }
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -167,7 +321,7 @@ export function ProjectsPageContainer({
         {/* ── 2. Unified Collapsible Sidebar Navigation ── */}
         <aside
           className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
               ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -190,6 +344,7 @@ export function ProjectsPageContainer({
                   <Link
                     key={item.id}
                     href={item.href}
+                    scroll={false}
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
@@ -197,7 +352,7 @@ export function ProjectsPageContainer({
                       handleLinkClick(
                         e,
                         item.id,
-                        () => router.push(item.href),
+                        () => router.push(item.href, { scroll: false }),
                         () => {
                           setSelectedProject(null);
                           if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -222,7 +377,7 @@ export function ProjectsPageContainer({
                     {/* Smooth horizontal expansion label */}
                     <span
                       className={cn(
-                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
                         isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
                         sidebarOpen
                           ? "opacity-100 max-w-[170px] pe-3 ps-1"
@@ -252,125 +407,13 @@ export function ProjectsPageContainer({
         </aside>
 
         {/* ── 3. Main Content Area ── */}
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-6 max-w-7xl mx-auto">
+        <main className="flex-1 bg-transparent w-full relative z-10 flex flex-col">
           {isNavigating ? (
-            <ModuleContentSkeleton />
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-6">
+              <ModuleContentSkeleton />
+            </div>
           ) : (
-            <>
-              {/* Header Action / Summary Toolbar */}
-          {!selectedProject && (
-            <div className="mb-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-2.5">
-                    <span>
-                      {activeTab === "create"
-                        ? isRtl ? "ساخت پروژه جدید" : "Create New Project"
-                        : activeTab === "letters"
-                        ? isRtl ? "مکاتبات و تایید نامه‌ها" : "Project Letters & Approvals"
-                        : isRtl ? "پروژه‌های اخیر" : "Recent Projects"}
-                    </span>
-                    {isAdmin && (
-                      <Badge variant="outline" className="text-xs border-primary/30 text-primary font-semibold">
-                        {isRtl ? "پنل مدیریت" : "Admin Panel"}
-                      </Badge>
-                    )}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    {activeTab === "create"
-                      ? isRtl
-                        ? "فرم ساده ثبت و تعریف پروژه جدید همراه با زمان‌بندی و مستندات"
-                        : "Simple project wizard with schedule breakdown and document uploads"
-                      : activeTab === "letters"
-                      ? isRtl
-                        ? "کارتابل بارگذاری نامه‌ها توسط بخش اداری، بررسی، کامنت و تایید/رد توسط مدیر پروژه، و ثبت ارسال"
-                        : "Correspondence management: office drafts, manager review/comments, and dispatch tracking"
-                      : isRtl
-                      ? "رصد پیشرفت پروژه‌های اخیر، وضعیت فازهای مهندسی و ساخت، و کانبان اجرا"
-                      : "Track recent projects progress, engineering DFA, fabrication, and deliverable status"}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleRefresh}
-                    disabled={isRefreshing || isLoading}
-                    className="rounded-xl gap-2 text-xs h-9 cursor-pointer"
-                  >
-                    <RefreshCw className={cn("size-3.5", (isRefreshing || isLoading) && "animate-spin")} />
-                    <span>{isRtl ? "به‌روزرسانی" : "Refresh"}</span>
-                  </Button>
-
-                  {activeTab !== "create" && (
-                    <Button
-                      asChild
-                      size="sm"
-                      className="rounded-xl gap-1.5 text-xs h-9 font-bold bg-primary text-white shadow-xs cursor-pointer"
-                    >
-                      <Link href="/projects/new" onClick={() => setSelectedProject(null)}>
-                        <PlusCircle className="size-4" />
-                        <span>{isRtl ? "پروژه جدید" : "New Project"}</span>
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Loading state */}
-          {isLoading && !isRefreshing && (
-            <div className="py-24 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <RefreshCw className="size-8 animate-spin text-primary" />
-              <p className="text-sm font-medium">{isRtl ? "در حال دریافت اطلاعات پروژه‌ها..." : "Loading projects..."}</p>
-            </div>
-          )}
-
-          {/* Error state */}
-          {!isLoading && error && (
-            <div className="p-6 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-3 my-4">
-              <AlertCircle className="size-5 shrink-0" />
-              <div className="flex-1 text-sm font-semibold">{error}</div>
-              <Button variant="outline" size="sm" onClick={() => fetchProjects()} className="rounded-xl">
-                {isRtl ? "تلاش مجدد" : "Retry"}
-              </Button>
-            </div>
-          )}
-
-          {/* Main Views */}
-          {!isLoading && !error && (
-            <div>
-              {selectedProject ? (
-                <ProjectDetailView
-                  project={selectedProject}
-                  isAdmin={isAdmin}
-                  onProjectUpdated={handleProjectUpdated}
-                  onProjectDeleted={handleProjectDeleted}
-                  onBack={() => setSelectedProject(null)}
-                />
-              ) : activeTab === "create" ? (
-                <ProjectCreateWizard
-                  currentUser={user || ({} as any)}
-                  onProjectCreated={handleProjectCreated}
-                  onCancel={() => router.push("/projects")}
-                />
-              ) : activeTab === "letters" ? (
-                <ProjectLettersList
-                  projects={projects}
-                  onLettersChange={fetchProjects}
-                />
-              ) : (
-                <ProjectRoadmapView
-                  projects={projects}
-                  onSelectProject={(proj) => setSelectedProject(proj)}
-                  onCreateNewClick={() => router.push("/projects/new")}
-                />
-              )}
-            </div>
-          )}
-            </>
+            contentInner
           )}
         </main>
       </div>

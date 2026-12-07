@@ -51,6 +51,7 @@ import { cn } from "@/lib/utils";
 import { resolveEndUserLogo } from "../utils/end-user-logo";
 import { parseRemarkBlocks } from "../utils/format-remark";
 import { PROJECTS_SIDE_NAV_ITEMS, type ProjectNavKey } from "../config/projects-nav";
+import { useProjectsShell } from "./projects-shell";
 
 const PRODUCTION_BADGE_PALETTE = [
   "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
@@ -106,6 +107,42 @@ interface ExperienceApiResponse {
   filteredCount: number;
   hasMore: boolean;
   projects: EspProjectRecord[];
+}
+
+// Short-lived cache for instant, stutter-free tab revisits to ESP All Projects
+let cachedDefaultExperience: { data: ExperienceApiResponse; timestamp: number } | null = null;
+const EXP_CACHE_TTL_MS = 60_000;
+
+function computeSelectableFieldNames(
+  fields: EspFieldDef[],
+  fieldCountsMap: Record<string, number>
+): string[] {
+  const counts = new Map<string, number>(Object.entries(fieldCountsMap));
+  const hasCounts = counts.size > 0;
+  const isNonZero = (name: string) => !hasCounts || (counts.get(name) || 0) > 0;
+  const fieldByName = new Map(fields.map((f) => [f.name.toLowerCase(), f]));
+  const assigned = new Set<string>();
+  const names: string[] = [];
+  for (const g of FIELD_GROUPS) {
+    for (const fn of g.fieldNames) {
+      const match = fieldByName.get(fn.toLowerCase());
+      if (match) {
+        assigned.add(match.name.toLowerCase());
+        if (isNonZero(match.name)) names.push(match.name);
+      }
+    }
+  }
+  for (const f of fields) {
+    if (
+      !assigned.has(f.name.toLowerCase()) &&
+      f.name &&
+      f.name.toUpperCase() !== "NA" &&
+      isNonZero(f.name)
+    ) {
+      names.push(f.name);
+    }
+  }
+  return names;
 }
 
 interface FieldGroupDef {
@@ -265,6 +302,7 @@ export function EspExperienceView() {
   const isRtl = locale === "fa";
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { isInShell } = useProjectsShell();
 
   const sideNavItems = PROJECTS_SIDE_NAV_ITEMS;
   const {
@@ -273,21 +311,34 @@ export function EspExperienceView() {
     handleLinkClick,
   } = useModuleRouteTransition<ProjectNavKey>("all");
 
-  const [loading, setLoading] = useState(true);
+  const initialCache = cachedDefaultExperience?.data ?? null;
+  const [loading, setLoading] = useState(() => !initialCache);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [fields, setFields] = useState<EspFieldDef[]>([]);
-  const [headers, setHeaders] = useState<string[]>([]);
-  const [fieldCountsMap, setFieldCountsMap] = useState<Record<string, number>>({});
-  const [uniqueOrientations, setUniqueOrientations] = useState<string[]>([]);
-  const [uniqueProductions, setUniqueProductions] = useState<string[]>([]);
-  const [projects, setProjects] = useState<EspProjectRecord[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [filteredCount, setFilteredCount] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
+  const [fields, setFields] = useState<EspFieldDef[]>(() => initialCache?.fields ?? []);
+  const [headers, setHeaders] = useState<string[]>(() => initialCache?.headers ?? []);
+  const [fieldCountsMap, setFieldCountsMap] = useState<Record<string, number>>(
+    () => initialCache?.fieldCounts ?? {}
+  );
+  const [uniqueOrientations, setUniqueOrientations] = useState<string[]>(
+    () => initialCache?.uniqueOrientations ?? []
+  );
+  const [uniqueProductions, setUniqueProductions] = useState<string[]>(
+    () => initialCache?.uniqueProductions ?? []
+  );
+  const [projects, setProjects] = useState<EspProjectRecord[]>(() => initialCache?.projects ?? []);
+  const [totalCount, setTotalCount] = useState(() => initialCache?.totalCount ?? 0);
+  const [filteredCount, setFilteredCount] = useState(() => initialCache?.filteredCount ?? 0);
+  const [hasMore, setHasMore] = useState(() => Boolean(initialCache?.hasMore));
 
   // Field Activity selection & single-open accordion state
-  const [selectedFields, setSelectedFields] = useState<Set<string>>(new Set());
-  const didInitAllFieldsRef = useRef(false);
+  const [selectedFields, setSelectedFields] = useState<Set<string>>(() => {
+    if (!initialCache?.fields?.length) return new Set();
+    return new Set(
+      computeSelectableFieldNames(initialCache.fields, initialCache.fieldCounts ?? {})
+    );
+  });
+  const didInitAllFieldsRef = useRef(Boolean(initialCache?.fields?.length));
+  const hasLoadedMetaRef = useRef(Boolean(initialCache?.fields?.length));
   const [openGroupId, setOpenGroupId] = useState<string | null>("mass_transfer");
 
   // Vessel Diameter / Tolerance filter
@@ -401,37 +452,75 @@ export function EspExperienceView() {
     allSelectableFieldNames.every((name) => selectedFields.has(name));
   const isSomeFieldsChecked = selectedFields.size > 0 && !isAllFieldsChecked;
 
+  const filterKey = useMemo(() => {
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (selectedFields.size > 0 && !isAllFieldsChecked) {
+      params.set("fields", Array.from(selectedFields).join(","));
+    }
+    if (diameterTarget.trim()) params.set("diameter", diameterTarget.trim());
+    if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
+    if (columnFilters.length > 0) params.set("colFilters", JSON.stringify(columnFilters));
+    return params.toString();
+  }, [searchQuery, selectedFields, isAllFieldsChecked, diameterTarget, diameterTolerance, columnFilters]);
+
   const buildQueryParams = useCallback(
     (offset: number, limit: number, includeMeta: boolean) => {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams(filterKey);
       params.set("offset", String(offset));
       params.set("limit", String(limit));
       params.set("meta", includeMeta ? "1" : "0");
-      if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      if (selectedFields.size > 0 && !isAllFieldsChecked) {
-        params.set("fields", Array.from(selectedFields).join(","));
-      }
-      if (diameterTarget.trim()) params.set("diameter", diameterTarget.trim());
-      if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
-      if (columnFilters.length > 0) params.set("colFilters", JSON.stringify(columnFilters));
       return params.toString();
     },
-    [searchQuery, selectedFields, isAllFieldsChecked, diameterTarget, diameterTolerance, columnFilters]
+    [filterKey]
   );
 
-  // Server-side search, filter & initial 200-row pagination (seamless infinite virtualization)
+  // Server-side search, filter & initial 200-row pagination (single-flight, zero redundant re-fetches)
+  const prevFilterKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const controller = new AbortController();
-    const needMeta = fields.length === 0;
-    setLoading(true);
+    const isInitialRun = prevFilterKeyRef.current === null;
+    prevFilterKeyRef.current = filterKey;
 
+    if (
+      filterKey === "" &&
+      cachedDefaultExperience &&
+      Date.now() - cachedDefaultExperience.timestamp < EXP_CACHE_TTL_MS &&
+      hasLoadedMetaRef.current
+    ) {
+      if (isInitialRun) {
+        return;
+      }
+      const d = cachedDefaultExperience.data;
+      setProjects(d.projects || []);
+      setTotalCount(d.totalCount ?? 0);
+      setFilteredCount(d.filteredCount ?? 0);
+      setHasMore(Boolean(d.hasMore));
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const needMeta = !hasLoadedMetaRef.current;
+    if (!isInitialRun || !cachedDefaultExperience) {
+      setLoading(true);
+    }
+
+    const delayMs = isInitialRun ? 0 : 120;
     const timer = setTimeout(() => {
-      fetch(`/api/projects/experience?${buildQueryParams(0, 200, needMeta)}`, {
+      const query = new URLSearchParams(filterKey);
+      query.set("offset", "0");
+      query.set("limit", "200");
+      query.set("meta", needMeta ? "1" : "0");
+
+      fetch(`/api/projects/experience?${query.toString()}`, {
         signal: controller.signal,
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
         .then((d: ExperienceApiResponse) => {
-          if (d.fields) setFields(d.fields);
+          if (d.fields) {
+            hasLoadedMetaRef.current = true;
+            setFields(d.fields);
+          }
           if (d.headers) setHeaders(d.headers);
           if (d.fieldCounts) setFieldCountsMap(d.fieldCounts);
           if (d.uniqueOrientations) setUniqueOrientations(d.uniqueOrientations);
@@ -440,25 +529,40 @@ export function EspExperienceView() {
           setTotalCount(d.totalCount ?? 0);
           setFilteredCount(d.filteredCount ?? 0);
           setHasMore(Boolean(d.hasMore));
+          if (filterKey === "" && (d.fields || cachedDefaultExperience?.data.fields)) {
+            cachedDefaultExperience = {
+              data: {
+                ...d,
+                fields: d.fields ?? cachedDefaultExperience?.data.fields,
+                headers: d.headers ?? cachedDefaultExperience?.data.headers,
+                fieldCounts: d.fieldCounts ?? cachedDefaultExperience?.data.fieldCounts,
+                uniqueOrientations:
+                  d.uniqueOrientations ?? cachedDefaultExperience?.data.uniqueOrientations,
+                uniqueProductions:
+                  d.uniqueProductions ?? cachedDefaultExperience?.data.uniqueProductions,
+              },
+              timestamp: Date.now(),
+            };
+          }
         })
         .catch((err) => {
           if (err?.name === "AbortError") return;
           toast.error(
             isRtl
               ? "خطا در بارگذاری اطلاعات سوابق پروژه"
-              : "Failed to load ESP Project Experience data"
+              : "Failed to load ESP All Projects data"
           );
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
         });
-    }, 120);
+    }, delayMs);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [buildQueryParams, fields.length, isRtl]);
+  }, [filterKey, isRtl]);
 
   const handleLoadMore = useCallback(() => {
     if (loadingMore || !hasMore) return;
@@ -693,182 +797,78 @@ export function EspExperienceView() {
     toast.success(isRtl ? "لیست سوابق در کلیپ‌بورد کپی شد" : "Experience list copied to clipboard");
   }, [selectedRows, filteredProjects, isRtl]);
 
-  return (
-    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
-      <AppHeader
-        tag="ESP Projects"
-        onToggleMenu={() => setSidebarOpen((prev) => !prev)}
-        isMenuOpen={sidebarOpen}
-        logoHref="/"
-      />
-
-      <div className="flex flex-1 min-h-0 w-full relative lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-1.25rem)] lg:overflow-hidden">
-        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
-            onClick={() => setSidebarOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Collapsible Side Menu */}
-        <aside
-          className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-4",
-            "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
-            sidebarOpen
-              ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
-              : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
-          )}
-        >
-          <TooltipProvider>
-            <ModuleSidebarNav
-              navKey="projects"
-              activeKey={displaySideTab}
-              isOpen={sidebarOpen}
-            >
-              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
-              {sideNavItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = displaySideTab === item.id;
-                const label = isRtl ? item.labelFa : item.labelEn;
-
-                const btn = (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    data-sidebar-active={isActive ? "true" : undefined}
-                    onMouseEnter={() => router.prefetch(item.href)}
-                    onFocus={() => router.prefetch(item.href)}
-                    onClick={(e) =>
-                      handleLinkClick(
-                        e,
-                        item.id,
-                        () => router.push(item.href),
-                        () => {
-                          if (typeof window !== "undefined" && window.innerWidth < 768) {
-                            setSidebarOpen(false);
-                          }
-                        }
-                      )
-                    }
-                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
-                    aria-label={label}
-                  >
-                    <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
-                        className={cn(
-                          "size-5 shrink-0 transition-colors duration-150",
-                          isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
-                        )}
-                      />
-                    </div>
-                    <span
-                      className={cn(
-                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
-                        isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
-                        sidebarOpen
-                          ? "opacity-100 max-w-[165px] pe-3 ps-1"
-                          : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
-                      )}
-                    >
-                      {label}
-                    </span>
-                  </Link>
-                );
-
-                if (!sidebarOpen) {
-                  return (
-                    <Tooltip key={item.id}>
-                      <TooltipTrigger asChild>{btn}</TooltipTrigger>
-                      <TooltipContent side={isRtl ? "left" : "right"} className="text-xs font-medium">
-                        {label}
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                }
-                return btn;
-              })}
-            </ModuleSidebarNav>
-          </TooltipProvider>
-        </aside>
-
-        <main className="flex-1 min-w-0 min-h-0 w-full max-w-[1680px] mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5 lg:overflow-hidden">
-          {isNavigating ? (
-            <ModuleContentSkeleton />
-          ) : (
-            <>
-              {/* Compact Top Heading */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-card/85 border border-border/60 shadow-2xs shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20">
-                <Database className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
-                    {isRtl ? "همه پروژه‌های شرکت" : "ESP All Projects"}
-                  </h1>
-                  <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
-                    {isRtl
-                      ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} پروژه`
-                      : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Projects`}
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
+  const experienceWorkspace = (
+    <div className="flex flex-col flex-1 min-h-0 w-full max-w-[1680px] mx-auto px-3 sm:px-4 py-2.5 gap-2.5 lg:h-[calc(100dvh-var(--header-height)-var(--footer-height)-0.5rem)] lg:max-h-[calc(100dvh-var(--header-height)-var(--footer-height)-0.5rem)] lg:overflow-hidden animate-in fade-in duration-150">
+      {/* Compact Top Heading */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-card/85 border border-border/60 shadow-2xs shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/20">
+            <Database className="size-4" />
+          </div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              {/* Mode Switch: Essential (No Horizontal Scroll) vs Field Columns */}
-              <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={columnMode === "essential" ? "default" : "ghost"}
-                  onClick={() => setColumnMode("essential")}
-                  className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
-                >
-                  {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
-                </Button>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant={columnMode === "field" ? "default" : "ghost"}
-                  onClick={() => setColumnMode("field")}
-                  className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
-                >
-                  {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
-                </Button>
-              </div>
-
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={handleExportCsv}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <Download className="size-3.5 text-primary" />
-                <span>{isRtl ? "دریافت لیست سوابق" : "Take Experience List"}</span>
-              </Button>
-
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setSendModalOpen(true)}
-                className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
-              >
-                <Send className="size-3.5" />
-                <span>{isRtl ? "ارسال لیست سوابق" : "Send Experience List"}</span>
-              </Button>
+              <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
+                {isRtl ? "همه پروژه‌های شرکت" : "ESP All Projects"}
+              </h1>
+              <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
+                {isRtl
+                  ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} پروژه`
+                  : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Projects`}
+              </Badge>
             </div>
           </div>
+        </div>
 
-          {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-2.5 flex-1 min-h-0 lg:overflow-hidden">
-            {/* Left Pane: Field Activity Tree */}
-            <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 h-full max-h-[420px] lg:max-h-none">
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Mode Switch: Essential (No Horizontal Scroll) vs Field Columns */}
+          <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
+            <Button
+              type="button"
+              size="xs"
+              variant={columnMode === "essential" ? "default" : "ghost"}
+              onClick={() => setColumnMode("essential")}
+              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+            >
+              {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant={columnMode === "field" ? "default" : "ghost"}
+              onClick={() => setColumnMode("field")}
+              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+            >
+              {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
+            </Button>
+          </div>
+
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleExportCsv}
+            className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+          >
+            <Download className="size-3.5 text-primary" />
+            <span>{isRtl ? "دریافت لیست سوابق" : "Take Experience List"}</span>
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setSendModalOpen(true)}
+            className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer"
+          >
+            <Send className="size-3.5" />
+            <span>{isRtl ? "ارسال لیست سوابق" : "Send Experience List"}</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* 2-Column Workspace: Left Field Activity Tree + Right Virtualized Project DataGrid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-2.5 flex-1 min-h-0 lg:overflow-hidden">
+        {/* Left Pane: Field Activity Tree */}
+        <aside className="lg:col-span-3 xl:col-span-2 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden min-h-0 h-full max-h-[420px] lg:max-h-none">
             <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/50 bg-muted/30">
               <div className="flex items-center gap-1.5">
                 <CheckSquare className="size-3.5 text-primary" />
@@ -1111,12 +1111,12 @@ export function EspExperienceView() {
               }}
             />
           </section>
-        </div>
-            </>
-          )}
-      </main>
       </div>
+    </div>
+  );
 
+  const experienceModals = (
+    <>
       {/* Row Click Modal: Full Project Technical Dossier */}
       <Dialog open={Boolean(detailRow)} onOpenChange={(o) => !o && setDetailRow(null)}>
         <DialogContent
@@ -1572,6 +1572,130 @@ export function EspExperienceView() {
           </div>
         </DialogContent>
       </Dialog>
+    </>
+  );
+
+  if (isInShell) {
+    return (
+      <>
+        {experienceWorkspace}
+        {experienceModals}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
+      <AppHeader
+        tag="ESP Projects"
+        onToggleMenu={() => setSidebarOpen((prev) => !prev)}
+        isMenuOpen={sidebarOpen}
+        logoHref="/"
+      />
+
+      <div className="flex flex-1 min-h-0 w-full relative">
+        <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={() => setSidebarOpen(true)} />
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        <aside
+          className={cn(
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
+            sidebarOpen
+              ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
+              : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
+          )}
+        >
+          <TooltipProvider>
+            <ModuleSidebarNav
+              navKey="projects"
+              activeKey={displaySideTab}
+              isOpen={sidebarOpen}
+            >
+              <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={() => setSidebarOpen((v) => !v)} />
+              {sideNavItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = displaySideTab === item.id;
+                const label = isRtl ? item.labelFa : item.labelEn;
+
+                const btn = (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    scroll={false}
+                    data-sidebar-active={isActive ? "true" : undefined}
+                    onMouseEnter={() => router.prefetch(item.href)}
+                    onFocus={() => router.prefetch(item.href)}
+                    onClick={(e) =>
+                      handleLinkClick(
+                        e,
+                        item.id,
+                        () => router.push(item.href, { scroll: false }),
+                        () => {
+                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
+                        }
+                      )
+                    }
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
+                    aria-label={label}
+                  >
+                    <div className="size-[42px] shrink-0 flex items-center justify-center">
+                      <Icon
+                        className={cn(
+                          "size-5 shrink-0 transition-colors duration-150",
+                          isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
+                        )}
+                      />
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                        isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
+                        sidebarOpen
+                          ? "opacity-100 max-w-[170px] pe-3 ps-1"
+                          : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </Link>
+                );
+
+                if (!sidebarOpen) {
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>{btn}</TooltipTrigger>
+                      <TooltipContent side={isRtl ? "left" : "right"} className="text-xs font-medium">
+                        {label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                }
+                return btn;
+              })}
+            </ModuleSidebarNav>
+          </TooltipProvider>
+        </aside>
+
+        <main className="flex-1 min-w-0 min-h-[calc(100dvh-var(--header-height)-var(--footer-height))] w-full flex flex-col">
+          {isNavigating ? (
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 flex-1">
+              <ModuleContentSkeleton />
+            </div>
+          ) : (
+            experienceWorkspace
+          )}
+        </main>
+      </div>
+      {experienceModals}
     </div>
   );
 }

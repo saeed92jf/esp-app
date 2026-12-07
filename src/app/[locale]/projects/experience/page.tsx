@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { EspExperienceView } from "@/modules/projects/components/esp-experience-view";
-import { ModulePageSkeleton } from "@/components/layout/module-page-skeleton";
+import { ModuleContentSkeleton } from "@/components/layout/module-sidebar-toggle";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -24,7 +24,13 @@ export default async function EspExperiencePage({ params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <Suspense fallback={<ModulePageSkeleton />}>
+    <Suspense
+      fallback={
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 flex-1 min-h-[calc(100dvh-var(--header-height)-var(--footer-height))]">
+          <ModuleContentSkeleton />
+        </div>
+      }
+    >
       <EspExperienceView />
     </Suspense>
   );
