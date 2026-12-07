@@ -19,7 +19,6 @@ import {
   FolderKanban,
   Layers,
   MessageSquareText,
-  PlusCircle,
   Ruler,
   Send,
   SlidersHorizontal,
@@ -51,6 +50,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { resolveEndUserLogo } from "../utils/end-user-logo";
 import { parseRemarkBlocks } from "../utils/format-remark";
+import { PROJECTS_SIDE_NAV_ITEMS, type ProjectNavKey } from "../config/projects-nav";
 
 const PRODUCTION_BADGE_PALETTE = [
   "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30",
@@ -266,18 +266,12 @@ export function EspExperienceView() {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const sideNavItems = useMemo(
-    () => [
-      { id: "experience", labelFa: "سوابق پروژه‌ها", labelEn: "Experience List", icon: Database, href: "/projects/experience" },
-      { id: "add", labelFa: "افزودن پروژه جدید", labelEn: "Add New", icon: PlusCircle, href: "/projects/new" },
-    ],
-    []
-  );
+  const sideNavItems = PROJECTS_SIDE_NAV_ITEMS;
   const {
     activeKey: displaySideTab,
     isNavigating,
     handleLinkClick,
-  } = useModuleRouteTransition<string>("experience");
+  } = useModuleRouteTransition<ProjectNavKey>("all");
 
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -702,7 +696,7 @@ export function EspExperienceView() {
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-panel dark:bg-background font-sans w-full relative">
       <AppHeader
-        tag="ESP Experience"
+        tag="ESP Projects"
         onToggleMenu={() => setSidebarOpen((prev) => !prev)}
         isMenuOpen={sidebarOpen}
         logoHref="/"
@@ -724,7 +718,7 @@ export function EspExperienceView() {
             "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-4",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
-              ? "w-60 translate-x-0 opacity-100 shadow-xl md:shadow-none"
+              ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
               : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
           )}
         >
@@ -814,7 +808,7 @@ export function EspExperienceView() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
-                    {isRtl ? "بانک سوابق پروژه‌های شرکت (ESP Experience List)" : "ESP Project Experience List"}
+                    {isRtl ? "همه پروژه‌های شرکت" : "ESP All Projects"}
                   </h1>
                   <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
                     {isRtl

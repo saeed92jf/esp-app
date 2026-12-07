@@ -48,7 +48,7 @@ const MODULE_REGISTRY: Record<string, ModuleConfig> = {
   "/warehouse": { icon: Warehouse, color: "amber", shortFa: "انبار", shortEn: "ESP Warehouse" },
   "/engineering/esp-coding": { icon: TreeStructure, color: "emerald", shortFa: "کدینگ", shortEn: "ESP Coding" },
   "/engineering/esp-material": { icon: Database, color: "teal", shortFa: "متریال", shortEn: "ESP Material" },
-  "/projects/experience": { icon: FileMagnifyingGlass, color: "indigo", shortFa: "سوابق پروژه", shortEn: "ESP Experience" },
+  "/projects/experience": { icon: Database, color: "indigo", shortFa: "همه پروژه‌ها", shortEn: "ESP All Projects" },
   "/projects/gallery": { icon: Images, color: "teal", shortFa: "گالری", shortEn: "ESP Gallery" },
   "/datasheet-ai": { icon: FileMagnifyingGlass, color: "cyan", shortFa: "دیتاشیت AI", shortEn: "ESP Datasheet" },
   "/dictionary": { icon: BookOpenText, color: "emerald", shortFa: "واژه‌نامه", shortEn: "ESP Dictionary" },

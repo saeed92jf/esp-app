@@ -160,7 +160,7 @@ export function ProjectRoadmapView({
           <div>
             <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
               <Layers className="size-5 text-primary" />
-              <span>{isRtl ? "نقشه راه کلی پروژه‌ها (Overall Roadmap)" : "Overall Project Roadmap"}</span>
+              <span>{isRtl ? "نمای کلی پروژه‌های اخیر" : "Recent Projects Overview"}</span>
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               {isRtl

@@ -165,6 +165,16 @@ const EXTRA_SYSTEM_ROUTES: Array<{
     color: "rose",
   },
   {
+    href: "/projects/experience",
+    labelKey: "espExperience",
+    titleEn: "ESP All Projects",
+    titleFa: "همه پروژه‌ها",
+    sectionEn: "ESP Operations",
+    sectionFa: "پروژه‌ها و عملیات",
+    iconName: "Database",
+    color: "indigo",
+  },
+  {
     href: "/sitemap",
     labelKey: "sitemap",
     titleEn: "ESP Sitemap",
@@ -240,11 +250,11 @@ const BILINGUAL_KEYWORDS: Record<
     iconName: "ListChecks",
   },
   "/projects/experience": {
-    en: ["esp experience", "experience", "track record", "reference list", "supplied equipment", "case study"],
-    fa: ["ای اس پی اکسپرینس", "سوابق پروژه", "تجربیات", "لیست سوابق", "پروژه‌های انجام شده", "رزومه پروژه‌ها"],
-    descriptionEn: "Company Project Experience & Reference Track Record",
-    descriptionFa: "بانک سوابق پروژه‌های شرکت، مشخصات فنی تجهیزات و مستندات مرجع",
-    iconName: "FileMagnifyingGlass",
+    en: ["esp all projects", "all projects", "esp experience", "experience", "track record", "reference list", "supplied equipment", "case study"],
+    fa: ["همه پروژه‌ها", "لیست همه پروژه‌ها", "ای اس پی اکسپرینس", "سوابق پروژه", "تجربیات", "لیست سوابق", "پروژه‌های انجام شده", "رزومه پروژه‌ها"],
+    descriptionEn: "ESP All Projects — Company Project Records & Reference Track Record",
+    descriptionFa: "همه پروژه‌های شرکت، سوابق فنی تجهیزات و مستندات مرجع",
+    iconName: "Database",
   },
   "/projects/gallery": {
     en: ["esp gallery", "project gallery", "gallery", "photos", "images", "manufacturing photos", "site progress"],

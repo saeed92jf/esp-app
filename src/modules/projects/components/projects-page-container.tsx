@@ -7,13 +7,9 @@ import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Kanban,
   PlusCircle,
   RefreshCw,
   AlertCircle,
-  Layers,
-  FolderKanban,
-  MailCheck,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
@@ -35,16 +31,9 @@ import { ProjectRoadmapView } from "./simplified/ProjectRoadmapView";
 import { ProjectCreateWizard } from "./simplified/ProjectCreateWizard";
 import { ProjectDetailView } from "./simplified/ProjectDetailView";
 import { ProjectLettersList } from "./letters/ProjectLettersList";
+import { PROJECTS_SIDE_NAV_ITEMS, type ProjectNavKey } from "../config/projects-nav";
 
-type ProjectTab = "roadmap" | "letters" | "create";
-
-interface NavItem {
-  id: ProjectTab;
-  labelFa: string;
-  labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
-  href: string;
-}
+type ProjectTab = ProjectNavKey;
 
 function isAdminRole(role?: string): boolean {
   return role === "superadmin" || role === "admin";
@@ -152,14 +141,7 @@ export function ProjectsPageContainer({
     }
   };
 
-  // Nav Items: 1. نقشه راه و وضعیت کلی پروژه‌ها, 2. مکاتبات و تایید نامه‌ها, 3. ساخت پروژه جدید
-  const navItems: NavItem[] = useMemo(() => {
-    return [
-      { id: "roadmap", labelFa: "نقشه راه کلی پروژه‌ها", labelEn: "Overall Roadmap", icon: Layers, href: "/projects" },
-      { id: "letters", labelFa: "مکاتبات و تایید نامه‌ها", labelEn: "Letters & Approvals", icon: MailCheck, href: "/projects/letters" },
-      { id: "create", labelFa: "ساخت پروژه جدید", labelEn: "New Project", icon: PlusCircle, href: "/projects/new" },
-    ];
-  }, []);
+  const navItems = PROJECTS_SIDE_NAV_ITEMS;
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -286,7 +268,7 @@ export function ProjectsPageContainer({
                         ? isRtl ? "ساخت پروژه جدید" : "Create New Project"
                         : activeTab === "letters"
                         ? isRtl ? "مکاتبات و تایید نامه‌ها" : "Project Letters & Approvals"
-                        : isRtl ? "نقشه راه کلی پروژه‌ها" : "Projects Roadmap & Overview"}
+                        : isRtl ? "پروژه‌های اخیر" : "Recent Projects"}
                     </span>
                     {isAdmin && (
                       <Badge variant="outline" className="text-xs border-primary/30 text-primary font-semibold">
@@ -304,8 +286,8 @@ export function ProjectsPageContainer({
                         ? "کارتابل بارگذاری نامه‌ها توسط بخش اداری، بررسی، کامنت و تایید/رد توسط مدیر پروژه، و ثبت ارسال"
                         : "Correspondence management: office drafts, manager review/comments, and dispatch tracking"
                       : isRtl
-                      ? "رصد پیشرفت قراردادها، وضعیت فازهای مهندسی و ساخت، و کانبان پروژه‌ها"
-                      : "Monitor contract progress, engineering DFA, fabrication, and deliverable status"}
+                      ? "رصد پیشرفت پروژه‌های اخیر، وضعیت فازهای مهندسی و ساخت، و کانبان اجرا"
+                      : "Track recent projects progress, engineering DFA, fabrication, and deliverable status"}
                   </p>
                 </div>
 

@@ -229,7 +229,7 @@ export function ProjectDetailView({
         className="rounded-xl gap-2 text-xs font-bold text-muted-foreground hover:text-foreground"
       >
         {isRtl ? <ArrowRight className="size-4" /> : <ArrowLeft className="size-4" />}
-        <span>{isRtl ? "بازگشت به نقشه راه پروژه‌ها" : "Back to Roadmap"}</span>
+        <span>{isRtl ? "بازگشت به پروژه‌های اخیر" : "Back to Recent Projects"}</span>
       </Button>
 
       {/* ── 1. Project Main Card ── */}

@@ -12,10 +12,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const isFa = locale === "fa";
   return {
-    title: isFa ? "سوابق پروژه‌ها | Euroslot Pars CORE" : "ESP Experience | Euroslot Pars CORE",
+    title: isFa ? "همه پروژه‌ها | Euroslot Pars CORE" : "ESP All Projects | Euroslot Pars CORE",
     description: isFa
-      ? "بانک سوابق پروژه‌های یورواسلات پارس و فیلتر تخصصی تجهیزات"
-      : "ESP Project Experience List with Field Activity filtering and engineering records",
+      ? "بانک کامل همه پروژه‌های یورواسلات پارس و فیلتر تخصصی تجهیزات"
+      : "ESP All Projects repository with Field Activity filtering and engineering records",
   };
 }
 
