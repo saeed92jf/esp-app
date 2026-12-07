@@ -5,7 +5,6 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  CheckCircle2,
   AlertCircle,
   KeyRound,
   Lock,
@@ -26,6 +25,7 @@ import {
   cn,
 } from '@core/ui';
 import { AuthCardStage, resolveMascotNode, type MascotRenderer } from './auth-card-stage';
+import { AuthSuccessState } from './auth-success-state';
 
 export interface ResetPasswordFormProps {
   onResetPassword: (data: { token: string; email?: string; password: string }) => Promise<any>;
@@ -165,8 +165,9 @@ export function ResetPasswordForm({
   return (
     <AuthCardStage illustration={illustrationNode}>
       <Card
+        dir={isFa ? 'rtl' : 'ltr'}
         className={cn(
-          'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden',
+          'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden font-sans',
           illustrationNode ? 'max-w-[460px] order-2 lg:order-1' : 'max-w-[480px] my-auto'
         )}
       >
@@ -174,63 +175,73 @@ export function ResetPasswordForm({
         <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
 
         {/* Header */}
-        <CardHeader className="space-y-3 text-center p-0 pb-6">
-          {Logo && (
-            <div className="flex justify-center mb-1">
+        {isSuccess ? (
+          Logo && (
+            <div className="flex justify-center pb-3">
               <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
                 <Logo className="text-xs sm:text-sm" showText={false} />
               </div>
             </div>
-          )}
-          <div className="space-y-1.5">
-            <CardTitle className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-foreground">
-              {t('resetPasswordPageTitle') || (isFa ? 'تعیین رمز عبور جدید' : 'Set New Password')}
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-              {t('resetPasswordPageSubtitle') ||
-                (isFa
-                  ? 'رمز عبور جدید خود را وارد و تأیید نمایید.'
-                  : 'Enter and confirm your new account password.')}
-            </CardDescription>
-          </div>
-        </CardHeader>
+          )
+        ) : (
+          <CardHeader className="space-y-3 text-center p-0 pb-6">
+            {Logo && (
+              <div className="flex justify-center mb-1">
+                <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
+                  <Logo className="text-xs sm:text-sm" showText={false} />
+                </div>
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <CardTitle
+                className={cn(
+                  'text-2xl sm:text-[26px] font-bold text-foreground',
+                  isFa ? 'tracking-normal' : 'tracking-tight'
+                )}
+              >
+                {t('resetPasswordPageTitle') || (isFa ? 'تعیین رمز عبور جدید' : 'Set New Password')}
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                {t('resetPasswordPageSubtitle') ||
+                  (isFa
+                    ? 'رمز عبور جدید خود را وارد و تأیید نمایید.'
+                    : 'Enter and confirm your new account password.')}
+              </CardDescription>
+            </div>
+          </CardHeader>
+        )}
 
         <CardContent className="p-0">
           <AnimatePresence mode="wait">
             {isSuccess ? (
-              <motion.div
+              <AuthSuccessState
                 key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="space-y-6 text-center"
-              >
-                <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-primary/10 border border-primary/20 space-y-3">
-                  <div className="size-12 rounded-full bg-primary/20 text-primary flex items-center justify-center">
-                    <CheckCircle2 className="size-6 text-primary" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-bold text-foreground">
-                      {isFa ? 'رمز عبور با موفقیت به‌روزرسانی شد' : 'Password Reset Successful'}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {isFa
-                        ? 'اکنون می‌توانید با رمز عبور جدید خود وارد سامانه شوید.'
-                        : 'You can now sign in using your new credentials.'}
-                    </p>
-                  </div>
-                </div>
-
-                <Button
-                  asChild
-                  className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 cursor-pointer"
-                >
-                  <RenderLink href={loginHref}>
-                    <KeyRound className="size-4.5 me-2" />
-                    <span>{t('backToLogin') || (isFa ? 'ورود به حساب کاربری' : 'Sign In')}</span>
-                  </RenderLink>
-                </Button>
-              </motion.div>
+                isFa={isFa}
+                title={isFa ? 'رمز عبور با موفقیت تغییر یافت' : 'Password Reset Successful'}
+                subtitle={
+                  isFa
+                    ? 'رمز عبور جدید شما ذخیره شد و اکنون می‌توانید وارد حساب کاربری خود شوید.'
+                    : 'Your new password has been saved and you can sign in now.'
+                }
+                email={email || undefined}
+                emailLabel={isFa ? 'ایمیل حساب کاربری:' : 'Account Email:'}
+                notice={
+                  isFa
+                    ? 'ایمیل اطلاع‌رسانی امنیتی تغییر رمز عبور برای شما ارسال گردید.'
+                    : 'A security confirmation email has been sent to your address.'
+                }
+                actions={
+                  <Button
+                    asChild
+                    className="w-full h-11 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 cursor-pointer"
+                  >
+                    <RenderLink href={loginHref}>
+                      <KeyRound className="size-4.5 me-2" />
+                      <span>{t('backToLogin') || (isFa ? 'ورود به حساب کاربری' : 'Sign In')}</span>
+                    </RenderLink>
+                  </Button>
+                }
+              />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-4">

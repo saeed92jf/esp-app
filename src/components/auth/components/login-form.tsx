@@ -201,8 +201,9 @@ export function LoginForm({
 
   const cardElement = (
     <Card
+      dir={isFa ? 'rtl' : 'ltr'}
       className={cn(
-        'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden',
+        'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden font-sans',
         welcomeIllustration ? 'max-w-[460px] order-2 lg:order-1' : 'max-w-[480px] my-auto'
       )}
     >
@@ -219,7 +220,12 @@ export function LoginForm({
             </div>
           )}
           <div className="space-y-1.5">
-            <CardTitle className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-foreground">
+            <CardTitle
+              className={cn(
+                'text-2xl sm:text-[26px] font-bold text-foreground',
+                isFa ? 'tracking-normal' : 'tracking-tight'
+              )}
+            >
               {portalTitle || t('loginTitle')}
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">

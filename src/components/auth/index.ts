@@ -3,6 +3,7 @@ export * from './token-storage';
 export * from './validations/auth';
 export * from './components/auth-card-stage';
 export * from './components/auth-robot-mascot';
+export * from './components/auth-success-state';
 export * from './components/login-form';
 export * from './components/login-welcome-mascot';
 export * from './components/forgot-password-form';

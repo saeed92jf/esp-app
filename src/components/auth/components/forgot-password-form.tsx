@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Send, CheckCircle2, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Mail, Send, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 
 import {
   Button,
@@ -17,6 +17,7 @@ import {
   cn,
 } from '@core/ui';
 import { AuthCardStage, resolveMascotNode, type MascotRenderer } from './auth-card-stage';
+import { AuthSuccessState } from './auth-success-state';
 
 export interface ForgotPasswordFormProps {
   onForgotPassword: (email: string) => Promise<{ message?: string } | any>;
@@ -112,8 +113,9 @@ export function ForgotPasswordForm({
   return (
     <AuthCardStage illustration={illustrationNode}>
       <Card
+        dir={isFa ? 'rtl' : 'ltr'}
         className={cn(
-          'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden',
+          'w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden font-sans',
           illustrationNode ? 'max-w-[460px] order-2 lg:order-1' : 'max-w-[480px] my-auto'
         )}
       >
@@ -121,80 +123,87 @@ export function ForgotPasswordForm({
         <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
 
         {/* Header */}
-        <CardHeader className="space-y-3 text-center p-0 pb-6">
-          {Logo && (
-            <div className="flex justify-center mb-1">
+        {success ? (
+          Logo && (
+            <div className="flex justify-center pb-3">
               <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
                 <Logo className="text-xs sm:text-sm" showText={false} />
               </div>
             </div>
-          )}
-          <div className="space-y-1.5">
-            <CardTitle className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-foreground">
-              {t('forgotPasswordTitle') || (isFa ? 'بازیابی رمز عبور' : 'Reset Password')}
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-              {t('forgotPasswordSubtitle') ||
-                (isFa
-                  ? 'نشانی ایمیل حساب کاربری خود را وارد کنید تا لینک بازیابی رمز ارسال گردد.'
-                  : 'Enter your account email to receive instructions for resetting your password.')}
-            </CardDescription>
-          </div>
-        </CardHeader>
+          )
+        ) : (
+          <CardHeader className="space-y-3 text-center p-0 pb-6">
+            {Logo && (
+              <div className="flex justify-center mb-1">
+                <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
+                  <Logo className="text-xs sm:text-sm" showText={false} />
+                </div>
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <CardTitle
+                className={cn(
+                  'text-2xl sm:text-[26px] font-bold text-foreground',
+                  isFa ? 'tracking-normal' : 'tracking-tight'
+                )}
+              >
+                {t('forgotPasswordTitle') || (isFa ? 'بازیابی رمز عبور' : 'Reset Password')}
+              </CardTitle>
+              <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                {t('forgotPasswordSubtitle') ||
+                  (isFa
+                    ? 'نشانی ایمیل حساب کاربری خود را وارد کنید تا لینک بازیابی رمز ارسال گردد.'
+                    : 'Enter your account email to receive instructions for resetting your password.')}
+              </CardDescription>
+            </div>
+          </CardHeader>
+        )}
 
         <CardContent className="p-0">
           <AnimatePresence mode="wait">
             {success ? (
-              <motion.div
+              <AuthSuccessState
                 key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="space-y-6 text-center"
-              >
-                <div className="flex flex-col items-center justify-center p-6 rounded-2xl bg-primary/10 border border-primary/20 space-y-3">
-                  <div className="size-12 rounded-full bg-primary/20 text-primary flex items-center justify-center">
-                    <CheckCircle2 className="size-6 text-primary" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-base font-bold text-foreground">
-                      {isFa ? 'لینک بازیابی ارسال شد' : 'Reset Link Sent'}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {isFa
-                        ? 'دستورالعمل بازیابی رمز عبور به نشانی زیر ارسال گردید:'
-                        : 'Instructions for resetting your password have been sent to:'}
-                    </p>
-                    <p className="text-xs font-semibold text-primary font-mono" dir="ltr">
-                      {sentEmail}
-                    </p>
-                  </div>
-                </div>
+                isFa={isFa}
+                title={isFa ? 'لینک بازیابی ارسال شد' : 'Reset Link Sent'}
+                subtitle={
+                  isFa
+                    ? 'ایمیل حاوی لینک بازیابی رمز عبور با موفقیت ارسال گردید.'
+                    : 'An email containing your password reset link has been sent.'
+                }
+                email={sentEmail}
+                emailLabel={isFa ? 'نشانی ایمیل:' : 'Email Address:'}
+                notice={
+                  isFa
+                    ? 'لطفاً صندوق ورودی (و پوشه Spam / Junk) ایمیل خود را بررسی کرده و روی دکمه بازیابی کلیک کنید.'
+                    : 'Please check your inbox (and spam folder) and click the reset link in the email.'
+                }
+                actions={
+                  <div className="space-y-2.5">
+                    <Button
+                      asChild
+                      className="w-full h-11 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 cursor-pointer"
+                    >
+                      <RenderLink href={loginHref}>
+                        <BackArrow className="size-4.5 me-2" />
+                        <span>{t('backToLogin') || (isFa ? 'بازگشت به صفحه ورود' : 'Back to Login')}</span>
+                      </RenderLink>
+                    </Button>
 
-                <div className="space-y-3">
-                  <Button
-                    asChild
-                    className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 cursor-pointer"
-                  >
-                    <RenderLink href={loginHref}>
-                      <BackArrow className="size-4.5 me-2" />
-                      <span>{t('backToLogin') || (isFa ? 'بازگشت به صفحه ورود' : 'Back to Login')}</span>
-                    </RenderLink>
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setSuccess(false);
-                      setEmail('');
-                    }}
-                    className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                  >
-                    {isFa ? 'ارسال به ایمیل دیگر' : 'Send to another email'}
-                  </Button>
-                </div>
-              </motion.div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSuccess(false);
+                        setEmail('');
+                      }}
+                      className="w-full text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      {isFa ? 'ارسال به ایمیل دیگر' : 'Send to another email'}
+                    </Button>
+                  </div>
+                }
+              />
             ) : (
               <form noValidate onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1.5">
