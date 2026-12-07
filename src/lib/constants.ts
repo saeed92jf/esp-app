@@ -27,6 +27,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/did-you-know',
   '/dictionary',
   '/directory',
+  '/forms',
   '/bug-reports',
 ];
 

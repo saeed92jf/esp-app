@@ -51,6 +51,7 @@ const KNOWN_MODULE_FALLBACKS: Record<string, Partial<NavItem>> = {
   "/aparat": { labelKey: "videos", color: "rose" },
   "/videos": { labelKey: "videos", color: "rose" },
   "/directory": { labelKey: "directory", color: "sky" },
+  "/forms": { labelKey: "espForms", color: "indigo" },
   "/community": { labelKey: "community", color: "indigo" },
   "/dashboard": { labelKey: "dashboard", color: "blue" },
   "/profile": { labelKey: "profile", color: "purple" },

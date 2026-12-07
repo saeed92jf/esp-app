@@ -18,6 +18,7 @@ import {
   Factory,
   Warehouse,
   Database,
+  FileText,
 } from "@phosphor-icons/react";
 
 /**
@@ -558,6 +559,16 @@ export const NAVIGATION: NavGroup[] = [
         color: "sky",
         public: true,
         free: true,
+      },
+      {
+        labelKey: "espForms",
+        title: "ESP Forms",
+        titleFa: "فرم‌های سازمانی",
+        href: "/forms",
+        icon: FileText,
+        color: "indigo",
+        public: false,
+        free: false,
       },
     ],
   },

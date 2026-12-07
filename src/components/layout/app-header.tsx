@@ -130,6 +130,10 @@ const HEADER_TAG_PERSIAN_MAP: Record<string, string> = {
   "factory": "کارخانه",
   "esp factory": "کارخانه",
   "atlas": "اطلس",
+  "forms": "فرم‌های سازمانی",
+  "esp forms": "فرم‌های سازمانی",
+  "espforms": "فرم‌های سازمانی",
+  "organizational forms": "فرم‌های سازمانی",
 };
 
 /**

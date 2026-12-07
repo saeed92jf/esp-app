@@ -42,6 +42,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const adminMessages = await loadModuleMsg("admin");
   const tasksMessages = await loadModuleMsg("tasks");
   const projectsMessages = await loadModuleMsg("projects");
+  const formsMessages = await loadModuleMsg("forms");
 
   return {
     locale,
@@ -57,7 +58,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
       profileMessages,
       adminMessages,
       tasksMessages,
-      projectsMessages
+      projectsMessages,
+      formsMessages
     ),
   };
 });

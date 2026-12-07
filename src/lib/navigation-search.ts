@@ -100,6 +100,8 @@ const AUTO_TOKEN_TRANSLATIONS: Record<string, string[]> = {
   community: ["کامیونیتی", "انجمن", "تالار گفتگو", "پرسش و پاسخ"],
   personnel: ["پرسنل", "همکاران", "کارکنان", "دایرکتوری"],
   directory: ["دایرکتوری", "پرسنل", "دفترچه تلفن", "همکاران"],
+  forms: ["فرم", "فرم‌ها", "فرم‌های سازمانی", "درخواست", "ایزو", "اسناد", "پرینت"],
+  form: ["فرم", "درخواست", "مدرک"],
   dashboard: ["داشبورد", "میز کار", "آمار", "گزارش"],
   admin: ["ادمین", "مدیریت سیستم", "کاربران", "دسترسی"],
   profile: ["پروفایل", "حساب کاربری", "تنظیمات"],
@@ -297,6 +299,13 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionEn: "Personnel Directory & Organizational Structure",
     descriptionFa: "اطلاعات پرسنلی، شماره‌های داخلی و راهنمای سازمانی همکاران",
     iconName: "AddressBook",
+  },
+  "/forms": {
+    en: ["esp forms", "forms", "organizational forms", "iso", "requests", "leave", "purchase", "pdf", "archive", "approvals", "form builder"],
+    fa: ["ای اس پی فرمز", "فرم‌ها", "فرم‌های سازمانی", "درخواست مرخصی", "درخواست کالا", "درخواست خرید", "فرم‌ساز", "آرشیو اسناد", "چاپ pdf", "تاییدات"],
+    descriptionEn: "Organizational Forms, Requests, Approvals & PDF Document Archive",
+    descriptionFa: "مدیریت جامع فرم‌های سازمانی، درخواست‌ها، گردش تأیید، صدور PDF و بایگانی اسناد",
+    iconName: "FileText",
   },
   "/community": {
     en: ["esp community", "community", "q&a", "questions", "answers", "forum", "discussion"],

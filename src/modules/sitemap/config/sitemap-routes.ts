@@ -274,6 +274,13 @@ const NAV_ITEM_METADATA: Record<
     descFa: "دفترچه تلفن و اطلاعات پرسنلی همکاران و ساختار سازمانی.",
     renderType: "CSR",
   },
+  "/forms": {
+    titleEn: "ESP Forms",
+    titleFa: "فرم‌های سازمانی (ESP Forms)",
+    descEn: "Enterprise organizational forms, ISO 9001:2015 library, visual designer, approval workflows, PDF export, and document archive.",
+    descFa: "سامانه یکپارچه فرم‌های سازمانی، درخواست‌ها، فرم‌ساز، گردش تأیید، صدور PDF و آرشیو اسناد.",
+    renderType: "CSR",
+  },
 };
 
 /**

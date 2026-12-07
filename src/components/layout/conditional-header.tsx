@@ -21,6 +21,7 @@ const HIDDEN_PREFIXES = [
   '/assets',
   '/warehouse',
   '/directory',
+  '/forms',
   '/bug-reports',
   // Modules with their own AppHeader in layout — adding here prevents double header
   '/engineering',

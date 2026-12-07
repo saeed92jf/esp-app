@@ -138,7 +138,10 @@
       "directory": "دفترچه تلفن",
       "همکاران": "دفترچه تلفن",
       "راهنمای سازمانی": "دفترچه تلفن",
-      "atlas": "مشتریان و واحدها"
+      "atlas": "مشتریان و واحدها",
+      "forms": "فرم‌های سازمانی",
+      "esp forms": "فرم‌های سازمانی",
+      "espForms": "فرم‌های سازمانی"
     }
   },
   "Home": {
@@ -732,7 +735,8 @@
       "espAsset": "ESP Asset",
       "espWarehouse": "ESP Warehouse",
       "assets": "ESP Asset",
-      "warehouse": "ESP Warehouse"
+      "warehouse": "ESP Warehouse",
+      "espForms": "فرم‌های سازمانی"
     },
     "descriptions": {
       "dashboard": "نمای کلی از وضعیت و شاخص‌های کلیدی کسب‌وکار شما.",
@@ -777,7 +781,8 @@
       "standards": "استاندارد ها",
       "Claud-Flow": "جریان ابری",
       "espCoding": "سامانه جامع و متمرکز کدگذاری قطعات و مشخصات متریال (ESP Coding)",
-      "espMaterial": "بانک اطلاعات جامع مستر دیتای متریال، مشخصات مکانیکی و طبقه‌بندی فرم‌ها (ESP Material)"
+      "espMaterial": "بانک اطلاعات جامع مستر دیتای متریال، مشخصات مکانیکی و طبقه‌بندی فرم‌ها (ESP Material)",
+      "espForms": "مدیریت، تکمیل، گردش تأیید، صدور PDF و آرشیو فرم‌های سازمانی و اسناد ایزو ۹۰۰۱"
     }
   },
   "NotFound": {
@@ -1109,6 +1114,8 @@
       "allCaughtUp": "همه پیام‌ها خوانده شده است",
       "unreadBadge": "{count} پیام جدید خوانده نشده",
       "markAllRead": "خواندن همه",
+      "clearAll": "خالی کردن",
+      "clearedSuccess": "تمام اعلان‌ها پاک شدند",
       "empty": "هیچ پیامی وجود ندارد",
       "viewEmailPreview": "مشاهده پیش‌نمایش ایمیل"
     },
@@ -1576,7 +1583,7 @@
       "provider": "سازمان بیمه‌گر",
       "type": "نوع بیمه",
       "insuranceCode": "شماره بیمه",
-      "validUntil": "تاریخ اعتبار",
+      "validUntil": "بازه بیمه",
       "degree": "مدرک تحصیلی",
       "fieldOfStudy": "رشته تحصیلی",
       "university": "دانشگاه",
@@ -1656,7 +1663,19 @@
       "dependentDeletedSuccess": "فرد تحت تکفل از لیست حذف شد.",
       "dependentValidationName": "لطفاً نام و نام خانوادگی فرد تحت تکفل را وارد کنید.",
       "dependentValidationNationalId": "کد ملی فرد تحت تکفل باید ۱۰ رقم باشد.",
-      "dependentAlreadyExists": "این کد ملی قبلاً در لیست افراد تحت تکفل ثبت شده است."
+      "dependentAlreadyExists": "این کد ملی قبلاً در لیست افراد تحت تکفل ثبت شده است.",
+      "bankName": "نام بانک",
+      "selectBankName": "انتخاب نام بانک...",
+      "insuranceHistory": "سوابق بیمه (بر اساس سال)",
+      "insuranceHistoryDesc": "سوابق سالانه بیمه پرسنل (مثلاً سال ۱۴۰۵، سال ۱۴۰۶ و ...)",
+      "insuranceYear": "سال بیمه",
+      "selectInsuranceYear": "انتخاب سال...",
+      "insuranceMonths": "مدت (ماه)",
+      "insuranceHistoryNote": "شرکت بیمه‌گر / محل کار / توضیحات (اختیاری)",
+      "addInsuranceYear": "افزودن سال به سابقه بیمه",
+      "insuranceYearAdded": "سال مورد نظر به سابقه بیمه اضافه شد.",
+      "insuranceYearDeleted": "رکورد سابقه بیمه حذف شد.",
+      "insuranceYearDuplicate": "این سال قبلاً در سوابق بیمه ثبت شده است."
     },
     "picture": {
       "title": "تصویر و نماد پروفایل",

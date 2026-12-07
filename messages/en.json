@@ -140,7 +140,10 @@
       "directory": "ESP Personnel",
       "همکاران": "ESP Personnel",
       "راهنمای سازمانی": "ESP Personnel",
-      "atlas": "ESP Customers"
+      "atlas": "ESP Customers",
+      "forms": "ESP Forms",
+      "esp forms": "ESP Forms",
+      "espForms": "ESP Forms"
     }
   },
   "Home": {
@@ -734,7 +737,8 @@
       "espAsset": "ESP Asset",
       "espWarehouse": "ESP Warehouse",
       "assets": "ESP Asset",
-      "warehouse": "ESP Warehouse"
+      "warehouse": "ESP Warehouse",
+      "espForms": "ESP Forms"
     },
     "descriptions": {
       "dashboard": "A clear overview of your key metrics and activity.",
@@ -779,7 +783,8 @@
       "standards": "API Standards",
       "Claud-Flow": "Claude Flow",
       "espCoding": "Centralized product and material specification coding system",
-      "espMaterial": "Comprehensive material master database, mechanical properties, and form classifications"
+      "espMaterial": "Comprehensive material master database, mechanical properties, and form classifications",
+      "espForms": "Organizational forms, ISO 9001:2015 library, requests, approval workflows, PDF generation, and archive."
     }
   },
   "NotFound": {
@@ -1111,6 +1116,8 @@
       "allCaughtUp": "All caught up",
       "unreadBadge": "{count} new unread messages",
       "markAllRead": "Mark all as read",
+      "clearAll": "Clear all",
+      "clearedSuccess": "All notifications cleared",
       "empty": "No notifications",
       "viewEmailPreview": "View Email Preview"
     },
@@ -1578,7 +1585,7 @@
       "provider": "Insurance Provider",
       "type": "Insurance Type",
       "insuranceCode": "Insurance Code",
-      "validUntil": "Valid Until",
+      "validUntil": "Insurance Period",
       "degree": "Degree",
       "fieldOfStudy": "Field of Study",
       "university": "University",
@@ -1658,7 +1665,19 @@
       "dependentDeletedSuccess": "Dependent removed.",
       "dependentValidationName": "Please enter the dependent's full name.",
       "dependentValidationNationalId": "National ID must be 10 digits.",
-      "dependentAlreadyExists": "This National ID is already registered in dependents."
+      "dependentAlreadyExists": "This National ID is already registered in dependents.",
+      "bankName": "Bank Name",
+      "selectBankName": "Select bank name...",
+      "insuranceHistory": "Insurance History (By Year)",
+      "insuranceHistoryDesc": "Annual insurance contribution history (e.g. 1405, 1406, ...)",
+      "insuranceYear": "Year",
+      "selectInsuranceYear": "Select year...",
+      "insuranceMonths": "Duration (Months)",
+      "insuranceHistoryNote": "Insurer / Workplace / Note (Optional)",
+      "addInsuranceYear": "Add Year to Insurance History",
+      "insuranceYearAdded": "Insurance year added to history.",
+      "insuranceYearDeleted": "Insurance history record removed.",
+      "insuranceYearDuplicate": "This year is already recorded in insurance history."
     },
     "picture": {
       "title": "Profile Picture & Avatar",
