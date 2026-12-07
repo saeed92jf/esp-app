@@ -32,7 +32,7 @@ export function AuthCardStage({
   maxWidthClass = "max-w-[860px]",
 }: AuthCardStageProps) {
   return (
-    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar bg-transparent">
+    <div className="w-full flex-1 min-h-[var(--home-height)] max-h-[var(--home-height)] flex items-center justify-center px-4 py-3 sm:px-6 sm:py-4 overflow-y-auto custom-scrollbar bg-transparent">
       {illustration ? (
         <div
           className={cn(

@@ -496,43 +496,39 @@ export default function RegisterPage() {
       <Card
         dir={isFa ? "rtl" : "ltr"}
         className={cn(
-          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-4 sm:p-5 shrink-0 transition-all relative overflow-hidden my-auto font-sans",
+          "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shrink-0 transition-all relative overflow-hidden my-auto font-sans",
           step === 2 && !isSuccess
             ? "max-w-[640px]"
-            : step === 3 && !isSuccess
-            ? "max-w-[520px]"
-            : isSuccess
-            ? "max-w-[475px]"
-            : "max-w-[495px]"
+            : "max-w-[480px]"
         )}
       >
         {/* Subtle Ambient Radial Glow */}
-        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-28 rounded-full blur-3xl opacity-30 bg-gradient-to-b from-primary/30 to-indigo-500/10" />
+        <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-32 rounded-full blur-3xl opacity-35 bg-gradient-to-b from-primary/35 to-primary/5" />
 
         {/* Header */}
         {isSuccess ? (
-          <div className="flex justify-center pb-2">
+          <div className="flex justify-center pb-3">
             <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
               <Logo className="text-xs sm:text-sm" showText={false} />
             </div>
           </div>
         ) : (
-          <CardHeader className="space-y-1.5 text-center p-0 pb-3">
-            <div className="flex justify-center">
-              <div className="bg-primary/10 px-2.5 py-0.5 rounded-xl border border-primary/20 shadow-xs">
-                <Logo className="text-xs" showText={false} />
+          <CardHeader className="space-y-3 text-center p-0 pb-6">
+            <div className="flex justify-center mb-1">
+              <div className="bg-primary/10 px-2.5 py-1 rounded-xl border border-primary/20 shadow-xs">
+                <Logo className="text-xs sm:text-sm" showText={false} />
               </div>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <CardTitle
                 className={cn(
-                  "text-xl sm:text-2xl font-bold text-foreground",
+                  "text-2xl sm:text-[26px] font-bold text-foreground",
                   isFa ? "tracking-normal" : "tracking-tight"
                 )}
               >
                 {isFa ? "ساخت اکانت کاربری" : "Create Account"}
               </CardTitle>
-              <CardDescription className="text-xs text-muted-foreground max-w-md mx-auto leading-snug">
+              <CardDescription className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
                 {step === 1
                   ? isFa
                     ? "ایمیل شرکتی و رمز عبور حساب خود را تعیین کنید."
@@ -601,13 +597,13 @@ export default function RegisterPage() {
                     : "After manager review and approval, your account will be activated and confirmation and login details will be sent to your corporate email."
                 }
                 actions={
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
                     <Button
                       asChild
-                      className="w-full h-10.5 rounded-xl text-sm font-semibold shadow-md shadow-primary/20"
+                      className="w-full h-11 rounded-xl text-sm sm:text-base font-semibold bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20"
                     >
                       <Link href="/login" className="flex items-center justify-center gap-2">
-                        <LogIn className="size-4" />
+                        <LogIn className="size-4.5" />
                         <span>{t("backToLogin")}</span>
                       </Link>
                     </Button>
@@ -628,102 +624,102 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -8 }}
                 noValidate
                 onSubmit={handleGoToStep2}
-                className="space-y-2.5"
+                className="space-y-5"
               >
-                {/* Corporate Email */}
-                <div className="space-y-1">
-                  <Label htmlFor="identifier" className="text-xs font-medium">
-                    {isFa ? "ایمیل شرکتی" : "Corporate Email"}{" "}
-                    <span className="text-rose-500 font-bold">*</span>
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      ref={identifierInputRef}
-                      id="identifier"
-                      type="email"
-                      autoComplete="email"
-                      inputMode="email"
-                      dir="ltr"
-                      required
-                      placeholder="name@euroslotpars.com"
-                      value={identifier}
-                      onBlur={handleIdentifierBlur}
-                      onChange={(e) => {
-                        if (formError) setFormError(null);
-                        const normalized = normalizeDigits(e.target.value);
-                        const filtered = normalized.replace(EMAIL_ALLOWED_RE, "");
-                        if (filtered !== normalized) {
-                          setIdentHint(
-                            isFa
-                              ? "فقط حروف انگلیسی، اعداد و کاراکترهای مجاز ایمیل شرکتی پذیرفته می‌شود."
-                              : "Only English letters, numbers, and valid email characters are allowed."
-                          );
-                        } else {
-                          setIdentHint(null);
-                        }
-                        setIdentifier(filtered);
-                      }}
-                      className={cn(
-                        "h-9.5 text-sm ps-9 pe-9 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left transition-colors",
-                        emailCheck.status === "duplicate" &&
-                          "border-destructive/80 bg-destructive/5 focus:bg-destructive/5 focus-visible:border-destructive focus-visible:ring-destructive/25",
-                        emailCheck.status === "warning" &&
-                          "border-amber-500/80 bg-amber-500/5 focus:bg-amber-500/5 focus-visible:border-amber-500 focus-visible:ring-amber-500/25",
-                        emailCheck.status === "available" &&
-                          "border-emerald-500/60 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20"
+                <div className="space-y-4">
+                  {/* Corporate Email */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="identifier" className="text-xs sm:text-sm font-medium">
+                      {isFa ? "ایمیل شرکتی" : "Corporate Email"}{" "}
+                      <span className="text-rose-500 font-bold">*</span>
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        ref={identifierInputRef}
+                        id="identifier"
+                        type="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        dir="ltr"
+                        required
+                        placeholder="name@euroslotpars.com"
+                        value={identifier}
+                        onBlur={handleIdentifierBlur}
+                        onChange={(e) => {
+                          if (formError) setFormError(null);
+                          const normalized = normalizeDigits(e.target.value);
+                          const filtered = normalized.replace(EMAIL_ALLOWED_RE, "");
+                          if (filtered !== normalized) {
+                            setIdentHint(
+                              isFa
+                                ? "فقط حروف انگلیسی، اعداد و کاراکترهای مجاز ایمیل شرکتی پذیرفته می‌شود."
+                                : "Only English letters, numbers, and valid email characters are allowed."
+                            );
+                          } else {
+                            setIdentHint(null);
+                          }
+                          setIdentifier(filtered);
+                        }}
+                        className={cn(
+                          "h-11 sm:h-12 text-sm sm:text-base pl-10 pr-10 text-left font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors auth-input-ltr",
+                          emailCheck.status === "duplicate" &&
+                            "border-destructive/80 bg-destructive/5 focus:bg-destructive/5 focus-visible:border-destructive focus-visible:ring-destructive/25",
+                          emailCheck.status === "warning" &&
+                            "border-amber-500/80 bg-amber-500/5 focus:bg-amber-500/5 focus-visible:border-amber-500 focus-visible:ring-amber-500/25",
+                          emailCheck.status === "available" &&
+                            "border-emerald-500/60 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20"
+                        )}
+                      />
+                      <Mail
+                        className={cn(
+                          "size-4.5 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none transition-colors",
+                          emailCheck.status === "duplicate"
+                            ? "text-destructive"
+                            : emailCheck.status === "warning"
+                            ? "text-amber-500"
+                            : emailCheck.status === "available"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-muted-foreground/70"
+                        )}
+                      />
+                      {emailCheck.status !== "idle" && (
+                        <div className="absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none">
+                          {emailCheck.status === "checking" && (
+                            <Loader2 className="size-4.5 animate-spin text-muted-foreground" />
+                          )}
+                          {emailCheck.status === "available" && (
+                            <CheckCircle2 className="size-4.5 text-emerald-500" />
+                          )}
+                          {emailCheck.status === "duplicate" && (
+                            <AlertCircle className="size-4.5 text-destructive" />
+                          )}
+                          {emailCheck.status === "warning" && (
+                            <AlertCircle className="size-4.5 text-amber-500" />
+                          )}
+                        </div>
                       )}
-                    />
-                    <Mail
-                      className={cn(
-                        "size-4 absolute top-1/2 -translate-y-1/2 left-3 pointer-events-none transition-colors",
-                        emailCheck.status === "duplicate"
-                          ? "text-destructive"
-                          : emailCheck.status === "warning"
-                          ? "text-amber-500"
-                          : emailCheck.status === "available"
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-muted-foreground/70"
-                      )}
-                    />
-                    {emailCheck.status !== "idle" && (
-                      <div className="absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none">
-                        {emailCheck.status === "checking" && (
-                          <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                        )}
-                        {emailCheck.status === "available" && (
-                          <CheckCircle2 className="size-4 text-emerald-500" />
-                        )}
-                        {emailCheck.status === "duplicate" && (
-                          <AlertCircle className="size-4 text-destructive" />
-                        )}
-                        {emailCheck.status === "warning" && (
-                          <AlertCircle className="size-4 text-amber-500" />
-                        )}
+                    </div>
+                    {emailCheck.status === "duplicate" && emailCheck.message ? (
+                      <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
+                        <AlertCircle className="size-4 shrink-0" />
+                        <span>{emailCheck.message}</span>
                       </div>
-                    )}
+                    ) : emailCheck.status === "warning" && emailCheck.message ? (
+                      <div className="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 px-3 py-2 rounded-xl border border-amber-500/25 flex items-center gap-2">
+                        <AlertCircle className="size-4 shrink-0" />
+                        <span>{emailCheck.message}</span>
+                      </div>
+                    ) : identHint ? (
+                      <p className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5">
+                        <AlertCircle className="size-3.5 shrink-0" />
+                        <span>{identHint}</span>
+                      </p>
+                    ) : null}
                   </div>
-                  {emailCheck.status === "duplicate" && emailCheck.message ? (
-                    <div className="text-[11px] font-medium text-destructive bg-destructive/10 px-2.5 py-1.5 rounded-xl border border-destructive/20 flex items-center gap-1.5">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      <span>{emailCheck.message}</span>
-                    </div>
-                  ) : emailCheck.status === "warning" && emailCheck.message ? (
-                    <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1.5 rounded-xl border border-amber-500/25 flex items-center gap-1.5">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      <span>{emailCheck.message}</span>
-                    </div>
-                  ) : identHint ? (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      <span>{identHint}</span>
-                    </p>
-                  ) : null}
-                </div>
 
-                {/* Password & Confirm Password stacked vertically */}
-                <div className="space-y-2.5">
-                  <div className="space-y-1">
-                    <Label htmlFor="password" className="text-xs font-medium">
+                  {/* Password */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="password" className="text-xs sm:text-sm font-medium">
                       {t("password")} <span className="text-rose-500 font-bold">*</span>
                     </Label>
                     <div className="relative">
@@ -735,14 +731,15 @@ export default function RegisterPage() {
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="h-9.5 text-sm ps-9 pe-9 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
+                        className="h-11 sm:h-12 text-sm sm:text-base pl-10 pr-10 text-left font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors auth-input-ltr"
                       />
-                      <Lock className="size-4 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3 pointer-events-none" />
+                      <Lock className="size-4.5 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none" />
                     </div>
                   </div>
 
-                  <div className="space-y-1">
-                    <Label htmlFor="confirmPassword" className="text-xs font-medium">
+                  {/* Confirm Password */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="confirmPassword" className="text-xs sm:text-sm font-medium">
                       {t("confirmPassword")} <span className="text-rose-500 font-bold">*</span>
                     </Label>
                     <div className="relative">
@@ -755,7 +752,7 @@ export default function RegisterPage() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         className={cn(
-                          "h-9.5 text-sm ps-9 pe-9 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left transition-colors",
+                          "h-11 sm:h-12 text-sm sm:text-base pl-10 pr-10 text-left font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors auth-input-ltr",
                           isConfirmValid &&
                             "border-emerald-500 bg-emerald-500/5 focus:bg-emerald-500/5 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/25 dark:border-emerald-500/80 dark:bg-emerald-500/10",
                           Boolean(confirmPassword) &&
@@ -765,7 +762,7 @@ export default function RegisterPage() {
                       />
                       <Lock
                         className={cn(
-                          "size-4 absolute top-1/2 -translate-y-1/2 left-3 pointer-events-none transition-colors",
+                          "size-4.5 absolute top-1/2 -translate-y-1/2 left-3.5 pointer-events-none transition-colors",
                           isConfirmValid
                             ? "text-emerald-600 dark:text-emerald-400"
                             : Boolean(confirmPassword) && password !== confirmPassword
@@ -775,74 +772,74 @@ export default function RegisterPage() {
                       />
                     </div>
                   </div>
-                </div>
 
-                {(isConfirmValid || (confirmPassword && password !== confirmPassword)) && (
-                  <p
-                    className={cn(
-                      "text-[11px] font-medium flex items-center gap-1 -mt-1",
-                      isConfirmValid
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-destructive"
-                    )}
-                  >
-                    {isConfirmValid ? (
-                      <>
-                        <CheckCircle2 className="size-3.5 shrink-0" />
-                        <span>{isFa ? "رمز عبور مطابقت دارد." : "Passwords match."}</span>
-                      </>
-                    ) : (
-                      <>
-                        <AlertCircle className="size-3.5 shrink-0" />
-                        <span>{t("passwordsDoNotMatch")}</span>
-                      </>
-                    )}
-                  </p>
-                )}
+                  {(isConfirmValid || (confirmPassword && password !== confirmPassword)) && (
+                    <p
+                      className={cn(
+                        "text-xs font-medium flex items-center gap-1.5 -mt-1.5",
+                        isConfirmValid
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-destructive"
+                      )}
+                    >
+                      {isConfirmValid ? (
+                        <>
+                          <CheckCircle2 className="size-3.5 shrink-0" />
+                          <span>{isFa ? "رمز عبور مطابقت دارد." : "Passwords match."}</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertCircle className="size-3.5 shrink-0" />
+                          <span>{t("passwordsDoNotMatch")}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
 
-                {/* Compact Password Strength Meter */}
-                <div className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-muted-foreground font-medium">
-                      {t("passwordStrength")}
-                    </span>
-                    <span className={cn("font-bold", strengthMeta.textColor)}>
-                      {strengthMeta.label}
-                    </span>
-                  </div>
-                  <div className="flex gap-1.5 h-1 w-full">
-                    {[0, 1, 2, 3].map((idx) => (
-                      <div
-                        key={idx}
-                        className={cn(
-                          "flex-1 rounded-full transition-all duration-300",
-                          idx < passedCount ? strengthMeta.color : "bg-border/60"
-                        )}
-                      />
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
-                    {reqs.map((req) => {
-                      const passed = req.test(password);
-                      return (
+                  {/* Compact Password Strength Meter */}
+                  <div className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-muted-foreground font-medium">
+                        {t("passwordStrength")}
+                      </span>
+                      <span className={cn("font-bold", strengthMeta.textColor)}>
+                        {strengthMeta.label}
+                      </span>
+                    </div>
+                    <div className="flex gap-1.5 h-1 w-full">
+                      {[0, 1, 2, 3].map((idx) => (
                         <div
-                          key={req.id}
+                          key={idx}
                           className={cn(
-                            "flex items-center gap-1.5 transition-colors",
-                            passed
-                              ? "text-emerald-600 dark:text-emerald-400 font-medium"
-                              : "text-muted-foreground"
+                            "flex-1 rounded-full transition-all duration-300",
+                            idx < passedCount ? strengthMeta.color : "bg-border/60"
                           )}
-                        >
-                          {passed ? (
-                            <CheckCircle2 className="size-3 shrink-0 text-emerald-500" />
-                          ) : (
-                            <Circle className="size-3 shrink-0 opacity-40" />
-                          )}
-                          <span>{req.label}</span>
-                        </div>
-                      );
-                    })}
+                        />
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+                      {reqs.map((req) => {
+                        const passed = req.test(password);
+                        return (
+                          <div
+                            key={req.id}
+                            className={cn(
+                              "flex items-center gap-1.5 transition-colors",
+                              passed
+                                ? "text-emerald-600 dark:text-emerald-400 font-medium"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            {passed ? (
+                              <CheckCircle2 className="size-3 shrink-0 text-emerald-500" />
+                            ) : (
+                              <Circle className="size-3 shrink-0 opacity-40" />
+                            )}
+                            <span>{req.label}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
@@ -851,27 +848,27 @@ export default function RegisterPage() {
                     (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
                     emailCheck.message === formError
                   ) && (
-                  <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
+                  <div className="text-xs sm:text-sm font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                <div className="pt-3">
+                <div>
                   <Button
                     type="submit"
                     disabled={isCheckingContinue}
-                    className="w-full h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all cursor-pointer flex items-center justify-center gap-2 border-0"
                   >
                     {isCheckingContinue ? (
                       <>
-                        <Loader2 className="size-4 animate-spin" />
+                        <Loader2 className="size-4.5 animate-spin" />
                         <span>{isFa ? "در حال بررسی ایمیل..." : "Verifying email..."}</span>
                       </>
                     ) : (
                       <>
                         <span>{isFa ? "ادامه: اطلاعات پایه" : "Continue: Basic Identity"}</span>
-                        <NextArrow className="size-4" />
+                        <NextArrow className="size-4.5" />
                       </>
                     )}
                   </Button>
@@ -885,15 +882,15 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -8 }}
                 noValidate
                 onSubmit={handleGoToStep3}
-                className="space-y-3"
+                className="space-y-5"
               >
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {/* Row 1: Identity Names (Persian + English) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                         <span>{isFa ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </Label>
                       <Input
                         value={fullNameFa}
@@ -915,20 +912,20 @@ export default function RegisterPage() {
                         placeholder={isFa ? "مثلاً: علیرضا حسینی" : "علیرضا حسینی"}
                         required
                         disabled={isSubmitting}
-                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-right"
+                        className="h-11 sm:h-12 text-sm sm:text-base px-3.5 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors text-right"
                       />
                       {faNameHint && (
-                        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                          <AlertCircle className="size-3 shrink-0" />
+                        <p className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                          <AlertCircle className="size-3.5 shrink-0" />
                           <span>{faNameHint}</span>
                         </p>
                       )}
                     </div>
 
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                         <span>{isFa ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </Label>
                       <Input
                         value={fullNameEn}
@@ -950,11 +947,11 @@ export default function RegisterPage() {
                         dir="ltr"
                         required
                         disabled={isSubmitting}
-                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left"
+                        className="h-11 sm:h-12 text-sm sm:text-base px-3.5 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors text-left"
                       />
                       {enNameHint && (
-                        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                          <AlertCircle className="size-3 shrink-0" />
+                        <p className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                          <AlertCircle className="size-3.5 shrink-0" />
                           <span>{enNameHint}</span>
                         </p>
                       )}
@@ -962,23 +959,23 @@ export default function RegisterPage() {
                   </div>
 
                   {/* Row 2: Contact & National ID */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                         <span>{isFa ? "شماره موبایل" : "Mobile Number"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </Label>
                       <PhoneInput
                         value={mobile}
                         onChange={setMobile}
                         isMobile={true}
                         disabled={isSubmitting}
-                        className="h-9 rounded-xl bg-background border-border/60"
+                        className="h-11 sm:h-12 rounded-xl border-border/60 bg-background/60 focus-within:bg-background [&_input]:text-sm sm:[&_input]:text-base [&_input]:font-normal"
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                         <span>{isFa ? "کد ملی (اختیاری)" : "National ID (Optional)"}</span>
                       </Label>
                       <Input
@@ -988,31 +985,31 @@ export default function RegisterPage() {
                         dir="ltr"
                         maxLength={10}
                         disabled={isSubmitting}
-                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                        className="h-11 sm:h-12 text-sm sm:text-base px-3.5 rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors text-left font-sans tabular-nums fa-num"
                       />
                     </div>
                   </div>
 
                   {/* Row 3: Join Date & Personnel Code */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
-                        <CalendarIcon className="size-3 text-primary" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1.5">
+                        <CalendarIcon className="size-3.5 text-primary" />
                         <span>{isFa ? "تاریخ شروع به کار" : "Join Date"}</span>
-                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </Label>
                       <DatePicker
                         value={joinDate}
                         onChange={(d) => setJoinDate(d)}
-                        size="sm"
+                        size="lg"
                         disabled={isSubmitting}
                         placeholder={isFa ? "انتخاب تاریخ" : "Select date"}
-                        triggerClassName="h-9 text-xs rounded-xl bg-background border-border/60"
+                        triggerClassName="h-11 sm:h-12 text-sm sm:text-base px-3.5 font-normal rounded-xl border-border/60 bg-background/60 hover:bg-background shadow-none"
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                         <span>{isFa ? "کد پرسنلی (اختیاری)" : "Personnel Code (Optional)"}</span>
                       </Label>
                       <Input
@@ -1021,7 +1018,7 @@ export default function RegisterPage() {
                         placeholder="ESP-739"
                         dir="ltr"
                         disabled={isSubmitting}
-                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                        className="h-11 sm:h-12 text-sm sm:text-base px-3.5 rounded-xl border-border/60 bg-background/60 focus:bg-background transition-colors text-left font-sans tabular-nums fa-num"
                       />
                     </div>
                   </div>
@@ -1032,13 +1029,13 @@ export default function RegisterPage() {
                     (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
                     emailCheck.message === formError
                   ) && (
-                  <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
+                  <div className="text-xs sm:text-sm font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                <div className="flex items-center gap-2.5 pt-2.5 mt-1">
+                <div className="flex items-center gap-3 pt-1">
                   <Button
                     type="button"
                     variant="outline"
@@ -1047,18 +1044,18 @@ export default function RegisterPage() {
                       setStep(1);
                     }}
                     disabled={isSubmitting}
-                    className="h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5"
                   >
-                    <BackArrow className="size-3.5" />
+                    <BackArrow className="size-4" />
                     <span>{isFa ? "مرحله قبل" : "Back"}</span>
                   </Button>
 
                   <Button
                     type="submit"
-                    className="flex-1 h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
+                    className="flex-1 h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all cursor-pointer flex items-center justify-center gap-2 border-0"
                   >
                     <span>{isFa ? "ادامه: اطلاعات سازمانی" : "Continue: Organization"}</span>
-                    <NextArrow className="size-4" />
+                    <NextArrow className="size-4.5" />
                   </Button>
                 </div>
               </motion.form>
@@ -1070,13 +1067,13 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -8 }}
                 noValidate
                 onSubmit={handleSubmitFinal}
-                className="space-y-3"
+                className="space-y-5"
               >
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                       <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      <span className="text-rose-500 font-bold">*</span>
                     </Label>
                     <Combobox
                       options={getOrganizationDepartmentOptions(isFa)}
@@ -1089,41 +1086,41 @@ export default function RegisterPage() {
                         }
                       }}
                       allowClear={false}
-                      size="sm"
+                      size="lg"
                       disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                      triggerClassName="w-full justify-between h-11 sm:h-12 text-sm sm:text-base px-3.5 font-normal rounded-xl border-border/60 bg-background/60 hover:bg-background shadow-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                       <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      <span className="text-rose-500 font-bold">*</span>
                     </Label>
                     <Combobox
                       options={getOrganizationRoleOptions(department, isFa)}
                       value={jobTitle}
                       onChange={(val) => setJobTitle(val)}
                       allowClear={false}
-                      size="sm"
+                      size="lg"
                       disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                      triggerClassName="w-full justify-between h-11 sm:h-12 text-sm sm:text-base px-3.5 font-normal rounded-xl border-border/60 bg-background/60 hover:bg-background shadow-none"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1">
                       <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      <span className="text-rose-500 font-bold">*</span>
                     </Label>
                     <Combobox
                       options={toComboboxOptions(ESP_LOCATIONS, isFa)}
                       value={normalizeWorkLocation(workLocation)}
                       onChange={(val) => setWorkLocation(val)}
                       allowClear={false}
-                      size="sm"
+                      size="lg"
                       disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9.5 rounded-xl bg-background border-border/60 text-xs"
+                      triggerClassName="w-full justify-between h-11 sm:h-12 text-sm sm:text-base px-3.5 font-normal rounded-xl border-border/60 bg-background/60 hover:bg-background shadow-none"
                     />
                   </div>
                 </div>
@@ -1133,13 +1130,13 @@ export default function RegisterPage() {
                     (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
                     emailCheck.message === formError
                   ) && (
-                  <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
+                  <div className="text-xs sm:text-sm font-medium text-destructive bg-destructive/10 p-3 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                <div className="flex items-center gap-2.5 pt-2.5 mt-1">
+                <div className="flex items-center gap-3 pt-1">
                   <Button
                     type="button"
                     variant="outline"
@@ -1148,18 +1145,18 @@ export default function RegisterPage() {
                       setStep(2);
                     }}
                     disabled={isSubmitting}
-                    className="h-10 px-4 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1.5"
+                    className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer flex items-center gap-1.5"
                   >
-                    <BackArrow className="size-3.5" />
+                    <BackArrow className="size-4" />
                     <span>{isFa ? "مرحله قبل" : "Back"}</span>
                   </Button>
 
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="flex-1 h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
+                    className="flex-1 h-11 sm:h-12 text-sm sm:text-base font-semibold rounded-xl bg-primary text-white hover:opacity-95 shadow-md shadow-primary/20 transition-all cursor-pointer flex items-center justify-center gap-2 border-0"
                   >
-                    <UserPlus className="size-4" />
+                    <UserPlus className="size-4.5" />
                     <span>
                       {isSubmitting
                         ? isFa
@@ -1176,7 +1173,7 @@ export default function RegisterPage() {
           </AnimatePresence>
 
           {!isSuccess && (
-            <div className="pt-2.5 mt-4 border-t border-border/40 flex items-center justify-between text-xs gap-2">
+            <div className="pt-2.5 mt-4 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm gap-3">
               <Link
                 href="/"
                 className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 font-medium"

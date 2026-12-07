@@ -243,7 +243,7 @@ export function ResetPasswordForm({
                 }
               />
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form noValidate onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs sm:text-sm font-medium">
