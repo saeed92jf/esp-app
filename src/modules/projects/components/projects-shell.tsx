@@ -51,7 +51,7 @@ export function useProjectsShell() {
 }
 
 /**
- * Persistent application shell for all ESP Projects routes (/projects, /projects/experience,
+ * Persistent application shell for all ESP Projects routes (/projects, /projects/all-projects,
  * /projects/letters, /projects/new). Excludes /projects/gallery and /projects/[id]/gallery
  * which use ESP Gallery's dedicated shell.
  */
@@ -71,13 +71,15 @@ export function ProjectsShell({ children }: { children: React.ReactNode }) {
   const [clearProjectDetailSeq, setClearProjectDetailSeq] = useState(0);
   const [queryTabOverride, setQueryTabOverride] = useState<ProjectNavKey | null>(null);
 
-  const routeTab: ProjectNavKey = pathname.startsWith("/projects/experience")
-    ? "all"
-    : pathname.startsWith("/projects/letters")
-      ? "letters"
-      : pathname.startsWith("/projects/new")
-        ? "create"
-        : queryTabOverride ?? "roadmap";
+  const routeTab: ProjectNavKey =
+    pathname.startsWith("/projects/all-projects") ||
+    pathname.startsWith("/projects/experience")
+      ? "all"
+      : pathname.startsWith("/projects/letters")
+        ? "letters"
+        : pathname.startsWith("/projects/new")
+          ? "create"
+          : queryTabOverride ?? "roadmap";
 
   const resolvedActiveKey: ProjectNavKey | null = projectDetailOpen ? null : routeTab;
 

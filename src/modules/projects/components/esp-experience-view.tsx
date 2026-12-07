@@ -512,7 +512,7 @@ export function EspExperienceView() {
       query.set("limit", "200");
       query.set("meta", needMeta ? "1" : "0");
 
-      fetch(`/api/projects/experience?${query.toString()}`, {
+      fetch(`/api/projects/all-projects?${query.toString()}`, {
         signal: controller.signal,
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
@@ -567,7 +567,7 @@ export function EspExperienceView() {
   const handleLoadMore = useCallback(() => {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
-    fetch(`/api/projects/experience?${buildQueryParams(projects.length, 200, false)}`)
+    fetch(`/api/projects/all-projects?${buildQueryParams(projects.length, 200, false)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Load failed"))))
       .then((d: ExperienceApiResponse) => {
         setProjects((prev) => [...prev, ...(d.projects || [])]);
@@ -744,7 +744,7 @@ export function EspExperienceView() {
     if (target.length === 0) {
       if (hasMore) {
         try {
-          const res = await fetch(`/api/projects/experience?${buildQueryParams(0, 10000, false)}`);
+          const res = await fetch(`/api/projects/all-projects?${buildQueryParams(0, 10000, false)}`);
           if (res.ok) {
             const d = (await res.json()) as ExperienceApiResponse;
             target = d.projects || [];
@@ -775,7 +775,7 @@ export function EspExperienceView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ESP_Experience_List_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `ESP_All_Projects_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success(

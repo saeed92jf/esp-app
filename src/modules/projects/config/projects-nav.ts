@@ -13,7 +13,7 @@ export interface ProjectSideNavItem {
 
 /**
  * Unified sidebar navigation items for the ESP Projects module
- * across /projects (Recent Projects), /projects/experience (ESP All Projects),
+ * across /projects (Recent Projects), /projects/all-projects (ESP All Projects),
  * /projects/letters, and /projects/new.
  */
 export const PROJECTS_SIDE_NAV_ITEMS: ProjectSideNavItem[] = [
@@ -29,7 +29,7 @@ export const PROJECTS_SIDE_NAV_ITEMS: ProjectSideNavItem[] = [
     labelFa: "همه پروژه‌ها",
     labelEn: "ESP All Projects",
     icon: Database,
-    href: "/projects/experience",
+    href: "/projects/all-projects",
   },
   {
     id: "letters",

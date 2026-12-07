@@ -165,12 +165,12 @@ const EXTRA_SYSTEM_ROUTES: Array<{
     color: "rose",
   },
   {
-    href: "/projects/experience",
+    href: "/projects/all-projects",
     labelKey: "espExperience",
     titleEn: "ESP All Projects",
     titleFa: "همه پروژه‌ها",
-    sectionEn: "ESP Operations",
-    sectionFa: "پروژه‌ها و عملیات",
+    sectionEn: "ESP Projects",
+    sectionFa: "پروژه‌ها",
     iconName: "Database",
     color: "indigo",
   },
@@ -249,7 +249,7 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionFa: "مدیریت وظایف، بردهای کانبان و کارتابل مهندسی",
     iconName: "ListChecks",
   },
-  "/projects/experience": {
+  "/projects/all-projects": {
     en: ["esp all projects", "all projects", "esp experience", "experience", "track record", "reference list", "supplied equipment", "case study"],
     fa: ["همه پروژه‌ها", "لیست همه پروژه‌ها", "ای اس پی اکسپرینس", "سوابق پروژه", "تجربیات", "لیست سوابق", "پروژه‌های انجام شده", "رزومه پروژه‌ها"],
     descriptionEn: "ESP All Projects — Company Project Records & Reference Track Record",
