@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -14,16 +14,14 @@ import {
   AlertCircle,
   Calendar as CalendarIcon,
   LogIn,
+  Loader2,
 } from "lucide-react";
 
 import { Link } from "@/i18n/navigation";
 import { api } from "@/services";
 import {
   ESP_LOCATIONS,
-  ESP_CONTRACT_TYPES,
-  ESP_EMPLOYMENT_STATUSES,
   normalizeWorkLocation,
-  normalizeContractType,
   toComboboxOptions,
 } from "@/modules/admin/data/esp-master-lists";
 import {
@@ -58,6 +56,26 @@ const PERSIAN_NAME_VALID_RE = /^[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06
 const ENGLISH_NAME_STRIP_RE = /[^a-zA-Z .'-]/g;
 const ENGLISH_NAME_VALID_RE = /^[a-zA-Z .'-]+$/;
 
+function normalizeEmailInput(raw: string): string {
+  return normalizeDigits(raw)
+    .replace(/[\u200b-\u200f\ufeff]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+function isPartialAllowedCorporateDomain(emailStr: string): boolean {
+  const atIdx = emailStr.indexOf("@");
+  if (atIdx === -1) return true;
+  const domainPart = emailStr.slice(atIdx + 1);
+  if (!domainPart) return true;
+  return (
+    "euroslotpars.com".startsWith(domainPart) ||
+    "npceram.com".startsWith(domainPart)
+  );
+}
+
+type EmailCheckStatus = "idle" | "checking" | "available" | "duplicate" | "warning";
+
 export default function RegisterPage() {
   const t = useTranslations("Auth");
   const locale = useLocale();
@@ -84,9 +102,8 @@ export default function RegisterPage() {
     return roles[0]?.value || "";
   });
   const [workLocation, setWorkLocation] = useState("factory");
-  const [contractType, setContractType] = useState("تمام وقت");
-  const [employmentStatus, setEmploymentStatus] = useState("فعال");
 
+  const [isCheckingContinue, setIsCheckingContinue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submittedInfo, setSubmittedInfo] = useState<{
@@ -95,6 +112,12 @@ export default function RegisterPage() {
   } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [identHint, setIdentHint] = useState<string | null>(null);
+  const [emailCheck, setEmailCheck] = useState<{
+    status: EmailCheckStatus;
+    email: string;
+    message?: string | null;
+  }>({ status: "idle", email: "" });
+  const emailCheckSeqRef = useRef(0);
   const [faNameHint, setFaNameHint] = useState<string | null>(null);
   const [enNameHint, setEnNameHint] = useState<string | null>(null);
 
@@ -162,9 +185,122 @@ export default function RegisterPage() {
   };
 
   const strengthMeta = getStrengthMeta();
+  const identifierInputRef = useRef<HTMLInputElement | null>(null);
+
+  const corporateDomainWarning = isFa
+    ? "فقط ایمیل‌های @euroslotpars.com و @npceram.com مجاز هستند."
+    : "Only @euroslotpars.com or @npceram.com corporate emails are accepted.";
+
+  const verifyEmailAvailability = useCallback(
+    async (
+      cleanEmail: string
+    ): Promise<{ available: boolean; duplicate: boolean; message?: string | null }> => {
+      const seq = ++emailCheckSeqRef.current;
+      setEmailCheck({ status: "checking", email: cleanEmail });
+      try {
+        const res = await api.auth.checkRegistrationEmail(cleanEmail);
+        if (seq !== emailCheckSeqRef.current) {
+          return { available: false, duplicate: false };
+        }
+        if (!res.valid_syntax || !res.is_corporate) {
+          const msg =
+            res.reason === "non_corporate"
+              ? corporateDomainWarning
+              : (isFa ? res.message_fa : res.message_en) || corporateDomainWarning;
+          setEmailCheck({ status: "warning", email: cleanEmail, message: msg });
+          return { available: false, duplicate: false, message: msg };
+        }
+        if (res.exists || !res.available) {
+          const msg =
+            (isFa ? res.message_fa : res.message_en) ||
+            (isFa
+              ? "با این ایمیل قبلاً در سامانه ثبت‌نام شده است."
+              : "This email is already registered in the system.");
+          setEmailCheck({ status: "duplicate", email: cleanEmail, message: msg });
+          return { available: false, duplicate: true, message: msg };
+        }
+        setEmailCheck({ status: "available", email: cleanEmail, message: null });
+        return { available: true, duplicate: false };
+      } catch {
+        if (seq === emailCheckSeqRef.current) {
+          setEmailCheck({ status: "idle", email: cleanEmail });
+        }
+        return { available: true, duplicate: false };
+      }
+    },
+    [corporateDomainWarning, isFa]
+  );
+
+  useEffect(() => {
+    const clean = normalizeEmailInput(identifier);
+    if (!clean) {
+      emailCheckSeqRef.current += 1;
+      setEmailCheck({ status: "idle", email: "" });
+      return;
+    }
+
+    if (!companyEmailRe.test(clean)) {
+      emailCheckSeqRef.current += 1;
+      const atIdx = clean.indexOf("@");
+      const domainPart = atIdx !== -1 ? clean.slice(atIdx + 1) : "";
+      if (atIdx !== -1 && domainPart.length >= 2 && !isPartialAllowedCorporateDomain(clean)) {
+        setEmailCheck({
+          status: "warning",
+          email: clean,
+          message: corporateDomainWarning,
+        });
+      } else {
+        setEmailCheck((prev) =>
+          prev.status === "idle" && prev.email === clean
+            ? prev
+            : { status: "idle", email: clean }
+        );
+      }
+      return;
+    }
+
+    setEmailCheck({ status: "checking", email: clean });
+    const timer = window.setTimeout(() => {
+      void verifyEmailAvailability(clean);
+    }, 280);
+
+    return () => window.clearTimeout(timer);
+  }, [identifier, corporateDomainWarning, verifyEmailAvailability]);
+
+  const handleIdentifierBlur = () => {
+    const clean = normalizeEmailInput(identifier);
+    if (!clean) {
+      setEmailCheck({ status: "idle", email: "" });
+      return;
+    }
+    if (!clean.includes("@") || !EMAIL_ASCII_RE.test(clean)) {
+      setEmailCheck({
+        status: "warning",
+        email: clean,
+        message: isFa
+          ? "لطفاً نشانی ایمیل شرکتی معتبر با حروف انگلیسی وارد کنید."
+          : "Please enter a valid corporate email address in English.",
+      });
+      return;
+    }
+    if (!companyEmailRe.test(clean)) {
+      setEmailCheck({
+        status: "warning",
+        email: clean,
+        message: corporateDomainWarning,
+      });
+      return;
+    }
+    if (
+      emailCheck.email !== clean ||
+      (emailCheck.status !== "available" && emailCheck.status !== "duplicate")
+    ) {
+      void verifyEmailAvailability(clean);
+    }
+  };
 
   const validateStep1 = (): string | null => {
-    const cleanIdent = normalizeDigits(identifier).trim().toLowerCase();
+    const cleanIdent = normalizeEmailInput(identifier);
     if (!cleanIdent) {
       return isFa ? "وارد کردن ایمیل شرکتی الزامی است." : "Corporate email is required.";
     }
@@ -174,9 +310,7 @@ export default function RegisterPage() {
         : "Please enter a valid corporate email address in English.";
     }
     if (!companyEmailRe.test(cleanIdent)) {
-      return isFa
-        ? "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است؛ پس از تأیید مدیر، رمز عبور به این ایمیل ارسال می‌شود."
-        : "Registration is restricted to corporate emails (@euroslotpars.com or @npceram.com); your credentials will be sent here after approval.";
+      return corporateDomainWarning;
     }
     if (!isPasswordValid) {
       return isFa
@@ -189,15 +323,47 @@ export default function RegisterPage() {
     return null;
   };
 
-  const handleGoToStep2 = (e: React.FormEvent) => {
+  const handleGoToStep2 = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCheckingContinue) return;
+
+    const cleanIdent = normalizeEmailInput(identifier);
     const err = validateStep1();
     if (err) {
+      if (cleanIdent && !companyEmailRe.test(cleanIdent)) {
+        setEmailCheck({ status: "warning", email: cleanIdent, message: err });
+      }
       setFormError(err);
       return;
     }
+
+    if (emailCheck.email === cleanIdent && emailCheck.status === "duplicate") {
+      setFormError(null);
+      identifierInputRef.current?.focus();
+      return;
+    }
+
     setFormError(null);
-    setStep(2);
+    setIsCheckingContinue(true);
+    try {
+      const checkRes = await verifyEmailAvailability(cleanIdent);
+      if (!checkRes.available) {
+        if (checkRes.duplicate || !companyEmailRe.test(cleanIdent)) {
+          identifierInputRef.current?.focus();
+        } else {
+          setFormError(
+            checkRes.message ||
+              (isFa
+                ? "با این ایمیل قبلاً در سامانه ثبت‌نام شده است."
+                : "This email is already registered in the system.")
+          );
+        }
+        return;
+      }
+      setStep(2);
+    } finally {
+      setIsCheckingContinue(false);
+    }
   };
 
   const handleSubmitFinal = async (e: React.FormEvent) => {
@@ -264,7 +430,7 @@ export default function RegisterPage() {
     setIsSubmitting(true);
 
     try {
-      const cleanIdent = normalizeDigits(identifier).trim().toLowerCase();
+      const cleanIdent = normalizeEmailInput(identifier);
       const partsFa = fullNameFa.trim().split(/\s+/);
       const partsEn = fullNameEn.trim().split(/\s+/);
       const joinDateIso = joinDate.toISOString().split("T")[0];
@@ -289,8 +455,6 @@ export default function RegisterPage() {
         department,
         jobTitle: jobTitle || (isFa ? "کارشناس" : "Specialist"),
         workLocation: normalizeWorkLocation(workLocation),
-        contractType: normalizeContractType(contractType),
-        employmentStatus,
       });
 
       setSubmittedInfo({
@@ -318,7 +482,7 @@ export default function RegisterPage() {
         className={cn(
           "w-full shadow-2xl border-border/50 bg-card/90 dark:bg-card/80 backdrop-blur-xl rounded-3xl p-4 sm:p-5 shrink-0 transition-all relative overflow-hidden my-auto font-sans",
           step === 2 && !isSuccess
-            ? "max-w-[740px]"
+            ? "max-w-[680px]"
             : isSuccess
             ? "max-w-[475px]"
             : "max-w-[495px]"
@@ -422,6 +586,7 @@ export default function RegisterPage() {
                   </Label>
                   <div className="relative">
                     <Input
+                      ref={identifierInputRef}
                       id="identifier"
                       type="email"
                       autoComplete="email"
@@ -430,7 +595,9 @@ export default function RegisterPage() {
                       required
                       placeholder="name@euroslotpars.com"
                       value={identifier}
+                      onBlur={handleIdentifierBlur}
                       onChange={(e) => {
+                        if (formError) setFormError(null);
                         const normalized = normalizeDigits(e.target.value);
                         const filtered = normalized.replace(EMAIL_ALLOWED_RE, "");
                         if (filtered !== normalized) {
@@ -444,37 +611,65 @@ export default function RegisterPage() {
                         }
                         setIdentifier(filtered);
                       }}
-                      className="h-9.5 text-sm ps-9 pe-3 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left"
+                      className={cn(
+                        "h-9.5 text-sm ps-9 pe-9 font-sans rounded-xl border-border/60 bg-background/60 focus:bg-background text-left transition-colors",
+                        emailCheck.status === "duplicate" &&
+                          "border-destructive/80 bg-destructive/5 focus:bg-destructive/5 focus-visible:border-destructive focus-visible:ring-destructive/25",
+                        emailCheck.status === "warning" &&
+                          "border-amber-500/80 bg-amber-500/5 focus:bg-amber-500/5 focus-visible:border-amber-500 focus-visible:ring-amber-500/25",
+                        emailCheck.status === "available" &&
+                          "border-emerald-500/60 focus-visible:border-emerald-500 focus-visible:ring-emerald-500/20"
+                      )}
                     />
-                    <Mail className="size-4 text-muted-foreground/70 absolute top-1/2 -translate-y-1/2 left-3 pointer-events-none" />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-snug">
-                    {isFa ? (
-                      <>
-                        فقط ایمیل‌های{" "}
-                        <span dir="ltr" className="font-medium text-foreground/80">
-                          @euroslotpars.com
-                        </span>{" "}
-                        و{" "}
-                        <span dir="ltr" className="font-medium text-foreground/80">
-                          @npceram.com
-                        </span>{" "}
-                        مجاز هستند.
-                      </>
-                    ) : (
-                      "Only @euroslotpars.com or @npceram.com corporate emails are accepted."
+                    <Mail
+                      className={cn(
+                        "size-4 absolute top-1/2 -translate-y-1/2 left-3 pointer-events-none transition-colors",
+                        emailCheck.status === "duplicate"
+                          ? "text-destructive"
+                          : emailCheck.status === "warning"
+                          ? "text-amber-500"
+                          : emailCheck.status === "available"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-muted-foreground/70"
+                      )}
+                    />
+                    {emailCheck.status !== "idle" && (
+                      <div className="absolute top-1/2 -translate-y-1/2 right-3 pointer-events-none">
+                        {emailCheck.status === "checking" && (
+                          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                        )}
+                        {emailCheck.status === "available" && (
+                          <CheckCircle2 className="size-4 text-emerald-500" />
+                        )}
+                        {emailCheck.status === "duplicate" && (
+                          <AlertCircle className="size-4 text-destructive" />
+                        )}
+                        {emailCheck.status === "warning" && (
+                          <AlertCircle className="size-4 text-amber-500" />
+                        )}
+                      </div>
                     )}
-                  </p>
-                  {identHint && (
+                  </div>
+                  {emailCheck.status === "duplicate" && emailCheck.message ? (
+                    <div className="text-[11px] font-medium text-destructive bg-destructive/10 px-2.5 py-1.5 rounded-xl border border-destructive/20 flex items-center gap-1.5">
+                      <AlertCircle className="size-3.5 shrink-0" />
+                      <span>{emailCheck.message}</span>
+                    </div>
+                  ) : emailCheck.status === "warning" && emailCheck.message ? (
+                    <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2.5 py-1.5 rounded-xl border border-amber-500/25 flex items-center gap-1.5">
+                      <AlertCircle className="size-3.5 shrink-0" />
+                      <span>{emailCheck.message}</span>
+                    </div>
+                  ) : identHint ? (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
                       <AlertCircle className="size-3.5 shrink-0" />
                       <span>{identHint}</span>
                     </p>
-                  )}
+                  ) : null}
                 </div>
 
-                {/* Password & Confirm Password side-by-side */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {/* Password & Confirm Password stacked vertically */}
+                <div className="space-y-2.5">
                   <div className="space-y-1">
                     <Label htmlFor="password" className="text-xs font-medium">
                       {t("password")} <span className="text-rose-500 font-bold">*</span>
@@ -482,7 +677,7 @@ export default function RegisterPage() {
                     <div className="relative">
                       <PasswordInput
                         id="password"
-                        placeholder={isFa ? "حداقل ۸ کاراکتر" : "Min 8 chars"}
+                        placeholder={isFa ? "حداقل ۸ کاراکتر" : "Min 8 characters"}
                         autoComplete="new-password"
                         dir="ltr"
                         required
@@ -501,7 +696,7 @@ export default function RegisterPage() {
                     <div className="relative">
                       <PasswordInput
                         id="confirmPassword"
-                        placeholder={isFa ? "تکرار رمز عبور" : "Confirm"}
+                        placeholder={isFa ? "تکرار رمز عبور" : "Confirm password"}
                         autoComplete="new-password"
                         dir="ltr"
                         required
@@ -599,7 +794,11 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {formError && (
+                {formError &&
+                  !(
+                    (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
+                    emailCheck.message === formError
+                  ) && (
                   <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>
@@ -608,10 +807,20 @@ export default function RegisterPage() {
 
                 <Button
                   type="submit"
+                  disabled={isCheckingContinue}
                   className="w-full h-10 text-sm font-semibold rounded-xl shadow-md shadow-primary/20 cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>{isFa ? "ادامه: تکمیل اطلاعات پایه" : "Continue: Basic Details"}</span>
-                  <NextArrow className="size-4" />
+                  {isCheckingContinue ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>{isFa ? "در حال بررسی ایمیل..." : "Verifying email..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{isFa ? "ادامه: تکمیل اطلاعات پایه" : "Continue: Basic Details"}</span>
+                      <NextArrow className="size-4" />
+                    </>
+                  )}
                 </Button>
 
                 {/* Bottom Links */}
@@ -639,212 +848,162 @@ export default function RegisterPage() {
                 onSubmit={handleSubmitFinal}
                 className="space-y-3"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-2">
-                  {/* 1. Full Name FA (Mandatory - Persian Only) */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <Input
-                      value={fullNameFa}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        const filtered = raw.replace(PERSIAN_NAME_STRIP_RE, "");
-                        if (filtered !== raw) {
-                          setFaNameHint(
-                            isFa
-                              ? "در این فیلد فقط حروف فارسی مجاز است."
-                              : "Only Persian letters are allowed in this field."
-                          );
-                        } else {
-                          setFaNameHint(null);
-                        }
-                        setFullNameFa(filtered);
-                      }}
-                      dir="rtl"
-                      placeholder={isFa ? "مثلاً: علیرضا حسینی" : "e.g. علیرضا حسینی"}
-                      required
-                      disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-right"
-                    />
-                    {faNameHint && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                        <AlertCircle className="size-3 shrink-0" />
-                        <span>{faNameHint}</span>
-                      </p>
-                    )}
+                <div className="space-y-3">
+                  {/* Row 1: Identity Names (Persian + English) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "نام و نام خانوادگی (فارسی)" : "Full Name (Persian)"}</span>
+                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      </Label>
+                      <Input
+                        value={fullNameFa}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const filtered = raw.replace(PERSIAN_NAME_STRIP_RE, "");
+                          if (filtered !== raw) {
+                            setFaNameHint(
+                              isFa
+                                ? "در این فیلد فقط حروف فارسی مجاز است."
+                                : "Only Persian letters are allowed in this field."
+                            );
+                          } else {
+                            setFaNameHint(null);
+                          }
+                          setFullNameFa(filtered);
+                        }}
+                        dir="rtl"
+                        placeholder={isFa ? "مثلاً: علیرضا حسینی" : "علیرضا حسینی"}
+                        required
+                        disabled={isSubmitting}
+                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-right"
+                      />
+                      {faNameHint && (
+                        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                          <AlertCircle className="size-3 shrink-0" />
+                          <span>{faNameHint}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
+                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      </Label>
+                      <Input
+                        value={fullNameEn}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const filtered = raw.replace(ENGLISH_NAME_STRIP_RE, "");
+                          if (filtered !== raw) {
+                            setEnNameHint(
+                              isFa
+                                ? "در این فیلد فقط حروف انگلیسی مجاز است."
+                                : "Only English letters are allowed in this field."
+                            );
+                          } else {
+                            setEnNameHint(null);
+                          }
+                          setFullNameEn(filtered);
+                        }}
+                        placeholder="e.g. Alireza Hosseini"
+                        dir="ltr"
+                        required
+                        disabled={isSubmitting}
+                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left"
+                      />
+                      {enNameHint && (
+                        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                          <AlertCircle className="size-3 shrink-0" />
+                          <span>{enNameHint}</span>
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  {/* 2. Full Name EN (Mandatory - English Only) */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "نام و نام خانوادگی (انگلیسی)" : "Full Name (English)"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <Input
-                      value={fullNameEn}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        const filtered = raw.replace(ENGLISH_NAME_STRIP_RE, "");
-                        if (filtered !== raw) {
-                          setEnNameHint(
-                            isFa
-                              ? "در این فیلد فقط حروف انگلیسی مجاز است."
-                              : "Only English letters are allowed in this field."
-                          );
-                        } else {
-                          setEnNameHint(null);
-                        }
-                        setFullNameEn(filtered);
-                      }}
-                      placeholder="e.g. Alireza Hosseini"
-                      dir="ltr"
-                      required
-                      disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left"
-                    />
-                    {enNameHint && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
-                        <AlertCircle className="size-3 shrink-0" />
-                        <span>{enNameHint}</span>
-                      </p>
-                    )}
+                  {/* Row 2: Contact & National ID */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "شماره موبایل" : "Mobile Number"}</span>
+                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      </Label>
+                      <PhoneInput
+                        value={mobile}
+                        onChange={setMobile}
+                        isMobile={true}
+                        disabled={isSubmitting}
+                        className="h-9 rounded-xl bg-background border-border/60"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "کد ملی (اختیاری)" : "National ID (Optional)"}</span>
+                      </Label>
+                      <Input
+                        value={nationalId}
+                        onChange={(e) => setNationalId(e.target.value)}
+                        placeholder="0012345678"
+                        dir="ltr"
+                        maxLength={10}
+                        disabled={isSubmitting}
+                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                      />
+                    </div>
                   </div>
 
-                  {/* 3. Mobile Number (Mandatory - Country Code + Validation) */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "شماره موبایل" : "Mobile Number"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <PhoneInput
-                      value={mobile}
-                      onChange={setMobile}
-                      isMobile={true}
-                      disabled={isSubmitting}
-                      className="h-9 rounded-xl bg-background border-border/60"
-                    />
-                  </div>
-
-                  {/* 4. Join Date (Mandatory - DatePicker) */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span className="flex items-center gap-1">
+                  {/* Row 3: Join Date & Personnel Code */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
                         <CalendarIcon className="size-3 text-primary" />
                         <span>{isFa ? "تاریخ شروع به کار" : "Join Date"}</span>
-                      </span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <DatePicker
-                      value={joinDate}
-                      onChange={(d) => setJoinDate(d)}
-                      size="sm"
-                      disabled={isSubmitting}
-                      placeholder={isFa ? "انتخاب تاریخ" : "Select date"}
-                      triggerClassName="h-9 text-xs rounded-xl bg-background border-border/60"
-                    />
-                  </div>
+                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      </Label>
+                      <DatePicker
+                        value={joinDate}
+                        onChange={(d) => setJoinDate(d)}
+                        size="sm"
+                        disabled={isSubmitting}
+                        placeholder={isFa ? "انتخاب تاریخ" : "Select date"}
+                        triggerClassName="h-9 text-xs rounded-xl bg-background border-border/60"
+                      />
+                    </div>
 
-                  {/* 5. Personnel Code */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground">
-                      {isFa ? "کد پرسنلی (اختیاری)" : "Personnel Code (Optional)"}
-                    </Label>
-                    <Input
-                      value={personnelCode}
-                      onChange={(e) => setPersonnelCode(e.target.value)}
-                      placeholder="ESP-739"
-                      dir="ltr"
-                      disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
-                    />
-                  </div>
-
-                  {/* 6. National ID */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground">
-                      {isFa ? "کد ملی" : "National ID"}
-                    </Label>
-                    <Input
-                      value={nationalId}
-                      onChange={(e) => setNationalId(e.target.value)}
-                      placeholder="0012345678"
-                      dir="ltr"
-                      maxLength={10}
-                      disabled={isSubmitting}
-                      className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
-                    />
-                  </div>
-
-                  {/* 7. Department */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <Combobox
-                      options={getOrganizationDepartmentOptions(isFa)}
-                      value={department}
-                      onChange={(val) => {
-                        setDepartment(val);
-                        const roles = getOrganizationRoleOptions(val, isFa);
-                        if (roles.length > 0 && !roles.some((r) => r.value === jobTitle)) {
-                          setJobTitle(roles[0].value);
-                        }
-                      }}
-                      allowClear={false}
-                      size="sm"
-                      disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                    />
-                  </div>
-
-                  {/* 8. Job Title */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <Combobox
-                      options={getOrganizationRoleOptions(department, isFa)}
-                      value={jobTitle}
-                      onChange={(val) => setJobTitle(val)}
-                      allowClear={false}
-                      size="sm"
-                      disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                    />
-                  </div>
-
-                  {/* 9. Work Location */}
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                      <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
-                      <span className="text-rose-500 text-[11px] font-bold">*</span>
-                    </Label>
-                    <Combobox
-                      options={toComboboxOptions(ESP_LOCATIONS, isFa)}
-                      value={normalizeWorkLocation(workLocation)}
-                      onChange={(val) => setWorkLocation(val)}
-                      allowClear={false}
-                      size="sm"
-                      disabled={isSubmitting}
-                      triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
-                    />
-                  </div>
-
-                  {/* 10 & 11 paired row */}
-                  <div className="sm:col-span-2 md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2">
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                        <span>{isFa ? "نوع قرارداد" : "Contract Type"}</span>
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "کد پرسنلی (اختیاری)" : "Personnel Code (Optional)"}</span>
+                      </Label>
+                      <Input
+                        value={personnelCode}
+                        onChange={(e) => setPersonnelCode(e.target.value)}
+                        placeholder="ESP-739"
+                        dir="ltr"
+                        disabled={isSubmitting}
+                        className="h-9 text-xs rounded-xl bg-background border-border/60 text-left font-sans tabular-nums fa-num"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Row 4: Organizational Role & Location */}
+                  <div className="pt-2.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "دپارتمان سازمانی" : "Department"}</span>
                         <span className="text-rose-500 text-[11px] font-bold">*</span>
                       </Label>
                       <Combobox
-                        options={toComboboxOptions(ESP_CONTRACT_TYPES, isFa)}
-                        value={normalizeContractType(contractType)}
-                        onChange={(val) => setContractType(val)}
+                        options={getOrganizationDepartmentOptions(isFa)}
+                        value={department}
+                        onChange={(val) => {
+                          setDepartment(val);
+                          const roles = getOrganizationRoleOptions(val, isFa);
+                          if (roles.length > 0 && !roles.some((r) => r.value === jobTitle)) {
+                            setJobTitle(roles[0].value);
+                          }
+                        }}
                         allowClear={false}
                         size="sm"
                         disabled={isSubmitting}
@@ -853,14 +1012,30 @@ export default function RegisterPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <Label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                        <span>{isFa ? "وضعیت همکاری" : "Employment Status"}</span>
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "عنوان شغلی / سمت" : "Job Title"}</span>
                         <span className="text-rose-500 text-[11px] font-bold">*</span>
                       </Label>
                       <Combobox
-                        options={toComboboxOptions(ESP_EMPLOYMENT_STATUSES, isFa)}
-                        value={employmentStatus}
-                        onChange={(val) => setEmploymentStatus(val)}
+                        options={getOrganizationRoleOptions(department, isFa)}
+                        value={jobTitle}
+                        onChange={(val) => setJobTitle(val)}
+                        allowClear={false}
+                        size="sm"
+                        disabled={isSubmitting}
+                        triggerClassName="w-full justify-between h-9 rounded-xl bg-background border-border/60 text-xs"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-xs font-semibold text-foreground inline-flex items-center gap-1">
+                        <span>{isFa ? "محل خدمت (لوکیشن)" : "Work Location"}</span>
+                        <span className="text-rose-500 text-[11px] font-bold">*</span>
+                      </Label>
+                      <Combobox
+                        options={toComboboxOptions(ESP_LOCATIONS, isFa)}
+                        value={normalizeWorkLocation(workLocation)}
+                        onChange={(val) => setWorkLocation(val)}
                         allowClear={false}
                         size="sm"
                         disabled={isSubmitting}
@@ -870,7 +1045,11 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {formError && (
+                {formError &&
+                  !(
+                    (emailCheck.status === "duplicate" || emailCheck.status === "warning") &&
+                    emailCheck.message === formError
+                  ) && (
                   <div className="text-xs font-medium text-destructive bg-destructive/10 px-3 py-2 rounded-xl border border-destructive/20 flex items-center gap-2">
                     <AlertCircle className="size-4 shrink-0" />
                     <span>{formError}</span>

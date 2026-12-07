@@ -9,21 +9,46 @@ import {
 } from "@/lib/server/admin-store";
 import { companyEmailRe, normalizeDigits } from "@/lib/validations/auth";
 
+function normalizeEmailValue(raw: unknown): string {
+  const normalized = normalizeDigits(String(raw || ""))
+    .replace(/[\u200b-\u200f\ufeff]/g, "")
+    .trim()
+    .toLowerCase();
+  return normalized.startsWith("mailto:") ? normalized.slice(7).trim() : normalized;
+}
+
+function extractRecordEmails(record: any): Set<string> {
+  const found = new Set<string>();
+  if (!record || typeof record !== "object") return found;
+  const emailKeys = ["email", "workEmail", "secondaryEmail", "userEmail", "corporateEmail"];
+  for (const key of emailKeys) {
+    const val = normalizeEmailValue(record[key]);
+    if (val && val.includes("@")) found.add(val);
+  }
+  const uname = normalizeEmailValue(record.username);
+  if (uname && uname.includes("@")) found.add(uname);
+  for (const nestedKey of ["user", "personal", "contact"]) {
+    const nested = record[nestedKey];
+    if (nested && typeof nested === "object") {
+      for (const key of emailKeys) {
+        const val = normalizeEmailValue(nested[key]);
+        if (val && val.includes("@")) found.add(val);
+      }
+    }
+  }
+  return found;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const rawEmail = normalizeDigits(
-      String(body?.email || body?.identifier || "")
-    )
-      .trim()
-      .toLowerCase();
+    const rawEmail = normalizeEmailValue(body?.email || body?.identifier || "");
 
     if (!rawEmail) {
       return NextResponse.json(
         {
           error_code: "CORPORATE_EMAIL_REQUIRED",
-          message:
-            "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است.",
+          message: "وارد کردن ایمیل شرکتی الزامی است.",
         },
         { status: 422 }
       );
@@ -43,8 +68,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error_code: "CORPORATE_EMAIL_REQUIRED",
-          message:
-            "ساخت اکانت فقط با ایمیل شرکتی (@euroslotpars.com یا @npceram.com) امکان‌پذیر است؛ پس از تأیید مدیر، رمز عبور و اطلاعات ورود به همین نشانی ایمیل می‌شود.",
+          message: "فقط ایمیل‌های شرکتی @euroslotpars.com و @npceram.com مجاز هستند.",
         },
         { status: 422 }
       );
@@ -101,33 +125,37 @@ export async function POST(req: NextRequest) {
     const isNpceram = email.endsWith("@npceram.com");
 
     const { data: users } = getServerAdminUsers();
-    const existingUser = users.find(
-      (u) =>
-        u.email?.toLowerCase() === email ||
-        ((u as any).username && String((u as any).username).toLowerCase() === username)
-    );
+    const existingUser = users.find((u) => {
+      const emails = extractRecordEmails(u);
+      if (u.id === "u-saeed") emails.add("s.jalili@euroslotpars.com");
+      return emails.has(email);
+    });
     if (existingUser) {
       return NextResponse.json(
         {
           error_code: "CONFLICT",
-          message: "حساب کاربری با این نام کاربری یا ایمیل از قبل در سامانه وجود دارد.",
+          message:
+            "با این ایمیل قبلاً در سامانه ثبت‌نام شده است. هر ایمیل فقط یک‌بار می‌تواند ثبت شود؛ لطفاً وارد حساب خود شوید.",
         },
         { status: 409 }
       );
     }
 
     const { data: existingReqs } = getServerAdminRequests();
-    const alreadyPending = existingReqs.find(
-      (r) =>
-        (r.status === "pending" || r.status === "hr_approved") &&
-        (r.email?.toLowerCase() === email ||
-          ((r as any).username && String((r as any).username).toLowerCase() === username))
-    );
+    const alreadyPending = existingReqs.find((r) => {
+      const reqType = String((r as any)?.requestType || "").trim().toLowerCase();
+      const reqStatus = String(r.status || "").trim().toLowerCase();
+      if (reqType === "module_access" || reqStatus === "rejected" || reqStatus === "cancelled") {
+        return false;
+      }
+      return extractRecordEmails(r).has(email);
+    });
     if (alreadyPending) {
       return NextResponse.json(
         {
           error_code: "CONFLICT",
-          message: "درخواست ثبت‌نام شما هم‌اکنون در صف بررسی مدیر سیستم است.",
+          message:
+            "با این ایمیل قبلاً ثبت‌نام شده و درخواست آن در صف بررسی مدیر سیستم قرار دارد.",
         },
         { status: 409 }
       );

@@ -54,6 +54,23 @@ export interface RegisterResult {
   token?: string;
 }
 
+export interface CheckEmailResult {
+  email: string;
+  valid_syntax: boolean;
+  is_corporate: boolean;
+  available: boolean;
+  exists: boolean;
+  reason?:
+    | "empty"
+    | "invalid_format"
+    | "non_corporate"
+    | "user_exists"
+    | "pending_request"
+    | null;
+  message_fa?: string;
+  message_en?: string;
+}
+
 export interface AccountRequestPayload {
   email: string;
 }
@@ -101,6 +118,7 @@ export interface IAuthService {
   me(): Promise<User>;
   refreshToken(): Promise<{ token: string }>;
   register(payload: RegisterPayload): Promise<RegisterResult>;
+  checkRegistrationEmail(email: string): Promise<CheckEmailResult>;
   checkAccountStatus(emailOrId?: string): Promise<AccountStatusResult>;
   approveAccountRequest?(requestId: string): Promise<{ tempPassword: string; email: string }>;
   approveProfileHr?(userId: string): Promise<void>;
@@ -209,6 +227,19 @@ export class RealAuthService implements IAuthService {
       setAuthToken(token);
     }
     return { token };
+  }
+
+  async checkRegistrationEmail(email: string): Promise<CheckEmailResult> {
+    const cleanEmail = normalizeDigits(email)
+      .replace(/[\u200b-\u200f\ufeff]/g, "")
+      .trim()
+      .toLowerCase();
+    const res = await this.client.post<CheckEmailResult>(
+      `/auth/check-email`,
+      { email: cleanEmail },
+      { auth: false }
+    );
+    return (res as any)?.data ?? res;
   }
 
   async register(payload: RegisterPayload): Promise<RegisterResult> {
