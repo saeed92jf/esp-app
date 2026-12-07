@@ -11,6 +11,7 @@ import {
   FolderKanban,
   Loader2,
   Package,
+  Shapes,
   Trash2,
 } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
@@ -44,7 +45,7 @@ import { GalleryLightboxViewer } from "./GalleryLightboxViewer";
 import { GalleryUploadDialog } from "./GalleryUploadDialog";
 import { GalleryEditPhotoDialog } from "./GalleryEditPhotoDialog";
 import { GalleryCategoryManagerDialog } from "./GalleryCategoryManagerDialog";
-import type { GalleryPhoto } from "../types/gallery.types";
+import type { GalleryPhoto, GalleryScope } from "../types/gallery.types";
 
 interface ProjectGalleryContainerProps {
   lockedProjectId?: string;
@@ -56,7 +57,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const isRtl = locale === "fa";
   const router = useRouter();
   const searchParams = useSearchParams();
-  const scope = searchParams.get("scope") === "products" ? "products" : "projects";
+  const rawScope = searchParams.get("scope");
+  const scope: "projects" | "products" | "assets" =
+    rawScope === "products" ? "products" : rawScope === "assets" ? "assets" : "projects";
   const { user } = useAuth();
 
   const isAdmin = user?.role === "superadmin" || user?.role === "admin";
@@ -74,7 +77,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
-  const galleryScope = scope === "products" ? "product" : "project";
+  const galleryScope: GalleryScope =
+    scope === "products" ? "product" : scope === "assets" ? "asset" : "project";
   const gallery = useProjectGallery({ scope: galleryScope, initialProjectId: lockedProjectId || "" });
 
   useEffect(() => {
@@ -146,12 +150,18 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       href: "/projects/gallery?scope=products",
       icon: Package,
     },
+    {
+      id: "assets",
+      label: t("nav.assets"),
+      href: "/projects/gallery?scope=assets",
+      icon: Shapes,
+    },
   ];
   const {
     activeKey: displayScope,
     isNavigating,
     handleLinkClick,
-  } = useModuleRouteTransition<"projects" | "products">(scope);
+  } = useModuleRouteTransition<"projects" | "products" | "assets">(scope);
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -174,7 +184,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
 
         <aside
           className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
               ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -195,13 +205,14 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                   <Link
                     key={item.id}
                     href={item.href}
+                    scroll={false}
                     data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onClick={(e) =>
                       handleLinkClick(
                         e,
-                        item.id as "projects" | "products",
-                        () => router.push(item.href),
+                        item.id as "projects" | "products" | "assets",
+                        () => router.push(item.href, { scroll: false }),
                         () => {
                           if (typeof window !== "undefined" && window.innerWidth < 768) {
                             setSidebarOpen(false);
@@ -217,7 +228,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     </div>
                     <span
                       className={cn(
-                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 select-none",
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
                         isActive ? "font-semibold text-white" : "font-medium",
                         sidebarOpen ? "opacity-100 max-w-[170px] pe-3 ps-1" : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
                       )}
@@ -256,10 +267,16 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                   ? `${t("pageTitle")} — ${activeProject.name}`
                   : scope === "products"
                     ? t("productsTitle")
-                    : t("pageTitle")}
+                    : scope === "assets"
+                      ? t("assetsTitle")
+                      : t("pageTitle")}
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {scope === "products" ? t("productsSubtitle") : t("pageSubtitle")}
+                {scope === "products"
+                  ? t("productsSubtitle")
+                  : scope === "assets"
+                    ? t("assetsSubtitle")
+                    : t("pageSubtitle")}
               </p>
             </div>
             {lockedProjectId && (

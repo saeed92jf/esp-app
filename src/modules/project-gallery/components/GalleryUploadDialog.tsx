@@ -237,7 +237,11 @@ export function GalleryUploadDialog({
                     className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted/40"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.previewUrl} alt={item.file.name} className="size-full object-cover" />
+                    <img
+                      src={item.previewUrl}
+                      alt={item.file.name}
+                      className={cn("size-full", scope === "project" ? "object-cover" : "object-contain p-1")}
+                    />
                     {item.status === "error" && (
                       <div className="absolute inset-0 bg-destructive/70 flex items-center justify-center text-white" title={item.error}>
                         <AlertCircle className="size-5" />

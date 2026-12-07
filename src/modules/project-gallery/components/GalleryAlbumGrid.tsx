@@ -12,14 +12,15 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Camera, Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
+import { Camera, Download, Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
-import { withMediaAuth } from "../services/gallery.service";
+import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { BG_TONE_CLASS_MAP, formatFileSize, getFileExtension } from "../utils/photo-metadata";
+import { toast } from "sonner";
 import type { GalleryLayoutMode, GalleryPhoto, GalleryScope } from "../types/gallery.types";
 
 type SubjectTone = "bright" | "medium" | "dark";
@@ -100,6 +101,17 @@ export function GalleryAlbumGrid({
     setLoadedIds((prev) => (prev[photoId] ? prev : { ...prev, [photoId]: true }));
   }, []);
 
+  const handleDownload = useCallback(
+    async (photo: GalleryPhoto) => {
+      try {
+        await projectGalleryService.downloadOriginalPhoto(photo);
+      } catch (err: unknown) {
+        toast.error(err instanceof Error ? err.message : t("actions.downloadError"));
+      }
+    },
+    [t]
+  );
+
   const handleImageLoad = useCallback(
     (photoId: string, img: HTMLImageElement, isCutout: boolean) => {
       markLoaded(photoId);
@@ -171,7 +183,8 @@ export function GalleryAlbumGrid({
   ) => {
     const item = context.photo.meta;
     const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
-    const isProductCutout = item.scope === "product" && item.mime_type === "image/png";
+    const isProductCutout =
+      (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
     const tone = toneMap[item.id] || "medium";
     const bgClass =
       item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
@@ -242,6 +255,16 @@ export function GalleryAlbumGrid({
               >
                 <Eye className="size-3" />
               </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => handleDownload(item)}
+                className="size-6 rounded-md bg-black/45 text-white hover:bg-emerald-600/85"
+                title={t("actions.download")}
+              >
+                <Download className="size-3" />
+              </Button>
               {item.can_edit && (
                 <Button
                   type="button"
@@ -286,7 +309,8 @@ export function GalleryAlbumGrid({
         <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card overflow-hidden">
           {itemsWithIndex.map(({ photo: item, globalIndex }) => {
             const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
-            const isProductCutout = item.scope === "product" && item.mime_type === "image/png";
+            const isProductCutout =
+              (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
             const tone = toneMap[item.id] || "medium";
             const bgClass =
               item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
@@ -368,6 +392,16 @@ export function GalleryAlbumGrid({
                     title={t("actions.view")}
                   >
                     <Eye className="size-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => handleDownload(item)}
+                    className="size-8 rounded-lg hover:text-primary"
+                    title={t("actions.download")}
+                  >
+                    <Download className="size-4" />
                   </Button>
                   {item.can_edit && (
                     <Button

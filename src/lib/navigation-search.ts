@@ -257,10 +257,10 @@ const BILINGUAL_KEYWORDS: Record<
     iconName: "Database",
   },
   "/projects/gallery": {
-    en: ["esp gallery", "project gallery", "gallery", "photos", "images", "manufacturing photos", "site progress"],
-    fa: ["گالری", "گالری پروژه", "گالری تصاویر", "تصاویر پروژه", "عکس ساخت", "پیشرفت سایت"],
-    descriptionEn: "Project Photo Gallery, Manufacturing & Inspection Archive",
-    descriptionFa: "گالری متمرکز تصاویر پروژه‌ها، پیشرفت ساخت، بازرسی و مستندات تصویری",
+    en: ["esp gallery", "project gallery", "gallery", "photos", "images", "manufacturing photos", "site progress", "general png", "valves", "transparent png"],
+    fa: ["گالری", "گالری پروژه", "گالری تصاویر", "تصاویر پروژه", "عکس ساخت", "پیشرفت سایت", "تصاویر عمومی", "بدون بک", "شیرآلات"],
+    descriptionEn: "Project Photo Gallery, Products & Transparent PNG Assets Archive",
+    descriptionFa: "گالری متمرکز تصاویر پروژه‌ها، محصولات و بانک تصاویر PNG بدون پس‌زمینه",
     iconName: "Images",
   },
   "/customers": {

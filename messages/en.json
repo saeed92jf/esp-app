@@ -3583,9 +3583,12 @@
     "pageSubtitle": "Centralized repository of engineering, manufacturing, inspection, and site progress photographs",
     "productsTitle": "Product Photo Gallery",
     "productsSubtitle": "Photographs of manufactured products, equipment, and quality inspection",
+    "assetsTitle": "General Transparent PNG Library",
+    "assetsSubtitle": "High-quality transparent PNG cutouts (valves, fittings, and engineering elements) for general user use",
     "nav": {
       "projects": "Projects",
       "products": "Products",
+      "assets": "General PNGs",
       "allPhotos": "All Project Photos",
       "projectsList": "Projects List"
     },
@@ -3671,6 +3674,8 @@
     },
     "actions": {
       "view": "View Fullscreen",
+      "download": "Download Original PNG",
+      "downloadError": "Failed to download image.",
       "edit": "Edit",
       "delete": "Delete",
       "save": "Save Changes",

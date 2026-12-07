@@ -63,7 +63,7 @@ export function useProjectGallery({
     setSelectedTag("");
     setSearch("");
     setDebouncedSearch("");
-    if (scope === "product") {
+    if (scope !== "project") {
       setProjectId("");
     }
   }, [scope]);

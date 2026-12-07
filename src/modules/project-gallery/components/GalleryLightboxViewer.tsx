@@ -12,9 +12,10 @@ import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import "yet-another-react-lightbox/plugins/captions.css";
-import { Pencil, Trash2 } from "lucide-react";
+import { Download, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { withMediaAuth } from "../services/gallery.service";
+import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
+import { toast } from "sonner";
 import { formatFileSize, getFileExtension } from "../utils/photo-metadata";
 import type { GalleryPhoto } from "../types/gallery.types";
 
@@ -75,6 +76,25 @@ export function GalleryLightboxViewer({
       captions={{ showToggle: true, descriptionTextAlign: isRtl ? "end" : "start" }}
       toolbar={{
         buttons: [
+          ...(activePhoto
+            ? [
+                <Button
+                  key="download-photo"
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() =>
+                    projectGalleryService.downloadOriginalPhoto(activePhoto).catch((err: unknown) => {
+                      toast.error(err instanceof Error ? err.message : t("actions.downloadError"));
+                    })
+                  }
+                  className="yarl__button text-white/90 hover:text-emerald-300"
+                  title={t("actions.download")}
+                >
+                  <Download className="size-4" />
+                </Button>,
+              ]
+            : []),
           ...(activePhoto?.can_edit
             ? [
                 <Button

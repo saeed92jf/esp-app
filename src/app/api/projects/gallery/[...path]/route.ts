@@ -43,14 +43,16 @@ async function proxyGalleryRequest(
     }
 
     const upstreamContentType = upstream.headers.get("content-type") || "application/json";
-    if (upstreamContentType.startsWith("image/")) {
+    if (upstreamContentType.startsWith("image/") || upstream.headers.get("content-disposition")?.includes("attachment")) {
       const buf = await upstream.arrayBuffer();
+      const disp = upstream.headers.get("content-disposition");
       return new NextResponse(buf, {
         status: upstream.status,
         headers: {
           "Content-Type": upstreamContentType,
           "Cache-Control": upstream.headers.get("cache-control") || "private, max-age=86400",
           ...(upstream.headers.get("etag") ? { ETag: upstream.headers.get("etag")! } : {}),
+          ...(disp ? { "Content-Disposition": disp } : {}),
         },
       });
     }

@@ -191,6 +191,25 @@ class ProjectGalleryService {
     });
     if (!res.ok) await parseError(res);
   }
+
+  async downloadOriginalPhoto(photo: GalleryPhoto): Promise<void> {
+    const sep = photo.original_url.includes("?") ? "&" : "?";
+    const downloadUrl = withMediaAuth(`${photo.original_url}${sep}download=1`);
+    const res = await fetch(downloadUrl, { headers: authHeaders() });
+    if (!res.ok) await parseError(res);
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = photo.original_filename || `${photo.title || photo.id}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } finally {
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+  }
 }
 
 export const projectGalleryService = new ProjectGalleryService();
