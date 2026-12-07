@@ -60,6 +60,11 @@
       "revoked": "باطل‌شده",
       "minutesEst": "حدود {minutes} دقیقه",
       "version": "ویرایش {rev}",
+      "viewModeGrid": "نمایش کارتی",
+      "viewModeList": "نمایش لیستی",
+      "viewModeTable": "جدول فشرده",
+      "bilingualMatched": "تطابق دوزبانه جستجو:",
+      "clearSearch": "پاک کردن جستجو",
       "emptyTitle": "فرم یا مدرکی با این فیلتر یافت نشد",
       "emptyDesc": "عبارت جستجو یا فیلترهای دسته‌بندی و واحد سازمانی را تغییر دهید."
     },

@@ -12,8 +12,13 @@ import {
   FilePlus2,
   FileText,
   FolderOpen,
+  LayoutGrid,
+  List,
   Search,
   ShieldCheck,
+  Sparkles,
+  Table2,
+  X,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,11 +36,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getStatusBadgeClass, useFormsContext } from "../context/FormsContext";
 import { FormsService } from "../services/forms.service";
 import type { FormSummary } from "../types/forms.types";
+import { HighlightedText } from "../utils/bilingual-highlight";
 
 const PAGE_LIMIT = 24;
+type LibraryViewMode = "grid" | "list" | "table";
+const VIEW_MODE_STORAGE_KEY = "esp_forms_library_view_mode";
 
 export function FormLibraryView() {
   const t = useTranslations("Forms");
@@ -50,17 +66,35 @@ export function FormLibraryView() {
   const [fillableOnly, setFillableOnly] = useState(false);
   const [sortBy, setSortBy] = useState("code");
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState<LibraryViewMode>("grid");
 
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<FormSummary[]>([]);
   const [total, setTotal] = useState(0);
+  const [highlightTerms, setHighlightTerms] = useState<string[]>([]);
   const [filesDialogForm, setFilesDialogForm] = useState<FormSummary | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY) as LibraryViewMode | null;
+      if (saved === "grid" || saved === "list" || saved === "table") {
+        setViewMode(saved);
+      }
+    } catch {}
+  }, []);
+
+  const changeViewMode = (mode: LibraryViewMode) => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {}
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedQ(q);
       setPage(1);
-    }, 250);
+    }, 220);
     return () => clearTimeout(timer);
   }, [q]);
 
@@ -80,6 +114,7 @@ export function FormLibraryView() {
       });
       setItems(res.items);
       setTotal(res.total);
+      setHighlightTerms(res.highlight_terms || []);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load form library");
     } finally {
@@ -149,10 +184,26 @@ export function FormLibraryView() {
   );
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+  const activeQuery = q.trim() || debouncedQ.trim();
+
+  const renderPrimaryTitle = (form: FormSummary) => {
+    const primary = isFa ? form.title_fa || form.title_en : form.title_en || form.title_fa;
+    return <HighlightedText text={primary} query={activeQuery} extraTerms={highlightTerms} />;
+  };
+
+  const renderSecondaryTitle = (form: FormSummary) => {
+    const secondary = isFa ? form.title_en : form.title_fa;
+    if (!secondary || secondary.trim() === (isFa ? form.title_fa : form.title_en)?.trim()) return null;
+    return (
+      <div className="text-[11px] text-muted-foreground/85 truncate" dir={isFa ? "ltr" : "rtl"}>
+        <HighlightedText text={secondary} query={activeQuery} extraTerms={highlightTerms} />
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-4">
-      {/* Filters & Search Bar */}
+      {/* Filters & Bilingual Search Bar */}
       <Card>
         <CardContent className="pt-4 space-y-3">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
@@ -162,8 +213,20 @@ export function FormLibraryView() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("library.searchPlaceholder")}
-                className="ps-9"
+                className="ps-9 pe-9"
               />
+              {q && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t("library.clearSearch")}
+                  onClick={() => setQ("")}
+                  className="absolute top-2 end-2"
+                >
+                  <X className="size-3.5" />
+                </Button>
+              )}
             </div>
             <div className="lg:col-span-2">
               <Combobox
@@ -221,7 +284,27 @@ export function FormLibraryView() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-border/50">
+          {/* Bilingual Expanded Match Chips */}
+          {debouncedQ.trim() && highlightTerms.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
+              <span className="inline-flex items-center gap-1 text-muted-foreground font-medium">
+                <Sparkles className="size-3 text-amber-500" />
+                {t("library.bilingualMatched")}
+              </span>
+              {highlightTerms.slice(0, 8).map((term) => (
+                <Badge
+                  key={term}
+                  variant="outline"
+                  className="text-[10px] bg-amber-500/10 border-amber-500/30 text-foreground"
+                >
+                  {term}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {/* Controls Strip: Fillable Filter + Result Count + Sort + View Mode Switcher */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-border/50">
             <Label
               htmlFor="fillable-only-switch"
               className="flex items-center gap-2.5 cursor-pointer text-xs font-medium"
@@ -237,11 +320,12 @@ export function FormLibraryView() {
               <span>{t("library.fillableOnly")}</span>
             </Label>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs text-muted-foreground tabular-nums">
                 {new Intl.NumberFormat(isFa ? "fa-IR" : "en-US").format(total)}{" "}
                 {isFa ? "مورد" : "results"}
               </span>
+
               <div className="w-48">
                 <Combobox
                   fullWidth
@@ -252,12 +336,46 @@ export function FormLibraryView() {
                   onChange={(v) => setSortBy(v || "code")}
                 />
               </div>
+
+              {/* View Mode Switcher (Cards / List / Table) */}
+              <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-0.5">
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant={viewMode === "grid" ? "default" : "ghost"}
+                  title={t("library.viewModeGrid")}
+                  aria-label={t("library.viewModeGrid")}
+                  onClick={() => changeViewMode("grid")}
+                >
+                  <LayoutGrid className="size-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant={viewMode === "list" ? "default" : "ghost"}
+                  title={t("library.viewModeList")}
+                  aria-label={t("library.viewModeList")}
+                  onClick={() => changeViewMode("list")}
+                >
+                  <List className="size-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-xs"
+                  variant={viewMode === "table" ? "default" : "ghost"}
+                  title={t("library.viewModeTable")}
+                  aria-label={t("library.viewModeTable")}
+                  onClick={() => changeViewMode("table")}
+                >
+                  <Table2 className="size-3.5" />
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Catalog Grid */}
+      {/* Catalog Content across Grid / List / Table Modes */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -272,7 +390,7 @@ export function FormLibraryView() {
             <div className="text-xs text-muted-foreground">{t("library.emptyDesc")}</div>
           </CardContent>
         </Card>
-      ) : (
+      ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {items.map((form) => {
             const typeKey = `types.${form.form_type}`;
@@ -285,7 +403,7 @@ export function FormLibraryView() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge variant="outline" className="font-mono font-semibold text-[11px]">
-                        {form.code}
+                        <HighlightedText text={form.code} query={activeQuery} extraTerms={highlightTerms} />
                       </Badge>
                       <Badge variant="secondary" className="text-[10px]">
                         {t(typeKey as Parameters<typeof t>[0])}
@@ -301,19 +419,37 @@ export function FormLibraryView() {
 
                   <div className="space-y-1">
                     <h3 className="text-sm font-semibold leading-snug line-clamp-2">
-                      {localized(form.title_en, form.title_fa)}
+                      {renderPrimaryTitle(form)}
                     </h3>
+                    {renderSecondaryTitle(form)}
                     {(form.description_en || form.description_fa) && (
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {localized(form.description_en, form.description_fa)}
+                      <p className="text-xs text-muted-foreground line-clamp-2 pt-0.5">
+                        <HighlightedText
+                          text={localized(form.description_en, form.description_fa)}
+                          query={activeQuery}
+                          extraTerms={highlightTerms}
+                        />
                       </p>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                    <span>{localized(form.category_name_en, form.category_name_fa)}</span>
+                    <span>
+                      <HighlightedText
+                        text={localized(form.category_name_en, form.category_name_fa)}
+                        query={activeQuery}
+                        extraTerms={highlightTerms}
+                      />
+                    </span>
                     {(form.department_name_en || form.department_name_fa) && (
-                      <span>• {localized(form.department_name_en, form.department_name_fa)}</span>
+                      <span>
+                        •{" "}
+                        <HighlightedText
+                          text={localized(form.department_name_en, form.department_name_fa)}
+                          query={activeQuery}
+                          extraTerms={highlightTerms}
+                        />
+                      </span>
                     )}
                     {form.expected_minutes && (
                       <span className="inline-flex items-center gap-1">
@@ -357,6 +493,184 @@ export function FormLibraryView() {
             );
           })}
         </div>
+      ) : viewMode === "list" ? (
+        <Card>
+          <CardContent className="p-0 divide-y divide-border/60">
+            {items.map((form) => {
+              const typeKey = `types.${form.form_type}`;
+              return (
+                <div
+                  key={form.id}
+                  className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-muted/25 transition-colors"
+                >
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="outline" className="font-mono font-semibold text-[11px]">
+                        <HighlightedText text={form.code} query={activeQuery} extraTerms={highlightTerms} />
+                      </Badge>
+                      <Badge variant="secondary" className="text-[10px]">
+                        {t(typeKey as Parameters<typeof t>[0])}
+                      </Badge>
+                      <Badge variant="outline" className="text-[10px]">
+                        {t("library.version", { rev: form.latest_revision })}
+                      </Badge>
+                      <Badge variant="outline" className={getStatusBadgeClass(form.status)}>
+                        {t(`statuses.${form.status}` as Parameters<typeof t>[0])}
+                      </Badge>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <h3 className="text-sm font-semibold text-foreground">
+                        {renderPrimaryTitle(form)}
+                      </h3>
+                      {renderSecondaryTitle(form)}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                      <span>
+                        <HighlightedText
+                          text={localized(form.category_name_en, form.category_name_fa)}
+                          query={activeQuery}
+                          extraTerms={highlightTerms}
+                        />
+                      </span>
+                      {(form.department_name_en || form.department_name_fa) && (
+                        <span>
+                          •{" "}
+                          <HighlightedText
+                            text={localized(form.department_name_en, form.department_name_fa)}
+                            query={activeQuery}
+                            extraTerms={highlightTerms}
+                          />
+                        </span>
+                      )}
+                      {form.expected_minutes && (
+                        <span className="inline-flex items-center gap-1">
+                          • <Clock className="size-3" />
+                          {t("library.minutesEst", { minutes: form.expected_minutes })}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        • <ShieldCheck className="size-3" />
+                        {form.requires_approval ? t("library.approvalRequired") : t("library.noApproval")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {form.source_files?.length > 0 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setFilesDialogForm(form)}
+                      >
+                        <FileText className="size-3.5" />
+                        {t("library.previewDoc")} ({form.source_files.length})
+                      </Button>
+                    )}
+                    {form.is_fillable && form.is_available && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => navigateTab("submissions", { form: form.id })}
+                      >
+                        <FilePlus2 className="size-3.5" />
+                        {t("library.fillNow")}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("archive.docCode")}</TableHead>
+                  <TableHead>{t("archive.docTitle")}</TableHead>
+                  <TableHead>{t("submissions.department")}</TableHead>
+                  <TableHead>{t("archive.docType")}</TableHead>
+                  <TableHead>{t("submissions.status")}</TableHead>
+                  <TableHead className="text-end">{t("submissions.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((form) => {
+                  const typeKey = `types.${form.form_type}`;
+                  return (
+                    <TableRow key={form.id}>
+                      <TableCell className="font-mono text-xs font-bold">
+                        <HighlightedText text={form.code} query={activeQuery} extraTerms={highlightTerms} />
+                      </TableCell>
+                      <TableCell>
+                        <div className="max-w-md space-y-0.5">
+                          <div className="text-xs font-semibold">{renderPrimaryTitle(form)}</div>
+                          {renderSecondaryTitle(form)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        <div>
+                          <HighlightedText
+                            text={localized(form.department_name_en, form.department_name_fa) || "—"}
+                            query={activeQuery}
+                            extraTerms={highlightTerms}
+                          />
+                        </div>
+                        <div className="text-[10px]">
+                          <HighlightedText
+                            text={localized(form.category_name_en, form.category_name_fa)}
+                            query={activeQuery}
+                            extraTerms={highlightTerms}
+                          />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="text-[10px]">
+                          {t(typeKey as Parameters<typeof t>[0])}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={getStatusBadgeClass(form.status)}>
+                          {t(`statuses.${form.status}` as Parameters<typeof t>[0])}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-end">
+                        <div className="inline-flex items-center gap-1.5">
+                          {form.source_files?.length > 0 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => setFilesDialogForm(form)}
+                            >
+                              <FileText className="size-3.5" />
+                              {form.source_files.length}
+                            </Button>
+                          )}
+                          {form.is_fillable && form.is_available && (
+                            <Button
+                              type="button"
+                              size="xs"
+                              onClick={() => navigateTab("submissions", { form: form.id })}
+                            >
+                              <FilePlus2 className="size-3.5" />
+                              {t("library.fillNow")}
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       )}
 
       {/* Pagination */}

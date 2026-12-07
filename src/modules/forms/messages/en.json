@@ -60,6 +60,11 @@
       "revoked": "Revoked",
       "minutesEst": "~{minutes} min",
       "version": "Rev {rev}",
+      "viewModeGrid": "Cards View",
+      "viewModeList": "List View",
+      "viewModeTable": "Compact Table",
+      "bilingualMatched": "Bilingual Terms Matched:",
+      "clearSearch": "Clear Search",
       "emptyTitle": "No matching forms found",
       "emptyDesc": "Adjust your search query or filters to view available forms and documents."
     },

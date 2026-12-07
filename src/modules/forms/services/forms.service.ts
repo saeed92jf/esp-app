@@ -74,7 +74,7 @@ export const FormsService = {
         qs.set(k, String(v));
       }
     });
-    return apiJson<{ items: FormSummary[]; total: number; page: number; limit: number }>(
+    return apiJson<{ items: FormSummary[]; total: number; page: number; limit: number; highlight_terms?: string[] }>(
       `/api/forms?${qs.toString()}`
     );
   },
