@@ -212,7 +212,15 @@ export interface PendingRequest {
   role?: UserRole;
   requestedAt: string;
   status: RequestStatus;
-  requestType?: 'registration' | 'edit_profile' | 'service_request';
+  requestType?: 'registration' | 'edit_profile' | 'service_request' | 'form_submission';
+  formSubmissionId?: string;
+  submissionNumber?: string | null;
+  formId?: string;
+  formCode?: string;
+  formTitleEn?: string;
+  formTitleFa?: string;
+  formStatus?: string;
+  formData?: Record<string, any>;
   changedFields?: string[];
   previousValues?: Record<string, any>;
   requestTag?: string;

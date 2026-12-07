@@ -252,25 +252,31 @@ export const FormsService = {
     window.open(objUrl, "_blank", "noopener,noreferrer");
   },
 
-  createCategory: (payload: Partial<FormCategoryItem>) =>
-    apiJson<FormCategoryItem>("/api/forms/categories", { method: "POST", body: JSON.stringify(payload) }),
-
-  deleteCategory: (catId: string) =>
-    apiJson<{ success: boolean }>(`/api/forms/categories/${encodeURIComponent(catId)}`, { method: "DELETE" }),
+  syncCategoriesFromDepartments: () =>
+    apiJson<{ success: boolean; created: number; updated: number; total: number; categories: FormCategoryItem[] }>(
+      "/api/forms/categories/sync-departments",
+      { method: "POST" }
+    ),
 
   createNumberingRule: (payload: Partial<NumberingRuleDef>) =>
     apiJson<NumberingRuleDef>("/api/forms/numbering-rules", { method: "POST", body: JSON.stringify(payload) }),
 
-  listPermissions: () =>
-    apiJson<Array<{ id: string; user_id: string; user_name: string; user_email?: string; role_key: string; department_id?: string }>>(
-      "/api/forms/permissions"
+  updateNumberingRule: (ruleId: string, payload: Partial<NumberingRuleDef>) =>
+    apiJson<NumberingRuleDef>(`/api/forms/numbering-rules/${encodeURIComponent(ruleId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  setDefaultNumberingRule: (ruleId: string) =>
+    apiJson<{ success: boolean; id: string }>(
+      `/api/forms/numbering-rules/${encodeURIComponent(ruleId)}/set-default`,
+      { method: "POST" }
     ),
 
-  assignPermission: (payload: { user_id: string; role_key: string; department_id?: string }) =>
-    apiJson<{ id: string }>("/api/forms/permissions", { method: "POST", body: JSON.stringify(payload) }),
-
-  revokePermission: (permId: string) =>
-    apiJson<{ success: boolean }>(`/api/forms/permissions/${encodeURIComponent(permId)}`, { method: "DELETE" }),
+  deleteNumberingRule: (ruleId: string) =>
+    apiJson<{ success: boolean }>(`/api/forms/numbering-rules/${encodeURIComponent(ruleId)}`, {
+      method: "DELETE",
+    }),
 
   runIsoSync: (forceRefresh = false) =>
     apiJson<{ success: boolean; imported: number; updated: number; total_forms: number }>(

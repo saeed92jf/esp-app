@@ -7,10 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Download,
   ExternalLink,
-  FileEdit,
   FilePlus2,
   FileText,
   FolderOpen,
@@ -41,7 +39,7 @@ const PAGE_LIMIT = 24;
 
 export function FormLibraryView() {
   const t = useTranslations("Forms");
-  const { isFa, bootstrap, canDesignForms, localized, navigateTab } = useFormsContext();
+  const { isFa, bootstrap, localized, navigateTab } = useFormsContext();
 
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
@@ -149,16 +147,6 @@ export function FormLibraryView() {
     ],
     [t]
   );
-
-  const handleClone = async (form: FormSummary) => {
-    try {
-      const cloned = await FormsService.cloneForm(form.id);
-      toast.success(isFa ? `فرم ${cloned.code} کپی شد` : `Cloned as ${cloned.code}`);
-      navigateTab("designer", { form: cloned.id });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Clone failed");
-    }
-  };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
@@ -364,29 +352,6 @@ export function FormLibraryView() {
                       </Button>
                     )}
                   </div>
-
-                  {canDesignForms && (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => navigateTab("designer", { form: form.id })}
-                      >
-                        <FileEdit className="size-3.5" />
-                        {t("library.editInDesigner")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        title={t("library.cloneForm")}
-                        onClick={() => void handleClone(form)}
-                      >
-                        <Copy className="size-3.5" />
-                      </Button>
-                    </div>
-                  )}
                 </div>
               </Card>
             );

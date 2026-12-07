@@ -56,6 +56,7 @@ import { api } from "@/services";
 import { formatPersonName } from "@/lib/person-names";
 import { useConfirm } from "@/hooks/use-confirm";
 import { PendingRequest, User, type InsuranceHistoryRecord } from "../types/admin.types";
+import { AdminFormSubmissionReview } from "./AdminFormSubmissionReview";
 import { detectBankFromSheba } from "@/utils/shebaValidator";
 import {
   getCompanyFromEmail,
@@ -226,6 +227,7 @@ export function AdminRequests({
 
   // Filter states
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "active" | "rejected">("all");
+  const [requestTypeFilter, setRequestTypeFilter] = useState<"all" | "form_submission" | "service_request" | "other">("all");
   const [lightboxDoc, setLightboxDoc] = useState<{ src: string; title: string; fileName: string } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -437,6 +439,18 @@ ${req.description || "بدون توضیحات تکمیلی"}
       if (req.isProfileCompleted === false || (req.status as any) === "pending_profile") {
         return false;
       }
+      if (requestTypeFilter === "form_submission" && req.requestType !== "form_submission") {
+        return false;
+      }
+      if (requestTypeFilter === "service_request" && req.requestType !== "service_request") {
+        return false;
+      }
+      if (
+        requestTypeFilter === "other" &&
+        (req.requestType === "form_submission" || req.requestType === "service_request")
+      ) {
+        return false;
+      }
       if (statusFilter === "pending") {
         return req.status === "pending" || req.status === "hr_approved";
       }
@@ -448,7 +462,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
       }
       return true;
     });
-  }, [requests, statusFilter]);
+  }, [requests, statusFilter, requestTypeFilter]);
 
   // Keep modal clean: never auto-select on initial load; close dialog only if active request leaves queue
   useEffect(() => {
@@ -1162,6 +1176,17 @@ ${req.description || "بدون توضیحات تکمیلی"}
     if (!reviewData) return;
     try {
       setActionLoadingId(reviewData.id);
+      if (reviewData.requestType === "form_submission") {
+        await api.admin.approveManager(reviewData.id, { role: "admin" });
+        setRequests((prev) =>
+          prev.map((r) => (r.id === reviewData.id ? { ...r, status: "approved", formStatus: "approved" } : r))
+        );
+        setSelectedReqId(null);
+        setReviewData(null);
+        toast.success(isRtl ? "درخواست فرم با موفقیت تأیید شد." : "Form request approved.");
+        if (onRefresh) await onRefresh();
+        return;
+      }
       const isEditProfile = reviewData.requestType === "edit_profile";
       const existingTargetUser = users?.find(
         (u) =>
@@ -2543,6 +2568,67 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 <span className="font-extrabold">{metrics.rejected}</span>
               </Button>
             </div>
+
+            {/* Request Type Filter Bar */}
+            <div className="flex items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-muted/30 border border-border/40 w-fit">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setRequestTypeFilter("all")}
+                className={cn(
+                  "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
+                  requestTypeFilter === "all"
+                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {isRtl ? "همه نوع درخواست‌ها" : "All Request Types"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setRequestTypeFilter("form_submission")}
+                className={cn(
+                  "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer gap-1.5",
+                  requestTypeFilter === "form_submission"
+                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <FileText className="size-3" />
+                <span>{isRtl ? "درخواست‌های فرم‌های سازمانی" : "Organizational Form Requests"}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setRequestTypeFilter("service_request")}
+                className={cn(
+                  "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
+                  requestTypeFilter === "service_request"
+                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {isRtl ? "درخواست‌های خدماتی" : "Service Requests"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setRequestTypeFilter("other")}
+                className={cn(
+                  "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
+                  requestTypeFilter === "other"
+                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {isRtl ? "ثبت‌نام و ویرایش پروفایل" : "Accounts & Profile"}
+              </Button>
+            </div>
           </div>
 
           {/* ─── Personal-Info-Style Segmented List (Click Item -> Navigate to Detail View) ─── */}
@@ -2562,7 +2648,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
             <div className="segmented-list mb-10">
               {filteredRequests.map((req) => {
                 const displayTitle =
-                  req.requestType === "service_request" && req.title
+                  (req.requestType === "service_request" || req.requestType === "form_submission") && req.title
                     ? req.title
                     : getReqDisplayName(req) || req.email.split("@")[0];
                 const deptDisplay = resolvedServiceOrDeptLabel(req.department);
@@ -2609,7 +2695,16 @@ ${req.description || "بدون توضیحات تکمیلی"}
                             {displayTitle}
                           </span>
 
-                          {req.requestType === "service_request" ? (
+                          {req.requestType === "form_submission" ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1 shrink-0">
+                              <FileText className="size-2.5" />
+                              <span>
+                                {isRtl
+                                  ? `درخواست فرم${req.submissionNumber ? ` (${req.submissionNumber})` : ""}`
+                                  : `Form Request${req.submissionNumber ? ` (${req.submissionNumber})` : ""}`}
+                              </span>
+                            </span>
+                          ) : req.requestType === "service_request" ? (
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
                               <Sparkles className="size-2.5" />
                               <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
@@ -2753,12 +2848,17 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-xl sm:text-2xl font-normal text-foreground tracking-tight truncate">
-                      {reviewData.requestType === "service_request" && reviewData.title
+                      {(reviewData.requestType === "service_request" || reviewData.requestType === "form_submission") && reviewData.title
                         ? reviewData.title
                         : getReqDisplayName(reviewData) || reviewData.email.split("@")[0]}
                     </h2>
 
-                    {reviewData.requestType === "service_request" ? (
+                    {reviewData.requestType === "form_submission" ? (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1 shrink-0">
+                        <FileText className="size-2.5" />
+                        <span>{isRtl ? "درخواست فرم سازمانی" : "Organizational Form Request"}</span>
+                      </span>
+                    ) : reviewData.requestType === "service_request" ? (
                       <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
                         <Sparkles className="size-2.5" />
                         <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
@@ -2872,7 +2972,9 @@ ${req.description || "بدون توضیحات تکمیلی"}
                   </div>
                 )}
 
-                {reviewData.requestType === "service_request" ? (
+                {reviewData.requestType === "form_submission" && reviewData.formSubmissionId ? (
+                  <AdminFormSubmissionReview submissionId={reviewData.formSubmissionId} />
+                ) : reviewData.requestType === "service_request" ? (
                   <div className="space-y-4 animate-in fade-in duration-150">
                     {/* Service Request Info & Requester Grid */}
                     <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -5188,7 +5290,24 @@ ${req.description || "بدون توضیحات تکمیلی"}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {reviewData.requestType === "service_request" ? (
+                    {reviewData.requestType === "form_submission" ? (
+                      reviewData.status === "pending" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleApproveAdmin}
+                          disabled={actionLoadingId === reviewData.id}
+                          className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                        >
+                          {actionLoadingId === reviewData.id ? (
+                            <RotateCw className="size-3.5 animate-spin" />
+                          ) : (
+                            <ShieldCheck className="size-3.5" />
+                          )}
+                          <span>{isRtl ? "تأیید درخواست فرم" : "Approve Form Request"}</span>
+                        </Button>
+                      )
+                    ) : reviewData.requestType === "service_request" ? (
                       <Button
                         type="button"
                         size="sm"

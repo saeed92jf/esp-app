@@ -15,10 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     library: "کتابخانه فرم‌ها و اسناد",
     submissions: "درخواست‌ها و ثبت فرم",
     approvals: "کارتابل تأییدات",
-    archive: "آرشیو اسناد و مدارک",
-    designer: "فرم‌ساز بصری",
-    templates: "قالب‌های PDF و چاپ",
-    settings: "دسته‌بندی و تنظیمات فرم‌ها",
+    archive: "آرشیو مدارک کدگذاری‌شده و سوابق",
+    settings: "تنظیمات دسته‌بندی و شماره‌گذاری",
   };
 
   const tabTitlesEn: Record<FormsTab, string> = {
@@ -26,10 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     library: "Form Library",
     submissions: "My Submissions",
     approvals: "Pending Approvals",
-    archive: "Document Archive",
-    designer: "Form Designer",
-    templates: "PDF Templates",
-    settings: "Categories & Settings",
+    archive: "Coded Docs & Archive",
+    settings: "Categories & Numbering Settings",
   };
 
   const currentTab = (VALID_FORMS_TABS.includes(tab as FormsTab) ? tab : "overview") as FormsTab;

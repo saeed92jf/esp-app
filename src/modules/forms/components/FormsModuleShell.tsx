@@ -5,11 +5,9 @@ import { useTranslations } from "next-intl";
 import {
   Archive,
   CheckSquare,
-  FileCode2,
   FileText,
   FolderOpen,
   LayoutDashboard,
-  PencilRuler,
   Settings2,
 } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -24,11 +22,9 @@ import { FormsProvider, useFormsContext } from "../context/FormsContext";
 import { VALID_FORMS_TABS, type FormsTab } from "../types/forms.types";
 import { ApprovalsView } from "./ApprovalsView";
 import { ArchiveView } from "./ArchiveView";
-import { FormDesignerView } from "./FormDesignerView";
 import { FormLibraryView } from "./FormLibraryView";
 import { FormsOverviewView } from "./FormsOverviewView";
 import { FormsSettingsView } from "./FormsSettingsView";
-import { PdfTemplatesView } from "./PdfTemplatesView";
 import { SubmissionsView } from "./SubmissionsView";
 
 function getTabFromPathname(pathname: string): FormsTab {
@@ -46,7 +42,7 @@ function FormsModuleShellInner() {
   const t = useTranslations("Forms");
   const pathname = usePathname();
   const router = useRouter();
-  const { canDesignForms, isAdmin } = useFormsContext();
+  const { isAdmin } = useFormsContext();
 
   const resolvedTab = useMemo(() => getTabFromPathname(pathname), [pathname]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -62,17 +58,11 @@ function FormsModuleShellInner() {
       { id: "approvals", label: t("nav.approvals"), href: getTabHref("approvals"), icon: CheckSquare },
       { id: "archive", label: t("nav.archive"), href: getTabHref("archive"), icon: Archive },
     ];
-    if (canDesignForms) {
-      base.push(
-        { id: "designer", label: t("nav.designer"), href: getTabHref("designer"), icon: PencilRuler },
-        { id: "templates", label: t("nav.templates"), href: getTabHref("templates"), icon: FileCode2 }
-      );
-    }
     if (isAdmin) {
       base.push({ id: "settings", label: t("nav.settings"), href: getTabHref("settings"), icon: Settings2 });
     }
     return base;
-  }, [t, canDesignForms, isAdmin]);
+  }, [t, isAdmin]);
 
   const activeNavItem = useMemo(
     () => navItems.find((item) => item.id === displayTab) || navItems[0],
@@ -121,10 +111,6 @@ function FormsModuleShellInner() {
         return <ApprovalsView />;
       case "archive":
         return <ArchiveView />;
-      case "designer":
-        return <FormDesignerView />;
-      case "templates":
-        return <PdfTemplatesView />;
       case "settings":
         return <FormsSettingsView />;
       case "overview":

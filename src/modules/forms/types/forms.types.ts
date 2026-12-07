@@ -6,8 +6,6 @@ export type FormsTab =
   | "submissions"
   | "approvals"
   | "archive"
-  | "designer"
-  | "templates"
   | "settings";
 
 export const VALID_FORMS_TABS: FormsTab[] = [
@@ -16,8 +14,6 @@ export const VALID_FORMS_TABS: FormsTab[] = [
   "submissions",
   "approvals",
   "archive",
-  "designer",
-  "templates",
   "settings",
 ];
 
