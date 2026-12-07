@@ -8,10 +8,12 @@ import React, {
 } from "react";
 import { useLocale } from "next-intl";
 import { Sling as Hamburger } from "hamburger-react";
+import { Link } from "@/i18n/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -286,5 +288,130 @@ export function ModuleMobileSidebarTrigger({
         label={isFa ? "باز کردن منوی بخش" : "Open section menu"}
       />
     </div>
+  );
+}
+
+export interface ModuleSidebarItem<T extends string = string> {
+  id: T;
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+export interface ModuleSidebarProps<T extends string = string> {
+  navKey: string;
+  activeKey: T | null | undefined;
+  items: ModuleSidebarItem<T>[];
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  onCloseSidebar: () => void;
+  onOpenSidebar: () => void;
+  onSelectItem: (item: ModuleSidebarItem<T>, e: React.MouseEvent) => void;
+  onPrefetchItem?: (item: ModuleSidebarItem<T>) => void;
+}
+
+/**
+ * Global sticky, backgroundless, independently-scrollable collapsible module sidebar.
+ * Shared across modular sections so positioning, scroll, and visual chrome never drift.
+ */
+export function ModuleSidebar<T extends string = string>({
+  navKey,
+  activeKey,
+  items,
+  sidebarOpen,
+  onToggleSidebar,
+  onCloseSidebar,
+  onOpenSidebar,
+  onSelectItem,
+  onPrefetchItem,
+}: ModuleSidebarProps<T>) {
+  const locale = useLocale();
+  const isFa = locale === "fa";
+  const tooltipSide = isFa ? "left" : "right";
+
+  return (
+    <>
+      <ModuleMobileSidebarTrigger isOpen={sidebarOpen} onOpen={onOpenSidebar} />
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-20 md:hidden"
+          onClick={onCloseSidebar}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={cn(
+          "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6",
+          "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
+          sidebarOpen
+            ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
+            : "max-md:-translate-x-full max-md:rtl:translate-x-full max-md:opacity-0 max-md:pointer-events-none md:translate-x-0 md:rtl:translate-x-0 rtl:md:translate-x-0 md:opacity-100 md:pointer-events-auto w-[52px] sm:w-[64px]"
+        )}
+      >
+        <TooltipProvider delayDuration={150}>
+          <ModuleSidebarNav navKey={navKey} activeKey={activeKey ?? undefined} isOpen={sidebarOpen}>
+            <ModuleSidebarToggle isOpen={sidebarOpen} onToggle={onToggleSidebar} />
+            {items.map((item) => {
+              const isActive = activeKey === item.id;
+              const Icon = item.icon;
+
+              const buttonEl = (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  data-sidebar-active={isActive ? "true" : undefined}
+                  onMouseEnter={() => onPrefetchItem?.(item)}
+                  onFocus={() => onPrefetchItem?.(item)}
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                      return;
+                    }
+                    e.preventDefault();
+                    onSelectItem(item, e);
+                  }}
+                  className={getModuleSidebarItemClass(sidebarOpen, isActive)}
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <div className="size-[42px] shrink-0 flex items-center justify-center">
+                    <Icon
+                      className={cn(
+                        "size-5 shrink-0 transition-colors duration-150",
+                        isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
+                      )}
+                    />
+                  </div>
+                  <span
+                    className={cn(
+                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
+                      isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
+                      sidebarOpen
+                        ? "opacity-100 max-w-[170px] pe-3 ps-1"
+                        : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+
+              if (!sidebarOpen) {
+                return (
+                  <Tooltip key={item.id}>
+                    <TooltipTrigger asChild>{buttonEl}</TooltipTrigger>
+                    <TooltipContent side={tooltipSide} className="text-xs font-medium">
+                      {item.label}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              }
+
+              return buttonEl;
+            })}
+          </ModuleSidebarNav>
+        </TooltipProvider>
+      </aside>
+    </>
   );
 }

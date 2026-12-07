@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { FormsService } from "../services/forms.service";
 import type { FormsBootstrapData, FormsTab } from "../types/forms.types";
 
@@ -27,6 +28,7 @@ export function FormsProvider({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
   const isFa = locale === "fa";
   const router = useRouter();
+  const { user: authUser } = useAuth();
 
   const [bootstrap, setBootstrap] = useState<FormsBootstrapData | null>(null);
   const [loadingBootstrap, setLoadingBootstrap] = useState<boolean>(true);
@@ -50,7 +52,9 @@ export function FormsProvider({ children }: { children: React.ReactNode }) {
   }, [refreshBootstrap]);
 
   const user = bootstrap?.user;
-  const isAdmin = Boolean(user?.is_super_admin || user?.is_forms_admin);
+  const authRole = (authUser?.role || "").toLowerCase();
+  const authIsAdmin = authRole === "superadmin" || authRole === "admin";
+  const isAdmin = Boolean(user?.is_super_admin || user?.is_forms_admin || authIsAdmin);
   const canDesignForms = isAdmin;
   const canManageArchive = Boolean(isAdmin || user?.is_archive_manager);
 
