@@ -295,7 +295,7 @@ export function BugReportsModule({
         {/* Sidebar Navigation - Styled identically to Profile Manager */}
         <aside
           className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
               ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -347,7 +347,7 @@ export function BugReportsModule({
                       {/* Smooth horizontal expansion label */}
                       <span
                         className={cn(
-                          "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                          "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                           isActive
                             ? "font-semibold text-white"
                             : "font-medium text-foreground/75 group-hover:text-foreground",
@@ -387,7 +387,7 @@ export function BugReportsModule({
                       variant="ghost"
                       onClick={() => router.push("/dashboard")}
                       className={cn(
-                        "group relative flex items-center rounded-full outline-hidden cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden shrink-0 bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60 p-0 justify-start h-[42px]",
+                        "group relative flex items-center rounded-full outline-hidden cursor-pointer select-none transition-[width,color,background-color,border-color] duration-150 ease-out overflow-hidden shrink-0 bg-foreground/[0.03] hover:bg-foreground/[0.08] text-foreground/70 hover:text-foreground border border-border/30 hover:border-border/60 p-0 justify-start h-[42px]",
                         sidebarOpen ? "w-full" : "w-[42px]"
                       )}
                       aria-label={isRtl ? "بازگشت به داشبورد" : "Dashboard"}
@@ -397,7 +397,7 @@ export function BugReportsModule({
                       </div>
                       <span
                         className={cn(
-                          "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none font-medium text-foreground/75 group-hover:text-foreground",
+                          "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none font-medium text-foreground/75 group-hover:text-foreground",
                           sidebarOpen
                             ? "opacity-100 max-w-[170px] pe-3 ps-1"
                             : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"

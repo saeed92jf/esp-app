@@ -1395,7 +1395,14 @@ export function AdminUsersTable({
       push(raw.supplementaryPlan);
       push(raw.supplementaryProvider);
       push(u.shebaNumber);
-      push(raw.bankAccount);
+      push(raw.bankAccountNumber || raw.bankAccount);
+      push(raw.bankName);
+      if (Array.isArray(raw.insuranceHistory)) {
+        raw.insuranceHistory.forEach((h: any) => {
+          push(h?.year);
+          push(h?.note || h?.provider);
+        });
+      }
       if (Array.isArray(raw.duties)) {
         raw.duties.forEach((d: unknown) => push(d));
       }
@@ -2196,6 +2203,9 @@ export function AdminUsersTable({
         supplementaryPlan: (targetUser.supplementaryPlan || rawUser.supplementalInsurance || "") as any,
         supplementaryProvider: targetUser.supplementaryProvider || "",
         shebaNumber: resolvedSheba,
+        bankAccountNumber: targetUser.bankAccountNumber || rawUser.bankAccount || "",
+        bankName: targetUser.bankName || rawUser.bankName || "",
+        insuranceHistory: Array.isArray(targetUser.insuranceHistory) ? targetUser.insuranceHistory : (rawUser.insuranceHistory || []),
         educationDegree: resolvedEduDegree,
         educationField: resolvedEduField,
         university: targetUser.university || "",

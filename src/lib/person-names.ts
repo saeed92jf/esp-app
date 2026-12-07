@@ -170,11 +170,20 @@ export function formatPersonName(nameOrId: string | null | undefined, locale?: s
     return isEn ? exact.en : exact.fa;
   }
 
-  // Preserve trailing numeric personnel code e.g. "مرتضی سعیدی (18)" -> "Morteza Saeedi (18)"
-  const codeMatch = clean.match(/^(.+?)\s*\((\d+)\)$/);
-  if (codeMatch) {
-    const translatedBase = formatPersonName(codeMatch[1], locale);
-    return `${translatedBase} (${codeMatch[2]})`;
+  // Preserve trailing numeric code or parenthesized role, e.g. "سعید جلیلی فرد (سوپر ادمین)"
+  const parenMatch = clean.match(/^(.+?)\s*\(([^)]+)\)$/);
+  if (parenMatch) {
+    const translatedBase = formatPersonName(parenMatch[1], locale);
+    const inner = parenMatch[2].trim();
+    if (/^\d+$/.test(inner)) {
+      return `${translatedBase} (${inner})`;
+    }
+    const roleTranslated = formatRoleName(inner, locale);
+    if (roleTranslated !== inner) {
+      return `${translatedBase} (${roleTranslated})`;
+    }
+    const titleTranslated = formatJobTitle(inner, locale);
+    return `${translatedBase} (${titleTranslated})`;
   }
 
   // Handle Persian honorific prefixes when translating to English
@@ -215,16 +224,27 @@ export function formatRoleName(role: string | null | undefined, locale?: string)
   switch (norm) {
     case "superadmin":
     case "super_admin":
+    case "سوپر ادمین":
+    case "سوپرادمین":
     case "مدیر ارشد":
     case "مدیر کل":
-      return isEn ? "Super Admin" : "مدیر ارشد";
+      return isEn ? "Super Admin" : "مدیر ارشد سیستم";
     case "admin":
+    case "ادمین":
     case "مدیر":
+    case "مدیر سیستم":
     case "مدیریت":
     case "manager":
     case "owner":
     case "مالک":
       return isEn ? "Admin" : "مدیر";
+    case "dept_admin":
+      return isEn ? "Department Admin" : "مدیر واحد";
+    case "office_admin":
+      return isEn ? "Office Admin" : "مسئول اداری";
+    case "system":
+    case "سیستم":
+      return isEn ? "System" : "سیستم";
     case "engineer":
     case "مهندس":
     case "expert":
@@ -416,5 +436,86 @@ export function formatDirectManager(manager: string | null | undefined, locale?:
   }
 
   return clean;
+}
+
+const PERSON_TEXT_REPLACEMENTS: ReadonlyArray<{
+  key: string;
+  fa: string;
+  en: string;
+  regex: RegExp;
+}> = (() => {
+  const dedup = new Map<string, PersonNameEntry>();
+  for (const [k, entry] of PERSON_LOOKUP.entries()) {
+    const cleanKey = k.trim();
+    if (!cleanKey || cleanKey.length < 3) continue;
+    if (cleanKey.startsWith("u-") || cleanKey.includes("@")) continue;
+    dedup.set(cleanKey, entry);
+  }
+  return Array.from(dedup.entries())
+    .sort((a, b) => b[0].length - a[0].length)
+    .map(([key, entry]) => {
+      const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s\\u200c]+");
+      return {
+        key,
+        fa: entry.fa,
+        en: entry.en,
+        regex: new RegExp(`(?<![@.A-Za-z0-9_\\u0600-\\u06FF])${escaped}(?![@.A-Za-z0-9_\\u0600-\\u06FF])`, "giu"),
+      };
+    });
+})();
+
+/**
+ * Translates known person names, roles, severities, and mixed tokens embedded inside
+ * notification/audit sentences into the requested locale without mutating emails or URLs.
+ */
+export function localizeMixedText(text: string | null | undefined, locale?: string): string {
+  if (!text) return "";
+  let out = String(text);
+  const isEn = locale === "en";
+
+  for (const item of PERSON_TEXT_REPLACEMENTS) {
+    const target = isEn ? item.en : item.fa;
+    if (!target) continue;
+    if (isEn && /[\u0600-\u06FF]/.test(item.key)) {
+      out = out.replace(item.regex, target);
+    } else if (!isEn && /^[a-z0-9._\s-]+$/i.test(item.key)) {
+      out = out.replace(item.regex, target);
+    }
+  }
+
+  if (isEn) {
+    out = out
+      .replace(/\(سوپر\s*ادمین\)|\(سوپرادمین\)/g, "(Super Admin)")
+      .replace(/\bسوپر\s*ادمین\b|سوپرادمین/g, "Super Admin")
+      .replace(/مدیر\s*سیستم/g, "System Admin")
+      .replace(/یک\s+همکار/g, "a colleague")
+      .replace(/بخش\s+اداری/g, "Administrative Office")
+      .replace(/\bمدیریت\b/g, "Management");
+  } else {
+    out = out
+      .replace(/\bAdmin\s+Test\b/gi, "کاربر تست ادمین")
+      .replace(/\bManagement\b/gi, "مدیریت")
+      .replace(/\bsuper[\s_]?admin\b/gi, "مدیر ارشد سیستم")
+      .replace(/\bdept_admin\b/gi, "مدیر واحد")
+      .replace(/\boffice_admin\b/gi, "مسئول اداری")
+      .replace(/(با نقش|نقش)\s+admin\b/gi, "$1 مدیر سیستم")
+      .replace(/(با نقش|نقش)\s+manager\b/gi, "$1 مدیر")
+      .replace(/(با نقش|نقش)\s+user\b/gi, "$1 کاربر عادی")
+      .replace(/(با نقش|نقش)\s+hr\b/gi, "$1 منابع انسانی")
+      .replace(/(شدت|با شدت)\s+Critical\b/gi, "$1 بحرانی")
+      .replace(/(شدت|با شدت)\s+High\b/gi, "$1 بالا")
+      .replace(/(شدت|با شدت)\s+Medium\b/gi, "$1 متوسط")
+      .replace(/(شدت|با شدت)\s+Low\b/gi, "$1 کم")
+      .replace(/\(Functionality\)/gi, "(عملکرد سیستم)")
+      .replace(/\(UI\/UX\)/gi, "(رابط کاربری)")
+      .replace(/\(Performance\)/gi, "(کارایی و سرعت)")
+      .replace(/\(Security\)/gi, "(امنیت)")
+      .replace(/\b(عملیات سیستم:|درخواست)\s+POST\b/g, "$1 ثبت و ارسال")
+      .replace(/\b(عملیات سیستم:|درخواست)\s+PUT\b/g, "$1 ویرایش")
+      .replace(/\b(عملیات سیستم:|درخواست)\s+PATCH\b/g, "$1 به‌روزرسانی")
+      .replace(/\b(عملیات سیستم:|درخواست)\s+DELETE\b/g, "$1 حذف");
+  }
+
+  return out;
 }
 

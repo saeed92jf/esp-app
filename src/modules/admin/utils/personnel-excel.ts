@@ -269,6 +269,9 @@ const FIELD_ALIASES: Record<string, keyof User | string> = {
   "شماره حساب": "bankAccount",
   "حساب بانکی": "bankAccount",
   "bankaccount": "bankAccount",
+  "نام بانک": "bankName",
+  "بانک": "bankName",
+  "bankname": "bankName",
   "شماره شبا": "shebaNumber",
   "شبا": "shebaNumber",
   "shebanumber": "shebaNumber",
@@ -359,7 +362,17 @@ export const PERSONNEL_EXPORT_COLUMNS: PersonnelExportColumn[] = [
   { key: "supplementaryPlan", header: "طرح بیمه تکمیلی", width: 18, getter: (u) => u.supplementaryPlan || "" },
   { key: "supplementaryProvider", header: "شرکت بیمه تکمیلی", width: 20, getter: (u) => u.supplementaryProvider || "" },
   { key: "insuranceValidUntil", header: "تاریخ اعتبار بیمه", width: 18, getter: (u) => u.insuranceValidUntil || "" },
-  { key: "bankAccount", header: "شماره حساب بانکی", width: 22, getter: (u) => u.bankAccount || "" },
+  {
+    key: "insuranceHistory",
+    header: "سوابق بیمه (سال‌ها)",
+    width: 28,
+    getter: (u) =>
+      Array.isArray(u.insuranceHistory) && u.insuranceHistory.length > 0
+        ? u.insuranceHistory.map((h) => `${h.year} (${h.months ?? 12} ماه)`).join("، ")
+        : "",
+  },
+  { key: "bankName", header: "نام بانک", width: 20, getter: (u) => u.bankName || "" },
+  { key: "bankAccount", header: "شماره حساب بانکی", width: 22, getter: (u) => u.bankAccountNumber || u.bankAccount || "" },
   { key: "shebaNumber", header: "شماره شبا", width: 26, getter: (u) => u.shebaNumber || "" },
   { key: "role", header: "نقش کاربری در سامانه", width: 24, getter: (u) => formatRoleTitle(u.role) },
   { key: "status", header: "وضعیت آنلاین", width: 14, getter: (u) => (u.status === "online" ? "آنلاین" : "آفلاین") },

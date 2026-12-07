@@ -5,11 +5,8 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AdminSidebar } from "./AdminSidebar";
 import type { AdminTab } from "../context/AdminContext";
 import { useAdmin } from "../hooks/useAdmin";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  ModuleContentSkeleton,
-  useModuleRouteTransition,
-} from "@/components/layout/module-sidebar-toggle";
+import { AdminTabSkeleton } from "./AdminTabSkeleton";
+import { useModuleRouteTransition } from "@/components/layout/module-sidebar-toggle";
 import {
   ServerConnectionError,
 } from "@/components/ui/server-connection-error";
@@ -85,10 +82,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           {loading && users.length === 0 && requests.length === 0 ? (
             <div
               key="admin-loading-skeleton"
-              className="grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[330px_1fr] 2xl:grid-cols-[360px_1fr] gap-3 w-full max-w-[1600px] mx-auto items-stretch pb-6 min-h-full animate-in fade-in duration-150"
+              className="w-full flex-1 min-h-0"
             >
-              <Skeleton className="col-span-1 h-[650px] w-full rounded-[1.5rem] opacity-40 bg-muted/50" />
-              <Skeleton className="col-span-1 h-[650px] w-full rounded-[1.5rem] opacity-40 bg-muted/50" />
+              <AdminTabSkeleton tab={displayTab ?? activeTab} />
             </div>
           ) : connectionError && users.length === 0 && requests.length === 0 ? (
             <ServerConnectionError
@@ -102,13 +98,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           ) : isNavigating ? (
             <div
               key="admin-route-transition-skeleton"
-              className="w-full max-w-[1600px] mx-auto px-2 sm:px-4 py-3 flex-1 min-h-0"
+              className="w-full flex-1 min-h-0"
             >
-              <ModuleContentSkeleton />
+              <AdminTabSkeleton tab={displayTab ?? activeTab} />
             </div>
           ) : (
             <div
-              key={pathname}
               className={cn(
                 "w-full flex flex-col flex-1 min-h-0 animate-in fade-in duration-150",
                 isViewportLocked && "overflow-hidden"

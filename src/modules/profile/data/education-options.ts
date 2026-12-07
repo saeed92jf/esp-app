@@ -453,6 +453,25 @@ export function resolveDegreeLabel(degreeValue: string | undefined, locale: stri
   return raw;
 }
 
+/** Normalize any degree key or bilingual label to its canonical definition key. */
+export function normalizeDegreeKey(degreeValue: unknown): string {
+  const raw = degreeValue === undefined || degreeValue === null ? "" : String(degreeValue).trim();
+  if (!raw || raw === "—" || raw === "-") return "";
+  const lower = raw.toLowerCase();
+  const direct = DEGREE_DEFINITIONS.find(
+    (d) =>
+      d.key.toLowerCase() === lower ||
+      d.labelFa === raw ||
+      d.labelEn.toLowerCase() === lower
+  );
+  if (direct) return direct.key.toLowerCase();
+  const enResolved = resolveDegreeLabel(raw, "en");
+  const byEn = DEGREE_DEFINITIONS.find(
+    (d) => d.labelEn.toLowerCase() === enResolved.toLowerCase()
+  );
+  return byEn ? byEn.key.toLowerCase() : lower;
+}
+
 export function resolveStudyFieldLabel(fieldValue: string | undefined, locale: string): string {
   if (!fieldValue) return "";
   const isFa = locale === "fa";

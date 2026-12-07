@@ -15,12 +15,19 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const status = (searchParams.get("status") as RequestStatus) || undefined;
     const search = searchParams.get("search") || undefined;
+    const userId = searchParams.get("userId") || undefined;
+    const requestType = searchParams.get("requestType") || undefined;
+    const includeRejectedParam = searchParams.get("includeRejected");
+    const includeRejected = includeRejectedParam === "true" || includeRejectedParam === "1";
     const authHeader = req.headers.get("authorization");
 
     try {
       const remoteUrl = new URL(`${BACKEND_API_URL}/admin/requests`);
       if (status) remoteUrl.searchParams.set("status", status);
       if (search) remoteUrl.searchParams.set("search", search);
+      if (userId) remoteUrl.searchParams.set("userId", userId);
+      if (requestType) remoteUrl.searchParams.set("requestType", requestType);
+      if (includeRejectedParam) remoteUrl.searchParams.set("includeRejected", includeRejectedParam);
 
       const remoteRes = await fetch(remoteUrl.toString(), {
         headers: {
@@ -39,7 +46,7 @@ export async function GET(req: NextRequest) {
       }
     } catch {}
 
-    const result = getServerAdminRequests({ status, search });
+    const result = getServerAdminRequests({ status, search, userId, requestType, includeRejected });
     return NextResponse.json(result, {
       headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
     });

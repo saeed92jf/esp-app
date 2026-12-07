@@ -667,8 +667,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                     ? "مقایسه دپارتمان‌ها و ماندگاری"
                     : "Department Comparison & Retention"
                   : isRtl
-                  ? "جدول تفصیلی دپارتمان‌ها"
-                  : "Department Retention Matrix"
+                    ? "جدول تفصیلی دپارتمان‌ها"
+                    : "Department Retention Matrix"
               }
               badge={`${formatChartNumber(processedDepts.length, isRtl)} ${isRtl ? "واحد" : "Units"}`}
               headerAction={
@@ -689,11 +689,11 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                         onClick={() =>
                           setCategoryFilter(
                             tab.id as
-                              | "all"
-                              | "factory"
-                              | "engineering"
-                              | "admin"
-                              | "high_retention"
+                            | "all"
+                            | "factory"
+                            | "engineering"
+                            | "admin"
+                            | "high_retention"
                           )
                         }
                         className="h-5 px-1.5 rounded-md text-[10px] font-semibold cursor-pointer"
@@ -837,10 +837,10 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                                   d.retentionRate >= 60
                                     ? "[&>div]:bg-emerald-500"
                                     : d.retentionRate >= 45
-                                    ? "[&>div]:bg-primary"
-                                    : d.retentionRate >= 35
-                                    ? "[&>div]:bg-amber-500"
-                                    : "[&>div]:bg-rose-500"
+                                      ? "[&>div]:bg-primary"
+                                      : d.retentionRate >= 35
+                                        ? "[&>div]:bg-amber-500"
+                                        : "[&>div]:bg-rose-500"
                                 )}
                               />
                               <span className="font-semibold fa-num text-[11px]">
@@ -865,8 +865,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                 retentionTab === "gauge"
                   ? Gauge
                   : retentionTab === "campus"
-                  ? Building2
-                  : TrendingUp
+                    ? Building2
+                    : TrendingUp
               }
               title={
                 retentionTab === "gauge"
@@ -874,12 +874,12 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                     ? "شاخص ماندگاری کل"
                     : "Retention Index"
                   : retentionTab === "campus"
-                  ? isRtl
-                    ? "تراز پردیس‌ها"
-                    : "Campus Comparison"
-                  : isRtl
-                  ? "روند سوابق استخدامی"
-                  : "Hiring Cohort Trend"
+                    ? isRtl
+                      ? "تراز پردیس‌ها"
+                      : "Campus Comparison"
+                    : isRtl
+                      ? "روند سوابق استخدامی"
+                      : "Hiring Cohort Trend"
               }
               headerAction={
                 <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-muted/60 esp-rgl-no-drag">
@@ -951,8 +951,8 @@ export function AdminExecutiveDashboard({ users = [] }: AdminExecutiveDashboardP
                     ? "هرم تحصیلی شاغلین"
                     : "Education Competency"
                   : isRtl
-                  ? "ترکیب انواع قرارداد"
-                  : "Contract Distribution"
+                    ? "ترکیب انواع قرارداد"
+                    : "Contract Distribution"
               }
               badge={`${formatChartNumber(analytics.activeCount, isRtl)} ${isRtl ? "نفر" : "pax"}`}
               headerAction={

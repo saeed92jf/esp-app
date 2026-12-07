@@ -40,7 +40,12 @@ import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
 import { getRoleGradient, getRoleGlowShadow } from "@/lib/role-avatar";
 import { Badge } from "@/components/ui/badge";
-import { validateSheba, normalizeSheba, formatSheba } from "@/utils/shebaValidator";
+import { validateSheba, normalizeSheba, formatSheba, detectBankFromSheba } from "@/utils/shebaValidator";
+import {
+  getBankNameOptions,
+  getInsuranceHistoryYearOptions,
+  getInsuranceHistoryMonthsOptions,
+} from "@/config/profile-options";
 
 const AVATAR_COLOR_PRESETS = [
   { hex: "#0284c7", labelFa: "آبی آسمانی", labelEn: "Sky Blue" },
@@ -55,7 +60,8 @@ const AVATAR_COLOR_PRESETS = [
   { hex: "#1e293b", labelFa: "زغالی", labelEn: "Charcoal" },
 ];
 
-import { UserProfile } from "../types/profile";
+import { UserProfile, InsuranceHistoryRecord } from "../types/profile";
+import { InsuranceCoverageTable } from "./insurance-coverage-table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -160,6 +166,9 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
   const [newDepRelationship, setNewDepRelationship] = useState("spouse");
   const [newDepNationalId, setNewDepNationalId] = useState("");
   const [newDepBirthDate, setNewDepBirthDate] = useState("");
+  const [newInsYear, setNewInsYear] = useState("1405");
+  const [newInsMonths, setNewInsMonths] = useState("12");
+  const [newInsNote, setNewInsNote] = useState("");
 
   const RELATIONSHIP_OPTIONS: ComboboxOption[] = [
     { value: "spouse", label: t("fields.spouse") },
@@ -184,6 +193,13 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
   const shebaStatus = React.useMemo(() => {
     return validateSheba(formData.insurance.shebaNumber || "");
   }, [formData.insurance.shebaNumber]);
+  const detectedShebaBank = React.useMemo(
+    () => detectBankFromSheba(formData.insurance.shebaNumber || ""),
+    [formData.insurance.shebaNumber]
+  );
+  const bankNameOptions = React.useMemo(() => getBankNameOptions(locale), [locale]);
+  const insYearOptions = React.useMemo(() => getInsuranceHistoryYearOptions(locale), [locale]);
+  const insMonthsOptions = React.useMemo(() => getInsuranceHistoryMonthsOptions(locale), [locale]);
 
   const handleAddDependent = () => {
     if (!newDepFullName.trim()) {
@@ -1222,6 +1238,13 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
                 className="w-full h-10 rtl:text-end"
               />
             </div>
+
+            <InsuranceCoverageTable
+              isRtl={isFa}
+              selectedPlan={formData.insurance.supplementaryPlan}
+              compact
+              className="mt-2"
+            />
           </div>
 
           {/* Sheba Number with Digit Counter & Verification */}
@@ -1264,6 +1287,10 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
                 onChange={(e) => {
                   const normalized = normalizeSheba(e.target.value);
                   handleFieldChange("insurance", "shebaNumber", normalized);
+                  const detected = detectBankFromSheba(normalized);
+                  if (detected && !formData.insurance.bankName) {
+                    handleFieldChange("insurance", "bankName", detected.nameFa);
+                  }
                 }}
                 maxLength={26}
                 placeholder="IR000000000000000000000000"
@@ -1279,6 +1306,12 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
               <CreditCard className="size-4 text-muted-foreground absolute top-1/2 -translate-y-1/2 end-3 pointer-events-none" />
             </div>
 
+            {detectedShebaBank && (
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                {isFa ? `بانک شناسایی‌شده: ${detectedShebaBank.nameFa}` : `Detected Bank: ${detectedShebaBank.nameEn}`}
+              </p>
+            )}
+
             {errors["insurance.shebaNumber"] ? (
               <p className="text-[11px] text-destructive flex items-center gap-1">
                 <AlertCircle className="size-3" />
@@ -1288,6 +1321,133 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
               <p className="text-[11px] text-muted-foreground">
                 {t("fields.shebaNumberDesc")} — {t("fields.shebaHelp")}
               </p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/40">
+              <div className="space-y-1.5">
+                <Label htmlFor="bankAccountNumber" className="text-xs font-semibold">
+                  {t("fields.bankAccountNumber")}
+                </Label>
+                <Input
+                  id="bankAccountNumber"
+                  inputMode="numeric"
+                  dir="ltr"
+                  value={formData.insurance.bankAccountNumber || formData.insurance.accountNumber || ""}
+                  onChange={(e) => handleFieldChange("insurance", "bankAccountNumber", e.target.value)}
+                  placeholder="883-888-3502687-1"
+                  className="h-10 font-mono text-sm ltr text-left"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">
+                  {t("fields.bankName")}
+                </Label>
+                <Combobox
+                  options={bankNameOptions}
+                  value={formData.insurance.bankName || ""}
+                  onChange={(val) => handleFieldChange("insurance", "bankName", val)}
+                  placeholder={t("fields.selectBankName")}
+                  className="w-full h-10 rtl:text-end"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Insurance History (Years) */}
+          <div className="sm:col-span-2 p-4 rounded-xl border border-border/60 bg-muted/20 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-border/40">
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
+                  <Clock className="size-4 text-primary" />
+                  <span>{t("fields.insuranceHistory")}</span>
+                </h4>
+                <p className="text-[11px] text-muted-foreground">{t("fields.insuranceHistoryDesc")}</p>
+              </div>
+              <Badge variant="outline" className="w-fit fa-num text-xs font-semibold border-primary/30 text-primary">
+                {(formData.insurance.insuranceHistory || []).length} {isFa ? "سال" : "years"}
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">{t("fields.insuranceYear")}</Label>
+                <Combobox
+                  options={insYearOptions}
+                  value={newInsYear}
+                  onChange={(val) => setNewInsYear(val)}
+                  placeholder={t("fields.selectInsuranceYear")}
+                  className="w-full h-10 rtl:text-end"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">{t("fields.insuranceMonths")}</Label>
+                <Combobox
+                  options={insMonthsOptions}
+                  value={newInsMonths}
+                  onChange={(val) => setNewInsMonths(val)}
+                  className="w-full h-10 rtl:text-end"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">{t("fields.insuranceHistoryNote")}</Label>
+                <Input
+                  value={newInsNote}
+                  onChange={(e) => setNewInsNote(e.target.value)}
+                  placeholder={isFa ? "توضیحات اختیاری..." : "Optional note..."}
+                  className="h-10 text-xs"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  const yr = (newInsYear || "").trim();
+                  if (!yr) return;
+                  const curList = (formData.insurance.insuranceHistory || []) as InsuranceHistoryRecord[];
+                  if (curList.some((h) => String(h.year).trim() === yr)) {
+                    toast.error(t("fields.insuranceYearDuplicate"));
+                    return;
+                  }
+                  const updated = [
+                    ...curList,
+                    { id: `ins_yr_${Date.now()}`, year: yr, months: Number(newInsMonths || 12), note: newInsNote.trim() || undefined },
+                  ].sort((a, b) => String(b.year).localeCompare(String(a.year)));
+                  handleFieldChange("insurance", "insuranceHistory", updated);
+                  setNewInsNote("");
+                  toast.success(t("fields.insuranceYearAdded"));
+                }}
+                className="h-10 rounded-xl text-xs font-semibold gap-1.5"
+              >
+                <Plus className="size-3.5" />
+                <span>{t("fields.addInsuranceYear")}</span>
+              </Button>
+            </div>
+            {(formData.insurance.insuranceHistory || []).length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {(formData.insurance.insuranceHistory || []).map((rec) => (
+                  <div
+                    key={rec.id || rec.year}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background border border-border/70 text-xs"
+                  >
+                    <span className="font-bold text-primary fa-num">{isFa ? `سال ${rec.year}` : rec.year}</span>
+                    <span className="text-muted-foreground fa-num">({isFa ? `${rec.months ?? 12} ماه` : `${rec.months ?? 12}m`})</span>
+                    {rec.note && <span className="text-muted-foreground">— {rec.note}</span>}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        const updated = (formData.insurance.insuranceHistory || []).filter(
+                          (item) => (item.id && rec.id ? item.id !== rec.id : item.year !== rec.year)
+                        );
+                        handleFieldChange("insurance", "insuranceHistory", updated);
+                      }}
+                      className="size-5 rounded-md text-muted-foreground hover:text-destructive"
+                    >
+                      <X className="size-3" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

@@ -121,3 +121,57 @@ export function formatSheba(sheba: string | null | undefined): string {
   if (!norm) return "";
   return norm.replace(/(.{4})/g, "$1 ").trim();
 }
+
+export interface DetectedBankInfo {
+  code: string;
+  key: string;
+  nameFa: string;
+  nameEn: string;
+}
+
+export const IRANIAN_BANKS_BY_SHEBA_CODE: Record<string, DetectedBankInfo> = {
+  "010": { code: "010", key: "central_bank", nameFa: "بانک مرکزی جمهوری اسلامی ایران", nameEn: "Central Bank of Iran" },
+  "011": { code: "011", key: "sanat_madan", nameFa: "بانک صنعت و معدن", nameEn: "Bank of Industry and Mine" },
+  "012": { code: "012", key: "mellat", nameFa: "بانک ملت", nameEn: "Bank Mellat" },
+  "013": { code: "013", key: "refah", nameFa: "بانک رفاه کارگران", nameEn: "Refah Bank" },
+  "014": { code: "014", key: "maskan", nameFa: "بانک مسکن", nameEn: "Bank Maskan" },
+  "015": { code: "015", key: "sepah", nameFa: "بانک سپه", nameEn: "Bank Sepah" },
+  "016": { code: "016", key: "keshavarzi", nameFa: "بانک کشاورزی", nameEn: "Keshavarzi Bank" },
+  "017": { code: "017", key: "melli", nameFa: "بانک ملی ایران", nameEn: "Bank Melli Iran" },
+  "018": { code: "018", key: "tejarat", nameFa: "بانک تجارت", nameEn: "Tejarat Bank" },
+  "019": { code: "019", key: "saderat", nameFa: "بانک صادرات ایران", nameEn: "Bank Saderat Iran" },
+  "020": { code: "020", key: "tosee_saderat", nameFa: "بانک توسعه صادرات", nameEn: "Export Development Bank" },
+  "021": { code: "021", key: "post_bank", nameFa: "پست بانک ایران", nameEn: "Post Bank of Iran" },
+  "022": { code: "022", key: "tosee_taavon", nameFa: "بانک توسعه تعاون", nameEn: "Tose'e Ta'avon Bank" },
+  "051": { code: "051", key: "tosee", nameFa: "موسسه اعتباری توسعه", nameEn: "Tose'e Credit" },
+  "052": { code: "052", key: "ghavamin", nameFa: "بانک سپه (قوامین سابق)", nameEn: "Bank Sepah (Ghavamin)" },
+  "053": { code: "053", key: "karafarin", nameFa: "بانک کارآفرین", nameEn: "Karafarin Bank" },
+  "054": { code: "054", key: "parsian", nameFa: "بانک پارسیان", nameEn: "Parsian Bank" },
+  "055": { code: "055", key: "eghtesad_novin", nameFa: "بانک اقتصاد نوین", nameEn: "EN Bank (Eghtesad Novin)" },
+  "056": { code: "056", key: "saman", nameFa: "بانک سامان", nameEn: "Saman Bank" },
+  "057": { code: "057", key: "pasargad", nameFa: "بانک پاسارگاد", nameEn: "Bank Pasargad" },
+  "058": { code: "058", key: "sarmayeh", nameFa: "بانک سرمایه", nameEn: "Sarmayeh Bank" },
+  "059": { code: "059", key: "sina", nameFa: "بانک سینا", nameEn: "Sina Bank" },
+  "060": { code: "060", key: "mehr_iran", nameFa: "بانک قرض‌الحسنه مهر ایران", nameEn: "Mehr Iran Bank" },
+  "061": { code: "061", key: "shahr", nameFa: "بانک شهر", nameEn: "Shahr Bank" },
+  "062": { code: "062", key: "ayandeh", nameFa: "بانک آینده", nameEn: "Ayandeh Bank" },
+  "063": { code: "063", key: "ansar", nameFa: "بانک سپه (انصار سابق)", nameEn: "Bank Sepah (Ansar)" },
+  "064": { code: "064", key: "gardeshgari", nameFa: "بانک گردشگری", nameEn: "Tourism Bank" },
+  "065": { code: "065", key: "hekmat", nameFa: "بانک سپه (حکمت سابق)", nameEn: "Bank Sepah (Hekmat)" },
+  "066": { code: "066", key: "day", nameFa: "بانک دی", nameEn: "Day Bank" },
+  "069": { code: "069", key: "iran_zamin", nameFa: "بانک ایران زمین", nameEn: "Iran Zamin Bank" },
+  "070": { code: "070", key: "resalat", nameFa: "بانک قرض‌الحسنه رسالت", nameEn: "Resalat Bank" },
+  "075": { code: "075", key: "melal", nameFa: "موسسه اعتباری ملل", nameEn: "Melal Credit" },
+  "078": { code: "078", key: "khavar_mianeh", nameFa: "بانک خاورمیانه", nameEn: "Middle East Bank" },
+  "090": { code: "090", key: "mehr_eghtesad", nameFa: "بانک سپه (مهر اقتصاد سابق)", nameEn: "Bank Sepah (Mehr Eghtesad)" },
+};
+
+/**
+ * Detect Iranian bank name from IBAN/Sheba prefix digits (positions 4..6 after IR + check digits).
+ */
+export function detectBankFromSheba(sheba: string | null | undefined): DetectedBankInfo | null {
+  const digits = getShebaDigits(sheba);
+  if (digits.length < 5) return null;
+  const bankCode = digits.slice(2, 5);
+  return IRANIAN_BANKS_BY_SHEBA_CODE[bankCode] || null;
+}

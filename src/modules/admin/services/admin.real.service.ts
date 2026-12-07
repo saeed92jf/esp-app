@@ -176,14 +176,18 @@ export class RealAdminService implements IAdminService {
       maritalStatus: personal.maritalStatus || merged.maritalStatus || "single",
       childrenCount: personal.childrenCount ?? merged.childrenCount ?? 0,
       insuranceType: insNormalized.insuranceType,
-      educationDegree: merged.educationDegree ?? "master",
-      educationField: merged.educationField ?? "مهندسی مکانیک",
+      educationDegree: merged.educationDegree || merged.education || "master",
+      educationField: merged.educationField || merged.fieldOfStudy || "مهندسی مکانیک",
+      educationRecords: merged.educationRecords ?? inner.educationRecords ?? [],
       skills: merged.skills?.length ? merged.skills : [
         { name: "React / Next.js", rate: 85 },
         { name: "TypeScript & Architecture", rate: 75 },
         { name: "SolidWorks / ASME", rate: 80 },
         { name: "Project Management & P&ID", rate: 80 }
       ],
+      projects: merged.projects ?? inner.projects ?? [],
+      experiences: merged.experiences ?? inner.experiences ?? [],
+      dependents: merged.dependents ?? inner.dependents ?? [],
       workingFormat: merged.workingFormat ?? { office: 60, factory: 20, mission: 10, leave: 10 },
       modulesAccess: merged.modulesAccess ?? [],
       recentActivities: merged.recentActivities ?? [],
@@ -228,10 +232,18 @@ export class RealAdminService implements IAdminService {
       birthPlace: merged.birthPlaceFa || merged.birthPlace || inner.birthPlace,
       birthPlaceFa: merged.birthPlaceFa || merged.birthPlace || inner.birthPlaceFa || inner.birthPlace,
       birthPlaceEn: merged.birthPlaceEn || inner.birthPlaceEn,
+      gender: personal.gender || merged.gender || inner.gender,
       militaryStatus: merged.militaryStatus || merged.militaryDuty || inner.militaryStatus || inner.militaryDuty,
       militaryDuty: merged.militaryDuty || merged.militaryStatus || inner.militaryDuty || inner.militaryStatus,
       insuranceNumber: merged.insuranceNumber || merged.insuranceCode || inner.insuranceNumber,
-      bankAccount: merged.bankAccount || merged.accountNumber || inner.bankAccount,
+      bankAccount: merged.bankAccount || merged.bankAccountNumber || merged.accountNumber || inner.bankAccount,
+      bankAccountNumber: merged.bankAccountNumber || merged.bankAccount || merged.accountNumber || inner.bankAccountNumber || inner.bankAccount,
+      bankName: merged.bankName || (merged.insurance && merged.insurance.bankName) || inner.bankName || "",
+      insuranceHistory: Array.isArray(merged.insuranceHistory)
+        ? merged.insuranceHistory
+        : (Array.isArray(merged.insurance?.insuranceHistory)
+          ? merged.insurance.insuranceHistory
+          : (Array.isArray(inner.insuranceHistory) ? inner.insuranceHistory : [])),
       duties: merged.duties || inner.duties || [],
     };
   }
@@ -275,22 +287,46 @@ export class RealAdminService implements IAdminService {
     else if (r.status === "in_progress") status = "in_progress";
     else if (r.status === "completed") status = "completed";
 
+    const insData = (r.insurance && typeof r.insurance === "object") ? r.insurance : {};
+    const eduData = (r.education && typeof r.education === "object") ? r.education : {};
+    const resolvedReqType = r.requestType || (r.title && r.category ? "service_request" : "registration");
+    const isEditProfile = resolvedReqType === "edit_profile";
+    const resolvedInsType = r.insuranceType ?? insData.type;
+    const resolvedSuppPlan = r.supplementaryPlan ?? insData.supplementaryPlan;
+
+    const resolvedRejectionReason = (() => {
+      const direct = String(r.rejectionReason || r.archiveNote || "").trim();
+      if (direct) return direct;
+      const notesTxt = String(r.notes || "").trim();
+      for (const marker of ["[علت رد]:", "علت رد:", "Reason:", "Rejection Reason:"]) {
+        const idx = notesTxt.indexOf(marker);
+        if (idx !== -1) {
+          const parsed = notesTxt.slice(idx + marker.length).trim();
+          if (parsed) return parsed;
+        }
+      }
+      return undefined;
+    })();
+
     return {
       id: r.id,
       userId: r.userId,
       name,
-      fullName: r.fullName || name,
-      firstNameFa: r.firstNameFa,
-      lastNameFa: r.lastNameFa,
-      firstName: r.firstName,
-      lastName: r.lastName,
-      email: r.email,
-      department: r.department || "engineering",
+      fullName: fullName || r.fullName || name,
+      fullNameFa: fullNameFa || r.fullNameFa,
+      firstNameFa: firstNameFa || r.firstNameFa,
+      lastNameFa: lastNameFa || r.lastNameFa,
+      firstName: firstName || r.firstName,
+      lastName: lastName || r.lastName,
+      email,
+      department: r.department || organizational.department || (isEditProfile ? "" : "engineering"),
       company: r.company,
       companyId: r.companyId,
       requestedAt: r.submittedAt || r.requestedAt || new Date().toISOString(),
       status,
-      requestType: r.requestType || (r.title && r.category ? "service_request" : "registration"),
+      requestType: resolvedReqType,
+      changedFields: Array.isArray(r.changedFields) ? r.changedFields : undefined,
+      previousValues: (r.previousValues && typeof r.previousValues === "object") ? r.previousValues : undefined,
       requestTag: r.requestTag,
       category: r.category,
       categoryLabel: r.categoryLabel,
@@ -303,55 +339,76 @@ export class RealAdminService implements IAdminService {
       managerNote: r.managerNote,
       dispatchEmail: r.dispatchEmail,
       notes: r.notes || "",
-      jobTitle: r.jobTitle,
-      phone: r.phone,
-      nationalId: r.nationalId,
+      rejectedAt: r.rejectedAt || r.archivedAt,
+      rejectedBy: r.rejectedBy,
+      rejectionReason: resolvedRejectionReason,
+      archiveNote: r.archiveNote,
+      archivedAt: r.archivedAt,
+      archiveAction: r.archiveAction,
+      jobTitle: r.jobTitle || organizational.role,
+      phone: r.phone || r.mobile || personal.phone,
+      nationalId: r.nationalId ?? personal.nationalId,
       tempPassword: r.tempPassword,
       isProfileCompleted: r.isProfileCompleted ?? true,
       adminApproved: status === "active" || Boolean(r.adminApproved),
       adminApprovedAt: r.adminApprovedAt,
       adminApprovedBy: r.adminApprovedBy,
       managerApproved: status === "active" || Boolean(r.managerApproved),
-      avatar: r.avatarUrl || r.avatar,
-      avatarColor: r.avatarColor,
-      avatarBgColor: r.avatarBgColor || r.avatarColor,
-      avatarMode: r.avatarMode || "photo",
-      birthDate: r.birthDate,
-      fatherName: r.fatherNameFa || r.fatherName,
-      fatherNameFa: r.fatherNameFa || r.fatherName,
-      fatherNameEn: r.fatherNameEn,
-      maritalStatus: r.maritalStatus,
-      childrenCount: r.childrenCount,
+      avatar: r.avatarUrl || r.avatar || personal.avatar,
+      avatarColor: r.avatarColor || personal.avatarColor,
+      avatarBgColor: r.avatarBgColor || r.avatarColor || personal.avatarColor,
+      avatarMode: r.avatarMode || personal.avatarMode || "photo",
+      birthDate: r.birthDate ?? personal.birthDate,
+      birthPlace: r.birthPlaceFa || r.birthPlace || personal.birthPlaceFa || personal.birthPlace,
+      birthPlaceFa: r.birthPlaceFa ?? r.birthPlace ?? personal.birthPlaceFa ?? personal.birthPlace,
+      birthPlaceEn: r.birthPlaceEn ?? personal.birthPlaceEn,
+      fatherName: r.fatherNameFa || r.fatherName || personal.fatherNameFa || personal.fatherName,
+      fatherNameFa: r.fatherNameFa ?? r.fatherName ?? personal.fatherNameFa ?? personal.fatherName,
+      fatherNameEn: r.fatherNameEn ?? personal.fatherNameEn,
+      gender: r.gender ?? personal.gender,
+      militaryStatus: r.militaryStatus ?? r.militaryDuty ?? personal.militaryStatus,
+      militaryDuty: r.militaryDuty ?? r.militaryStatus ?? personal.militaryStatus,
+      maritalStatus: r.maritalStatus ?? personal.maritalStatus,
+      childrenCount: r.childrenCount ?? personal.childrenCount,
       phoneVerified: r.phoneVerified,
       emailVerified: r.emailVerified,
-      employeeId: r.employeeId,
-      joinDate: r.joinDate,
-      manager: r.manager,
-      extensionNumber: r.extensionNumber,
-      workLocation: r.workLocation,
-      contractType: r.contractType,
-      insuranceCode: r.insuranceCode,
-      insuranceProvider: r.insuranceProvider,
-      insuranceValidUntil: r.insuranceValidUntil,
-      insuranceType: normalizeInsurance(r.insuranceType, r.supplementaryPlan).insuranceType,
-      supplementaryPlan: normalizeInsurance(r.insuranceType, r.supplementaryPlan).supplementaryPlan,
-      supplementaryProvider: r.supplementaryProvider,
-      shebaNumber: r.shebaNumber,
-      dependents: r.dependents || [],
-      educationDegree: r.educationDegree,
-      educationField: r.educationField,
-      university: r.university,
-      graduationYear: r.graduationYear,
-      educationRecords: r.educationRecords || [],
+      employeeId: r.employeeId || organizational.employeeId,
+      joinDate: r.joinDate || organizational.joinDate,
+      manager: r.manager || organizational.manager,
+      extensionNumber: r.extensionNumber || organizational.extensionNumber,
+      workLocation: r.workLocation || organizational.workLocation,
+      contractType: r.contractType || organizational.contractType,
+      insuranceCode: r.insuranceCode ?? insData.insuranceCode ?? r.insuranceNumber,
+      insuranceProvider: r.insuranceProvider ?? insData.provider,
+      insuranceValidUntil: r.insuranceValidUntil ?? insData.validUntil,
+      insuranceType: isEditProfile
+        ? resolvedInsType
+        : normalizeInsurance(resolvedInsType, resolvedSuppPlan).insuranceType,
+      supplementaryPlan: isEditProfile
+        ? resolvedSuppPlan
+        : normalizeInsurance(resolvedInsType, resolvedSuppPlan).supplementaryPlan,
+      supplementaryProvider: r.supplementaryProvider ?? insData.supplementaryProvider,
+      shebaNumber: r.shebaNumber ?? insData.shebaNumber,
+      bankAccountNumber: r.bankAccountNumber ?? insData.bankAccountNumber ?? insData.accountNumber ?? r.bankAccount,
+      bankName: r.bankName ?? insData.bankName ?? "",
+      insuranceHistory: r.insuranceHistory ?? insData.insuranceHistory ?? [],
+      dependents: r.dependents ?? insData.dependents ?? [],
+      educationDegree: r.educationDegree ?? eduData.degree,
+      educationField: r.educationField ?? eduData.fieldOfStudy ?? r.fieldOfStudy,
+      university: r.university ?? eduData.university,
+      graduationYear: r.graduationYear ?? eduData.graduationYear,
+      educationRecords: r.educationRecords ?? eduData.records ?? [],
       skills: r.skills || [],
+      projects: r.projects || [],
+      experiences: r.experiences || [],
       modulesAccess: r.modulesAccess || [],
       documents: r.documents || [],
-      salary: r.salary ?? 350000000,
-      hasOvertime: r.hasOvertime ?? true,
-      maxOvertimeHours: r.maxOvertimeHours ?? 40,
-      monthlyBonusType: r.monthlyBonusType ?? "cash",
-      monthlyBonusAmount: r.monthlyBonusAmount ?? 25000000,
-      monthlyBonusTitle: r.monthlyBonusTitle ?? "پاداش حسن انجام کار و بهره‌وری",
+      salary: isEditProfile ? r.salary : (r.salary ?? 350000000),
+      hasOvertime: isEditProfile ? r.hasOvertime : (r.hasOvertime ?? true),
+      maxOvertimeHours: isEditProfile ? r.maxOvertimeHours : (r.maxOvertimeHours ?? 40),
+      monthlyBonusType: isEditProfile ? r.monthlyBonusType : (r.monthlyBonusType ?? "cash"),
+      monthlyBonusAmount: isEditProfile ? r.monthlyBonusAmount : (r.monthlyBonusAmount ?? 25000000),
+      monthlyBonusTitle: isEditProfile ? r.monthlyBonusTitle : (r.monthlyBonusTitle ?? "پاداش حسن انجام کار و بهره‌وری"),
       monthlyBonuses: r.monthlyBonuses ?? [],
     };
   }

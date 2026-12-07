@@ -1,24 +1,9 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { ProfilePage } from "@/modules/profile/components/profile-page";
-import { AuthGate } from "@/modules/auth/components/auth-gate";
-import { ModulePageSkeleton } from "@/components/layout/module-page-skeleton";
 
 type Props = {
   params: Promise<{ locale: string; tab: string }>;
 };
-
-const VALID_TABS = [
-  "personal",
-  "documents",
-  "organizational",
-  "skills",
-  "requests",
-  "insurance",
-  "education",
-  "settings",
-];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, tab } = await params;
@@ -54,14 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TabPage({ params }: Props) {
-  const { locale, tab } = await params;
+  const { locale } = await params;
   setRequestLocale(locale);
-
-  return (
-    <AuthGate>
-      <Suspense fallback={<ModulePageSkeleton />}>
-        <ProfilePage initialTab={tab} />
-      </Suspense>
-    </AuthGate>
-  );
+  return null;
 }

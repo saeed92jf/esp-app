@@ -216,6 +216,18 @@ button, input, select, textarea {
   text-align: right;
 }
 
+/* Numbers are always LTR across all locales (including Persian RTL forms) */
+input[type="number"],
+input[type="tel"],
+input[inputmode="numeric"],
+input[inputmode="decimal"],
+input[inputmode="tel"],
+input[data-numeric="true"] {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
 /* Ensure email and contact addresses always render cleanly in Latin sans font */
 .email-text,
 input[type="email"] {

@@ -1,9 +1,6 @@
 // src/app/[locale]/warehouse/[tab]/page.tsx
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { WarehouseModuleShell } from "@/modules/warehouse/components/WarehouseModuleShell";
-import { ModulePageSkeleton } from "@/components/layout/module-page-skeleton";
 import { WarehouseTab } from "@/modules/warehouse/types/warehouse.types";
 
 type Props = {
@@ -47,16 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WarehouseTabPage({ params }: Props) {
-  const { locale, tab } = await params;
+  const { locale } = await params;
   setRequestLocale(locale);
-
-  const activeTab: WarehouseTab = VALID_TABS.includes(tab as WarehouseTab)
-    ? (tab as WarehouseTab)
-    : "inventory";
-
-  return (
-    <Suspense fallback={<ModulePageSkeleton />}>
-      <WarehouseModuleShell initialTab={activeTab} />
-    </Suspense>
-  );
+  return null;
 }

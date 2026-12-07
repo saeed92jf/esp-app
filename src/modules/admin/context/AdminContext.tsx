@@ -306,12 +306,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             }
             const adminUser = activeCurrentUser
               ? userList.find(
-                  (item) =>
-                    (activeCurrentUser.email &&
-                      item.email?.toLowerCase() ===
-                        activeCurrentUser.email.toLowerCase()) ||
-                    item.id === activeCurrentUser.id
-                )
+                (item) =>
+                  (activeCurrentUser.email &&
+                    item.email?.toLowerCase() ===
+                    activeCurrentUser.email.toLowerCase()) ||
+                  item.id === activeCurrentUser.id
+              )
               : null;
             return adminUser || userList[0];
           });
@@ -391,8 +391,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             const isOnline = isCurrent
               ? true
               : onlineSet.has(uidLower) ||
-                onlineSet.has(emailLower) ||
-                Boolean(pInfo?.isOnline || pInfo?.status === "online");
+              onlineSet.has(emailLower) ||
+              Boolean(pInfo?.isOnline || pInfo?.status === "online");
             const nextStatus: "online" | "offline" = isOnline ? "online" : "offline";
             const nextLastSeenAt = pInfo?.lastSeenAt || existing.lastSeenAt;
             const nextOnlineSince = pInfo?.onlineSince || existing.onlineSince;
@@ -610,7 +610,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       } catch (err: any) {
         toast.error(
           err?.message ||
-            (isRtl ? "خطا در به‌روزرسانی نقش کاربر" : "Failed to update user role")
+          (isRtl ? "خطا در به‌روزرسانی نقش کاربر" : "Failed to update user role")
         );
       }
     },
@@ -673,7 +673,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         console.error("Failed to update profile:", err);
         toast.error(
           err?.message ||
-            (isRtl ? "خطا در به‌روزرسانی اطلاعات" : "Failed to update profile")
+          (isRtl ? "خطا در به‌روزرسانی اطلاعات" : "Failed to update profile")
         );
         throw err;
       }

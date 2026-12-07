@@ -613,6 +613,27 @@ export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
       return undefined;
     },
   },
+  {
+    id: "insurance_coverage_table",
+    tab: "insurance",
+    icon: Shield,
+    titleFa: "جدول پوشش‌های بیمه تکمیلی (۱۴۰۵-۱۴۰۶)",
+    titleEn: "Supplementary Insurance Coverage Table (1405–1406)",
+    categoryFa: "بیمه و امور مالی",
+    categoryEn: "Insurance & Finance",
+    descriptionFa: "سقف تعهدات سالیانه، درصد فرانشیز و سهم پرداختی شرکت و پرسنل برای طرح‌های نقره‌ای، طلایی و ویژه",
+    descriptionEn: "Annual coverage limits, franchise percentages, and company/personnel shares for Silver, Golden, and Special plans",
+    keywordsFa: [
+      "جدول پوشش", "تعهد سالیانه", "فرانشیز", "بیمارستانی", "جراحی", "پاراکلینیکی",
+      "دندانپزشکی", "آزمایشگاهی", "ویزیت", "دارو", "سهم شرکت", "سهم پرسنل",
+      "طرح نقره‌ای", "طرح طلایی", "طرح ویژه", "۱۴۰۵", "۱۴۰۶"
+    ],
+    keywordsEn: [
+      "coverage table", "annual limit", "franchise", "hospitalization", "surgery",
+      "paraclinical", "dental", "laboratory", "company contribution", "personnel contribution",
+      "silver plan", "golden plan", "special plan"
+    ],
+  },
 
   // ───────────────────────────────────────────────
   // 5. EDUCATION & ACADEMIC RECORDS (سوابق تحصیلی)

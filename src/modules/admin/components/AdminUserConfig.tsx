@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { User, UserModuleAccess, MonthlyBonusItem } from "../types/admin.types";
+import { User, UserModuleAccess, MonthlyBonusItem, type InsuranceHistoryRecord } from "../types/admin.types";
+import { detectBankFromSheba } from "@/utils/shebaValidator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,6 +67,9 @@ import {
   getContractTypeOptions,
   getStudyFieldOptions,
   getUniversityOptions,
+  getBankNameOptions,
+  getInsuranceHistoryYearOptions,
+  getInsuranceHistoryMonthsOptions,
 } from "@/config/profile-options";
 import {
   CompanyId,
@@ -154,6 +158,9 @@ interface FormState {
   supplementaryPlan?: "golden" | "silver" | "special" | "none";
   supplementaryProvider?: string;
   shebaNumber?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  insuranceHistory?: InsuranceHistoryRecord[];
 
   // 4. Education & Skills
   educationDegree: string;
@@ -231,6 +238,9 @@ const INITIAL_FORM: FormState = {
   supplementaryPlan: "golden",
   supplementaryProvider: "SOS",
   shebaNumber: "",
+  bankAccountNumber: "",
+  bankName: "",
+  insuranceHistory: [],
 
   educationDegree: "bachelors",
   educationField: "",
@@ -337,6 +347,9 @@ export function AdminUserConfig({
         supplementaryPlan: (selectedUser.supplementaryPlan as any) || "golden",
         supplementaryProvider: selectedUser.supplementaryProvider || "SOS",
         shebaNumber: selectedUser.shebaNumber || "",
+        bankAccountNumber: selectedUser.bankAccountNumber || (selectedUser as any).bankAccount || "",
+        bankName: (selectedUser as any).bankName || "",
+        insuranceHistory: Array.isArray((selectedUser as any).insuranceHistory) ? (selectedUser as any).insuranceHistory : [],
         educationDegree: selectedUser.educationDegree || "master",
         educationField: selectedUser.educationField || "",
         university: selectedUser.university || "",
@@ -381,6 +394,9 @@ export function AdminUserConfig({
   const [newProjRole, setNewProjRole] = useState("");
   const [newProjClient, setNewProjClient] = useState("");
   const [newProjDates, setNewProjDates] = useState("");
+  const [newInsHistYear, setNewInsHistYear] = useState("1405");
+  const [newInsHistMonths, setNewInsHistMonths] = useState("12");
+  const [newInsHistNote, setNewInsHistNote] = useState("");
 
   const handleAddProject = () => {
     const title = newProjTitle.trim();
@@ -998,6 +1014,10 @@ export function AdminUserConfig({
           supplementaryPlan: form.supplementaryPlan || "golden",
           supplementaryProvider: form.supplementaryProvider || "SOS",
           shebaNumber: form.shebaNumber?.trim() || "",
+          bankAccountNumber: form.bankAccountNumber?.trim() || "",
+          bankAccount: form.bankAccountNumber?.trim() || "",
+          bankName: form.bankName?.trim() || "",
+          insuranceHistory: form.insuranceHistory || [],
           educationDegree: form.educationDegree,
           educationField: form.educationField.trim(),
           university: form.university?.trim() || "",
@@ -1102,6 +1122,10 @@ export function AdminUserConfig({
         supplementaryPlan: form.supplementaryPlan || "golden",
         supplementaryProvider: form.supplementaryProvider || "SOS",
         shebaNumber: form.shebaNumber?.trim() || "",
+        bankAccountNumber: form.bankAccountNumber?.trim() || "",
+        bankAccount: form.bankAccountNumber?.trim() || "",
+        bankName: form.bankName?.trim() || "",
+        insuranceHistory: form.insuranceHistory || [],
 
         educationDegree: form.educationDegree,
         educationField: form.educationField.trim(),
@@ -2393,6 +2417,41 @@ export function AdminUserConfig({
                               />
                             </div>
 
+                            <div className="flex flex-col gap-2">
+                              <Label
+                                htmlFor="bankAccountNumber"
+                                className="text-xs font-semibold text-foreground"
+                              >
+                                {isRtl ? "شماره حساب بانکی" : "Bank Account Number"}
+                              </Label>
+                              <Input
+                                id="bankAccountNumber"
+                                inputMode="numeric"
+                                dir="ltr"
+                                value={form.bankAccountNumber || ""}
+                                onChange={(e) =>
+                                  setForm({ ...form, bankAccountNumber: e.target.value })
+                                }
+                                placeholder="883-888-3502687-1"
+                                className="h-11 bg-background border-border/50 rounded-xl text-sm font-mono fa-num"
+                              />
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                              <Label className="text-xs font-semibold text-foreground">
+                                {isRtl ? "نام بانک" : "Bank Name"}
+                              </Label>
+                              <Combobox
+                                options={getBankNameOptions(locale)}
+                                value={form.bankName || ""}
+                                onChange={(val) => setForm({ ...form, bankName: val })}
+                                allowClear={true}
+                                placeholder={isRtl ? "انتخاب نام بانک..." : "Select bank..."}
+                                emptyText={t("noResults")}
+                                className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
+                              />
+                            </div>
+
                             <div className="flex flex-col gap-2 sm:col-span-2">
                               <div className="flex items-center justify-between">
                                 <Label
@@ -2412,10 +2471,17 @@ export function AdminUserConfig({
                                 </span>
                                 <Input
                                   id="shebaNumber"
+                                  inputMode="numeric"
                                   value={(form.shebaNumber || "").replace(/^IR/i, "")}
                                   onChange={(e) => {
                                     const raw = (isRtl ? normalizeDigits(e.target.value) : e.target.value).replace(/\D/g, "");
-                                    setForm({ ...form, shebaNumber: `IR${raw}` });
+                                    const fullSheba = `IR${raw}`;
+                                    const detected = detectBankFromSheba(fullSheba);
+                                    setForm({
+                                      ...form,
+                                      shebaNumber: fullSheba,
+                                      ...(!form.bankName && detected ? { bankName: detected.nameFa } : {}),
+                                    });
                                   }}
                                   placeholder="000000000000000000000000"
                                   maxLength={24}
@@ -2423,6 +2489,99 @@ export function AdminUserConfig({
                                   dir="ltr"
                                 />
                               </div>
+                            </div>
+
+                            <div className="flex flex-col gap-3 sm:col-span-2 p-4 rounded-2xl border border-border/50 bg-muted/20">
+                              <div className="flex items-center justify-between gap-2">
+                                <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                                  <Clock className="size-3.5 text-primary" />
+                                  <span>{isRtl ? "سوابق بیمه (بر اساس سال)" : "Insurance History (By Year)"}</span>
+                                </Label>
+                                <Badge variant="outline" className="fa-num text-[10px]">
+                                  {(form.insuranceHistory || []).length} {isRtl ? "سال" : "years"}
+                                </Badge>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                                <Combobox
+                                  options={getInsuranceHistoryYearOptions(locale)}
+                                  value={newInsHistYear}
+                                  onChange={(val) => setNewInsHistYear(val)}
+                                  placeholder={isRtl ? "انتخاب سال..." : "Select year..."}
+                                  emptyText={t("noResults")}
+                                  className="w-full h-10 bg-background border-border/50 rounded-xl text-xs"
+                                />
+                                <Combobox
+                                  options={getInsuranceHistoryMonthsOptions(locale)}
+                                  value={newInsHistMonths}
+                                  onChange={(val) => setNewInsHistMonths(val)}
+                                  emptyText={t("noResults")}
+                                  className="w-full h-10 bg-background border-border/50 rounded-xl text-xs"
+                                />
+                                <Input
+                                  value={newInsHistNote}
+                                  onChange={(e) => setNewInsHistNote(e.target.value)}
+                                  placeholder={isRtl ? "توضیحات / بیمه‌گر..." : "Insurer / note..."}
+                                  className="h-10 text-xs rounded-xl bg-background"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => {
+                                    const yr = (newInsHistYear || "").trim();
+                                    if (!yr) return;
+                                    const curList = form.insuranceHistory || [];
+                                    if (curList.some((h) => String(h.year).trim() === yr)) {
+                                      toast.warning(isRtl ? "این سال قبلاً ثبت شده است." : "This year already exists.");
+                                      return;
+                                    }
+                                    const updated = [
+                                      ...curList,
+                                      {
+                                        id: `ins_yr_${Date.now()}`,
+                                        year: yr,
+                                        months: Number(newInsHistMonths || 12),
+                                        note: newInsHistNote.trim() || undefined,
+                                      },
+                                    ].sort((a, b) => String(b.year).localeCompare(String(a.year)));
+                                    setForm({ ...form, insuranceHistory: updated });
+                                    setNewInsHistNote("");
+                                  }}
+                                  className="h-10 rounded-xl text-xs gap-1"
+                                >
+                                  <Plus className="size-3.5" />
+                                  <span>{isRtl ? "افزودن سال" : "Add Year"}</span>
+                                </Button>
+                              </div>
+                              {(form.insuranceHistory || []).length > 0 && (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {(form.insuranceHistory || []).map((rec) => (
+                                    <div
+                                      key={rec.id || rec.year}
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-background border border-border/60 text-xs"
+                                    >
+                                      <span className="font-bold text-primary fa-num">{isRtl ? `سال ${rec.year}` : rec.year}</span>
+                                      <span className="text-muted-foreground fa-num">({isRtl ? `${rec.months ?? 12} ماه` : `${rec.months ?? 12}m`})</span>
+                                      {rec.note && <span className="text-muted-foreground">· {rec.note}</span>}
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() =>
+                                          setForm({
+                                            ...form,
+                                            insuranceHistory: (form.insuranceHistory || []).filter(
+                                              (item) => (item.id && rec.id ? item.id !== rec.id : item.year !== rec.year)
+                                            ),
+                                          })
+                                        }
+                                        className="size-4 rounded text-muted-foreground hover:text-destructive"
+                                      >
+                                        <XCircle className="size-3" />
+                                      </Button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}

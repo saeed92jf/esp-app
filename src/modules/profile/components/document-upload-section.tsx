@@ -21,6 +21,7 @@ import {
   RotateCw,
   X,
   Image as ImageIcon,
+  Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ interface DocumentUploadSectionProps {
   activeCategory?: DocumentCategory | null;
   onActiveCategoryChange?: (category: DocumentCategory | null) => void;
   readOnly?: boolean;
+  pendingCategories?: DocumentCategory[];
+  pendingDocuments?: UserUploadedDocument[];
 }
 
 interface RequiredDocDef {
@@ -109,6 +112,8 @@ export function DocumentUploadSection({
   activeCategory: controlledActiveCategory,
   onActiveCategoryChange: controlledOnActiveCategoryChange,
   readOnly = false,
+  pendingCategories = [],
+  pendingDocuments = [],
 }: DocumentUploadSectionProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -597,18 +602,37 @@ export function DocumentUploadSection({
           <div className="segmented-list mb-10">
             {REQUIRED_DOCS.map((docDef) => {
               const uploaded = documents.find((d) => d.category === docDef.category);
+              const pendingDoc = pendingDocuments.find((d) => d.category === docDef.category);
+              const isRowPending = pendingCategories.includes(docDef.category);
               const Icon = docDef.icon;
 
               return (
                 <div
                   key={docDef.category}
-                  onClick={() => setActiveCategory(docDef.category)}
-                  className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
+                  onClick={() => {
+                    if (isRowPending) {
+                      toast.info(
+                        isRtl
+                          ? "این مدرک دارای درخواست تغییر در انتظار تأیید مدیریت است و فعلاً قابل ویرایش نیست."
+                          : "This document has a pending change request awaiting manager approval."
+                      );
+                      return;
+                    }
+                    setActiveCategory(docDef.category);
+                  }}
+                  className={cn(
+                    "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none group h-[72px] transition-opacity",
+                    isRowPending
+                      ? "opacity-60 bg-muted/20 cursor-not-allowed"
+                      : "cursor-pointer"
+                  )}
                 >
-                  <span
-                    className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none"
-                    aria-hidden="true"
-                  />
+                  {!isRowPending && (
+                    <span
+                      className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  )}
 
                   {/* Left: Bare Icon + Title — Exactly like Personal Info (w-1/3) */}
                   <div className="flex items-center gap-4 w-1/3 min-w-0">
@@ -621,7 +645,19 @@ export function DocumentUploadSection({
                   {/* Right: Value/Status & ChevronRight — Exactly like Personal Info (w-2/3) */}
                   <div className="flex items-center justify-between w-2/3 min-w-0">
                     <div className="flex items-center gap-2 sm:gap-3 truncate px-2">
-                      {uploaded ? (
+                      {isRowPending ? (
+                        <>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-500/30 shrink-0">
+                            <Clock className="size-3" />
+                            <span>{isRtl ? "در انتظار تأیید (Pending)" : "Pending"}</span>
+                          </span>
+                          {(pendingDoc?.fileName || uploaded?.fileName) && (
+                            <span className="text-xs text-muted-foreground truncate hidden sm:inline max-w-[200px]">
+                              {pendingDoc?.fileName || uploaded?.fileName}
+                            </span>
+                          )}
+                        </>
+                      ) : uploaded ? (
                         <>
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
                             <CheckCircle2 className="size-3.5" />
@@ -645,7 +681,12 @@ export function DocumentUploadSection({
                       )}
                     </div>
 
-                    <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <ChevronRight
+                      className={cn(
+                        "size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity",
+                        isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100"
+                      )}
+                    />
                   </div>
                 </div>
               );

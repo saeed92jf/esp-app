@@ -122,6 +122,11 @@ export interface User {
   militaryDuty?: string;
   insuranceNumber?: string;
   bankAccount?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  insuranceHistory?: InsuranceHistoryRecord[];
+  dependents?: DependentRecord[];
+  educationRecords?: EducationRecord[];
   duties?: string[];
   isProfileCompleted?: boolean;
   adminApproved?: boolean;
@@ -171,6 +176,14 @@ export interface DependentRecord {
   birthDate?: string;
 }
 
+export interface InsuranceHistoryRecord {
+  id: string;
+  year: string;
+  months?: number;
+  provider?: string;
+  note?: string;
+}
+
 export interface MonthlyBonusItem {
   id: string;
   title: string;
@@ -200,6 +213,8 @@ export interface PendingRequest {
   requestedAt: string;
   status: RequestStatus;
   requestType?: 'registration' | 'edit_profile' | 'service_request';
+  changedFields?: string[];
+  previousValues?: Record<string, any>;
   requestTag?: string;
   category?: 'equipment' | 'network' | 'training' | 'software' | 'administrative' | 'other' | string;
   categoryLabel?: string;
@@ -241,6 +256,9 @@ export interface PendingRequest {
   rejectedAt?: string;
   rejectedBy?: string;
   rejectionReason?: string;
+  archiveNote?: string;
+  archivedAt?: string;
+  archiveAction?: string;
   tempPassword?: string;
   notes?: string;
   modulesAccess?: UserModuleAccess[];
@@ -273,6 +291,10 @@ export interface PendingRequest {
   supplementaryPlan?: 'golden' | 'silver' | 'special' | 'none';
   supplementaryProvider?: string;
   shebaNumber?: string;
+  bankAccount?: string;
+  bankAccountNumber?: string;
+  bankName?: string;
+  insuranceHistory?: InsuranceHistoryRecord[];
   dependents?: DependentRecord[];
 
   educationDegree?: string;
@@ -334,6 +356,9 @@ export interface RequestQueryParams {
   [key: string]: string | number | boolean | undefined;
   search?: string;
   status?: 'all' | RequestStatus;
+  userId?: string;
+  requestType?: string;
+  includeRejected?: boolean;
   domain?: string;
   page?: number;
   limit?: number;
@@ -368,11 +393,17 @@ export interface SystemAuditLog {
   descriptionEn?: string;
   actorId?: string;
   actorName?: string;
+  actorNameFa?: string;
+  actorNameEn?: string;
   actorRole?: string;
+  actorRoleFa?: string;
+  actorRoleEn?: string;
   actorEmail?: string;
   targetType?: string;
   targetId?: string;
   targetName?: string;
+  targetNameFa?: string;
+  targetNameEn?: string;
   ipAddress?: string;
   userAgent?: string;
   metadata?: Record<string, any>;

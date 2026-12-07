@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Briefcase,
   BarChart3,
@@ -130,6 +130,27 @@ export function AdminSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const tooltipSide = locale === "fa" ? "left" : "right";
+
+  const prefetchedRef = useRef(false);
+  useEffect(() => {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    const timer = window.setTimeout(() => {
+      for (const item of ADMIN_NAV_ITEMS) {
+        if (item.superAdminOnly && !isSuperAdmin) continue;
+        if (
+          isOfficeAdmin &&
+          !["executiveDashboard", "home", "usersTable", "add", "requests"].includes(item.id)
+        ) {
+          continue;
+        }
+        try {
+          router.prefetch(item.href);
+        } catch {}
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [isOfficeAdmin, isSuperAdmin, router]);
   const resolvedActiveTab =
     activeTab ||
     ADMIN_NAV_ITEMS.find((item) => {
@@ -160,7 +181,7 @@ export function AdminSidebar({
 
       <aside
         className={cn(
-          "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-white/95 dark:bg-background/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+          "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-white/95 dark:bg-background/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6",
           "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
           sidebarOpen
             ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -247,7 +268,7 @@ export function AdminSidebar({
                   {/* Smooth horizontal expansion label */}
                   <span
                     className={cn(
-                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                       isActive
                         ? "font-semibold text-white"
                         : "font-medium text-foreground/75 group-hover:text-foreground",

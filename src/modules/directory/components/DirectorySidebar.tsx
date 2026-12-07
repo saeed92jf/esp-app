@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Users, Settings } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -37,6 +37,19 @@ export function DirectorySidebar({
   const t = useTranslations("Directory");
   const tooltipSide = isFa ? "left" : "right";
 
+  const prefetchedRef = useRef(false);
+  useEffect(() => {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    const timer = window.setTimeout(() => {
+      try {
+        router.prefetch("/directory");
+        router.prefetch("/directory/settings");
+      } catch {}
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
   const navItems = [
     {
       id: "directory" as const,
@@ -69,7 +82,7 @@ export function DirectorySidebar({
       {/* Profile-Manager Style Sidebar Navigation */}
       <aside
         className={cn(
-          "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6 font-sans",
+          "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6 font-sans",
           "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
           sidebarOpen
             ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -131,7 +144,7 @@ export function DirectorySidebar({
                   {/* Smooth Horizontal Expansion Label */}
                   <span
                     className={cn(
-                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                       isActive
                         ? "font-semibold text-white"
                         : "font-medium text-foreground/75 group-hover:text-foreground",

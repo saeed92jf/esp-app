@@ -18,33 +18,69 @@ export interface ProfileService {
 export class RealProfileService implements ProfileService {
   constructor(private http: HttpClient = new HttpClient("/api/real")) {}
 
+  private sanitizeProfileShape(raw: any): UserProfile {
+    const base = raw && typeof raw === "object" ? raw : {};
+    const eduRaw = base.education;
+    const eduObj =
+      eduRaw && typeof eduRaw === "object" && !Array.isArray(eduRaw)
+        ? eduRaw
+        : { degree: typeof eduRaw === "string" ? eduRaw : "", fieldOfStudy: "", university: "", graduationYear: "", records: [] };
+    const insRaw = base.insurance && typeof base.insurance === "object" ? base.insurance : {};
+    return {
+      ...base,
+      personal: base.personal && typeof base.personal === "object" ? base.personal : ({} as any),
+      organizational: base.organizational && typeof base.organizational === "object" ? base.organizational : ({} as any),
+      insurance: {
+        ...insRaw,
+        insuranceHistory: Array.isArray(insRaw.insuranceHistory) ? insRaw.insuranceHistory : [],
+      } as any,
+      education: eduObj,
+      skills: Array.isArray(base.skills) ? base.skills : [],
+      projects: Array.isArray(base.projects) ? base.projects : [],
+      experiences: Array.isArray(base.experiences) ? base.experiences : [],
+      documents: Array.isArray(base.documents) ? base.documents : [],
+    } as UserProfile;
+  }
+
+  private readCachedProfile(): UserProfile | null {
+    if (typeof window === "undefined") return null;
+    const cached = localStorage.getItem("esp_user_profile");
+    const rawAuth = localStorage.getItem("esp_auth_user") || localStorage.getItem("esp-auth-user");
+    if (!cached || !rawAuth) return null;
+    try {
+      const parsedCached = JSON.parse(cached);
+      const authUser = JSON.parse(rawAuth);
+      const sameUser =
+        (parsedCached?.userId && authUser?.id && parsedCached.userId === authUser.id) ||
+        (parsedCached?.personal?.email &&
+          authUser?.email &&
+          parsedCached.personal.email.toLowerCase() === authUser.email.toLowerCase());
+      return sameUser ? this.sanitizeProfileShape(parsedCached) : null;
+    } catch {
+      return null;
+    }
+  }
+
   async getProfile(): Promise<UserProfile> {
-    const res = await this.http.get<any>("/users/me/profile");
-    const data = res?.profile ?? res?.data ?? res;
-    if (data && typeof data === "object" && data.personal) {
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem("esp_user_profile", JSON.stringify(data));
-        } catch {}
+    try {
+      const res = await this.http.get<any>("/users/me/profile");
+      const data = res?.profile ?? res?.data ?? res;
+      if (data && typeof data === "object" && data.personal) {
+        const clean = this.sanitizeProfileShape(data);
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem("esp_user_profile", JSON.stringify(clean));
+          } catch {}
+        }
+        return clean;
       }
-      return data;
+    } catch (err) {
+      const cached = this.readCachedProfile();
+      if (cached) return cached;
+      throw err;
     }
-    if (typeof window !== "undefined") {
-      const cached = localStorage.getItem("esp_user_profile");
-      const rawAuth = localStorage.getItem("esp_auth_user") || localStorage.getItem("esp-auth-user");
-      if (cached && rawAuth) {
-        try {
-          const parsedCached = JSON.parse(cached);
-          const authUser = JSON.parse(rawAuth);
-          const sameUser =
-            (parsedCached?.userId && authUser?.id && parsedCached.userId === authUser.id) ||
-            (parsedCached?.personal?.email && authUser?.email && parsedCached.personal.email.toLowerCase() === authUser.email.toLowerCase());
-          if (sameUser) {
-            return parsedCached;
-          }
-        } catch {}
-      }
-    }
+    const cached = this.readCachedProfile();
+    if (cached) return cached;
     throw new Error("Unable to fetch user profile");
   }
 

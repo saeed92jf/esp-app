@@ -22,6 +22,8 @@ declare global {
   var __espServerAdminUsers: User[] | undefined;
   // eslint-disable-next-line no-var
   var __espServerAdminRequests: PendingRequest[] | undefined;
+  // eslint-disable-next-line no-var
+  var __espServerAdminRejectedRequests: PendingRequest[] | undefined;
 }
 
 const DEFAULT_SERVER_ADMIN_USERS: User[] = [
@@ -487,6 +489,30 @@ export function deleteServerAdminUser(id: string): boolean {
 export function getServerAdminRequests(filters?: RequestQueryParams): { data: PendingRequest[]; total: number } {
   let list = [...(globalThis.__espServerAdminRequests || [])];
 
+  if (filters?.includeRejected || filters?.status === "rejected") {
+    const rejectedList = [...(globalThis.__espServerAdminRejectedRequests || [])];
+    const seen = new Set(list.map((r) => r.id));
+    for (const item of rejectedList) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+  }
+
+  if (filters?.userId && filters.userId.trim()) {
+    const uStr = filters.userId.trim().toLowerCase();
+    list = list.filter(
+      (r) =>
+        String(r.userId || "").trim().toLowerCase() === uStr ||
+        String(r.email || "").trim().toLowerCase() === uStr
+    );
+  }
+
+  if (filters?.requestType && filters.requestType !== "all") {
+    list = list.filter((r) => r.requestType === filters.requestType);
+  }
+
   if (filters?.status && filters.status !== "all") {
     list = list.filter((r) => r.status === filters.status);
   }
@@ -498,7 +524,18 @@ export function getServerAdminRequests(filters?: RequestQueryParams): { data: Pe
       const email = normalizeSearchText(r.email);
       const phone = normalizeSearchText(r.phone);
       const dept = normalizeSearchText(r.department);
-      return name.includes(q) || email.includes(q) || phone.includes(q) || dept.includes(q);
+      const title = normalizeSearchText(r.title);
+      const desc = normalizeSearchText(r.description);
+      const reason = normalizeSearchText(r.rejectionReason || r.archiveNote);
+      return (
+        name.includes(q) ||
+        email.includes(q) ||
+        phone.includes(q) ||
+        dept.includes(q) ||
+        title.includes(q) ||
+        desc.includes(q) ||
+        reason.includes(q)
+      );
     });
   }
 
@@ -512,7 +549,9 @@ export function getServerAdminRequestById(id: string): PendingRequest | null {
 
 export function createServerAdminRequest(payload: Partial<PendingRequest>): PendingRequest {
   const reqs = globalThis.__espServerAdminRequests || [];
+  const isEditProfile = payload.requestType === "edit_profile";
   const newReq: PendingRequest = {
+    ...(payload as any),
     id: payload.id || `req-${Date.now()}`,
     userId: payload.userId || `u-${Date.now()}`,
     name: payload.name || payload.fullName || "متقاضی جدید",
@@ -522,15 +561,17 @@ export function createServerAdminRequest(payload: Partial<PendingRequest>): Pend
     firstName: payload.firstName,
     lastName: payload.lastName,
     email: payload.email || `applicant_${Date.now()}@euroslotpars.com`,
-    phone: payload.phone || "09120000000",
-    nationalId: payload.nationalId || "0012345678",
+    phone: payload.phone || (isEditProfile ? "" : "09120000000"),
+    nationalId: payload.nationalId || (isEditProfile ? "" : "0012345678"),
     department: payload.department || "engineering",
     company: payload.company || "یورو اسلات پارس",
     companyId: payload.companyId || "euroslot",
-    jobTitle: payload.jobTitle || "کارشناس مهندسی مکانیک",
+    jobTitle: payload.jobTitle || (isEditProfile ? "" : "کارشناس مهندسی مکانیک"),
     requestedAt: payload.requestedAt || new Date().toISOString(),
     status: (payload.status as RequestStatus) || "pending",
     requestType: payload.requestType || (payload.title && payload.category ? "service_request" : "edit_profile"),
+    changedFields: payload.changedFields,
+    previousValues: payload.previousValues,
     requestTag: payload.requestTag || (payload.requestType === "service_request" ? "درخواست سازمانی" : undefined),
     category: payload.category,
     categoryLabel: payload.categoryLabel,
@@ -543,12 +584,12 @@ export function createServerAdminRequest(payload: Partial<PendingRequest>): Pend
     managerNote: payload.managerNote,
     dispatchEmail: payload.dispatchEmail,
     notes: payload.notes || "",
-    salary: payload.salary ?? 350000000,
-    hasOvertime: payload.hasOvertime ?? true,
-    maxOvertimeHours: payload.maxOvertimeHours ?? 40,
-    monthlyBonusType: payload.monthlyBonusType ?? "cash",
-    monthlyBonusAmount: payload.monthlyBonusAmount ?? 25000000,
-    monthlyBonusTitle: payload.monthlyBonusTitle ?? "پاداش بهره‌وری و حسن انجام کار",
+    salary: isEditProfile ? payload.salary : (payload.salary ?? 350000000),
+    hasOvertime: isEditProfile ? payload.hasOvertime : (payload.hasOvertime ?? true),
+    maxOvertimeHours: isEditProfile ? payload.maxOvertimeHours : (payload.maxOvertimeHours ?? 40),
+    monthlyBonusType: isEditProfile ? payload.monthlyBonusType : (payload.monthlyBonusType ?? "cash"),
+    monthlyBonusAmount: isEditProfile ? payload.monthlyBonusAmount : (payload.monthlyBonusAmount ?? 25000000),
+    monthlyBonusTitle: isEditProfile ? payload.monthlyBonusTitle : (payload.monthlyBonusTitle ?? "پاداش بهره‌وری و حسن انجام کار"),
     monthlyBonuses: payload.monthlyBonuses ?? [],
     modulesAccess: payload.modulesAccess ?? [],
     documents: payload.documents ?? [],
@@ -646,45 +687,154 @@ export function approveServerAdminRequestManager(
   if (existingIndex !== -1) {
     const isSuperAdmin = users[existingIndex].role === "superadmin" || users[existingIndex].id === "u-saeed" || users[existingIndex].email.includes("jalili");
     const safeRole = isSuperAdmin ? "superadmin" : (users[existingIndex].role === "admin" && targetRole === "user" ? "admin" : targetRole);
-    const mergedData = { ...(req || {}), ...(options?.requestData || {}) };
-    users[existingIndex] = {
-      ...users[existingIndex],
-      accountStatus: "active",
-      role: safeRole,
-      modulesAccess: options?.modulesAccess || mergedData.modulesAccess || users[existingIndex].modulesAccess,
-      adminApproved: true,
-      managerApproved: true,
-      ...(mergedData.name && { name: mergedData.name }),
-      ...(mergedData.fullName && { fullName: mergedData.fullName }),
-      ...(mergedData.fullNameFa && { fullNameFa: mergedData.fullNameFa }),
-      ...(mergedData.firstName && { firstName: mergedData.firstName }),
-      ...(mergedData.lastName && { lastName: mergedData.lastName }),
-      ...(mergedData.firstNameFa && { firstNameFa: mergedData.firstNameFa }),
-      ...(mergedData.lastNameFa && { lastNameFa: mergedData.lastNameFa }),
-      ...(mergedData.department && { department: mergedData.department }),
-      ...(mergedData.jobTitle && { jobTitle: mergedData.jobTitle }),
-      ...(mergedData.phone && { phone: mergedData.phone }),
-      ...(mergedData.nationalId && { nationalId: mergedData.nationalId }),
-      ...(mergedData.workLocation && { workLocation: mergedData.workLocation }),
-      ...(mergedData.contractType && { contractType: mergedData.contractType }),
-      ...(mergedData.employeeId && { employeeId: mergedData.employeeId }),
-      ...(mergedData.extensionNumber && { extensionNumber: mergedData.extensionNumber }),
-      ...(mergedData.manager && { manager: mergedData.manager }),
-      ...(mergedData.salary !== undefined && { salary: mergedData.salary }),
-      ...(mergedData.hasOvertime !== undefined && { hasOvertime: mergedData.hasOvertime }),
-      ...(mergedData.maxOvertimeHours !== undefined && { maxOvertimeHours: mergedData.maxOvertimeHours }),
-      ...(mergedData.monthlyBonusType && { monthlyBonusType: mergedData.monthlyBonusType }),
-      ...(mergedData.monthlyBonusAmount !== undefined && { monthlyBonusAmount: mergedData.monthlyBonusAmount }),
-      ...(mergedData.monthlyBonusTitle && { monthlyBonusTitle: mergedData.monthlyBonusTitle }),
-      ...(mergedData.monthlyBonuses && { monthlyBonuses: mergedData.monthlyBonuses }),
-      ...(mergedData.skills && {
-        skills: mergedData.skills.map((s: any) => ({
+    const mergedData: any = { ...(req || {}), ...(options?.requestData || {}) };
+    const isEditProfileReq = req.requestType === "edit_profile";
+    const changedSet = new Set<string>(Array.isArray(mergedData.changedFields) ? mergedData.changedFields : []);
+
+    if (isEditProfileReq && changedSet.size > 0) {
+      const patch: Record<string, any> = {};
+      const applyKey = (k: string, val: any) => {
+        if (val !== undefined) patch[k] = val;
+      };
+      if (changedSet.has("firstNameFa")) applyKey("firstNameFa", mergedData.firstNameFa);
+      if (changedSet.has("lastNameFa")) applyKey("lastNameFa", mergedData.lastNameFa);
+      if (changedSet.has("firstName")) applyKey("firstName", mergedData.firstName);
+      if (changedSet.has("lastName")) applyKey("lastName", mergedData.lastName);
+      if (changedSet.has("firstNameFa") || changedSet.has("lastNameFa")) {
+        const fnFa = (mergedData.firstNameFa ?? users[existingIndex].firstNameFa ?? "").trim();
+        const lnFa = (mergedData.lastNameFa ?? users[existingIndex].lastNameFa ?? "").trim();
+        patch.fullNameFa = `${fnFa} ${lnFa}`.trim();
+        patch.name = patch.fullNameFa || users[existingIndex].name;
+      }
+      if (changedSet.has("firstName") || changedSet.has("lastName")) {
+        const fn = (mergedData.firstName ?? users[existingIndex].firstName ?? "").trim();
+        const ln = (mergedData.lastName ?? users[existingIndex].lastName ?? "").trim();
+        patch.fullName = `${fn} ${ln}`.trim();
+      }
+      if (changedSet.has("fatherNameFa")) {
+        applyKey("fatherNameFa", mergedData.fatherNameFa ?? mergedData.fatherName);
+        applyKey("fatherName", mergedData.fatherNameFa ?? mergedData.fatherName);
+      }
+      if (changedSet.has("fatherNameEn")) applyKey("fatherNameEn", mergedData.fatherNameEn);
+      if (changedSet.has("nationalId")) applyKey("nationalId", mergedData.nationalId);
+      if (changedSet.has("phone")) {
+        applyKey("phone", mergedData.phone);
+        applyKey("mobile", mergedData.phone);
+      }
+      if (changedSet.has("birthDate")) applyKey("birthDate", mergedData.birthDate);
+      if (changedSet.has("birthPlaceFa")) {
+        applyKey("birthPlaceFa", mergedData.birthPlaceFa ?? mergedData.birthPlace);
+        applyKey("birthPlace", mergedData.birthPlaceFa ?? mergedData.birthPlace);
+      }
+      if (changedSet.has("birthPlaceEn")) applyKey("birthPlaceEn", mergedData.birthPlaceEn);
+      if (changedSet.has("gender")) applyKey("gender", mergedData.gender);
+      if (changedSet.has("militaryStatus")) applyKey("militaryStatus", mergedData.militaryStatus);
+      if (changedSet.has("maritalStatus")) applyKey("maritalStatus", mergedData.maritalStatus);
+      if (changedSet.has("childrenCount")) applyKey("childrenCount", mergedData.childrenCount);
+      if (changedSet.has("educationDegree")) {
+        applyKey("educationDegree", mergedData.educationDegree);
+        applyKey("education", mergedData.educationDegree);
+      }
+      if (changedSet.has("educationField")) {
+        applyKey("educationField", mergedData.educationField);
+        applyKey("fieldOfStudy", mergedData.educationField);
+      }
+      if (changedSet.has("university")) applyKey("university", mergedData.university);
+      if (changedSet.has("graduationYear")) applyKey("graduationYear", mergedData.graduationYear);
+      if (changedSet.has("educationRecords")) {
+        applyKey("educationRecords", mergedData.educationRecords);
+      } else if (
+        (changedSet.has("educationDegree") ||
+          changedSet.has("educationField") ||
+          changedSet.has("university") ||
+          changedSet.has("graduationYear")) &&
+        Array.isArray((users[existingIndex] as any).educationRecords) &&
+        (users[existingIndex] as any).educationRecords.length === 1
+      ) {
+        const rec0 = { ...((users[existingIndex] as any).educationRecords[0] || {}) };
+        if (changedSet.has("educationDegree")) rec0.degree = patch.educationDegree ?? rec0.degree;
+        if (changedSet.has("educationField")) rec0.fieldOfStudy = patch.educationField ?? rec0.fieldOfStudy;
+        if (changedSet.has("university")) rec0.university = patch.university ?? rec0.university;
+        if (changedSet.has("graduationYear")) rec0.graduationYear = patch.graduationYear ?? rec0.graduationYear;
+        patch.educationRecords = [rec0];
+      }
+      if (changedSet.has("insuranceProvider")) applyKey("insuranceProvider", mergedData.insuranceProvider);
+      if (changedSet.has("insuranceType")) applyKey("insuranceType", mergedData.insuranceType);
+      if (changedSet.has("insuranceCode")) {
+        applyKey("insuranceCode", mergedData.insuranceCode);
+        applyKey("insuranceNumber", mergedData.insuranceCode);
+      }
+      if (changedSet.has("insuranceValidUntil")) applyKey("insuranceValidUntil", mergedData.insuranceValidUntil);
+      if (changedSet.has("supplementaryProvider")) applyKey("supplementaryProvider", mergedData.supplementaryProvider);
+      if (changedSet.has("supplementaryPlan")) applyKey("supplementaryPlan", mergedData.supplementaryPlan);
+      if (changedSet.has("shebaNumber")) applyKey("shebaNumber", mergedData.shebaNumber);
+      if (changedSet.has("bankAccountNumber")) {
+        applyKey("bankAccountNumber", mergedData.bankAccountNumber);
+        applyKey("bankAccount", mergedData.bankAccountNumber);
+      }
+      if (changedSet.has("bankName")) applyKey("bankName", mergedData.bankName);
+      if (changedSet.has("insuranceHistory")) applyKey("insuranceHistory", mergedData.insuranceHistory);
+      if (changedSet.has("dependents")) applyKey("dependents", mergedData.dependents);
+      if (changedSet.has("skills")) {
+        patch.skills = (mergedData.skills || []).map((s: any) => ({
+          ...s,
           name: s.name,
           rate: typeof s.rate === "number" ? s.rate : (s.level || 3) * 20,
-        })),
-      }),
-      ...(mergedData.documents && { documents: mergedData.documents }),
-    };
+        }));
+      }
+      if (changedSet.has("projects")) applyKey("projects", mergedData.projects);
+      if (changedSet.has("experiences")) applyKey("experiences", mergedData.experiences);
+      if (changedSet.has("documents")) applyKey("documents", mergedData.documents);
+
+      users[existingIndex] = {
+        ...users[existingIndex],
+        ...patch,
+        accountStatus: "active",
+        role: safeRole,
+        adminApproved: true,
+        managerApproved: true,
+      };
+    } else {
+      users[existingIndex] = {
+        ...users[existingIndex],
+        accountStatus: "active",
+        role: safeRole,
+        modulesAccess: options?.modulesAccess || mergedData.modulesAccess || users[existingIndex].modulesAccess,
+        adminApproved: true,
+        managerApproved: true,
+        ...(mergedData.name && { name: mergedData.name }),
+        ...(mergedData.fullName && { fullName: mergedData.fullName }),
+        ...(mergedData.fullNameFa && { fullNameFa: mergedData.fullNameFa }),
+        ...(mergedData.firstName && { firstName: mergedData.firstName }),
+        ...(mergedData.lastName && { lastName: mergedData.lastName }),
+        ...(mergedData.firstNameFa && { firstNameFa: mergedData.firstNameFa }),
+        ...(mergedData.lastNameFa && { lastNameFa: mergedData.lastNameFa }),
+        ...(!isEditProfileReq && mergedData.department && { department: mergedData.department }),
+        ...(!isEditProfileReq && mergedData.jobTitle && { jobTitle: mergedData.jobTitle }),
+        ...(mergedData.phone && { phone: mergedData.phone }),
+        ...(mergedData.nationalId && { nationalId: mergedData.nationalId }),
+        ...(!isEditProfileReq && mergedData.workLocation && { workLocation: mergedData.workLocation }),
+        ...(!isEditProfileReq && mergedData.contractType && { contractType: mergedData.contractType }),
+        ...(!isEditProfileReq && mergedData.employeeId && { employeeId: mergedData.employeeId }),
+        ...(!isEditProfileReq && mergedData.extensionNumber && { extensionNumber: mergedData.extensionNumber }),
+        ...(!isEditProfileReq && mergedData.manager && { manager: mergedData.manager }),
+        ...(!isEditProfileReq && mergedData.salary !== undefined && { salary: mergedData.salary }),
+        ...(!isEditProfileReq && mergedData.hasOvertime !== undefined && { hasOvertime: mergedData.hasOvertime }),
+        ...(!isEditProfileReq && mergedData.maxOvertimeHours !== undefined && { maxOvertimeHours: mergedData.maxOvertimeHours }),
+        ...(!isEditProfileReq && mergedData.monthlyBonusType && { monthlyBonusType: mergedData.monthlyBonusType }),
+        ...(!isEditProfileReq && mergedData.monthlyBonusAmount !== undefined && { monthlyBonusAmount: mergedData.monthlyBonusAmount }),
+        ...(!isEditProfileReq && mergedData.monthlyBonusTitle && { monthlyBonusTitle: mergedData.monthlyBonusTitle }),
+        ...(!isEditProfileReq && mergedData.monthlyBonuses && { monthlyBonuses: mergedData.monthlyBonuses }),
+        ...(mergedData.skills && (!isEditProfileReq || mergedData.skills.length > 0) && {
+          skills: mergedData.skills.map((s: any) => ({
+            ...s,
+            name: s.name,
+            rate: typeof s.rate === "number" ? s.rate : (s.level || 3) * 20,
+          })),
+        }),
+        ...(mergedData.documents && (!isEditProfileReq || mergedData.documents.length > 0) && { documents: mergedData.documents }),
+      };
+    }
     user = users[existingIndex];
     globalThis.__espServerAdminUsers = users;
   } else {
@@ -778,9 +928,17 @@ export function rejectServerAdminRequest(id: string, reason: string): PendingReq
   const req = reqs.find((r) => r.id === id);
   if (!req) return null;
 
+  const rejectedAt = new Date().toISOString();
   req.status = "rejected";
+  req.rejectionReason = reason;
+  req.rejectedAt = rejectedAt;
+  req.archiveAction = "rejected";
+  req.archiveNote = reason;
+  req.archivedAt = rejectedAt;
   req.notes = (req.notes ? `${req.notes} | ` : "") + `علت رد: ${reason}`;
   globalThis.__espServerAdminRequests = reqs.filter((r) => r.id !== id);
+  const archived = globalThis.__espServerAdminRejectedRequests || [];
+  globalThis.__espServerAdminRejectedRequests = [{ ...req }, ...archived.filter((r) => r.id !== id)];
   return req;
 }
 

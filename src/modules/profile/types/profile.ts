@@ -131,6 +131,17 @@ export interface DependentInfo {
   birthDate?: string;
 }
 
+export interface InsuranceHistoryRecord {
+  id: string;
+  year?: string;
+  months?: number;
+  startDate?: string;
+  endDate?: string;
+  provider?: string;
+  plan?: SupplementaryInsurancePlan | string;
+  note?: string;
+}
+
 export interface InsuranceInfo {
   insuranceCode: string;
   provider: string; // "تامین اجتماعی" (Social Security)
@@ -139,11 +150,13 @@ export interface InsuranceInfo {
   type: string;
   supplementaryPlan?: SupplementaryInsurancePlan;
   supplementaryProvider?: string; // "SOS" (کمک‌رسان ایران)
+  insuranceHistory?: InsuranceHistoryRecord[];
   dependentsCount?: number;
   dependents?: DependentInfo[];
   shebaNumber?: string;
   bankAccountNumber?: string;
   accountNumber?: string;
+  bankName?: string;
 }
 
 export interface EducationRecord {
@@ -199,4 +212,13 @@ export interface UserProfile {
   hasPendingEditRequest?: boolean;
   pendingEditRequestId?: string;
   pendingEditRequestedAt?: string;
+  pendingChangedFields?: string[];
+  pendingFieldValues?: Record<string, any>;
+  pendingEditRequests?: Array<{
+    id: string;
+    requestedAt?: string;
+    changedFields: string[];
+    previousValues?: Record<string, any>;
+    values?: Record<string, any>;
+  }>;
 }

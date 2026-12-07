@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,
@@ -98,6 +98,30 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
   );
   const ActiveIcon = activeNavItem.icon;
 
+  const prefetchedRef = useRef(false);
+  useEffect(() => {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    const timer = window.setTimeout(() => {
+      for (const item of navItems) {
+        try {
+          router.prefetch(`/assets/${item.id}`);
+        } catch {}
+      }
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [navItems, router]);
+
+  const prevPathRef = useRef(pathname);
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      if (typeof window !== "undefined" && window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+    }
+  }, [pathname]);
+
   const handleTabClick = (tabId: AssetTab) => {
     navigate(tabId, () => router.push(`/assets/${tabId}`));
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -141,7 +165,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
         {/* ── 2. Unified Collapsible Sidebar Navigation ── */}
         <aside
           className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
               ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -158,13 +182,22 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
               {navItems.map((item) => {
                 const isActive = displayTab === item.id;
                 const Icon = item.icon;
+                const href = `/assets/${item.id}`;
 
                 const buttonEl = (
-                  <button
+                  <Link
                     key={item.id}
-                    type="button"
+                    href={href}
                     data-sidebar-active={isActive ? "true" : undefined}
-                    onClick={() => handleTabClick(item.id)}
+                    onMouseEnter={() => router.prefetch(href)}
+                    onFocus={() => router.prefetch(href)}
+                    onClick={(e) => {
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                        return;
+                      }
+                      e.preventDefault();
+                      handleTabClick(item.id);
+                    }}
                     className={getModuleSidebarItemClass(sidebarOpen, isActive)}
                     aria-label={item.label}
                   >
@@ -176,7 +209,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
                     {/* Smooth horizontal expansion label */}
                     <span
                       className={cn(
-                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                         isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
                         sidebarOpen
                           ? "opacity-100 max-w-[170px] pe-3 ps-1"
@@ -185,7 +218,7 @@ export function AssetsModuleShell({ initialTab }: AssetsModuleShellProps = {}) {
                     >
                       {item.label}
                     </span>
-                  </button>
+                  </Link>
                 );
 
                 if (!sidebarOpen) {

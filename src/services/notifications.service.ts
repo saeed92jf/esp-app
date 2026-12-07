@@ -69,6 +69,7 @@ export interface INotificationsService {
   getUnreadCount(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<number>;
   markAsRead(notificationId: string): Promise<{ success: boolean; id: string }>;
   markAllAsRead(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }>;
+  clearAll(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }>;
   deleteNotification(notificationId: string): Promise<{ success: boolean; id: string }>;
   createNotification(input: CreateNotificationInput): Promise<AppNotification>;
 }
@@ -107,6 +108,15 @@ export class RealNotificationsService implements INotificationsService {
 
   async markAllAsRead(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }> {
     return this.http.patch<{ success: boolean; count: number }>("/notifications/read-all", undefined, {
+      params: {
+        role: query?.role,
+        userId: query?.userId,
+      },
+    });
+  }
+
+  async clearAll(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }> {
+    return this.http.delete<{ success: boolean; count: number }>("/notifications", {
       params: {
         role: query?.role,
         userId: query?.userId,

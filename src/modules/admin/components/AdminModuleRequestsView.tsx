@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { ModuleRequestsTableRowsSkeleton } from "./AdminTabSkeleton";
 
 interface AdminModuleRequestsViewProps {
   users?: User[];
@@ -291,10 +292,7 @@ export function AdminModuleRequestsView({
       {/* Main Single-Line Requests Table */}
       <div className="bg-background border border-border/50 rounded-2xl overflow-hidden shadow-2xs">
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-muted-foreground gap-3">
-            <RotateCw className="size-6 animate-spin text-primary" />
-            <span className="text-xs">{isRtl ? "در حال دریافت درخواست‌ها..." : "Loading requests..."}</span>
-          </div>
+          <ModuleRequestsTableRowsSkeleton />
         ) : filteredRequests.length === 0 ? (
           <div className="py-16 flex flex-col items-center justify-center text-center px-4">
             <div className="size-12 rounded-2xl bg-muted/60 text-muted-foreground flex items-center justify-center mb-3">

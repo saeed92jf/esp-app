@@ -1,9 +1,6 @@
 // src/app/[locale]/assets/[tab]/page.tsx
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { AssetsModuleShell, AssetTab } from "@/modules/assets/components/AssetsModuleShell";
-import { ModulePageSkeleton } from "@/components/layout/module-page-skeleton";
 
 type Props = {
   params: Promise<{ locale: string; tab: string }>;
@@ -41,14 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AssetsTabPage({ params }: Props) {
-  const { locale, tab } = await params;
+  const { locale } = await params;
   setRequestLocale(locale);
-
-  const activeTab: AssetTab = tab === "machinery" ? "directory" : (VALID_TABS.includes(tab) ? (tab as AssetTab) : "directory");
-
-  return (
-    <Suspense fallback={<ModulePageSkeleton />}>
-      <AssetsModuleShell initialTab={activeTab} />
-    </Suspense>
-  );
+  return null;
 }

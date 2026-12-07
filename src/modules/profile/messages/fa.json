@@ -46,7 +46,7 @@
       "provider": "شرکت بیمه‌گر",
       "type": "نوع بیمه",
       "insuranceCode": "شماره بیمه",
-      "validUntil": "تاریخ اعتبار",
+      "validUntil": "بازه بیمه",
       "degree": "مدرک تحصیلی",
       "fieldOfStudy": "رشته تحصیلی",
       "university": "دانشگاه / موسسه آموزشی",

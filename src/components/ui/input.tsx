@@ -3,7 +3,7 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, step, disabled, readOnly, onWheel, ...props }, ref) => {
+  ({ className, type, step, disabled, readOnly, onWheel, dir, inputMode, ...props }, ref) => {
     const innerRef = React.useRef<HTMLInputElement>(null);
     const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
     const intervalRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -92,6 +92,12 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     );
 
     const isNumber = type === "number";
+    const isNumericInput =
+      isNumber ||
+      type === "tel" ||
+      inputMode === "numeric" ||
+      inputMode === "decimal" ||
+      inputMode === "tel";
     const hasFullWidth = typeof className === "string" && /\bw-full\b/.test(className);
 
     const inputElement = (
@@ -102,11 +108,14 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         disabled={disabled}
         readOnly={readOnly}
         data-slot="input"
-        dir={isNumber ? "ltr" : props.dir}
+        {...props}
+        inputMode={inputMode}
+        dir={isNumericInput ? "ltr" : dir}
         className={cn(
           "border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:bg-black dark:disabled:bg-muted/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-10 w-full min-w-0 rounded-lg border bg-white text-foreground px-2.5 py-1 text-sm font-medium transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+          isNumericInput && "ltr text-left tabular-nums",
           isNumber &&
-            "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none pr-7 min-w-[4.5rem] tabular-nums",
+            "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none pr-7 min-w-[4.5rem]",
           className
         )}
         onWheel={(e) => {
@@ -115,7 +124,6 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           }
           onWheel?.(e);
         }}
-        {...props}
       />
     );
 

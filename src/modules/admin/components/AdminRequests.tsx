@@ -16,7 +16,6 @@ import {
   UserCheck,
   ShieldCheck,
   UserX,
-  UserCog,
   Eye,
   RotateCw,
   KeyRound,
@@ -41,12 +40,23 @@ import {
   Lock,
   Banknote,
   Tag,
+  ChevronRight,
+  Fingerprint,
+  Phone,
+  MapPin,
+  Heart,
+  User as UserIcon,
+  ArrowLeft,
+  FolderGit2,
+  Info,
+  UserCog,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/services";
 import { formatPersonName } from "@/lib/person-names";
 import { useConfirm } from "@/hooks/use-confirm";
-import { PendingRequest, User } from "../types/admin.types";
+import { PendingRequest, User, type InsuranceHistoryRecord } from "../types/admin.types";
+import { detectBankFromSheba } from "@/utils/shebaValidator";
 import {
   getCompanyFromEmail,
   formatEmailWithDomain,
@@ -84,8 +94,27 @@ import {
   getDegreeOptions,
   getStudyFieldOptions,
   getUniversityOptions,
+  resolveDegreeLabel,
+  resolveStudyFieldLabel,
+  resolveUniversityLabel,
+  normalizeDegreeKey,
+  DEGREE_DEFINITIONS,
+  STUDY_FIELD_DEFINITIONS,
+  UNIVERSITY_DEFINITIONS,
 } from "@/modules/profile/data/education-options";
-import { getSupplementaryPlanOptions } from "@/config/profile-options";
+import {
+  getSupplementaryPlanOptions,
+  getBankNameOptions,
+  resolveBankNameLabel,
+  getInsuranceHistoryYearOptions,
+  getInsuranceHistoryMonthsOptions,
+} from "@/config/profile-options";
+import {
+  ESP_MILITARY_STATUSES,
+  normalizeMilitaryStatusValue,
+  getLocalizedMilitaryStatusLabel,
+  toComboboxOptions,
+} from "../data/esp-master-lists";
 import { addUserNotification } from "@/modules/dashboard/services/dashboard.service";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatRequestSubmissionDate, formatDateFieldForLocale, toAsciiDigits } from "../utils/date-formatter";
@@ -216,6 +245,9 @@ export function AdminRequests({
   const [isManualUniversity, setIsManualUniversity] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [isRejecting, setIsRejecting] = useState(false);
+  const [newInsHistYear, setNewInsHistYear] = useState("1405");
+  const [newInsHistMonths, setNewInsHistMonths] = useState("12");
+  const [newInsHistNote, setNewInsHistNote] = useState("");
 
   // Service Request Dispatch Dialog states
   const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
@@ -436,91 +468,302 @@ ${req.description || "بدون توضیحات تکمیلی"}
         const matchingUser = users.find(
           (u) => (found.userId && u.id === found.userId) || (u.email && found.email && u.email.toLowerCase() === found.email.toLowerCase())
         );
-        const resolvedDept = resolveOrganizationDepartment(found.department || "engineering");
-        const canonicalDept = resolvedDept?.id || found.department || "engineering";
-        const resolvedJob = resolveOrganizationRole(found.jobTitle, canonicalDept);
-        const canonicalJob = resolvedJob?.id || found.jobTitle;
+        const resolvedDept = found.department ? resolveOrganizationDepartment(found.department) : undefined;
+        const canonicalDept = resolvedDept?.id || found.department || (found.requestType === "edit_profile" ? "" : "engineering");
+        const resolvedJob = found.jobTitle ? resolveOrganizationRole(found.jobTitle, canonicalDept) : undefined;
+        const canonicalJob = resolvedJob?.id || found.jobTitle || "";
         const resolvedPhone = found.phone || (found as any).mobile || (found as any)?.personal?.phone || "";
+        const isEditProfile = found.requestType === "edit_profile";
+        const normGenderInit = (g: any) => {
+          const s = String(g || "").trim().toLowerCase();
+          if (s === "male" || s === "مرد") return "male";
+          if (s === "female" || s === "زن") return "female";
+          if (s === "other" || s === "سایر") return "other";
+          return g || "";
+        };
+        const normMaritalInit = (m: any) => {
+          const s = String(m || "").trim().toLowerCase();
+          if (s === "married" || s === "متاهل" || s === "متأهل") return "married";
+          if (s === "single" || s === "مجرد") return "single";
+          return m || "";
+        };
+        const normInsTypeInit = (tVal: any) => {
+          const s = String(tVal || "").trim().toLowerCase();
+          if (s === "social" || s.includes("تامین اجتماعی") || s.includes("تأمین اجتماعی")) return "social";
+          if (s === "complementary" || s.includes("تکمیلی")) return "complementary";
+          if (s === "none" || s === "ندارد" || s === "بدون بیمه") return "none";
+          return tVal || "";
+        };
+        const normSuppPlanInit = (pVal: any) => {
+          const s = String(pVal || "").trim().toLowerCase();
+          if (s === "golden" || s.includes("طلایی")) return "golden";
+          if (s === "silver" || s.includes("نقره‌ای") || s.includes("نقره ای")) return "silver";
+          if (s === "special" || s.includes("ویژه")) return "special";
+          if (s === "none" || s === "ندارد" || s.includes("فاقد")) return "none";
+          return pVal;
+        };
+
         setReviewData({
           ...found,
           phone: resolvedPhone,
           jobTitle: canonicalJob,
-          birthDate: formatDateFieldForLocale(found.birthDate, isRtl),
-          joinDate: formatDateFieldForLocale(found.joinDate, isRtl),
-          insuranceValidUntil: formatDateFieldForLocale(found.insuranceValidUntil, isRtl),
-          graduationYear: formatDateFieldForLocale(found.graduationYear, isRtl),
+          birthDate: found.birthDate ? formatDateFieldForLocale(found.birthDate, isRtl) : "",
+          joinDate: found.joinDate ? formatDateFieldForLocale(found.joinDate, isRtl) : "",
+          insuranceValidUntil: found.insuranceValidUntil ? formatDateFieldForLocale(found.insuranceValidUntil, isRtl) : "",
+          graduationYear: found.graduationYear ? formatDateFieldForLocale(found.graduationYear, isRtl) : "",
           department: canonicalDept,
-          maritalStatus: found.maritalStatus || "single",
-          childrenCount: found.childrenCount || 0,
-          workLocation: normalizeWorkLocationValue(found.workLocation),
-          contractType: normalizeContractTypeValue(found.contractType),
-          insuranceProvider: found.insuranceProvider || t("insuranceOptions.socialSecurity"),
-          supplementaryPlan: found.supplementaryPlan || "none",
-          supplementaryProvider: found.supplementaryProvider || "SOS",
-          educationDegree: found.educationDegree || "bachelors",
+          gender: normGenderInit((found as any).gender),
+          maritalStatus: normMaritalInit(found.maritalStatus) || (isEditProfile ? "" : "single"),
+          childrenCount: found.childrenCount ?? 0,
+          militaryStatus: found.militaryStatus ? normalizeMilitaryStatusValue(found.militaryStatus) : "",
+          workLocation: isEditProfile ? (found.workLocation || "") : normalizeWorkLocationValue(found.workLocation),
+          contractType: isEditProfile ? (found.contractType || "") : normalizeContractTypeValue(found.contractType),
+          insuranceProvider: found.insuranceProvider || (isEditProfile ? "" : t("insuranceOptions.socialSecurity")),
+          insuranceType: isEditProfile ? normInsTypeInit(found.insuranceType) : (normInsTypeInit(found.insuranceType) || ""),
+          supplementaryPlan: isEditProfile ? normSuppPlanInit(found.supplementaryPlan) : (normSuppPlanInit(found.supplementaryPlan) || "none"),
+          supplementaryProvider: found.supplementaryProvider || (isEditProfile ? "" : "SOS"),
+          educationDegree: found.educationDegree || (isEditProfile ? "" : "bachelors"),
+          bankAccountNumber: found.bankAccountNumber || (found as any).bankAccount || "",
+          bankName: (found as any).bankName || "",
+          insuranceHistory: Array.isArray((found as any).insuranceHistory) ? (found as any).insuranceHistory : [],
           dependents: found.dependents || [],
           modulesAccess: found.modulesAccess || [],
-          skills: found.skills || [
+          skills: found.skills || (isEditProfile ? [] : [
             { id: "sk-1", name: t("defaultSkill1"), level: 4 },
             { id: "sk-2", name: t("defaultSkill2"), level: 4 },
-          ],
-          projects: found.projects || (matchingUser as any)?.projects || [],
-          experiences: found.experiences || (matchingUser as any)?.experiences || [],
-          salary: found.salary ?? 350000000,
-          hasOvertime: found.hasOvertime ?? true,
-          maxOvertimeHours: found.maxOvertimeHours ?? 40,
-          monthlyBonusType: found.monthlyBonusType || "cash",
-          monthlyBonusAmount: found.monthlyBonusAmount ?? 25000000,
-          monthlyBonusTitle: found.monthlyBonusTitle || (isRtl ? "پاداش حسن انجام کار و بهره‌وری" : "Performance & Productivity Bonus"),
-          monthlyBonuses: found.monthlyBonuses && found.monthlyBonuses.length > 0 ? found.monthlyBonuses : [
-            {
-              id: `b-${found.id}-1`,
-              title: found.monthlyBonusTitle || (isRtl ? "پاداش حسن انجام کار و بهره‌وری" : "Performance & Productivity Bonus"),
-              type: (found.monthlyBonusType as any) || "cash",
-              amount: found.monthlyBonusAmount ?? 25000000,
-            }
-          ],
-          documents: found.documents && found.documents.length > 0 ? found.documents : [
-            {
-              id: `doc-${found.id}-front`,
-              category: "national_card_front",
-              title: isRtl ? "تصویر روی کارت ملی" : "National ID Card (Front)",
-              fileName: "national_id_front.jpg",
-              fileSize: "1.4 MB",
-              fileType: "image/jpeg",
-              fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%230284c7'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - کارت ملی")}</text></svg>`,
-              uploadedAt: new Date().toISOString(),
-              verified: found.adminApproved ?? false,
-            },
-            {
-              id: `doc-${found.id}-back`,
-              category: "national_card_back",
-              title: isRtl ? "تصویر پشت کارت ملی" : "National ID Card (Back)",
-              fileName: "national_id_back.jpg",
-              fileSize: "1.2 MB",
-              fileType: "image/jpeg",
-              fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%23059669'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - پشت کارت ملی")}</text></svg>`,
-              uploadedAt: new Date().toISOString(),
-              verified: found.adminApproved ?? false,
-            },
-            {
-              id: `doc-${found.id}-degree`,
-              category: "university_degree",
-              title: isRtl ? "تصویر آخرین مدرک دانشگاهی" : "Latest University Degree",
-              fileName: "degree_certificate.jpg",
-              fileSize: "2.1 MB",
-              fileType: "image/jpeg",
-              fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%237c3aed'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - دانشنامه")}</text></svg>`,
-              uploadedAt: new Date().toISOString(),
-              verified: found.adminApproved ?? false,
-            },
-          ],
+          ]),
+          projects: found.projects || (isEditProfile ? [] : ((matchingUser as any)?.projects || [])),
+          experiences: found.experiences || (isEditProfile ? [] : ((matchingUser as any)?.experiences || [])),
+          salary: isEditProfile ? found.salary : (found.salary ?? 350000000),
+          hasOvertime: isEditProfile ? found.hasOvertime : (found.hasOvertime ?? true),
+          maxOvertimeHours: isEditProfile ? found.maxOvertimeHours : (found.maxOvertimeHours ?? 40),
+          monthlyBonusType: isEditProfile ? found.monthlyBonusType : (found.monthlyBonusType || "cash"),
+          monthlyBonusAmount: isEditProfile ? found.monthlyBonusAmount : (found.monthlyBonusAmount ?? 25000000),
+          monthlyBonusTitle: isEditProfile ? found.monthlyBonusTitle : (found.monthlyBonusTitle || (isRtl ? "پاداش حسن انجام کار و بهره‌وری" : "Performance & Productivity Bonus")),
+          monthlyBonuses: isEditProfile
+            ? (found.monthlyBonuses || [])
+            : (found.monthlyBonuses && found.monthlyBonuses.length > 0 ? found.monthlyBonuses : [
+                {
+                  id: `b-${found.id}-1`,
+                  title: found.monthlyBonusTitle || (isRtl ? "پاداش حسن انجام کار و بهره‌وری" : "Performance & Productivity Bonus"),
+                  type: (found.monthlyBonusType as any) || "cash",
+                  amount: found.monthlyBonusAmount ?? 25000000,
+                }
+              ]),
+          documents: isEditProfile
+            ? (found.documents || [])
+            : (found.documents && found.documents.length > 0 ? found.documents : [
+                {
+                  id: `doc-${found.id}-front`,
+                  category: "national_card_front",
+                  title: isRtl ? "تصویر روی کارت ملی" : "National ID Card (Front)",
+                  fileName: "national_id_front.jpg",
+                  fileSize: "1.4 MB",
+                  fileType: "image/jpeg",
+                  fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%230284c7'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - کارت ملی")}</text></svg>`,
+                  uploadedAt: new Date().toISOString(),
+                  verified: found.adminApproved ?? false,
+                },
+                {
+                  id: `doc-${found.id}-back`,
+                  category: "national_card_back",
+                  title: isRtl ? "تصویر پشت کارت ملی" : "National ID Card (Back)",
+                  fileName: "national_id_back.jpg",
+                  fileSize: "1.2 MB",
+                  fileType: "image/jpeg",
+                  fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%23059669'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - پشت کارت ملی")}</text></svg>`,
+                  uploadedAt: new Date().toISOString(),
+                  verified: found.adminApproved ?? false,
+                },
+                {
+                  id: `doc-${found.id}-degree`,
+                  category: "university_degree",
+                  title: isRtl ? "تصویر آخرین مدرک دانشگاهی" : "Latest University Degree",
+                  fileName: "degree_certificate.jpg",
+                  fileSize: "2.1 MB",
+                  fileType: "image/jpeg",
+                  fileData: `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='380' viewBox='0 0 600 380'><rect width='600' height='380' rx='20' fill='%237c3aed'/><text x='300' y='190' font-size='22' fill='white' text-anchor='middle' font-family='sans-serif'>${encodeURIComponent((found.name || "متقاضی") + " - دانشنامه")}</text></svg>`,
+                  uploadedAt: new Date().toISOString(),
+                  verified: found.adminApproved ?? false,
+                },
+              ]),
         });
       }
     } else {
       setReviewData(null);
     }
   }, [selectedReqId, requests, isRtl]);
+
+  const originalRequest = useMemo(() => {
+    if (!selectedReqId) return undefined;
+    return requests.find((r) => r.id === selectedReqId);
+  }, [selectedReqId, requests]);
+
+  const matchingUser = useMemo(() => {
+    const target = originalRequest || reviewData;
+    if (!target) return undefined;
+    return users.find(
+      (u) =>
+        (target.userId && u.id === target.userId) ||
+        (u.email && target.email && u.email.toLowerCase() === target.email.toLowerCase())
+    );
+  }, [originalRequest, reviewData, users]);
+
+  const { changedEditKeys, prevEditValues } = useMemo(() => {
+    const keys = new Set<string>();
+    const prevMap: Record<string, any> = {};
+    if (!originalRequest || originalRequest.requestType !== "edit_profile") {
+      return { changedEditKeys: keys, prevEditValues: prevMap };
+    }
+
+    if (originalRequest.previousValues) {
+      Object.assign(prevMap, originalRequest.previousValues);
+    }
+
+    const reqAny: any = originalRequest;
+    const uAny: any = matchingUser || {};
+
+    // If submission explicitly recorded changedFields, trust it directly so unrelated fields are never falsely flagged
+    if (Array.isArray(originalRequest.changedFields)) {
+      const canonicalChangedKey: Record<string, string> = {
+        mobile: "phone",
+        fatherName: "fatherNameFa",
+        birthPlace: "birthPlaceFa",
+        militaryDuty: "militaryStatus",
+        degree: "educationDegree",
+        fieldOfStudy: "educationField",
+        graduationDate: "graduationYear",
+        insuranceNumber: "insuranceCode",
+        basicInsurance: "insuranceProvider",
+        bankAccount: "bankAccountNumber",
+        accountNumber: "bankAccountNumber",
+      };
+      originalRequest.changedFields.forEach((rawKey) => {
+        const k = canonicalChangedKey[rawKey] || rawKey;
+        keys.add(k);
+        if (!(k in prevMap) && rawKey in prevMap) {
+          prevMap[k] = prevMap[rawKey];
+        }
+        if (!(k in prevMap) && matchingUser) {
+          if (k === "fatherNameFa") prevMap[k] = uAny.fatherNameFa ?? uAny.fatherName ?? "";
+          else if (k === "birthPlaceFa") prevMap[k] = uAny.birthPlaceFa ?? uAny.birthPlace ?? "";
+          else if (k === "phone") prevMap[k] = uAny.phone ?? uAny.mobile ?? "";
+          else if (k === "militaryStatus") prevMap[k] = uAny.militaryStatus ?? uAny.militaryDuty ?? "";
+          else if (k === "educationField") prevMap[k] = uAny.educationField ?? uAny.fieldOfStudy ?? "";
+          else if (k === "graduationYear") prevMap[k] = uAny.graduationYear ?? uAny.graduationDate ?? "";
+          else if (k === "insuranceCode") prevMap[k] = uAny.insuranceCode ?? uAny.insuranceNumber ?? "";
+          else if (k === "bankAccountNumber") prevMap[k] = uAny.bankAccountNumber ?? uAny.bankAccount ?? "";
+          else if (k in uAny) prevMap[k] = uAny[k];
+        }
+      });
+      return { changedEditKeys: keys, prevEditValues: prevMap };
+    }
+
+    // Legacy fallback: compute diff against matchingUser when changedFields wasn't provided
+    const normStr = (v: any) => (v === undefined || v === null ? "" : String(v).trim());
+    const normDig = (v: any) => normStr(v).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString());
+    const normMarital = (v: any) => {
+      const s = normStr(v).toLowerCase();
+      if (s === "متاهل" || s === "متأهل" || s === "married") return "married";
+      if (s === "مجرد" || s === "single") return "single";
+      return s;
+    };
+    const normDegree = (v: any) => normalizeDegreeKey(v);
+
+    const checkDiff = (key: string, reqVal: any, userVal: any, mode: "str" | "digits" | "marital" | "degree" = "str") => {
+      const norm = (val: any) => {
+        if (mode === "digits") return normDig(val);
+        if (mode === "marital") return normMarital(val);
+        if (mode === "degree") return normDegree(val);
+        return normStr(val);
+      };
+      const nReq = norm(reqVal);
+      const nUser = norm(userVal);
+      if (matchingUser) {
+        if (nReq !== nUser && (nReq !== "" || nUser !== "")) {
+          keys.add(key);
+          if (!(key in prevMap)) prevMap[key] = userVal ?? "";
+        }
+      } else if (nReq !== "") {
+        keys.add(key);
+      }
+    };
+
+    checkDiff("firstNameFa", reqAny.firstNameFa, uAny.firstNameFa);
+    checkDiff("lastNameFa", reqAny.lastNameFa, uAny.lastNameFa);
+    checkDiff("firstName", reqAny.firstName, uAny.firstName);
+    checkDiff("lastName", reqAny.lastName, uAny.lastName);
+    checkDiff("fatherNameFa", reqAny.fatherNameFa || reqAny.fatherName, uAny.fatherNameFa || uAny.fatherName);
+    checkDiff("fatherNameEn", reqAny.fatherNameEn, uAny.fatherNameEn);
+    checkDiff("nationalId", reqAny.nationalId, uAny.nationalId, "digits");
+    checkDiff("phone", reqAny.phone || reqAny.mobile, uAny.phone || uAny.mobile, "digits");
+    checkDiff("birthDate", reqAny.birthDate, uAny.birthDate, "digits");
+    checkDiff("birthPlaceFa", reqAny.birthPlaceFa || reqAny.birthPlace, uAny.birthPlaceFa || uAny.birthPlace);
+    checkDiff("birthPlaceEn", reqAny.birthPlaceEn, uAny.birthPlaceEn);
+    checkDiff("gender", reqAny.gender, uAny.gender);
+    checkDiff("militaryStatus", reqAny.militaryStatus, uAny.militaryStatus || uAny.militaryDuty);
+    checkDiff("maritalStatus", reqAny.maritalStatus, uAny.maritalStatus, "marital");
+    if (matchingUser) {
+      if (Number(reqAny.childrenCount || 0) !== Number(uAny.childrenCount || 0)) {
+        keys.add("childrenCount");
+        if (!("childrenCount" in prevMap)) prevMap.childrenCount = uAny.childrenCount ?? 0;
+      }
+    } else if (reqAny.childrenCount && Number(reqAny.childrenCount) > 0) {
+      keys.add("childrenCount");
+    }
+
+    checkDiff("educationDegree", reqAny.educationDegree, uAny.educationDegree, "degree");
+    checkDiff("educationField", reqAny.educationField, uAny.educationField || uAny.fieldOfStudy);
+    checkDiff("university", reqAny.university, uAny.university);
+    checkDiff("graduationYear", reqAny.graduationYear, uAny.graduationYear || uAny.graduationDate, "digits");
+    if ((reqAny.educationRecords || []).length > 0 && JSON.stringify(reqAny.educationRecords || []) !== JSON.stringify(uAny.educationRecords || [])) {
+      keys.add("educationRecords");
+      prevMap.educationRecords = uAny.educationRecords || [];
+    }
+
+    checkDiff("insuranceProvider", reqAny.insuranceProvider, uAny.insuranceProvider);
+    checkDiff("insuranceType", reqAny.insuranceType, uAny.insuranceType);
+    checkDiff("insuranceCode", reqAny.insuranceCode, uAny.insuranceCode || uAny.insuranceNumber, "digits");
+    checkDiff("insuranceValidUntil", reqAny.insuranceValidUntil, uAny.insuranceValidUntil, "digits");
+    checkDiff("supplementaryProvider", reqAny.supplementaryProvider, uAny.supplementaryProvider);
+    checkDiff("supplementaryPlan", reqAny.supplementaryPlan, uAny.supplementaryPlan);
+    checkDiff("shebaNumber", reqAny.shebaNumber, uAny.shebaNumber, "digits");
+    checkDiff("bankAccountNumber", reqAny.bankAccountNumber, uAny.bankAccountNumber || uAny.bankAccount, "digits");
+
+    if (matchingUser) {
+      if (JSON.stringify(reqAny.dependents || []) !== JSON.stringify(uAny.dependents || [])) {
+        keys.add("dependents");
+        prevMap.dependents = uAny.dependents || [];
+      }
+      const normSkills = (arr: any[]) => (arr || []).map((s: any) => `${normStr(s.name)}:${s.level ?? Math.round((s.rate ?? 80) / 20)}`).sort();
+      if (JSON.stringify(normSkills(reqAny.skills)) !== JSON.stringify(normSkills(uAny.skills))) {
+        keys.add("skills");
+        prevMap.skills = uAny.skills || [];
+      }
+      if (JSON.stringify(reqAny.projects || []) !== JSON.stringify(uAny.projects || [])) {
+        keys.add("projects");
+        prevMap.projects = uAny.projects || [];
+      }
+      if (JSON.stringify(reqAny.experiences || []) !== JSON.stringify(uAny.experiences || [])) {
+        keys.add("experiences");
+        prevMap.experiences = uAny.experiences || [];
+      }
+      const reqDocIds = (reqAny.documents || []).map((d: any) => d.id || d.fileName).join(",");
+      const userDocIds = (uAny.documents || []).map((d: any) => d.id || d.fileName).join(",");
+      if (reqDocIds !== userDocIds) {
+        keys.add("documents");
+        prevMap.documents = uAny.documents || [];
+      }
+    } else {
+      if ((reqAny.dependents || []).length > 0) keys.add("dependents");
+      if ((reqAny.skills || []).length > 0) keys.add("skills");
+      if ((reqAny.projects || []).length > 0) keys.add("projects");
+      if ((reqAny.experiences || []).length > 0) keys.add("experiences");
+      if ((reqAny.documents || []).length > 0) keys.add("documents");
+    }
+
+    return { changedEditKeys: keys, prevEditValues: prevMap };
+  }, [originalRequest, matchingUser]);
 
   // Dynamic company detection from applicant's email
   const detectedCompany = useMemo(() => {
@@ -725,12 +968,115 @@ ${req.description || "بدون توضیحات تکمیلی"}
     });
   };
 
+  const buildEditProfilePayload = (rev: PendingRequest): PendingRequest => {
+    const revAny: any = rev;
+    const baseUser: any = matchingUser || {};
+    const changedArr = Array.from(changedEditKeys);
+    const partial: Record<string, any> = {};
+
+    changedArr.forEach((key) => {
+      if (key in revAny) {
+        partial[key] = revAny[key];
+      }
+      if (key === "phone") partial.mobile = revAny.phone;
+      if (key === "fatherNameFa") partial.fatherName = revAny.fatherNameFa;
+      if (key === "birthPlaceFa") partial.birthPlace = revAny.birthPlaceFa;
+      if (key === "bankAccountNumber") partial.bankAccount = revAny.bankAccountNumber;
+    });
+
+    if (changedEditKeys.has("firstNameFa") || changedEditKeys.has("lastNameFa")) {
+      const fFa = (changedEditKeys.has("firstNameFa") ? revAny.firstNameFa : baseUser.firstNameFa) || "";
+      const lFa = (changedEditKeys.has("lastNameFa") ? revAny.lastNameFa : baseUser.lastNameFa) || "";
+      const combinedFa = `${fFa} ${lFa}`.trim();
+      if (combinedFa) partial.fullNameFa = combinedFa;
+    }
+
+    if (changedEditKeys.has("firstName") || changedEditKeys.has("lastName")) {
+      const fEn = (changedEditKeys.has("firstName") ? revAny.firstName : baseUser.firstName) || "";
+      const lEn = (changedEditKeys.has("lastName") ? revAny.lastName : baseUser.lastName) || "";
+      const combinedEn = `${fEn} ${lEn}`.trim();
+      if (combinedEn) {
+        partial.fullName = combinedEn;
+        partial.name = combinedEn;
+      }
+    }
+
+    const hasEduChange = ["educationDegree", "educationField", "university", "graduationYear", "educationRecords"].some((k) =>
+      changedEditKeys.has(k)
+    );
+    if (hasEduChange) {
+      const prevEdu: any = revAny.education || baseUser.education || {};
+      partial.education = {
+        ...prevEdu,
+        ...(changedEditKeys.has("educationDegree") ? { degree: revAny.educationDegree || "" } : {}),
+        ...(changedEditKeys.has("educationField") ? { fieldOfStudy: revAny.educationField || "" } : {}),
+        ...(changedEditKeys.has("university") ? { university: revAny.university || "" } : {}),
+        ...(changedEditKeys.has("graduationYear") ? { graduationDate: revAny.graduationYear || "" } : {}),
+        ...(changedEditKeys.has("educationRecords") ? { records: revAny.educationRecords || [] } : {}),
+      };
+    }
+
+    const hasInsChange = [
+      "insuranceProvider",
+      "insuranceType",
+      "insuranceCode",
+      "insuranceValidUntil",
+      "supplementaryProvider",
+      "supplementaryPlan",
+      "shebaNumber",
+      "bankAccountNumber",
+      "dependents",
+    ].some((k) => changedEditKeys.has(k));
+    if (hasInsChange) {
+      const prevIns: any = revAny.insurance || baseUser.insurance || {};
+      partial.insurance = {
+        ...prevIns,
+        ...(changedEditKeys.has("insuranceType") ? { insuranceType: revAny.insuranceType || "none" } : {}),
+        ...(changedEditKeys.has("insuranceProvider") ? { basicInsurance: revAny.insuranceProvider || "" } : {}),
+        ...(changedEditKeys.has("insuranceCode") ? { insuranceNumber: revAny.insuranceCode || "" } : {}),
+        ...(changedEditKeys.has("insuranceValidUntil") ? { validUntil: revAny.insuranceValidUntil || "" } : {}),
+        ...(changedEditKeys.has("supplementaryProvider") ? { supplementaryProvider: revAny.supplementaryProvider || "" } : {}),
+        ...(changedEditKeys.has("supplementaryPlan") ? { supplementaryPlan: revAny.supplementaryPlan || "none" } : {}),
+        ...(changedEditKeys.has("shebaNumber") ? { shebaNumber: revAny.shebaNumber || "" } : {}),
+        ...(changedEditKeys.has("bankAccountNumber") ? { bankAccount: revAny.bankAccountNumber || "" } : {}),
+        ...(changedEditKeys.has("dependents") ? { dependents: revAny.dependents || [] } : {}),
+      };
+    }
+
+    return {
+      id: rev.id,
+      userId: rev.userId,
+      email: rev.email,
+      name: partial.name || rev.name,
+      fullName: partial.fullName || rev.fullName,
+      fullNameFa: partial.fullNameFa || rev.fullNameFa,
+      firstName: rev.firstName,
+      lastName: rev.lastName,
+      firstNameFa: rev.firstNameFa,
+      lastNameFa: rev.lastNameFa,
+      department: rev.department,
+      jobTitle: rev.jobTitle,
+      company: rev.company,
+      companyId: rev.companyId,
+      status: rev.status,
+      requestedAt: rev.requestedAt,
+      requestType: "edit_profile",
+      changedFields: changedArr,
+      previousValues: prevEditValues,
+      ...partial,
+    } as PendingRequest;
+  };
+
   // Actions
   const handleSaveProfileChanges = async () => {
     if (!reviewData) return;
     try {
       setIsSaving(true);
-      const updated = await api.admin.updateRequest(reviewData.id, reviewData);
+      const payloadToSave =
+        reviewData.requestType === "edit_profile"
+          ? buildEditProfilePayload(reviewData)
+          : reviewData;
+      const updated = await api.admin.updateRequest(reviewData.id, payloadToSave);
       setRequests((prev) =>
         prev.map((r) => (r.id === reviewData.id ? updated : r))
       );
@@ -778,12 +1124,19 @@ ${req.description || "بدون توضیحات تکمیلی"}
           if (reviewData?.id === requestId) {
             setReviewData(null);
           }
+          const delName = formatPersonName(reqName || requestId, "fa");
+          const delNameEn = formatPersonName(reqName || requestId, "en");
           addUserNotification({
             title: isRtl ? "حذف درخواست از صف" : "Request Deleted from Queue",
+            titleFa: "حذف درخواست از صف",
+            titleEn: "Request Deleted from Queue",
             description: isRtl
-              ? `درخواست متقاضی (${reqName || requestId}) به طور کامل توسط مدیر از صف حذف شد.`
-              : `Application for ${reqName || requestId} was deleted from the queue by Admin.`,
+              ? `درخواست متقاضی (${delName}) به طور کامل توسط مدیر از صف حذف شد.`
+              : `Application for ${delNameEn} was deleted from the queue by Admin.`,
+            descriptionFa: `درخواست متقاضی (${delName}) به طور کامل توسط مدیر از صف حذف شد.`,
+            descriptionEn: `Application for ${delNameEn} was deleted from the queue by Admin.`,
             type: "system",
+            actionUrl: "/admin/requests",
           });
           toast.success(
             isRtl
@@ -809,15 +1162,24 @@ ${req.description || "بدون توضیحات تکمیلی"}
     if (!reviewData) return;
     try {
       setActionLoadingId(reviewData.id);
+      const isEditProfile = reviewData.requestType === "edit_profile";
+      const existingTargetUser = users?.find(
+        (u) =>
+          (reviewData.userId && u.id === reviewData.userId) ||
+          (reviewData.email && u.email?.toLowerCase() === reviewData.email.toLowerCase())
+      );
+
       const reqCompany = getCompanyFromEmail(reviewData.email);
-      const dataToSave: PendingRequest = {
-        ...reviewData,
-        company: isRtl ? reqCompany.nameFa : reqCompany.nameEn,
-        companyId: reqCompany.id,
-      };
+      const dataToSave: PendingRequest = isEditProfile
+        ? buildEditProfilePayload(reviewData)
+        : {
+            ...reviewData,
+            company: isRtl ? reqCompany.nameFa : reqCompany.nameEn,
+            companyId: reqCompany.id,
+          };
       await api.admin.updateRequest(reviewData.id, dataToSave);
 
-      if (reviewData.userId && reviewData.requestType !== "edit_profile") {
+      if (reviewData.userId && !isEditProfile) {
         try {
           await api.admin.updateUser(reviewData.userId, dataToSave as any);
         } catch (uErr) {
@@ -825,21 +1187,13 @@ ${req.description || "بدون توضیحات تکمیلی"}
         }
       }
 
-      const existingTargetUser = users?.find(
-        (u) =>
-          (reviewData.userId && u.id === reviewData.userId) ||
-          (reviewData.email && u.email?.toLowerCase() === reviewData.email.toLowerCase())
-      );
-
       const res = await api.admin.approveManager(reviewData.id, {
-        role:
-          reviewData.requestType === "edit_profile"
-            ? existingTargetUser?.role || reviewData.role || "user"
-            : reviewData.role || "user",
-        modulesAccess:
-          reviewData.requestType === "edit_profile"
-            ? existingTargetUser?.modulesAccess ?? dataToSave.modulesAccess
-            : dataToSave.modulesAccess,
+        role: isEditProfile
+          ? existingTargetUser?.role || reviewData.role || "user"
+          : reviewData.role || "user",
+        modulesAccess: isEditProfile
+          ? existingTargetUser?.modulesAccess ?? dataToSave.modulesAccess
+          : dataToSave.modulesAccess,
         requestData: dataToSave,
       });
 
@@ -849,18 +1203,27 @@ ${req.description || "بدون توضیحات تکمیلی"}
       setReviewData(null);
 
       // Update users list immediately
-      const approvedUser: User = {
-        ...(res?.user || {}),
-        ...dataToSave,
-        id: res?.user?.id || reviewData.userId || reviewData.id,
-        role: reviewData.role || res?.user?.role || "user",
-        status: (res?.user?.status === "online" ? "online" : "offline") as "online" | "offline",
-        accountStatus: "active" as const,
-        skills: (res?.user?.skills || (dataToSave.skills || []).map((s: any) => ({ name: s.name, rate: (s.rate ?? s.level ?? 4) * 20 }))) as any,
-        projects: (dataToSave.projects || res?.user?.projects || []) as any,
-        experiences: (dataToSave.experiences || res?.user?.experiences || []) as any,
-        insuranceType: ((dataToSave.insuranceType as any) || res?.user?.insuranceType || "none") as any,
-      };
+      const approvedUser: User = isEditProfile
+        ? ({
+            ...(existingTargetUser || {}),
+            ...(res?.user || dataToSave),
+            id: res?.user?.id || existingTargetUser?.id || reviewData.userId || reviewData.id,
+            role: res?.user?.role || existingTargetUser?.role || "user",
+            status: ((res?.user?.status || existingTargetUser?.status) === "online" ? "online" : "offline") as "online" | "offline",
+            accountStatus: "active" as const,
+          } as User)
+        : {
+            ...(res?.user || {}),
+            ...dataToSave,
+            id: res?.user?.id || reviewData.userId || reviewData.id,
+            role: reviewData.role || res?.user?.role || "user",
+            status: (res?.user?.status === "online" ? "online" : "offline") as "online" | "offline",
+            accountStatus: "active" as const,
+            skills: (res?.user?.skills || (dataToSave.skills || []).map((s: any) => ({ name: s.name, rate: (s.rate ?? s.level ?? 4) * 20 }))) as any,
+            projects: (dataToSave.projects || res?.user?.projects || []) as any,
+            experiences: (dataToSave.experiences || res?.user?.experiences || []) as any,
+            insuranceType: ((dataToSave.insuranceType as any) || res?.user?.insuranceType || "none") as any,
+          };
 
       if (setUsers) {
         setUsers((prev) => {
@@ -882,19 +1245,35 @@ ${req.description || "بدون توضیحات تکمیلی"}
       const appReqNameEn = reviewData.firstName || reviewData.lastName ? `${reviewData.firstName || ''} ${reviewData.lastName || ''}`.trim() : (reviewData.fullName || reviewData.name || reviewData.email.split('@')[0]);
 
       addUserNotification({
-        title: isRtl ? "تأیید و فعال‌سازی حساب توسط مدیر" : "Account Approved & Activated by Admin",
-        titleFa: "تأیید و فعال‌سازی حساب توسط مدیر",
-        titleEn: "Account Approved & Activated by Admin",
-        description: isRtl
-          ? `حساب کاربری متقاضی (${appReqNameFa}) با موفقیت توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`
+        title: isEditProfile
+          ? (isRtl ? "تأیید و اعمال تغییرات پروفایل" : "Profile Edit Approved & Applied")
+          : (isRtl ? "تأیید و فعال‌سازی حساب توسط مدیر" : "Account Approved & Activated by Admin"),
+        titleFa: isEditProfile ? "تأیید و اعمال تغییرات پروفایل" : "تأیید و فعال‌سازی حساب توسط مدیر",
+        titleEn: isEditProfile ? "Profile Edit Approved & Applied" : "Account Approved & Activated by Admin",
+        description: isEditProfile
+          ? (isRtl
+              ? `تغییرات پروفایل ${appReqNameFa} توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید و در پرونده پرسنلی اعمال شد.`
+              : `Profile changes for ${appReqNameEn} were approved by ${operatorNameEn} (${operatorRoleLabelEn}) and applied.`)
+          : (isRtl
+              ? `حساب کاربری متقاضی (${appReqNameFa}) با موفقیت توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`
+              : `Application for ${appReqNameEn} was approved by ${operatorNameEn} (${operatorRoleLabelEn}) and removed from active queue.`),
+        descriptionFa: isEditProfile
+          ? `تغییرات پروفایل ${appReqNameFa} توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید و در پرونده پرسنلی اعمال شد.`
+          : `حساب کاربری متقاضی (${appReqNameFa}) با موفقیت توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`,
+        descriptionEn: isEditProfile
+          ? `Profile changes for ${appReqNameEn} were approved by ${operatorNameEn} (${operatorRoleLabelEn}) and applied.`
           : `Application for ${appReqNameEn} was approved by ${operatorNameEn} (${operatorRoleLabelEn}) and removed from active queue.`,
-        descriptionFa: `حساب کاربری متقاضی (${appReqNameFa}) با موفقیت توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`,
-        descriptionEn: `Application for ${appReqNameEn} was approved by ${operatorNameEn} (${operatorRoleLabelEn}) and removed from active queue.`,
         type: "system",
         operatorName,
         operatorRole: operatorRoleLabel,
       });
-      toast.success(t("adminApproveSuccess", { email: reviewData.email }));
+      toast.success(
+        isEditProfile
+          ? (isRtl
+              ? `تغییرات پروفایل ${appReqNameFa || reviewData.email} تأیید و اعمال شد.`
+              : `Profile changes for ${appReqNameEn || reviewData.email} approved and applied.`)
+          : t("adminApproveSuccess", { email: reviewData.email })
+      );
       if (onRefresh) await onRefresh();
     } catch {
       toast.error(t("errorApproveManager"));
@@ -949,14 +1328,21 @@ ${req.description || "بدون توضیحات تکمیلی"}
     try {
       setActionLoadingId(reviewData.id);
       const res = await api.admin.resendCredentials(reviewData.id);
+      const resendNameFa = formatPersonName(reviewData.fullNameFa || reviewData.name || reviewData.email, "fa");
+      const resendNameEn = formatPersonName(reviewData.fullName || reviewData.name || reviewData.email, "en");
       addUserNotification({
         title: isRtl ? "ارسال مجدد مشخصات ورود" : "Credentials Resent",
+        titleFa: "ارسال مجدد مشخصات ورود",
+        titleEn: "Credentials Resent",
         description: isRtl
-          ? `مشخصات ورود و رمز عبور موقت متقاضی (${reviewData.name}) توسط ${operatorName} (${operatorRoleLabel}) مجدداً ارسال گردید.`
-          : `Temporary login credentials for ${reviewData.name} were resent by ${operatorName} (${operatorRoleLabel}).`,
+          ? `مشخصات ورود و رمز عبور موقت متقاضی (${resendNameFa}) توسط ${operatorNameFa} (${operatorRoleLabelFa}) مجدداً ارسال گردید.`
+          : `Temporary login credentials for ${resendNameEn} were resent by ${operatorNameEn} (${operatorRoleLabelEn}).`,
+        descriptionFa: `مشخصات ورود و رمز عبور موقت متقاضی (${resendNameFa}) توسط ${operatorNameFa} (${operatorRoleLabelFa}) مجدداً ارسال گردید.`,
+        descriptionEn: `Temporary login credentials for ${resendNameEn} were resent by ${operatorNameEn} (${operatorRoleLabelEn}).`,
         type: "system",
         operatorName,
         operatorRole: operatorRoleLabel,
+        actionUrl: "/admin/requests",
       });
       toast.success(
         t("resendSuccess", {
@@ -1017,365 +1403,1435 @@ ${req.description || "بدون توضیحات تکمیلی"}
     return dept;
   };
 
-  return (
-    <div className="h-full overflow-y-auto custom-scrollbar p-3 sm:p-5 lg:p-6 w-full max-w-[780px] mx-auto">
-      <div className="flex flex-col gap-4">
-        {/* ─── Sleek Header & Status Filters ─── */}
-        <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-4 sm:p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
-                <ShieldAlert className="size-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight truncate">
-                    {t("tabReqTitle")}
-                  </h2>
-                  <span
-                    className={cn(
-                      "text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0",
-                      isRtl && "fa-num"
-                    )}
-                  >
-                    {t("requestsQueue")}: {metrics.total}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground truncate mt-0.5">
-                  {t("tabReqDesc")}
-                </p>
-              </div>
-            </div>
+  const renderEditProfileDiffForm = () => {
+    if (!reviewData) return null;
+    const isFieldReadOnly = reviewData.status === "rejected";
+    const rAny: any = reviewData;
 
-            <div className="flex items-center gap-2 shrink-0">
-              {onRefresh && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onRefresh}
-                  className="h-9 px-3.5 text-xs rounded-xl gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
-                >
-                  <RotateCw className="size-3.5" />
-                  <span>{t("refreshBtn")}</span>
-                </Button>
-              )}
+    const formatPrevVal = (key: string, raw: any): string => {
+      if (raw === undefined || raw === null || String(raw).trim() === "") {
+        return isRtl ? "ثبت نشده" : "Not set";
+      }
+      if (key === "maritalStatus") {
+        const s = String(raw).toLowerCase();
+        if (s === "married" || s === "متاهل" || s === "متأهل") return isRtl ? "متأهل" : "Married";
+        return isRtl ? "مجرد" : "Single";
+      }
+      if (key === "gender") {
+        if (raw === "male") return isRtl ? "مرد" : "Male";
+        if (raw === "female") return isRtl ? "زن" : "Female";
+        return isRtl ? "سایر" : "Other";
+      }
+      if (key === "militaryStatus") {
+        return getLocalizedMilitaryStatusLabel(String(raw), isRtl);
+      }
+      if (key === "educationDegree") {
+        const s = String(raw).toLowerCase();
+        const norm = s === "bachelors" ? "bachelor" : s === "masters" ? "master" : s;
+        return resolveDegreeLabel(norm, locale);
+      }
+      if (key === "educationField") {
+        return resolveStudyFieldLabel(String(raw), locale);
+      }
+      if (key === "university") {
+        return resolveUniversityLabel(String(raw), locale);
+      }
+      if (key === "insuranceType") {
+        const s = String(raw).toLowerCase();
+        if (s === "complementary") return isRtl ? "بیمه تکمیلی" : "Complementary";
+        if (s === "social") return isRtl ? "تأمین اجتماعی" : "Social Security";
+        if (s === "none") return isRtl ? "ندارد" : "None";
+      }
+      if (key === "supplementaryPlan") {
+        const foundPlan = supplementaryPlanOptions.find((p) => p.value === raw);
+        if (foundPlan) return foundPlan.label;
+      }
+      if (key === "bankName") {
+        return resolveBankNameLabel(String(raw), locale);
+      }
+      return String(raw);
+    };
+
+    type DiffFieldDef = {
+      key: string;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      renderInput: () => React.ReactNode;
+    };
+
+    const resolveOptionForCombobox = <T extends { key: string; labelFa: string; labelEn: string }>(
+      rawVal: string | undefined,
+      defs: T[],
+      aliases?: Record<string, string>
+    ): string => {
+      const clean = (rawVal || "").trim();
+      if (!clean) return "";
+      const lower = clean.toLowerCase();
+      const norm = aliases?.[lower] || lower;
+      const matched = defs.find(
+        (d) =>
+          d.key.toLowerCase() === norm ||
+          d.labelFa === clean ||
+          d.labelEn.toLowerCase() === lower
+      );
+      if (matched) return isRtl ? matched.labelFa : matched.key;
+      return clean;
+    };
+
+    const withCustomOption = (opts: { value: string; label: string }[], curVal?: string) => {
+      const clean = (curVal || "").trim();
+      if (!clean) return opts;
+      const exists = opts.some(
+        (o) => o.value === clean || o.label.toLowerCase() === clean.toLowerCase()
+      );
+      return exists ? opts : [{ value: clean, label: clean }, ...opts];
+    };
+
+    const eduFieldOpts = getStudyFieldOptions(locale).filter((o) => o.value !== "__manual__");
+    const curEduField = resolveOptionForCombobox(reviewData.educationField, STUDY_FIELD_DEFINITIONS);
+    const mergedEduFieldOpts = withCustomOption(eduFieldOpts, curEduField);
+
+    const uniOpts = getUniversityOptions(locale).filter((o) => o.value !== "__manual__");
+    const curUni = resolveOptionForCombobox(reviewData.university, UNIVERSITY_DEFINITIONS);
+    const mergedUniOpts = withCustomOption(uniOpts, curUni);
+
+    const degreeOpts = getDegreeOptions(locale);
+    const normalizedEduDegree = resolveOptionForCombobox(
+      reviewData.educationDegree,
+      DEGREE_DEFINITIONS,
+      { bachelors: "bachelor", masters: "master", phd: "doctorate" }
+    );
+    const mergedDegreeOpts = withCustomOption(degreeOpts, normalizedEduDegree);
+
+    const genderOpts = [
+      { value: "male", label: isRtl ? "مرد" : "Male" },
+      { value: "female", label: isRtl ? "زن" : "Female" },
+      { value: "other", label: isRtl ? "سایر" : "Other" },
+    ];
+    const curGenderVal = rAny.gender || "";
+    const mergedGenderOpts = withCustomOption(genderOpts, curGenderVal);
+
+    const militaryBaseOpts = toComboboxOptions(ESP_MILITARY_STATUSES, isRtl);
+    const curMilitaryVal = normalizeMilitaryStatusValue(rAny.militaryStatus || "");
+    const mergedMilitaryOpts = withCustomOption(militaryBaseOpts, curMilitaryVal);
+
+    const curMaritalVal = reviewData.maritalStatus || "";
+    const mergedMaritalOpts = withCustomOption(maritalOptions, curMaritalVal);
+
+    const insTypeBaseOpts = [
+      { value: "social", label: isRtl ? "بیمه تأمین اجتماعی (پایه)" : "Social Security (Basic)" },
+      { value: "complementary", label: isRtl ? "بیمه پایه + تکمیلی" : "Basic + Supplementary" },
+      { value: "none", label: isRtl ? "بدون بیمه" : "None" },
+    ];
+    const curInsTypeVal = (reviewData.insuranceType as string) || "";
+    const mergedInsTypeOpts = withCustomOption(insTypeBaseOpts, curInsTypeVal);
+
+    const curSuppPlanVal = (reviewData.supplementaryPlan as string) || "";
+    const mergedSuppPlanOpts = withCustomOption(supplementaryPlanOptions, curSuppPlanVal);
+
+    const allFieldDefs: DiffFieldDef[] = [
+      {
+        key: "firstNameFa",
+        label: isRtl ? "نام (فارسی)" : "First Name (Persian)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="rtl"
+            value={reviewData.firstNameFa || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizePersian(e.target.value);
+              setReviewData({
+                ...reviewData,
+                firstNameFa: val,
+                fullNameFa: `${val} ${reviewData.lastNameFa || ""}`.trim(),
+              });
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "lastNameFa",
+        label: isRtl ? "نام خانوادگی (فارسی)" : "Last Name (Persian)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="rtl"
+            value={reviewData.lastNameFa || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizePersian(e.target.value);
+              setReviewData({
+                ...reviewData,
+                lastNameFa: val,
+                fullNameFa: `${reviewData.firstNameFa || ""} ${val}`.trim(),
+              });
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "firstName",
+        label: isRtl ? "نام (انگلیسی)" : "First Name (English)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.firstName || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizeEnglish(e.target.value);
+              setReviewData({
+                ...reviewData,
+                firstName: val,
+                fullName: `${val} ${reviewData.lastName || ""}`.trim(),
+              });
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "lastName",
+        label: isRtl ? "نام خانوادگی (انگلیسی)" : "Last Name (English)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.lastName || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizeEnglish(e.target.value);
+              setReviewData({
+                ...reviewData,
+                lastName: val,
+                fullName: `${reviewData.firstName || ""} ${val}`.trim(),
+              });
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "fatherNameFa",
+        label: isRtl ? "نام پدر (فارسی)" : "Father's Name (Persian)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="rtl"
+            value={rAny.fatherNameFa || rAny.fatherName || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizePersian(e.target.value);
+              setReviewData({ ...reviewData, fatherNameFa: val, fatherName: val } as any);
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "fatherNameEn",
+        label: isRtl ? "نام پدر (انگلیسی)" : "Father's Name (English)",
+        icon: UserIcon,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={rAny.fatherNameEn || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = sanitizeEnglish(e.target.value);
+              setReviewData({ ...reviewData, fatherNameEn: val } as any);
+            }}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "nationalId",
+        label: isRtl ? "کد ملی" : "National ID",
+        icon: Fingerprint,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            maxLength={10}
+            value={reviewData.nationalId || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => {
+              const val = normalizeDigits(e.target.value).replace(/\D/g, "").slice(0, 10);
+              setReviewData({ ...reviewData, nationalId: val });
+            }}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "phone",
+        label: isRtl ? "شماره موبایل" : "Mobile Number",
+        icon: Phone,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.phone || rAny.mobile || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, phone: normalizeDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "birthDate",
+        label: isRtl ? "تاریخ تولد" : "Birth Date",
+        icon: Calendar,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.birthDate || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, birthDate: toAsciiDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "birthPlaceFa",
+        label: isRtl ? "محل تولد (فارسی)" : "Birth Place (Persian)",
+        icon: MapPin,
+        renderInput: () => (
+          <Input
+            dir="rtl"
+            value={rAny.birthPlaceFa || rAny.birthPlace || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) =>
+              setReviewData({ ...reviewData, birthPlaceFa: e.target.value, birthPlace: e.target.value } as any)
+            }
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "birthPlaceEn",
+        label: isRtl ? "محل تولد (انگلیسی)" : "Birth Place (English)",
+        icon: MapPin,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={rAny.birthPlaceEn || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, birthPlaceEn: e.target.value } as any)}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "gender",
+        label: isRtl ? "جنسیت" : "Gender",
+        icon: UserCircle2,
+        renderInput: () => (
+          <Combobox
+            options={mergedGenderOpts}
+            value={curGenderVal}
+            onChange={(val) => setReviewData({ ...reviewData, gender: val } as any)}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "militaryStatus",
+        label: isRtl ? "وضعیت نظام وظیفه" : "Military Status",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Combobox
+            options={mergedMilitaryOpts}
+            value={curMilitaryVal}
+            onChange={(val) => setReviewData({ ...reviewData, militaryStatus: val } as any)}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "maritalStatus",
+        label: isRtl ? "وضعیت تأهل" : "Marital Status",
+        icon: Heart,
+        renderInput: () => (
+          <Combobox
+            options={mergedMaritalOpts}
+            value={curMaritalVal}
+            onChange={(val) =>
+              setReviewData({
+                ...reviewData,
+                maritalStatus: val,
+                childrenCount: val === "single" ? 0 : reviewData.childrenCount,
+              })
+            }
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "childrenCount",
+        label: isRtl ? "تعداد فرزندان" : "Children Count",
+        icon: Users,
+        renderInput: () => (
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-8 rounded-lg"
+              disabled={isFieldReadOnly || (reviewData.childrenCount || 0) <= 0}
+              onClick={() =>
+                setReviewData((prev) =>
+                  prev ? { ...prev, childrenCount: Math.max(0, (prev.childrenCount || 0) - 1) } : null
+                )
+              }
+            >
+              <Minus className="size-3.5" />
+            </Button>
+            <span className="min-w-8 text-center font-bold text-sm fa-num">
+              {reviewData.childrenCount || 0}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-8 rounded-lg"
+              disabled={isFieldReadOnly || (reviewData.childrenCount || 0) >= 20}
+              onClick={() =>
+                setReviewData((prev) =>
+                  prev ? { ...prev, childrenCount: (prev.childrenCount || 0) + 1 } : null
+                )
+              }
+            >
+              <Plus className="size-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+      {
+        key: "educationDegree",
+        label: isRtl ? "مقطع تحصیلی" : "Education Degree",
+        icon: GraduationCap,
+        renderInput: () => (
+          <Combobox
+            options={mergedDegreeOpts}
+            value={normalizedEduDegree}
+            onChange={(val) => setReviewData({ ...reviewData, educationDegree: val })}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "educationField",
+        label: isRtl ? "رشته تحصیلی" : "Field of Study",
+        icon: GraduationCap,
+        renderInput: () => (
+          <Combobox
+            options={mergedEduFieldOpts}
+            value={curEduField}
+            onChange={(val) => setReviewData({ ...reviewData, educationField: val })}
+            showSearch={true}
+            creatable={true}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "university",
+        label: isRtl ? "دانشگاه" : "University",
+        icon: Building2,
+        renderInput: () => (
+          <Combobox
+            options={mergedUniOpts}
+            value={curUni}
+            onChange={(val) => setReviewData({ ...reviewData, university: val })}
+            showSearch={true}
+            creatable={true}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "graduationYear",
+        label: isRtl ? "سال فارغ‌التحصیلی" : "Graduation Year",
+        icon: Calendar,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.graduationYear || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, graduationYear: toAsciiDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "insuranceType",
+        label: isRtl ? "نوع بیمه" : "Insurance Type",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Combobox
+            options={mergedInsTypeOpts}
+            value={curInsTypeVal}
+            onChange={(val) => setReviewData({ ...reviewData, insuranceType: val as any })}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "insuranceProvider",
+        label: isRtl ? "شرکت بیمه پایه" : "Insurance Provider",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Input
+            value={reviewData.insuranceProvider || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, insuranceProvider: e.target.value })}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "insuranceCode",
+        label: isRtl ? "کد بیمه" : "Insurance Code",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.insuranceCode || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, insuranceCode: normalizeDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "insuranceValidUntil",
+        label: isRtl ? "تاریخ اعتبار بیمه" : "Insurance Valid Until",
+        icon: Calendar,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.insuranceValidUntil || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, insuranceValidUntil: toAsciiDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "supplementaryProvider",
+        label: isRtl ? "شرکت بیمه تکمیلی" : "Supplementary Insurance Provider",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Input
+            value={reviewData.supplementaryProvider || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, supplementaryProvider: e.target.value })}
+            className="h-9 text-sm rounded-xl bg-background"
+          />
+        ),
+      },
+      {
+        key: "supplementaryPlan",
+        label: isRtl ? "طرح بیمه تکمیلی" : "Supplementary Plan",
+        icon: ShieldCheck,
+        renderInput: () => (
+          <Combobox
+            options={mergedSuppPlanOpts}
+            value={curSuppPlanVal}
+            onChange={(val) => setReviewData({ ...reviewData, supplementaryPlan: val as any })}
+            disabled={isFieldReadOnly}
+          />
+        ),
+      },
+      {
+        key: "shebaNumber",
+        label: isRtl ? "شماره شبا" : "Sheba (IBAN)",
+        icon: CreditCard,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            value={reviewData.shebaNumber || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, shebaNumber: normalizeDigits(e.target.value) })}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "bankAccountNumber",
+        label: isRtl ? "شماره حساب بانکی" : "Bank Account Number",
+        icon: CreditCard,
+        renderInput: () => (
+          <Input
+            dir="ltr"
+            inputMode="numeric"
+            value={rAny.bankAccountNumber || ""}
+            disabled={isFieldReadOnly}
+            onChange={(e) => setReviewData({ ...reviewData, bankAccountNumber: normalizeDigits(e.target.value) } as any)}
+            className="h-9 text-sm rounded-xl bg-background font-mono"
+          />
+        ),
+      },
+      {
+        key: "bankName",
+        label: isRtl ? "نام بانک" : "Bank Name",
+        icon: Building2,
+        renderInput: () => {
+          const curBankVal = rAny.bankName || "";
+          const bankOpts = withCustomOption(getBankNameOptions(locale), curBankVal);
+          return (
+            <Combobox
+              options={bankOpts}
+              value={curBankVal}
+              onChange={(val) => setReviewData({ ...reviewData, bankName: val } as any)}
+              disabled={isFieldReadOnly}
+            />
+          );
+        },
+      },
+    ];
+
+    const visibleScalarFields = allFieldDefs.filter((f) => changedEditKeys.has(f.key));
+    const hasEducationRecordsChange = changedEditKeys.has("educationRecords");
+    const hasInsuranceHistoryChange = changedEditKeys.has("insuranceHistory");
+    const hasDependentsChange = changedEditKeys.has("dependents");
+    const hasSkillsChange = changedEditKeys.has("skills");
+    const hasProjectsChange = changedEditKeys.has("projects");
+    const hasExperiencesChange = changedEditKeys.has("experiences");
+    const hasDocumentsChange = changedEditKeys.has("documents");
+
+    const totalChanges =
+      visibleScalarFields.length +
+      (hasEducationRecordsChange ? 1 : 0) +
+      (hasInsuranceHistoryChange ? 1 : 0) +
+      (hasDependentsChange ? 1 : 0) +
+      (hasSkillsChange ? 1 : 0) +
+      (hasProjectsChange ? 1 : 0) +
+      (hasExperiencesChange ? 1 : 0) +
+      (hasDocumentsChange ? 1 : 0);
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2">
+            <div className="size-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <UserCog className="size-4" />
+            </div>
+            <div>
+              <h4 className="text-xs sm:text-sm font-bold text-foreground">
+                {isRtl ? "فیلدهای تغییر یافته توسط کاربر برای تأیید" : "Changed Fields Submitted for Approval"}
+              </h4>
+              <p className="text-[11px] text-muted-foreground">
+                {isRtl
+                  ? "فقط مواردی که کاربر ویرایش کرده است نمایش داده می‌شوند."
+                  : "Only fields modified by the user are displayed below."}
+              </p>
             </div>
           </div>
-
-          {/* Filter Bar */}
-          <div className={cn("flex items-center gap-1.5 flex-wrap p-1 rounded-2xl bg-background/60 border border-border/40", isRtl && "fa-num")}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setStatusFilter("all")}
-              className={cn(
-                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
-                statusFilter === "all"
-                  ? "bg-primary/15 text-primary ring-1 ring-primary/25 hover:bg-primary/20"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{t("reqFilterAll")}</span>
-              <span className="font-extrabold">{metrics.total}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setStatusFilter("pending")}
-              className={cn(
-                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
-                statusFilter === "pending"
-                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25 hover:bg-amber-500/20"
-                  : "text-amber-600/80 dark:text-amber-400/80 hover:bg-amber-500/10"
-              )}
-            >
-              <span>{t("statPendingAdmin")}</span>
-              <span className="font-extrabold">{metrics.pending}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setStatusFilter("active")}
-              className={cn(
-                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
-                statusFilter === "active"
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25 hover:bg-emerald-500/20"
-                  : "text-emerald-600/80 dark:text-emerald-400/80 hover:bg-emerald-500/10"
-              )}
-            >
-              <span>{t("statApproved")}</span>
-              <span className="font-extrabold">{metrics.active}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setStatusFilter("rejected")}
-              className={cn(
-                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
-                statusFilter === "rejected"
-                  ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/25 hover:bg-rose-500/20"
-                  : "text-rose-600/80 dark:text-rose-400/80 hover:bg-rose-500/10"
-              )}
-            >
-              <span>{t("statRejected")}</span>
-              <span className="font-extrabold">{metrics.rejected}</span>
-            </Button>
-          </div>
+          <span className={cn("text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20", isRtl && "fa-num")}>
+            {isRtl ? `${totalChanges} مورد تغییر یافته` : `${totalChanges} changed`}
+          </span>
         </div>
 
-        {/* ─── Clean List-First Requests Feed (Click any item to open tailored Modal) ─── */}
-        {filteredRequests.length === 0 ? (
-          <div className="bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 rounded-[1.75rem] p-10 text-center space-y-2.5">
-            <CheckCircle2 className="size-10 text-muted-foreground/45 mx-auto" />
-            <p className="text-sm font-semibold text-foreground">
-              {t("noRequestsFound")}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t("selectApplicantDesc")}
+        {totalChanges === 0 ? (
+          <div className="rounded-[24px] border border-border/50 bg-background/80 p-6 text-center space-y-1.5">
+            <Info className="size-6 text-muted-foreground/60 mx-auto" />
+            <p className="text-xs font-semibold text-foreground">
+              {isRtl ? "تغییری نسبت به اطلاعات فعلی کاربر یافت نشد." : "No differences detected compared to current user profile."}
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
-            {filteredRequests.map((req) => {
-              const displayTitle =
-                req.requestType === "service_request" && req.title
-                  ? req.title
-                  : getReqDisplayName(req) || req.email.split("@")[0];
-              const deptDisplay = resolvedServiceOrDeptLabel(req.department);
-              const dateDisplay = formatRequestSubmissionDate(req.requestedAt, isRtl);
-
-              return (
-                <div
-                  key={req.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedReqId(req.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelectedReqId(req.id);
-                    }
-                  }}
-                  className={cn(
-                    "group w-full p-3.5 sm:p-4 rounded-2xl border bg-card/85 hover:bg-card border-border/50 hover:border-primary/40 shadow-2xs hover:shadow-sm transition-all cursor-pointer select-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  )}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+          <div className="space-y-3">
+            {visibleScalarFields.length > 0 && (
+              <div className="segmented-list border border-border/40 rounded-[24px] overflow-hidden">
+                {visibleScalarFields.map((field) => {
+                  const FieldIcon = field.icon;
+                  const prevRaw = prevEditValues[field.key];
+                  return (
                     <div
-                      className={cn(
-                        "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
-                        getRoleRingClass(req.role)
-                      )}
+                      key={field.key}
+                      className="segmented-item no-hover-bg px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <Avatar className="size-10 rounded-full border border-background">
-                        <AvatarFallback
-                          className="text-white text-sm font-bold rounded-full"
-                          style={{
-                            backgroundColor:
-                              (req as any).avatarColor || "#0284c7",
-                          }}
-                        >
-                          {req.name ? req.name.charAt(0) : "؟"}
-                        </AvatarFallback>
-                      </Avatar>
-                    </div>
-
-                    <div className="flex flex-col min-w-0 flex-1 gap-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-foreground truncate leading-snug group-hover:text-primary transition-colors">
-                          {displayTitle}
-                        </span>
-
-                        {req.requestType === "service_request" ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
-                            <Sparkles className="size-2.5" />
-                            <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
-                          </span>
-                        ) : req.requestType === "edit_profile" ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1 shrink-0">
-                            <UserCog className="size-2.5" />
-                            <span>{isRtl ? "ویرایش اطلاعات" : "Profile Edit"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1 shrink-0">
-                            <UserCheck className="size-2.5" />
-                            <span>{isRtl ? "ثبت‌نام کاربر جدید" : "New Registration"}</span>
-                          </span>
-                        )}
+                      <div className="flex items-center gap-3 sm:w-5/12 min-w-0">
+                        <FieldIcon className="size-4 text-muted-foreground shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-medium text-foreground truncate">
+                            {field.label}
+                          </div>
+                          {(field.key in prevEditValues || matchingUser) && (
+                            <div className="text-[11px] text-muted-foreground truncate mt-0.5 flex items-center gap-1">
+                              <span>{isRtl ? "قبلی:" : "Prev:"}</span>
+                              <span className="line-through opacity-75">{formatPrevVal(field.key, prevRaw)}</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
-
-                      <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground">
-                        <span className="font-mono truncate max-w-[240px]" dir="ltr">
-                          {req.email}
-                        </span>
-                        {deptDisplay && (
-                          <>
-                            <span className="text-border">•</span>
-                            <span className="truncate max-w-[180px] text-foreground/80 font-medium">
-                              {deptDisplay}
-                            </span>
-                          </>
-                        )}
-                        {dateDisplay && (
-                          <>
-                            <span className="text-border">•</span>
-                            <span className={cn("inline-flex items-center gap-1 shrink-0", isRtl && "fa-num")}>
-                              <Calendar className="size-3" />
-                              <span>{dateDisplay}</span>
-                            </span>
-                          </>
-                        )}
+                      <div className="sm:w-7/12 w-full">
+                        {field.renderInput()}
                       </div>
                     </div>
-                  </div>
+                  );
+                })}
+              </div>
+            )}
 
-                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/30">
-                    <div className="flex items-center gap-1.5">
-                      {req.status === "pending" && (
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                          {t("statusPendingHr")}
-                        </span>
-                      )}
-                      {req.status === "approved" && (
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                          {isRtl ? "تأیید و ارجاع" : "Dispatched"}
-                        </span>
-                      )}
-                      {req.status === "hr_approved" && (
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
-                          {t("statusHrApproved")}
-                        </span>
-                      )}
-                      {req.status === "active" && (
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                          {t("statusActive")}
-                        </span>
-                      )}
-                      {req.status === "rejected" && (
-                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
-                          {t("statusRejected")}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary px-2.5 py-1 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                        <Eye className="size-3.5" />
-                        <span>{isRtl ? "بررسی" : "Review"}</span>
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteRequest(req.id, req.name);
-                        }}
-                        className="size-8 rounded-xl text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
-                        title={isRtl ? "حذف کامل از صف" : "Delete from Queue"}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </div>
+            {hasEducationRecordsChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="size-4 text-primary" />
+                    <span>
+                      {isRtl
+                        ? `سوابق تحصیلی (${(rAny.educationRecords || []).length})`
+                        : `Education Records (${(rAny.educationRecords || []).length})`}
+                    </span>
                   </div>
+                  {Array.isArray(prevEditValues.educationRecords) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.educationRecords.length} مورد`
+                        : `Prev: ${prevEditValues.educationRecords.length}`}
+                    </span>
+                  )}
                 </div>
-              );
-            })}
+                {(rAny.educationRecords || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "تمامی سوابق تحصیلی حذف شده‌اند." : "All education records removed."}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {(rAny.educationRecords || []).map((rec: any, idx: number) => (
+                      <div key={rec.id || idx} className="text-xs p-2.5 rounded-xl bg-muted/40 border border-border/40 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-foreground">
+                            {resolveDegreeLabel(rec.degree === "bachelors" ? "bachelor" : rec.degree === "masters" ? "master" : rec.degree, locale)} — {resolveStudyFieldLabel(rec.fieldOfStudy, locale)}
+                          </div>
+                          {rec.university && (
+                            <div className="text-[11px] text-muted-foreground">
+                              {resolveUniversityLabel(rec.university, locale)}
+                            </div>
+                          )}
+                        </div>
+                        {rec.graduationDate && (
+                          <span className="text-[11px] text-muted-foreground font-mono shrink-0">{rec.graduationDate}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasSkillsChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <Star className="size-4 text-amber-500" />
+                    <span>
+                      {isRtl
+                        ? `مهارت‌های جدید (${(reviewData.skills || []).length})`
+                        : `Updated Skills (${(reviewData.skills || []).length})`}
+                    </span>
+                  </div>
+                  {Array.isArray(prevEditValues.skills) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.skills.length} مهارت`
+                        : `Prev: ${prevEditValues.skills.length}`}
+                    </span>
+                  )}
+                </div>
+                {(reviewData.skills || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "لیست مهارت‌ها خالی شده است." : "Skills list cleared."}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(reviewData.skills || []).map((sk: any, idx: number) => (
+                      <span
+                        key={sk.id || idx}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                      >
+                        <span>{sk.name}</span>
+                        <span className="text-[10px] opacity-75 fa-num">
+                          ({sk.level ?? Math.max(1, Math.round((sk.rate ?? 80) / 20))}/5)
+                        </span>
+                        {Array.isArray(sk.tags) && sk.tags.length > 0 && (
+                          <span className="text-[10px] opacity-70">[{sk.tags.join(", ")}]</span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasInsuranceHistoryChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <Clock className="size-4 text-primary" />
+                    <span>
+                      {isRtl
+                        ? `سوابق بیمه (${(rAny.insuranceHistory || []).length} سال)`
+                        : `Updated Insurance History (${(rAny.insuranceHistory || []).length})`}
+                    </span>
+                  </div>
+                  {Array.isArray(prevEditValues.insuranceHistory) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.insuranceHistory.length} سال`
+                        : `Prev: ${prevEditValues.insuranceHistory.length}`}
+                    </span>
+                  )}
+                </div>
+                {(rAny.insuranceHistory || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "لیست سوابق بیمه خالی شده است." : "Insurance history cleared."}
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {(rAny.insuranceHistory || []).map((rec: InsuranceHistoryRecord, idx: number) => (
+                      <Badge
+                        key={rec.id || rec.year || idx}
+                        variant="secondary"
+                        className="fa-num text-xs px-2.5 py-1 rounded-xl bg-primary/10 text-primary border border-primary/20"
+                      >
+                        {isRtl ? `سال ${rec.year}` : rec.year}
+                        {rec.months ? (isRtl ? ` (${rec.months} ماه)` : ` (${rec.months}m)`) : ""}
+                        {rec.note ? ` · ${rec.note}` : ""}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasDependentsChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <Users className="size-4 text-primary" />
+                    <span>
+                      {isRtl
+                        ? `افراد تحت تکفل (${(reviewData.dependents || []).length})`
+                        : `Updated Dependents (${(reviewData.dependents || []).length})`}
+                    </span>
+                  </div>
+                  {Array.isArray(prevEditValues.dependents) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.dependents.length} نفر`
+                        : `Prev: ${prevEditValues.dependents.length}`}
+                    </span>
+                  )}
+                </div>
+                {(reviewData.dependents || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "لیست افراد تحت تکفل خالی شده است." : "Dependents list cleared."}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {(reviewData.dependents || []).map((dep: any, idx: number) => {
+                      const relLabel =
+                        relationshipOptions.find((r) => r.value === dep.relationship)?.label ||
+                        dep.relationship ||
+                        "";
+                      return (
+                        <div key={dep.id || idx} className="text-xs p-2.5 rounded-xl bg-muted/40 border border-border/40 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-semibold text-foreground">{dep.fullName}</span>
+                            {relLabel && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                                {relLabel}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 text-muted-foreground font-mono text-[11px]">
+                            {dep.birthDate && <span>{dep.birthDate}</span>}
+                            <span>{dep.nationalId}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasProjectsChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <FolderGit2 className="size-4 text-primary" />
+                    <span>{isRtl ? `پروژه‌ها (${(reviewData.projects || []).length})` : `Projects (${(reviewData.projects || []).length})`}</span>
+                  </div>
+                  {Array.isArray(prevEditValues.projects) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.projects.length} مورد`
+                        : `Prev: ${prevEditValues.projects.length}`}
+                    </span>
+                  )}
+                </div>
+                {(reviewData.projects || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "لیست پروژه‌ها خالی شده است." : "Projects list cleared."}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {(reviewData.projects || []).map((proj: any, idx: number) => (
+                      <div key={proj.id || idx} className="text-xs p-2.5 rounded-xl bg-muted/40 border border-border/40 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground">{proj.title || proj.name}</span>
+                          {proj.type && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                              {proj.type === "esp" ? "ESP" : (isRtl ? "شخصی" : "Personal")}
+                            </span>
+                          )}
+                        </div>
+                        {(proj.role || proj.startDate || proj.endDate) && (
+                          <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
+                            {proj.role && <span>{proj.role}</span>}
+                            {(proj.startDate || proj.endDate) && (
+                              <span dir="ltr" className="font-mono">
+                                {proj.startDate || "?"} — {proj.endDate || (isRtl ? "اکنون" : "Present")}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {proj.description && (
+                          <p className="text-[11px] text-muted-foreground line-clamp-2">{proj.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasExperiencesChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <Briefcase className="size-4 text-primary" />
+                    <span>{isRtl ? `سوابق کاری (${(reviewData.experiences || []).length})` : `Experiences (${(reviewData.experiences || []).length})`}</span>
+                  </div>
+                  {Array.isArray(prevEditValues.experiences) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.experiences.length} مورد`
+                        : `Prev: ${prevEditValues.experiences.length}`}
+                    </span>
+                  )}
+                </div>
+                {(reviewData.experiences || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "لیست سوابق کاری خالی شده است." : "Experiences list cleared."}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {(reviewData.experiences || []).map((exp: any, idx: number) => (
+                      <div key={exp.id || idx} className="text-xs p-2.5 rounded-xl bg-muted/40 border border-border/40 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground">{exp.title || exp.position}</span>
+                          {exp.type && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                              {exp.type === "esp" ? "ESP" : (isRtl ? "پیشین" : "Previous")}
+                            </span>
+                          )}
+                        </div>
+                        {(exp.company || exp.startDate || exp.endDate) && (
+                          <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-2">
+                            {exp.company && <span>{exp.company}</span>}
+                            {(exp.startDate || exp.endDate) && (
+                              <span dir="ltr" className="font-mono">
+                                {exp.startDate || "?"} — {exp.endDate || (isRtl ? "اکنون" : "Present")}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {exp.description && (
+                          <p className="text-[11px] text-muted-foreground line-clamp-2">{exp.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {hasDocumentsChange && (
+              <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <FileCheck className="size-4 text-primary" />
+                    <span>
+                      {isRtl
+                        ? `مدارک بارگذاری شده (${(reviewData.documents || []).length})`
+                        : `Uploaded Documents (${(reviewData.documents || []).length})`}
+                    </span>
+                  </div>
+                  {Array.isArray(prevEditValues.documents) && (
+                    <span className="text-[11px] font-normal text-muted-foreground fa-num">
+                      {isRtl
+                        ? `قبلی: ${prevEditValues.documents.length} مدرک`
+                        : `Prev: ${prevEditValues.documents.length}`}
+                    </span>
+                  )}
+                </div>
+                {(reviewData.documents || []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground italic">
+                    {isRtl ? "مدارک حذف شده‌اند." : "Documents removed."}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {(reviewData.documents || []).map((doc: any) => {
+                      const docSrc = doc.fileData || doc.fileUrl;
+                      return (
+                        <div
+                          key={doc.id}
+                          className="p-2.5 rounded-xl border border-border/50 bg-muted/30 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold truncate">{getLocalizedDocumentTitle(doc, locale)}</div>
+                            <div className="text-[11px] text-muted-foreground truncate">{doc.fileName}</div>
+                          </div>
+                          {docSrc && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setZoom(1);
+                                setRotation(0);
+                                setLightboxDoc({
+                                  src: docSrc,
+                                  title: getLocalizedDocumentTitle(doc, locale),
+                                  fileName: doc.fileName || "document",
+                                });
+                              }}
+                              className="h-7 px-2 text-xs text-primary"
+                            >
+                              <Eye className="size-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
+    );
+  };
 
-      {/* ─── Type-Specific Request Review Modal (Matches Register Content Width: 640px) ─── */}
-      <Dialog
-        open={Boolean(reviewData)}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) {
-            setSelectedReqId(null);
-            setReviewData(null);
-          }
-        }}
-      >
-        <DialogContent className="p-0 overflow-hidden sm:max-w-[640px] w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col gap-0 rounded-3xl border-border/60 shadow-2xl">
-          {reviewData && (
-            <>
-              <DialogHeader className="p-5 sm:p-6 pb-4 pe-12 border-b border-border/50 bg-card/90 text-start space-y-2">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div
-                    className={cn(
-                      "relative rounded-full flex items-center justify-center p-[2.5px] shrink-0",
-                      getRoleRingClass(reviewData.role)
-                    )}
-                  >
-                    <Avatar className="size-12 rounded-full border border-background shadow-xs">
-                      <AvatarFallback
-                        className="text-white text-lg font-bold rounded-full"
-                        style={{
-                          backgroundColor:
-                            (reviewData as any).avatarColor || "#0284c7",
-                        }}
-                      >
-                        {reviewData.name ? reviewData.name.charAt(0) : "؟"}
-                      </AvatarFallback>
-                    </Avatar>
+  const isDetailOpen = Boolean(selectedReqId && reviewData && reviewData.id === selectedReqId);
+
+  return (
+    <div className="h-full overflow-y-auto custom-scrollbar w-full">
+      {!isDetailOpen ? (
+        <div className="max-w-4xl mx-auto w-full py-6 sm:py-8 px-4 sm:px-8 space-y-6 animate-in fade-in duration-150">
+          {/* ─── Personal-Info-Style Header & Filter Bar ─── */}
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="size-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="size-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-3xl sm:text-4xl font-normal text-foreground tracking-tight truncate">
+                      {t("tabReqTitle")}
+                    </h2>
+                    <span
+                      className={cn(
+                        "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0",
+                        isRtl && "fa-num"
+                      )}
+                    >
+                      {t("requestsQueue")}: {metrics.total}
+                    </span>
                   </div>
+                  <p className="text-xs text-muted-foreground truncate mt-1">
+                    {t("tabReqDesc")}
+                  </p>
+                </div>
+              </div>
 
-                  <div className="flex flex-col min-w-0 flex-1 gap-1">
-                    <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground break-words leading-snug text-start">
+              <div className="flex items-center gap-2 shrink-0">
+                {onRefresh && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={onRefresh}
+                    className="h-9 px-3.5 text-xs rounded-full gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
+                  >
+                    <RotateCw className="size-3.5" />
+                    <span>{t("refreshBtn")}</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Filter Bar */}
+            <div className={cn("flex items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-muted/40 border border-border/40 w-fit", isRtl && "fa-num")}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatusFilter("all")}
+                className={cn(
+                  "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  statusFilter === "all"
+                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span>{t("reqFilterAll")}</span>
+                <span className="font-extrabold">{metrics.total}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatusFilter("pending")}
+                className={cn(
+                  "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  statusFilter === "pending"
+                    ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25 hover:bg-amber-500/20"
+                    : "text-amber-600/80 dark:text-amber-400/80 hover:bg-amber-500/10"
+                )}
+              >
+                <span>{t("statPendingAdmin")}</span>
+                <span className="font-extrabold">{metrics.pending}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatusFilter("active")}
+                className={cn(
+                  "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  statusFilter === "active"
+                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25 hover:bg-emerald-500/20"
+                    : "text-emerald-600/80 dark:text-emerald-400/80 hover:bg-emerald-500/10"
+                )}
+              >
+                <span>{t("statApproved")}</span>
+                <span className="font-extrabold">{metrics.active}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStatusFilter("rejected")}
+                className={cn(
+                  "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  statusFilter === "rejected"
+                    ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/25 hover:bg-rose-500/20"
+                    : "text-rose-600/80 dark:text-rose-400/80 hover:bg-rose-500/10"
+                )}
+              >
+                <span>{t("statRejected")}</span>
+                <span className="font-extrabold">{metrics.rejected}</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* ─── Personal-Info-Style Segmented List (Click Item -> Navigate to Detail View) ─── */}
+          {filteredRequests.length === 0 ? (
+            <div className="segmented-list mb-10">
+              <div className="segmented-item no-hover-bg shadow-none p-10 text-center space-y-2.5 border border-border/40">
+                <CheckCircle2 className="size-10 text-muted-foreground/45 mx-auto" />
+                <p className="text-sm font-semibold text-foreground">
+                  {t("noRequestsFound")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t("selectApplicantDesc")}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="segmented-list mb-10">
+              {filteredRequests.map((req) => {
+                const displayTitle =
+                  req.requestType === "service_request" && req.title
+                    ? req.title
+                    : getReqDisplayName(req) || req.email.split("@")[0];
+                const deptDisplay = resolvedServiceOrDeptLabel(req.department);
+                const dateDisplay = formatRequestSubmissionDate(req.requestedAt, isRtl);
+                const changedCount = Array.isArray(req.changedFields) ? req.changedFields.length : 0;
+
+                return (
+                  <div
+                    key={req.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedReqId(req.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedReqId(req.id);
+                      }
+                    }}
+                    className="segmented-item group px-4 sm:px-6 py-3.5 min-h-[72px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer outline-none select-none"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div
+                        className={cn(
+                          "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
+                          getRoleRingClass(req.role)
+                        )}
+                      >
+                        <Avatar className="size-10 rounded-full border border-background">
+                          <AvatarFallback
+                            className="text-white text-sm font-bold rounded-full"
+                            style={{
+                              backgroundColor:
+                                (req as any).avatarColor || "#0284c7",
+                            }}
+                          >
+                            {req.name ? req.name.charAt(0) : "؟"}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+
+                      <div className="flex flex-col min-w-0 flex-1 gap-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-foreground truncate leading-snug group-hover:text-primary transition-colors">
+                            {displayTitle}
+                          </span>
+
+                          {req.requestType === "service_request" ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
+                              <Sparkles className="size-2.5" />
+                              <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
+                            </span>
+                          ) : req.requestType === "edit_profile" ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1 shrink-0">
+                              <UserCog className="size-2.5" />
+                              <span>
+                                {isRtl
+                                  ? changedCount > 0
+                                    ? `ویرایش اطلاعات (${changedCount})`
+                                    : "ویرایش اطلاعات"
+                                  : changedCount > 0
+                                  ? `Profile Edit (${changedCount})`
+                                  : "Profile Edit"}
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1 shrink-0">
+                              <UserCheck className="size-2.5" />
+                              <span>{isRtl ? "ثبت‌نام کاربر جدید" : "New Registration"}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground">
+                          <span className="font-mono truncate max-w-[240px]" dir="ltr">
+                            {req.email}
+                          </span>
+                          {deptDisplay && (
+                            <>
+                              <span className="text-border">•</span>
+                              <span className="truncate max-w-[180px] text-foreground/80 font-medium">
+                                {deptDisplay}
+                              </span>
+                            </>
+                          )}
+                          {dateDisplay && (
+                            <>
+                              <span className="text-border">•</span>
+                              <span className={cn("inline-flex items-center gap-1 shrink-0", isRtl && "fa-num")}>
+                                <Calendar className="size-3" />
+                                <span>{dateDisplay}</span>
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/30">
+                      <div className="flex items-center gap-1.5">
+                        {req.status === "pending" && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                            {t("statusPendingHr")}
+                          </span>
+                        )}
+                        {req.status === "approved" && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                            {isRtl ? "تأیید و ارجاع" : "Dispatched"}
+                          </span>
+                        )}
+                        {req.status === "hr_approved" && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                            {t("statusHrApproved")}
+                          </span>
+                        )}
+                        {req.status === "active" && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                            {t("statusActive")}
+                          </span>
+                        )}
+                        {req.status === "rejected" && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                            {t("statusRejected")}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteRequest(req.id, req.name);
+                          }}
+                          className="size-8 rounded-xl text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
+                          title={isRtl ? "حذف کامل از صف" : "Delete from Queue"}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                        <ChevronRight className="size-5 text-muted-foreground opacity-60 group-hover:opacity-100 group-hover:text-primary transition-all shrink-0 rtl:rotate-180" />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : reviewData ? (
+        <div className="max-w-4xl mx-auto w-full py-6 sm:py-8 px-4 sm:px-8 space-y-6 animate-in fade-in duration-150">
+          {/* ─── Personal-Info-Style Detail Header with Back Button ─── */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setSelectedReqId(null);
+                  setReviewData(null);
+                }}
+                className="size-10 rounded-full shrink-0 hover:bg-muted cursor-pointer"
+                title={isRtl ? "بازگشت به لیست درخواست‌ها" : "Back to requests"}
+              >
+                <ArrowLeft className="size-5 rtl:rotate-180" />
+              </Button>
+
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div
+                  className={cn(
+                    "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
+                    getRoleRingClass(reviewData.role)
+                  )}
+                >
+                  <Avatar className="size-11 rounded-full border border-background">
+                    <AvatarFallback
+                      className="text-white text-sm font-bold rounded-full"
+                      style={{
+                        backgroundColor: (reviewData as any).avatarColor || "#0284c7",
+                      }}
+                    >
+                      {reviewData.name ? reviewData.name.charAt(0) : "؟"}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xl sm:text-2xl font-normal text-foreground tracking-tight truncate">
                       {reviewData.requestType === "service_request" && reviewData.title
                         ? reviewData.title
                         : getReqDisplayName(reviewData) || reviewData.email.split("@")[0]}
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground text-start flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
-                        {reviewData.id}
+                    </h2>
+
+                    {reviewData.requestType === "service_request" ? (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
+                        <Sparkles className="size-2.5" />
+                        <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
                       </span>
-                      {reviewData.requestType === "service_request" ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
-                          <Sparkles className="size-3 text-amber-500" />
-                          <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
-                        </span>
-                      ) : reviewData.requestType === "edit_profile" ? (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1">
-                          <UserCog className="size-3" />
-                          <span>{isRtl ? "درخواست ویرایش پروفایل" : "Profile Edit Request"}</span>
-                        </span>
-                      ) : (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1">
-                          <UserCheck className="size-3" />
-                          <span>{isRtl ? "درخواست ثبت‌نام کاربر جدید" : "New Registration Request"}</span>
-                        </span>
-                      )}
-                      {(() => {
-                        const comp = getCompanyFromEmail(reviewData.email);
-                        const isHolding = comp.id === "holding";
-                        return (
-                          <span
-                            className={cn(
-                              "text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0",
-                              isHolding
-                                ? "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20"
-                                : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
-                            )}
-                          >
-                            {isHolding
-                              ? isRtl ? comp.nameFa : comp.nameEn
-                              : isRtl ? "یورواسلات پارس" : "Euroslot Pars"}
-                          </span>
-                        );
-                      })()}
-                      <span className="text-xs font-mono text-muted-foreground" dir="ltr">
-                        {reviewData.email}
+                    ) : reviewData.requestType === "edit_profile" ? (
+                      <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1 shrink-0">
+                        <UserCog className="size-2.5" />
+                        <span>{isRtl ? "ویرایش اطلاعات پروفایل" : "Profile Edit Request"}</span>
                       </span>
-                    </DialogDescription>
+                    ) : (
+                      <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1 shrink-0">
+                        <UserCheck className="size-2.5" />
+                        <span>{isRtl ? "ثبت‌نام کاربر جدید" : "New Registration"}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap text-xs text-muted-foreground mt-0.5">
+                    <span className="font-mono truncate max-w-[240px]" dir="ltr">
+                      {reviewData.email}
+                    </span>
+                    {resolvedServiceOrDeptLabel(reviewData.department) && (
+                      <>
+                        <span className="text-border">•</span>
+                        <span className="truncate max-w-[200px] text-foreground/80 font-medium">
+                          {resolvedServiceOrDeptLabel(reviewData.department)}
+                        </span>
+                      </>
+                    )}
+                    {formatRequestSubmissionDate(reviewData.requestedAt, isRtl) && (
+                      <>
+                        <span className="text-border">•</span>
+                        <span className={cn("inline-flex items-center gap-1 shrink-0", isRtl && "fa-num")}>
+                          <Calendar className="size-3" />
+                          <span>{formatRequestSubmissionDate(reviewData.requestedAt, isRtl)}</span>
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
-              </DialogHeader>
+              </div>
+            </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-4 animate-in fade-in duration-150">
+            <div className="flex items-center gap-2 shrink-0 ps-12 sm:ps-0">
+              {reviewData.status === "pending" && (
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  {t("statusPendingHr")}
+                </span>
+              )}
+              {reviewData.status === "approved" && (
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  {isRtl ? "تأیید و ارجاع" : "Dispatched"}
+                </span>
+              )}
+              {reviewData.status === "hr_approved" && (
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                  {t("statusHrApproved")}
+                </span>
+              )}
+              {reviewData.status === "active" && (
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  {t("statusActive")}
+                </span>
+              )}
+              {reviewData.status === "rejected" && (
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                  {t("statusRejected")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="ps-0 sm:ps-14 space-y-6">
                 {reviewData.rejectionReason && (
                   <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 flex items-start gap-2">
                     <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -1549,10 +3005,12 @@ ${req.description || "بدون توضیحات تکمیلی"}
                       </div>
                     )}
                   </div>
+                ) : reviewData.requestType === "edit_profile" ? (
+                  renderEditProfileDiffForm()
                 ) : (
                   <div className="space-y-4">
-                    {/* Tailored Top Mode / Section Switcher matching Registration vs Profile Edit */}
-                    {reviewData.requestType !== "edit_profile" ? (
+                    {/* Tailored Top Mode / Section Switcher for Registration */}
+                    {true ? (
                       <div className="space-y-2.5">
                         <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-muted/50 border border-border/50">
                           <Button
@@ -2380,6 +3838,44 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                       />
                                     </div>
 
+                                    <div className="flex flex-col gap-2">
+                                      <Label className="text-xs font-semibold text-foreground">
+                                        {isRtl ? "شماره حساب بانکی" : "Bank Account Number"}
+                                      </Label>
+                                      <Input
+                                        inputMode="numeric"
+                                        dir="ltr"
+                                        value={(reviewData as any).bankAccountNumber || ""}
+                                        onChange={(e) =>
+                                          setReviewData({
+                                            ...reviewData,
+                                            bankAccountNumber: normalizeDigits(e.target.value),
+                                          } as any)
+                                        }
+                                        placeholder="883-888-3502687-1"
+                                        className="h-11 bg-background border-border/50 rounded-xl text-sm font-mono fa-num"
+                                      />
+                                    </div>
+
+                                    <div className="flex flex-col gap-2">
+                                      <Label className="text-xs font-semibold text-foreground">
+                                        {isRtl ? "نام بانک" : "Bank Name"}
+                                      </Label>
+                                      <Combobox
+                                        options={getBankNameOptions(locale)}
+                                        value={(reviewData as any).bankName || ""}
+                                        onChange={(val) =>
+                                          setReviewData({
+                                            ...reviewData,
+                                            bankName: val,
+                                          } as any)
+                                        }
+                                        placeholder={isRtl ? "انتخاب نام بانک..." : "Select bank..."}
+                                        emptyText={t("noResults")}
+                                        className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
+                                      />
+                                    </div>
+
                                     <div className="flex flex-col gap-2 sm:col-span-2">
                                       <Label className="text-xs font-semibold text-foreground">
                                         {t("shebaNumberLabel")}
@@ -2390,13 +3886,17 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none"
                                         />
                                         <Input
+                                          inputMode="numeric"
                                           value={reviewData.shebaNumber || ""}
-                                          onChange={(e) =>
+                                          onChange={(e) => {
+                                            const upper = e.target.value.toUpperCase();
+                                            const detected = detectBankFromSheba(upper);
                                             setReviewData({
                                               ...reviewData,
-                                              shebaNumber: e.target.value.toUpperCase(),
-                                            })
-                                          }
+                                              shebaNumber: upper,
+                                              ...(!(reviewData as any).bankName && detected ? { bankName: detected.nameFa } : {}),
+                                            } as any);
+                                          }}
                                           placeholder="IR000000000000000000000000"
                                           className={cn(
                                             "pl-10 pr-3.5 h-11 bg-background border-border/50 rounded-xl text-sm font-mono text-left",
@@ -2405,6 +3905,101 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                           dir="ltr"
                                         />
                                       </div>
+                                    </div>
+
+                                    <div className="flex flex-col gap-3 sm:col-span-2 p-4 rounded-2xl border border-border/50 bg-muted/20">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                                          <Clock className="size-3.5 text-primary" />
+                                          <span>{isRtl ? "سوابق بیمه (بر اساس سال)" : "Insurance History (By Year)"}</span>
+                                        </Label>
+                                        <Badge variant="outline" className="fa-num text-[10px]">
+                                          {((reviewData as any).insuranceHistory || []).length} {isRtl ? "سال" : "years"}
+                                        </Badge>
+                                      </div>
+                                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                                        <Combobox
+                                          options={getInsuranceHistoryYearOptions(locale)}
+                                          value={newInsHistYear}
+                                          onChange={(val) => setNewInsHistYear(val)}
+                                          placeholder={isRtl ? "انتخاب سال..." : "Select year..."}
+                                          emptyText={t("noResults")}
+                                          className="w-full h-10 bg-background border-border/50 rounded-xl text-xs"
+                                        />
+                                        <Combobox
+                                          options={getInsuranceHistoryMonthsOptions(locale)}
+                                          value={newInsHistMonths}
+                                          onChange={(val) => setNewInsHistMonths(val)}
+                                          emptyText={t("noResults")}
+                                          className="w-full h-10 bg-background border-border/50 rounded-xl text-xs"
+                                        />
+                                        <Input
+                                          value={newInsHistNote}
+                                          onChange={(e) => setNewInsHistNote(e.target.value)}
+                                          placeholder={isRtl ? "توضیحات / بیمه‌گر..." : "Insurer / note..."}
+                                          className="h-10 text-xs rounded-xl bg-background"
+                                        />
+                                        <Button
+                                          type="button"
+                                          variant="secondary"
+                                          onClick={() => {
+                                            const yr = (newInsHistYear || "").trim();
+                                            if (!yr) return;
+                                            const curList: InsuranceHistoryRecord[] = Array.isArray((reviewData as any).insuranceHistory)
+                                              ? (reviewData as any).insuranceHistory
+                                              : [];
+                                            if (curList.some((h) => String(h.year).trim() === yr)) {
+                                              toast.warning(isRtl ? "این سال قبلاً ثبت شده است." : "This year already exists.");
+                                              return;
+                                            }
+                                            const updated = [
+                                              ...curList,
+                                              {
+                                                id: `ins_yr_${Date.now()}`,
+                                                year: yr,
+                                                months: Number(newInsHistMonths || 12),
+                                                note: newInsHistNote.trim() || undefined,
+                                              },
+                                            ].sort((a, b) => String(b.year).localeCompare(String(a.year)));
+                                            setReviewData({ ...reviewData, insuranceHistory: updated } as any);
+                                            setNewInsHistNote("");
+                                          }}
+                                          className="h-10 rounded-xl text-xs gap-1"
+                                        >
+                                          <Plus className="size-3.5" />
+                                          <span>{isRtl ? "افزودن سال" : "Add Year"}</span>
+                                        </Button>
+                                      </div>
+                                      {Array.isArray((reviewData as any).insuranceHistory) && (reviewData as any).insuranceHistory.length > 0 && (
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {(reviewData as any).insuranceHistory.map((rec: InsuranceHistoryRecord) => (
+                                            <div
+                                              key={rec.id || rec.year}
+                                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-background border border-border/60 text-xs"
+                                            >
+                                              <span className="font-bold text-primary fa-num">{isRtl ? `سال ${rec.year}` : rec.year}</span>
+                                              <span className="text-muted-foreground fa-num">({isRtl ? `${rec.months ?? 12} ماه` : `${rec.months ?? 12}m`})</span>
+                                              {rec.note && <span className="text-muted-foreground">· {rec.note}</span>}
+                                              <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() =>
+                                                  setReviewData({
+                                                    ...reviewData,
+                                                    insuranceHistory: ((reviewData as any).insuranceHistory || []).filter(
+                                                      (item: InsuranceHistoryRecord) => (item.id && rec.id ? item.id !== rec.id : item.year !== rec.year)
+                                                    ),
+                                                  } as any)
+                                                }
+                                                className="size-4 rounded text-muted-foreground hover:text-destructive"
+                                              >
+                                                <X className="size-3" />
+                                              </Button>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
 
@@ -3545,105 +5140,124 @@ ${req.description || "بدون توضیحات تکمیلی"}
                     </div>
                   </div>
                 )}
-              </div>
 
-              <DialogFooter className="mx-0 mb-0 px-5 sm:px-6 py-3.5 border-t border-border/50 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {reviewData.status !== "rejected" && (
+                {/* Detail Action Footer */}
+                <div className="rounded-[24px] border border-border/50 bg-background/80 p-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        setRejectReason("");
-                        setRejectModalOpen(true);
+                        setSelectedReqId(null);
+                        setReviewData(null);
                       }}
-                      className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1 cursor-pointer"
+                      className="h-9 px-3 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground gap-1.5 cursor-pointer"
                     >
-                      <UserX className="size-3.5" />
-                      <span>{t("rejectBtn")}</span>
+                      <ArrowLeft className="size-3.5 rtl:rotate-180" />
+                      <span>{isRtl ? "بازگشت" : "Back"}</span>
                     </Button>
-                  )}
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDeleteRequest(reviewData.id, reviewData.name)}
-                    disabled={actionLoadingId === reviewData.id}
-                    className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1.5 cursor-pointer border border-rose-200/50 dark:border-rose-900/50"
-                  >
-                    <Trash2 className="size-3.5" />
-                    <span>{isRtl ? "حذف از صف" : "Delete"}</span>
-                  </Button>
-                </div>
+                    {reviewData.status !== "rejected" && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setRejectReason("");
+                          setRejectModalOpen(true);
+                        }}
+                        className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1 cursor-pointer"
+                      >
+                        <UserX className="size-3.5" />
+                        <span>{t("rejectBtn")}</span>
+                      </Button>
+                    )}
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {reviewData.requestType === "service_request" ? (
                     <Button
                       type="button"
+                      variant="ghost"
                       size="sm"
-                      onClick={() => handleOpenDispatchModal(reviewData)}
-                      className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                      onClick={() => handleDeleteRequest(reviewData.id, reviewData.name)}
+                      disabled={actionLoadingId === reviewData.id}
+                      className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1.5 cursor-pointer border border-rose-200/50 dark:border-rose-900/50"
                     >
-                      <Send className="size-3.5" />
-                      <span>
-                        {reviewData.status === "approved" || reviewData.status === "active"
-                          ? isRtl ? "ارسال مجدد یا تغییر مجری" : "Re-dispatch Email"
-                          : isRtl ? "تأیید و ارجاع دستور کار" : "Approve & Dispatch Work"}
-                      </span>
+                      <Trash2 className="size-3.5" />
+                      <span>{isRtl ? "حذف از صف" : "Delete"}</span>
                     </Button>
-                  ) : (
-                    <>
-                      {reviewData.status !== "rejected" && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={handleSaveProfileChanges}
-                          disabled={isSaving}
-                          className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer border-border/60 hover:bg-background"
-                        >
-                          <Save className="size-3.5 text-muted-foreground" />
-                          <span>{t("saveChangesOnly")}</span>
-                        </Button>
-                      )}
-                      {reviewData.status !== "active" ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handleApproveAdmin}
-                          disabled={actionLoadingId === reviewData.id}
-                          className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
-                        >
-                          {actionLoadingId === reviewData.id ? (
-                            <RotateCw className="size-3.5 animate-spin" />
-                          ) : (
-                            <ShieldCheck className="size-3.5" />
-                          )}
-                          <span>{t("approveAdminBtn")}</span>
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={handleResendCredentials}
-                          disabled={actionLoadingId === reviewData.id}
-                          className="h-9 px-3.5 rounded-xl text-xs font-medium gap-1.5 cursor-pointer"
-                        >
-                          <Send className="size-3.5" />
-                          <span>{t("resendCredentialsBtn")}</span>
-                        </Button>
-                      )}
-                    </>
-                  )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {reviewData.requestType === "service_request" ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => handleOpenDispatchModal(reviewData)}
+                        className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                      >
+                        <Send className="size-3.5" />
+                        <span>
+                          {reviewData.status === "approved" || reviewData.status === "active"
+                            ? isRtl ? "ارسال مجدد یا تغییر مجری" : "Re-dispatch Email"
+                            : isRtl ? "تأیید و ارجاع دستور کار" : "Approve & Dispatch Work"}
+                        </span>
+                      </Button>
+                    ) : (
+                      <>
+                        {reviewData.status !== "rejected" && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleSaveProfileChanges}
+                            disabled={isSaving}
+                            className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer border-border/60 hover:bg-background"
+                          >
+                            <Save className="size-3.5 text-muted-foreground" />
+                            <span>{t("saveChangesOnly")}</span>
+                          </Button>
+                        )}
+                        {reviewData.status !== "active" ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={handleApproveAdmin}
+                            disabled={actionLoadingId === reviewData.id}
+                            className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                          >
+                            {actionLoadingId === reviewData.id ? (
+                              <RotateCw className="size-3.5 animate-spin" />
+                            ) : (
+                              <ShieldCheck className="size-3.5" />
+                            )}
+                            <span>
+                              {reviewData.requestType === "edit_profile"
+                                ? isRtl
+                                  ? "تأیید و اعمال تغییرات در پروفایل"
+                                  : "Approve & Apply Changes"
+                                : t("approveAdminBtn")}
+                            </span>
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={handleResendCredentials}
+                            disabled={actionLoadingId === reviewData.id}
+                            className="h-9 px-3.5 rounded-xl text-xs font-medium gap-1.5 cursor-pointer"
+                          >
+                            <Send className="size-3.5" />
+                            <span>{t("resendCredentialsBtn")}</span>
+                          </Button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+              </div>
+        </div>
+      ) : null}
 
       {/* ─── Fullscreen Lightbox Modal ─────────────────────────────── */}
       {lightboxDoc && (

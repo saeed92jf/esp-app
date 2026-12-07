@@ -2,18 +2,19 @@
 
 import { DocumentUploadSection } from "./document-upload-section";
 import { ProfileRequestsSection } from "./profile-requests-section";
+import { InsuranceCoverageTable } from "./insurance-coverage-table";
 import { DocumentCategory } from "@/types/auth";
 
 import React, { useState, useEffect, useTransition, useRef, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations, useLocale } from "next-intl";
 import { useProfile } from "../hooks/use-profile";
-import { UserProfile, EducationRecord, DependentInfo, SupplementaryInsurancePlan, ProjectItem, ExperienceItem } from "../types/profile";
+import { UserProfile, EducationRecord, DependentInfo, InsuranceHistoryRecord, SupplementaryInsurancePlan, ProjectItem, ExperienceItem } from "../types/profile";
 import { api } from "@/services";
 import { DatePicker, getJalaliDate, jalaliToGregorianDate } from "@/components/ui/date-picker";
 import { Combobox, ComboboxOption } from "@/components/ui/combobox";
 import { toPersianDigits } from "@/utils/textDirection";
-import { isValidIranMobileInput } from "@/lib/countries";
+import { isValidIranMobileInput, normalizeIranMobile } from "@/lib/countries";
 import { formatPersonName } from "@/lib/person-names";
 import {
   getDegreeOptions,
@@ -22,6 +23,8 @@ import {
   resolveDegreeLabel,
   resolveStudyFieldLabel,
   resolveUniversityLabel,
+  normalizeDegreeKey,
+  DEGREE_DEFINITIONS,
   STUDY_FIELD_DEFINITIONS,
   UNIVERSITY_DEFINITIONS,
 } from "../data/education-options";
@@ -49,6 +52,43 @@ const SUPPLEMENTARY_PLAN_OPTIONS: ComboboxOption[] = [
   { value: "special", label: "ویژه (Special)" },
   { value: "none", label: "فاقد بیمه تکمیلی (None)" },
 ];
+
+const INSURANCE_PROVIDER_OPTIONS: ComboboxOption[] = [
+  { value: "sos", label: "کمک‌رسان ایران (SOS)" },
+  { value: "social", label: "سازمان تأمین اجتماعی (تأمین اجتماعی)" },
+  { value: "iran", label: "بیمه ایران (Iran Insurance)" },
+  { value: "dana", label: "بیمه دانا (Dana Insurance)" },
+  { value: "asia", label: "بیمه آسیا (Asia Insurance)" },
+  { value: "alborz", label: "بیمه البرز (Alborz Insurance)" },
+  { value: "saman", label: "بیمه سامان (Saman Insurance)" },
+  { value: "pasargad", label: "بیمه پاسارگاد (Pasargad Insurance)" },
+  { value: "mellat", label: "بیمه ملت (Mellat Insurance)" },
+  { value: "other", label: "سایر (Other)" },
+];
+
+const parseDateRange = (raw?: string): { start: string; end: string } => {
+  if (!raw || typeof raw !== "string") return { start: "", end: "" };
+  const parts = raw
+    .split(/\s*(?:–|—|-|تا|to)\s*/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return { start: parts[0], end: parts[1] };
+  }
+  if (parts.length === 1) {
+    return { start: "", end: parts[0] };
+  }
+  return { start: "", end: "" };
+};
+
+const formatDateRangeString = (start: string, end: string): string => {
+  const s = start.trim();
+  const e = end.trim();
+  if (s && e) return `${s} - ${e}`;
+  if (s) return s;
+  if (e) return e;
+  return "";
+};
 
 const normalizeRelationship = (val?: string) => {
   if (!val) return "spouse";
@@ -118,13 +158,17 @@ import {
   Loader2, Home, User, Briefcase, Star, Shield, ShieldAlert,
   GraduationCap, Search, KeyRound, Smartphone, Lock, 
   Activity, Mail, Pencil, Menu, HelpCircle, Grip, Settings,
-  Camera, Fingerprint, Calendar, Phone, MapPin, ChevronRight, ArrowLeft, ArrowRight, Map, Upload, Trash, Plus,
+  Camera, Fingerprint, Calendar, Phone, MapPin, ChevronRight, ChevronDown, ArrowLeft, ArrowRight, Map, Upload, Trash, Plus,
   Monitor, Sun, Moon, Palette, Languages, Clock, CheckCircle2,
   Heart, Users, PhoneCall, CreditCard, Check, X,
   Building2, Factory, Laptop, Network, AlertCircle, Info,
-  FileCheck, UserCog, Send,
+  FileCheck, UserCog, Send, ShieldCheck,
   FolderGit2, Tag, Filter, ExternalLink, Award, Layers, Globe
 } from "lucide-react";
+import {
+  segmentedAccordionMotion,
+  getSegmentedAccordionHeaderClass,
+} from "@/lib/animations/segmented-accordion";
 import {
   Dialog,
   DialogContent,
@@ -133,8 +177,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { searchProfileItems, type ProfileSearchResult } from "../utils/profile-search";
-import { validateSheba, normalizeSheba, formatSheba, getShebaDigits } from "@/utils/shebaValidator";
+import { validateSheba, normalizeSheba, formatSheba, getShebaDigits, detectBankFromSheba } from "@/utils/shebaValidator";
+import {
+  getBankNameOptions,
+  resolveBankNameLabel,
+  getInsuranceHistoryYearOptions,
+  getInsuranceHistoryMonthsOptions,
+} from "@/config/profile-options";
 import { User as UserPh, Ghost as GhostPh, Sparkle as SparklePh, Smiley as SmileyPh, Heart as HeartPh, Palette as PalettePh } from "@phosphor-icons/react";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -143,7 +201,6 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "@/components/layout/app-header";
 import {
-  ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
   ModuleSidebarNav,
   ModuleSidebarToggle,
@@ -151,7 +208,7 @@ import {
   useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
-import { getRoleGradient, getRoleGlowHover } from "@/lib/role-avatar";
+import { getRoleGlowHover } from "@/lib/role-avatar";
 import { AvatarCropEditor } from "./avatar-crop-editor";
 import { resolveOrganizationDepartment, resolveOrganizationRole } from "@/config/organization";
 import { profileService } from "../services/profile.service";
@@ -363,6 +420,7 @@ export function ProfilePage({
 
   const [editingField, setEditingField] = useState<string | null>(initialField);
   const [hasUnsavedDraft, setHasUnsavedDraft] = useState(false);
+  const [isCoverageTableOpen, setIsCoverageTableOpen] = useState(false);
 
   const draftStorageKey = useMemo(() => {
     const uid = user?.id || user?.email;
@@ -400,6 +458,46 @@ export function ProfilePage({
 
   const activeTab = displayTab ?? currentTabFromPath;
 
+  const prefetchedRoutesRef = useRef(false);
+  useEffect(() => {
+    if (prefetchedRoutesRef.current) return;
+    prefetchedRoutesRef.current = true;
+    const runPrefetch = () => {
+      NAV_ITEMS.forEach((item) => {
+        try {
+          router.prefetch(item.href);
+        } catch {}
+      });
+    };
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const id = (window as any).requestIdleCallback(runPrefetch, { timeout: 1200 });
+      return () => (window as any).cancelIdleCallback?.(id);
+    }
+    const tId = setTimeout(runPrefetch, 250);
+    return () => clearTimeout(tId);
+  }, [router]);
+
+  const prevRouteTabRef = useRef(currentTabFromPath);
+  useEffect(() => {
+    if (prevRouteTabRef.current !== currentTabFromPath) {
+      prevRouteTabRef.current = currentTabFromPath;
+      setEditingField(null);
+      setActiveEducationRecord(null);
+      setIsAddingCustomSkill(false);
+      setActiveDocCategory(null);
+    }
+  }, [currentTabFromPath]);
+
+  const prevActiveTabRef = useRef(activeTab);
+  useEffect(() => {
+    if (prevActiveTabRef.current !== activeTab) {
+      prevActiveTabRef.current = activeTab;
+      if (typeof window !== "undefined" && window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+    }
+  }, [activeTab]);
+
   const setActiveTab = useCallback(
     (tab: string) => {
       navigate(tab, () => router.push(tab === "home" ? "/profile" : `/profile/${tab}`));
@@ -433,9 +531,16 @@ export function ProfilePage({
     user?.id === 'u-saeed' || 
     (user?.email && user.email.toLowerCase().includes('jalili'))
   );
+  const [fetchedPendingReqs, setFetchedPendingReqs] = useState<any[]>([]);
+  const [optimisticPendingValues, setOptimisticPendingValues] = useState<Record<string, any>>({});
   const profileEditCount = Number(formData?.profileEditCount ?? profile?.profileEditCount ?? user?.profileEditCount ?? 0);
   const hasPendingEditRequest = Boolean(
-    formData?.hasPendingEditRequest ?? profile?.hasPendingEditRequest ?? user?.hasPendingEditRequest
+    formData?.hasPendingEditRequest ||
+      profile?.hasPendingEditRequest ||
+      user?.hasPendingEditRequest ||
+      (Array.isArray(profile?.pendingChangedFields) && profile.pendingChangedFields.length > 0) ||
+      fetchedPendingReqs.length > 0 ||
+      Object.keys(optimisticPendingValues).length > 0
   );
   const [isPendingBannerMinimized, setIsPendingBannerMinimized] = useState(false);
   const [isVerifyingPhone, setIsVerifyingPhone] = useState(false);
@@ -448,6 +553,12 @@ export function ProfilePage({
   const [newDepRelationship, setNewDepRelationship] = useState("spouse");
   const [newDepNationalId, setNewDepNationalId] = useState("");
   const [newDepBirthDate, setNewDepBirthDate] = useState("");
+  const [newInsHistStartDate, setNewInsHistStartDate] = useState("");
+  const [newInsHistEndDate, setNewInsHistEndDate] = useState("");
+  const [newInsHistProvider, setNewInsHistProvider] = useState("sos");
+  const [newInsHistPlan, setNewInsHistPlan] = useState("golden");
+  const [newInsHistNote, setNewInsHistNote] = useState("");
+  const [franchiseDialogPlan, setFranchiseDialogPlan] = useState<string | null>(null);
 
   useEffect(() => {
     setIsVerifyingPhone(false);
@@ -459,6 +570,12 @@ export function ProfilePage({
     setNewDepRelationship("spouse");
     setNewDepNationalId("");
     setNewDepBirthDate("");
+    setNewInsHistStartDate("");
+    setNewInsHistEndDate("");
+    setNewInsHistProvider("sos");
+    setNewInsHistPlan("golden");
+    setNewInsHistNote("");
+    setFranchiseDialogPlan(null);
   }, [editingField]);
   const [activeEducationRecord, setActiveEducationRecord] = useState<EducationRecord | null>(null);
   const [isManualFieldOfStudy, setIsManualFieldOfStudy] = useState(false);
@@ -789,6 +906,104 @@ export function ProfilePage({
   };
 
   useEffect(() => {
+    const userIdent = user?.id || user?.email;
+    if (!isAccountActive || !userIdent) {
+      setFetchedPendingReqs([]);
+      return;
+    }
+    let cancelled = false;
+    api.admin
+      .getPendingRequests({
+        userId: userIdent,
+        requestType: "edit_profile",
+        status: "pending",
+      } as any)
+      .then((list) => {
+        if (cancelled) return;
+        const userEmail = (user?.email || "").trim().toLowerCase();
+        const userId = String(user?.id || "").trim().toLowerCase();
+        const filtered = (list || []).filter((r: any) => {
+          if (r.status !== "pending" || r.requestType !== "edit_profile") return false;
+          const rUid = String(r.userId || "").trim().toLowerCase();
+          const rEmail = String(r.email || "").trim().toLowerCase();
+          return (userId && rUid === userId) || (userEmail && rEmail === userEmail);
+        });
+        setFetchedPendingReqs(filtered);
+      })
+      .catch(() => {
+        // Fallback: rely cleanly on profile.pendingChangedFields returned by /users/me/profile
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAccountActive, user?.id, user?.email, profile?.hasPendingEditRequest, profile?.pendingEditRequestId]);
+
+  useEffect(() => {
+    if (profile && !profile.hasPendingEditRequest && fetchedPendingReqs.length === 0) {
+      setOptimisticPendingValues((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+    }
+  }, [profile, fetchedPendingReqs.length]);
+
+  const { pendingFieldKeys, pendingFieldsMap } = useMemo(() => {
+    const keys = new Set<string>();
+    const map: Record<string, any> = {};
+
+    const recordValue = (k: string, v: any) => {
+      keys.add(k);
+      if (v !== undefined) map[k] = v;
+    };
+
+    if (Array.isArray(profile?.pendingChangedFields)) {
+      const pVals = profile?.pendingFieldValues || {};
+      profile.pendingChangedFields.forEach((k) => {
+        recordValue(k, pVals[k]);
+      });
+    }
+
+    fetchedPendingReqs.forEach((req: any) => {
+      const ch = Array.isArray(req.changedFields) ? req.changedFields : [];
+      ch.forEach((k: string) => {
+        let val: any = req[k];
+        if (k === "phone" && val === undefined) val = req.mobile;
+        else if (k === "fatherNameFa" && val === undefined) val = req.fatherName;
+        else if (k === "birthPlaceFa" && val === undefined) val = req.birthPlace;
+        else if (k === "militaryStatus" && val === undefined) val = req.militaryDuty;
+        else if (k === "educationField" && val === undefined) val = req.fieldOfStudy;
+        else if (k === "graduationYear" && val === undefined) val = req.graduationDate;
+        else if (k === "insuranceCode" && val === undefined) val = req.insuranceNumber;
+        else if (k === "bankAccountNumber" && val === undefined) val = req.bankAccount;
+        recordValue(k, val);
+      });
+    });
+
+    Object.entries(optimisticPendingValues).forEach(([k, v]) => {
+      recordValue(k, v);
+    });
+
+    return { pendingFieldKeys: keys, pendingFieldsMap: map };
+  }, [profile?.pendingChangedFields, profile?.pendingFieldValues, fetchedPendingReqs, optimisticPendingValues]);
+
+  const isFieldPending = useCallback(
+    (...keys: string[]) => keys.some((k) => pendingFieldKeys.has(k)),
+    [pendingFieldKeys]
+  );
+
+  const notifyPendingLocked = useCallback(() => {
+    toast.info(
+      isRtl
+        ? "این گزینه قبلاً برای تغییر ثبت شده و در انتظار تأیید مدیریت است."
+        : "This item already has a pending change request awaiting manager approval."
+    );
+  }, [isRtl]);
+
+  const renderPendingTag = () => (
+    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+      <Clock className="size-3" />
+      <span>{isRtl ? "در انتظار تأیید (Pending)" : "Pending"}</span>
+    </span>
+  );
+
+  useEffect(() => {
     if (!profile) return;
     if (isAccountActive && draftStorageKey && typeof window !== "undefined") {
       try {
@@ -805,6 +1020,208 @@ export function ProfilePage({
     }
     setFormData(profile);
   }, [profile, isAccountActive, draftStorageKey]);
+
+  const profileEditDiff = useMemo(() => {
+    const empty = { changedFields: [] as string[], previousValues: {} as Record<string, any> };
+    if (!formData) return empty;
+
+    const p: any = formData.personal || {};
+    const edu: any = formData.education || {};
+    const ins: any = formData.insurance || {};
+    const baseProf: any = profile || {};
+    const basePers: any = baseProf.personal || {};
+    const baseEdu: any = baseProf.education || {};
+    const baseIns: any = baseProf.insurance || {};
+    const uAny: any = user || {};
+
+    const normStr = (v: any) => {
+      const s = v === undefined || v === null ? "" : String(v).trim();
+      return s === "—" || s === "-" ? "" : s;
+    };
+    const normDig = (v: any) => normStr(v).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString());
+    const normPhone = (v: any) => {
+      const s = normDig(v);
+      return s ? normalizeIranMobile(s) : "";
+    };
+    const normMarital = (v: any) => {
+      const s = normStr(v).toLowerCase();
+      if (s === "married" || s === "متاهل" || s === "متأهل") return "married";
+      if (s === "single" || s === "مجرد") return "single";
+      return s;
+    };
+    const normDegree = (v: any) => normalizeDegreeKey(v);
+    const normMil = (v: any) => normalizeMilitaryStatusValue(normStr(v));
+    const normShebaVal = (v: any) => normalizeSheba(normDig(v)).replace(/\s+/g, "").toUpperCase();
+
+    const changedFields: string[] = [];
+    const previousValues: Record<string, any> = {};
+
+    const trackDiff = (
+      key: string,
+      newVal: any,
+      oldVal: any,
+      mode: "str" | "digits" | "phone" | "marital" | "degree" | "military" | "sheba" = "str"
+    ) => {
+      const norm = (val: any) => {
+        if (mode === "digits") return normDig(val);
+        if (mode === "phone") return normPhone(val);
+        if (mode === "marital") return normMarital(val);
+        if (mode === "degree") return normDegree(val);
+        if (mode === "military") return normMil(val);
+        if (mode === "sheba") return normShebaVal(val);
+        return normStr(val);
+      };
+      const n = norm(newVal);
+      const o = norm(oldVal);
+      if (n !== o && (n !== "" || o !== "")) {
+        changedFields.push(key);
+        previousValues[key] = oldVal ?? "";
+      }
+    };
+
+    trackDiff("firstNameFa", p.firstNameFa, basePers.firstNameFa ?? uAny.firstNameFa);
+    trackDiff("lastNameFa", p.lastNameFa, basePers.lastNameFa ?? uAny.lastNameFa);
+    trackDiff("firstName", p.firstName, basePers.firstName ?? uAny.firstName);
+    trackDiff("lastName", p.lastName, basePers.lastName ?? uAny.lastName);
+    trackDiff("fatherNameFa", p.fatherNameFa || p.fatherName, basePers.fatherNameFa ?? basePers.fatherName ?? uAny.fatherNameFa ?? uAny.fatherName);
+    trackDiff("fatherNameEn", p.fatherNameEn, basePers.fatherNameEn ?? uAny.fatherNameEn);
+    trackDiff("nationalId", p.nationalId, basePers.nationalId ?? uAny.nationalId, "digits");
+    trackDiff("phone", p.phone, basePers.phone ?? uAny.phone ?? uAny.mobile, "phone");
+    trackDiff("birthDate", p.birthDate, basePers.birthDate ?? uAny.birthDate, "digits");
+    trackDiff("birthPlaceFa", p.birthPlaceFa || p.birthPlace, basePers.birthPlaceFa ?? basePers.birthPlace ?? uAny.birthPlaceFa ?? uAny.birthPlace);
+    trackDiff("birthPlaceEn", p.birthPlaceEn, basePers.birthPlaceEn ?? uAny.birthPlaceEn);
+    trackDiff("gender", p.gender, basePers.gender ?? uAny.gender);
+    trackDiff("militaryStatus", p.militaryStatus, basePers.militaryStatus ?? uAny.militaryStatus ?? uAny.militaryDuty, "military");
+    trackDiff("maritalStatus", p.maritalStatus, basePers.maritalStatus ?? uAny.maritalStatus, "marital");
+
+    const oldChildren = Number(basePers.childrenCount ?? uAny.childrenCount ?? 0);
+    const newChildren = Number(p.childrenCount || 0);
+    if (newChildren !== oldChildren) {
+      changedFields.push("childrenCount");
+      previousValues.childrenCount = oldChildren;
+    }
+
+    const oldDegree = baseEdu.degree ?? uAny.educationDegree;
+    const oldField = baseEdu.fieldOfStudy ?? baseEdu.field ?? uAny.educationField ?? uAny.fieldOfStudy;
+    const oldUni = baseEdu.university ?? uAny.university;
+    const oldGradYear = baseEdu.graduationYear ?? uAny.graduationYear ?? uAny.graduationDate;
+
+    trackDiff("educationDegree", edu.degree, oldDegree, "degree");
+    trackDiff("educationField", edu.fieldOfStudy || edu.field, oldField);
+    trackDiff("university", edu.university, oldUni);
+    trackDiff("graduationYear", edu.graduationYear, oldGradYear, "digits");
+
+    const normEduRecs = (arr: any[]) =>
+      (arr || []).map((r: any) => ({
+        degree: normDegree(r.degree),
+        fieldOfStudy: normStr(r.fieldOfStudy || r.field),
+        university: normStr(r.university),
+        graduationYear: normDig(r.graduationYear || r.graduationDate),
+      }));
+    const actualBaseRecords = Array.isArray(baseEdu.records) ? baseEdu.records : [];
+    const actualFormRecords = Array.isArray(edu.records) ? edu.records : [];
+    const rawBaseEduRecords =
+      actualBaseRecords.length > 0
+        ? actualBaseRecords
+        : normDegree(oldDegree)
+          ? [{ degree: oldDegree, fieldOfStudy: oldField || "", university: oldUni || "", graduationYear: oldGradYear || "" }]
+          : [];
+    const newEduRecords =
+      actualFormRecords.length > 0
+        ? actualFormRecords
+        : normDegree(edu.degree)
+          ? [{ degree: edu.degree, fieldOfStudy: edu.fieldOfStudy || edu.field || "", university: edu.university || "", graduationYear: edu.graduationYear || "" }]
+          : [];
+    const eduRecordsDiffer = JSON.stringify(normEduRecs(newEduRecords)) !== JSON.stringify(normEduRecs(rawBaseEduRecords));
+    const scalarEduChanged =
+      changedFields.includes("educationDegree") ||
+      changedFields.includes("educationField") ||
+      changedFields.includes("university") ||
+      changedFields.includes("graduationYear");
+    if (
+      eduRecordsDiffer &&
+      (newEduRecords.length > 1 ||
+        rawBaseEduRecords.length > 1 ||
+        (newEduRecords.length === 0 && rawBaseEduRecords.length > 0) ||
+        !scalarEduChanged)
+    ) {
+      changedFields.push("educationRecords");
+      previousValues.educationRecords = rawBaseEduRecords;
+    }
+
+    trackDiff("insuranceProvider", ins.provider, baseIns.provider ?? uAny.insuranceProvider);
+    trackDiff("insuranceType", ins.type, baseIns.type ?? uAny.insuranceType);
+    trackDiff("insuranceCode", ins.insuranceCode, baseIns.insuranceCode ?? uAny.insuranceCode ?? uAny.insuranceNumber, "digits");
+    trackDiff("insuranceValidUntil", ins.validUntil, baseIns.validUntil ?? uAny.insuranceValidUntil, "digits");
+    trackDiff("supplementaryProvider", ins.supplementaryProvider, baseIns.supplementaryProvider ?? uAny.supplementaryProvider);
+    trackDiff("supplementaryPlan", ins.supplementaryPlan, baseIns.supplementaryPlan ?? uAny.supplementaryPlan);
+    trackDiff("shebaNumber", ins.shebaNumber, baseIns.shebaNumber ?? uAny.shebaNumber, "sheba");
+    trackDiff("bankAccountNumber", ins.bankAccountNumber || ins.accountNumber, baseIns.bankAccountNumber ?? baseIns.accountNumber ?? uAny.bankAccountNumber ?? uAny.bankAccount, "digits");
+    trackDiff("bankName", ins.bankName, baseIns.bankName ?? uAny.bankName);
+
+    const normInsHist = (arr: any[]) =>
+      (arr || [])
+        .filter((h: any) => h && (typeof h === "string" ? normDig(h) : normDig(h.year)))
+        .map((h: any) =>
+          typeof h === "string"
+            ? { year: normDig(h), months: 12, note: "" }
+            : { year: normDig(h.year), months: Number(h.months ?? 12), note: normStr(h.note || h.provider) }
+        )
+        .sort((a, b) => a.year.localeCompare(b.year));
+    const baseInsHist = baseIns.insuranceHistory ?? uAny.insuranceHistory ?? [];
+    if (JSON.stringify(normInsHist(ins.insuranceHistory || [])) !== JSON.stringify(normInsHist(baseInsHist))) {
+      changedFields.push("insuranceHistory");
+      previousValues.insuranceHistory = baseInsHist;
+    }
+
+    const normDeps = (arr: any[]) =>
+      (arr || []).map((d: any) => ({
+        fullName: normStr(d.fullName),
+        relationship: normStr(d.relationship),
+        nationalId: normDig(d.nationalId),
+        birthDate: normDig(d.birthDate),
+      }));
+    const baseDeps = baseIns.dependents ?? uAny.dependents ?? [];
+    if (JSON.stringify(normDeps(ins.dependents || [])) !== JSON.stringify(normDeps(baseDeps))) {
+      changedFields.push("dependents");
+      previousValues.dependents = baseDeps;
+    }
+
+    const normSkillsList = (arr: any[]) =>
+      (arr || [])
+        .map((s: any) => ({
+          name: normStr(s.name),
+          level: Number(s.level ?? Math.round((s.rate ?? 60) / 20)),
+          tags: Array.isArray(s.tags) ? [...s.tags].sort() : [],
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    const baseSkills = baseProf.skills ?? uAny.skills ?? [];
+    if (JSON.stringify(normSkillsList(formData.skills || [])) !== JSON.stringify(normSkillsList(baseSkills))) {
+      changedFields.push("skills");
+      previousValues.skills = baseSkills;
+    }
+
+    const baseProjects = baseProf.projects ?? uAny.projects ?? [];
+    if (JSON.stringify(formData.projects || []) !== JSON.stringify(baseProjects)) {
+      changedFields.push("projects");
+      previousValues.projects = baseProjects;
+    }
+
+    const baseExperiences = baseProf.experiences ?? uAny.experiences ?? [];
+    if (JSON.stringify(formData.experiences || []) !== JSON.stringify(baseExperiences)) {
+      changedFields.push("experiences");
+      previousValues.experiences = baseExperiences;
+    }
+
+    const baseDocs = baseProf.documents ?? uAny.documents ?? [];
+    const docSig = (arr: any[]) => (arr || []).map((d: any) => `${normStr(d.category)}:${normStr(d.id || d.fileName)}`).join("|");
+    if ((formData.documents || []).length !== baseDocs.length || docSig(formData.documents || []) !== docSig(baseDocs)) {
+      changedFields.push("documents");
+      previousValues.documents = baseDocs;
+    }
+
+    return { changedFields, previousValues };
+  }, [formData, profile, user]);
 
   if (isLoading) {
     return (
@@ -1178,6 +1595,16 @@ export function ProfilePage({
       return;
     }
 
+    const { changedFields, previousValues } = profileEditDiff;
+    if (changedFields.length === 0) {
+      toast.info(
+        isRtl
+          ? "هیچ تغییری نسبت به اطلاعات فعلی پرونده شما ثبت نشده است."
+          : "No changes detected compared to your current profile."
+      );
+      return;
+    }
+
     setIsSubmittingApproval(true);
     try {
       const p: any = formData.personal || {};
@@ -1189,7 +1616,130 @@ export function ProfilePage({
         ? `${p.firstNameFa} ${p.lastNameFa}`.trim()
         : fullNameEnglish;
 
-      await api.admin.createRequest({
+      const changedSet = new Set(changedFields);
+      const scopedFields: Record<string, any> = {};
+      const optimisticAdd: Record<string, any> = {};
+
+      const putField = (key: string, val: any, aliasKey?: string) => {
+        scopedFields[key] = val;
+        optimisticAdd[key] = val;
+        if (aliasKey) scopedFields[aliasKey] = val;
+      };
+
+      if (changedSet.has("firstNameFa")) putField("firstNameFa", p.firstNameFa);
+      if (changedSet.has("lastNameFa")) putField("lastNameFa", p.lastNameFa);
+      if (changedSet.has("firstName")) putField("firstName", p.firstName);
+      if (changedSet.has("lastName")) putField("lastName", p.lastName);
+      if (changedSet.has("fatherNameFa")) putField("fatherNameFa", p.fatherNameFa || p.fatherName || "", "fatherName");
+      if (changedSet.has("fatherNameEn")) putField("fatherNameEn", p.fatherNameEn || "");
+      if (changedSet.has("nationalId")) putField("nationalId", p.nationalId || "");
+      if (changedSet.has("phone")) putField("phone", p.phone || "", "mobile");
+      if (changedSet.has("birthDate")) putField("birthDate", p.birthDate || "");
+      if (changedSet.has("birthPlaceFa")) putField("birthPlaceFa", p.birthPlaceFa || p.birthPlace || "", "birthPlace");
+      if (changedSet.has("birthPlaceEn")) putField("birthPlaceEn", p.birthPlaceEn || "");
+      if (changedSet.has("gender")) putField("gender", p.gender || "");
+      if (changedSet.has("militaryStatus")) putField("militaryStatus", p.militaryStatus || "", "militaryDuty");
+      if (changedSet.has("maritalStatus")) putField("maritalStatus", p.maritalStatus || "");
+      if (changedSet.has("childrenCount")) putField("childrenCount", p.childrenCount ?? 0);
+
+      const eduChanged = ["educationDegree", "educationField", "university", "graduationYear", "educationRecords"].some((k) =>
+        changedSet.has(k)
+      );
+      if (eduChanged) {
+        const eduPayload: Record<string, any> = {};
+        if (changedSet.has("educationDegree")) {
+          putField("educationDegree", edu.degree || "");
+          eduPayload.degree = edu.degree || "";
+        }
+        if (changedSet.has("educationField")) {
+          const val = edu.fieldOfStudy || edu.field || "";
+          putField("educationField", val, "fieldOfStudy");
+          eduPayload.fieldOfStudy = val;
+        }
+        if (changedSet.has("university")) {
+          putField("university", edu.university || "");
+          eduPayload.university = edu.university || "";
+        }
+        if (changedSet.has("graduationYear")) {
+          putField("graduationYear", edu.graduationYear || "", "graduationDate");
+          eduPayload.graduationYear = edu.graduationYear || "";
+        }
+        if (changedSet.has("educationRecords")) {
+          putField("educationRecords", edu.records || []);
+          eduPayload.records = edu.records || [];
+        }
+        scopedFields.education = eduPayload;
+      }
+
+      const insChanged = [
+        "insuranceProvider",
+        "insuranceType",
+        "insuranceCode",
+        "insuranceValidUntil",
+        "supplementaryProvider",
+        "supplementaryPlan",
+        "shebaNumber",
+        "bankAccountNumber",
+        "bankName",
+        "insuranceHistory",
+        "dependents",
+      ].some((k) => changedSet.has(k));
+      if (insChanged) {
+        const insPayload: Record<string, any> = {};
+        if (changedSet.has("insuranceProvider")) {
+          putField("insuranceProvider", ins.provider || "");
+          insPayload.provider = ins.provider || "";
+        }
+        if (changedSet.has("insuranceType")) {
+          putField("insuranceType", ins.type || "");
+          insPayload.type = ins.type || "";
+        }
+        if (changedSet.has("insuranceCode")) {
+          putField("insuranceCode", ins.insuranceCode || "", "insuranceNumber");
+          insPayload.insuranceCode = ins.insuranceCode || "";
+        }
+        if (changedSet.has("insuranceValidUntil")) {
+          putField("insuranceValidUntil", ins.validUntil || "");
+          insPayload.validUntil = ins.validUntil || "";
+        }
+        if (changedSet.has("supplementaryProvider")) {
+          putField("supplementaryProvider", ins.supplementaryProvider || "");
+          insPayload.supplementaryProvider = ins.supplementaryProvider || "";
+        }
+        if (changedSet.has("supplementaryPlan")) {
+          putField("supplementaryPlan", ins.supplementaryPlan || "");
+          insPayload.supplementaryPlan = ins.supplementaryPlan || "";
+        }
+        if (changedSet.has("shebaNumber")) {
+          putField("shebaNumber", ins.shebaNumber || "");
+          insPayload.shebaNumber = ins.shebaNumber || "";
+        }
+        if (changedSet.has("bankAccountNumber")) {
+          const val = ins.bankAccountNumber || ins.accountNumber || "";
+          putField("bankAccountNumber", val, "bankAccount");
+          insPayload.bankAccountNumber = val;
+        }
+        if (changedSet.has("bankName")) {
+          putField("bankName", ins.bankName || "");
+          insPayload.bankName = ins.bankName || "";
+        }
+        if (changedSet.has("insuranceHistory")) {
+          putField("insuranceHistory", ins.insuranceHistory || []);
+          insPayload.insuranceHistory = ins.insuranceHistory || [];
+        }
+        if (changedSet.has("dependents")) {
+          putField("dependents", ins.dependents || []);
+          insPayload.dependents = ins.dependents || [];
+        }
+        scopedFields.insurance = insPayload;
+      }
+
+      if (changedSet.has("skills")) putField("skills", formData.skills || []);
+      if (changedSet.has("projects")) putField("projects", formData.projects || []);
+      if (changedSet.has("experiences")) putField("experiences", formData.experiences || []);
+      if (changedSet.has("documents")) putField("documents", formData.documents || []);
+
+      const createdReq = await api.admin.createRequest({
         userId: user?.id,
         email: user?.email || p.email,
         name: isRtl ? (fullNamePersian || fullNameEnglish) : (fullNameEnglish || fullNamePersian),
@@ -1199,50 +1749,27 @@ export function ProfilePage({
         lastNameFa: p.lastNameFa,
         firstName: p.firstName,
         lastName: p.lastName,
-        fatherName: p.fatherNameFa || p.fatherName,
-        fatherNameFa: p.fatherNameFa || p.fatherName,
-        fatherNameEn: p.fatherNameEn,
-        phone: p.phone,
-        nationalId: p.nationalId,
-        birthDate: p.birthDate,
-        birthPlace: p.birthPlaceFa || p.birthPlace,
-        birthPlaceFa: p.birthPlaceFa || p.birthPlace,
-        birthPlaceEn: p.birthPlaceEn,
-        gender: p.gender,
-        militaryStatus: p.militaryStatus,
-        maritalStatus: p.maritalStatus as any,
-        childrenCount: p.childrenCount,
+        department: org?.department || user?.department,
+        jobTitle: org?.role || (org as any)?.jobTitle || user?.jobTitle,
         company: (user as any)?.company || org?.company || (isRtl ? "یورو اسلات پارس" : "Euroslot Pars"),
         companyId: (user as any)?.companyId || org?.companyId || "euroslot",
         status: "pending",
         requestType: "edit_profile",
+        changedFields,
+        previousValues,
         isProfileCompleted: true,
-        documents: formData.documents || [],
-        educationDegree: edu.degree,
-        educationField: edu.fieldOfStudy || edu.field,
-        university: edu.university,
-        graduationYear: edu.graduationYear,
-        educationRecords: edu.records || [],
-        education: edu,
-        skills: formData.skills || [],
-        projects: formData.projects || [],
-        experiences: formData.experiences || [],
-        insuranceProvider: ins.provider,
-        insuranceType: ins.type as any,
-        insuranceCode: ins.insuranceCode,
-        insuranceValidUntil: ins.validUntil,
-        supplementaryPlan: ins.supplementaryPlan as any,
-        shebaNumber: ins.shebaNumber,
-        bankAccountNumber: ins.bankAccountNumber || ins.accountNumber,
-        dependents: ins.dependents || [],
-        insurance: ins,
+        ...scopedFields,
       } as any);
 
       setHasUnsavedDraft(false);
       clearDraftFromSession();
+      setOptimisticPendingValues((prev) => ({ ...prev, ...optimisticAdd }));
+      if (createdReq) {
+        setFetchedPendingReqs((prev) => [createdReq, ...prev.filter((r) => r.id !== createdReq.id)]);
+      }
       const nextCount = profileEditCount + 1;
       setFormData(prev => prev ? {
-        ...prev,
+        ...(profile || prev),
         profileEditCount: nextCount,
         hasPendingEditRequest: true,
       } : prev);
@@ -1320,7 +1847,7 @@ export function ProfilePage({
       
       {/* Avatar Section */}
       <motion.div 
-        className="relative z-[100] mb-6 flex items-center justify-center p-1.5 rounded-full cursor-pointer"
+        className="relative z-[100] mb-6 flex items-center justify-center rounded-full cursor-pointer"
         whileHover="hover"
         initial="rest"
         animate="rest"
@@ -1333,16 +1860,8 @@ export function ProfilePage({
             hover: { opacity: 0.6, transition: { duration: 0.7 } }
           }}
         />
-        {/* The Role Ring */}
-        <motion.div 
-          className={cn("absolute inset-0 rounded-full z-0", getRoleGradient(user?.role))}
-          variants={{
-            rest: { opacity: 0.95, rotate: 0 },
-            hover: { opacity: 1, rotate: 0 }
-          }}
-        />
         {/* Avatar Core */}
-        <div className="relative z-10 bg-white dark:bg-card rounded-full p-0.5 shadow-sm transition-shadow">
+        <div className="relative z-10 rounded-full shadow-sm transition-shadow">
           <Avatar className="size-24 sm:size-32 border border-border/40">
             {(liveAvatarImage || formData?.personal?.avatar || (user as any)?.avatar) ? (
               <AvatarImage
@@ -2334,7 +2853,7 @@ export function ProfilePage({
             <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{title}</h2>
           </div>
           
-          <div className="ps-0 sm:ps-14">
+          <div className="ps-0 sm:ps-14 space-y-4">
             <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
                {content}
 
@@ -2351,189 +2870,253 @@ export function ProfilePage({
       );
     }
 
+    const renderPersonalRow = (opts: {
+      fieldKey: string;
+      pendingKeys: string[];
+      icon: React.ReactNode;
+      label: string;
+      valueNode: React.ReactNode;
+      pendingValueNode?: React.ReactNode;
+      extraBadges?: React.ReactNode;
+    }) => {
+      const isRowPending = isFieldPending(...opts.pendingKeys);
+      return (
+        <div
+          key={opts.fieldKey}
+          className={cn(
+            "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] transition-opacity",
+            isRowPending
+              ? "opacity-60 bg-muted/20 cursor-not-allowed"
+              : "cursor-pointer group"
+          )}
+          onClick={() => {
+            if (isRowPending) {
+              notifyPendingLocked();
+              return;
+            }
+            setEditingField(opts.fieldKey);
+          }}
+        >
+          {!isRowPending && (
+            <span
+              className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
+          <div className="flex items-center gap-4 w-1/3 min-w-0">
+            {opts.icon}
+            <span className="text-sm font-medium text-foreground truncate">{opts.label}</span>
+          </div>
+          <div className="flex items-center justify-between w-2/3 min-w-0 gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1 px-2">
+              <div className="min-w-0 truncate">{opts.valueNode}</div>
+              {isRowPending && opts.pendingValueNode && (
+                <span className="text-[11px] text-amber-700 dark:text-amber-300/90 truncate hidden md:inline">
+                  ({isRtl ? "درخواستی:" : "Requested:"} {opts.pendingValueNode})
+                </span>
+              )}
+              {isRowPending && renderPendingTag()}
+              {opts.extraBadges}
+            </div>
+            <ChevronRight
+              className={cn(
+                "size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity",
+                isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100"
+              )}
+            />
+          </div>
+        </div>
+      );
+    };
+
+    const pNameFaPending =
+      pendingFieldsMap.firstNameFa !== undefined || pendingFieldsMap.lastNameFa !== undefined
+        ? `${pendingFieldsMap.firstNameFa ?? formData.personal.firstNameFa ?? ""} ${pendingFieldsMap.lastNameFa ?? formData.personal.lastNameFa ?? ""}`.trim()
+        : "";
+    const pNameEnPending =
+      pendingFieldsMap.firstName !== undefined || pendingFieldsMap.lastName !== undefined
+        ? `${pendingFieldsMap.firstName ?? formData.personal.firstName ?? ""} ${pendingFieldsMap.lastName ?? formData.personal.lastName ?? ""}`.trim()
+        : "";
+    const pendingNameDisplay = isRtl ? pNameFaPending || pNameEnPending : pNameEnPending || pNameFaPending;
+
+    const pendingFatherDisplay = (() => {
+      const faP = pendingFieldsMap.fatherNameFa;
+      const enP = pendingFieldsMap.fatherNameEn;
+      if (faP === undefined && enP === undefined) return "";
+      const faStr = faP ?? formData.personal.fatherNameFa ?? "";
+      const enStr = enP ?? formData.personal.fatherNameEn ?? "";
+      return isRtl ? faStr || enStr : enStr || faStr;
+    })();
+
+    const pendingBirthPlaceDisplay =
+      pendingFieldsMap.birthPlaceFa !== undefined || pendingFieldsMap.birthPlaceEn !== undefined
+        ? formatBilingualCityDisplay(
+            pendingFieldsMap.birthPlaceFa ?? formData.personal.birthPlaceFa,
+            pendingFieldsMap.birthPlaceEn ?? formData.personal.birthPlaceEn,
+            undefined,
+            isRtl
+          )
+        : "";
+
+    const pendingGenderDisplay =
+      pendingFieldsMap.gender !== undefined
+        ? pendingFieldsMap.gender === "female"
+          ? t("fields.genderFemale")
+          : pendingFieldsMap.gender === "male"
+          ? t("fields.genderMale")
+          : pendingFieldsMap.gender === "other"
+          ? t("fields.genderOther")
+          : String(pendingFieldsMap.gender)
+        : "";
+
+    const pendingMilitaryDisplay =
+      pendingFieldsMap.militaryStatus !== undefined
+        ? getLocalizedMilitaryStatusLabel(pendingFieldsMap.militaryStatus, isRtl)
+        : "";
+
+    const pendingMaritalDisplay =
+      pendingFieldsMap.maritalStatus !== undefined
+        ? pendingFieldsMap.maritalStatus === "married"
+          ? t("fields.maritalMarried")
+          : pendingFieldsMap.maritalStatus === "single"
+          ? t("fields.maritalSingle")
+          : String(pendingFieldsMap.maritalStatus)
+        : "";
+
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("tabs.personal")}</h2>
         
         <div className="segmented-list mb-10">
+          {renderPersonalRow({
+            fieldKey: "name",
+            pendingKeys: ["firstNameFa", "lastNameFa", "firstName", "lastName"],
+            icon: <User className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.name"),
+            valueNode: <span className="text-sm text-muted-foreground text-start truncate">{nameToUse}</span>,
+            pendingValueNode: pendingNameDisplay || undefined,
+          })}
 
-          {/* Name */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('name')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <User className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.name")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{nameToUse}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "fatherName",
+            pendingKeys: ["fatherNameFa", "fatherNameEn"],
+            icon: <User className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.fatherName"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {(() => {
+                  const faVal = formData.personal.fatherNameFa || formData.personal.fatherName || "";
+                  const enVal = formData.personal.fatherNameEn || "";
+                  if (isRtl) {
+                    return faVal ? (enVal ? `${faVal} (${enVal})` : faVal) : (enVal || t("notSet"));
+                  }
+                  return enVal ? (faVal ? `${enVal} (${faVal})` : enVal) : (faVal || t("notSet"));
+                })()}
+              </span>
+            ),
+            pendingValueNode: pendingFatherDisplay || undefined,
+          })}
 
-          {/* Father's Name */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('fatherName')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <User className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.fatherName")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {(() => {
-                    const faVal = formData.personal.fatherNameFa || formData.personal.fatherName || "";
-                    const enVal = formData.personal.fatherNameEn || "";
-                    if (isRtl) {
-                      return faVal ? (enVal ? `${faVal} (${enVal})` : faVal) : (enVal || t("notSet"));
-                    }
-                    return enVal ? (faVal ? `${enVal} (${faVal})` : enVal) : (faVal || t("notSet"));
-                  })()}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "nationalId",
+            pendingKeys: ["nationalId"],
+            icon: <Fingerprint className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.nationalId"),
+            valueNode: <span className="text-sm text-muted-foreground text-start truncate">{formData.personal.nationalId || t("notSet")}</span>,
+            pendingValueNode: pendingFieldsMap.nationalId !== undefined ? String(pendingFieldsMap.nationalId) : undefined,
+          })}
 
-          {/* National ID */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('nationalId')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Fingerprint className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.nationalId")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">{formData.personal.nationalId || t("notSet")}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "birthDate",
+            pendingKeys: ["birthDate"],
+            icon: <Calendar className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.birthDate"),
+            valueNode: <span className="text-sm text-muted-foreground text-start truncate ltr fa-num">{formData.personal.birthDate || t("notSet")}</span>,
+            pendingValueNode: pendingFieldsMap.birthDate !== undefined ? String(pendingFieldsMap.birthDate) : undefined,
+          })}
 
-          {/* Birthday */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('birthDate')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Calendar className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.birthDate")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 ltr fa-num">{formData.personal.birthDate || t("notSet")}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "birthPlace",
+            pendingKeys: ["birthPlaceFa", "birthPlaceEn"],
+            icon: <MapPin className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.birthPlace"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {formatBilingualCityDisplay(
+                  formData.personal.birthPlaceFa,
+                  formData.personal.birthPlaceEn,
+                  formData.personal.birthPlace,
+                  isRtl
+                ) || t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingBirthPlaceDisplay || undefined,
+          })}
 
-          {/* Birth Place */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('birthPlace')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <MapPin className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.birthPlace")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formatBilingualCityDisplay(
-                    formData.personal.birthPlaceFa,
-                    formData.personal.birthPlaceEn,
-                    formData.personal.birthPlace,
-                    isRtl
-                  ) || t("notSet")}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "gender",
+            pendingKeys: ["gender"],
+            icon: <User className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.gender"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {formData.personal.gender === "female"
+                  ? t("fields.genderFemale")
+                  : formData.personal.gender === "male"
+                  ? t("fields.genderMale")
+                  : formData.personal.gender === "other"
+                  ? t("fields.genderOther")
+                  : t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingGenderDisplay || undefined,
+          })}
 
-          {/* Gender */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('gender')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <User className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.gender")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.personal.gender === "female"
-                    ? t("fields.genderFemale")
-                    : formData.personal.gender === "male"
-                    ? t("fields.genderMale")
-                    : formData.personal.gender === "other"
-                    ? t("fields.genderOther")
-                    : t("notSet")}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "militaryStatus",
+            pendingKeys: ["militaryStatus"],
+            icon: <Shield className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.militaryStatus"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {getLocalizedMilitaryStatusLabel(formData.personal.militaryStatus, isRtl) || t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingMilitaryDisplay || undefined,
+          })}
 
-          {/* Military Status */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('militaryStatus')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Shield className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.militaryStatus")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {getLocalizedMilitaryStatusLabel(formData.personal.militaryStatus, isRtl) || t("notSet")}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "maritalStatus",
+            pendingKeys: ["maritalStatus"],
+            icon: <Heart className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.maritalStatus"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {formData.personal.maritalStatus === "married"
+                  ? t("fields.maritalMarried")
+                  : formData.personal.maritalStatus === "single"
+                  ? t("fields.maritalSingle")
+                  : t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingMaritalDisplay || undefined,
+          })}
 
-          {/* Marital Status */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('maritalStatus')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Heart className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.maritalStatus")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.personal.maritalStatus === "married"
-                    ? t("fields.maritalMarried")
-                    : formData.personal.maritalStatus === "single"
-                    ? t("fields.maritalSingle")
-                    : t("notSet")}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Children Count */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('childrenCount')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Users className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.childrenCount")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 fa-num">
-                  {formData.personal.childrenCount ?? 0}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "childrenCount",
+            pendingKeys: ["childrenCount"],
+            icon: <Users className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.childrenCount"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate fa-num">
+                {formData.personal.childrenCount ?? 0}
+              </span>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.childrenCount !== undefined ? (
+                <span className="fa-num">{pendingFieldsMap.childrenCount}</span>
+              ) : undefined,
+          })}
 
           {/* Email (Locked & Non-editable) */}
           <div 
@@ -2565,32 +3148,34 @@ export function ProfilePage({
              </div>
           </div>
 
-          {/* Phone */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            onClick={() => setEditingField('phone')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Phone className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.phone")}</span>
-             </div>
-             <div className="flex items-center justify-end w-2/3 gap-3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 ltr fa-num font-sans">{formData.personal.phone ? (isFa ? toPersianDigits(formData.personal.phone) : formData.personal.phone) : t("notSet")}</span>
-                {formData.personal.phoneVerified ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
-                    <CheckCircle2 className="size-3" />
-                    <span className="hidden sm:inline">{t("fields.phoneVerified")}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 shrink-0">
-                    <Clock className="size-3" />
-                    <span className="hidden sm:inline">{t("fields.phoneUnverified")}</span>
-                  </span>
-                )}
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderPersonalRow({
+            fieldKey: "phone",
+            pendingKeys: ["phone"],
+            icon: <Phone className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.phone"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate ltr fa-num font-sans">
+                {formData.personal.phone ? (isFa ? toPersianDigits(formData.personal.phone) : formData.personal.phone) : t("notSet")}
+              </span>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.phone !== undefined ? (
+                <span dir="ltr" className="fa-num">
+                  {isFa ? toPersianDigits(String(pendingFieldsMap.phone)) : String(pendingFieldsMap.phone)}
+                </span>
+              ) : undefined,
+            extraBadges: formData.personal.phoneVerified ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
+                <CheckCircle2 className="size-3" />
+                <span className="hidden sm:inline">{t("fields.phoneVerified")}</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 shrink-0">
+                <Clock className="size-3" />
+                <span className="hidden sm:inline">{t("fields.phoneUnverified")}</span>
+              </span>
+            ),
+          })}
         </div>
       </div>
     );
@@ -3605,41 +4190,109 @@ export function ProfilePage({
     const allProjects = formData.projects || [];
     const allExperiences = formData.experiences || [];
 
+    const isSkillsPending = isFieldPending("skills");
+    const isProjectsPending = isFieldPending("projects");
+    const isExperiencesPending = isFieldPending("experiences");
+
+    const pendingSkillsArr: any[] | null = isSkillsPending && Array.isArray(pendingFieldsMap.skills) ? pendingFieldsMap.skills : null;
+    const pendingProjectsArr: any[] | null = isProjectsPending && Array.isArray(pendingFieldsMap.projects) ? pendingFieldsMap.projects : null;
+    const pendingExperiencesArr: any[] | null = isExperiencesPending && Array.isArray(pendingFieldsMap.experiences) ? pendingFieldsMap.experiences : null;
+
+    // Merge live items + pending added/modified items so user sees what is pending approval with dimmed styling
+    const displaySkills = (() => {
+      if (!isSkillsPending) return allSkills.map((s) => ({ ...s, _isPendingItem: false }));
+      if (!pendingSkillsArr) return allSkills.map((s) => ({ ...s, _isPendingItem: true }));
+      const baseByKey: Record<string, boolean> = {};
+      allSkills.forEach((s) => {
+        baseByKey[String(s.id || s.name).toLowerCase()] = true;
+      });
+      const merged = allSkills.map((s) => {
+        const key = String(s.id || s.name).toLowerCase();
+        const match = pendingSkillsArr.find(
+          (ps: any) => String(ps.id || ps.name).toLowerCase() === key || String(ps.name).toLowerCase() === String(s.name).toLowerCase()
+        );
+        const modified = !match || JSON.stringify(match) !== JSON.stringify(s);
+        return { ...(match || s), _isPendingItem: modified };
+      });
+      pendingSkillsArr.forEach((ps: any) => {
+        const key = String(ps.id || ps.name).toLowerCase();
+        const exists = merged.some(
+          (m) => String(m.id || m.name).toLowerCase() === key || String(m.name).toLowerCase() === String(ps.name).toLowerCase()
+        );
+        if (!exists && !baseByKey[key]) {
+          merged.push({ ...ps, _isPendingItem: true });
+        }
+      });
+      return merged;
+    })();
+
+    const displayProjects = (() => {
+      if (!isProjectsPending) return allProjects.map((p) => ({ ...p, _isPendingItem: false }));
+      if (!pendingProjectsArr) return allProjects.map((p) => ({ ...p, _isPendingItem: true }));
+      const merged = allProjects.map((p) => {
+        const match = pendingProjectsArr.find((pp: any) => pp.id === p.id || pp.title === p.title);
+        const modified = !match || JSON.stringify(match) !== JSON.stringify(p);
+        return { ...(match || p), _isPendingItem: modified };
+      });
+      pendingProjectsArr.forEach((pp: any) => {
+        if (!merged.some((m) => m.id === pp.id || m.title === pp.title)) {
+          merged.push({ ...pp, _isPendingItem: true });
+        }
+      });
+      return merged;
+    })();
+
+    const displayExperiences = (() => {
+      if (!isExperiencesPending) return allExperiences.map((e) => ({ ...e, _isPendingItem: false }));
+      if (!pendingExperiencesArr) return allExperiences.map((e) => ({ ...e, _isPendingItem: true }));
+      const merged = allExperiences.map((e) => {
+        const match = pendingExperiencesArr.find((pe: any) => pe.id === e.id || (pe.title === e.title && pe.company === e.company));
+        const modified = !match || JSON.stringify(match) !== JSON.stringify(e);
+        return { ...(match || e), _isPendingItem: modified };
+      });
+      pendingExperiencesArr.forEach((pe: any) => {
+        if (!merged.some((m) => m.id === pe.id || (m.title === pe.title && m.company === pe.company))) {
+          merged.push({ ...pe, _isPendingItem: true });
+        }
+      });
+      return merged;
+    })();
+
     // Extract all unique tags present across user skills
     const existingSkillTags = Array.from(
-      new Set(allSkills.flatMap(s => s.tags || []).filter(Boolean))
+      new Set(displaySkills.flatMap((s: any) => s.tags || []).filter(Boolean))
     );
 
     // Filter skills by selected tag & search query
-    const filteredSkills = allSkills.filter((s) => {
+    const filteredSkills = displaySkills.filter((s: any) => {
       const matchesTag = skillTagFilter === "all" || (s.tags && s.tags.includes(skillTagFilter));
       const query = skillSearchQuery.trim().toLowerCase();
       const matchesSearch = !query || 
-        s.name.toLowerCase().includes(query) ||
-        (s.tags && s.tags.some(t => t.toLowerCase().includes(query)));
+        String(s.name || "").toLowerCase().includes(query) ||
+        (s.tags && s.tags.some((t: string) => String(t || "").toLowerCase().includes(query)));
       return matchesTag && matchesSearch;
     });
 
     // Filter projects by type (All, ESP, Personal)
-    const filteredProjects = allProjects.filter((p) => {
+    const filteredProjects = displayProjects.filter((p: any) => {
       if (projectTypeFilter === "all") return true;
       return p.type === projectTypeFilter;
     });
 
     // Filter experiences by type (All, ESP, Personal)
-    const filteredExperiences = allExperiences.filter((e) => {
+    const filteredExperiences = displayExperiences.filter((e: any) => {
       if (experienceTypeFilter === "all") return true;
       return e.type === experienceTypeFilter;
     });
 
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-6">
           {isRtl ? "مهارت‌ها، پروژه‌ها و تجارب" : "Skills, Projects & Experience"}
         </h2>
 
         {/* ── Top Segmented Sub-Navigation (Skills - Projects - Experience) ── */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/40 border border-border/50 max-w-lg mb-8 shadow-xs">
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/40 border border-border/50 max-w-xl mb-8 shadow-xs">
           <button
             type="button"
             onClick={() => setSkillsSubTab("skills")}
@@ -3652,14 +4305,15 @@ export function ProfilePage({
           >
             <Star className="size-3.5" />
             <span>{isRtl ? "مهارت‌ها" : "Skills"}</span>
-            {allSkills.length > 0 && (
+            {displaySkills.length > 0 && (
               <span className={cn(
                 "text-[10px] px-1.5 py-0.2 rounded-full font-mono",
                 skillsSubTab === "skills" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
               )}>
-                {allSkills.length}
+                {displaySkills.length}
               </span>
             )}
+            {isSkillsPending && <Clock className="size-3 text-amber-400 shrink-0" />}
           </button>
 
           <button
@@ -3674,14 +4328,15 @@ export function ProfilePage({
           >
             <FolderGit2 className="size-3.5" />
             <span>{isRtl ? "پروژه‌ها" : "Projects"}</span>
-            {allProjects.length > 0 && (
+            {displayProjects.length > 0 && (
               <span className={cn(
                 "text-[10px] px-1.5 py-0.2 rounded-full font-mono",
                 skillsSubTab === "projects" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
               )}>
-                {allProjects.length}
+                {displayProjects.length}
               </span>
             )}
+            {isProjectsPending && <Clock className="size-3 text-amber-400 shrink-0" />}
           </button>
 
           <button
@@ -3696,14 +4351,15 @@ export function ProfilePage({
           >
             <Briefcase className="size-3.5" />
             <span>{isRtl ? "سوابق و تجارب" : "Experience"}</span>
-            {allExperiences.length > 0 && (
+            {displayExperiences.length > 0 && (
               <span className={cn(
                 "text-[10px] px-1.5 py-0.2 rounded-full font-mono",
                 skillsSubTab === "experience" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
               )}>
-                {allExperiences.length}
+                {displayExperiences.length}
               </span>
             )}
+            {isExperiencesPending && <Clock className="size-3 text-amber-400 shrink-0" />}
           </button>
         </div>
 
@@ -3798,7 +4454,7 @@ export function ProfilePage({
 
             {/* Segmented List of Skills */}
             <div className="segmented-list mb-10">
-              {filteredSkills.map((skill, index) => {
+              {filteredSkills.map((skill: any, index: number) => {
                 const isFirst = index === 0;
                 const isLast = index === filteredSkills.length - 1;
                 const roundedClass = isFirst && isLast 
@@ -3810,26 +4466,39 @@ export function ProfilePage({
                       : "rounded-[8px]";
 
                 const tags = Array.isArray(skill.tags) ? skill.tags : [];
+                const isRowPending = Boolean(skill._isPendingItem);
 
                 return (
                   <div 
-                    key={skill.id}
+                    key={skill.id || skill.name || index}
                     className={cn(
-                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group min-h-[72px] py-3",
-                      roundedClass
+                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none group min-h-[72px] py-3 transition-opacity",
+                      roundedClass,
+                      isRowPending ? "opacity-60 bg-muted/20 cursor-not-allowed" : "cursor-pointer"
                     )}
-                    onClick={() => setEditingField('skill_' + skill.id)}
+                    onClick={() => {
+                      if (isRowPending) {
+                        notifyPendingLocked();
+                        return;
+                      }
+                      setEditingField('skill_' + skill.id);
+                    }}
                   >
-                     <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     {!isRowPending && (
+                       <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     )}
                      <div className="flex items-center gap-3.5 flex-1 min-w-0 me-3">
                         <Star className="size-5 text-amber-500 shrink-0" />
                         <div className="min-w-0">
-                          <span className="text-sm font-medium text-foreground block truncate">
-                            {skill.name || t("notSet")}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-medium text-foreground truncate">
+                              {skill.name || t("notSet")}
+                            </span>
+                            {isRowPending && renderPendingTag()}
+                          </div>
                           {tags.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1">
-                              {tags.map(tag => (
+                              {tags.map((tag: string) => (
                                 <span 
                                   key={tag}
                                   className="text-[10px] px-2 py-0.2 rounded-full bg-primary/10 text-primary border border-primary/20 font-medium inline-flex items-center gap-0.5"
@@ -3863,18 +4532,20 @@ export function ProfilePage({
                             />
                           ))}
                         </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteSkill(skill.id);
-                          }}
-                          className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
-                          title={t("actions.deleteSkill")}
-                        >
-                          <Trash className="size-4" />
-                        </button>
-                        <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        {!isRowPending && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteSkill(skill.id);
+                            }}
+                            className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
+                            title={t("actions.deleteSkill")}
+                          >
+                            <Trash className="size-4" />
+                          </button>
+                        )}
+                        <ChevronRight className={cn("size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity", isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100")} />
                      </div>
                   </div>
                 );
@@ -3999,7 +4670,7 @@ export function ProfilePage({
 
             {/* Segmented List of Projects */}
             <div className="segmented-list mb-10">
-              {filteredProjects.map((project, index) => {
+              {filteredProjects.map((project: any, index: number) => {
                 const isFirst = index === 0;
                 const isLast = index === filteredProjects.length - 1;
                 const roundedClass = isFirst && isLast 
@@ -4012,17 +4683,27 @@ export function ProfilePage({
 
                 const isEsp = project.type === 'esp';
                 const tags = Array.isArray(project.tags) ? project.tags : [];
+                const isRowPending = Boolean(project._isPendingItem);
 
                 return (
                   <div 
-                    key={project.id}
+                    key={project.id || project.title || index}
                     className={cn(
-                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group min-h-[76px] py-3.5",
-                      roundedClass
+                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none group min-h-[76px] py-3.5 transition-opacity",
+                      roundedClass,
+                      isRowPending ? "opacity-60 bg-muted/20 cursor-not-allowed" : "cursor-pointer"
                     )}
-                    onClick={() => setEditingField('proj_' + project.id)}
+                    onClick={() => {
+                      if (isRowPending) {
+                        notifyPendingLocked();
+                        return;
+                      }
+                      setEditingField('proj_' + project.id);
+                    }}
                   >
-                     <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     {!isRowPending && (
+                       <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     )}
                      <div className="flex items-center gap-3.5 flex-1 min-w-0 me-3">
                         <div className={cn(
                           "size-10 rounded-xl flex items-center justify-center shrink-0 border",
@@ -4038,6 +4719,7 @@ export function ProfilePage({
                             <span className="text-sm font-bold text-foreground truncate">
                               {project.title || (isRtl ? "پروژه بدون عنوان" : "Untitled Project")}
                             </span>
+                            {isRowPending && renderPendingTag()}
                             <span className={cn(
                               "text-[10px] font-bold px-2 py-0.2 rounded-full border inline-flex items-center gap-1",
                               isEsp 
@@ -4077,7 +4759,7 @@ export function ProfilePage({
 
                           {tags.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
-                              {tags.slice(0, 4).map(t => (
+                              {tags.slice(0, 4).map((t: string) => (
                                 <span key={t} className="text-[10px] px-2 py-0.2 rounded-md bg-muted/40 text-muted-foreground border border-border/50">
                                   {t}
                                 </span>
@@ -4106,18 +4788,20 @@ export function ProfilePage({
                           </a>
                         )}
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteProject(project.id);
-                          }}
-                          className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
-                          title={isRtl ? "حذف پروژه" : "Delete Project"}
-                        >
-                          <Trash className="size-4" />
-                        </button>
-                        <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        {!isRowPending && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteProject(project.id);
+                            }}
+                            className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
+                            title={isRtl ? "حذف پروژه" : "Delete Project"}
+                          >
+                            <Trash className="size-4" />
+                          </button>
+                        )}
+                        <ChevronRight className={cn("size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity", isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100")} />
                      </div>
                   </div>
                 );
@@ -4236,7 +4920,7 @@ export function ProfilePage({
 
             {/* Segmented List of Experiences */}
             <div className="segmented-list mb-10">
-              {filteredExperiences.map((experience, index) => {
+              {filteredExperiences.map((experience: any, index: number) => {
                 const isFirst = index === 0;
                 const isLast = index === filteredExperiences.length - 1;
                 const roundedClass = isFirst && isLast 
@@ -4248,17 +4932,27 @@ export function ProfilePage({
                       : "rounded-[8px]";
 
                 const isEsp = experience.type === 'esp';
+                const isRowPending = Boolean(experience._isPendingItem);
 
                 return (
                   <div 
-                    key={experience.id}
+                    key={experience.id || experience.title || index}
                     className={cn(
-                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group min-h-[76px] py-3.5",
-                      roundedClass
+                      "segmented-item no-hover-bg bg-white dark:bg-card shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none group min-h-[76px] py-3.5 transition-opacity",
+                      roundedClass,
+                      isRowPending ? "opacity-60 bg-muted/20 cursor-not-allowed" : "cursor-pointer"
                     )}
-                    onClick={() => setEditingField('exp_' + experience.id)}
+                    onClick={() => {
+                      if (isRowPending) {
+                        notifyPendingLocked();
+                        return;
+                      }
+                      setEditingField('exp_' + experience.id);
+                    }}
                   >
-                     <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     {!isRowPending && (
+                       <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                     )}
                      <div className="flex items-center gap-3.5 flex-1 min-w-0 me-3">
                         <div className={cn(
                           "size-10 rounded-xl flex items-center justify-center shrink-0 border",
@@ -4274,6 +4968,7 @@ export function ProfilePage({
                             <span className="text-sm font-bold text-foreground truncate">
                               {experience.title || (isRtl ? "سمت بدون عنوان" : "Untitled Position")}
                             </span>
+                            {isRowPending && renderPendingTag()}
                             <span className={cn(
                               "text-[10px] font-bold px-2 py-0.2 rounded-full border inline-flex items-center gap-1",
                               isEsp 
@@ -4329,18 +5024,20 @@ export function ProfilePage({
                      </div>
 
                      <div className="flex items-center justify-end gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteExperience(experience.id);
-                          }}
-                          className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
-                          title={isRtl ? "حذف سابقه کاری" : "Delete Experience"}
-                        >
-                          <Trash className="size-4" />
-                        </button>
-                        <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        {!isRowPending && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteExperience(experience.id);
+                            }}
+                            className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
+                            title={isRtl ? "حذف سابقه کاری" : "Delete Experience"}
+                          >
+                            <Trash className="size-4" />
+                          </button>
+                        )}
+                        <ChevronRight className={cn("size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity", isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100")} />
                      </div>
                   </div>
                 );
@@ -4395,21 +5092,26 @@ export function ProfilePage({
     ];
 
     const shebaStatus = validateSheba(formData.insurance.shebaNumber);
+    const detectedShebaBank = detectBankFromSheba(formData.insurance.shebaNumber);
+    const bankNameOptions = getBankNameOptions(locale);
+    const insYearOptions = getInsuranceHistoryYearOptions(locale);
+    const insMonthsOptions = getInsuranceHistoryMonthsOptions(locale);
 
     const INS_FIELDS = [
-      'provider', 'type', 'insuranceCode', 'validUntil', 'supplementaryPlan',
-      'shebaNumber', 'bankAccountNumber', 'dependentsCount', 'dependents'
+      'type', 'insuranceCode', 'validUntil', 'insuranceHistory', 'supplementaryPlan',
+      'bankName', 'shebaNumber', 'bankAccountNumber', 'dependentsCount', 'dependents'
     ];
     if (editingField && INS_FIELDS.includes(editingField)) {
       let title = "";
       let fieldKey = editingField as keyof UserProfile["insurance"];
       
       switch (editingField) {
-        case 'provider': title = t("fields.corporateInsurance"); break;
         case 'type': title = t("fields.type"); break;
         case 'insuranceCode': title = t("fields.insuranceCode"); break;
         case 'validUntil': title = t("fields.validUntil"); break;
+        case 'insuranceHistory': title = t("fields.insuranceHistory"); break;
         case 'supplementaryPlan': title = t("fields.supplementaryInsurance"); break;
+        case 'bankName': title = t("fields.bankName"); break;
         case 'shebaNumber': title = t("fields.shebaNumber"); break;
         case 'bankAccountNumber': title = t("fields.bankAccountNumber"); break;
         case 'dependentsCount':
@@ -4444,72 +5146,350 @@ export function ProfilePage({
             <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{title}</h2>
           </div>
           
-          <div className="ps-0 sm:ps-14">
+          <div className="ps-0 sm:ps-14 space-y-4">
             <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
-              {fieldKey === 'provider' ? (
-                <div className="space-y-5 max-w-lg">
-                  <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-2">
-                    <div className="flex items-center gap-2 text-primary font-bold text-sm">
-                      <Shield className="size-5" />
-                      <span>{t("fields.corporateInsurance")}</span>
+              {fieldKey === 'supplementaryPlan' ? (
+                <div className="space-y-6">
+                  <div className="space-y-6 max-w-xl">
+                    <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
+                      <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-sm">
+                        <ShieldAlert className="size-5" />
+                        <span>{t("fields.supplementaryInsurance")} ({t("fields.sosInsurance")})</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {t("fields.supplementaryInsuranceDesc")}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {t("fields.corporateInsuranceDesc")}
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="rtl:text-end block font-medium text-muted-foreground">{t("fields.provider")}</Label>
-                    <Input 
-                      value={formData.insurance.provider || t("fields.taminEjtemaei")} 
-                      onChange={(e) => handleChange("insurance", "provider", e.target.value)}
-                      className="h-12 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base font-medium focus-visible:ring-0 focus-visible:border-primary shadow-none"
-                    />
+
+                    <div className="space-y-2">
+                      <Label className="rtl:text-end block font-medium text-muted-foreground">{t("fields.supplementaryPlan")}</Label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        {[
+                          { id: "golden", label: t("fields.planGolden"), desc: t("fields.planGoldenDesc"), color: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
+                          { id: "silver", label: t("fields.planSilver"), desc: t("fields.planSilverDesc"), color: "border-slate-400/40 bg-slate-400/10 text-slate-700 dark:text-slate-300" },
+                          { id: "special", label: t("fields.planSpecial"), desc: t("fields.planSpecialDesc"), color: "border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-400" },
+                          { id: "none", label: t("fields.planNone"), desc: t("fields.planNoneDesc"), color: "border-muted bg-muted/20 text-muted-foreground" },
+                        ].map((plan) => {
+                          const isSelected = (formData.insurance.supplementaryPlan || "none") === plan.id;
+                          return (
+                            <button
+                              key={plan.id}
+                              type="button"
+                              onClick={() => handleChange("insurance", "supplementaryPlan", plan.id)}
+                              className={cn(
+                                "p-4 rounded-2xl border text-start flex flex-col gap-1 transition-all cursor-pointer relative",
+                                isSelected
+                                  ? `${plan.color} ring-2 ring-primary shadow-xs`
+                                  : "bg-muted/20 border-border/60 hover:bg-muted/50 text-foreground"
+                              )}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span className="font-bold text-sm">{plan.label}</span>
+                                {isSelected && <Check className="size-4 text-primary" />}
+                              </div>
+                              <span className="text-[11px] text-muted-foreground leading-tight">{plan.desc}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              ) : fieldKey === 'supplementaryPlan' ? (
-                <div className="space-y-6 max-w-xl">
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1.5">
-                    <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-sm">
-                      <ShieldAlert className="size-5" />
-                      <span>{t("fields.supplementaryInsurance")} ({t("fields.sosInsurance")})</span>
+              ) : fieldKey === 'bankName' ? (
+                <div className="space-y-4 max-w-lg">
+                  <div className="space-y-2">
+                    <Label className="rtl:text-end block font-medium text-muted-foreground">{t("fields.bankName")}</Label>
+                    <Combobox
+                      options={
+                        value && !bankNameOptions.some((o) => o.value === value || o.label === value)
+                          ? [{ value, label: value }, ...bankNameOptions]
+                          : bankNameOptions
+                      }
+                      value={value}
+                      onChange={(val) => handleChange("insurance", "bankName", val)}
+                      placeholder={t("fields.selectBankName")}
+                      variant="underline"
+                      className="w-full"
+                    />
+                  </div>
+                  {detectedShebaBank && (
+                    <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs">
+                      <span className="text-muted-foreground">
+                        {isRtl
+                          ? `بانک شناسایی‌شده از شماره شبا: ${detectedShebaBank.nameFa}`
+                          : `Detected from Sheba: ${detectedShebaBank.nameEn}`}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleChange("insurance", "bankName", detectedShebaBank.nameFa)}
+                        className="h-7 px-2.5 text-primary font-semibold"
+                      >
+                        {isRtl ? "اعمال" : "Apply"}
+                      </Button>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {t("fields.supplementaryInsuranceDesc")}
-                    </p>
+                  )}
+                </div>
+              ) : fieldKey === 'insuranceHistory' ? (
+                <div className="space-y-6 max-w-4xl">
+                  <div className="p-5 sm:p-6 rounded-2xl bg-muted/20 border border-border/60 space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/40">
+                      <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
+                        <Plus className="size-4 text-primary" />
+                        <span>{t("fields.addInsuranceYear")}</span>
+                      </h5>
+                      <span className="text-xs text-muted-foreground">{t("fields.insuranceHistoryDesc")}</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {isRtl ? "از تاریخ *" : "From Date *"}
+                        </Label>
+                        <DatePicker
+                          value={parseDateString(newInsHistStartDate)}
+                          onChange={(date) => setNewInsHistStartDate(formatDateToString(date))}
+                          isJalali={locale === 'fa'}
+                          placeholder={isRtl ? "انتخاب تاریخ شروع..." : "Select start date..."}
+                          className="w-full h-10"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {isRtl ? "تا تاریخ *" : "To Date *"}
+                        </Label>
+                        <DatePicker
+                          value={parseDateString(newInsHistEndDate)}
+                          onChange={(date) => setNewInsHistEndDate(formatDateToString(date))}
+                          isJalali={locale === 'fa'}
+                          placeholder={isRtl ? "انتخاب تاریخ پایان..." : "Select end date..."}
+                          className="w-full h-10"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {isRtl ? "بیمه‌گر *" : "Insurance Provider *"}
+                        </Label>
+                        <Combobox
+                          options={INSURANCE_PROVIDER_OPTIONS}
+                          value={newInsHistProvider}
+                          onChange={(val) => setNewInsHistProvider(val)}
+                          placeholder={isRtl ? "انتخاب بیمه‌گر..." : "Select provider..."}
+                          className="w-full h-10 rtl:text-end"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">
+                          {isRtl ? "طرح بیمه" : "Insurance Plan"}
+                        </Label>
+                        <Combobox
+                          options={SUPPLEMENTARY_PLAN_OPTIONS}
+                          value={newInsHistPlan}
+                          onChange={(val) => setNewInsHistPlan(val)}
+                          placeholder={t("fields.selectSupplementaryPlan")}
+                          className="w-full h-10 rtl:text-end"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-end gap-4 pt-1">
+                      <div className="space-y-2 flex-1">
+                        <Label className="text-xs font-medium text-muted-foreground">{t("fields.insuranceHistoryNote")}</Label>
+                        <Input
+                          value={newInsHistNote}
+                          onChange={(e) => setNewInsHistNote(e.target.value)}
+                          placeholder={isRtl ? "مثال: شرکت یورواسلات پارس" : "e.g. Euroslot Pars Co."}
+                          className="h-10 text-sm"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        onClick={() => {
+                          const start = newInsHistStartDate.trim();
+                          const end = newInsHistEndDate.trim();
+                          if (!start || !end) {
+                            toast.error(isRtl ? "لطفاً بازه تاریخ (از تاریخ و تا تاریخ) را انتخاب کنید." : "Please select both start and end dates.");
+                            return;
+                          }
+                          if (!newInsHistProvider) {
+                            toast.error(isRtl ? "لطفاً بیمه‌گر را انتخاب کنید." : "Please select an insurance provider.");
+                            return;
+                          }
+                          const curList = (formData.insurance.insuranceHistory || []) as InsuranceHistoryRecord[];
+                          const nextRec: InsuranceHistoryRecord = {
+                            id: `ins_hist_${Date.now()}`,
+                            startDate: start,
+                            endDate: end,
+                            year: start.split(/[/-]/)[0] || undefined,
+                            provider: newInsHistProvider,
+                            plan: newInsHistPlan || "none",
+                            note: newInsHistNote.trim() || undefined,
+                          };
+                          const updated = [nextRec, ...curList];
+                          setFormData({
+                            ...formData,
+                            insurance: {
+                              ...formData.insurance,
+                              insuranceHistory: updated,
+                            },
+                          });
+                          setNewInsHistStartDate("");
+                          setNewInsHistEndDate("");
+                          setNewInsHistNote("");
+                          toast.success(t("fields.insuranceYearAdded"));
+                        }}
+                        className="rounded-xl text-xs sm:text-sm font-semibold h-10 px-6 gap-1.5 shrink-0"
+                      >
+                        <Plus className="size-4" />
+                        <span>{t("fields.addInsuranceYear")}</span>
+                      </Button>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="rtl:text-end block font-medium text-muted-foreground">{t("fields.supplementaryPlan")}</Label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                      {[
-                        { id: "golden", label: t("fields.planGolden"), desc: t("fields.planGoldenDesc"), color: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400" },
-                        { id: "silver", label: t("fields.planSilver"), desc: t("fields.planSilverDesc"), color: "border-slate-400/40 bg-slate-400/10 text-slate-700 dark:text-slate-300" },
-                        { id: "special", label: t("fields.planSpecial"), desc: t("fields.planSpecialDesc"), color: "border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-400" },
-                        { id: "none", label: t("fields.planNone"), desc: t("fields.planNoneDesc"), color: "border-muted bg-muted/20 text-muted-foreground" },
-                      ].map((plan) => {
-                        const isSelected = (formData.insurance.supplementaryPlan || "none") === plan.id;
-                        return (
-                          <button
-                            key={plan.id}
-                            type="button"
-                            onClick={() => handleChange("insurance", "supplementaryPlan", plan.id)}
-                            className={cn(
-                              "p-4 rounded-2xl border text-start flex flex-col gap-1 transition-all cursor-pointer relative",
-                              isSelected
-                                ? `${plan.color} ring-2 ring-primary shadow-xs`
-                                : "bg-muted/20 border-border/60 hover:bg-muted/50 text-foreground"
-                            )}
-                          >
-                            <div className="flex items-center justify-between w-full">
-                              <span className="font-bold text-sm">{plan.label}</span>
-                              {isSelected && <Check className="size-4 text-primary" />}
-                            </div>
-                            <span className="text-[11px] text-muted-foreground leading-tight">{plan.desc}</span>
-                          </button>
-                        );
-                      })}
+                  <div className="space-y-3 pt-1">
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-xs sm:text-sm font-bold text-foreground">{t("fields.insuranceHistory")}</h5>
+                      <Badge variant="outline" className="fa-num text-xs font-semibold border-primary/30 text-primary">
+                        {isRtl
+                          ? `${(formData.insurance.insuranceHistory || []).length} سابقه ثبت‌شده`
+                          : `${(formData.insurance.insuranceHistory || []).length} records`}
+                      </Badge>
                     </div>
+                    {(!formData.insurance.insuranceHistory || formData.insurance.insuranceHistory.length === 0) ? (
+                      <div className="py-8 text-center text-muted-foreground text-xs rounded-2xl border border-dashed border-border/70 bg-muted/20">
+                        {isRtl ? "سابقه بیمه‌ای ثبت نشده است." : "No insurance history records yet."}
+                      </div>
+                    ) : (
+                      <div className="border border-border/60 rounded-2xl overflow-hidden bg-card">
+                        <Table className="text-xs">
+                          <TableHeader className="bg-muted/40">
+                            <TableRow className="hover:bg-transparent">
+                              <TableHead className="w-12 text-center font-semibold">{t("fields.rowNumber")}</TableHead>
+                              <TableHead className="text-start font-semibold">{isRtl ? "بازه تاریخ" : "Date Range"}</TableHead>
+                              <TableHead className="text-start font-semibold">{isRtl ? "بیمه‌گر" : "Provider"}</TableHead>
+                              <TableHead className="text-center font-semibold">{isRtl ? "طرح" : "Plan"}</TableHead>
+                              <TableHead className="text-center font-semibold">{isRtl ? "سند فرانشیز" : "Franchise Doc"}</TableHead>
+                              <TableHead className="w-16 text-center font-semibold">{t("fields.actions")}</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {(formData.insurance.insuranceHistory || []).map((rec, idx) => {
+                              const providerOption = INSURANCE_PROVIDER_OPTIONS.find((o) => o.value === rec.provider);
+                              const providerLabel = providerOption ? providerOption.label : (rec.provider || "-");
+                              const planKey = rec.plan || "none";
+                              const planLabel =
+                                planKey === "golden"
+                                  ? t("fields.planGolden")
+                                  : planKey === "silver"
+                                  ? t("fields.planSilver")
+                                  : planKey === "special"
+                                  ? t("fields.planSpecial")
+                                  : t("fields.planNone");
+                              const planBadgeCls =
+                                planKey === "golden"
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30"
+                                  : planKey === "silver"
+                                  ? "bg-slate-400/15 text-slate-700 dark:text-slate-300 border-slate-400/30"
+                                  : planKey === "special"
+                                  ? "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30"
+                                  : "bg-muted text-muted-foreground border-border/60";
+                              const dateRangeText =
+                                rec.startDate || rec.endDate
+                                  ? `${rec.startDate || "..."} — ${rec.endDate || "..."}`
+                                  : rec.year
+                                  ? (isRtl ? `سال ${rec.year}${rec.months ? ` (${rec.months} ماه)` : ""}` : `${rec.year}${rec.months ? ` (${rec.months}m)` : ""}`)
+                                  : "-";
+
+                              return (
+                                <TableRow key={rec.id || `${rec.year}_${idx}`} className="hover:bg-muted/30">
+                                  <TableCell className="text-center fa-num font-mono text-muted-foreground">
+                                    {idx + 1}
+                                  </TableCell>
+                                  <TableCell className="text-start font-medium text-foreground fa-num">
+                                    <div className="flex flex-col gap-0.5">
+                                      <span dir="ltr" className="w-fit font-mono text-[11px] sm:text-xs">{dateRangeText}</span>
+                                      {rec.note && (
+                                        <span className="text-[11px] text-muted-foreground truncate max-w-[200px]">{rec.note}</span>
+                                      )}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="text-start font-medium text-foreground">
+                                    {providerLabel}
+                                  </TableCell>
+                                  <TableCell className="text-center">
+                                    <Badge variant="outline" className={cn("text-[11px] font-semibold", planBadgeCls)}>
+                                      {planLabel}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="text-center">
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setFranchiseDialogPlan(planKey)}
+                                      className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 border-primary/30 text-primary hover:bg-primary/10"
+                                    >
+                                      <FileText className="size-3.5" />
+                                      <span>{isRtl ? "مشاهده فرانشیز" : "View Franchise"}</span>
+                                    </Button>
+                                  </TableCell>
+                                  <TableCell className="text-center">
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        const updated = (formData.insurance.insuranceHistory || []).filter(
+                                          (item, i) => (item.id && rec.id ? item.id !== rec.id : i !== idx)
+                                        );
+                                        setFormData({
+                                          ...formData,
+                                          insurance: {
+                                            ...formData.insurance,
+                                            insuranceHistory: updated,
+                                          },
+                                        });
+                                        toast.success(t("fields.insuranceYearDeleted"));
+                                      }}
+                                      className="size-7 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                                    >
+                                      <Trash className="size-3.5" />
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
                   </div>
+
+                  <Dialog open={franchiseDialogPlan !== null} onOpenChange={(open) => !open && setFranchiseDialogPlan(null)}>
+                    <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+                          <ShieldCheck className="size-5 text-primary" />
+                          <span>
+                            {isRtl
+                              ? "جدول پوشش‌ها و فرانشیز بیمه درمان تکمیلی"
+                              : "Supplementary Insurance Coverage & Franchise Document"}
+                          </span>
+                        </DialogTitle>
+                        <DialogDescription>
+                          {isRtl
+                            ? "سقف تعهدات سالیانه و درصد فرانشیز طرح انتخاب‌شده در جدول زیر هایلایت شده است."
+                            : "Annual coverage limits and franchise percentages with your selected plan highlighted below."}
+                        </DialogDescription>
+                      </DialogHeader>
+                      <InsuranceCoverageTable
+                        isRtl={isRtl}
+                        selectedPlan={franchiseDialogPlan || undefined}
+                        compact
+                      />
+                    </DialogContent>
+                  </Dialog>
                 </div>
               ) : fieldKey === 'shebaNumber' ? (
                 <div className="space-y-6 max-w-lg">
@@ -4568,36 +5548,37 @@ export function ProfilePage({
                   </div>
                 </div>
               ) : (fieldKey === 'dependents' || fieldKey === 'dependentsCount') ? (
-                <div className="space-y-6 max-w-3xl">
+                <div className="space-y-6 max-w-4xl">
                   {/* Add Dependent Input Form */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-muted/20 border border-border/60 space-y-4">
-                    <h5 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-2">
-                      <Plus className="size-4 text-primary" />
-                      <span>{t("fields.newDependentTitle")}</span>
-                    </h5>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t("fields.dependentFullName")} *</Label>
+                  <div className="p-5 sm:p-6 rounded-2xl bg-muted/20 border border-border/60 space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/40">
+                      <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
+                        <Plus className="size-4 text-primary" />
+                        <span>{t("fields.newDependentTitle")}</span>
+                      </h5>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">{t("fields.dependentFullName")} *</Label>
                         <Input
                           value={newDepFullName}
                           onChange={(e) => setNewDepFullName(e.target.value)}
                           placeholder={t("fields.fullNamePlaceholder")}
-                          className="h-10 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-sm focus-visible:ring-0 focus-visible:border-primary shadow-none"
+                          className="h-10 text-sm"
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t("fields.relationship")} *</Label>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">{t("fields.relationship")} *</Label>
                         <Combobox
                           options={relationshipOptions}
                           value={newDepRelationship}
                           onChange={(val) => setNewDepRelationship(val)}
                           placeholder={t("fields.selectRelationship")}
-                          variant="underline"
                           className="w-full h-10 rtl:text-end"
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t("fields.nationalId")}</Label>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">{t("fields.nationalId")}</Label>
                         <Input
                           value={newDepNationalId}
                           maxLength={10}
@@ -4607,17 +5588,16 @@ export function ProfilePage({
                           }}
                           placeholder={t("fields.nationalIdPlaceholder")}
                           dir="ltr"
-                          className="h-10 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 font-mono text-sm focus-visible:ring-0 focus-visible:border-primary shadow-none"
+                          className="h-10 font-mono text-sm"
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs text-muted-foreground">{t("fields.birthDate")}</Label>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium text-muted-foreground">{t("fields.birthDate")}</Label>
                         <DatePicker
                           value={parseDateString(newDepBirthDate)}
                           onChange={(date) => setNewDepBirthDate(formatDateToString(date))}
                           isJalali={locale === 'fa'}
                           placeholder={t("fields.selectBirthDate")}
-                          variant="underline"
                           className="w-full h-10"
                         />
                       </div>
@@ -4652,7 +5632,7 @@ export function ProfilePage({
                           setNewDepBirthDate("");
                           toast.success(t("fields.dependentAddedSuccess"));
                         }}
-                        className="rounded-xl text-xs sm:text-sm font-semibold h-10 px-5 gap-1.5"
+                        className="rounded-xl text-xs sm:text-sm font-semibold h-10 px-6 gap-1.5"
                       >
                         <Plus className="size-4" />
                         <span>{t("fields.addDependentSubmit")}</span>
@@ -4748,16 +5728,39 @@ export function ProfilePage({
                 <div className="space-y-6 max-w-lg">
                   <div className="space-y-2">
                     <Label className="rtl:text-end block font-medium text-muted-foreground">{title}</Label>
-                    {fieldKey === 'validUntil' ? (
-                      <DatePicker
-                        value={parseDateString(formData.insurance.validUntil)}
-                        onChange={(date) => handleChange("insurance", "validUntil", formatDateToString(date))}
-                        isJalali={locale === 'fa'}
-                        placeholder={t("fields.selectValidUntil")}
-                        variant="underline"
-                        className="w-full"
-                      />
-                    ) : fieldKey === 'insuranceCode' ? (
+                    {fieldKey === 'validUntil' ? (() => {
+                      const { start, end } = parseDateRange(formData.insurance.validUntil);
+                      return (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-muted-foreground">{isRtl ? "از تاریخ" : "From Date"}</Label>
+                            <DatePicker
+                              value={parseDateString(start)}
+                              onChange={(date) =>
+                                handleChange("insurance", "validUntil", formatDateRangeString(formatDateToString(date), end))
+                              }
+                              isJalali={locale === 'fa'}
+                              placeholder={isRtl ? "تاریخ شروع..." : "Start date..."}
+                              variant="underline"
+                              className="w-full"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-muted-foreground">{isRtl ? "تا تاریخ" : "To Date"}</Label>
+                            <DatePicker
+                              value={parseDateString(end)}
+                              onChange={(date) =>
+                                handleChange("insurance", "validUntil", formatDateRangeString(start, formatDateToString(date)))
+                              }
+                              isJalali={locale === 'fa'}
+                              placeholder={isRtl ? "تاریخ پایان..." : "End date..."}
+                              variant="underline"
+                              className="w-full"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })() : fieldKey === 'insuranceCode' ? (
                       <div className="relative">
                         <Input 
                           value={value} 
@@ -4772,6 +5775,28 @@ export function ProfilePage({
                         />
                         <KeyRound className="size-5 text-muted-foreground absolute top-1/2 -translate-y-1/2 rtl:start-2 ltr:end-2 pointer-events-none" />
                       </div>
+                    ) : fieldKey === 'type' ? (
+                      <Combobox
+                        options={[
+                          { value: "social", label: isRtl ? "بیمه تأمین اجتماعی (پایه)" : "Social Security (Basic)" },
+                          { value: "complementary", label: isRtl ? "بیمه پایه + تکمیلی" : "Basic + Supplementary" },
+                          { value: "none", label: isRtl ? "بدون بیمه" : "None" },
+                        ]}
+                        value={value}
+                        onChange={(val) => handleChange("insurance", "type", val)}
+                        variant="underline"
+                        className="w-full"
+                      />
+                    ) : fieldKey === 'bankAccountNumber' ? (
+                      <Input
+                        value={value}
+                        inputMode="numeric"
+                        dir="ltr"
+                        onChange={(e) => handleChange("insurance", fieldKey, e.target.value)}
+                        placeholder="883-888-3502687-1"
+                        className="h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-lg font-mono text-left ltr focus-visible:ring-0 focus-visible:border-primary shadow-none"
+                        autoFocus
+                      />
                     ) : (
                       <Input 
                         value={value} 
@@ -4792,6 +5817,76 @@ export function ProfilePage({
                 </Button>
               </div>
             </div>
+
+            {fieldKey === "supplementaryPlan" && (
+              <div className="segmented-list w-full">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setIsCoverageTableOpen((prev) => !prev)}
+                  aria-expanded={isCoverageTableOpen}
+                  className={cn(
+                    "segmented-item no-hover-bg group relative flex items-center justify-between gap-3.5 p-4 sm:p-5 w-full h-auto whitespace-normal outline-none cursor-pointer text-start select-none border border-border/60 hover:bg-accent/40",
+                    getSegmentedAccordionHeaderClass(isCoverageTableOpen, {
+                      isTopRounded: true,
+                      fullCapsuleWhenClosed: true,
+                    })
+                  )}
+                >
+                  <div className="relative z-10 flex items-center gap-3 min-w-0">
+                    <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <ShieldCheck className="size-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-base font-bold text-foreground">
+                          {isRtl
+                            ? "جدول پوشش‌ها و فرانشیز بیمه درمان تکمیلی"
+                            : "Supplementary Health Insurance Coverage & Franchise Table"}
+                        </h3>
+                        <Badge
+                          variant="outline"
+                          className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border-primary/30 text-primary bg-primary/5 fa-num shrink-0"
+                        >
+                          {isRtl ? "دوره ۱۴۰۵-۱۴۰۶" : "1405–1406"}
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                        {isRtl
+                          ? "جهت نمایش و اطلاع از سقف تعهدات سالیانه، درصد فرانشیز و مبالغ پرداختی طرح‌های سال ۱۴۰۵-۱۴۰۶"
+                          : "Informational reference for annual coverage limits, franchise percentages, and plan contributions for 1405–1406"}
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      "relative z-10 size-5 text-muted-foreground shrink-0 transition-transform duration-300 ease-out",
+                      isCoverageTableOpen && "rotate-180"
+                    )}
+                  />
+                </Button>
+
+                <AnimatePresence initial={false}>
+                  {isCoverageTableOpen && (
+                    <motion.div
+                      initial={segmentedAccordionMotion.initial}
+                      animate={segmentedAccordionMotion.animate}
+                      exit={segmentedAccordionMotion.exit}
+                      className="overflow-hidden flex flex-col gap-[2px] rounded-b-[32px]"
+                    >
+                      <div className="segmented-item no-hover-bg border border-border/60 overflow-hidden">
+                        <InsuranceCoverageTable
+                          isRtl={isRtl}
+                          selectedPlan={formData.insurance.supplementaryPlan}
+                          compact
+                          embedded
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         </div>
       );
@@ -4822,175 +5917,283 @@ export function ProfilePage({
     const dependentsList = formData.insurance.dependents || [];
     const dependentsCountValue = dependentsList.length > 0 ? dependentsList.length : (formData.insurance.dependentsCount ?? 0);
 
+    const renderInsRow = (opts: {
+      fieldKey: string;
+      pendingKeys: string[];
+      icon: React.ReactNode;
+      label: string;
+      valueNode: React.ReactNode;
+      pendingValueNode?: React.ReactNode;
+    }) => {
+      const isRowPending = isFieldPending(...opts.pendingKeys);
+      return (
+        <div
+          key={opts.fieldKey}
+          className={cn(
+            "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] transition-opacity",
+            isRowPending
+              ? "opacity-60 bg-muted/20 cursor-not-allowed"
+              : "cursor-pointer group"
+          )}
+          onClick={() => {
+            if (isRowPending) {
+              notifyPendingLocked();
+              return;
+            }
+            setEditingField(opts.fieldKey);
+          }}
+        >
+          {!isRowPending && (
+            <span
+              className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
+          <div className="flex items-center gap-4 w-1/3 min-w-0">
+            {opts.icon}
+            <span className="text-sm font-medium text-foreground truncate">{opts.label}</span>
+          </div>
+          <div className="flex items-center justify-between w-2/3 min-w-0 gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1 px-2">
+              <div className="min-w-0 truncate">{opts.valueNode}</div>
+              {isRowPending && opts.pendingValueNode && (
+                <span className="text-[11px] text-amber-700 dark:text-amber-300/90 truncate hidden md:inline">
+                  ({isRtl ? "درخواستی:" : "Requested:"} {opts.pendingValueNode})
+                </span>
+              )}
+              {isRowPending && renderPendingTag()}
+            </div>
+            <ChevronRight
+              className={cn(
+                "size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity",
+                isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100"
+              )}
+            />
+          </div>
+        </div>
+      );
+    };
+
+    const formatInsTypeLabel = (rawType?: string) =>
+      rawType === "social"
+        ? isRtl ? "بیمه تأمین اجتماعی (پایه)" : "Social Security (Basic)"
+        : rawType === "complementary"
+        ? isRtl ? "بیمه پایه + تکمیلی" : "Basic + Supplementary"
+        : rawType === "none"
+        ? isRtl ? "بدون بیمه" : "None"
+        : rawType || t("notSet");
+
+    const formatSuppPlanLabel = (rawPlan?: string) =>
+      rawPlan === "golden"
+        ? t("fields.planGolden")
+        : rawPlan === "silver"
+        ? t("fields.planSilver")
+        : rawPlan === "special"
+        ? t("fields.planSpecial")
+        : rawPlan === "none"
+        ? t("fields.planNone")
+        : rawPlan || "";
+
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("tabs.insurance")}</h2>
         
         <div className="segmented-list mb-10">
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('provider')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Shield className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.corporateInsurance")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 font-medium text-foreground">{formData.insurance.provider || t("fields.taminEjtemaei")}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderInsRow({
+            fieldKey: "type",
+            pendingKeys: ["insuranceType"],
+            icon: <Activity className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.type"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {formatInsTypeLabel(formData.insurance.type)}
+              </span>
+            ),
+            pendingValueNode: pendingFieldsMap.insuranceType !== undefined ? formatInsTypeLabel(String(pendingFieldsMap.insuranceType)) : undefined,
+          })}
 
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('type')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Activity className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.type")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {formData.insurance.type === "social" ? (isRtl ? "بیمه تأمین اجتماعی (پایه)" : "Social Security (Basic)") :
-                   formData.insurance.type === "complementary" ? (isRtl ? "بیمه پایه + تکمیلی" : "Basic + Supplementary") :
-                   formData.insurance.type === "none" ? (isRtl ? "بدون بیمه" : "None") :
-                   formData.insurance.type || t("notSet")}
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderInsRow({
+            fieldKey: "insuranceCode",
+            pendingKeys: ["insuranceCode"],
+            icon: <KeyRound className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.insuranceCode"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate ltr font-mono">
+                {formData.insurance.insuranceCode || t("notSet")}
+              </span>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.insuranceCode !== undefined ? (
+                <span dir="ltr" className="font-mono">{String(pendingFieldsMap.insuranceCode)}</span>
+              ) : undefined,
+          })}
 
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('insuranceCode')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <KeyRound className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.insuranceCode")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono">{formData.insurance.insuranceCode || t("notSet")}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+          {renderInsRow({
+            fieldKey: "validUntil",
+            pendingKeys: ["insuranceValidUntil"],
+            icon: <Calendar className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.validUntil"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate ltr fa-num">
+                {formData.insurance.validUntil || t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingFieldsMap.insuranceValidUntil !== undefined ? String(pendingFieldsMap.insuranceValidUntil) : undefined,
+          })}
 
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('validUntil')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Calendar className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.validUntil")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 ltr fa-num">{formData.insurance.validUntil || t("notSet")}</span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Supplementary Plan - SOS */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('supplementaryPlan')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <ShieldAlert className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.supplementaryInsurance")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <div className="flex items-center gap-2 px-2">
-                  <Badge variant="outline" className="text-xs font-semibold border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10">
-                    {t("fields.sosInsurance")}
-                  </Badge>
-                  {planBadge}
-                </div>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Unified Dependents Information & Count */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('dependents')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <Users className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.dependents")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <div className="text-sm text-muted-foreground text-start truncate px-2 flex items-center gap-2 min-w-0">
-                  {dependentsList.length > 0 ? (
-                    <>
-                      <Badge variant="outline" className="fa-num text-xs font-semibold shrink-0 border-primary/30 text-primary">
-                        {dependentsList.length} {t("fields.persons")}
+          {renderInsRow({
+            fieldKey: "insuranceHistory",
+            pendingKeys: ["insuranceHistory"],
+            icon: <Clock className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.insuranceHistory"),
+            valueNode: (() => {
+              const hist = formData.insurance.insuranceHistory || [];
+              if (hist.length === 0) {
+                return <span className="text-sm text-muted-foreground">{t("notSet")}</span>;
+              }
+              return (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {hist.map((h, idx) => {
+                    const rangeLabel =
+                      h.startDate || h.endDate
+                        ? `${h.startDate || "..."} - ${h.endDate || "..."}`
+                        : h.year
+                        ? (isRtl ? `سال ${h.year}` : h.year)
+                        : "-";
+                    const provObj = INSURANCE_PROVIDER_OPTIONS.find((o) => o.value === h.provider);
+                    return (
+                      <Badge
+                        key={h.id || `${h.year}_${idx}`}
+                        variant="outline"
+                        className="fa-num text-[11px] font-semibold border-primary/30 text-primary bg-primary/5"
+                      >
+                        {rangeLabel}
+                        {provObj ? ` · ${provObj.label.split(" (")[0]}` : ""}
                       </Badge>
-                      <span className="truncate">
-                        {dependentsList
-                          .map(d => `${d.fullName || t("fields.dependentPerson")} (${t(`fields.${normalizeRelationship(d.relationship)}`)})`)
-                          .filter(Boolean)
-                          .join(locale === 'fa' ? "، " : ", ")}
-                      </span>
-                    </>
-                  ) : dependentsCountValue > 0 ? (
-                    <span className="fa-num font-medium">
-                      {dependentsCountValue} {t("fields.persons")}
-                    </span>
-                  ) : (
-                    <span>{t("notSet")}</span>
-                  )}
+                    );
+                  })}
                 </div>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+              );
+            })(),
+            pendingValueNode: Array.isArray(pendingFieldsMap.insuranceHistory) ? (
+              <span className="fa-num">
+                {pendingFieldsMap.insuranceHistory.map((h: any) => (isRtl ? `سال ${h.year}` : h.year)).join(isRtl ? "، " : ", ")}
+              </span>
+            ) : undefined,
+          })}
 
-          {/* Sheba Number */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('shebaNumber')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <CreditCard className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.shebaNumber")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <div className="flex items-center gap-2 truncate px-2">
-                  <span className="text-sm text-muted-foreground text-start font-mono" dir="ltr">
-                    {formData.insurance.shebaNumber ? formatSheba(formData.insurance.shebaNumber) : t("notSet")}
+          {renderInsRow({
+            fieldKey: "supplementaryPlan",
+            pendingKeys: ["supplementaryPlan", "supplementaryProvider"],
+            icon: <ShieldAlert className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.supplementaryInsurance"),
+            valueNode: (
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs font-semibold border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10">
+                  {t("fields.sosInsurance")}
+                </Badge>
+                {planBadge}
+              </div>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.supplementaryPlan !== undefined
+                ? formatSuppPlanLabel(String(pendingFieldsMap.supplementaryPlan))
+                : pendingFieldsMap.supplementaryProvider !== undefined
+                ? String(pendingFieldsMap.supplementaryProvider)
+                : undefined,
+          })}
+
+          {renderInsRow({
+            fieldKey: "dependents",
+            pendingKeys: ["dependents"],
+            icon: <Users className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.dependents"),
+            valueNode: (
+              <div className="text-sm text-muted-foreground text-start truncate flex items-center gap-2 min-w-0">
+                {dependentsList.length > 0 ? (
+                  <>
+                    <Badge variant="outline" className="fa-num text-xs font-semibold shrink-0 border-primary/30 text-primary">
+                      {dependentsList.length} {t("fields.persons")}
+                    </Badge>
+                    <span className="truncate">
+                      {dependentsList
+                        .map(d => `${d.fullName || t("fields.dependentPerson")} (${t(`fields.${normalizeRelationship(d.relationship)}`)})`)
+                        .filter(Boolean)
+                        .join(locale === 'fa' ? "، " : ", ")}
+                    </span>
+                  </>
+                ) : dependentsCountValue > 0 ? (
+                  <span className="fa-num font-medium">
+                    {dependentsCountValue} {t("fields.persons")}
                   </span>
-                  {shebaStatus.isValid && (
-                    <span className="size-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0" title={t("fields.shebaValid")}>
-                      <CheckCircle2 className="size-3" />
-                    </span>
-                  )}
-                </div>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
-
-          {/* Bank Account Number */}
-          <div 
-            className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none h-[72px] cursor-pointer group"
-            onClick={() => setEditingField('bankAccountNumber')}
-          >
-             <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-             <div className="flex items-center gap-4 w-1/3">
-                <CreditCard className="size-5 text-muted-foreground shrink-0" />
-                <span className="text-sm font-medium text-foreground">{t("fields.bankAccountNumber")}</span>
-             </div>
-             <div className="flex items-center justify-between w-2/3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2 ltr font-mono" dir="ltr">
-                  {formData.insurance.bankAccountNumber || formData.insurance.accountNumber || t("notSet")}
+                ) : (
+                  <span>{t("notSet")}</span>
+                )}
+              </div>
+            ),
+            pendingValueNode:
+              Array.isArray(pendingFieldsMap.dependents) ? (
+                <span className="fa-num">
+                  {pendingFieldsMap.dependents.length} {t("fields.persons")}
                 </span>
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-             </div>
-          </div>
+              ) : undefined,
+          })}
+
+          {renderInsRow({
+            fieldKey: "bankName",
+            pendingKeys: ["bankName"],
+            icon: <Building2 className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.bankName"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate">
+                {formData.insurance.bankName
+                  ? resolveBankNameLabel(formData.insurance.bankName, locale)
+                  : detectedShebaBank
+                    ? (isRtl ? detectedShebaBank.nameFa : detectedShebaBank.nameEn)
+                    : t("notSet")}
+              </span>
+            ),
+            pendingValueNode: pendingFieldsMap.bankName !== undefined ? resolveBankNameLabel(String(pendingFieldsMap.bankName), locale) : undefined,
+          })}
+
+          {renderInsRow({
+            fieldKey: "shebaNumber",
+            pendingKeys: ["shebaNumber"],
+            icon: <CreditCard className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.shebaNumber"),
+            valueNode: (
+              <div className="flex items-center gap-2 truncate">
+                <span className="text-sm text-muted-foreground text-start font-mono" dir="ltr">
+                  {formData.insurance.shebaNumber ? formatSheba(formData.insurance.shebaNumber) : t("notSet")}
+                </span>
+                {shebaStatus.isValid && (
+                  <span className="size-4 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0" title={t("fields.shebaValid")}>
+                    <CheckCircle2 className="size-3" />
+                  </span>
+                )}
+              </div>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.shebaNumber !== undefined ? (
+                <span dir="ltr" className="font-mono">{formatSheba(String(pendingFieldsMap.shebaNumber))}</span>
+              ) : undefined,
+          })}
+
+          {renderInsRow({
+            fieldKey: "bankAccountNumber",
+            pendingKeys: ["bankAccountNumber"],
+            icon: <CreditCard className="size-5 text-muted-foreground shrink-0" />,
+            label: t("fields.bankAccountNumber"),
+            valueNode: (
+              <span className="text-sm text-muted-foreground text-start truncate ltr font-mono" dir="ltr">
+                {formData.insurance.bankAccountNumber || formData.insurance.accountNumber || t("notSet")}
+              </span>
+            ),
+            pendingValueNode:
+              pendingFieldsMap.bankAccountNumber !== undefined ? (
+                <span dir="ltr" className="font-mono">{String(pendingFieldsMap.bankAccountNumber)}</span>
+              ) : undefined,
+          })}
         </div>
       </div>
     );
@@ -5010,12 +6213,35 @@ export function ProfilePage({
         : [];
 
     const openEditEducationRecord = (rec: EducationRecord) => {
-      const isKnownField = STUDY_FIELD_DEFINITIONS.some(f => f.key === rec.fieldOfStudy);
+      const isKnownField = STUDY_FIELD_DEFINITIONS.some(
+        (f) => f.key === rec.fieldOfStudy || f.labelFa === rec.fieldOfStudy || f.labelEn === rec.fieldOfStudy
+      );
       setIsManualFieldOfStudy(!isKnownField && Boolean(rec.fieldOfStudy));
-      const isKnownUni = UNIVERSITY_DEFINITIONS.some(u => u.key === rec.university);
+      const isKnownUni = UNIVERSITY_DEFINITIONS.some(
+        (u) => u.key === rec.university || u.labelFa === rec.university || u.labelEn === rec.university
+      );
       setIsManualUniversity(!isKnownUni && Boolean(rec.university));
       setActiveEducationRecord(rec);
       setEditingField(rec.id || "edu_primary");
+    };
+
+    const resolveEduComboValue = <T extends { key: string; labelFa: string; labelEn: string }>(
+      raw: string | undefined,
+      defs: T[],
+      aliases?: Record<string, string>
+    ): string => {
+      const clean = (raw || "").trim();
+      if (!clean) return "";
+      const lower = clean.toLowerCase();
+      const norm = aliases?.[lower] || lower;
+      const matched = defs.find(
+        (d) =>
+          d.key.toLowerCase() === norm ||
+          d.labelFa === clean ||
+          d.labelEn.toLowerCase() === lower
+      );
+      if (matched) return isFa ? matched.labelFa : matched.key;
+      return clean;
     };
 
     const handleAddNewDegree = () => {
@@ -5149,7 +6375,7 @@ export function ProfilePage({
             </h2>
           </div>
           
-          <div className="ps-0 sm:ps-14">
+          <div className="ps-0 sm:ps-14 space-y-4">
             <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
               <div className="space-y-6 max-w-lg">
                 
@@ -5160,7 +6386,7 @@ export function ProfilePage({
                   </Label>
                   <Combobox
                     options={getDegreeOptions(locale)}
-                    value={currentRecordState.degree}
+                    value={resolveEduComboValue(currentRecordState.degree, DEGREE_DEFINITIONS, { bachelors: "bachelor", masters: "master", phd: "doctorate" })}
                     onChange={(val) => setActiveEducationRecord({ ...currentRecordState, degree: val })}
                     placeholder={t("fields.selectDegree")}
                     variant="underline"
@@ -5193,7 +6419,7 @@ export function ProfilePage({
                   ) : (
                     <Combobox
                       options={getUniversityOptions(locale, t("fields.manualOption"))}
-                      value={currentRecordState.university}
+                      value={resolveEduComboValue(currentRecordState.university, UNIVERSITY_DEFINITIONS)}
                       onChange={(val) => {
                         if (val === "__manual__") {
                           setIsManualUniversity(true);
@@ -5234,7 +6460,7 @@ export function ProfilePage({
                   ) : (
                     <Combobox
                       options={getStudyFieldOptions(locale, t("fields.manualOption"))}
-                      value={currentRecordState.fieldOfStudy}
+                      value={resolveEduComboValue(currentRecordState.fieldOfStudy, STUDY_FIELD_DEFINITIONS)}
                       onChange={(val) => {
                         if (val === "__manual__") {
                           setIsManualFieldOfStudy(true);
@@ -5307,65 +6533,151 @@ export function ProfilePage({
       );
     }
 
+    const isEduRecordsPending = isFieldPending("educationRecords");
+    const isScalarEduPending = isFieldPending("educationDegree", "educationField", "university", "graduationYear");
+    const pendingEduRecordsArr: any[] =
+      isEduRecordsPending && Array.isArray(pendingFieldsMap.educationRecords) ? pendingFieldsMap.educationRecords : [];
+
+    const displayEduRecords: Array<EducationRecord & { _isPendingItem?: boolean; _pendingHint?: string }> = (() => {
+      if (isEduRecordsPending && pendingEduRecordsArr.length > 0) {
+        const merged = currentRecords.map((rec, idx) => {
+          const match = pendingEduRecordsArr[idx] || pendingEduRecordsArr.find((pr: any) => pr.id && pr.id === rec.id);
+          const modified = !match || JSON.stringify(match) !== JSON.stringify(rec);
+          return {
+            ...(match || rec),
+            _isPendingItem: modified,
+          };
+        });
+        pendingEduRecordsArr.forEach((pr: any, idx: number) => {
+          if (idx >= currentRecords.length && !merged.some((m) => m.id && m.id === pr.id)) {
+            merged.push({ ...pr, _isPendingItem: true });
+          }
+        });
+        return merged;
+      }
+      if (isScalarEduPending && currentRecords.length <= 1) {
+        const parts: string[] = [];
+        if (pendingFieldsMap.educationDegree !== undefined) {
+          parts.push(resolveDegreeLabel(String(pendingFieldsMap.educationDegree), locale));
+        }
+        if (pendingFieldsMap.educationField !== undefined) {
+          parts.push(resolveStudyFieldLabel(String(pendingFieldsMap.educationField), locale));
+        }
+        if (pendingFieldsMap.university !== undefined) {
+          parts.push(resolveUniversityLabel(String(pendingFieldsMap.university), locale));
+        }
+        if (pendingFieldsMap.graduationYear !== undefined) {
+          parts.push(String(pendingFieldsMap.graduationYear));
+        }
+        const hint = parts.filter(Boolean).join(" • ");
+        if (currentRecords.length === 0) {
+          return [
+            {
+              id: "edu_pending_new",
+              degree: String(pendingFieldsMap.educationDegree || ""),
+              fieldOfStudy: String(pendingFieldsMap.educationField || ""),
+              university: String(pendingFieldsMap.university || ""),
+              graduationYear: String(pendingFieldsMap.graduationYear || ""),
+              _isPendingItem: true,
+              _pendingHint: hint,
+            },
+          ];
+        }
+        return currentRecords.map((rec, idx) => ({
+          ...rec,
+          _isPendingItem: idx === currentRecords.length - 1,
+          _pendingHint: idx === currentRecords.length - 1 ? hint : undefined,
+        }));
+      }
+      if (isEduRecordsPending) {
+        return currentRecords.map((rec) => ({ ...rec, _isPendingItem: true }));
+      }
+      return currentRecords.map((rec) => ({ ...rec, _isPendingItem: false }));
+    })();
+
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("tabs.education")}</h2>
 
         {/* Segmented list */}
         <div className="segmented-list mb-10">
-          {currentRecords.map((rec) => (
-            <div
-              key={rec.id}
-              onClick={() => openEditEducationRecord(rec)}
-              className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
-            >
-              <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
-              
-              {/* Left / Title info */}
-              <div className="flex items-center gap-4 w-1/3 min-w-0">
-                <GraduationCap className="size-5 text-muted-foreground shrink-0" />
-                <div className="flex flex-col min-w-0">
-                  <span className="text-sm font-medium text-foreground truncate">
-                    {resolveDegreeLabel(rec.degree, locale) || t("fields.degree")}
-                  </span>
-                  {rec.fieldOfStudy && (
-                    <span className="text-xs text-muted-foreground truncate">
-                      {resolveStudyFieldLabel(rec.fieldOfStudy, locale)}
+          {displayEduRecords.map((rec) => {
+            const isRowPending = Boolean(rec._isPendingItem);
+            return (
+              <div
+                key={rec.id}
+                onClick={() => {
+                  if (isRowPending) {
+                    notifyPendingLocked();
+                    return;
+                  }
+                  openEditEducationRecord(rec);
+                }}
+                className={cn(
+                  "segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none group h-[72px] transition-opacity",
+                  isRowPending ? "opacity-60 bg-muted/20 cursor-not-allowed" : "cursor-pointer"
+                )}
+              >
+                {!isRowPending && (
+                  <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+                )}
+                
+                {/* Left / Title info */}
+                <div className="flex items-center gap-4 w-1/3 min-w-0">
+                  <GraduationCap className="size-5 text-muted-foreground shrink-0" />
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-sm font-medium text-foreground truncate">
+                      {resolveDegreeLabel(rec.degree, locale) || t("fields.degree")}
+                    </span>
+                    {rec.fieldOfStudy && (
+                      <span className="text-xs text-muted-foreground truncate">
+                        {resolveStudyFieldLabel(rec.fieldOfStudy, locale)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right / University & Date & Actions */}
+                <div className="flex items-center justify-end w-2/3 gap-3 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0 truncate px-2">
+                    <span className="text-sm text-muted-foreground text-start truncate">
+                      {resolveUniversityLabel(rec.university, locale) || t("notSet")}
+                    </span>
+                    {isRowPending && rec._pendingHint && (
+                      <span className="text-[11px] text-amber-700 dark:text-amber-300/90 truncate hidden md:inline">
+                        ({isRtl ? "درخواستی:" : "Requested:"} {rec._pendingHint})
+                      </span>
+                    )}
+                    {isRowPending && renderPendingTag()}
+                  </div>
+
+                  {rec.graduationYear && (
+                    <span className="text-xs text-muted-foreground font-mono fa-num shrink-0 px-2 py-0.5 rounded bg-muted/40 hidden sm:inline-block">
+                      {rec.graduationYear}
                     </span>
                   )}
+
+                  {!isRowPending && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteEducationRecord(rec.id || "");
+                      }}
+                      className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
+                      title={t("fields.deleteDegree")}
+                    >
+                      <Trash className="size-4" />
+                    </button>
+                  )}
+
+                  <ChevronRight className={cn("size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-opacity", isRowPending ? "opacity-30" : "opacity-0 group-hover:opacity-100")} />
                 </div>
               </div>
+            );
+          })}
 
-              {/* Right / University & Date & Actions */}
-              <div className="flex items-center justify-end w-2/3 gap-3">
-                <span className="text-sm text-muted-foreground text-start truncate px-2">
-                  {resolveUniversityLabel(rec.university, locale) || t("notSet")}
-                </span>
-
-                {rec.graduationYear && (
-                  <span className="text-xs text-muted-foreground font-mono fa-num shrink-0 px-2 py-0.5 rounded bg-muted/40 hidden sm:inline-block">
-                    {rec.graduationYear}
-                  </span>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteEducationRecord(rec.id || "");
-                  }}
-                  className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors z-10"
-                  title={t("fields.deleteDegree")}
-                >
-                  <Trash className="size-4" />
-                </button>
-
-                <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-            </div>
-          ))}
-
-          {currentRecords.length === 0 && (
+          {displayEduRecords.length === 0 && (
             <div className="segmented-item no-hover-bg shadow-none flex flex-col items-center justify-center py-8 px-4 text-center">
               <GraduationCap className="size-8 text-muted-foreground/60 mb-2" />
               <span className="text-sm text-muted-foreground">{t("fields.noEducationRecords")}</span>
@@ -5374,13 +6686,27 @@ export function ProfilePage({
 
           {/* Add Degree segmented-item */}
           <div
-            onClick={handleAddNewDegree}
-            className="relative outline-none segmented-item no-hover-bg shadow-none flex items-center justify-center px-4 sm:px-6 cursor-pointer group h-[72px] border-t border-border/40 hover:bg-muted/20 transition-colors"
+            onClick={() => {
+              if (isEduRecordsPending) {
+                notifyPendingLocked();
+                return;
+              }
+              handleAddNewDegree();
+            }}
+            className={cn(
+              "relative outline-none segmented-item no-hover-bg shadow-none flex items-center justify-center px-4 sm:px-6 group h-[72px] border-t border-border/40 transition-colors",
+              isEduRecordsPending
+                ? "opacity-60 bg-muted/20 cursor-not-allowed"
+                : "cursor-pointer hover:bg-muted/20"
+            )}
           >
-            <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+            {!isEduRecordsPending && (
+              <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
+            )}
             <div className="flex items-center gap-2 text-primary font-medium">
               <Plus className="size-5 shrink-0" />
               <span>{t("fields.addDegree")}</span>
+              {isEduRecordsPending && renderPendingTag()}
             </div>
           </div>
         </div>
@@ -5399,7 +6725,7 @@ export function ProfilePage({
             <h2 className="text-2xl sm:text-3xl font-normal text-foreground">{t("picture.title")}</h2>
           </div>
           
-          <div className="ps-0 sm:ps-14">
+          <div className="ps-0 sm:ps-14 space-y-4">
             <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm">
               {renderPictureEditor()}
             </div>
@@ -5409,7 +6735,7 @@ export function ProfilePage({
     }
 
     return (
-      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300">
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150">
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-8">{t("nav.settings")}</h2>
         
         <div className="segmented-list mb-10">
@@ -5449,6 +6775,29 @@ export function ProfilePage({
 
 
   const renderDocumentsView = () => {
+    const isDocsPending = isFieldPending("documents");
+    const pendingDocsArr: any[] = isDocsPending && Array.isArray(pendingFieldsMap.documents) ? pendingFieldsMap.documents : [];
+    const baseDocsArr: any[] = profile?.documents || formData?.documents || [];
+    const pendingCategories: DocumentCategory[] = (() => {
+      if (!isDocsPending) return [];
+      const cats: DocumentCategory[] = [];
+      const allCats: DocumentCategory[] = [
+        "national_card_front",
+        "national_card_back",
+        "birth_certificate",
+        "university_degree",
+        "other",
+      ];
+      allCats.forEach((cat) => {
+        const b = baseDocsArr.find((d) => d.category === cat);
+        const p = pendingDocsArr.find((d) => d.category === cat);
+        const bKey = b ? `${b.id || ""}:${b.fileName || ""}` : "";
+        const pKey = p ? `${p.id || ""}:${p.fileName || ""}` : "";
+        if (bKey !== pKey) cats.push(cat);
+      });
+      return cats.length > 0 ? cats : allCats;
+    })();
+
     return (
       <div
         className={cn(
@@ -5467,8 +6816,18 @@ export function ProfilePage({
           documents={formData?.documents || []}
           activeCategory={activeDocCategory}
           onActiveCategoryChange={setActiveDocCategory}
+          pendingCategories={pendingCategories}
+          pendingDocuments={pendingDocsArr}
           onChange={(newDocs) => {
-            setFormData((prev) => (prev ? { ...prev, documents: newDocs } : prev));
+            setFormData((prev) => {
+              if (!prev) return prev;
+              const next = { ...prev, documents: newDocs };
+              if (isAccountActive) {
+                setHasUnsavedDraft(true);
+                saveDraftToSession(next);
+              }
+              return next;
+            });
             if (typeof window !== "undefined") {
               try {
                 const stored = localStorage.getItem("esp_user_profile");
@@ -5529,7 +6888,7 @@ export function ProfilePage({
         {/* Sidebar Navigation */}
         <aside
           className={cn(
-            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none z-30 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-y-auto overflow-x-hidden border-none py-6",
+            "flex flex-col shrink-0 sticky top-[var(--header-height)] self-start max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] bg-panel/95 max-md:backdrop-blur-xl md:bg-transparent z-30 transition-[width,transform,opacity] duration-150 ease-out overflow-y-auto overflow-x-hidden border-none py-6",
             "absolute md:sticky start-0 top-0 md:top-[var(--header-height)]",
             sidebarOpen
               ? "w-64 translate-x-0 opacity-100 shadow-xl md:shadow-none"
@@ -5581,7 +6940,7 @@ export function ProfilePage({
 
                     {/* Smooth horizontal expansion label */}
                     <span className={cn(
-                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none",
+                      "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                       isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
                       sidebarOpen
                         ? "opacity-100 max-w-[170px] pe-3 ps-1"
@@ -5613,11 +6972,8 @@ export function ProfilePage({
 
         {/* Main Content Area */}
         <div className="flex-1 bg-transparent w-full relative z-10 p-3 sm:p-6 pb-28 min-h-0">
-          {isNavigating ? (
-            <ModuleContentSkeleton className="max-w-4xl mx-auto py-4" />
-          ) : (
-            <>
-              {/* Active Account Profile Change Submission Bar (Unlimited Requests -> Manager Approval) */}
+          <>
+            {/* Active Account Profile Change Submission Bar (Unlimited Requests -> Manager Approval) */}
           {isAccountActive && activeTab !== "settings" && activeTab !== "requests" && activeTab !== "organizational" && (
             <div className="max-w-4xl mx-auto mb-6 p-4 sm:p-5 rounded-3xl bg-card/90 backdrop-blur-md border border-border/70 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in duration-150">
               <div className="flex items-center gap-3.5">
@@ -5720,8 +7076,7 @@ export function ProfilePage({
             activeTab === "education" ? renderEducationView() :
             activeTab === "settings" ? renderSettingsView() :
             null}
-            </>
-          )}
+          </>
 
           {/* Modal Dialog for Submitting Profile Edit Request */}
           <Dialog open={isSubmitEditModalOpen} onOpenChange={setIsSubmitEditModalOpen}>
@@ -5748,29 +7103,66 @@ export function ProfilePage({
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "واحد سازمانی:" : "Department:"}</span>
-                  <span className="font-semibold text-foreground">
-                    {formData?.organizational?.department || user?.department || "-"}
-                  </span>
+                  <span className="text-muted-foreground">{isRtl ? "تعداد فیلدهای تغییر یافته:" : "Changed Fields:"}</span>
+                  <Badge variant="outline" className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25 fa-num">
+                    {profileEditDiff.changedFields.length} {isRtl ? "مورد" : "items"}
+                  </Badge>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "سمت / عنوان شغلی:" : "Job Title:"}</span>
-                  <span className="font-semibold text-foreground">
-                    {formData?.organizational?.role || user?.jobTitle || "-"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "شماره همراه:" : "Phone:"}</span>
-                  <span className="font-mono text-foreground" dir="ltr">
-                    {formData?.personal?.phone || user?.phone || "-"}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{isRtl ? "کد ملی:" : "National ID:"}</span>
-                  <span className="font-mono text-foreground" dir="ltr">
-                    {formData?.personal?.nationalId || user?.nationalId || "-"}
-                  </span>
-                </div>
+                {profileEditDiff.changedFields.length > 0 ? (
+                  <div className="pt-2 border-t border-border/40 flex flex-wrap gap-1.5">
+                    {profileEditDiff.changedFields.map((key) => {
+                      const labelMap: Record<string, string> = {
+                        firstNameFa: isRtl ? "نام (فارسی)" : "First Name (FA)",
+                        lastNameFa: isRtl ? "نام خانوادگی (فارسی)" : "Last Name (FA)",
+                        firstName: isRtl ? "نام (انگلیسی)" : "First Name (EN)",
+                        lastName: isRtl ? "نام خانوادگی (انگلیسی)" : "Last Name (EN)",
+                        fatherNameFa: isRtl ? "نام پدر (فارسی)" : "Father Name (FA)",
+                        fatherNameEn: isRtl ? "نام پدر (انگلیسی)" : "Father Name (EN)",
+                        nationalId: isRtl ? "کد ملی" : "National ID",
+                        phone: isRtl ? "شماره همراه" : "Phone",
+                        birthDate: isRtl ? "تاریخ تولد" : "Birth Date",
+                        birthPlaceFa: isRtl ? "محل تولد (فارسی)" : "Birth Place (FA)",
+                        birthPlaceEn: isRtl ? "محل تولد (انگلیسی)" : "Birth Place (EN)",
+                        gender: isRtl ? "جنسیت" : "Gender",
+                        militaryStatus: isRtl ? "وضعیت نظام وظیفه" : "Military Status",
+                        maritalStatus: isRtl ? "وضعیت تأهل" : "Marital Status",
+                        childrenCount: isRtl ? "تعداد فرزندان" : "Children Count",
+                        educationDegree: isRtl ? "مقطع تحصیلی" : "Degree",
+                        educationField: isRtl ? "رشته تحصیلی" : "Field of Study",
+                        university: isRtl ? "دانشگاه" : "University",
+                        graduationYear: isRtl ? "سال فارغ‌التحصیلی" : "Graduation Year",
+                        educationRecords: isRtl ? "سوابق تحصیلی" : "Education Records",
+                        insuranceProvider: isRtl ? "بیمه پایه" : "Insurance Provider",
+                        insuranceType: isRtl ? "نوع بیمه" : "Insurance Type",
+                        insuranceCode: isRtl ? "کد بیمه" : "Insurance Code",
+                        insuranceValidUntil: isRtl ? "اعتبار بیمه" : "Insurance Valid Until",
+                        supplementaryProvider: isRtl ? "شرکت بیمه تکمیلی" : "Supplementary Provider",
+                        supplementaryPlan: isRtl ? "طرح بیمه تکمیلی" : "Supplementary Plan",
+                        shebaNumber: isRtl ? "شماره شبا" : "Sheba",
+                        bankAccountNumber: isRtl ? "شماره حساب" : "Bank Account",
+                        dependents: isRtl ? "افراد تحت تکفل" : "Dependents",
+                        skills: isRtl ? "مهارت‌ها" : "Skills",
+                        projects: isRtl ? "پروژه‌ها" : "Projects",
+                        experiences: isRtl ? "سوابق کاری" : "Experiences",
+                        documents: isRtl ? "مدارک" : "Documents",
+                      };
+                      return (
+                        <span
+                          key={key}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary/10 text-primary border border-primary/20"
+                        >
+                          {labelMap[key] || key}
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="pt-2 border-t border-border/40 text-amber-600 dark:text-amber-400 font-medium">
+                    {isRtl
+                      ? "هنوز تغییری در پیش‌نویس نسبت به پرونده فعلی ثبت نشده است."
+                      : "No changes detected compared to your current saved profile."}
+                  </p>
+                )}
               </div>
 
               <DialogFooter className="flex items-center justify-end gap-2 pt-2">
@@ -5785,7 +7177,7 @@ export function ProfilePage({
                 <Button
                   type="button"
                   onClick={handleSubmitProfileEditRequest}
-                  disabled={isSubmittingApproval}
+                  disabled={isSubmittingApproval || profileEditDiff.changedFields.length === 0}
                   className="rounded-xl text-xs h-9 px-5 font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 cursor-pointer shadow-xs"
                 >
                   {isSubmittingApproval ? (
@@ -5802,7 +7194,7 @@ export function ProfilePage({
 
         {/* Floating Bottom Navigation Bar while account is pending activation */}
         {showPendingBottomPopup && (
-          <div className="fixed bottom-4 inset-x-4 max-w-2xl mx-auto z-50 bg-card/95 dark:bg-card/90 backdrop-blur-md border border-border/70 p-3 sm:p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-3 duration-300">
+          <div className="fixed bottom-4 inset-x-4 max-w-2xl mx-auto z-50 bg-card/95 dark:bg-card/90 backdrop-blur-md border border-border/70 p-3 sm:p-3.5 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-3 animate-in fade-in duration-150">
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <div className="size-8 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <Clock className="size-4 animate-pulse" />

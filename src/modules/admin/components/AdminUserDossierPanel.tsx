@@ -27,6 +27,8 @@ import {
   Eye,
   EyeOff,
   Copy,
+  Plus,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +40,8 @@ import { computeTenureDays, parseFlexibleDateToUtcMs } from "../utils/tenure";
 import { toast } from "sonner";
 import { api } from "@/services";
 import { cn } from "@/lib/utils";
-import { User } from "../types/admin.types";
+import { User, type InsuranceHistoryRecord } from "../types/admin.types";
+import { detectBankFromSheba } from "@/utils/shebaValidator";
 import { formatPersonName } from "@/lib/person-names";
 import {
   getOrganizationDepartmentOptions,
@@ -64,6 +67,10 @@ import {
   resolveDegreeLabel,
   resolveStudyFieldLabel,
   resolveUniversityLabel,
+  getBankNameOptions,
+  resolveBankNameLabel,
+  getInsuranceHistoryYearOptions,
+  getInsuranceHistoryMonthsOptions,
 } from "@/config/profile-options";
 import {
   ESP_DEPARTMENTS,
@@ -352,7 +359,10 @@ export function buildUserFormData(u: User, locale: string = "fa"): Partial<User>
     insuranceCode: u.insuranceCode || raw.insuranceNumber || "",
     supplementaryPlan: raw.supplementaryPlan || "",
     supplementaryProvider: raw.supplementaryProvider || "",
-    shebaNumber: u.shebaNumber || raw.bankAccount || "",
+    shebaNumber: u.shebaNumber || "",
+    bankAccountNumber: u.bankAccountNumber || raw.bankAccount || "",
+    bankName: raw.bankName || "",
+    insuranceHistory: Array.isArray(raw.insuranceHistory) ? raw.insuranceHistory : [],
 
     // تحصیلات
     educationDegree: resolvedDegree,
@@ -381,6 +391,9 @@ export function AdminUserDossierPanel({
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [joinDateIsJalali, setJoinDateIsJalali] = useState(true);
+  const [newInsHistYear, setNewInsHistYear] = useState("1405");
+  const [newInsHistMonths, setNewInsHistMonths] = useState("12");
+  const [newInsHistNote, setNewInsHistNote] = useState("");
 
   const resolveManagerRoleValue = React.useCallback(
     (rawMgr?: string | null) => {
@@ -661,6 +674,9 @@ export function AdminUserDossierPanel({
 
       if (updates.email !== undefined) {
         updates.email = updates.email.trim();
+      }
+      if ((updates as any).bankAccountNumber !== undefined) {
+        (updates as any).bankAccount = (updates as any).bankAccountNumber;
       }
 
       // Sync organizational position code & ID and directManager when editing organizational tab
@@ -1294,9 +1310,45 @@ export function AdminUserDossierPanel({
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شرکت بیمه‌گر تکمیلی" : "Insurance Provider"}</span>
                   <span className="font-semibold text-foreground">{getLocalizedSupplementaryProvider((user as any).supplementaryProvider, locale)}</span>
                 </div>
-                <div className="space-y-1 sm:col-span-2">
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "نام بانک" : "Bank Name"}</span>
+                  <span className="font-semibold text-foreground">
+                    {(user as any).bankName
+                      ? resolveBankNameLabel((user as any).bankName, locale)
+                      : detectBankFromSheba(user.shebaNumber)
+                        ? (isRtl ? detectBankFromSheba(user.shebaNumber)!.nameFa : detectBankFromSheba(user.shebaNumber)!.nameEn)
+                        : "—"}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره حساب بانکی" : "Bank Account"}</span>
+                  <span className="font-semibold text-foreground font-mono tabular-nums fa-num" dir="ltr">
+                    {user.bankAccountNumber || (user as any).bankAccount || "—"}
+                  </span>
+                </div>
+                <div className="space-y-1 sm:col-span-2 lg:col-span-1">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "شماره شبا بانکی" : "IBAN / Sheba"}</span>
-                  <span className="font-semibold text-foreground font-sans tabular-nums fa-num" dir="ltr">{user.shebaNumber || "—"}</span>
+                  <span className="font-semibold text-foreground font-mono tabular-nums fa-num" dir="ltr">{user.shebaNumber || "—"}</span>
+                </div>
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-3 pt-2 border-t border-border/30">
+                  <span className="text-[10px] text-muted-foreground block">{isRtl ? "سوابق بیمه (بر اساس سال)" : "Insurance History (By Year)"}</span>
+                  {Array.isArray((user as any).insuranceHistory) && (user as any).insuranceHistory.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(user as any).insuranceHistory.map((h: InsuranceHistoryRecord, idx: number) => (
+                        <Badge
+                          key={h.id || h.year || idx}
+                          variant="outline"
+                          className="fa-num text-[11px] font-semibold border-primary/30 text-primary bg-primary/5"
+                        >
+                          {isRtl ? `سال ${h.year}` : h.year}
+                          {h.months ? (isRtl ? ` (${h.months} ماه)` : ` (${h.months}m)`) : ""}
+                          {h.note ? ` · ${h.note}` : ""}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="font-semibold text-foreground">—</span>
+                  )}
                 </div>
               </div>
             ) : (
@@ -1317,9 +1369,11 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "شماره بیمه" : "Insurance Code"}</Label>
                   <Input
+                    inputMode="numeric"
+                    dir="ltr"
                     value={formData.insuranceCode || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, insuranceCode: e.target.value }))}
-                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
+                    className="h-8.5 text-xs rounded-xl font-mono tabular-nums fa-num"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1346,14 +1400,139 @@ export function AdminUserDossierPanel({
                     triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
                   />
                 </div>
-                <div className="space-y-1.5 sm:col-span-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "نام بانک" : "Bank Name"}</Label>
+                  <Combobox
+                    options={getBankNameOptions(locale)}
+                    value={(formData as any).bankName || ""}
+                    onChange={(val) => setFormData((p) => ({ ...p, bankName: val } as any))}
+                    allowClear={true}
+                    placeholder={isRtl ? "انتخاب نام بانک..." : "Select bank..."}
+                    size="sm"
+                    triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">{isRtl ? "شماره حساب بانکی" : "Bank Account Number"}</Label>
+                  <Input
+                    inputMode="numeric"
+                    dir="ltr"
+                    value={(formData as any).bankAccountNumber || ""}
+                    onChange={(e) => setFormData((p) => ({ ...p, bankAccountNumber: e.target.value, bankAccount: e.target.value } as any))}
+                    placeholder="883-888-3502687-1"
+                    className="h-8.5 text-xs rounded-xl font-mono tabular-nums fa-num"
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                   <Label className="text-xs">{isRtl ? "شماره شبا (IBAN)" : "Sheba Number"}</Label>
                   <Input
+                    inputMode="numeric"
                     value={formData.shebaNumber || ""}
-                    onChange={(e) => setFormData((p) => ({ ...p, shebaNumber: e.target.value }))}
+                    onChange={(e) => {
+                      const val = e.target.value.toUpperCase();
+                      const detected = detectBankFromSheba(val);
+                      setFormData((p) => ({
+                        ...p,
+                        shebaNumber: val,
+                        ...(!(p as any).bankName && detected ? { bankName: detected.nameFa } : {}),
+                      } as any));
+                    }}
                     dir="ltr"
-                    className="h-8.5 text-xs rounded-xl font-sans tabular-nums fa-num"
+                    className="h-8.5 text-xs rounded-xl font-mono tabular-nums fa-num"
                   />
+                </div>
+                <div className="space-y-2.5 sm:col-span-2 lg:col-span-3 pt-2 border-t border-border/30">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-xs font-bold flex items-center gap-1.5">
+                      <Clock className="size-3.5 text-primary" />
+                      <span>{isRtl ? "سوابق بیمه (بر اساس سال)" : "Insurance History (By Year)"}</span>
+                    </Label>
+                    <Badge variant="outline" className="fa-num text-[10px]">
+                      {Array.isArray((formData as any).insuranceHistory) ? (formData as any).insuranceHistory.length : 0} {isRtl ? "سال" : "years"}
+                    </Badge>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+                    <Combobox
+                      options={getInsuranceHistoryYearOptions(locale)}
+                      value={newInsHistYear}
+                      onChange={(val) => setNewInsHistYear(val)}
+                      placeholder={isRtl ? "انتخاب سال..." : "Select year..."}
+                      size="sm"
+                      triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
+                    />
+                    <Combobox
+                      options={getInsuranceHistoryMonthsOptions(locale)}
+                      value={newInsHistMonths}
+                      onChange={(val) => setNewInsHistMonths(val)}
+                      size="sm"
+                      triggerClassName="w-full justify-between h-8.5 rounded-xl text-xs"
+                    />
+                    <Input
+                      value={newInsHistNote}
+                      onChange={(e) => setNewInsHistNote(e.target.value)}
+                      placeholder={isRtl ? "توضیحات / بیمه‌گر..." : "Insurer / note..."}
+                      className="h-8.5 text-xs rounded-xl"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        const yr = (newInsHistYear || "").trim();
+                        if (!yr) return;
+                        const curList: InsuranceHistoryRecord[] = Array.isArray((formData as any).insuranceHistory)
+                          ? (formData as any).insuranceHistory
+                          : [];
+                        if (curList.some((h) => String(h.year).trim() === yr)) {
+                          toast.error(isRtl ? "این سال قبلاً ثبت شده است." : "This year already exists.");
+                          return;
+                        }
+                        const updated = [
+                          ...curList,
+                          {
+                            id: `ins_yr_${Date.now()}`,
+                            year: yr,
+                            months: Number(newInsHistMonths || 12),
+                            note: newInsHistNote.trim() || undefined,
+                          },
+                        ].sort((a, b) => String(b.year).localeCompare(String(a.year)));
+                        setFormData((p) => ({ ...p, insuranceHistory: updated } as any));
+                        setNewInsHistNote("");
+                      }}
+                      className="h-8.5 rounded-xl text-xs gap-1"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>{isRtl ? "افزودن سال" : "Add Year"}</span>
+                    </Button>
+                  </div>
+                  {Array.isArray((formData as any).insuranceHistory) && (formData as any).insuranceHistory.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(formData as any).insuranceHistory.map((rec: InsuranceHistoryRecord) => (
+                        <div
+                          key={rec.id || rec.year}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-muted/50 border border-border/60 text-xs"
+                        >
+                          <span className="font-bold text-primary fa-num">{isRtl ? `سال ${rec.year}` : rec.year}</span>
+                          <span className="text-muted-foreground fa-num">({isRtl ? `${rec.months ?? 12} ماه` : `${rec.months ?? 12}m`})</span>
+                          {rec.note && <span className="text-muted-foreground">· {rec.note}</span>}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              const updated = ((formData as any).insuranceHistory || []).filter(
+                                (item: InsuranceHistoryRecord) => (item.id && rec.id ? item.id !== rec.id : item.year !== rec.year)
+                              );
+                              setFormData((p) => ({ ...p, insuranceHistory: updated } as any));
+                            }}
+                            className="size-4 rounded text-muted-foreground hover:text-destructive"
+                          >
+                            <X className="size-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

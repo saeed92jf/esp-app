@@ -500,7 +500,7 @@ export function Dashboard() {
           {/* ── Utility Sidebar ── */}
           <aside
             className={cn(
-              "flex-shrink-0 flex sticky top-[var(--header-height)] self-start z-30 border-r border-border/10 rtl:border-r-0 rtl:border-l bg-white dark:bg-background transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+              "flex-shrink-0 flex sticky top-[var(--header-height)] self-start z-30 border-r border-border/10 rtl:border-r-0 rtl:border-l bg-white dark:bg-background transition-[width,opacity] duration-150 ease-out",
               "max-h-[calc(100dvh-var(--header-height)-var(--footer-height))] h-[calc(100dvh-var(--header-height)-var(--footer-height))]"
             )}
             style={{
@@ -522,24 +522,12 @@ export function Dashboard() {
                         className={cn(
                           "relative rounded-full transition-colors duration-150 size-[34px] sm:size-[42px] flex items-center justify-center outline-none cursor-pointer select-none shrink-0",
                           linksSidebarOpen && toolsTab === "slide-settings"
-                            ? "text-primary-foreground"
+                            ? "bg-primary text-primary-foreground shadow-xs"
                             : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-border/40 hover:border-border/80"
                         )}
                         aria-label={t("slideCustomizer.title")}
                       >
-                        {linksSidebarOpen && toolsTab === "slide-settings" && (
-                          <motion.div
-                            layoutId="active-tool-tab"
-                            className="absolute inset-0 bg-primary shadow-xs rounded-full"
-                            transition={{
-                              type: "spring",
-                              stiffness: 520,
-                              damping: 32,
-                              mass: 0.5,
-                            }}
-                          />
-                        )}
-                        <SlidersHorizontal className="size-4 sm:size-4.5 relative z-10 transition-transform duration-150 active:scale-95" />
+                        <SlidersHorizontal className="size-4 sm:size-4.5 relative z-10" />
                       </button>
                     </TooltipTrigger>
                     <TooltipContent
@@ -562,15 +550,8 @@ export function Dashboard() {
                     const itemTitle = t(`slideCustomizer.items.${itemDef.titleKey}`);
 
                     return (
-                      <motion.div
+                      <div
                         key={itemDef.id}
-                        layout="position"
-                        transition={{
-                          type: "spring",
-                          stiffness: 450,
-                          damping: 32,
-                          mass: 0.75,
-                        }}
                         className="shrink-0 flex items-center justify-center w-full"
                       >
                         <Tooltip>
@@ -581,26 +562,14 @@ export function Dashboard() {
                               className={cn(
                                 "relative rounded-full transition-colors duration-150 size-[34px] sm:size-[42px] flex items-center justify-center outline-none cursor-pointer select-none shrink-0",
                                 isActive
-                                  ? "text-primary-foreground"
+                                  ? "bg-primary text-primary-foreground shadow-xs"
                                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-border/40 hover:border-border/80"
                               )}
                               aria-label={itemTitle}
                             >
-                              {isActive && (
-                                <motion.div
-                                  layoutId="active-tool-tab"
-                                  className="absolute inset-0 bg-primary shadow-xs rounded-full"
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 520,
-                                    damping: 32,
-                                    mass: 0.5,
-                                  }}
-                                />
-                              )}
                               <AppIcon
                                 icon={Icon as any}
-                                className="size-5 relative z-10 transition-transform duration-150 active:scale-95"
+                                className="size-5 relative z-10"
                               />
                             </button>
                           </TooltipTrigger>
@@ -611,7 +580,7 @@ export function Dashboard() {
                             {itemTitle}
                           </TooltipContent>
                         </Tooltip>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>
@@ -629,7 +598,7 @@ export function Dashboard() {
                   : 0,
                 opacity: linksSidebarOpen ? 1 : 0,
               }}
-              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
               className="overflow-hidden h-full flex flex-col bg-white dark:bg-card border-s border-border/10 max-w-[calc(100vw-54px)] z-20"
             >
               <div className="w-[calc(100vw-56px)] max-w-[480px] sm:w-[480px] h-full overflow-y-auto custom-scrollbar p-2.5 sm:p-3 ps-1 sm:ps-1.5 pe-2.5 sm:pe-3 pb-6 flex flex-col">

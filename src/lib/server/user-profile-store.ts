@@ -181,6 +181,9 @@ export function getServerUserProfile(userId?: string): UserProfile | null {
         type: "",
         supplementaryPlan: undefined,
         supplementaryProvider: "",
+        bankAccountNumber: "",
+        bankName: "",
+        insuranceHistory: [],
       },
       education: {
         degree: "",

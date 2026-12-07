@@ -129,9 +129,8 @@ export function buildUserDailyActivityBarOption(
         const first = arr[0] as { name?: string; value?: number } | undefined;
         if (!first) return "";
         const val = Number(first.value || 0);
-        return `<strong>${first.name}</strong>: ${formatChartNumber(val, isRtl, 1)} ${
-          isRtl ? "ساعت" : "hrs"
-        }`;
+        return `<strong>${first.name}</strong>: ${formatChartNumber(val, isRtl, 1)} ${isRtl ? "ساعت" : "hrs"
+          }`;
       },
     },
     grid: { top: 10, bottom: 16, left: 8, right: 8, containLabel: true },
@@ -200,8 +199,8 @@ export function buildUserTaskCompletionGaugeOption(
               pct >= 70
                 ? ESP_CHART_PALETTE.emerald
                 : pct >= 35
-                ? ESP_CHART_PALETTE.brandBlue
-                : ESP_CHART_PALETTE.amber,
+                  ? ESP_CHART_PALETTE.brandBlue
+                  : ESP_CHART_PALETTE.amber,
           },
         },
         axisLine: {

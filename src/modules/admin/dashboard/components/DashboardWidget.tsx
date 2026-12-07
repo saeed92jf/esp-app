@@ -30,7 +30,7 @@ export const DashboardWidget = React.memo(function DashboardWidget({
       className={cn(
         "h-full w-full p-0 gap-0 rounded-2xl border-border/60 bg-card/95 shadow-xs overflow-hidden flex flex-col",
         isEditing &&
-          "ring-1 ring-primary/35 border-primary/40 shadow-md"
+        "ring-1 ring-primary/35 border-primary/40 shadow-md"
       )}
     >
       <WidgetHeader

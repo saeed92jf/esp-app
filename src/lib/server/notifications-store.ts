@@ -116,3 +116,10 @@ export function markAllServerNotificationsAsRead(): number {
   return count;
 }
 
+export function clearServerNotifications(): number {
+  const list = globalThis.__espServerNotifications || [];
+  const count = list.length;
+  globalThis.__espServerNotifications = [];
+  return count;
+}
+

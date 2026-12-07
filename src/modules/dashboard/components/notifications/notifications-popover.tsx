@@ -14,6 +14,7 @@ import {
   CheckCheck,
   ChevronDown,
   ChevronLeft,
+  Trash2,
 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { IoNotifications } from "react-icons/io5";
@@ -42,12 +43,14 @@ import {
   type DashboardNotificationItem,
   type DashboardTask,
   SAMPLE_TASKS,
+  resolveNotificationTargetUrl,
 } from "../../services/dashboard.service";
 import { ManagerEmailModal } from "../tasks/manager-email-modal";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { playNotificationChime, triggerDesktopNotification } from "@/modules/notifications/components/desktop-notification-manager";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { formatPersonName, localizeMixedText } from "@/lib/person-names";
 
 interface NotificationsPopoverProps {
   notifications?: DashboardNotificationItem[];
@@ -60,43 +63,76 @@ interface NotificationsPopoverProps {
 type NotificationSegment = "all" | "unread";
 
 function getLocalizedNotification(notif: any, locale: string) {
+  const rawTitle = notif.title || "";
+  const rawDesc = notif.description || "";
   let title =
     locale === "en"
-      ? notif.titleEn || notif.title
-      : notif.titleFa || notif.title;
+      ? notif.titleEn || rawTitle
+      : notif.titleFa || rawTitle;
   let description =
     locale === "en"
-      ? notif.descriptionEn || notif.description
-      : notif.descriptionFa || notif.description;
+      ? notif.descriptionEn || rawDesc
+      : notif.descriptionFa || rawDesc;
   let date = notif.date || "";
 
-  const isPersian = (str?: string) => /[\u0600-\u06FF]/.test(str || "");
+  const hasPersian = (str?: string) => /[\u0600-\u06FF]/.test(str || "");
+  const nameSuffix = (prefix: string, full: string) =>
+    formatPersonName(full.replace(prefix, "").trim(), locale);
 
   if (locale === "en") {
     if (date === "هم‌اکنون") date = "Just now";
-    if (date === "امروز") date = "Today";
-    if (date === "دیروز") date = "Yesterday";
+    else if (date === "امروز") date = "Today";
+    else if (date === "دیروز") date = "Yesterday";
 
-    if (isPersian(title)) {
-      if (title.includes("حساب کاربری شما فعال شد")) {
+    if (hasPersian(title)) {
+      if (title.includes("تغییرات پروفایل شما تأیید شد")) {
+        title = "Your Profile Changes Were Approved";
+        description =
+          "Your profile update request was approved by management and applied to your record.";
+      } else if (title.includes("حساب کاربری شما فعال شد")) {
         title = "Your Account Has Been Activated";
         description =
           "Your account has been approved and activated by System Admin. Credentials and access permissions are configured.";
+      } else if (title.includes("اطلاعات ورود به سامانه")) {
+        title = "System Login Credentials";
+        description = "Your account login password has been issued and sent by System Admin.";
       } else if (title.startsWith("درخواست عضویت جدید:")) {
-        const name = title.replace("درخواست عضویت جدید:", "").trim();
-        title = `New Registration Request: ${name}`;
+        title = `New Registration Request: ${nameSuffix("درخواست عضویت جدید:", title)}`;
+      } else if (title.startsWith("درخواست ثبت‌نام کاربری:")) {
+        title = `Registration Request: ${nameSuffix("درخواست ثبت‌نام کاربری:", title)}`;
+      } else if (title.startsWith("درخواست سازمانی جدید:")) {
+        title = `New Organizational Request: ${title.replace("درخواست سازمانی جدید:", "").trim()}`;
       } else if (title.startsWith("تأیید و فعال‌سازی حساب:")) {
-        const name = title.replace("تأیید و فعال‌سازی حساب:", "").trim();
-        title = `Account Approved & Activated: ${name}`;
+        title = `Account Approved & Activated: ${nameSuffix("تأیید و فعال‌سازی حساب:", title)}`;
       } else if (title.startsWith("درخواست ویرایش اطلاعات:")) {
-        const name = title.replace("درخواست ویرایش اطلاعات:", "").trim();
-        title = `Profile Edit Request: ${name}`;
+        title = `Profile Edit Request: ${nameSuffix("درخواست ویرایش اطلاعات:", title)}`;
+      } else if (title.startsWith("ارسال مشخصات ورود:")) {
+        title = `Login Credentials Sent: ${nameSuffix("ارسال مشخصات ورود:", title)}`;
+      } else if (title.startsWith("تأیید مدارک پرسنلی:")) {
+        title = `Personnel Documents Verified: ${nameSuffix("تأیید مدارک پرسنلی:", title)}`;
       } else if (title.startsWith("حذف درخواست:")) {
-        const name = title.replace("حذف درخواست:", "").trim();
-        title = `Request Removed: ${name}`;
+        title = `Request Removed: ${nameSuffix("حذف درخواست:", title)}`;
       } else if (title.startsWith("رد درخواست:")) {
-        const name = title.replace("رد درخواست:", "").trim();
-        title = `Request Rejected: ${name}`;
+        title = `Request Rejected: ${nameSuffix("رد درخواست:", title)}`;
+      } else if (title.startsWith("گزارش باگ جدید:") || title.startsWith("گزارش خطای جدید:")) {
+        title = `New Bug Report: ${title.split(":").slice(1).join(":").trim()}`;
+      } else if (title.startsWith("درخواست پشتیبانی جدید:") || title.startsWith("درخواست پشتیبانی ")) {
+        const ticket = title.replace("درخواست پشتیبانی جدید:", "").replace("درخواست پشتیبانی", "").trim();
+        title = `Support Request: ${ticket}`;
+      } else if (title.startsWith("تایید تسک:")) {
+        title = `Task Approved: ${title.replace("تایید تسک:", "").trim()}`;
+      } else if (title.startsWith("ارسال جهت بازبینی:")) {
+        title = `Submitted for Review: ${title.replace("ارسال جهت بازبینی:", "").trim()}`;
+      } else if (title.startsWith("شروع تسک:")) {
+        title = `Task Started: ${title.replace("شروع تسک:", "").trim()}`;
+      } else if (title.startsWith("پیام جدید در تسک:")) {
+        title = `New Task Comment: ${title.replace("پیام جدید در تسک:", "").trim()}`;
+      } else if (title.startsWith("تسک جدید:")) {
+        title = `New Task: ${title.replace("تسک جدید:", "").trim()}`;
+      } else if (title.startsWith("پروژه جدید:")) {
+        title = `New Project: ${title.replace("پروژه جدید:", "").trim()}`;
+      } else if (title.startsWith("نامه جدید جهت تایید:")) {
+        title = `New Letter for Review: ${title.replace("نامه جدید جهت تایید:", "").trim()}`;
       } else if (title.includes("تغییر رمز عبور کاربر")) {
         title = "User Password Changed";
       } else if (title.includes("ایجاد حساب کاربری")) {
@@ -104,11 +140,15 @@ function getLocalizedNotification(notif: any, locale: string) {
       }
     }
 
-    if (isPersian(description)) {
+    if (hasPersian(description)) {
+      const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
+      const email = emailMatch ? emailMatch[0] : "user";
       if (description.includes("در سامانه ثبت شد و منتظر بررسی است")) {
-        const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
-        const email = emailMatch ? emailMatch[0] : "user";
-        description = `Profile update request for ${email} has been registered and is awaiting review.`;
+        description = `Profile update request for ${email} has been submitted and is awaiting review.`;
+      } else if (description.includes("مجدداً برای")) {
+        description = `System login credentials were resent to ${email}.`;
+      } else if (description.includes("مدارک پرسنلی کاربر")) {
+        description = "Personnel documents were verified by Human Resources.";
       } else if (description.includes("تأیید و فعال گردید")) {
         description =
           "Your account has been approved and activated by System Admin. Credentials and access permissions are configured.";
@@ -117,12 +157,17 @@ function getLocalizedNotification(notif: any, locale: string) {
           "User account has been reviewed, approved and successfully activated in the system.";
       } else if (
         description.includes("درخواست ساخت اکانت ثبت کرده") &&
-        description.includes("منتظر بررسی")
+        (description.includes("منتظر بررسی") || description.includes("تایید"))
       ) {
-        const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
         description = emailMatch
-          ? `New account registration request (${emailMatch[0]}) submitted and awaiting admin review.`
+          ? `New account registration request (${email}) submitted and awaiting admin review.`
           : "New account registration request submitted and awaiting admin review.";
+      } else if (description.includes("گزارش باگ جدیدی با شدت")) {
+        const sevMatch = description.match(/شدت\s+(\S+)/);
+        description = `A new bug report (${sevMatch ? sevMatch[1] : "Medium"} severity) was submitted.`;
+      } else if (description.includes("درخواست پشتیبانی ثبت کرد:")) {
+        const subj = description.split("درخواست پشتیبانی ثبت کرد:")[1]?.trim() || "";
+        description = `Support request submitted: ${subj}`;
       } else if (
         description.includes("توسط") &&
         description.includes("بازنشانی و تغییر یافت")
@@ -133,26 +178,38 @@ function getLocalizedNotification(notif: any, locale: string) {
     }
   } else {
     if (date === "Just now") date = "هم‌اکنون";
-    if (date === "Today") date = "امروز";
-    if (date === "Yesterday") date = "دیروز";
+    else if (date === "Today") date = "امروز";
+    else if (date === "Yesterday") date = "دیروز";
 
-    if (!isPersian(title)) {
-      if (title.includes("Your Account Has Been Activated")) {
+    if (!hasPersian(title)) {
+      if (title.includes("Your Profile Changes Were Approved") || title.includes("Your Profile Changes Have Been Approved")) {
+        title = "تغییرات پروفایل شما تأیید شد";
+        description = "درخواست ویرایش اطلاعات پروفایل شما توسط مدیریت تأیید و در پرونده اعمال گردید.";
+      } else if (title.includes("Your Account Has Been Activated")) {
         title = "حساب کاربری شما فعال شد";
         description =
           "حساب کاربری شما توسط مدیر سیستم تأیید و فعال گردید. رمز عبور و دسترسی‌ها تنظیم شد.";
+      } else if (title.includes("System Login Credentials")) {
+        title = "اطلاعات ورود به سامانه";
+        description = "رمز عبور حساب کاربری شما توسط مدیر سیستم برای شما ارسال شد.";
       } else if (title.startsWith("Account Approved & Activated:")) {
-        const name = title.replace("Account Approved & Activated:", "").trim();
-        title = `تأیید و فعال‌سازی حساب: ${name}`;
+        title = `تأیید و فعال‌سازی حساب: ${nameSuffix("Account Approved & Activated:", title)}`;
+      } else if (title.startsWith("New Registration Request:")) {
+        title = `درخواست عضویت جدید: ${nameSuffix("New Registration Request:", title)}`;
       } else if (title.startsWith("Profile Edit Request:")) {
-        const name = title.replace("Profile Edit Request:", "").trim();
-        title = `درخواست ویرایش اطلاعات: ${name}`;
+        title = `درخواست ویرایش اطلاعات: ${nameSuffix("Profile Edit Request:", title)}`;
+      } else if (title.startsWith("Login Credentials Sent:")) {
+        title = `ارسال مشخصات ورود: ${nameSuffix("Login Credentials Sent:", title)}`;
       } else if (title.startsWith("Request Removed:")) {
-        const name = title.replace("Request Removed:", "").trim();
-        title = `حذف درخواست: ${name}`;
+        title = `حذف درخواست: ${nameSuffix("Request Removed:", title)}`;
       } else if (title.startsWith("Request Rejected:")) {
-        const name = title.replace("Request Rejected:", "").trim();
-        title = `رد درخواست: ${name}`;
+        title = `رد درخواست: ${nameSuffix("Request Rejected:", title)}`;
+      } else if (title.startsWith("New Bug Report:")) {
+        title = `گزارش خطای جدید: ${title.replace("New Bug Report:", "").trim()}`;
+      } else if (title.startsWith("Support Request")) {
+        title = `درخواست پشتیبانی ${title.replace("Support Request", "").replace(":", "").trim()}`;
+      } else if (title.startsWith("Task Approved:")) {
+        title = `تأیید تسک: ${title.replace("Task Approved:", "").trim()}`;
       } else if (
         title.includes("User Password Changed") ||
         title.includes("Password Changed")
@@ -160,67 +217,28 @@ function getLocalizedNotification(notif: any, locale: string) {
         title = "تغییر رمز عبور کاربر";
       }
     }
-  }
 
-  return { title, description, date };
-}
-
-function getNotificationTargetUrl(notif: any): string {
-  if (notif.actionUrl) return notif.actionUrl;
-  if (notif.link) return notif.link;
-  if (notif.url) return notif.url;
-
-  if (notif.taskId) return `/tasks/${notif.taskId}`;
-
-  const type = notif.type;
-  const title = (notif.titleFa || notif.titleEn || notif.title || "").toLowerCase();
-  const desc = (notif.descriptionFa || notif.descriptionEn || notif.description || "").toLowerCase();
-
-  if (type === "manager_task") return "/tasks";
-  if (type === "event") return "/calendar";
-  if (type === "routine") return "/dashboard";
-
-  // Request notifications (edit request, account request, etc.)
-  if (
-    type === "approval_req" ||
-    title.includes("درخواست") ||
-    desc.includes("درخواست") ||
-    title.includes("request") ||
-    desc.includes("request")
-  ) {
+    // Ensure legacy bug-report / support notifications keep full Persian sentence when descriptionFa was truncated
     if (
-      title.includes("ویرایش") ||
-      desc.includes("ویرایش") ||
-      title.includes("edit") ||
-      desc.includes("edit")
+      (title.startsWith("گزارش خطای جدید:") || title.startsWith("گزارش باگ جدید:")) &&
+      hasPersian(rawDesc) &&
+      description.length < rawDesc.length
     ) {
-      return "/profile?tab=requests";
+      description = rawDesc;
+    } else if (
+      title.startsWith("درخواست پشتیبانی") &&
+      hasPersian(rawDesc) &&
+      !description.includes("درخواست پشتیبانی")
+    ) {
+      description = rawDesc;
     }
-    return "/admin/requests";
   }
 
-  // User activation or account
-  if (
-    title.includes("فعال‌سازی") ||
-    title.includes("حساب کاربری") ||
-    title.includes("رمز عبور") ||
-    title.includes("activated") ||
-    title.includes("password")
-  ) {
-    return "/profile";
-  }
-
-  // Projects
-  if (title.includes("پروژه") || desc.includes("پروژه") || title.includes("project") || desc.includes("project")) {
-    return "/projects";
-  }
-
-  // Tasks
-  if (title.includes("تسک") || desc.includes("تسک") || title.includes("task") || desc.includes("task")) {
-    return "/tasks";
-  }
-
-  return "/dashboard";
+  return {
+    title: localizeMixedText(title, locale),
+    description: localizeMixedText(description, locale),
+    date,
+  };
 }
 
 export function NotificationsPopover({
@@ -443,6 +461,8 @@ export function NotificationsPopover({
           taskId: n.taskId,
           actionUrl: n.actionUrl,
           actionText: n.actionText,
+          targetRole: n.targetRole,
+          targetUserId: n.targetUserId,
           metadata: n.metadata,
           emailPreview: n.emailPreview,
         }));
@@ -461,7 +481,7 @@ export function NotificationsPopover({
             triggerDesktopNotification({
               title: first.title,
               body: first.description,
-              actionUrl: first.actionUrl || getNotificationTargetUrl(first),
+              actionUrl: resolveNotificationTargetUrl(first),
             }).catch(() => {});
           }
         }
@@ -541,6 +561,24 @@ export function NotificationsPopover({
     } catch { }
   };
 
+  const handleClearAll = async () => {
+    if (items.length === 0) return;
+    setItems([]);
+    knownIdsRef.current = new Set();
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem("esp_dashboard_notifications", JSON.stringify([]));
+      } catch {}
+    }
+    try {
+      await api.notifications.clearAll({
+        role: user?.role,
+        userId: user?.id,
+      });
+      toast.success(t("clearedSuccess"));
+    } catch { }
+  };
+
   const handleToggleRead = async (id: string) => {
     const item = items.find((n) => n.id === id);
     const willBeRead = item ? !item.read : true;
@@ -568,7 +606,7 @@ export function NotificationsPopover({
       await markAsRead(notif.id);
     }
     setOpen(false);
-    const targetUrl = getNotificationTargetUrl(notif);
+    const targetUrl = resolveNotificationTargetUrl(notif);
     if (targetUrl) {
       router.push(targetUrl);
     }
@@ -1006,30 +1044,53 @@ export function NotificationsPopover({
                 </AnimatePresence>
               </div>
 
-              {/* ── Separate Pill Button ("یه لوبیایی make all read بعد اکاردیون") ── */}
-              <button
-                type="button"
-                onClick={handleMarkAllRead}
-                disabled={unreadCount === 0}
-                className={cn(
-                  "segmented-item group relative flex items-center justify-center gap-2 py-3 px-4 outline-none rounded-[28px] mt-2.5 w-full max-w-full min-w-0 box-border cursor-pointer transition-opacity select-none overflow-hidden",
-                  unreadCount === 0
-                    ? "opacity-50 cursor-default pointer-events-none"
-                    : "hover:opacity-90"
-                )}
-              >
-                <div className="relative z-10 shrink-0 flex items-center justify-center size-5 text-muted-foreground group-hover:text-foreground transition-colors">
-                  <CheckCheck className="size-4" />
-                </div>
-                <span className="relative z-10 text-xs sm:text-sm font-semibold text-foreground/90 group-hover:text-foreground transition-colors truncate">
-                  {t("markAllRead")}
-                </span>
-                {unreadCount > 0 && (
-                  <span className="relative z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 dark:bg-red-500 text-white shadow-xs fa-num leading-none shrink-0">
-                    {unreadCount > 99 ? "+99" : unreadCount}
+              {/* ── Bottom Actions: Mark all as read + Clear all notifications ── */}
+              <div className="grid grid-cols-2 gap-2 mt-2.5 w-full max-w-full min-w-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleMarkAllRead}
+                  disabled={unreadCount === 0}
+                  className={cn(
+                    "segmented-item group relative flex items-center justify-center gap-2 h-auto py-3 px-3 outline-none rounded-[28px] w-full max-w-full min-w-0 box-border cursor-pointer transition-opacity select-none overflow-hidden hover:bg-transparent shadow-none",
+                    unreadCount === 0
+                      ? "opacity-50 cursor-default pointer-events-none"
+                      : "hover:opacity-90"
+                  )}
+                >
+                  <div className="relative z-10 shrink-0 flex items-center justify-center size-4.5 text-muted-foreground group-hover:text-foreground transition-colors">
+                    <CheckCheck className="size-4" />
+                  </div>
+                  <span className="relative z-10 text-xs font-semibold text-foreground/90 group-hover:text-foreground transition-colors truncate">
+                    {t("markAllRead")}
                   </span>
-                )}
-              </button>
+                  {unreadCount > 0 && (
+                    <span className="relative z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-600 dark:bg-red-500 text-white shadow-xs fa-num leading-none shrink-0">
+                      {unreadCount > 99 ? "+99" : unreadCount}
+                    </span>
+                  )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleClearAll}
+                  disabled={items.length === 0}
+                  className={cn(
+                    "segmented-item group relative flex items-center justify-center gap-2 h-auto py-3 px-3 outline-none rounded-[28px] w-full max-w-full min-w-0 box-border cursor-pointer transition-opacity select-none overflow-hidden hover:bg-transparent shadow-none",
+                    items.length === 0
+                      ? "opacity-50 cursor-default pointer-events-none"
+                      : "hover:opacity-90"
+                  )}
+                >
+                  <div className="relative z-10 shrink-0 flex items-center justify-center size-4.5 text-muted-foreground group-hover:text-destructive transition-colors">
+                    <Trash2 className="size-4" />
+                  </div>
+                  <span className="relative z-10 text-xs font-semibold text-foreground/90 group-hover:text-destructive transition-colors truncate">
+                    {t("clearAll")}
+                  </span>
+                </Button>
+              </div>
             </div>
           </ScrollArea>
         </PopoverContent>

@@ -143,6 +143,8 @@ export interface DashboardNotificationItem {
   taskId?: string;
   actionUrl?: string;
   actionText?: string;
+  targetRole?: string;
+  targetUserId?: string | null;
   metadata?: Record<string, unknown>;
   emailPreview?: {
     subject: string;
@@ -281,20 +283,27 @@ export function addUserNotification(item: {
   operatorName?: string;
   operatorRole?: string;
   targetRole?: string;
+  actionUrl?: string;
+  actionText?: string;
   metadata?: Record<string, unknown>;
 }) {
   if (typeof window === "undefined") return;
+  const isDocRtl = document.documentElement.lang === "fa";
   const newNotif: DashboardNotificationItem = {
     id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     title: item.title,
-    titleFa: item.titleFa || (typeof window !== "undefined" && document.documentElement.lang !== "fa" ? item.titleEn : item.title),
+    titleFa: item.titleFa || item.title,
     titleEn: item.titleEn || item.title,
     description: item.description,
     descriptionFa: item.descriptionFa || item.description,
     descriptionEn: item.descriptionEn || item.description,
     type: (item.type as any) || 'system',
-    date: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+    date: isDocRtl ? "هم‌اکنون" : "Just now",
     read: false,
+    targetRole: item.targetRole,
+    actionUrl: item.actionUrl,
+    actionText: item.actionText,
+    metadata: item.metadata,
   };
   try {
     const raw = localStorage.getItem("esp_dashboard_notifications");
@@ -311,4 +320,72 @@ export function addUserNotification(item: {
   } catch (err) {
     console.error("Failed to add user notification:", err);
   }
+}
+
+/** Resolve target route for clicking an in-app or desktop notification. */
+export function resolveNotificationTargetUrl(notif: any): string {
+  if (!notif) return "/dashboard";
+  const type = notif.type;
+  const targetRole = String(notif.targetRole || "").toLowerCase();
+  const title = String(notif.titleFa || notif.titleEn || notif.title || "").toLowerCase();
+  const desc = String(notif.descriptionFa || notif.descriptionEn || notif.description || "").toLowerCase();
+  const rawAction = String(notif.actionUrl || "").trim();
+
+  const isAdminRequestNotif =
+    type === "approval_req" ||
+    targetRole === "admin" ||
+    title.startsWith("درخواست ویرایش اطلاعات:") ||
+    title.startsWith("درخواست ثبت‌نام کاربری:") ||
+    title.startsWith("درخواست عضویت جدید:") ||
+    title.startsWith("درخواست سازمانی جدید:") ||
+    title.startsWith("تأیید مدارک پرسنلی:") ||
+    title.startsWith("ارسال مشخصات ورود:") ||
+    title.startsWith("profile edit request:") ||
+    title.startsWith("new registration request:");
+
+  if (isAdminRequestNotif) {
+    if (rawAction && rawAction !== "/admin" && !rawAction.startsWith("/profile")) {
+      return rawAction;
+    }
+    return "/admin/requests";
+  }
+
+  if (rawAction) return rawAction;
+  if (notif.link) return notif.link;
+  if (notif.url) return notif.url;
+  if (notif.taskId) return `/tasks/${notif.taskId}`;
+
+  if (type === "manager_task") return "/tasks";
+  if (type === "event") return "/calendar";
+  if (type === "routine") return "/dashboard";
+
+  if (
+    title.includes("درخواست") ||
+    desc.includes("درخواست") ||
+    title.includes("request") ||
+    desc.includes("request")
+  ) {
+    return "/admin/requests";
+  }
+
+  if (
+    title.includes("فعال‌سازی") ||
+    title.includes("تغییرات پروفایل") ||
+    title.includes("حساب کاربری") ||
+    title.includes("رمز عبور") ||
+    title.includes("activated") ||
+    title.includes("password")
+  ) {
+    return "/profile";
+  }
+
+  if (title.includes("پروژه") || desc.includes("پروژه") || title.includes("project") || desc.includes("project")) {
+    return "/projects";
+  }
+
+  if (title.includes("تسک") || desc.includes("تسک") || title.includes("task") || desc.includes("task")) {
+    return "/tasks";
+  }
+
+  return "/dashboard";
 }

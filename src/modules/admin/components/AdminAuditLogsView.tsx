@@ -47,7 +47,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { AuditLogsRowsSkeleton } from "./AdminTabSkeleton";
+import { formatPersonName, formatRoleName, localizeMixedText } from "@/lib/person-names";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Dialog,
@@ -89,6 +90,136 @@ function formatJalaliAndRelative(isoString?: string, isRtl = false): { full: str
     return { full, relative };
   } catch {
     return { full: isoString, relative: "-" };
+  }
+}
+
+function getLocalizedAuditContent(log: SystemAuditLog, locale: string): { title: string; description: string } {
+  const isRtl = locale === "fa";
+  let title = isRtl ? log.titleFa || log.title : log.titleEn || log.title;
+  let description = isRtl ? log.descriptionFa || log.description : log.descriptionEn || log.description;
+  const hasPersian = (s?: string) => /[\u0600-\u06FF]/.test(s || "");
+
+  if (isRtl) {
+    if (title.startsWith("عملیات سیستم:")) {
+      const lowerPath = String(log.metadata?.path || description || "").toLowerCase();
+      const method = String(log.metadata?.method || "").toUpperCase();
+      if (lowerPath.includes("/notifications/") && lowerPath.includes("/read")) {
+        title = "علامت‌گذاری اعلان به عنوان خوانده‌شده";
+        description = "وضعیت مطالعه اعلان کاربر در سیستم ثبت شد.";
+      } else if (lowerPath.includes("/search/sync-modules")) {
+        title = "همگام‌سازی فهرست جستجوی ماژول‌ها";
+        description = "ایندکس جستجوی ماژول‌های سامانه به‌روزرسانی شد.";
+      } else if (lowerPath.includes("/admin/requests")) {
+        title = method === "DELETE" ? "حذف درخواست از صف" : method === "POST" ? "ثبت درخواست جدید" : "ویرایش جزئیات درخواست";
+        description = method === "DELETE" ? "درخواست از فهرست انتظار مدیریت حذف شد." : method === "POST" ? "درخواست جدید در صف کارتابل مدیریت ثبت شد." : "اطلاعات درخواست در کارتابل مدیریت به‌روزرسانی شد.";
+      }
+    }
+    if (!hasPersian(title)) {
+      if (title.startsWith("Profile Changes Approved:")) title = `تأیید تغییرات پروفایل: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("Account Approved & Activated:")) title = `تأیید و فعال‌سازی حساب: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("Request Approved:")) title = `تأیید درخواست: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("Request Rejected:")) title = `رد درخواست: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("Delete Request:") || title.startsWith("Request Deleted:")) title = `حذف درخواست: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("User Login:")) title = `ورود کاربر: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("User Logout:")) title = `خروج کاربر: ${title.split(":").slice(1).join(":").trim()}`;
+    }
+  } else {
+    if (hasPersian(title)) {
+      const afterColon = (prefix: string) => formatPersonName(title.replace(prefix, "").trim(), locale);
+      if (title.startsWith("تأیید تغییرات پروفایل:")) title = `Profile Changes Approved: ${afterColon("تأیید تغییرات پروفایل:")}`;
+      else if (title.startsWith("تأیید و فعال‌سازی حساب:")) title = `Account Approved & Activated: ${afterColon("تأیید و فعال‌سازی حساب:")}`;
+      else if (title.startsWith("تأیید درخواست توسط مدیر مستقیم")) title = "Manager Request Approval";
+      else if (title.startsWith("تأیید درخواست:")) title = `Request Approved: ${afterColon("تأیید درخواست:")}`;
+      else if (title.startsWith("حذف درخواست:")) title = `Delete Request: ${afterColon("حذف درخواست:")}`;
+      else if (title.startsWith("رد درخواست:")) title = `Request Rejected: ${afterColon("رد درخواست:")}`;
+      else if (title.startsWith("ارسال اطلاعات ورود:")) title = `Send Login Credentials: ${afterColon("ارسال اطلاعات ورود:")}`;
+      else if (title.startsWith("حذف کاربر:")) title = `Delete User: ${afterColon("حذف کاربر:")}`;
+      else if (title.startsWith("خروج اجباری و ابطال نشست:")) title = `Force Logout & Session Revoked: ${afterColon("خروج اجباری و ابطال نشست:")}`;
+      else if (title.includes("ابطال همگانی نشست‌های کاربران")) title = "Global Session Revocation";
+      else if (title.startsWith("تعریف تسک جدید:")) title = `Create New Task: ${title.replace("تعریف تسک جدید:", "").trim()}`;
+      else if (title.startsWith("ایجاد پروژه جدید:")) title = `Create New Project: ${title.replace("ایجاد پروژه جدید:", "").trim()}`;
+      else if (title.startsWith("ثبت پیش‌نویس نامه:")) title = `Draft Official Letter: ${title.replace("ثبت پیش‌نویس نامه:", "").trim()}`;
+      else if (title.startsWith("تایید نامه اداری:") || title.startsWith("تأیید نامه اداری:")) title = `Approve Official Letter: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("رد نامه اداری:")) title = `Reject Official Letter: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("ایمپورت پرسنل:")) title = `Personnel Bulk Import: ${title.split(":").slice(1).join(":").trim()}`;
+      else if (title.startsWith("عملیات سیستم:")) title = `System Action: ${title.replace("عملیات سیستم:", "").trim()}`;
+    }
+
+    if (hasPersian(description)) {
+      if (description.includes("تأیید و در پرونده اعمال شد")) {
+        description = `Profile edit request was approved and applied to record.`;
+      } else if (description.includes("تأیید و فعال شد")) {
+        description = `User account was approved and activated in the system.`;
+      } else if (description.includes("از صف حذف شد")) {
+        description = `Request was removed from the approval queue.`;
+      } else if (description.includes("رد شد")) {
+        const reasonPart = description.split("دلیل:")[1]?.trim();
+        description = reasonPart ? `Request was rejected. Reason: ${reasonPart}` : "Request was rejected by Admin.";
+      } else if (description.includes("صادر و ارسال شد")) {
+        const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
+        description = emailMatch ? `Login credentials issued and sent to ${emailMatch[0]}.` : "Login credentials issued and emailed.";
+      } else if (description.includes("توسط مدیریت از سیستم حذف شد")) {
+        description = "User account was deleted from the system by Admin.";
+      } else if (description.includes("باطل شد")) {
+        description = "User session and active tokens were revoked by Admin.";
+      } else if (description.includes("به صف بررسی مدیر ارسال شد")) {
+        const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
+        description = emailMatch ? `New account request (${emailMatch[0]}) submitted for admin review.` : "New account request submitted for admin review.";
+      } else if (description.includes("ارسال شد.") && log.metadata?.path) {
+        description = `${log.metadata?.method || "API"} request dispatched to ${log.metadata.path}.`;
+      }
+    }
+  }
+
+  return {
+    title: localizeMixedText(title, locale),
+    description: localizeMixedText(description, locale),
+  };
+}
+
+function getLocalizedActorName(log: SystemAuditLog, locale: string): string {
+  const isRtl = locale === "fa";
+  if (isRtl && log.actorNameFa) return log.actorNameFa;
+  if (!isRtl && log.actorNameEn) return log.actorNameEn;
+  if (log.actorName) return formatPersonName(log.actorName, locale);
+  if (log.actorId && log.actorId !== "system") return formatPersonName(log.actorId, locale);
+  return isRtl ? "سیستم" : "System";
+}
+
+function getLocalizedActorRole(log: SystemAuditLog, locale: string): string {
+  const isRtl = locale === "fa";
+  if (isRtl && log.actorRoleFa) return log.actorRoleFa;
+  if (!isRtl && log.actorRoleEn) return log.actorRoleEn;
+  return formatRoleName(log.actorRole || "system", locale);
+}
+
+function getLocalizedTargetName(log: SystemAuditLog, locale: string): string {
+  const isRtl = locale === "fa";
+  if (isRtl && log.targetNameFa) return log.targetNameFa;
+  if (!isRtl && log.targetNameEn) return log.targetNameEn;
+  return log.targetName ? formatPersonName(log.targetName, locale) : "";
+}
+
+function getLocalizedTargetType(targetType: string | undefined, isRtl: boolean): string {
+  switch (String(targetType || "").toLowerCase()) {
+    case "user":
+      return isRtl ? "کاربر" : "User";
+    case "request":
+      return isRtl ? "درخواست" : "Request";
+    case "session":
+      return isRtl ? "نشست کاربری" : "Session";
+    case "auth":
+      return isRtl ? "احراز هویت" : "Auth";
+    case "task":
+      return isRtl ? "تسک" : "Task";
+    case "project":
+      return isRtl ? "پروژه" : "Project";
+    case "project_letter":
+      return isRtl ? "نامه پروژه" : "Project Letter";
+    case "system":
+      return isRtl ? "سیستم" : "System";
+    default:
+      return isRtl ? "موجودیت" : "Entity";
   }
 }
 
@@ -558,10 +689,7 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
       {/* ── Logs List / Table Stream (Internal Scroll) ── */}
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-card border border-border/50 rounded-2xl shadow-inner mt-2.5 sm:mt-3 flex flex-col">
         {loading ? (
-          <div className="p-12 flex flex-col items-center justify-center text-center">
-            <RotateCw className="size-8 text-primary animate-spin mb-3" />
-            <p className="text-xs text-muted-foreground">{isRtl ? "در حال بارگذاری لاگ‌های سیستم..." : "Loading system logs..."}</p>
-          </div>
+          <AuditLogsRowsSkeleton />
         ) : filteredLogs.length === 0 ? (
           <div className="p-16 flex flex-col items-center justify-center text-center">
             <div className="size-14 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground/50 mb-3">
@@ -582,6 +710,10 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
               const catInfo = getCategoryBadge(log.category);
               const sevInfo = getSeverityBadge(log.severity);
               const timeInfo = formatJalaliAndRelative(log.timestamp, isRtl);
+              const localizedContent = getLocalizedAuditContent(log, locale);
+              const actorDisplay = getLocalizedActorName(log, locale);
+              const actorRoleDisplay = getLocalizedActorRole(log, locale);
+              const targetDisplay = getLocalizedTargetName(log, locale);
               const CatIcon = catInfo.icon;
 
               return (
@@ -603,7 +735,7 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
 
                         {/* Title */}
                         <h4 className="text-xs sm:text-[13px] font-bold text-foreground truncate">
-                          {isRtl ? log.titleFa || log.title : log.titleEn || log.title}
+                          {localizedContent.title}
                         </h4>
 
                         {/* Category Badge */}
@@ -619,18 +751,18 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
 
                       {/* Description */}
                       <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 leading-relaxed">
-                        {isRtl ? log.descriptionFa || log.description : log.descriptionEn || log.description}
+                        {localizedContent.description}
                       </p>
 
                       {/* Actor & Target Meta on Mobile */}
                       <div className="flex items-center gap-2 mt-1 sm:hidden text-[10.5px] text-muted-foreground flex-wrap">
                         <span className="font-semibold text-foreground">
-                          {log.actorName ? formatPersonName(log.actorName, locale) : log.actorId}
+                          {actorDisplay}
                         </span>
-                        {log.targetName && (
+                        {targetDisplay && (
                           <>
                             <span>•</span>
-                            <span className="truncate">{isRtl ? `هدف: ${formatPersonName(log.targetName, locale)}` : `Target: ${formatPersonName(log.targetName, locale)}`}</span>
+                            <span className="truncate">{isRtl ? `هدف: ${targetDisplay}` : `Target: ${targetDisplay}`}</span>
                           </>
                         )}
                         {log.ipAddress && (
@@ -655,10 +787,10 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
                     {/* Actor Details */}
                     <div className="hidden sm:flex flex-col items-end text-end min-w-[120px]">
                       <span className="text-xs font-bold text-foreground truncate max-w-[140px]">
-                        {log.actorName ? formatPersonName(log.actorName, locale) : (log.actorId || (isRtl ? "سیستم" : "System"))}
+                        {actorDisplay}
                       </span>
                       <span className="text-[10px] text-muted-foreground truncate max-w-[140px]">
-                        {log.actorRole ? formatRoleName(log.actorRole, locale) : "system"}
+                        {actorRoleDisplay}
                       </span>
                     </div>
 
@@ -705,20 +837,25 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
             </DialogDescription>
           </DialogHeader>
 
-          {selectedLog && (
+          {selectedLog && (() => {
+            const modalContent = getLocalizedAuditContent(selectedLog, locale);
+            const modalActor = getLocalizedActorName(selectedLog, locale);
+            const modalRole = getLocalizedActorRole(selectedLog, locale);
+            const modalTarget = getLocalizedTargetName(selectedLog, locale);
+            return (
             <div className="flex-1 overflow-y-auto space-y-3 py-1 text-xs custom-scrollbar">
               {/* Event Title & Description Box */}
               <div className="bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-foreground text-sm">
-                    {isRtl ? selectedLog.titleFa || selectedLog.title : selectedLog.titleEn || selectedLog.title}
+                    {modalContent.title}
                   </span>
                   <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0", getCategoryBadge(selectedLog.category).className)}>
                     {getCategoryBadge(selectedLog.category).label}
                   </span>
                 </div>
                 <p className="text-muted-foreground leading-relaxed text-xs">
-                  {isRtl ? selectedLog.descriptionFa || selectedLog.description : selectedLog.descriptionEn || selectedLog.description}
+                  {modalContent.description}
                 </p>
               </div>
 
@@ -727,14 +864,14 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
                 <div className="p-2.5 rounded-xl bg-muted/20 border border-border/30">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "عامل (کاربر)" : "Actor"}</span>
                   <span className="font-semibold text-foreground text-xs">
-                    {selectedLog.actorName ? formatPersonName(selectedLog.actorName, locale) : selectedLog.actorId}
+                    {modalActor}
                   </span>
                   {selectedLog.actorEmail && <span className="block text-[10px] text-muted-foreground truncate">{selectedLog.actorEmail}</span>}
                 </div>
                 <div className="p-2.5 rounded-xl bg-muted/20 border border-border/30">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "نقش سازمانی" : "Actor Role"}</span>
                   <span className="font-semibold text-foreground text-xs">
-                    {selectedLog.actorRole ? formatRoleName(selectedLog.actorRole, locale) : "system"}
+                    {modalRole}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-muted/20 border border-border/30">
@@ -767,10 +904,10 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
               </div>
 
               {/* Target Entity */}
-              {selectedLog.targetName && (
+              {modalTarget && (
                 <div className="p-2.5 rounded-xl bg-muted/20 border border-border/30">
                   <span className="text-[10px] text-muted-foreground block">{isRtl ? "هدف عملیات" : "Target"}</span>
-                  <span className="font-semibold text-foreground text-xs">{selectedLog.targetName} ({selectedLog.targetType || "entity"})</span>
+                  <span className="font-semibold text-foreground text-xs">{modalTarget} ({getLocalizedTargetType(selectedLog.targetType, isRtl)})</span>
                 </div>
               )}
 
@@ -803,7 +940,8 @@ export function AdminAuditLogsView({ currentUser }: AdminAuditLogsViewProps) {
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button size="sm" variant="outline" onClick={() => setSelectedLog(null)} className="rounded-xl">

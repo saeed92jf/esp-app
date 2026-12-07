@@ -46,7 +46,7 @@
       "provider": "Insurance Provider",
       "type": "Insurance Type",
       "insuranceCode": "Insurance Number",
-      "validUntil": "Valid Until",
+      "validUntil": "Insurance Period",
       "degree": "Degree",
       "fieldOfStudy": "Field of Study",
       "university": "University / Institute",

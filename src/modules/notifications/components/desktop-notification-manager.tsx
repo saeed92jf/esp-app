@@ -5,6 +5,8 @@ import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { useRouter } from '@/i18n/navigation';
 import { useLocale } from 'next-intl';
 import { toast } from 'sonner';
+import { resolveNotificationTargetUrl } from '@/modules/dashboard/services/dashboard.service';
+import { localizeMixedText } from '@/lib/person-names';
 
 const CHIME_THROTTLE_MS = 2800;
 const SEEN_NOTIFS_STORAGE_KEY = 'esp_seen_desktop_notifications';
@@ -354,9 +356,11 @@ export function DesktopNotificationManager() {
 
           // 2. Process each new notification
           for (const item of incoming.slice(0, 3)) {
-            const title = isRtl ? (item.titleFa || item.title || 'اعلان جدید') : (item.titleEn || item.title || 'New Notification');
-            const body = isRtl ? (item.descriptionFa || item.description || '') : (item.descriptionEn || item.description || '');
-            const actionUrl = item.actionUrl;
+            const rawTitle = isRtl ? (item.titleFa || item.title || 'اعلان جدید') : (item.titleEn || item.title || 'New Notification');
+            const rawBody = isRtl ? (item.descriptionFa || item.description || '') : (item.descriptionEn || item.description || '');
+            const title = localizeMixedText(rawTitle, isRtl ? 'fa' : 'en');
+            const body = localizeMixedText(rawBody, isRtl ? 'fa' : 'en');
+            const actionUrl = resolveNotificationTargetUrl(item);
 
             // Native Windows Notification Toast (ServiceWorker / Notification API)
             triggerDesktopNotification({

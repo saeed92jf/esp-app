@@ -128,9 +128,9 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
   const [isCreating, setIsCreating] = useState(false);
 
   // Filter & Search states
-  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "completed">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "completed" | "rejected">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedRequest, setSelectedRequest] = useState<PendingRequest | null>(null);
 
   // New Request Form State
   const [category, setCategory] = useState<ServiceCategoryKey>("equipment");
@@ -146,14 +146,17 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
       const userIdent = user?.id || userEmail;
       const res = await api.admin.getPendingRequests({
         userId: userIdent,
+        requestType: "service_request",
+        includeRejected: true,
       } as any);
 
-      // Filter requests belonging to this user
+      // Filter organizational requests belonging to this user
       const userRequests = (res || []).filter((r) => {
         const matchesUser =
           (user?.id && String(r.userId || "").trim().toLowerCase() === String(user.id).trim().toLowerCase()) ||
           (userEmail && r.email?.toLowerCase() === userEmail.toLowerCase());
-        return matchesUser;
+        const isServiceReq = !r.requestType || r.requestType === "service_request";
+        return matchesUser && isServiceReq;
       });
 
       setRequests(userRequests);
@@ -238,12 +241,28 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
     }
   };
 
+  const getRejectionReason = (req?: PendingRequest | null): string => {
+    if (!req) return "";
+    const direct = String(req.rejectionReason || req.archiveNote || "").trim();
+    if (direct) return direct;
+    const notesTxt = String(req.notes || "").trim();
+    for (const marker of ["[علت رد]:", "علت رد:", "Reason:", "Rejection Reason:"]) {
+      const idx = notesTxt.indexOf(marker);
+      if (idx !== -1) {
+        const parsed = notesTxt.slice(idx + marker.length).trim();
+        if (parsed) return parsed;
+      }
+    }
+    return "";
+  };
+
   const filteredRequests = useMemo(() => {
     return requests.filter((r) => {
       if (statusFilter !== "all") {
         if (statusFilter === "pending" && r.status !== "pending") return false;
         if (statusFilter === "approved" && r.status !== "approved" && r.status !== "active") return false;
         if (statusFilter === "completed" && r.status !== "completed") return false;
+        if (statusFilter === "rejected" && r.status !== "rejected") return false;
       }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -251,7 +270,8 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
         const matchesDesc = r.description?.toLowerCase().includes(q);
         const matchesId = r.id?.toLowerCase().includes(q);
         const matchesCat = r.categoryLabel?.toLowerCase().includes(q) || r.category?.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesDesc && !matchesId && !matchesCat) return false;
+        const matchesReason = getRejectionReason(r).toLowerCase().includes(q);
+        if (!matchesTitle && !matchesDesc && !matchesId && !matchesCat && !matchesReason) return false;
       }
       return true;
     });
@@ -381,14 +401,15 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
                   const Icon = cat.icon;
                   const isSelected = category === cat.key;
                   return (
-                    <button
+                    <Button
                       key={cat.key}
                       type="button"
+                      variant="ghost"
                       onClick={() => setCategory(cat.key)}
                       className={cn(
-                        "flex items-center gap-2.5 p-3 rounded-2xl border text-start transition-all cursor-pointer select-none",
+                        "h-auto flex items-center justify-start gap-2.5 p-3 rounded-2xl border text-start transition-all cursor-pointer select-none whitespace-normal",
                         isSelected
-                          ? "border-primary bg-primary/10 ring-2 ring-primary/20 text-foreground font-bold shadow-2xs"
+                          ? "border-primary bg-primary/10 hover:bg-primary/15 ring-2 ring-primary/20 text-foreground font-bold shadow-2xs"
                           : "border-border/60 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -398,7 +419,7 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
                       <span className="text-xs leading-snug line-clamp-2">
                         {isRtl ? cat.labelFa : cat.labelEn}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -483,23 +504,24 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
                     { id: "urgent", labelFa: "اضطراری", labelEn: "Urgent" },
                   ] as const
                 ).map((p) => (
-                  <button
+                  <Button
                     key={p.id}
                     type="button"
+                    variant="ghost"
                     onClick={() => setPriority(p.id)}
                     className={cn(
-                      "rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer select-none",
+                      "h-full rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer select-none",
                       priority === p.id
                         ? p.id === "urgent"
-                          ? "bg-rose-500 text-white border-rose-600 shadow-2xs"
+                          ? "bg-rose-500 hover:bg-rose-600 text-white hover:text-white border-rose-600 shadow-2xs"
                           : p.id === "high"
-                          ? "bg-amber-500 text-white border-amber-600 shadow-2xs"
-                          : "bg-primary text-white border-primary shadow-2xs"
+                          ? "bg-amber-500 hover:bg-amber-600 text-white hover:text-white border-amber-600 shadow-2xs"
+                          : "bg-primary hover:bg-primary/90 text-white hover:text-white border-primary shadow-2xs"
                         : "border-border/60 text-muted-foreground hover:bg-muted/40"
                     )}
                   >
                     {isRtl ? p.labelFa : p.labelEn}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -564,50 +586,202 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
   }
 
   // ─────────────────────────────────────────────────────────────
+  // VIEW: Request Detail (Matching Personal Info Edit/Detail Style)
+  // ─────────────────────────────────────────────────────────────
+  if (selectedRequest) {
+    const cat = SERVICE_CATEGORIES.find((c) => c.key === selectedRequest.category) || SERVICE_CATEGORIES[0];
+    const CatIcon = cat.icon;
+
+    return (
+      <div className="max-w-4xl mx-auto w-full py-8 px-4 animate-in fade-in duration-150" dir={isRtl ? "rtl" : "ltr"}>
+        <div className="flex items-center gap-4 mb-8">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full hover:bg-muted/60 shrink-0 cursor-pointer"
+            onClick={() => setSelectedRequest(null)}
+            title={isRtl ? "بازگشت به فهرست درخواست‌ها" : "Back to requests list"}
+          >
+            <ArrowLeft className="size-6 text-foreground rtl:rotate-180" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-2xl sm:text-3xl font-normal text-foreground truncate">
+              {selectedRequest.title}
+            </h2>
+          </div>
+        </div>
+
+        <div className="ps-0 sm:ps-14">
+          <div className="bg-white dark:bg-card border border-border/60 rounded-[24px] p-6 sm:p-8 shadow-sm space-y-6">
+            {/* Summary Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border/40">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className={cn("size-10 rounded-2xl flex items-center justify-center shrink-0 border", cat.badgeBg)}>
+                  <CatIcon className="size-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-medium text-foreground">
+                      {isRtl ? cat.labelFa : cat.labelEn}
+                    </span>
+                    <span className="text-[11px] font-mono text-muted-foreground fa-num px-2 py-0.5 rounded bg-muted/60">
+                      {selectedRequest.id}
+                    </span>
+                  </div>
+                  <span className="text-xs text-muted-foreground fa-num block mt-0.5">
+                    {formatDate(selectedRequest.requestedAt)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {getPriorityBadge(selectedRequest.priority)}
+                {getStatusBadge(selectedRequest.status)}
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-muted-foreground block">
+                {isRtl ? "شرح کامل درخواست:" : "Description:"}
+              </span>
+              <p className="text-sm text-foreground/90 leading-relaxed bg-muted/30 p-4 rounded-2xl border border-border/40 whitespace-pre-wrap">
+                {selectedRequest.description}
+              </p>
+            </div>
+
+            {/* Target Department */}
+            <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+              <Building2 className="size-4 text-muted-foreground/70 shrink-0" />
+              <span>
+                {isRtl ? "واحد مخاطب: " : "Target Department: "}
+                <strong className="text-foreground font-semibold">
+                  {TARGET_DEPARTMENTS.find((d) => d.value === selectedRequest.targetDepartment)?.[isRtl ? "labelFa" : "labelEn"] ||
+                    selectedRequest.targetDepartment ||
+                    "IT"}
+                </strong>
+              </span>
+            </div>
+
+            {/* Assignment Details */}
+            {selectedRequest.assignedTo && (
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2.5">
+                    <div className="size-8 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
+                      <UserCheck className="size-4" />
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-muted-foreground">
+                        {isRtl ? "ارجاع داده شده توسط مدیریت به:" : "Assigned by Management to:"}
+                      </span>
+                      <div className="font-bold text-sm text-foreground">
+                        {selectedRequest.assignedTo.name}{" "}
+                        {selectedRequest.assignedTo.department && (
+                          <span className="text-muted-foreground font-normal text-xs">
+                            ({selectedRequest.assignedTo.department})
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {selectedRequest.assignedAt && (
+                    <span className="text-[11px] text-muted-foreground font-mono fa-num">
+                      {formatDate(selectedRequest.assignedAt)}
+                    </span>
+                  )}
+                </div>
+
+                {selectedRequest.managerNote && (
+                  <div className="pt-2.5 border-t border-emerald-500/20 text-xs text-foreground/90 leading-relaxed">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                      {isRtl ? "دستور و یادداشت مدیریت: " : "Manager Directive: "}
+                    </span>
+                    <span>{selectedRequest.managerNote}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                  <Mail className="size-3.5 shrink-0" />
+                  <span>
+                    {isRtl
+                      ? `ایمیل ابلاغ کار سازمانی به همراه امضای رسمی ESP CORE به ${selectedRequest.assignedTo.email} ارسال گردید.`
+                      : `Assignment email with ESP CORE signature was dispatched to ${selectedRequest.assignedTo.email}.`}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Rejection Reason */}
+            {selectedRequest.status === "rejected" && (
+              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 space-y-1.5">
+                <span className="font-bold text-sm block">{isRtl ? "علت عدم تأیید:" : "Rejection Reason:"}</span>
+                <p className="leading-relaxed text-xs">
+                  {getRejectionReason(selectedRequest) || (isRtl ? "دلیلی برای رد درخواست ثبت نشده است." : "No rejection reason was recorded.")}
+                </p>
+              </div>
+            )}
+
+            {/* Footer Action Bar */}
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-border/40">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setSelectedRequest(null)}
+                className="rounded-full px-6 font-medium text-primary hover:bg-primary/5 cursor-pointer"
+              >
+                {isRtl ? "بازگشت" : "Back"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
   // VIEW: Main Requests List (Segmented List matching Personal Info)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-300" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h2 className="text-3xl sm:text-4xl font-normal text-foreground mb-1">
-            {isRtl ? "درخواست‌های سازمانی" : "Organizational Requests"}
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {isRtl
-              ? "ثبت و پیگیری کلیه درخواست‌های سازمانی، تجهیزات، دسترسی و آموزش"
-              : "Submit and track organizational requests, equipment, access and training"}
-          </p>
-        </div>
+    <div className="max-w-4xl mx-auto w-full py-8 px-4 sm:px-8 animate-in fade-in duration-150" dir={isRtl ? "rtl" : "ltr"}>
+      <div className="flex flex-col gap-4 mb-6">
+        <h2 className="text-3xl sm:text-4xl font-normal text-foreground">
+          {isRtl ? "درخواست‌های سازمانی" : "Organizational Requests"}
+        </h2>
 
         {/* Filter Bar & Search */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 p-1 bg-muted/40 rounded-2xl border border-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-1 p-1 bg-muted/40 rounded-2xl border border-border/60 w-fit max-w-full overflow-x-auto">
             {(
               [
                 { id: "all", labelFa: "همه", labelEn: "All" },
                 { id: "pending", labelFa: "در انتظار", labelEn: "Pending" },
                 { id: "approved", labelFa: "تأیید شده", labelEn: "Assigned" },
                 { id: "completed", labelFa: "تکمیل", labelEn: "Completed" },
+                { id: "rejected", labelFa: "رد شده", labelEn: "Rejected" },
               ] as const
             ).map((tab) => (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setStatusFilter(tab.id)}
                 className={cn(
-                  "px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none",
+                  "h-auto px-2.5 py-1 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer select-none shrink-0",
                   statusFilter === tab.id
-                    ? "bg-background text-foreground shadow-2xs font-bold"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-background hover:bg-background text-foreground shadow-2xs font-bold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
                 )}
               >
                 {isRtl ? tab.labelFa : tab.labelEn}
-              </button>
+              </Button>
             ))}
           </div>
 
-          <div className="relative w-44 sm:w-52">
+          <div className="relative w-full sm:w-56">
             <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
               value={searchQuery}
@@ -642,126 +816,43 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
           filteredRequests.map((req) => {
             const cat = SERVICE_CATEGORIES.find((c) => c.key === req.category) || SERVICE_CATEGORIES[0];
             const CatIcon = cat.icon;
-            const isExpanded = expandedId === req.id;
 
             return (
               <div
                 key={req.id}
-                onClick={() => setExpandedId(isExpanded ? null : req.id)}
-                className="segmented-item no-hover-bg shadow-none flex flex-col justify-center px-4 sm:px-6 relative outline-none cursor-pointer group min-h-[72px] py-3.5 transition-all"
+                onClick={() => setSelectedRequest(req)}
+                className="segmented-item no-hover-bg shadow-none flex items-center justify-between px-4 sm:px-6 relative outline-none cursor-pointer group h-[72px]"
               >
                 <span className="absolute inset-0 bg-accent opacity-0 group-hover:opacity-100 transition-opacity duration-100 ease-out group-hover:duration-0 pointer-events-none" aria-hidden="true" />
 
-                {/* Primary Row Header */}
-                <div className="flex items-center justify-between w-full gap-3 relative z-10">
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div className={cn("size-9 rounded-2xl flex items-center justify-center shrink-0 border", cat.badgeBg)}>
-                      <CatIcon className="size-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-foreground truncate">{req.title}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground fa-num px-1.5 py-0.5 rounded bg-muted/60 hidden sm:inline-block">
-                          {req.id}
-                        </span>
-                      </div>
-                      <span className="text-xs text-muted-foreground truncate block">
-                        {isRtl ? cat.labelFa : cat.labelEn} · <span className="fa-num">{formatDate(req.requestedAt)}</span>
+                <div className="flex items-center gap-3.5 min-w-0 flex-1 relative z-10">
+                  <div className={cn("size-9 rounded-2xl flex items-center justify-center shrink-0 border", cat.badgeBg)}>
+                    <CatIcon className="size-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground truncate">{req.title}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground fa-num px-1.5 py-0.5 rounded bg-muted/60 hidden sm:inline-block">
+                        {req.id}
                       </span>
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {getPriorityBadge(req.priority)}
-                    {getStatusBadge(req.status)}
-                    <ChevronRight className={cn("size-5 text-muted-foreground shrink-0 rtl:rotate-180 transition-transform duration-200", isExpanded && "rotate-90 rtl:-rotate-90")} />
+                    <span className="text-xs text-muted-foreground truncate block">
+                      {isRtl ? cat.labelFa : cat.labelEn} · <span className="fa-num">{formatDate(req.requestedAt)}</span>
+                    </span>
+                    {req.status === "rejected" && getRejectionReason(req) && (
+                      <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 truncate">
+                        <span className="font-semibold">{isRtl ? "علت رد:" : "Rejection reason:"}</span>{" "}
+                        {getRejectionReason(req)}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {/* Expanded Details without any popup */}
-                {isExpanded && (
-                  <div
-                    className="mt-3.5 pt-3.5 border-t border-border/40 text-xs text-foreground space-y-3 relative z-10 animate-in fade-in duration-200"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div>
-                      <span className="font-semibold text-muted-foreground block mb-1">
-                        {isRtl ? "شرح کامل درخواست:" : "Description:"}
-                      </span>
-                      <p className="text-muted-foreground leading-relaxed bg-muted/30 p-3 rounded-xl border border-border/40">
-                        {req.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Building2 className="size-3.5 text-muted-foreground/70" />
-                      <span>
-                        {isRtl ? "واحد مخاطب: " : "Target Department: "}
-                        <strong className="text-foreground font-semibold">
-                          {TARGET_DEPARTMENTS.find((d) => d.value === req.targetDepartment)?.[isRtl ? "labelFa" : "labelEn"] ||
-                            req.targetDepartment ||
-                            "IT"}
-                        </strong>
-                      </span>
-                    </div>
-
-                    {req.assignedTo && (
-                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-2 text-xs">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="flex items-center gap-2">
-                            <div className="size-7 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-[11px]">
-                              <UserCheck className="size-4" />
-                            </div>
-                            <div>
-                              <span className="text-[11px] text-muted-foreground">
-                                {isRtl ? "ارجاع داده شده توسط مدیریت به:" : "Assigned by Management to:"}
-                              </span>
-                              <div className="font-bold text-foreground">
-                                {req.assignedTo.name}{" "}
-                                {req.assignedTo.department && (
-                                  <span className="text-muted-foreground font-normal">
-                                    ({req.assignedTo.department})
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {req.assignedAt && (
-                            <span className="text-[10px] text-muted-foreground font-mono fa-num">
-                              {formatDate(req.assignedAt)}
-                            </span>
-                          )}
-                        </div>
-
-                        {req.managerNote && (
-                          <div className="pt-2 border-t border-emerald-500/20 text-[11px] text-foreground/90 leading-relaxed">
-                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                              {isRtl ? "دستور و یادداشت مدیریت: " : "Manager Directive: "}
-                            </span>
-                            <span>{req.managerNote}</span>
-                          </div>
-                        )}
-
-                        <div className="flex items-center gap-1.5 text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
-                          <Mail className="size-3" />
-                          <span>
-                            {isRtl
-                              ? `ایمیل ابلاغ کار سازمانی به همراه امضای رسمی ESP CORE به ${req.assignedTo.email} ارسال گردید.`
-                              : `Assignment email with ESP CORE signature was dispatched to ${req.assignedTo.email}.`}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {req.status === "rejected" && req.rejectionReason && (
-                      <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-700 dark:text-rose-300 space-y-1">
-                        <span className="font-bold">{isRtl ? "علت عدم تأیید:" : "Rejection Reason:"}</span>
-                        <p className="leading-relaxed">{req.rejectionReason}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div className="flex items-center gap-2 shrink-0 relative z-10">
+                  {getPriorityBadge(req.priority)}
+                  {getStatusBadge(req.status)}
+                  <ChevronRight className="size-5 text-muted-foreground shrink-0 rtl:rotate-180 opacity-60 group-hover:opacity-100 transition-opacity" />
+                </div>
               </div>
             );
           })

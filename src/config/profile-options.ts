@@ -149,3 +149,81 @@ export function getRelationshipOptions(locale: string): ComboboxOption[] {
   }));
 }
 
+// ─── ۸. بانک‌های کشور (Iranian Banks) ────────────────────────────────────────
+export const IRANIAN_BANK_LIST: OptionDefinition[] = [
+  { key: "بانک ملت", labelFa: "بانک ملت", labelEn: "Bank Mellat" },
+  { key: "بانک ملی ایران", labelFa: "بانک ملی ایران", labelEn: "Bank Melli Iran" },
+  { key: "بانک صادرات ایران", labelFa: "بانک صادرات ایران", labelEn: "Bank Saderat Iran" },
+  { key: "بانک تجارت", labelFa: "بانک تجارت", labelEn: "Tejarat Bank" },
+  { key: "بانک سپه", labelFa: "بانک سپه", labelEn: "Bank Sepah" },
+  { key: "بانک پاسارگاد", labelFa: "بانک پاسارگاد", labelEn: "Bank Pasargad" },
+  { key: "بانک سامان", labelFa: "بانک سامان", labelEn: "Saman Bank" },
+  { key: "بانک پارسیان", labelFa: "بانک پارسیان", labelEn: "Parsian Bank" },
+  { key: "بانک رفاه کارگران", labelFa: "بانک رفاه کارگران", labelEn: "Refah Bank" },
+  { key: "بانک کشاورزی", labelFa: "بانک کشاورزی", labelEn: "Keshavarzi Bank" },
+  { key: "بانک مسکن", labelFa: "بانک مسکن", labelEn: "Bank Maskan" },
+  { key: "بانک شهر", labelFa: "بانک شهر", labelEn: "Shahr Bank" },
+  { key: "بانک اقتصاد نوین", labelFa: "بانک اقتصاد نوین", labelEn: "EN Bank (Eghtesad Novin)" },
+  { key: "بانک کارآفرین", labelFa: "بانک کارآفرین", labelEn: "Karafarin Bank" },
+  { key: "بانک سینا", labelFa: "بانک سینا", labelEn: "Sina Bank" },
+  { key: "بانک آینده", labelFa: "بانک آینده", labelEn: "Ayandeh Bank" },
+  { key: "بانک دی", labelFa: "بانک دی", labelEn: "Day Bank" },
+  { key: "بانک گردشگری", labelFa: "بانک گردشگری", labelEn: "Tourism Bank" },
+  { key: "بانک خاورمیانه", labelFa: "بانک خاورمیانه", labelEn: "Middle East Bank" },
+  { key: "بانک سرمایه", labelFa: "بانک سرمایه", labelEn: "Sarmayeh Bank" },
+  { key: "بانک ایران زمین", labelFa: "بانک ایران زمین", labelEn: "Iran Zamin Bank" },
+  { key: "پست بانک ایران", labelFa: "پست بانک ایران", labelEn: "Post Bank of Iran" },
+  { key: "بانک قرض‌الحسنه مهر ایران", labelFa: "بانک قرض‌الحسنه مهر ایران", labelEn: "Mehr Iran Bank" },
+  { key: "بانک قرض‌الحسنه رسالت", labelFa: "بانک قرض‌الحسنه رسالت", labelEn: "Resalat Bank" },
+  { key: "بلوبانک (سامان)", labelFa: "بلوبانک (سامان)", labelEn: "BluBank (Saman)" },
+  { key: "سایر بانک‌ها", labelFa: "سایر بانک‌ها", labelEn: "Other Bank" },
+];
+
+export function getBankNameOptions(locale: string): ComboboxOption[] {
+  const isFa = locale === "fa";
+  return IRANIAN_BANK_LIST.map((b) => ({
+    value: b.key,
+    label: isFa ? b.labelFa : b.labelEn,
+    triggerLabel: isFa ? b.labelFa : b.labelEn,
+  }));
+}
+
+export function resolveBankNameLabel(raw?: string, locale = "fa"): string {
+  const clean = (raw || "").trim();
+  if (!clean) return "";
+  const isFa = locale === "fa";
+  const matched = IRANIAN_BANK_LIST.find(
+    (b) => b.key === clean || b.labelFa === clean || b.labelEn.toLowerCase() === clean.toLowerCase()
+  );
+  if (matched) return isFa ? matched.labelFa : matched.labelEn;
+  return clean;
+}
+
+// ─── ۹. سال‌ها و ماه‌های سابقه بیمه (Insurance History Years & Months) ───────
+export function getInsuranceHistoryYearOptions(locale: string): ComboboxOption[] {
+  const isFa = locale === "fa";
+  const opts: ComboboxOption[] = [];
+  for (let y = 1410; y >= 1375; y--) {
+    const str = String(y);
+    opts.push({
+      value: str,
+      label: isFa ? `سال ${str}` : `Year ${str}`,
+      triggerLabel: isFa ? `سال ${str}` : str,
+    });
+  }
+  return opts;
+}
+
+export function getInsuranceHistoryMonthsOptions(locale: string): ComboboxOption[] {
+  const isFa = locale === "fa";
+  const opts: ComboboxOption[] = [];
+  for (let m = 12; m >= 1; m--) {
+    opts.push({
+      value: String(m),
+      label: isFa ? `${m} ماه` : `${m} ${m === 1 ? "month" : "months"}`,
+      triggerLabel: isFa ? `${m} ماه` : `${m} mo`,
+    });
+  }
+  return opts;
+}
+
