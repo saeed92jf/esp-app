@@ -62,6 +62,7 @@ import { Button } from "@/components/ui/button";
 import { Combobox, ComboboxOption } from "@/components/ui/combobox";
 import { DatePicker, jalaliToGregorianDate, getJalaliDate } from "@/components/ui/date-picker";
 import { toPersianDigits } from "@/utils/textDirection";
+import { isValidIranMobileInput } from "@/lib/countries";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import {
@@ -317,7 +318,7 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
     }
     if (!formData.personal.phone.trim()) {
       newErrors["personal.phone"] = t("validation.phoneRequired");
-    } else if (!/^09\d{9}$/.test(formData.personal.phone.trim())) {
+    } else if (!isValidIranMobileInput(formData.personal.phone)) {
       newErrors["personal.phone"] = t("validation.phoneInvalid");
     }
     if (formData.personal.email && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(formData.personal.email.trim())) {

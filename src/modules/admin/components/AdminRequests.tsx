@@ -1,5 +1,4 @@
 "use client";
-import type { UserRole } from "@/types/auth";
 
 import React, { useState, useMemo, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -11,7 +10,6 @@ import {
   XCircle,
   ZoomIn,
   ZoomOut,
-  Search,
   X,
   Clock,
   Send,
@@ -26,7 +24,6 @@ import {
   Check,
   Building2,
   Mail,
-  Phone,
   CreditCard,
   Briefcase,
   CheckCircle2,
@@ -36,34 +33,22 @@ import {
   Plus,
   Minus,
   Trash2,
-  ChevronDown,
-  RotateCcw,
   Sparkles,
   UserCircle2,
-  ArrowRight,
-  ArrowLeft,
   Calendar,
-  MapPin,
-  HeartHandshake,
   Star,
   Users,
   Lock,
   Banknote,
-  Coins,
-  FolderGit2,
-  ExternalLink,
   Tag,
-  Filter,
 } from "lucide-react";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "motion/react";
 import { api } from "@/services";
-import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { formatPersonName } from "@/lib/person-names";
 import { useConfirm } from "@/hooks/use-confirm";
-import { PendingRequest, RequestStatus, User } from "../types/admin.types";
+import { PendingRequest, User } from "../types/admin.types";
 import {
   getCompanyFromEmail,
-  isValidCorporateEmail,
   formatEmailWithDomain,
 } from "../utils/company";
 import {
@@ -73,8 +58,6 @@ import {
   resolveOrganizationRole,
 } from "@/config/organization";
 import {
-  getDepartmentsForCompany,
-  getJobTitlesForDepartment,
   getManagerialTitlesWithOccupants,
   SUPPLEMENTARY_INSURANCE_PROVIDERS,
   BASIC_INSURANCE_PROVIDERS,
@@ -82,10 +65,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -96,17 +80,12 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { getRoleRingClass } from "@/lib/role-avatar";
-import { AdminModuleAccessStep } from "./AdminModuleAccessStep";
 import {
   getDegreeOptions,
   getStudyFieldOptions,
   getUniversityOptions,
-  resolveDegreeLabel,
-  resolveStudyFieldLabel,
-  resolveUniversityLabel,
 } from "@/modules/profile/data/education-options";
 import { getSupplementaryPlanOptions } from "@/config/profile-options";
-import type { UserUploadedDocument } from "@/types/auth";
 import { addUserNotification } from "@/modules/dashboard/services/dashboard.service";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatRequestSubmissionDate, formatDateFieldForLocale, toAsciiDigits } from "../utils/date-formatter";
@@ -137,6 +116,32 @@ const normalizeDigits = (val: string) => {
   return val.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString());
 };
 
+const normalizeContractTypeValue = (val?: string) => {
+  if (!val) return "full_time";
+  const lower = val.trim().toLowerCase();
+  if (lower === "تمام وقت" || lower === "full_time" || lower === "full time") return "full_time";
+  if (lower === "پاره وقت" || lower === "part_time" || lower === "part time") return "part_time";
+  if (lower === "ساعتی" || lower === "hourly") return "hourly";
+  if (lower === "پیمانی" || lower === "پروژه‌ای" || lower === "قراردادی" || lower === "contractual") return "contractual";
+  if (lower === "کارآموزی" || lower === "internship") return "internship";
+  return val;
+};
+
+const normalizeWorkLocationValue = (val?: string) => {
+  if (!val) return "office";
+  const lower = val.trim().toLowerCase();
+  if (lower === "office" || lower.includes("دفتر")) return "office";
+  if (lower === "factory" || lower.includes("کارخانه")) return "factory";
+  if (lower === "remote" || lower.includes("دورکاری")) return "remote";
+  if (lower === "hybrid" || lower.includes("هیبرید")) return "hybrid";
+  return val;
+};
+
+const isEuroslotPrimaryEmail = (email?: string) => {
+  if (!email) return false;
+  return email.trim().toLowerCase().endsWith("@euroslotpars.com");
+};
+
 const formatNumberWithCommas = (val: number | string | undefined | null) => {
   if (val === undefined || val === null || val === "") return "";
   const str = typeof val === "string" ? val.replace(/,/g, "") : val.toString();
@@ -150,7 +155,7 @@ export function AdminRequests({
   users = [],
   setUsers,
   onRefresh,
-  availableModules,
+  availableModules: _availableModules,
 }: AdminRequestsProps) {
   const t = useTranslations("Admin");
   const locale = useLocale();
@@ -201,9 +206,8 @@ export function AdminRequests({
 
   // Active form state for the selected request
   const [reviewData, setReviewData] = useState<PendingRequest | null>(null);
+  const [regModalTab, setRegModalTab] = useState<"core" | "extended">("core");
   const [activeSegment, setActiveSegment] = useState<ReqSegmentId>("personal");
-  const [openSegment, setOpenSegment] = useState<ReqSegmentId | null>("personal");
-  const [completedSteps, setCompletedSteps] = useState<Set<ReqSegmentId>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
 
   // Dialog states for rejection
@@ -414,41 +418,42 @@ ${req.description || "بدون توضیحات تکمیلی"}
     });
   }, [requests, statusFilter]);
 
-  // Automatically select first request if none selected or if selected was removed
+  // Keep modal clean: never auto-select on initial load; close dialog only if active request leaves queue
   useEffect(() => {
-    if (!selectedReqId && filteredRequests.length > 0) {
-      setSelectedReqId(filteredRequests[0].id);
-    } else if (
-      selectedReqId &&
-      !requests.some((r) => r.id === selectedReqId) &&
-      filteredRequests.length > 0
-    ) {
-      setSelectedReqId(filteredRequests[0].id);
+    if (selectedReqId && !requests.some((r) => r.id === selectedReqId)) {
+      setSelectedReqId(null);
+      setReviewData(null);
     }
-  }, [filteredRequests, selectedReqId, requests]);
+  }, [selectedReqId, requests]);
 
   // Load selected request into review form
   useEffect(() => {
     if (selectedReqId) {
-      setCompletedSteps(new Set());
+      setRegModalTab("core");
       setActiveSegment("personal");
-      setOpenSegment("personal");
       const found = requests.find((r) => r.id === selectedReqId);
       if (found) {
         const matchingUser = users.find(
           (u) => (found.userId && u.id === found.userId) || (u.email && found.email && u.email.toLowerCase() === found.email.toLowerCase())
         );
+        const resolvedDept = resolveOrganizationDepartment(found.department || "engineering");
+        const canonicalDept = resolvedDept?.id || found.department || "engineering";
+        const resolvedJob = resolveOrganizationRole(found.jobTitle, canonicalDept);
+        const canonicalJob = resolvedJob?.id || found.jobTitle;
+        const resolvedPhone = found.phone || (found as any).mobile || (found as any)?.personal?.phone || "";
         setReviewData({
           ...found,
+          phone: resolvedPhone,
+          jobTitle: canonicalJob,
           birthDate: formatDateFieldForLocale(found.birthDate, isRtl),
           joinDate: formatDateFieldForLocale(found.joinDate, isRtl),
           insuranceValidUntil: formatDateFieldForLocale(found.insuranceValidUntil, isRtl),
           graduationYear: formatDateFieldForLocale(found.graduationYear, isRtl),
-          department: found.department || "engineering",
+          department: canonicalDept,
           maritalStatus: found.maritalStatus || "single",
           childrenCount: found.childrenCount || 0,
-          workLocation: found.workLocation || "office",
-          contractType: found.contractType || "full_time",
+          workLocation: normalizeWorkLocationValue(found.workLocation),
+          contractType: normalizeContractTypeValue(found.contractType),
           insuranceProvider: found.insuranceProvider || t("insuranceOptions.socialSecurity"),
           supplementaryPlan: found.supplementaryPlan || "none",
           supplementaryProvider: found.supplementaryProvider || "SOS",
@@ -571,8 +576,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
   ];
 
   const supplementaryPlanOptions = getSupplementaryPlanOptions(locale);
-
-  const degreeOptions = getDegreeOptions(locale);
 
   const relationshipOptions = [
     { value: "spouse", label: t("relationshipSpouse") },
@@ -749,119 +752,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
       if (onRefresh) await onRefresh();
     } catch {
       toast.error(t("errorSaveProfileChanges"));
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // Step Navigation Helpers
-  const handleNextStep = (currentSegmentId: ReqSegmentId, nextSegmentId: ReqSegmentId) => {
-    setCompletedSteps((prev) => new Set(prev).add(currentSegmentId));
-    setActiveSegment(nextSegmentId);
-    setOpenSegment(nextSegmentId);
-  };
-
-  const handlePrevStep = (currentSegmentId: ReqSegmentId, prevSegmentId: ReqSegmentId) => {
-    setCompletedSteps((prev) => {
-      const nextSet = new Set(prev);
-      nextSet.delete(currentSegmentId);
-      nextSet.delete(prevSegmentId);
-      return nextSet;
-    });
-    setActiveSegment(prevSegmentId);
-    setOpenSegment(prevSegmentId);
-  };
-
-  // Final Step Action: Save and Advance Stage directly with Admin Approval
-  const handleSaveAndAdvance = async () => {
-    if (!reviewData) return;
-    try {
-      setIsSaving(true);
-      setCompletedSteps((prev) => new Set(prev).add("education").add("skills").add("documents").add("compensation"));
-
-      const reqCompany = getCompanyFromEmail(reviewData.email);
-      const dataToSave: PendingRequest = {
-        ...reviewData,
-        company: isRtl ? reqCompany.nameFa : reqCompany.nameEn,
-        companyId: reqCompany.id,
-      };
-
-      await api.admin.updateRequest(reviewData.id, dataToSave);
-
-      if (reviewData.userId) {
-        try {
-          await api.admin.updateUser(reviewData.userId, dataToSave as any);
-        } catch (uErr) {
-          console.warn("Direct updateUser sync warning:", uErr);
-        }
-      }
-
-      if (reviewData.status !== "active") {
-        const res = await api.admin.approveManager(reviewData.id, {
-          role: reviewData.role || "user",
-          modulesAccess: dataToSave.modulesAccess,
-          requestData: dataToSave,
-        });
-        
-        // Remove from active queue immediately
-        setRequests((prev) => prev.filter((r) => r.id !== reviewData.id));
-        setSelectedReqId(null);
-        setReviewData(null);
-
-        // Update users list immediately
-        const approvedUser: User = {
-          ...(res?.user || {}),
-          ...dataToSave,
-          id: res?.user?.id || reviewData.userId || reviewData.id,
-          role: reviewData.role || res?.user?.role || "user",
-          status: (res?.user?.status === "online" ? "online" : "offline") as "online" | "offline",
-          accountStatus: "active" as const,
-          skills: (res?.user?.skills || (dataToSave.skills || []).map((s: any) => ({ name: s.name, rate: (s.rate ?? s.level ?? 4) * 20 }))) as any,
-          projects: (dataToSave.projects || res?.user?.projects || []) as any,
-          experiences: (dataToSave.experiences || res?.user?.experiences || []) as any,
-          insuranceType: ((dataToSave.insuranceType as any) || res?.user?.insuranceType || "none") as any,
-        };
-
-        if (setUsers) {
-          setUsers((prev) => {
-            const targetId = approvedUser.id;
-            const targetEmail = approvedUser.email?.toLowerCase();
-            const existingIdx = prev.findIndex(
-              (u) => (targetId && u.id === targetId) || (targetEmail && u.email?.toLowerCase() === targetEmail)
-            );
-            if (existingIdx !== -1) {
-              const copy = [...prev];
-              copy[existingIdx] = { ...copy[existingIdx], ...approvedUser };
-              return copy;
-            }
-            return [approvedUser as any, ...prev];
-          });
-        }
-
-        const advReqNameFa = reviewData.firstNameFa || reviewData.lastNameFa ? `${reviewData.firstNameFa || ''} ${reviewData.lastNameFa || ''}`.trim() : (reviewData.fullNameFa || reviewData.name || reviewData.email.split('@')[0]);
-        const advReqNameEn = reviewData.firstName || reviewData.lastName ? `${reviewData.firstName || ''} ${reviewData.lastName || ''}`.trim() : (reviewData.fullName || reviewData.name || reviewData.email.split('@')[0]);
-
-        addUserNotification({
-          title: isRtl ? "تأیید و فعال‌سازی حساب توسط مدیر" : "Account Approved & Activated by Admin",
-          titleFa: "تأیید و فعال‌سازی حساب توسط مدیر",
-          titleEn: "Account Approved & Activated by Admin",
-          description: isRtl
-            ? `درخواست متقاضی (${advReqNameFa}) توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`
-            : `Application for ${advReqNameEn} was approved by ${operatorNameEn} (${operatorRoleLabelEn}) and removed from queue.`,
-          descriptionFa: `درخواست متقاضی (${advReqNameFa}) توسط ${operatorNameFa} (${operatorRoleLabelFa}) تأیید شد و از صف خارج گردید.`,
-          descriptionEn: `Application for ${advReqNameEn} was approved by ${operatorNameEn} (${operatorRoleLabelEn}) and removed from queue.`,
-          type: "system",
-          operatorName,
-          operatorRole: operatorRoleLabel,
-        });
-        toast.success(t("adminApproveSuccess", { email: reviewData.email }));
-      } else {
-        toast.success(t("profileChangesSavedSuccess"));
-      }
-
-      if (onRefresh) await onRefresh();
-    } catch {
-      toast.error(t("errorAdvanceStage"));
     } finally {
       setIsSaving(false);
     }
@@ -1119,15 +1009,20 @@ ${req.description || "بدون توضیحات تکمیلی"}
     });
   };
 
-  const NextArrow = isRtl ? ArrowLeft : ArrowRight;
-  const PrevArrow = isRtl ? ArrowRight : ArrowLeft;
+  const resolvedServiceOrDeptLabel = (dept?: string) => {
+    if (!dept) return "";
+    if (t.has(`departments.${dept}`)) return t(`departments.${dept}`);
+    const resolved = resolveOrganizationDepartment(dept);
+    if (resolved) return isRtl ? resolved.nameFa : resolved.nameEn;
+    return dept;
+  };
 
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar p-2 sm:p-4 lg:p-6 w-full max-w-[1280px] mx-auto">
-      <div className="flex flex-col gap-5">
-        {/* ─── Unified Top Header & Applicants Queue ─── */}
-        <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-4 sm:p-5 shadow-xs space-y-3.5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div className="h-full overflow-y-auto custom-scrollbar p-3 sm:p-5 lg:p-6 w-full max-w-[780px] mx-auto">
+      <div className="flex flex-col gap-4">
+        {/* ─── Sleek Header & Status Filters ─── */}
+        <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="size-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
                 <ShieldAlert className="size-5" />
@@ -1146,75 +1041,19 @@ ${req.description || "بدون توضیحات تکمیلی"}
                     {t("requestsQueue")}: {metrics.total}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate mt-0.5">
                   {t("tabReqDesc")}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {/* Compact 4 Status Filter Pills */}
-              <div className={cn("flex items-center gap-1 p-1 rounded-xl bg-background/60 border border-border/40", isRtl && "fa-num")}>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("all")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
-                    statusFilter === "all"
-                      ? "bg-primary/15 text-primary shadow-2xs ring-1 ring-primary/25"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <span>{t("reqFilterAll")}</span>
-                  <span className="font-extrabold">{metrics.total}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("pending")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
-                    statusFilter === "pending"
-                      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 shadow-2xs ring-1 ring-amber-500/25"
-                      : "text-amber-600/80 dark:text-amber-400/80 hover:bg-amber-500/10"
-                  )}
-                >
-                  <span>{t("statPendingAdmin")}</span>
-                  <span className="font-extrabold">{metrics.pending}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("active")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
-                    statusFilter === "active"
-                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-2xs ring-1 ring-emerald-500/25"
-                      : "text-emerald-600/80 dark:text-emerald-400/80 hover:bg-emerald-500/10"
-                  )}
-                >
-                  <span>{t("statApproved")}</span>
-                  <span className="font-extrabold">{metrics.active}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("rejected")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer select-none flex items-center gap-1.5",
-                    statusFilter === "rejected"
-                      ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 shadow-2xs ring-1 ring-rose-500/25"
-                      : "text-rose-600/80 dark:text-rose-400/80 hover:bg-rose-500/10"
-                  )}
-                >
-                  <span>{t("statRejected")}</span>
-                  <span className="font-extrabold">{metrics.rejected}</span>
-                </button>
-              </div>
-
+            <div className="flex items-center gap-2 shrink-0">
               {onRefresh && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={onRefresh}
-                  className="h-8 px-3 text-xs rounded-xl gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
+                  className="h-9 px-3.5 text-xs rounded-xl gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
                 >
                   <RotateCw className="size-3.5" />
                   <span>{t("refreshBtn")}</span>
@@ -1223,50 +1062,211 @@ ${req.description || "بدون توضیحات تکمیلی"}
             </div>
           </div>
 
-          {/* Horizontal Applicants Queue Strip */}
-          {filteredRequests.length === 0 ? (
-            <div className="py-4 text-center text-xs text-muted-foreground italic bg-background/40 rounded-2xl border border-border/30">
+          {/* Filter Bar */}
+          <div className={cn("flex items-center gap-1.5 flex-wrap p-1 rounded-2xl bg-background/60 border border-border/40", isRtl && "fa-num")}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatusFilter("all")}
+              className={cn(
+                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                statusFilter === "all"
+                  ? "bg-primary/15 text-primary ring-1 ring-primary/25 hover:bg-primary/20"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <span>{t("reqFilterAll")}</span>
+              <span className="font-extrabold">{metrics.total}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatusFilter("pending")}
+              className={cn(
+                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                statusFilter === "pending"
+                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25 hover:bg-amber-500/20"
+                  : "text-amber-600/80 dark:text-amber-400/80 hover:bg-amber-500/10"
+              )}
+            >
+              <span>{t("statPendingAdmin")}</span>
+              <span className="font-extrabold">{metrics.pending}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatusFilter("active")}
+              className={cn(
+                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                statusFilter === "active"
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25 hover:bg-emerald-500/20"
+                  : "text-emerald-600/80 dark:text-emerald-400/80 hover:bg-emerald-500/10"
+              )}
+            >
+              <span>{t("statApproved")}</span>
+              <span className="font-extrabold">{metrics.active}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatusFilter("rejected")}
+              className={cn(
+                "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                statusFilter === "rejected"
+                  ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 ring-1 ring-rose-500/25 hover:bg-rose-500/20"
+                  : "text-rose-600/80 dark:text-rose-400/80 hover:bg-rose-500/10"
+              )}
+            >
+              <span>{t("statRejected")}</span>
+              <span className="font-extrabold">{metrics.rejected}</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* ─── Clean List-First Requests Feed (Click any item to open tailored Modal) ─── */}
+        {filteredRequests.length === 0 ? (
+          <div className="bg-slate-100/80 dark:bg-slate-800/30 border border-border/40 rounded-[1.75rem] p-10 text-center space-y-2.5">
+            <CheckCircle2 className="size-10 text-muted-foreground/45 mx-auto" />
+            <p className="text-sm font-semibold text-foreground">
               {t("noRequestsFound")}
-            </div>
-          ) : (
-            <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 custom-scrollbar">
-              {filteredRequests.map((req) => {
-                const isSelected = selectedReqId === req.id;
-                return (
-                  <div
-                    key={req.id}
-                    onClick={() => setSelectedReqId(req.id)}
-                    className={cn(
-                      "min-w-[235px] max-w-[265px] shrink-0 p-2.5 rounded-2xl border transition-all cursor-pointer select-none flex flex-col gap-1.5 relative",
-                      isSelected
-                        ? "bg-background border-primary shadow-xs ring-1 ring-primary/20"
-                        : "bg-background/60 border-border/40 hover:border-border hover:bg-background"
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={cn("relative rounded-full flex items-center justify-center p-[2px] shrink-0", getRoleRingClass(req.role))}>
-                        <Avatar className="size-8 rounded-full border border-background">
-                          <AvatarFallback
-                            className="text-white text-[11px] font-bold rounded-full"
-                            style={{ backgroundColor: (req as any).avatarColor || "#0284c7" }}
-                          >
-                            {req.name ? req.name.charAt(0) : "؟"}
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
-                      <div className="flex flex-col min-w-0 flex-1">
-                        <span className="font-bold text-xs text-foreground truncate leading-tight">
-                          {req.requestType === "service_request" && req.title
-                            ? req.title
-                            : getReqDisplayName(req) || req.email.split("@")[0]}
-                        </span>
-                        <span
-                          className="text-[10px] text-muted-foreground font-mono truncate mt-0.5"
-                          dir="ltr"
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t("selectApplicantDesc")}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {filteredRequests.map((req) => {
+              const displayTitle =
+                req.requestType === "service_request" && req.title
+                  ? req.title
+                  : getReqDisplayName(req) || req.email.split("@")[0];
+              const deptDisplay = resolvedServiceOrDeptLabel(req.department);
+              const dateDisplay = formatRequestSubmissionDate(req.requestedAt, isRtl);
+
+              return (
+                <div
+                  key={req.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedReqId(req.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedReqId(req.id);
+                    }
+                  }}
+                  className={cn(
+                    "group w-full p-3.5 sm:p-4 rounded-2xl border bg-card/85 hover:bg-card border-border/50 hover:border-primary/40 shadow-2xs hover:shadow-sm transition-all cursor-pointer select-none flex flex-col sm:flex-row sm:items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  )}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div
+                      className={cn(
+                        "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
+                        getRoleRingClass(req.role)
+                      )}
+                    >
+                      <Avatar className="size-10 rounded-full border border-background">
+                        <AvatarFallback
+                          className="text-white text-sm font-bold rounded-full"
+                          style={{
+                            backgroundColor:
+                              (req as any).avatarColor || "#0284c7",
+                          }}
                         >
+                          {req.name ? req.name.charAt(0) : "؟"}
+                        </AvatarFallback>
+                      </Avatar>
+                    </div>
+
+                    <div className="flex flex-col min-w-0 flex-1 gap-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-sm text-foreground truncate leading-snug group-hover:text-primary transition-colors">
+                          {displayTitle}
+                        </span>
+
+                        {req.requestType === "service_request" ? (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1 shrink-0">
+                            <Sparkles className="size-2.5" />
+                            <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
+                          </span>
+                        ) : req.requestType === "edit_profile" ? (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1 shrink-0">
+                            <UserCog className="size-2.5" />
+                            <span>{isRtl ? "ویرایش اطلاعات" : "Profile Edit"}</span>
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1 shrink-0">
+                            <UserCheck className="size-2.5" />
+                            <span>{isRtl ? "ثبت‌نام کاربر جدید" : "New Registration"}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground">
+                        <span className="font-mono truncate max-w-[240px]" dir="ltr">
                           {req.email}
                         </span>
+                        {deptDisplay && (
+                          <>
+                            <span className="text-border">•</span>
+                            <span className="truncate max-w-[180px] text-foreground/80 font-medium">
+                              {deptDisplay}
+                            </span>
+                          </>
+                        )}
+                        {dateDisplay && (
+                          <>
+                            <span className="text-border">•</span>
+                            <span className={cn("inline-flex items-center gap-1 shrink-0", isRtl && "fa-num")}>
+                              <Calendar className="size-3" />
+                              <span>{dateDisplay}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/30">
+                    <div className="flex items-center gap-1.5">
+                      {req.status === "pending" && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
+                          {t("statusPendingHr")}
+                        </span>
+                      )}
+                      {req.status === "approved" && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          {isRtl ? "تأیید و ارجاع" : "Dispatched"}
+                        </span>
+                      )}
+                      {req.status === "hr_approved" && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
+                          {t("statusHrApproved")}
+                        </span>
+                      )}
+                      {req.status === "active" && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          {t("statusActive")}
+                        </span>
+                      )}
+                      {req.status === "rejected" && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
+                          {t("statusRejected")}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary px-2.5 py-1 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                        <Eye className="size-3.5" />
+                        <span>{isRtl ? "بررسی" : "Review"}</span>
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -1275,261 +1275,107 @@ ${req.description || "بدون توضیحات تکمیلی"}
                           e.stopPropagation();
                           handleDeleteRequest(req.id, req.name);
                         }}
-                        className="size-6 rounded-lg text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
+                        className="size-8 rounded-xl text-muted-foreground/60 hover:text-rose-600 hover:bg-rose-500/10 shrink-0 cursor-pointer transition-colors"
                         title={isRtl ? "حذف کامل از صف" : "Delete from Queue"}
                       >
-                        <Trash2 className="size-3" />
+                        <Trash2 className="size-3.5" />
                       </Button>
                     </div>
-
-                    <div className="flex items-center gap-1 flex-wrap">
-                      {req.requestType === "service_request" ? (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0">
-                          <Sparkles className="size-2.5" />
-                          <span>{isRtl ? "درخواست سازمانی" : "Service"}</span>
-                        </span>
-                      ) : req.requestType === "edit_profile" ? (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1 shrink-0">
-                          <UserCog className="size-2.5" />
-                          <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                        </span>
-                      ) : (
-                        <span className="text-[9.5px] font-medium px-1.5 py-0.5 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20 shrink-0">
-                          {isRtl ? "ثبت‌نام" : "Signup"}
-                        </span>
-                      )}
-
-                      {req.status === "pending" && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                          {t("statusPendingHr")}
-                        </span>
-                      )}
-                      {req.status === "approved" && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                          {isRtl ? "تأیید و ارجاع" : "Dispatched"}
-                        </span>
-                      )}
-                      {req.status === "hr_approved" && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">
-                          {t("statusHrApproved")}
-                        </span>
-                      )}
-                      {req.status === "active" && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                          {t("statusActive")}
-                        </span>
-                      )}
-                      {req.status === "rejected" && (
-                        <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 shrink-0">
-                          {t("statusRejected")}
-                        </span>
-                      )}
-
-                      {req.department && (
-                        <span className="text-[9.5px] text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded-md border border-border/30 truncate max-w-[90px]">
-                          {t.has(`departments.${req.department}`) ? t(`departments.${req.department}`) : req.department}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-          {!reviewData ? (
-            <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-12 text-center shadow-xs space-y-3">
-              <CheckCircle2 className="size-10 text-muted-foreground/50 mx-auto" />
-              <p className="text-sm font-semibold text-foreground">
-                {t("selectApplicantPrompt")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("selectApplicantDesc")}
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-5">
-              {/* Applicant Header Card & Workflow Actions */}
-              <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-5 sm:p-6 shadow-xs flex flex-col gap-5 relative overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/40">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className={cn("relative rounded-full flex items-center justify-center p-[2.5px] shrink-0", getRoleRingClass(reviewData.role))}>
-                      <Avatar className="size-13 rounded-full border border-background shadow-xs">
-                        <AvatarFallback 
-                          className="text-white text-xl font-bold rounded-full"
-                          style={{ backgroundColor: (reviewData as any).avatarColor || "#0284c7" }}
-                        >
-                          {reviewData.name ? reviewData.name.charAt(0) : "؟"}
-                        </AvatarFallback>
-                      </Avatar>
-                    </div>
-
-                    <div className="flex flex-col min-w-0 flex-1">
-                      {/* Name on its own line: full space, never cut off */}
-                      <h3 className="font-extrabold text-base sm:text-xl text-foreground break-words leading-snug">
-                        {getReqDisplayName(reviewData) || reviewData.email.split("@")[0]}
-                      </h3>
-
-                      {/* Tags brought DOWN below the name */}
-                      <div className="flex items-center gap-2 flex-wrap mt-1.5">
-                        <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-primary/10 text-primary border border-primary/20 shrink-0">
-                          {reviewData.id}
-                        </span>
-                        {reviewData.requestType === "service_request" ? (
-                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0 shadow-2xs">
-                            <Sparkles className="size-3 text-amber-500" />
-                            <span>{isRtl ? `درخواست سازمانی: ${reviewData.title || getCategoryLabel(reviewData.category, isRtl)}` : `Service Request: ${reviewData.title || reviewData.category}`}</span>
-                          </span>
-                        ) : reviewData.requestType === "edit_profile" ? (
-                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center gap-1 shrink-0 shadow-2xs">
-                            <UserCog className="size-3" />
-                            <span>{isRtl ? "درخواست ویرایش اطلاعات کاربر" : "User Edit Request"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/50 flex items-center gap-1 shrink-0">
-                            <span>{isRtl ? "درخواست ثبت‌نام کاربر" : "New User Registration"}</span>
-                          </span>
-                        )}
-                        {(() => {
-                          const comp = getCompanyFromEmail(reviewData.email);
-                          return (
-                            <span
-                              className={cn(
-                                "text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 border shrink-0",
-                                comp.id === "npceram"
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                  : comp.id === "holding"
-                                  ? "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20"
-                                  : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
-                              )}
-                            >
-                              <span>{isRtl ? comp.nameFa : comp.nameEn}</span>
-                            </span>
-                          );
-                        })()}
-                        <span
-                          className="text-xs text-muted-foreground font-mono"
-                          dir="ltr"
-                        >
-                          {reviewData.email}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions Header Bar */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {reviewData.requestType === "service_request" ? (
-                      reviewData.status !== "approved" && reviewData.status !== "active" ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => handleOpenDispatchModal(reviewData)}
-                          className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
-                        >
-                          <Send className="size-3.5" />
-                          <span>{isRtl ? "تأیید و ارجاع دستور کار" : "Approve & Dispatch Work"}</span>
-                        </Button>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs border border-emerald-500/20">
-                            <CheckCircle2 className="size-3.5 text-emerald-500" />
-                            <span>{isRtl ? `تأیید و ارجاع شده به ${reviewData.assignedTo?.name || "مجری"}` : "Approved & Assigned"}</span>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleOpenDispatchModal(reviewData)}
-                            className="h-9 px-3 rounded-xl text-xs font-medium gap-1.5 cursor-pointer border-border/60 hover:bg-background"
-                          >
-                            <Mail className="size-3.5 text-primary" />
-                            <span>{isRtl ? "ارسال مجدد یا تغییر مجری" : "Re-dispatch Email"}</span>
-                          </Button>
-                        </div>
-                      )
-                    ) : reviewData.status !== "active" ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleApproveAdmin}
-                        disabled={actionLoadingId === reviewData.id}
-                        className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
-                      >
-                        {actionLoadingId === reviewData.id ? (
-                          <RotateCw className="size-3.5 animate-spin" />
-                        ) : (
-                          <ShieldCheck className="size-3.5" />
-                        )}
-                        <span>{t("approveAdminBtn")}</span>
-                      </Button>
-                    ) : (
-                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs border border-emerald-500/20">
-                        <CheckCircle2 className="size-3.5 text-emerald-500" />
-                        <span>{t("statusActive")}</span>
-                      </div>
-                    )}
-
-                    {/* Save Button (only for user registrations/edits) */}
-                    {reviewData.requestType !== "service_request" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleSaveProfileChanges}
-                        disabled={isSaving}
-                        className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer border-border/60 hover:bg-background"
-                      >
-                        <Save className="size-3.5 text-muted-foreground" />
-                        <span>{t("saveChangesOnly")}</span>
-                      </Button>
-                    )}
-
-                    {/* Reject Button (if not rejected) */}
-                    {reviewData.status !== "rejected" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setRejectReason("");
-                          setRejectModalOpen(true);
-                        }}
-                        className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1 cursor-pointer"
-                      >
-                        <UserX className="size-3.5" />
-                        <span>{t("rejectBtn")}</span>
-                      </Button>
-                    )}
-
-                    {/* Delete from Queue Button */}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteRequest(reviewData.id, reviewData.name)}
-                      disabled={actionLoadingId === reviewData.id}
-                      className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1.5 cursor-pointer border border-rose-200/50 dark:border-rose-900/50"
-                      title={isRtl ? "حذف کامل درخواست از صف" : "Delete request from queue"}
-                    >
-                      <Trash2 className="size-3.5" />
-                      <span>{isRtl ? "حذف از صف" : "Delete from Queue"}</span>
-                    </Button>
-
-                    {/* Resend Temp Password */}
-                    {reviewData.status === "active" && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={handleResendCredentials}
-                        className="h-9 px-3.5 rounded-xl text-xs font-medium gap-1.5 cursor-pointer"
-                      >
-                        <Send className="size-3.5" />
-                        <span>{t("resendCredentialsBtn")}</span>
-                      </Button>
-                    )}
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-                {/* Rejection notice or Temp password */}
+      {/* ─── Type-Specific Request Review Modal (Matches Register Content Width: 640px) ─── */}
+      <Dialog
+        open={Boolean(reviewData)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            setSelectedReqId(null);
+            setReviewData(null);
+          }
+        }}
+      >
+        <DialogContent className="p-0 overflow-hidden sm:max-w-[640px] w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col gap-0 rounded-3xl border-border/60 shadow-2xl">
+          {reviewData && (
+            <>
+              <DialogHeader className="p-5 sm:p-6 pb-4 pe-12 border-b border-border/50 bg-card/90 text-start space-y-2">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className={cn(
+                      "relative rounded-full flex items-center justify-center p-[2.5px] shrink-0",
+                      getRoleRingClass(reviewData.role)
+                    )}
+                  >
+                    <Avatar className="size-12 rounded-full border border-background shadow-xs">
+                      <AvatarFallback
+                        className="text-white text-lg font-bold rounded-full"
+                        style={{
+                          backgroundColor:
+                            (reviewData as any).avatarColor || "#0284c7",
+                        }}
+                      >
+                        {reviewData.name ? reviewData.name.charAt(0) : "؟"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+
+                  <div className="flex flex-col min-w-0 flex-1 gap-1">
+                    <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground break-words leading-snug text-start">
+                      {reviewData.requestType === "service_request" && reviewData.title
+                        ? reviewData.title
+                        : getReqDisplayName(reviewData) || reviewData.email.split("@")[0]}
+                    </DialogTitle>
+                    <DialogDescription className="text-xs text-muted-foreground text-start flex items-center gap-2 flex-wrap">
+                      <span className="font-mono text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20">
+                        {reviewData.id}
+                      </span>
+                      {reviewData.requestType === "service_request" ? (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 inline-flex items-center gap-1">
+                          <Sparkles className="size-3 text-amber-500" />
+                          <span>{isRtl ? "درخواست سازمانی" : "Service Request"}</span>
+                        </span>
+                      ) : reviewData.requestType === "edit_profile" ? (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 inline-flex items-center gap-1">
+                          <UserCog className="size-3" />
+                          <span>{isRtl ? "درخواست ویرایش پروفایل" : "Profile Edit Request"}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 inline-flex items-center gap-1">
+                          <UserCheck className="size-3" />
+                          <span>{isRtl ? "درخواست ثبت‌نام کاربر جدید" : "New Registration Request"}</span>
+                        </span>
+                      )}
+                      {(() => {
+                        const comp = getCompanyFromEmail(reviewData.email);
+                        const isHolding = comp.id === "holding";
+                        return (
+                          <span
+                            className={cn(
+                              "text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0",
+                              isHolding
+                                ? "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20"
+                                : "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
+                            )}
+                          >
+                            {isHolding
+                              ? isRtl ? comp.nameFa : comp.nameEn
+                              : isRtl ? "یورواسلات پارس" : "Euroslot Pars"}
+                          </span>
+                        );
+                      })()}
+                      <span className="text-xs font-mono text-muted-foreground" dir="ltr">
+                        {reviewData.email}
+                      </span>
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-6 space-y-4 animate-in fade-in duration-150">
                 {reviewData.rejectionReason && (
                   <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 flex items-start gap-2">
                     <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -1551,12 +1397,14 @@ ${req.description || "بدون توضیحات تکمیلی"}
                         {reviewData.tempPassword}
                       </span>
                     </div>
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() =>
                         handleCopy(reviewData.tempPassword!, `pass-${reviewData.id}`)
                       }
-                      className="text-[11px] font-medium text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                      className="h-7 px-2 text-[11px] font-medium text-primary hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       {copiedId === `pass-${reviewData.id}` ? (
                         <Check className="size-3 text-emerald-500" />
@@ -1564,328 +1412,280 @@ ${req.description || "بدون توضیحات تکمیلی"}
                         <Copy className="size-3" />
                       )}
                       <span>{t("copyPassword")}</span>
-                    </button>
+                    </Button>
                   </div>
                 )}
 
-                {/* =================================================== */}
-                {/* SEGMENTED CONTROL / TABS (FLEXIBLE WRAP - NO SCROLL) */}
-                {/* =================================================== */}
-                {reviewData.requestType !== "service_request" && (
-                  <div className="bg-background/60 dark:bg-background/40 border border-border/40 rounded-2xl p-2 flex flex-wrap items-center gap-1.5">
-                    {SEGMENTS.map((seg) => {
-                      const isActive = activeSegment === seg.id;
-                      const isCompleted = completedSteps.has(seg.id);
-
-                      return (
-                        <button
-                          key={seg.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveSegment(seg.id);
-                            setOpenSegment(seg.id);
-                            // Untick step when clicked on per user requirement
-                            setCompletedSteps((prev) => {
-                              const nextSet = new Set(prev);
-                              nextSet.delete(seg.id);
-                              return nextSet;
-                            });
-                          }}
-                          className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none",
-                            isActive
-                              ? "bg-primary text-primary-foreground shadow-sm"
-                              : isCompleted
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15"
-                              : "text-muted-foreground hover:text-foreground hover:bg-background/80"
-                          )}
-                        >
-                          <div
-                            className={cn(
-                              "size-5 rounded-lg flex items-center justify-center shrink-0 text-[11px] font-bold transition-colors",
-                              isRtl && "fa-num",
-                              isCompleted
-                                ? "bg-emerald-500 text-white"
-                                : isActive
-                                ? "bg-primary-foreground/20 text-primary-foreground"
-                                : "bg-muted text-muted-foreground"
-                            )}
-                          >
-                            {isCompleted ? (
-                              <Check className="size-3 stroke-[3]" />
-                            ) : (
-                              seg.stepNumber
-                            )}
-                          </div>
-                          <span className="truncate">{t(seg.titleKey)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {reviewData.requestType === "service_request" ? (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  {/* Service Request Info & Requester Grid */}
-                  <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-[1.75rem] p-5 sm:p-6 shadow-xs space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-border/40">
-                      <div className="flex items-center gap-2">
-                        <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-                          <Tag className="size-4" />
-                        </div>
-                        <div>
-                          <span className="text-[11px] font-bold text-muted-foreground">{isRtl ? "دسته‌بندی موضوعی:" : "Category:"}</span>
-                          <span className="text-xs font-bold text-foreground ms-1.5">{getCategoryLabel(reviewData.category, isRtl)}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {reviewData.priority === "urgent" ? (
-                          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
-                            <AlertCircle className="size-3 text-rose-500" />
-                            <span>{isRtl ? "اولویت اضطراری" : "Urgent"}</span>
-                          </span>
-                        ) : reviewData.priority === "high" ? (
-                          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                            <Clock className="size-3 text-amber-500" />
-                            <span>{isRtl ? "اولویت فوری" : "High"}</span>
-                          </span>
-                        ) : (
-                          <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/20">
-                            {isRtl ? "اولویت عادی" : "Normal"}
-                          </span>
-                        )}
-
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Calendar className="size-3.5" />
-                          <span>{formatDateFieldForLocale(reviewData.requestedAt, isRtl)}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Metadata 3-col */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                      <div className="p-3 rounded-2xl bg-background/80 border border-border/50 space-y-1">
-                        <span className="text-muted-foreground text-[11px] block">{isRtl ? "متقاضی:" : "Requester:"}</span>
-                        <div className="font-bold text-foreground">{reviewData.fullNameFa || reviewData.fullName || reviewData.name}</div>
-                        <div className="text-[11px] text-muted-foreground font-mono">{reviewData.email}</div>
-                      </div>
-
-                      <div className="p-3 rounded-2xl bg-background/80 border border-border/50 space-y-1">
-                        <span className="text-muted-foreground text-[11px] block">{isRtl ? "واحد متقاضی:" : "Requester Unit:"}</span>
-                        <div className="font-bold text-foreground">{reviewData.department || "Engineering"}</div>
-                        <div className="text-[11px] text-muted-foreground">{reviewData.jobTitle || "کارشناس سازمانی"}</div>
-                      </div>
-
-                      <div className="p-3 rounded-2xl bg-background/80 border border-border/50 space-y-1">
-                        <span className="text-muted-foreground text-[11px] block">{isRtl ? "واحد اقدام‌کننده مخاطب:" : "Target Unit:"}</span>
-                        <div className="font-bold text-primary">{reviewData.targetDepartment || "IT"}</div>
-                        <div className="text-[11px] text-muted-foreground">{isRtl ? "واحد مسئول رسیدگی" : "Responsible Unit"}</div>
-                      </div>
-                    </div>
-
-                    {/* Full Description */}
-                    <div className="space-y-1.5 pt-2">
-                      <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                        <FileText className="size-3.5 text-primary" />
-                        <span>{isRtl ? "شرح کامل نیازمندی متقاضی:" : "Detailed Requirement Description:"}</span>
-                      </Label>
-                      <div className="p-4 rounded-2xl bg-background/80 border border-border/60 text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap font-sans min-h-[90px]">
-                        {reviewData.description || (isRtl ? "توضیحاتی برای این درخواست ثبت نشده است." : "No description provided.")}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Assignment Card if already assigned, or Directive Prompt */}
-                  {reviewData.assignedTo ? (
-                    <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-[1.75rem] p-5 sm:p-6 shadow-xs space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-bold shadow-xs">
-                            <UserCheck className="size-5" />
+                {reviewData.requestType === "service_request" ? (
+                  <div className="space-y-4 animate-in fade-in duration-150">
+                    {/* Service Request Info & Requester Grid */}
+                    <div className="bg-slate-100/90 dark:bg-slate-800/40 border border-border/40 rounded-2xl p-4 sm:p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-border/40">
+                        <div className="flex items-center gap-2">
+                          <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
+                            <Tag className="size-4" />
                           </div>
                           <div>
-                            <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 block">
-                              {isRtl ? "دستور کار صادر شده و کارشناس مجری تعیین گردید" : "Assignment & Directive Dispatched"}
-                            </span>
-                            <div className="text-sm font-bold text-foreground">
-                              {reviewData.assignedTo.name}{" "}
-                              {reviewData.assignedTo.department && (
-                                <span className="text-muted-foreground text-xs font-normal">
-                                  ({reviewData.assignedTo.department})
-                                </span>
-                              )}
-                            </div>
+                            <span className="text-[11px] font-bold text-muted-foreground">{isRtl ? "دسته‌بندی موضوعی:" : "Category:"}</span>
+                            <span className="text-xs font-bold text-foreground ms-1.5">{getCategoryLabel(reviewData.category, isRtl)}</span>
                           </div>
                         </div>
 
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleOpenDispatchModal(reviewData)}
-                          className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
-                        >
-                          <Mail className="size-3.5" />
-                          <span>{isRtl ? "ویرایش و ارسال مجدد ابلاغیه" : "Re-dispatch Directive"}</span>
-                        </Button>
-                      </div>
+                        <div className="flex items-center gap-2">
+                          {reviewData.priority === "urgent" ? (
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                              <AlertCircle className="size-3 text-rose-500" />
+                              <span>{isRtl ? "اولویت اضطراری" : "Urgent"}</span>
+                            </span>
+                          ) : reviewData.priority === "high" ? (
+                            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                              <Clock className="size-3 text-amber-500" />
+                              <span>{isRtl ? "اولویت فوری" : "High"}</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/20">
+                              {isRtl ? "اولویت عادی" : "Normal"}
+                            </span>
+                          )}
 
-                      {reviewData.managerNote && (
-                        <div className="p-3 rounded-2xl bg-background/80 border border-emerald-500/20 text-xs text-foreground/90 leading-relaxed">
-                          <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                            {isRtl ? "دستور و یادداشت مدیریت: " : "Manager Directive: "}
+                          <span className={cn("text-xs text-muted-foreground flex items-center gap-1", isRtl && "fa-num")}>
+                            <Calendar className="size-3.5" />
+                            <span>{formatRequestSubmissionDate(reviewData.requestedAt, isRtl)}</span>
                           </span>
-                          <span>{reviewData.managerNote}</span>
-                        </div>
-                      )}
-
-                      {reviewData.dispatchEmail && (
-                        <div className="p-3.5 rounded-2xl bg-background/80 border border-emerald-500/20 text-xs space-y-1.5">
-                          <div className="flex items-center justify-between text-[11px] text-muted-foreground border-b border-border/40 pb-1.5">
-                            <span className="flex items-center gap-1 font-mono">
-                              <Mail className="size-3 text-emerald-600" />
-                              <span>{reviewData.dispatchEmail.to}</span>
-                            </span>
-                            <span>{formatDateFieldForLocale(reviewData.dispatchEmail.sentAt, isRtl)}</span>
-                          </div>
-                          <div className="font-bold text-foreground text-xs">{reviewData.dispatchEmail.subject}</div>
-                          <p className="text-muted-foreground text-[11px] line-clamp-4 whitespace-pre-wrap leading-relaxed">{reviewData.dispatchEmail.body}</p>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="bg-amber-500/10 border border-amber-500/30 rounded-[1.75rem] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="size-11 rounded-2xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-                          <Clock className="size-6 animate-pulse" />
-                        </div>
-                        <div className="space-y-0.5">
-                          <h5 className="font-bold text-sm text-foreground">
-                            {isRtl ? "در انتظار تأیید و ابلاغ کار توسط مدیریت" : "Awaiting Manager Assignment & Directive"}
-                          </h5>
-                          <p className="text-xs text-muted-foreground max-w-xl leading-relaxed">
-                            {isRtl
-                              ? "جهت ارجاع این نیازمندی، کاربر مسئول را از کادر بالا انتخاب نموده تا ایمیل رسمی دستور کار به همراه متن آماده و امضای ویژه ESP CORE برای وی ارسال گردد."
-                              : "Click 'Approve & Dispatch Work' to select the responsible staff and automatically send an official email with ESP CORE signature."}
-                          </p>
                         </div>
                       </div>
 
-                      <Button
-                        type="button"
-                        onClick={() => handleOpenDispatchModal(reviewData)}
-                        className="h-10 px-5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-2 shrink-0 cursor-pointer shadow-sm"
-                      >
-                        <Send className="size-4" />
-                        <span>{isRtl ? "تأیید و ارجاع دستور کار" : "Approve & Dispatch"}</span>
-                      </Button>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div className="p-3 rounded-xl bg-background/80 border border-border/50 space-y-1">
+                          <span className="text-muted-foreground text-[11px] block">{isRtl ? "متقاضی:" : "Requester:"}</span>
+                          <div className="font-bold text-foreground">{reviewData.fullNameFa || reviewData.fullName || reviewData.name}</div>
+                          <div className="text-[11px] text-muted-foreground font-mono truncate" dir="ltr">{reviewData.email}</div>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-background/80 border border-border/50 space-y-1">
+                          <span className="text-muted-foreground text-[11px] block">{isRtl ? "واحد متقاضی:" : "Requester Unit:"}</span>
+                          <div className="font-bold text-foreground">{resolvedServiceOrDeptLabel(reviewData.department) || "Engineering"}</div>
+                          <div className="text-[11px] text-muted-foreground">{reviewData.jobTitle || "کارشناس سازمانی"}</div>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-background/80 border border-border/50 space-y-1">
+                          <span className="text-muted-foreground text-[11px] block">{isRtl ? "واحد اقدام‌کننده مخاطب:" : "Target Unit:"}</span>
+                          <div className="font-bold text-primary">{reviewData.targetDepartment || "IT"}</div>
+                          <div className="text-[11px] text-muted-foreground">{isRtl ? "واحد مسئول رسیدگی" : "Responsible Unit"}</div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 pt-1">
+                        <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                          <FileText className="size-3.5 text-primary" />
+                          <span>{isRtl ? "شرح کامل نیازمندی متقاضی:" : "Detailed Requirement Description:"}</span>
+                        </Label>
+                        <div className="p-3.5 rounded-xl bg-background/80 border border-border/60 text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap font-sans min-h-[84px]">
+                          {reviewData.description || (isRtl ? "توضیحاتی برای این درخواست ثبت نشده است." : "No description provided.")}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
-              ) : (
-                <>
 
-              {/* =================================================== */}
-              {/* ACCORDION ITEMS CONTAINER (EDITABLE FIELDS) */}
-              {/* =================================================== */}
-              <div className="flex flex-col gap-4">
-                {SEGMENTS.map((seg, idx) => {
-                  const isOpen = openSegment === seg.id;
-                  const isCompleted = completedSteps.has(seg.id);
-                  const Icon = seg.icon;
-                  const isFieldReadOnly = reviewData?.status === "rejected";
-
-                  return (
-                    <div
-                      key={seg.id}
-                      className={cn(
-                        "bg-slate-100/90 dark:bg-slate-800/40 border rounded-[1.5rem] transition-colors overflow-hidden",
-                        isOpen
-                          ? "border-primary/40 shadow-xs"
-                          : "border-border/40 hover:border-border/70"
-                      )}
-                    >
-                      {/* Accordion Trigger Header */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOpenSegment(isOpen ? null : seg.id);
-                          setActiveSegment(seg.id);
-                          // Untick step when clicked on per user requirement
-                          setCompletedSteps((prev) => {
-                            const nextSet = new Set(prev);
-                            nextSet.delete(seg.id);
-                            return nextSet;
-                          });
-                        }}
-                        className="w-full flex items-center justify-between p-4 sm:p-5 cursor-pointer select-none text-end rtl:text-end ltr:text-start transition-colors"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div
-                            className={cn(
-                              "size-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs",
-                              isCompleted
-                                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                                : isOpen
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-background text-muted-foreground border border-border/50"
-                            )}
-                          >
-                            {isCompleted ? (
-                              <Check className="size-4 stroke-[2.5]" />
-                            ) : (
-                              <Icon className="size-4" />
-                            )}
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-sm sm:text-base text-foreground truncate">
-                                {t(seg.titleKey)}
+                    {reviewData.assignedTo ? (
+                      <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <div className="size-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold shadow-xs">
+                              <UserCheck className="size-4.5" />
+                            </div>
+                            <div>
+                              <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 block">
+                                {isRtl ? "دستور کار صادر شده و مجری تعیین گردید" : "Assignment Dispatched"}
                               </span>
-                              
-                              {isCompleted && (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                                  <Check className="size-2.5" />
-                                  <span>{t("stageCompleted")}</span>
-                                </span>
-                              )}
+                              <div className="text-sm font-bold text-foreground">
+                                {reviewData.assignedTo.name}{" "}
+                                {reviewData.assignedTo.department && (
+                                  <span className="text-muted-foreground text-xs font-normal">
+                                    ({reviewData.assignedTo.department})
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            <span className="text-xs text-muted-foreground truncate mt-0.5">
-                              {t(seg.descKey)}
-                            </span>
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <span className={cn("text-[11px] text-muted-foreground font-medium hidden sm:inline", isRtl && "fa-num")}>
-                            {t("stepBadge", { step: seg.stepNumber, total: SEGMENTS.length })}
-                          </span>
-                          <div className="size-7 rounded-lg bg-background/60 flex items-center justify-center text-muted-foreground">
-                            <ChevronDown
-                              className={cn(
-                                "size-4 transition-transform duration-250",
-                                isOpen && "rotate-180 text-foreground"
-                              )}
-                            />
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Accordion Content */}
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            key={`content-${seg.id}`}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: "easeInOut" }}
-                            className="overflow-hidden"
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleOpenDispatchModal(reviewData)}
+                            className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
                           >
-                            <div className="p-4 sm:p-6 pt-2 border-t border-border/30 flex flex-col gap-5">
-                              <fieldset disabled={isFieldReadOnly} className="contents group-disabled:pointer-events-none">
+                            <Mail className="size-3.5" />
+                            <span>{isRtl ? "ویرایش و ارسال مجدد" : "Re-dispatch"}</span>
+                          </Button>
+                        </div>
+
+                        {reviewData.managerNote && (
+                          <div className="p-3 rounded-xl bg-background/80 border border-emerald-500/20 text-xs text-foreground/90 leading-relaxed">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                              {isRtl ? "دستور مدیریت: " : "Manager Directive: "}
+                            </span>
+                            <span>{reviewData.managerNote}</span>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="size-9 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                            <Clock className="size-5" />
+                          </div>
+                          <div className="space-y-0.5">
+                            <h5 className="font-bold text-xs sm:text-sm text-foreground">
+                              {isRtl ? "در انتظار تأیید و ابلاغ کار توسط مدیریت" : "Awaiting Manager Assignment & Dispatch"}
+                            </h5>
+                            <p className="text-[11px] text-muted-foreground leading-relaxed">
+                              {isRtl
+                                ? "با کلیک روی «تأیید و ارجاع دستور کار»، مسئول انجام را انتخاب و ابلاغیه رسمی را ارسال کنید."
+                                : "Select responsible staff and send the official assignment directive."}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Tailored Top Mode / Section Switcher matching Registration vs Profile Edit */}
+                    {reviewData.requestType !== "edit_profile" ? (
+                      <div className="space-y-2.5">
+                        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-muted/50 border border-border/50">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setRegModalTab("core")}
+                            className={cn(
+                              "h-9 rounded-xl text-xs font-bold gap-1.5 cursor-pointer",
+                              regModalTab === "core"
+                                ? "bg-background text-foreground shadow-xs border border-border/50"
+                                : "text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            <UserCircle2 className="size-3.5 text-primary" />
+                            <span>{isRtl ? "اطلاعات ثبت‌نام (هویت و سازمانی)" : "Registration Details"}</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setRegModalTab("extended");
+                              if (activeSegment === "personal" || activeSegment === "org") {
+                                setActiveSegment("insurance");
+                              }
+                            }}
+                            className={cn(
+                              "h-9 rounded-xl text-xs font-bold gap-1.5 cursor-pointer",
+                              regModalTab === "extended"
+                                ? "bg-background text-foreground shadow-xs border border-border/50"
+                                : "text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            <FileCheck className="size-3.5 text-primary" />
+                            <span>{isRtl ? "پرونده تکمیلی منابع انسانی" : "Extended HR Dossier"}</span>
+                          </Button>
+                        </div>
+
+                        {regModalTab === "extended" && (
+                          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-background/60 border border-border/40">
+                            {SEGMENTS.filter((s) => s.id !== "personal" && s.id !== "org").map((seg) => {
+                              const isActive = activeSegment === seg.id;
+                              const SegIcon = seg.icon;
+                              return (
+                                <Button
+                                  key={seg.id}
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setActiveSegment(seg.id)}
+                                  className={cn(
+                                    "h-8 px-2.5 rounded-xl text-[11px] font-semibold gap-1.5 cursor-pointer",
+                                    isActive
+                                      ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:text-primary-foreground"
+                                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                                  )}
+                                >
+                                  <SegIcon className="size-3.5 shrink-0" />
+                                  <span>{t(seg.titleKey)}</span>
+                                </Button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-muted/40 border border-border/40">
+                        {SEGMENTS.map((seg) => {
+                          const isActive = activeSegment === seg.id;
+                          const SegIcon = seg.icon;
+                          return (
+                            <Button
+                              key={seg.id}
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setActiveSegment(seg.id)}
+                              className={cn(
+                                "h-8 px-2.5 rounded-xl text-[11px] font-semibold gap-1.5 cursor-pointer",
+                                isActive
+                                  ? "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:text-primary-foreground"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-background/80"
+                              )}
+                            >
+                              <SegIcon className="size-3.5 shrink-0" />
+                              <span>{t(seg.titleKey)}</span>
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Active Editable Content Cards */}
+                    <div className="flex flex-col gap-4">
+                      {SEGMENTS.map((seg) => {
+                        const isRegistrationCore =
+                          reviewData.requestType !== "edit_profile" &&
+                          regModalTab === "core" &&
+                          (seg.id === "personal" || seg.id === "org");
+                        const isVisible =
+                          reviewData.requestType !== "edit_profile"
+                            ? regModalTab === "core"
+                              ? isRegistrationCore
+                              : activeSegment === seg.id
+                            : activeSegment === seg.id;
+
+                        if (!isVisible) return null;
+                        const Icon = seg.icon;
+                        const isFieldReadOnly = reviewData?.status === "rejected";
+
+                        return (
+                          <div
+                            key={seg.id}
+                            className="bg-slate-100/80 dark:bg-slate-800/40 border border-border/50 rounded-2xl p-4 sm:p-5 space-y-4 animate-in fade-in duration-150"
+                          >
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/40">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="size-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                  <Icon className="size-4" />
+                                </div>
+                                <div className="min-w-0">
+                                  <h4 className="font-bold text-xs sm:text-sm text-foreground truncate">
+                                    {t(seg.titleKey)}
+                                  </h4>
+                                  <p className="text-[11px] text-muted-foreground truncate">
+                                    {t(seg.descKey)}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+
+                            <fieldset disabled={isFieldReadOnly} className="contents group-disabled:pointer-events-none">
                               {/* ========================================= */}
                               {/* SEGMENT 1: IDENTITY & PERSONAL */}
                               {/* ========================================= */}
@@ -2010,26 +1810,18 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                     <Label className="text-xs font-semibold text-foreground">
                                       {t("phone")}
                                     </Label>
-                                    <div className="relative">
-                                      <Phone
-                                        size={18}
-                                        className="absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none"
-                                      />
-                                      <Input
-                                        value={reviewData.phone || ""}
-                                        onChange={(e) =>
-                                          setReviewData({
-                                            ...reviewData,
-                                            phone: normalizeDigits(
-                                              e.target.value
-                                            ),
-                                          })
-                                        }
-                                        placeholder="0912..."
-                                        className={cn("ps-10 h-11 bg-background border-border/50 rounded-xl text-sm text-start", isRtl && "fa-num")}
-                                        dir="ltr"
-                                      />
-                                    </div>
+                                    <PhoneInput
+                                      value={reviewData.phone || (reviewData as any).mobile || ""}
+                                      onChange={(val) =>
+                                        setReviewData({
+                                          ...reviewData,
+                                          phone: val,
+                                        })
+                                      }
+                                      isMobile={true}
+                                      disabled={isFieldReadOnly}
+                                      className="h-11 bg-background border-border/50 rounded-xl [&_input]:text-sm"
+                                    />
                                   </div>
 
                                   {/* Email & Birth Date */}
@@ -2038,18 +1830,14 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                       <Label className="text-xs font-semibold text-foreground">
                                         {t("email")}
                                       </Label>
-                                      {isValidCorporateEmail(reviewData.email) ? (
+                                      {isEuroslotPrimaryEmail(reviewData.email) ? (
                                         <Badge
                                           variant="outline"
-                                          className={cn(
-                                            "text-[10px] px-2 py-0 border gap-1 font-semibold",
-                                            reviewData.email.toLowerCase().includes("npceram")
-                                              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                                              : "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30"
-                                          )}
+                                          dir="ltr"
+                                          className="text-[10px] px-2 py-0 border gap-1 font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30"
                                         >
                                           <CheckCircle2 className="size-2.5" />
-                                          <span>{reviewData.email.toLowerCase().includes("npceram") ? "@npceram.com" : "@euroslotpars.com"}</span>
+                                          <span>@euroslotpars.com</span>
                                         </Badge>
                                       ) : reviewData.email ? (
                                         <Badge variant="outline" className="text-[10px] bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 gap-1 font-semibold">
@@ -2076,35 +1864,26 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                         dir="ltr"
                                       />
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5">
-                                      <span className="text-[10px]">{isRtl ? "تغییر دامنه سازمانی:" : "Switch domain:"}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setReviewData({
-                                            ...reviewData,
-                                            email: formatEmailWithDomain(reviewData.email, "euroslotpars.com"),
-                                          })
-                                        }
-                                        className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/25 cursor-pointer transition-colors"
-                                        dir="ltr"
-                                      >
-                                        @euroslotpars.com
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          setReviewData({
-                                            ...reviewData,
-                                            email: formatEmailWithDomain(reviewData.email, "npceram.com"),
-                                          })
-                                        }
-                                        className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/25 cursor-pointer transition-colors"
-                                        dir="ltr"
-                                      >
-                                        @npceram.com
-                                      </button>
-                                    </div>
+                                    {!isEuroslotPrimaryEmail(reviewData.email) && (
+                                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5">
+                                        <span className="text-[10px]">{isRtl ? "اعمال دامنه رسمی:" : "Apply corporate domain:"}</span>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="xs"
+                                          onClick={() =>
+                                            setReviewData({
+                                              ...reviewData,
+                                              email: formatEmailWithDomain(reviewData.email, "euroslotpars.com"),
+                                            })
+                                          }
+                                          className="h-6 px-2 rounded-md text-[10px] font-semibold bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/25 cursor-pointer"
+                                          dir="ltr"
+                                        >
+                                          @euroslotpars.com
+                                        </Button>
+                                      </div>
+                                    )}
                                   </div>
 
                                   <div className="flex flex-col gap-2">
@@ -2256,16 +2035,19 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                       />
                                       {(() => {
                                         const comp = getCompanyFromEmail(reviewData.email);
+                                        const isHolding = comp.id === "holding";
                                         return (
                                           <Input
                                             readOnly
                                             disabled
-                                            value={isRtl ? comp.nameFa : comp.nameEn}
+                                            value={
+                                              isHolding
+                                                ? isRtl ? comp.nameFa : comp.nameEn
+                                                : isRtl ? "یورواسلات پارس" : "Euroslot Pars"
+                                            }
                                             className={cn(
                                               "ps-10 pe-10 h-11 border rounded-xl text-sm font-bold cursor-not-allowed select-none",
-                                              comp.id === "npceram"
-                                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                                                : comp.id === "holding"
+                                              isHolding
                                                 ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30"
                                                 : "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30"
                                             )}
@@ -3757,86 +3539,116 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                 </div>
                               )}
                             </fieldset>
-
-                              {/* Accordion Footer Actions */}
-                              <div className="flex items-center justify-between pt-3 border-t border-border/30 mt-1">
-                                <div>
-                                  {idx > 0 ? (
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() =>
-                                        handlePrevStep(seg.id, SEGMENTS[idx - 1].id)
-                                      }
-                                      className="h-9 px-3.5 rounded-xl font-medium text-xs gap-1.5 cursor-pointer"
-                                    >
-                                      <PrevArrow className="size-3.5" />
-                                      <span>{t("prevStep")}</span>
-                                    </Button>
-                                  ) : (
-                                    <div />
-                                  )}
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                  {!isFieldReadOnly && (
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={handleSaveProfileChanges}
-                                      disabled={isSaving}
-                                      className="h-9 px-3 rounded-xl font-medium text-xs gap-1.5 cursor-pointer border-border/50 hover:bg-background"
-                                    >
-                                      <Save className="size-3.5 text-muted-foreground" />
-                                      <span>{t("saveChangesOnly")}</span>
-                                    </Button>
-                                  )}
-                                  {idx < SEGMENTS.length - 1 ? (
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      onClick={() =>
-                                        handleNextStep(seg.id, SEGMENTS[idx + 1].id)
-                                      }
-                                      className="h-9 px-4 rounded-xl font-medium text-xs gap-1.5 cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90"
-                                    >
-                                      <span>{t("nextStep")}</span>
-                                      <NextArrow className="size-3.5" />
-                                    </Button>
-                                  ) : (
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      onClick={handleSaveAndAdvance}
-                                      disabled={isSaving}
-                                      className="h-9 px-5 rounded-xl font-semibold text-xs gap-2 cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
-                                    >
-                                      <Save className="size-3.5" />
-                                      <span>{t("saveAndApproveAdmin")}</span>
-                                    </Button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
+                  </div>
+                )}
               </div>
+
+              <DialogFooter className="mx-0 mb-0 px-5 sm:px-6 py-3.5 border-t border-border/50 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {reviewData.status !== "rejected" && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setRejectReason("");
+                        setRejectModalOpen(true);
+                      }}
+                      className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1 cursor-pointer"
+                    >
+                      <UserX className="size-3.5" />
+                      <span>{t("rejectBtn")}</span>
+                    </Button>
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteRequest(reviewData.id, reviewData.name)}
+                    disabled={actionLoadingId === reviewData.id}
+                    className="h-9 px-3 rounded-xl text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-500/10 gap-1.5 cursor-pointer border border-rose-200/50 dark:border-rose-900/50"
+                  >
+                    <Trash2 className="size-3.5" />
+                    <span>{isRtl ? "حذف از صف" : "Delete"}</span>
+                  </Button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {reviewData.requestType === "service_request" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => handleOpenDispatchModal(reviewData)}
+                      className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                    >
+                      <Send className="size-3.5" />
+                      <span>
+                        {reviewData.status === "approved" || reviewData.status === "active"
+                          ? isRtl ? "ارسال مجدد یا تغییر مجری" : "Re-dispatch Email"
+                          : isRtl ? "تأیید و ارجاع دستور کار" : "Approve & Dispatch Work"}
+                      </span>
+                    </Button>
+                  ) : (
+                    <>
+                      {reviewData.status !== "rejected" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSaveProfileChanges}
+                          disabled={isSaving}
+                          className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer border-border/60 hover:bg-background"
+                        >
+                          <Save className="size-3.5 text-muted-foreground" />
+                          <span>{t("saveChangesOnly")}</span>
+                        </Button>
+                      )}
+                      {reviewData.status !== "active" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleApproveAdmin}
+                          disabled={actionLoadingId === reviewData.id}
+                          className="h-9 px-4 rounded-xl text-xs font-bold gap-2 cursor-pointer bg-primary hover:bg-primary/90 text-white shadow-xs"
+                        >
+                          {actionLoadingId === reviewData.id ? (
+                            <RotateCw className="size-3.5 animate-spin" />
+                          ) : (
+                            <ShieldCheck className="size-3.5" />
+                          )}
+                          <span>{t("approveAdminBtn")}</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={handleResendCredentials}
+                          disabled={actionLoadingId === reviewData.id}
+                          className="h-9 px-3.5 rounded-xl text-xs font-medium gap-1.5 cursor-pointer"
+                        >
+                          <Send className="size-3.5" />
+                          <span>{t("resendCredentialsBtn")}</span>
+                        </Button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </DialogFooter>
             </>
           )}
-        </div>
-      )}
-    </div>
+        </DialogContent>
+      </Dialog>
 
       {/* ─── Fullscreen Lightbox Modal ─────────────────────────────── */}
       {lightboxDoc && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[150] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-150"
           onClick={() => setLightboxDoc(null)}
         >
           {/* Top Controls */}

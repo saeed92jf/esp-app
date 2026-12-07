@@ -395,6 +395,11 @@ export default function RegisterPage() {
       return isFa ? "شماره موبایل الزامی است." : "Mobile number is required.";
     }
     if (!isValidInternationalPhone(cleanMobile, true)) {
+      if (cleanMobile.startsWith("+98") || cleanMobile.startsWith("09") || cleanMobile.startsWith("9")) {
+        return isFa
+          ? "شماره موبایل ایران بعد از +۹۸ باید با ۹ شروع شود و ۱۰ رقم باشد."
+          : "Iran mobile numbers after +98 must start with 9 and be 10 digits.";
+      }
       return isFa
         ? "شماره موبایل وارد شده برای کشور انتخابی معتبر نیست."
         : "Invalid mobile number for the selected country.";

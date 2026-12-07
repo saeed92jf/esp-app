@@ -25,7 +25,11 @@ export async function GET(req: NextRequest) {
       }
     } catch {}
 
-    const { unreadCount } = getServerNotifications({ unreadOnly: true });
+    const { unreadCount } = getServerNotifications({
+      unreadOnly: true,
+      role: searchParams.get("role") || undefined,
+      userId: searchParams.get("userId") || undefined,
+    });
     return NextResponse.json({ count: unreadCount });
   } catch (err: any) {
     console.error("GET /api/notifications/unread-count error:", err);

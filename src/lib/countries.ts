@@ -40,10 +40,53 @@ export function getCountryByCode(code: string) {
   return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
 }
 
+export function findCountryByPrefix(value: string): { country: Country; remainder: string } | null {
+  const ascii = toEnglishDigits(value || "").trim();
+  if (!ascii) return null;
+  if (ascii.startsWith("0098")) {
+    return { country: getCountryByCode("IR"), remainder: ascii.slice(4).trim() };
+  }
+  const byDialLenDesc = [...COUNTRIES].sort((a, b) => b.dialCode.length - a.dialCode.length);
+  for (const country of byDialLenDesc) {
+    if (ascii.startsWith(country.dialCode)) {
+      return {
+        country,
+        remainder: ascii.slice(country.dialCode.length).trim(),
+      };
+    }
+  }
+  return null;
+}
+
+export function normalizeCountryRawDigits(
+  countryCode: string,
+  input: string,
+  isMobile: boolean = false
+): string {
+  let digits = toEnglishDigits(input || "").replace(/\D/g, "");
+  if (countryCode === "IR") {
+    if (digits.startsWith("0098") && digits.length >= 13) {
+      digits = digits.slice(4);
+    } else if (
+      digits.startsWith("98") &&
+      (digits.length >= 12 || (digits.length === 12 && digits[2] === "9"))
+    ) {
+      digits = digits.slice(2);
+    }
+    if (digits.startsWith("0") && (digits.length > 1 || (!isMobile && digits.length === 11))) {
+      digits = digits.slice(1);
+    }
+  }
+  return digits;
+}
+
 export function validatePhone(countryCode: string, phone: string): boolean {
   if (!phone) return true;
-  const raw = phone.replace(/\D/g, "");
-  if (raw.length === 0) return true;
+  let raw = toEnglishDigits(phone).replace(/\D/g, "");
+  if (raw.length === 0) return false;
+  if (countryCode === "IR" && raw.startsWith("0") && raw.length === 11) {
+    raw = raw.slice(1);
+  }
 
   const lengths: Record<string, number[]> = {
     "IR": [10], // Iran without leading zero is 10 digits
@@ -77,31 +120,64 @@ export function validatePhone(countryCode: string, phone: string): boolean {
 
 export function validateMobile(countryCode: string, mobile: string): boolean {
   if (!mobile) return true;
-  const raw = mobile.replace(/\D/g, "");
-  if (raw.length === 0) return true;
-  
+  const raw = toEnglishDigits(mobile).replace(/\D/g, "");
+  if (raw.length === 0) return false;
+
   if (countryCode === "IR") {
-    // 9XXXXXXXXX (10 digits)
+    // Iranian mobile after +98 must start with 9 and be 10 digits (9XXXXXXXXX)
     return raw.length === 10 && raw.startsWith("9");
   }
-  
+
   return validatePhone(countryCode, mobile);
 }
 
 export function isValidInternationalPhone(value: string, isMobile: boolean = false): boolean {
-  const trimmed = (value || "").trim();
+  const trimmed = toEnglishDigits(value || "").trim();
   if (!trimmed) return false;
-  const parts = trimmed.split(/\s+/);
-  const dialCode = parts[0];
-  const matchedCountry = COUNTRIES.find((c) => c.dialCode === dialCode);
-  const countryCode = matchedCountry ? matchedCountry.code : "IR";
-  const numberPart = matchedCountry ? parts.slice(1).join("") : trimmed;
-  let digits = toEnglishDigits(numberPart).replace(/\D/g, "");
-  if (countryCode === "IR" && digits.startsWith("0") && digits.length === 11) {
-    digits = digits.slice(1);
+
+  const matched = findCountryByPrefix(trimmed);
+  const countryCode = matched ? matched.country.code : "IR";
+  const numberPart = matched ? matched.remainder : trimmed;
+  let digits = numberPart.replace(/\D/g, "");
+
+  if (countryCode === "IR") {
+    if (!matched && digits.startsWith("0") && digits.length === 11) {
+      digits = digits.slice(1);
+    }
+    if (matched && digits.startsWith("0") && digits.length === 11) {
+      digits = digits.slice(1);
+    }
   }
+
   if (!digits) return false;
   return isMobile ? validateMobile(countryCode, digits) : validatePhone(countryCode, digits);
+}
+
+export function normalizeIranMobile(value?: string | null): string {
+  const raw = toEnglishDigits(value || "").replace(/\D/g, "");
+  if (!raw) return "";
+  let digits = raw;
+  if (digits.startsWith("0098") && digits.length >= 13) {
+    digits = digits.slice(4);
+  } else if (digits.startsWith("98") && digits.length === 12 && digits[2] === "9") {
+    digits = digits.slice(2);
+  }
+  if (digits.length === 10 && digits.startsWith("9")) {
+    return `0${digits}`;
+  }
+  if (digits.length === 11 && digits.startsWith("09")) {
+    return digits;
+  }
+  return toEnglishDigits(value || "").trim();
+}
+
+export function isValidIranMobileInput(value?: string | null): boolean {
+  const trimmed = toEnglishDigits(value || "").trim();
+  if (!trimmed) return false;
+  if (/^09\d{9}$/.test(normalizeIranMobile(trimmed))) {
+    return true;
+  }
+  return isValidInternationalPhone(trimmed, true);
 }
 
 export function toEnglishDigits(str: string): string {

@@ -8,9 +8,10 @@ import { cn } from "@/lib/utils"
 import { 
   COUNTRIES, 
   getCountryByCode, 
+  findCountryByPrefix,
+  normalizeCountryRawDigits,
   validatePhone, 
   validateMobile, 
-  cleanRawPhone, 
   applyMask, 
   toEnglishDigits,
   toPersianDigits
@@ -41,44 +42,103 @@ export function PhoneInput({
   const [touched, setTouched] = useState(false);
   const hasValue = Boolean(value && value.trim().length > 0);
   
-  const resolvedErrorText =
-    errorText === "Invalid number"
-      ? t("invalidNumber")
-      : errorText;
-  
   const [countryCode, setCountryCode] = useState("IR");
+  const countryCodeRef = React.useRef(countryCode);
+  countryCodeRef.current = countryCode;
   const [phoneRaw, setPhoneRaw] = useState(value);
-  
-  React.useEffect(() => {
-    if (value && value.includes(" ")) {
-      const parts = value.split(" ");
-      const maybeDialCode = parts[0];
-      const matchedCountry = COUNTRIES.find(c => c.dialCode === maybeDialCode);
-      if (matchedCountry) {
-        setCountryCode(matchedCountry.code);
-        const rawPart = parts.slice(1).join(" ");
-        const maskToUse = isMobile && matchedCountry.mobileMask ? matchedCountry.mobileMask : matchedCountry.mask;
-        setPhoneRaw(applyMask(cleanRawPhone(matchedCountry.code, rawPart), maskToUse, isFa));
-      } else {
-        setPhoneRaw(value);
-      }
-    } else {
-      setPhoneRaw(value);
+
+  const resolvedErrorText = React.useMemo(() => {
+    if (errorText !== "Invalid number") return errorText;
+    if (countryCode === "IR" && isMobile) {
+      return isFa
+        ? "شماره موبایل ایران باید با ۹ شروع شود و ۱۰ رقم باشد (مثال: ۹۱۲۳۵۶۶۵۴۸)."
+        : "Iran mobile number after +98 must start with 9 and be 10 digits.";
     }
+    return t("invalidNumber");
+  }, [errorText, countryCode, isMobile, isFa, t]);
+
+  React.useEffect(() => {
+    if (!value || !value.trim()) {
+      setPhoneRaw("");
+      return;
+    }
+
+    const matched = findCountryByPrefix(value);
+    if (matched) {
+      setCountryCode(matched.country.code);
+      const maskToUse =
+        isMobile && matched.country.mobileMask
+          ? matched.country.mobileMask
+          : matched.country.mask;
+      let rawDigits = normalizeCountryRawDigits(
+        matched.country.code,
+        matched.remainder,
+        isMobile
+      );
+      if (maskToUse) {
+        const maxDigits = maskToUse.replace(/\D/g, "").length;
+        if (rawDigits.length > maxDigits) {
+          rawDigits = rawDigits.slice(0, maxDigits);
+        }
+      }
+      setPhoneRaw(applyMask(rawDigits, maskToUse, isFa));
+      return;
+    }
+
+    const fallbackCode = countryCodeRef.current;
+    const fallbackCountry = getCountryByCode(fallbackCode);
+    const maskToUse =
+      isMobile && fallbackCountry.mobileMask
+        ? fallbackCountry.mobileMask
+        : fallbackCountry.mask;
+    let rawDigits = normalizeCountryRawDigits(fallbackCode, value, isMobile);
+    if (maskToUse) {
+      const maxDigits = maskToUse.replace(/\D/g, "").length;
+      if (rawDigits.length > maxDigits) {
+        rawDigits = rawDigits.slice(0, maxDigits);
+      }
+    }
+    setPhoneRaw(applyMask(rawDigits, maskToUse, isFa));
   }, [value, isMobile, isFa]);
 
   const currentCountry = getCountryByCode(countryCode);
-
-  const isValid = hasValue && (isMobile ? validateMobile(countryCode, phoneRaw) : validatePhone(countryCode, phoneRaw));
-  const isInvalid = touched && hasValue && !isValid;
+  const asciiDigits = toEnglishDigits(phoneRaw || "").replace(/\D/g, "");
+  const isValid =
+    hasValue &&
+    asciiDigits.length > 0 &&
+    (isMobile
+      ? validateMobile(countryCode, asciiDigits)
+      : validatePhone(countryCode, asciiDigits));
+  const isIranImmediatePrefixError =
+    countryCode === "IR" &&
+    isMobile &&
+    asciiDigits.length > 0 &&
+    !asciiDigits.startsWith("9") &&
+    asciiDigits !== "0";
+  const isIranLeadingZeroHint =
+    !touched &&
+    countryCode === "IR" &&
+    isMobile &&
+    asciiDigits === "0";
+  const isInvalid =
+    (touched || isIranImmediatePrefixError) && hasValue && !isValid;
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let rawDigits = cleanRawPhone(countryCode, e.target.value);
-    if (countryCode === "IR" && isMobile && rawDigits.length > 1 && rawDigits.startsWith("0")) {
-      rawDigits = rawDigits.slice(1);
+    let rawDigits = normalizeCountryRawDigits(
+      countryCode,
+      e.target.value,
+      isMobile
+    );
+    if (countryCode === "IR" && isMobile) {
+      while (rawDigits.length > 1 && rawDigits.startsWith("0")) {
+        rawDigits = rawDigits.slice(1);
+      }
     }
-    
-    const maskToUse = isMobile && currentCountry.mobileMask ? currentCountry.mobileMask : currentCountry.mask;
+
+    const maskToUse =
+      isMobile && currentCountry.mobileMask
+        ? currentCountry.mobileMask
+        : currentCountry.mask;
     if (maskToUse) {
       const maxDigits = maskToUse.replace(/\D/g, "").length;
       if (rawDigits.length > maxDigits && rawDigits.startsWith("0")) {
@@ -90,9 +150,9 @@ export function PhoneInput({
     }
 
     const formatted = applyMask(rawDigits, maskToUse, isFa);
-    
+
     setPhoneRaw(formatted);
-    
+
     if (formatted) {
       onChange(`${currentCountry.dialCode} ${toEnglishDigits(formatted)}`);
     } else {
@@ -103,7 +163,12 @@ export function PhoneInput({
   const handleCountryChange = (newCode: string) => {
     setCountryCode(newCode);
     const c = getCountryByCode(newCode);
-    const rawDigits = cleanRawPhone(newCode, phoneRaw);
+    let rawDigits = normalizeCountryRawDigits(newCode, phoneRaw, isMobile);
+    if (newCode === "IR" && isMobile) {
+      while (rawDigits.length > 1 && rawDigits.startsWith("0")) {
+        rawDigits = rawDigits.slice(1);
+      }
+    }
     let finalFormatted = "";
     const maskToUse = isMobile && c.mobileMask ? c.mobileMask : c.mask;
     if (maskToUse) {
@@ -113,7 +178,7 @@ export function PhoneInput({
     } else {
       finalFormatted = isFa ? toPersianDigits(rawDigits) : rawDigits;
     }
-    
+
     setPhoneRaw(finalFormatted);
     if (finalFormatted) {
       onChange(`${c.dialCode} ${toEnglishDigits(finalFormatted)}`);
@@ -166,7 +231,7 @@ export function PhoneInput({
             value={countryCode}
             onChange={handleCountryChange}
             disabled={disabled}
-            className="h-full border-0 shadow-none bg-transparent w-[100px] px-1 text-[11px] [&>button]:h-full [&>button]:px-1"
+            className="h-full border-0 shadow-none bg-transparent w-[100px] px-1 text-[11px] focus-visible:ring-0 focus-visible:border-transparent"
             showSearch={true}
           />
         </div>
@@ -186,9 +251,19 @@ export function PhoneInput({
         )}
       </div>
       {isInvalid && (
-        <div className="text-[10px] text-destructive flex items-center gap-1 font-medium px-1">
+        <div className="text-[11px] text-destructive flex items-center gap-1 font-medium px-1 pt-0.5">
           <AlertCircle className="size-3 shrink-0" />
-          {resolvedErrorText}
+          <span>{resolvedErrorText}</span>
+        </div>
+      )}
+      {!isInvalid && isIranLeadingZeroHint && (
+        <div className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium px-1 pt-0.5">
+          <AlertCircle className="size-3 shrink-0" />
+          <span>
+            {isFa
+              ? "بعد از کد +۹۸ بدون صفر و با ۹ شروع کنید (مثال: ۹۱۲۳۵۶۶۵۴۸)."
+              : "After +98, start with 9 without leading zero (e.g. 9123566548)."}
+          </span>
         </div>
       )}
     </div>

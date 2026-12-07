@@ -1,5 +1,6 @@
 // src/app/api/auth/register/route.ts
 import { NextRequest, NextResponse } from "next/server";
+import { createServerNotification } from "@/lib/server/notifications-store";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { hashPasswordPbkdf2 } from "@/lib/server/password-utils";
 import {
@@ -193,6 +194,17 @@ export async function POST(req: NextRequest) {
       isProfileCompleted: true,
       ...(username ? ({ username } as any) : {}),
       ...(passwordHash ? ({ password_hash: passwordHash } as any) : {}),
+    });
+
+    createServerNotification({
+      title: `درخواست عضویت جدید: ${displayName}`,
+      description: `متقاضی ${displayName} (${username} / ${email}) درخواست ساخت اکانت ثبت کرده و منتظر بررسی و تأیید مدیر است.`,
+      type: "approval_req",
+      priority: "high",
+      targetRole: "admin",
+      actionUrl: "/admin/requests",
+      actionText: "بررسی در درخواست‌های مدیر",
+      metadata: { requestId: reqRecord.id, email, requestType: "registration" },
     });
 
     return NextResponse.json(

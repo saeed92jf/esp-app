@@ -1,6 +1,5 @@
 // src/services/notifications.service.ts
 import type { HttpClient } from "./core/http";
-import { SAMPLE_NOTIFICATIONS } from "@/modules/dashboard/services/dashboard.service";
 
 export type NotificationType =
   | "system"
@@ -45,6 +44,8 @@ export interface NotificationsListResponse {
 export interface GetNotificationsQuery {
   unreadOnly?: boolean;
   type?: NotificationType;
+  role?: string;
+  userId?: string;
   limit?: number;
   offset?: number;
 }
@@ -54,6 +55,7 @@ export interface CreateNotificationInput {
   description: string;
   type?: NotificationType;
   priority?: NotificationPriority;
+  targetRole?: string;
   recipientId?: string;
   actionUrl?: string;
   actionText?: string;
@@ -64,9 +66,9 @@ export interface CreateNotificationInput {
 
 export interface INotificationsService {
   getNotifications(query?: GetNotificationsQuery): Promise<NotificationsListResponse>;
-  getUnreadCount(): Promise<number>;
+  getUnreadCount(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<number>;
   markAsRead(notificationId: string): Promise<{ success: boolean; id: string }>;
-  markAllAsRead(): Promise<{ success: boolean; count: number }>;
+  markAllAsRead(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }>;
   deleteNotification(notificationId: string): Promise<{ success: boolean; id: string }>;
   createNotification(input: CreateNotificationInput): Promise<AppNotification>;
 }
@@ -81,14 +83,21 @@ export class RealNotificationsService implements INotificationsService {
       params: {
         unreadOnly: query?.unreadOnly,
         type: query?.type,
+        role: query?.role,
+        userId: query?.userId,
         limit: query?.limit,
         offset: query?.offset,
       },
     });
   }
 
-  async getUnreadCount(): Promise<number> {
-    const res = await this.http.get<{ count: number }>("/notifications/unread-count");
+  async getUnreadCount(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<number> {
+    const res = await this.http.get<{ count: number }>("/notifications/unread-count", {
+      params: {
+        role: query?.role,
+        userId: query?.userId,
+      },
+    });
     return res.count;
   }
 
@@ -96,8 +105,13 @@ export class RealNotificationsService implements INotificationsService {
     return this.http.patch<{ success: boolean; id: string }>(`/notifications/${notificationId}/read`);
   }
 
-  async markAllAsRead(): Promise<{ success: boolean; count: number }> {
-    return this.http.patch<{ success: boolean; count: number }>("/notifications/read-all");
+  async markAllAsRead(query?: Pick<GetNotificationsQuery, "role" | "userId">): Promise<{ success: boolean; count: number }> {
+    return this.http.patch<{ success: boolean; count: number }>("/notifications/read-all", undefined, {
+      params: {
+        role: query?.role,
+        userId: query?.userId,
+      },
+    });
   }
 
   async deleteNotification(notificationId: string): Promise<{ success: boolean; id: string }> {

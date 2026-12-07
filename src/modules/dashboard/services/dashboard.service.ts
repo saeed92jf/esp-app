@@ -135,10 +135,15 @@ export interface DashboardNotificationItem {
   description: string;
   descriptionFa?: string;
   descriptionEn?: string;
-  type: 'manager_task' | 'event' | 'routine' | 'system';
+  type: 'manager_task' | 'event' | 'routine' | 'system' | 'approval_req' | 'message';
+  priority?: string;
   date: string;
+  createdAt?: string;
   read: boolean;
   taskId?: string;
+  actionUrl?: string;
+  actionText?: string;
+  metadata?: Record<string, unknown>;
   emailPreview?: {
     subject: string;
     from: string;

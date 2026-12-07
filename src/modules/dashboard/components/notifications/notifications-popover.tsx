@@ -3,7 +3,7 @@
 import { api } from "@/services";
 
 import * as React from "react";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import {
   X,
@@ -47,6 +47,7 @@ import { ManagerEmailModal } from "../tasks/manager-email-modal";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { playNotificationChime, triggerDesktopNotification } from "@/modules/notifications/components/desktop-notification-manager";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
 
 interface NotificationsPopoverProps {
   notifications?: DashboardNotificationItem[];
@@ -81,6 +82,9 @@ function getLocalizedNotification(notif: any, locale: string) {
         title = "Your Account Has Been Activated";
         description =
           "Your account has been approved and activated by System Admin. Credentials and access permissions are configured.";
+      } else if (title.startsWith("درخواست عضویت جدید:")) {
+        const name = title.replace("درخواست عضویت جدید:", "").trim();
+        title = `New Registration Request: ${name}`;
       } else if (title.startsWith("تأیید و فعال‌سازی حساب:")) {
         const name = title.replace("تأیید و فعال‌سازی حساب:", "").trim();
         title = `Account Approved & Activated: ${name}`;
@@ -111,6 +115,14 @@ function getLocalizedNotification(notif: any, locale: string) {
       } else if (description.includes("در سیستم تأیید و فعال شد")) {
         description =
           "User account has been reviewed, approved and successfully activated in the system.";
+      } else if (
+        description.includes("درخواست ساخت اکانت ثبت کرده") &&
+        description.includes("منتظر بررسی")
+      ) {
+        const emailMatch = description.match(/[\w.-]+@[\w.-]+\.\w+/);
+        description = emailMatch
+          ? `New account registration request (${emailMatch[0]}) submitted and awaiting admin review.`
+          : "New account registration request submitted and awaiting admin review.";
       } else if (
         description.includes("توسط") &&
         description.includes("بازنشانی و تغییر یافت")
@@ -184,7 +196,7 @@ function getNotificationTargetUrl(notif: any): string {
     ) {
       return "/profile?tab=requests";
     }
-    return "/admin?tab=requests";
+    return "/admin/requests";
   }
 
   // User activation or account
@@ -218,8 +230,11 @@ export function NotificationsPopover({
   iconClassName,
   unreadCount: externalUnreadCount,
 }: NotificationsPopoverProps) {
+  const { user } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  const hasFetchedServerRef = useRef(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [anchorEdge, setAnchorEdge] = useState<"left" | "right">("right");
   const [isExpanded, setIsExpanded] = useState(true);
@@ -392,6 +407,81 @@ export function NotificationsPopover({
       window.removeEventListener("esp_notification_added", handleNewNotif);
   }, []);
 
+  const syncNotificationsFromApi = useCallback(async () => {
+    if (notifications && notifications.length > 0) return;
+    try {
+      const res = await api.notifications.getNotifications({
+        role: user?.role,
+        userId: user?.id,
+      });
+      if (!res?.notifications || !Array.isArray(res.notifications)) return;
+      const real: DashboardNotificationItem[] = res.notifications
+        .filter(
+          (n) =>
+            ![
+              "notif-1",
+              "notif-2",
+              "notif-3",
+              "notif-sys-1",
+              "notif-admin-1",
+              "notif-admin-req",
+            ].includes(n.id)
+        )
+        .map((n: any) => ({
+          id: n.id,
+          title: n.title,
+          titleFa: n.titleFa,
+          titleEn: n.titleEn,
+          description: n.description,
+          descriptionFa: n.descriptionFa,
+          descriptionEn: n.descriptionEn,
+          type: n.type as any,
+          priority: n.priority,
+          date: n.date || "هم‌اکنون",
+          createdAt: n.createdAt,
+          read: Boolean(n.read),
+          taskId: n.taskId,
+          actionUrl: n.actionUrl,
+          actionText: n.actionText,
+          metadata: n.metadata,
+          emailPreview: n.emailPreview,
+        }));
+
+      if (hasFetchedServerRef.current) {
+        const brandNewUnread = real.filter(
+          (n) => !n.read && !knownIdsRef.current.has(n.id)
+        );
+        if (brandNewUnread.length > 0) {
+          playNotificationChime();
+          const desktopPref =
+            typeof window !== "undefined" &&
+            localStorage.getItem("esp_desktop_notifications_enabled") === "true";
+          if (desktopPref) {
+            const first = brandNewUnread[0];
+            triggerDesktopNotification({
+              title: first.title,
+              body: first.description,
+              actionUrl: first.actionUrl || getNotificationTargetUrl(first),
+            }).catch(() => {});
+          }
+        }
+      }
+
+      knownIdsRef.current = new Set(real.map((n) => n.id));
+      hasFetchedServerRef.current = true;
+      setItems(real);
+
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(
+            "esp_dashboard_notifications",
+            JSON.stringify(real)
+          );
+        } catch {}
+      }
+    } catch {}
+  }, [notifications, user?.id, user?.role]);
+
   useEffect(() => {
     if (notifications && notifications.length > 0) {
       const filtered = notifications.filter(
@@ -406,45 +496,26 @@ export function NotificationsPopover({
           ].includes(n.id)
       );
       setItems(filtered);
-    } else {
-      api.notifications
-        .getNotifications()
-        .then((res) => {
-          if (res?.notifications && Array.isArray(res.notifications)) {
-            const real = res.notifications
-              .filter(
-                (n) =>
-                  ![
-                    "notif-1",
-                    "notif-2",
-                    "notif-3",
-                    "notif-sys-1",
-                    "notif-admin-1",
-                    "notif-admin-req",
-                  ].includes(n.id)
-              )
-              .map((n) => ({
-                id: n.id,
-                title: n.title,
-                description: n.description,
-                type: n.type as any,
-                date: n.date || "هم‌اکنون",
-                read: n.read,
-              }));
-            setItems(real);
-            if (typeof window !== "undefined") {
-              try {
-                localStorage.setItem(
-                  "esp_dashboard_notifications",
-                  JSON.stringify(real)
-                );
-              } catch { }
-            }
-          }
-        })
-        .catch(() => { });
+      return;
     }
-  }, [notifications]);
+
+    syncNotificationsFromApi();
+    const intervalId = window.setInterval(syncNotificationsFromApi, 20000);
+    const onWindowFocus = () => {
+      syncNotificationsFromApi();
+    };
+    window.addEventListener("focus", onWindowFocus);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onWindowFocus);
+    };
+  }, [notifications, syncNotificationsFromApi]);
+
+  useEffect(() => {
+    if (open) {
+      syncNotificationsFromApi();
+    }
+  }, [open, syncNotificationsFromApi]);
 
   const unreadItems = useMemo(
     () => items.filter((n) => !n.read),
@@ -463,7 +534,10 @@ export function NotificationsPopover({
   const handleMarkAllRead = async () => {
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
     try {
-      await api.notifications.markAllAsRead();
+      await api.notifications.markAllAsRead({
+        role: user?.role,
+        userId: user?.id,
+      });
     } catch { }
   };
 

@@ -16,13 +16,37 @@ if (!globalThis.__espServerNotifications) {
   globalThis.__espServerNotifications = JSON.parse(JSON.stringify(INITIAL_NOTIFICATIONS));
 }
 
+const ADMIN_NOTIFICATION_ROLES = new Set([
+  "admin",
+  "superadmin",
+  "super_admin",
+  "dept_admin",
+  "office_admin",
+  "manager",
+]);
+
 export function getServerNotifications(query?: GetNotificationsQuery): {
   notifications: AppNotification[];
   total: number;
   unreadCount: number;
 } {
-  let list = [...(globalThis.__espServerNotifications || [])];
+  const viewerRole = query?.role;
+  const viewerUserId = query?.userId ? String(query.userId).trim().toLowerCase() : null;
+  const isAdmin = Boolean(viewerRole && ADMIN_NOTIFICATION_ROLES.has(viewerRole));
 
+  const accessible = [...(globalThis.__espServerNotifications || [])].filter((n: any) => {
+    const itemUser = n.targetUserId ? String(n.targetUserId).trim().toLowerCase() : null;
+    const itemRole = n.targetRole || "all";
+    if (itemUser) {
+      return Boolean(viewerUserId && itemUser === viewerUserId);
+    }
+    if (!isAdmin) {
+      return itemRole === "all" || (viewerRole ? itemRole === viewerRole : false);
+    }
+    return true;
+  });
+
+  let list = accessible;
   if (query?.unreadOnly) {
     list = list.filter((n) => !n.read);
   }
@@ -32,7 +56,7 @@ export function getServerNotifications(query?: GetNotificationsQuery): {
   }
 
   const total = list.length;
-  const unreadCount = (globalThis.__espServerNotifications || []).filter((n) => !n.read).length;
+  const unreadCount = accessible.filter((n) => !n.read).length;
 
   const offset = query?.offset || 0;
   const limit = query?.limit || 50;
@@ -47,7 +71,7 @@ export function getServerNotifications(query?: GetNotificationsQuery): {
 
 export function createServerNotification(input: CreateNotificationInput): AppNotification {
   const list = globalThis.__espServerNotifications || [];
-  const newNotif: AppNotification = {
+  const newNotif: AppNotification & { targetRole?: string; targetUserId?: string } = {
     id: `notif-${Date.now()}`,
     title: input.title,
     description: input.description,
@@ -56,6 +80,8 @@ export function createServerNotification(input: CreateNotificationInput): AppNot
     date: "هم‌اکنون",
     createdAt: new Date().toISOString(),
     read: false,
+    targetRole: input.targetRole || "all",
+    targetUserId: input.recipientId,
     actionUrl: input.actionUrl,
     actionText: input.actionText,
     taskId: input.taskId,

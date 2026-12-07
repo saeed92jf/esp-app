@@ -13,6 +13,7 @@ import { api } from "@/services";
 import { DatePicker, getJalaliDate, jalaliToGregorianDate } from "@/components/ui/date-picker";
 import { Combobox, ComboboxOption } from "@/components/ui/combobox";
 import { toPersianDigits } from "@/utils/textDirection";
+import { isValidIranMobileInput } from "@/lib/countries";
 import { formatPersonName } from "@/lib/person-names";
 import {
   getDegreeOptions,
@@ -880,7 +881,7 @@ export function ProfilePage({
   const isPersonalFormValid = () => {
     if (editingField === 'phone') {
       const p = formData?.personal?.phone?.trim() || "";
-      return /^09\d{9}$/.test(p);
+      return isValidIranMobileInput(p);
     }
     if (editingField === 'email') {
       const e = formData?.personal?.email?.trim() || "";
@@ -896,7 +897,7 @@ export function ProfilePage({
     }
     if (editingField === 'phone') {
       const phoneVal = formData?.personal?.phone?.trim() || "";
-      if (!/^09\d{9}$/.test(phoneVal)) {
+      if (!isValidIranMobileInput(phoneVal)) {
         toast.error(t("validation.phoneInvalid"));
         return;
       }
@@ -918,7 +919,7 @@ export function ProfilePage({
   }) => {
     const dataToSave = options?.overrideFormData || formData;
     if (dataToSave) {
-      if (dataToSave.personal.phone && !/^09\d{9}$/.test(dataToSave.personal.phone.trim())) {
+      if (dataToSave.personal.phone && !isValidIranMobileInput(dataToSave.personal.phone)) {
         toast.error(t("validation.phoneInvalid"));
         return;
       }
@@ -1036,8 +1037,8 @@ export function ProfilePage({
     }
 
     if (mode === "edit_profile") {
-      if (p.phone?.trim() && !/^09\d{9}$/.test(p.phone.trim())) {
-        return { isValid: false, error: isRtl ? "شماره همراه باید با ۰۹ آغاز شده و ۱۱ رقم باشد." : "Mobile phone must start with 09 (11 digits).", targetTab: "personal" };
+      if (p.phone?.trim() && !isValidIranMobileInput(p.phone)) {
+        return { isValid: false, error: isRtl ? "شماره همراه باید معتبر و با ۹ (بعد از +۹۸) یا ۰۹ آغاز شود." : "Mobile phone must be valid and start with 09 or +98 9.", targetTab: "personal" };
       }
       if (p.nationalId?.trim() && !/^\d{10}$/.test(p.nationalId.trim())) {
         return { isValid: false, error: isRtl ? "کد ملی باید ۱۰ رقم باشد." : "National ID must be 10 digits.", targetTab: "personal" };
@@ -1045,8 +1046,8 @@ export function ProfilePage({
       return { isValid: true, error: "", targetTab: "" };
     }
 
-    if (!p.phone?.trim() || !/^09\d{9}$/.test(p.phone.trim())) {
-      return { isValid: false, error: isRtl ? "شماره همراه الزامی است و باید با ۰۹ آغاز شده و ۱۱ رقم باشد." : "Mobile phone is required and must start with 09 (11 digits).", targetTab: "personal" };
+    if (!p.phone?.trim() || !isValidIranMobileInput(p.phone)) {
+      return { isValid: false, error: isRtl ? "شماره همراه الزامی است و باید معتبر باشد." : "Valid mobile phone is required.", targetTab: "personal" };
     }
     if (!p.nationalId?.trim() || !/^\d{10}$/.test(p.nationalId.trim())) {
       return { isValid: false, error: isRtl ? "کد ملی الزامی است و باید ۱۰ رقم باشد." : "National ID is required and must be 10 digits.", targetTab: "personal" };
@@ -1951,7 +1952,7 @@ export function ProfilePage({
         case 'phone': {
           title = t("fields.phone");
           description = t("descriptions.phoneEdit");
-          const isPhoneValid = /^09\d{9}$/.test(formData.personal.phone?.trim() || "");
+          const isPhoneValid = isValidIranMobileInput(formData.personal.phone);
           const isPhoneVerified = Boolean(formData.personal.phoneVerified);
 
           content = (
