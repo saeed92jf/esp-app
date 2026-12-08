@@ -15,9 +15,9 @@ import {
   ChevronDown,
   ChevronLeft,
   Trash2,
+  Bell,
 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { IoNotifications } from "react-icons/io5";
 import {
   Popover,
   PopoverContent,
@@ -672,7 +672,7 @@ export function NotificationsPopover({
                   )}
                   aria-label={t("tooltip")}
                 >
-                  <IoNotifications
+                  <Bell
                     className={cn(
                       "size-5 shrink-0 stroke-none",
                       iconClassName,
@@ -732,7 +732,7 @@ export function NotificationsPopover({
                       : "opacity-0 scale-90 translate-y-2 pointer-events-none"
                   )}
                 >
-                  <IoNotifications className="size-5 sm:size-5.5 text-blue-600 dark:text-blue-400" />
+                  <Bell className="size-5 sm:size-5.5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <span
                   className={cn(
@@ -792,7 +792,7 @@ export function NotificationsPopover({
                 >
                   <div className="relative z-10 flex items-center gap-3 flex-1 min-w-0 overflow-hidden">
                     <div className="flex items-center justify-center size-11 sm:size-12 shrink-0 select-none">
-                      <IoNotifications className="size-9.5 sm:size-11 text-blue-600 dark:text-blue-400" />
+                      <Bell className="size-9.5 sm:size-11 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="flex flex-col items-start gap-0.5 flex-1 w-0 min-w-0 max-w-full overflow-hidden">
                       <div className="flex items-center gap-2 w-full min-w-0">
@@ -880,7 +880,7 @@ export function NotificationsPopover({
                                 : "bg-muted text-muted-foreground"
                             )}
                           >
-                            <IoNotifications className="size-3.5" />
+                            <Bell className="size-3.5" />
                           </div>
                           <div className="flex flex-col min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 min-w-0">
@@ -945,7 +945,7 @@ export function NotificationsPopover({
                                   <Flame className="size-4.5 sm:size-5 stroke-[2]" />
                                 )}
                                 {!isTask && !isEvent && !isRoutine && (
-                                  <IoNotifications className="size-4.5 sm:size-5" />
+                                  <Bell className="size-4.5 sm:size-5" />
                                 )}
                               </div>
 
@@ -1032,7 +1032,7 @@ export function NotificationsPopover({
                             "rounded-t-[6px] rounded-b-[28px]"
                           )}
                         >
-                          <IoNotifications className="relative z-10 size-7 text-muted-foreground/30 mb-2" />
+                          <Bell className="relative z-10 size-7 text-muted-foreground/30 mb-2" />
                           <p className="relative z-10 text-xs text-muted-foreground font-medium break-words max-w-full">
                             {t("empty")}
                           </p>

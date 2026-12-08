@@ -14,8 +14,8 @@ import {
   Check,
   ShieldCheck,
   ArrowRight,
+  Bell,
 } from "lucide-react";
-import { IoNotifications } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -100,7 +100,7 @@ export function DailyNotificationsModal({
           <div className="flex items-center justify-between p-4 border-b border-border/50 bg-muted/20">
             <div className="flex items-center gap-2.5">
               <div className="p-2 bg-primary/10 rounded-xl text-primary">
-                <IoNotifications className="size-5" />
+                <Bell className="size-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -206,7 +206,7 @@ export function DailyNotificationsModal({
               })
             ) : (
               <div className="py-12 flex flex-col items-center justify-center text-muted-foreground">
-                <IoNotifications className="size-8 mb-2 opacity-25" />
+                <Bell className="size-8 mb-2 opacity-25" />
                 <p className="text-xs font-medium">{t("empty")}</p>
               </div>
             )}
