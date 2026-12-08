@@ -7,7 +7,6 @@ import {
   TableProperties,
   Users,
   ShieldAlert,
-  KeyRound,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -85,14 +84,6 @@ export const ADMIN_NAV_ITEMS = [
     exact: false,
     icon: ShieldAlert,
     labelKey: "sidebarReq",
-    superAdminOnly: false,
-  },
-  {
-    id: "moduleRequests" as const,
-    href: "/admin/module-requests",
-    exact: false,
-    icon: KeyRound,
-    labelKey: "moduleRequests",
     superAdminOnly: false,
   },
   {

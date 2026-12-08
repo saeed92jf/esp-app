@@ -30,6 +30,7 @@ interface AdminModuleRequestsViewProps {
   users?: User[];
   setUsers?: React.Dispatch<React.SetStateAction<User[]>>;
   currentUser?: any;
+  embedded?: boolean;
 }
 
 function formatRelativeTime(isoDate?: string, isRtl = false): string {
@@ -53,6 +54,7 @@ export function AdminModuleRequestsView({
   users,
   setUsers,
   currentUser,
+  embedded = false,
 }: AdminModuleRequestsViewProps) {
   const t = useTranslations("Admin");
   const locale = useLocale();
@@ -175,46 +177,48 @@ export function AdminModuleRequestsView({
   }, [requests, activeFilter, searchQuery]);
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-4">
+    <div className={cn("w-full flex flex-col gap-4", !embedded && "max-w-[1280px] mx-auto")}>
       {/* Top Banner & Header */}
-      <div className="bg-background/80 dark:bg-card border border-border/50 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="size-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <KeyRound className="size-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-foreground">
-                {isRtl ? "درخواست‌های دسترسی ماژول‌ها" : "Module Access Requests"}
-              </h2>
-              {pendingCount > 0 && (
-                <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-bold fa-num px-2 py-0.5">
-                  {pendingCount} {isRtl ? "در انتظار" : "Pending"}
-                </Badge>
-              )}
+      {!embedded && (
+        <div className="bg-background/80 dark:bg-card border border-border/50 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="size-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/25">
+              <KeyRound className="size-5" />
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isRtl
-                ? "بررسی و تعیین تکلیف یک‌سطری درخواست‌های دسترسی پرسنل به ماژول‌های سازمانی"
-                : "Single-line overview to review, approve, or reject employee access requests to system modules."}
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-foreground">
+                  {isRtl ? "درخواست‌های دسترسی ماژول‌ها" : "Module Access Requests"}
+                </h2>
+                {pendingCount > 0 && (
+                  <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-[11px] font-bold fa-num px-2 py-0.5">
+                    {pendingCount} {isRtl ? "در انتظار" : "Pending"}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {isRtl
+                  ? "بررسی و تعیین تکلیف یک‌سطری درخواست‌های دسترسی پرسنل به ماژول‌های سازمانی"
+                  : "Single-line overview to review, approve, or reject employee access requests to system modules."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={fetchRequests}
+              disabled={refreshing}
+              className="h-8.5 px-3 rounded-xl text-xs gap-1.5 border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <RotateCw className={cn("size-3.5", refreshing && "animate-spin")} />
+              <span>{isRtl ? "بروزرسانی" : "Refresh"}</span>
+            </Button>
           </div>
         </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-center">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={fetchRequests}
-            disabled={refreshing}
-            className="h-8.5 px-3 rounded-xl text-xs gap-1.5 border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <RotateCw className={cn("size-3.5", refreshing && "animate-spin")} />
-            <span>{isRtl ? "بروزرسانی" : "Refresh"}</span>
-          </Button>
-        </div>
-      </div>
+      )}
 
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/30 p-2 rounded-2xl border border-border/40">
@@ -225,7 +229,7 @@ export function AdminModuleRequestsView({
             className={cn(
               "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer select-none",
               activeFilter === "all"
-                ? "bg-background text-foreground shadow-2xs border border-border/60"
+                ? "bg-primary/12 text-primary border border-primary/25 shadow-2xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             )}
           >
@@ -276,16 +280,31 @@ export function AdminModuleRequestsView({
           </button>
         </div>
 
-        {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-          <Input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isRtl ? "جستجوی کاربر یا ماژول..." : "Search user or module..."}
-            className="h-8.5 ps-8.5 pe-3 text-xs rounded-xl bg-background border-border/50"
-          />
+        {/* Search + Refresh (when embedded) */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+            <Input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isRtl ? "جستجوی کاربر یا ماژول..." : "Search user or module..."}
+              className="h-8.5 ps-8.5 pe-3 text-xs rounded-xl bg-background border-border/50"
+            />
+          </div>
+          {embedded && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={fetchRequests}
+              disabled={refreshing}
+              className="h-8.5 px-3 rounded-xl text-xs gap-1.5 border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer shrink-0"
+            >
+              <RotateCw className={cn("size-3.5", refreshing && "animate-spin")} />
+              <span>{isRtl ? "بروزرسانی" : "Refresh"}</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -343,8 +362,8 @@ export function AdminModuleRequestsView({
                       {/* 2. User Info */}
                       <td className="py-3 px-3.5">
                         <div className="flex items-center gap-2.5 min-w-[200px]">
-                          <Avatar className="size-8 rounded-full border border-border/50 shrink-0">
-                            <AvatarFallback className="text-xs font-bold bg-primary/10 text-primary">
+                          <Avatar className="size-8 rounded-full shrink-0">
+                            <AvatarFallback className="text-xs font-bold bg-primary/15 text-primary">
                               {req.userName?.charAt(0) || "U"}
                             </AvatarFallback>
                           </Avatar>

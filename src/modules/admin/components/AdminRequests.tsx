@@ -57,6 +57,7 @@ import { formatPersonName } from "@/lib/person-names";
 import { useConfirm } from "@/hooks/use-confirm";
 import { PendingRequest, User, type InsuranceHistoryRecord } from "../types/admin.types";
 import { AdminFormSubmissionReview } from "./AdminFormSubmissionReview";
+import { AdminModuleRequestsView } from "./AdminModuleRequestsView";
 import { detectBankFromSheba } from "@/utils/shebaValidator";
 import {
   getCompanyFromEmail,
@@ -90,7 +91,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { getRoleRingClass } from "@/lib/role-avatar";
 import {
   getDegreeOptions,
   getStudyFieldOptions,
@@ -226,6 +226,7 @@ export function AdminRequests({
   };
 
   // Filter states
+  const [activeSection, setActiveSection] = useState<"membership" | "module_access">("membership");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "active" | "rejected">("all");
   const [requestTypeFilter, setRequestTypeFilter] = useState<"all" | "form_submission" | "service_request" | "other">("all");
   const [lightboxDoc, setLightboxDoc] = useState<{ src: string; title: string; fileName: string } | null>(null);
@@ -2467,7 +2468,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="size-10 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                <div className="size-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0">
                   <ShieldAlert className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -2477,7 +2478,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                     </h2>
                     <span
                       className={cn(
-                        "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0",
+                        "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25 shrink-0",
                         isRtl && "fa-num"
                       )}
                     >
@@ -2491,12 +2492,12 @@ ${req.description || "بدون توضیحات تکمیلی"}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {onRefresh && (
+                {activeSection === "membership" && onRefresh && (
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={onRefresh}
-                    className="h-9 px-3.5 text-xs rounded-full gap-1.5 cursor-pointer border-border/50 hover:bg-background/80"
+                    className="h-9 px-3.5 text-xs rounded-full gap-1.5 cursor-pointer border-border/50 hover:bg-muted/80"
                   >
                     <RotateCw className="size-3.5" />
                     <span>{t("refreshBtn")}</span>
@@ -2505,6 +2506,42 @@ ${req.description || "بدون توضیحات تکمیلی"}
               </div>
             </div>
 
+            {/* Section Switcher: Membership Requests vs Module Access Requests */}
+            <div className="flex items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-muted/40 border border-border/40 w-fit">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setActiveSection("membership")}
+                className={cn(
+                  "h-8 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  activeSection === "membership"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <ShieldAlert className="size-3.5" />
+                <span>{t("tabReqTitle")}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setActiveSection("module_access")}
+                className={cn(
+                  "h-8 px-3.5 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
+                  activeSection === "module_access"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <KeyRound className="size-3.5" />
+                <span>{t("moduleRequests")}</span>
+              </Button>
+            </div>
+
+            {activeSection === "membership" && (
+              <>
             {/* Filter Bar */}
             <div className={cn("flex items-center gap-1.5 flex-wrap p-1.5 rounded-2xl bg-muted/40 border border-border/40 w-fit", isRtl && "fa-num")}>
               <Button
@@ -2515,7 +2552,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 className={cn(
                   "h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 cursor-pointer",
                   statusFilter === "all"
-                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2579,7 +2616,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 className={cn(
                   "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
                   requestTypeFilter === "all"
-                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2593,7 +2630,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 className={cn(
                   "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer gap-1.5",
                   requestTypeFilter === "form_submission"
-                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2608,7 +2645,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 className={cn(
                   "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
                   requestTypeFilter === "service_request"
-                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -2622,17 +2659,27 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 className={cn(
                   "h-7 px-3 rounded-xl text-xs font-medium cursor-pointer",
                   requestTypeFilter === "other"
-                    ? "bg-background text-primary shadow-2xs ring-1 ring-primary/20"
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {isRtl ? "ثبت‌نام و ویرایش پروفایل" : "Accounts & Profile"}
               </Button>
             </div>
+              </>
+            )}
           </div>
 
-          {/* ─── Personal-Info-Style Segmented List (Click Item -> Navigate to Detail View) ─── */}
-          {filteredRequests.length === 0 ? (
+          {activeSection === "module_access" ? (
+            <div className="mb-10">
+              <AdminModuleRequestsView
+                users={users}
+                setUsers={setUsers}
+                currentUser={currentUser}
+                embedded
+              />
+            </div>
+          ) : filteredRequests.length === 0 ? (
             <div className="segmented-list mb-10">
               <div className="segmented-item no-hover-bg shadow-none p-10 text-center space-y-2.5 border border-border/40">
                 <CheckCircle2 className="size-10 text-muted-foreground/45 mx-auto" />
@@ -2670,24 +2717,17 @@ ${req.description || "بدون توضیحات تکمیلی"}
                     className="segmented-item group px-4 sm:px-6 py-3.5 min-h-[72px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer outline-none select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                      <div
-                        className={cn(
-                          "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
-                          getRoleRingClass(req.role)
-                        )}
-                      >
-                        <Avatar className="size-10 rounded-full border border-background">
-                          <AvatarFallback
-                            className="text-white text-sm font-bold rounded-full"
-                            style={{
-                              backgroundColor:
-                                (req as any).avatarColor || "#0284c7",
-                            }}
-                          >
-                            {req.name ? req.name.charAt(0) : "؟"}
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
+                      <Avatar className="size-10 rounded-full shrink-0">
+                        <AvatarFallback
+                          className="text-white text-sm font-bold rounded-full"
+                          style={{
+                            backgroundColor:
+                              (req as any).avatarColor || "#0284c7",
+                          }}
+                        >
+                          {req.name ? req.name.charAt(0) : "؟"}
+                        </AvatarFallback>
+                      </Avatar>
 
                       <div className="flex flex-col min-w-0 flex-1 gap-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -2827,23 +2867,16 @@ ${req.description || "بدون توضیحات تکمیلی"}
               </Button>
 
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div
-                  className={cn(
-                    "relative rounded-full flex items-center justify-center p-[2px] shrink-0",
-                    getRoleRingClass(reviewData.role)
-                  )}
-                >
-                  <Avatar className="size-11 rounded-full border border-background">
-                    <AvatarFallback
-                      className="text-white text-sm font-bold rounded-full"
-                      style={{
-                        backgroundColor: (reviewData as any).avatarColor || "#0284c7",
-                      }}
-                    >
-                      {reviewData.name ? reviewData.name.charAt(0) : "؟"}
-                    </AvatarFallback>
-                  </Avatar>
-                </div>
+                <Avatar className="size-11 rounded-full shrink-0">
+                  <AvatarFallback
+                    className="text-white text-sm font-bold rounded-full"
+                    style={{
+                      backgroundColor: (reviewData as any).avatarColor || "#0284c7",
+                    }}
+                  >
+                    {reviewData.name ? reviewData.name.charAt(0) : "؟"}
+                  </AvatarFallback>
+                </Avatar>
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
