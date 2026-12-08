@@ -25,6 +25,7 @@ const HIDDEN_PREFIXES = [
   '/bug-reports',
   // Modules with their own AppHeader in layout — adding here prevents double header
   '/engineering',
+  '/docs',
 ];
 
 /**
