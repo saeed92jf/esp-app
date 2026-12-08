@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { FileText, Table2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type {
   ApprovalHistoryItem,
   EmployeeLookup,
@@ -63,6 +65,7 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
     ref
   ) {
     const isFa = docLocale === "fa";
+    const [viewMode, setViewMode] = React.useState<"tabular" | "letter">("tabular");
     const approvalTasks = submission?.approval_tasks || [];
     const version = submission?.form_version || form.published_version || form.active_version;
     const sections: FormSectionDef[] = version?.sections || [];
@@ -141,6 +144,137 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
     const deptText = isFa
       ? form.department_name_fa || form.department_name_en || "—"
       : form.department_name_en || form.department_name_fa || "—";
+
+    const valByKey = (key: string): string => {
+      const fld = fields.find((x) => x.field_key === key);
+      return fld ? resolveFieldText(fld) : "—";
+    };
+
+    const applicantDisplay =
+      (submission?.applicant_name_fa && isFa ? submission.applicant_name_fa : submission?.applicant_name) ||
+      valByKey("applicant_employee");
+    const deptDisplay = submission?.department_name || valByKey("applicant_department") || deptText;
+    const dateDisplay =
+      valByKey("request_date") !== "—"
+        ? valByKey("request_date")
+        : valByKey("doc_date") !== "—"
+        ? valByKey("doc_date")
+        : formatDateForDoc(submission?.submitted_at || submission?.created_at || new Date().toISOString(), isFa);
+
+    const renderOfficialLetterBody = () => {
+      const codeUpper = (form.code || "").toUpperCase();
+      const nonSigFields = fields.filter(
+        (f) =>
+          f.field_type !== "signature" &&
+          f.field_type !== "divider" &&
+          f.field_type !== "section_header" &&
+          f.field_type !== "description" &&
+          f.field_type !== "repeating_table"
+      );
+      const tableFields = fields.filter((f) => f.field_type === "repeating_table");
+
+      let salutation = isFa ? "مدیریت محترم / مسئولین ذی‌ربط،" : "To Whom It May Concern,";
+      const paragraphs: string[] = [];
+
+      if (codeUpper === "ESP-FR-229" && isFa) {
+        const mgr = valByKey("recipient_manager");
+        salutation = mgr && mgr !== "—" ? `جناب آقای / سرکار خانم ${mgr} — مدیریت محترم` : "مدیریت محترم،";
+        paragraphs.push(
+          `با سلام و احترام، اینجانب ${applicantDisplay} شاغل در واحد ${deptDisplay}، بدین‌وسیله درخواست دریافت مساعده به مبلغ ${valByKey("amount_irr")} ریال (به حروف: ${valByKey("amount_words")}) جهت نیاز در تاریخ ${valByKey("needed_date")} را دارم.`
+        );
+        const desc = valByKey("description");
+        if (desc && desc !== "—") {
+          paragraphs.push(`توضیحات تکمیلی: ${desc}`);
+        }
+        paragraphs.push(
+          "لذا خواهشمند است در صورت امکان با درخواست اینجانب موافقت و دستور لازم جهت اقدام به واحد امور مالی صادر فرمایید."
+        );
+      } else if (codeUpper === "ESP-FR-144" && isFa) {
+        salutation = "مدیریت محترم منابع انسانی و مدیرعامل محترم،";
+        paragraphs.push(
+          `با سلام و احترام، اینجانب ${applicantDisplay} (فرزند ${valByKey("father_name")}) شاغل در واحد ${deptDisplay}، ضمن مطالعه و پذیرش ضوابط اخذ وام شرکت (ESP-WI-008)، درخواست دریافت وام پرسنلی به مبلغ ${valByKey("loan_amount")} ریال با بازپرداخت ${valByKey("repayment_months")} قسط ماهانه (برآورد هر قسط: ${valByKey("monthly_installment")} ریال) را دارم.`
+        );
+        const desc = valByKey("description");
+        if (desc && desc !== "—") {
+          paragraphs.push(`علت و توضیحات درخواست: ${desc}`);
+        }
+        paragraphs.push("پیشاپیش از حسن توجه و مساعدت جنابعالی کمال تشکر را دارم.");
+      } else if (codeUpper === "ESP-FR-222" && isFa) {
+        salutation = "سرپرست / مدیر محترم واحد و امور اداری،";
+        paragraphs.push(
+          `با سلام و احترام، اینجانب ${applicantDisplay} (شماره پرسنلی ${valByKey("personnel_code")}) شاغل در واحد ${deptDisplay}، درخواست استفاده از مرخصی ${valByKey("leave_type")} به مدت ${valByKey("leave_days")} روز از تاریخ ${valByKey("start_date")} تا تاریخ ${valByKey("end_date")} را دارم.`
+        );
+        const subEmp = valByKey("substitute_employee");
+        if (subEmp && subEmp !== "—") {
+          paragraphs.push(`در مدت مرخصی، همکار گرامی ${subEmp} به عنوان جانشین اینجانب امور محوله را پیگیری خواهند نمود.`);
+        }
+        const notes = valByKey("notes");
+        if (notes && notes !== "—") {
+          paragraphs.push(`توضیحات: ${notes}`);
+        }
+      } else if (codeUpper === "ESP-FR-223" && isFa) {
+        salutation = "سرپرست / مدیر محترم واحد و امور اداری،";
+        paragraphs.push(
+          `با سلام و احترام، اینجانب ${applicantDisplay} (شماره پرسنلی ${valByKey("personnel_code")}) شاغل در واحد ${deptDisplay}، درخواست مرخصی ساعتی در تاریخ ${valByKey("leave_date")} به مدت ${valByKey("hours_count")} ساعت (از ساعت ${valByKey("from_time")} تا ${valByKey("to_time")}) را دارم.`
+        );
+        const reason = valByKey("reason");
+        if (reason && reason !== "—") {
+          paragraphs.push(`علت و توضیحات: ${reason}`);
+        }
+      } else {
+        paragraphs.push(
+          isFa
+            ? `با سلام و احترام، به پیوست درخواست / سند «${titleText}» از طرف ${applicantDisplay} (واحد ${deptDisplay}) در تاریخ ${dateDisplay} به شرح ذیل جهت بررسی و اقدام مقتضی تقدیم می‌گردد:`
+            : `Dear Sir/Madam, please find below the details of '${titleText}' submitted by ${applicantDisplay} (${deptDisplay}) on ${dateDisplay} for your review and action:`
+        );
+      }
+
+      return (
+        <div className="border border-slate-300 rounded-md p-5 sm:p-7 bg-white space-y-4 mb-5 leading-7 text-xs sm:text-[13px] text-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-[11px] text-slate-600">
+            <div>
+              <span className="font-semibold">{isFa ? "موضوع:" : "Subject:"}</span>{" "}
+              <span className="font-bold text-slate-900">{titleText}</span>
+            </div>
+            <div>
+              <span className="font-semibold">{isFa ? "تاریخ:" : "Date:"}</span> {dateDisplay}
+            </div>
+          </div>
+
+          <p className="font-semibold text-slate-900">{salutation}</p>
+
+          {paragraphs.map((p, idx) => (
+            <p key={idx} className="text-justify text-slate-800 whitespace-pre-wrap">
+              {p}
+            </p>
+          ))}
+
+          {/* Plain-text list of filled details for universal forms (or extra fields) */}
+          {!["ESP-FR-229", "ESP-FR-144", "ESP-FR-222", "ESP-FR-223"].includes(codeUpper) && nonSigFields.length > 0 && (
+            <div className="space-y-1.5 pt-1 border-t border-slate-100">
+              {nonSigFields.map((f) => {
+                const v = resolveFieldText(f);
+                if (!v || v === "—") return null;
+                return (
+                  <p key={f.field_key} className="text-xs text-slate-800">
+                    <span className="font-semibold text-slate-700">• {isFa ? f.label_fa : f.label_en}: </span>
+                    <span className="whitespace-pre-wrap">{v}</span>
+                  </p>
+                );
+              })}
+            </div>
+          )}
+
+          {tableFields.length > 0 && (
+            <div className="pt-2 space-y-3">{renderFieldGrid(tableFields)}</div>
+          )}
+
+          <p className="pt-2 font-medium text-slate-800">
+            {isFa ? "با تشکر و احترام" : "Sincerely,"}
+          </p>
+        </div>
+      );
+    };
 
     const renderFieldGrid = (list: FormFieldDef[]) => {
       return (
@@ -263,6 +397,33 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
           }
         `}</style>
 
+        {/* View Mode Switcher (Hidden in Print) */}
+        <div className="print:hidden mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+          <span className="font-medium text-slate-600">
+            {isFa ? "نحوه نمایش سند:" : "Document View Mode:"}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              size="xs"
+              variant={viewMode === "tabular" ? "default" : "outline"}
+              onClick={() => setViewMode("tabular")}
+            >
+              <Table2 className="size-3.5" />
+              {isFa ? "نمایش جدولی" : "Tabular View"}
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant={viewMode === "letter" ? "default" : "outline"}
+              onClick={() => setViewMode("letter")}
+            >
+              <FileText className="size-3.5" />
+              {isFa ? "نامه اداری (متن خالص)" : "Official Letter"}
+            </Button>
+          </div>
+        </div>
+
         {/* ISO Controlled Document Header */}
         <table className="w-full border-collapse border border-slate-400 mb-4 text-xs">
           <tbody>
@@ -324,24 +485,30 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
           </div>
         </div>
 
-        {/* Grouped Sections */}
-        {groupedSections.map(
-          ({ section, items }) =>
-            items.length > 0 && (
-              <div key={section.section_key} className="mb-4 avoid-break">
-                <div className="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-t">
-                  {isFa ? section.title_fa : section.title_en}
-                </div>
-                <div className="border border-t-0 border-slate-300 rounded-b p-2.5 bg-slate-50/40">
-                  {renderFieldGrid(items)}
-                </div>
-              </div>
-            )
-        )}
+        {viewMode === "letter" ? (
+          renderOfficialLetterBody()
+        ) : (
+          <>
+            {/* Grouped Sections */}
+            {groupedSections.map(
+              ({ section, items }) =>
+                items.length > 0 && (
+                  <div key={section.section_key} className="mb-4 avoid-break">
+                    <div className="bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-t">
+                      {isFa ? section.title_fa : section.title_en}
+                    </div>
+                    <div className="border border-t-0 border-slate-300 rounded-b p-2.5 bg-slate-50/40">
+                      {renderFieldGrid(items)}
+                    </div>
+                  </div>
+                )
+            )}
 
-        {/* Ungrouped Fields if any */}
-        {ungroupedFields.length > 0 && (
-          <div className="mb-4">{renderFieldGrid(ungroupedFields)}</div>
+            {/* Ungrouped Fields if any */}
+            {ungroupedFields.length > 0 && (
+              <div className="mb-4">{renderFieldGrid(ungroupedFields)}</div>
+            )}
+          </>
         )}
 
         {/* Attachments */}

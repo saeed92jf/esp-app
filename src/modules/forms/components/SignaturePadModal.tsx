@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import SignaturePadLib from "signature_pad";
 import { toast } from "sonner";
 import {
   Check,
@@ -27,110 +28,17 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { FormsService } from "../services/forms.service";
 
-interface StrokePoint {
-  x: number;
-  y: number;
-  pressure: number;
-  t: number;
-}
-
-interface StrokePath {
-  points: StrokePoint[];
-  color: string;
-  baseWidth: number;
-  isEraser: boolean;
-}
-
 const PEN_COLORS = [
   { id: "ink", value: "#0f172a", labelFa: "مشکی", labelEn: "Ink Black" },
   { id: "navy", value: "#1e3a8a", labelFa: "آبی رسمی", labelEn: "Navy Blue" },
   { id: "royal", value: "#1d4ed8", labelFa: "آبی", labelEn: "Royal Blue" },
 ];
 
-const PEN_WIDTHS = [
-  { id: "thin", value: 1.8, labelFa: "نازک", labelEn: "Fine" },
-  { id: "medium", value: 2.8, labelFa: "متوسط", labelEn: "Medium" },
-  { id: "bold", value: 4.2, labelFa: "ضخیم", labelEn: "Bold" },
+const PEN_PRESETS = [
+  { id: "thin", minWidth: 0.7, maxWidth: 1.9, labelFa: "نازک", labelEn: "Fine" },
+  { id: "medium", minWidth: 1.1, maxWidth: 3.1, labelFa: "متوسط", labelEn: "Medium" },
+  { id: "bold", minWidth: 1.8, maxWidth: 4.6, labelFa: "ضخیم", labelEn: "Bold" },
 ];
-
-function renderSmoothStrokes(
-  ctx: CanvasRenderingContext2D,
-  strokes: StrokePath[],
-  width: number,
-  height: number,
-  backgroundImage?: HTMLImageElement | null
-) {
-  ctx.clearRect(0, 0, width, height);
-  if (backgroundImage) {
-    const scale = Math.min(width / backgroundImage.width, height / backgroundImage.height, 1);
-    const drawW = backgroundImage.width * scale;
-    const drawH = backgroundImage.height * scale;
-    ctx.drawImage(backgroundImage, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
-  }
-
-  for (const stroke of strokes) {
-    if (stroke.points.length === 0) continue;
-    ctx.save();
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    if (stroke.isEraser) {
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.strokeStyle = "rgba(0,0,0,1)";
-    } else {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = stroke.color;
-    }
-
-    if (stroke.points.length === 1) {
-      const p = stroke.points[0];
-      const r = Math.max(0.9, (stroke.baseWidth * (0.6 + p.pressure * 0.6)) / 2);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = stroke.isEraser ? "rgba(0,0,0,1)" : stroke.color;
-      ctx.fill();
-      ctx.restore();
-      continue;
-    }
-
-    // Smooth quadratic Bezier midpoint interpolation with velocity/pressure modulation
-    for (let i = 1; i < stroke.points.length; i++) {
-      const p0 = stroke.points[i - 1];
-      const p1 = stroke.points[i];
-      const midX = (p0.x + p1.x) / 2;
-      const midY = (p0.y + p1.y) / 2;
-      const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-      const dt = Math.max(1, p1.t - p0.t);
-      const velocity = dist / dt;
-      const pressureFactor = p1.pressure > 0 && p1.pressure !== 0.5 ? 0.55 + p1.pressure * 0.8 : 1 - Math.min(0.35, velocity * 0.08);
-      const targetWidth = stroke.isEraser
-        ? stroke.baseWidth * 4.5
-        : Math.max(1.1, stroke.baseWidth * pressureFactor);
-
-      ctx.beginPath();
-      if (i === 1) {
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(midX, midY);
-      } else {
-        const prev = stroke.points[i - 2];
-        const prevMidX = (prev.x + p0.x) / 2;
-        const prevMidY = (prev.y + p0.y) / 2;
-        ctx.moveTo(prevMidX, prevMidY);
-        ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
-      }
-      ctx.lineWidth = targetWidth;
-      ctx.stroke();
-    }
-
-    const last = stroke.points[stroke.points.length - 1];
-    const prev = stroke.points[stroke.points.length - 2];
-    ctx.beginPath();
-    ctx.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
-    ctx.lineTo(last.x, last.y);
-    ctx.lineWidth = stroke.isEraser ? stroke.baseWidth * 4.5 : stroke.baseWidth * 0.85;
-    ctx.stroke();
-    ctx.restore();
-  }
-}
 
 export function SignatureDrawDialog({
   open,
@@ -148,150 +56,140 @@ export function SignatureDrawDialog({
   onPersonalSignatureSaved?: (dataUrl: string) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const padRef = useRef<SignaturePadLib | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const strokesRef = useRef<StrokePath[]>([]);
-  const activeStrokeRef = useRef<StrokePath | null>(null);
-  const bgImgRef = useRef<HTMLImageElement | null>(null);
-  const drawingRef = useRef(false);
 
   const [penColor, setPenColor] = useState("#0f172a");
-  const [penWidth, setPenWidth] = useState(2.8);
+  const [penPresetId, setPenPresetId] = useState("medium");
   const [isEraser, setIsEraser] = useState(false);
   const [strokeCount, setStrokeCount] = useState(0);
-  const [hasBgImage, setHasBgImage] = useState(false);
+  const [hasUploadedImage, setHasUploadedImage] = useState(false);
   const [saveAsPersonal, setSaveAsPersonal] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const CANVAS_W = 680;
-  const CANVAS_H = 260;
+  const activePreset = PEN_PRESETS.find((p) => p.id === penPresetId) || PEN_PRESETS[1];
 
-  const redraw = useCallback(() => {
+  const syncCanvasResolution = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const pad = padRef.current;
+    if (!canvas || !pad) return;
+
+    const existingData = pad.toData();
+    const ratio = Math.max(window.devicePixelRatio || 1, 1.5);
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    canvas.width = Math.round(rect.width * ratio);
+    canvas.height = Math.round(rect.height * ratio);
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const all = activeStrokeRef.current
-      ? [...strokesRef.current, activeStrokeRef.current]
-      : strokesRef.current;
-    renderSmoothStrokes(ctx, all, CANVAS_W, CANVAS_H, bgImgRef.current);
+    if (ctx) {
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    pad.clear();
+    if (existingData.length > 0) {
+      pad.fromData(existingData);
+    }
   }, []);
 
+  // Initialize signature_pad instance when dialog opens
   useEffect(() => {
-    if (!open) return;
-    strokesRef.current = [];
-    activeStrokeRef.current = null;
-    bgImgRef.current = null;
-    setStrokeCount(0);
-    setHasBgImage(false);
-    setIsEraser(false);
-
-    if (initialValue && initialValue.startsWith("data:image/")) {
-      const img = new Image();
-      img.onload = () => {
-        bgImgRef.current = img;
-        setHasBgImage(true);
-        redraw();
-      };
-      img.src = initialValue;
-    } else {
-      window.requestAnimationFrame(() => redraw());
+    if (!open) {
+      padRef.current?.off();
+      padRef.current = null;
+      return;
     }
-  }, [open, initialValue, redraw]);
 
-  // Ensure crisp HiDPI rendering whenever dialog mounts canvas
-  useEffect(() => {
-    if (!open) return;
     const timer = window.setTimeout(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      canvas.width = CANVAS_W * dpr;
-      canvas.height = CANVAS_H * dpr;
+
+      const ratio = Math.max(window.devicePixelRatio || 1, 1.5);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(rect.width * ratio));
+      canvas.height = Math.max(1, Math.round(rect.height * ratio));
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
-      redraw();
-    }, 30);
-    return () => window.clearTimeout(timer);
-  }, [open, redraw]);
 
-  const toCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): StrokePoint => {
-    const canvas = canvasRef.current!;
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * CANVAS_W,
-      y: ((e.clientY - rect.top) / rect.height) * CANVAS_H,
-      pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.5,
-      t: performance.now(),
-    };
-  };
+      const pad = new SignaturePadLib(canvas, {
+        minWidth: activePreset.minWidth,
+        maxWidth: activePreset.maxWidth,
+        throttle: 8,
+        minDistance: 2,
+        velocityFilterWeight: 0.72,
+        penColor,
+        backgroundColor: "rgba(255,255,255,0)",
+      });
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.preventDefault();
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
-    drawingRef.current = true;
-    const pt = toCanvasPoint(e);
-    activeStrokeRef.current = {
-      points: [pt],
-      color: penColor,
-      baseWidth: penWidth,
-      isEraser,
-    };
-    redraw();
-  };
+      pad.addEventListener("endStroke", () => {
+        setStrokeCount(pad.toData().length);
+      });
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!drawingRef.current || !activeStrokeRef.current) return;
-    e.preventDefault();
-    const nativeEvt = e.nativeEvent as PointerEvent & { getCoalescedEvents?: () => PointerEvent[] };
-    const coalesced = typeof nativeEvt.getCoalescedEvents === "function" ? nativeEvt.getCoalescedEvents() : [];
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
+      padRef.current = pad;
+      setStrokeCount(0);
+      setIsEraser(false);
 
-    if (coalesced.length > 0) {
-      for (const ce of coalesced) {
-        activeStrokeRef.current.points.push({
-          x: ((ce.clientX - rect.left) / rect.width) * CANVAS_W,
-          y: ((ce.clientY - rect.top) / rect.height) * CANVAS_H,
-          pressure: typeof ce.pressure === "number" && ce.pressure > 0 ? ce.pressure : 0.5,
-          t: performance.now(),
+      if (initialValue && initialValue.startsWith("data:image/")) {
+        setHasUploadedImage(true);
+        void pad.fromDataURL(initialValue, {
+          ratio,
+          width: rect.width,
+          height: rect.height,
         });
+      } else {
+        setHasUploadedImage(false);
       }
-    } else {
-      activeStrokeRef.current.points.push(toCanvasPoint(e));
-    }
-    redraw();
-  };
+    }, 40);
 
-  const handlePointerUp = () => {
-    if (!drawingRef.current) return;
-    drawingRef.current = false;
-    if (activeStrokeRef.current && activeStrokeRef.current.points.length > 0) {
-      strokesRef.current.push(activeStrokeRef.current);
-      setStrokeCount(strokesRef.current.length);
+    return () => {
+      window.clearTimeout(timer);
+      padRef.current?.off();
+      padRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialValue]);
+
+  // Keep pen color, stroke weight, and eraser mode live-synced without clearing strokes
+  useEffect(() => {
+    const pad = padRef.current;
+    if (!pad) return;
+    if (isEraser) {
+      pad.compositeOperation = "destination-out";
+      pad.penColor = "rgba(0,0,0,1)";
+      pad.minWidth = 8;
+      pad.maxWidth = 14;
+    } else {
+      pad.compositeOperation = "source-over";
+      pad.penColor = penColor;
+      pad.minWidth = activePreset.minWidth;
+      pad.maxWidth = activePreset.maxWidth;
     }
-    activeStrokeRef.current = null;
-    redraw();
-  };
+  }, [penColor, activePreset, isEraser]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => syncCanvasResolution();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open, syncCanvasResolution]);
 
   const handleUndo = () => {
-    if (strokesRef.current.length === 0) return;
-    strokesRef.current.pop();
-    setStrokeCount(strokesRef.current.length);
-    redraw();
+    const pad = padRef.current;
+    if (!pad) return;
+    const data = pad.toData();
+    if (data.length === 0) return;
+    data.pop();
+    pad.fromData(data);
+    setStrokeCount(data.length);
   };
 
   const handleClear = () => {
-    strokesRef.current = [];
-    activeStrokeRef.current = null;
-    bgImgRef.current = null;
+    const pad = padRef.current;
+    if (!pad) return;
+    pad.clear();
     setStrokeCount(0);
-    setHasBgImage(false);
-    redraw();
+    setHasUploadedImage(false);
   };
 
   const handleUploadImage = (file: File | null) => {
@@ -307,29 +205,32 @@ export function SignatureDrawDialog({
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result || "");
-      const img = new Image();
-      img.onload = () => {
-        strokesRef.current = [];
-        setStrokeCount(0);
-        bgImgRef.current = img;
-        setHasBgImage(true);
-        redraw();
-      };
-      img.src = result;
+      const pad = padRef.current;
+      const canvas = canvasRef.current;
+      if (!pad || !canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      pad.clear();
+      setStrokeCount(0);
+      setHasUploadedImage(true);
+      void pad.fromDataURL(result, {
+        ratio: Math.max(window.devicePixelRatio || 1, 1.5),
+        width: rect.width,
+        height: rect.height,
+      });
     };
     reader.readAsDataURL(file);
   };
 
   const handleSaveAndApply = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    if (strokesRef.current.length === 0 && !hasBgImage) {
+    const pad = padRef.current;
+    if (!pad) return;
+    if (pad.isEmpty() && !hasUploadedImage) {
       toast.error(isFa ? "لطفاً امضا را رسم یا تصویر آن را انتخاب کنید." : "Please draw or upload a signature first.");
       return;
     }
     setSaving(true);
     try {
-      const dataUrl = canvas.toDataURL("image/png");
+      const dataUrl = pad.toDataURL("image/png");
       if (saveAsPersonal) {
         await FormsService.saveMySignature(dataUrl);
         onPersonalSignatureSaved?.(dataUrl);
@@ -354,8 +255,8 @@ export function SignatureDrawDialog({
           </DialogTitle>
           <DialogDescription>
             {isFa
-              ? "با لمس صفحه، قلم نوری یا ماوس امضای خود را به صورت روان رسم کنید یا تصویر امضا را بارگذاری نمایید."
-              : "Draw smoothly using touch, stylus, or mouse, or upload your signature image."}
+              ? "رسم فوق‌العاده نرم و روان با پشتیبانی کامل از صفحه لمسی، قلم نوری و ماوس همراه با ابزار ویرایش."
+              : "Smooth Bezier signature drawing with full touch, stylus, and mouse support."}
           </DialogDescription>
         </DialogHeader>
 
@@ -384,7 +285,6 @@ export function SignatureDrawDialog({
 
               <span className="mx-1 h-4 w-px bg-border" />
 
-              {/* Pen Colors */}
               {PEN_COLORS.map((c) => (
                 <Button
                   key={c.id}
@@ -408,21 +308,23 @@ export function SignatureDrawDialog({
 
               <span className="mx-1 h-4 w-px bg-border" />
 
-              {/* Stroke Width */}
-              {PEN_WIDTHS.map((w) => (
+              {PEN_PRESETS.map((w) => (
                 <Button
                   key={w.id}
                   type="button"
-                  variant={penWidth === w.value ? "secondary" : "ghost"}
+                  variant={penPresetId === w.id && !isEraser ? "secondary" : "ghost"}
                   size="xs"
-                  onClick={() => setPenWidth(w.value)}
+                  onClick={() => {
+                    setPenPresetId(w.id);
+                    setIsEraser(false);
+                  }}
                 >
                   {isFa ? w.labelFa : w.labelEn}
                 </Button>
               ))}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Button
                 type="button"
                 variant="outline"
@@ -463,10 +365,6 @@ export function SignatureDrawDialog({
           <div className="relative rounded-xl border-2 border-dashed border-border bg-white overflow-hidden shadow-inner">
             <canvas
               ref={canvasRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
               className="w-full h-56 sm:h-64 block touch-none select-none cursor-crosshair bg-white"
             />
             <div className="pointer-events-none absolute inset-x-8 bottom-7 border-b border-slate-200" />
@@ -570,28 +468,30 @@ export function SignatureFieldControl({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 w-full min-w-0">
       <div
         className={cn(
-          "rounded-lg border border-input bg-white dark:bg-slate-950 p-3 flex flex-col sm:flex-row items-center justify-between gap-3 min-h-[84px]",
+          "rounded-lg border border-input bg-white dark:bg-slate-950 p-3 flex flex-col gap-2.5 w-full min-w-0 overflow-hidden",
           disabled && "bg-muted/30"
         )}
       >
         {isImageData ? (
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <img
-              src={value}
-              alt="Signature"
-              className="h-16 max-w-[220px] object-contain rounded border border-border bg-white p-1"
-            />
-            <Badge variant="outline" className="text-[11px] text-emerald-700 border-emerald-300 bg-emerald-50">
+          <div className="flex flex-wrap items-center justify-between gap-2 w-full min-w-0">
+            <div className="flex items-center justify-center rounded border border-border bg-white p-1.5 max-w-full overflow-hidden">
+              <img
+                src={value}
+                alt="Signature"
+                className="h-14 max-w-full object-contain"
+              />
+            </div>
+            <Badge variant="outline" className="text-[11px] text-emerald-700 border-emerald-300 bg-emerald-50 shrink-0">
               {isFa ? "امضا شده" : "Signed"}
             </Badge>
           </div>
         ) : (
-          <div className="text-xs text-muted-foreground flex items-center gap-2">
-            <PenTool className="size-4 opacity-50" />
-            <span>
+          <div className="text-xs text-muted-foreground flex items-center gap-2 min-h-[40px]">
+            <PenTool className="size-4 opacity-50 shrink-0" />
+            <span className="truncate">
               {disabled
                 ? isFa
                   ? "در انتظار امضا در مرحله مربوطه"
@@ -604,7 +504,7 @@ export function SignatureFieldControl({
         )}
 
         {!disabled && (
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/50 w-full min-w-0">
             {savedSig ? (
               <Button
                 type="button"
@@ -613,7 +513,7 @@ export function SignatureFieldControl({
                 onClick={() => onChange(savedSig)}
               >
                 <Sparkles className="size-3.5" />
-                {isFa ? "درج امضای اختصاصی من" : "Use My E-Signature"}
+                {isFa ? "امضای اختصاصی من" : "My E-Signature"}
               </Button>
             ) : (
               !loadingSaved && (
@@ -624,13 +524,13 @@ export function SignatureFieldControl({
                   onClick={() => uploadQuickRef.current?.click()}
                 >
                   <Upload className="size-3.5" />
-                  {isFa ? "ثبت عکس امضای من" : "Upload My E-Signature"}
+                  {isFa ? "ثبت عکس امضا" : "Upload E-Sign"}
                 </Button>
               )
             )}
             <Button type="button" variant="outline" size="xs" onClick={() => setDrawOpen(true)}>
               <PenTool className="size-3.5" />
-              {isFa ? "رسم امضا (پاپ‌آپ)" : "Draw Signature"}
+              {isFa ? "رسم امضا" : "Draw"}
             </Button>
             {isImageData && (
               <Button type="button" variant="ghost" size="xs" onClick={() => onChange("")}>

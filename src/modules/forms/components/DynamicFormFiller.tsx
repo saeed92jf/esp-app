@@ -316,6 +316,58 @@ export function DynamicFormFiller({
     return form?.published_version || form?.active_version || null;
   }, [form, submission]);
 
+  // Auto-preselect Applicant, Department, Current Date, Personnel Code, and Direct Manager on new forms
+  useEffect(() => {
+    if (submissionId || !version?.fields || !bootstrap?.user) return;
+    const u = bootstrap.user;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    setRawValues((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const fld of version.fields || []) {
+        const cur = next[fld.field_key];
+        const isEmpty = cur === undefined || cur === null || cur === "";
+        if (!isEmpty) continue;
+
+        if (
+          (fld.field_key === "applicant_employee" || fld.field_key === "applicant") &&
+          u.id
+        ) {
+          next[fld.field_key] = u.id;
+          changed = true;
+        } else if (
+          (fld.field_key === "applicant_department" || fld.field_key === "department") &&
+          u.department_id
+        ) {
+          next[fld.field_key] = u.department_id;
+          changed = true;
+        } else if (fld.field_key === "personnel_code" && u.employee_id) {
+          next[fld.field_key] = u.employee_id;
+          changed = true;
+        } else if (
+          fld.field_type === "date" &&
+          (fld.field_key === "request_date" ||
+            fld.field_key === "doc_date" ||
+            fld.field_key === "req_date" ||
+            fld.field_key === "submission_date")
+        ) {
+          next[fld.field_key] = todayIso;
+          changed = true;
+        } else if (
+          (fld.field_key === "recipient_manager" ||
+            fld.field_key === "direct_manager" ||
+            fld.field_key === "unit_supervisor" ||
+            fld.field_key === "manager") &&
+          u.manager_id
+        ) {
+          next[fld.field_key] = u.manager_id;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [submissionId, version, bootstrap?.user]);
+
   const evaluated = useMemo(() => {
     const fields = version?.fields || [];
     const rules = version?.rules || [];

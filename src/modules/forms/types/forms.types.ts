@@ -131,6 +131,7 @@ export interface FormsUserProfile {
   department_id?: string | null;
   department_name?: string | null;
   employee_id?: string | null;
+  manager_id?: string | null;
   is_super_admin: boolean;
   is_forms_admin: boolean;
   is_archive_manager: boolean;
