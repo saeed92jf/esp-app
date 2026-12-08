@@ -12,7 +12,7 @@ import { NAVIGATION, type NavItem, type NavColor } from '@/config/navigation';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { getUserStorageKey } from '@/services/preferences.service';
 
-export const QUICK_ACCESS_MAX = 7;
+export const QUICK_ACCESS_MAX = 5;
 
 export const ALL_SELECTABLE_ITEMS: NavItem[] = NAVIGATION.filter(
   (g) => g.id !== 'settings' && g.items.length > 0,
@@ -23,8 +23,7 @@ export const DEFAULT_HREFS: string[] = [
   "/tasks",
   "/projects",
   "/customers",
-  "/dictionary",
-  "/did-you-know",
+  "/forms",
 ];
 
 /**

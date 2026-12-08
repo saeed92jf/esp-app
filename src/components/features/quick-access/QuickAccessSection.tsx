@@ -362,7 +362,7 @@ export function QuickAccessSection({
                 className="w-full overflow-x-auto no-scrollbar py-1"
               >
                 <div className="flex flex-nowrap items-center justify-center min-w-max mx-auto gap-0">
-                  {items.map((item, idx) => {
+                  {items.slice(0, maxItems).map((item, idx, visibleItems) => {
                     let title = item.labelKey;
                     try {
                       title = tItems(item.labelKey);
@@ -383,9 +383,9 @@ export function QuickAccessSection({
                         onEdit={handleToggleEditMode}
                         onRemove={removeShortcut}
                         onMoveEarlier={idx > 0 ? () => moveEarlier(item.href) : undefined}
-                        onMoveLater={idx < items.length - 1 ? () => moveLater(item.href) : undefined}
+                        onMoveLater={idx < visibleItems.length - 1 ? () => moveLater(item.href) : undefined}
                         canMoveEarlier={idx > 0}
-                        canMoveLater={idx < items.length - 1}
+                        canMoveLater={idx < visibleItems.length - 1}
                       />
                     );
                   })}

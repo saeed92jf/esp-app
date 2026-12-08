@@ -5,13 +5,17 @@ import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence, type Variants } from "motion/react";
 import {
   BookA,
-  Lightbulb,
-  Headphones,
-  UserPlus,
-  LogIn,
+  BookOpenCheck,
   Database,
+  FolderKanban,
+  Gavel,
+  Headphones,
+  Landmark,
+  Lightbulb,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
-import { Kanban, ListChecks, SquaresFour, UserGear } from "@phosphor-icons/react";
+import { ListChecks, SquaresFour } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { SiteSearch } from "@/components/features/search/site-search";
@@ -220,46 +224,98 @@ export function HomeClient() {
                       />
                     </motion.div>
 
-                    {/* Quick Access Tag-like Buttons under Search (Order: Manage Account, Dashboard, Projects, Tasks) */}
+                    {/* 5 Fixed Stylish Executive Cards under Search (Distinct from Quick Access) */}
                     <motion.div
                       variants={fadeUp}
-                      className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-5.5 sm:mt-6.5"
+                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 w-full max-w-[780px] mx-auto mt-5 sm:mt-6"
                     >
-                      {/* Manage Account Tag */}
-                      <Link
-                        href="/profile"
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95"
-                      >
-                        <UserGear className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
-                        <span>{t("hero.tags.manageAccount")}</span>
-                      </Link>
-
-                      {/* Dashboard Tag */}
-                      <Link
-                        href="/dashboard"
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95"
-                      >
-                        <SquaresFour className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
-                        <span>{t("hero.tags.dashboard")}</span>
-                      </Link>
-
-                      {/* Projects Tag */}
-                      <Link
-                        href="/projects"
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95"
-                      >
-                        <Kanban className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
-                        <span>{t("hero.tags.projects")}</span>
-                      </Link>
-
-                      {/* Tasks Tag */}
-                      <Link
-                        href="/tasks"
-                        className="group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] sm:text-sm font-medium bg-background/80 hover:bg-muted/70 text-muted-foreground hover:text-foreground border border-border/60 hover:border-primary/40 shadow-xs hover:shadow-sm transition-colors duration-150 active:scale-95"
-                      >
-                        <ListChecks className="size-4 text-muted-foreground group-hover:text-primary transition-colors duration-150" weight="bold" />
-                        <span>{t("hero.tags.tasks")}</span>
-                      </Link>
+                      {[
+                        {
+                          id: "my-task",
+                          href: "/tasks",
+                          title: "MY TASK",
+                          subtitleFa: "کارهای من",
+                          subtitleEn: "My Tasks & Inbox",
+                          icon: ListChecks,
+                          accentBg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+                          topBar: "from-sky-500/70 to-blue-500/70",
+                        },
+                        {
+                          id: "esp-bank",
+                          href: "/forms/library",
+                          title: "ESP BANK",
+                          subtitleFa: "بانک فرم و مدارک",
+                          subtitleEn: "Documents & Forms",
+                          icon: Landmark,
+                          accentBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+                          topBar: "from-emerald-500/70 to-teal-500/70",
+                        },
+                        {
+                          id: "esp-tender",
+                          href: "/customers",
+                          title: "ESP TENDER",
+                          subtitleFa: "مناقصات و کارفرمایان",
+                          subtitleEn: "Tenders & Clients",
+                          icon: Gavel,
+                          accentBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+                          topBar: "from-amber-500/70 to-orange-500/70",
+                        },
+                        {
+                          id: "esp-project",
+                          href: "/projects",
+                          title: "ESP PROJECT",
+                          subtitleFa: "پروژه‌های سازمان",
+                          subtitleEn: "Active Projects",
+                          icon: FolderKanban,
+                          accentBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+                          topBar: "from-indigo-500/70 to-blue-600/70",
+                        },
+                        {
+                          id: "guidelines",
+                          href: "/docs",
+                          title: "GUIDELINES",
+                          subtitleFa: "دستورالعمل‌ها و راهنما",
+                          subtitleEn: "Guides & Standards",
+                          icon: BookOpenCheck,
+                          accentBg: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
+                          topBar: "from-violet-500/70 to-purple-500/70",
+                        },
+                      ].map((card) => {
+                        const CardIcon = card.icon;
+                        return (
+                          <Link
+                            key={card.id}
+                            href={card.href}
+                            className="group relative flex flex-col justify-between gap-2 rounded-2xl border border-border/65 bg-card/85 dark:bg-card/70 backdrop-blur-md p-3.5 text-start shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-primary/45 transition-all duration-200 overflow-hidden active:scale-[0.98]"
+                          >
+                            <span
+                              className={cn(
+                                "absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-60 group-hover:opacity-100 transition-opacity",
+                                card.topBar
+                              )}
+                              aria-hidden="true"
+                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <div
+                                className={cn(
+                                  "size-8 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105",
+                                  card.accentBg
+                                )}
+                              >
+                                <CardIcon className="size-4" />
+                              </div>
+                            </div>
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="text-xs sm:text-[13px] font-bold tracking-wide text-foreground truncate" dir="ltr">
+                                {card.title}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground truncate">
+                                {isRtl ? card.subtitleFa : card.subtitleEn}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </motion.div>
                   </div>
 
