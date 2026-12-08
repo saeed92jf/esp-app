@@ -144,7 +144,7 @@ function FormsModuleShellInner() {
 
         {/* Main Content Container (Persistent, Jump-Free Pure Fade Transition) */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-150">
-          <div className="max-w-[1700px] w-full mx-auto space-y-6">
+          <div className="max-w-6xl w-full mx-auto space-y-6">
             {isNavigating ? (
               <ModuleContentSkeleton />
             ) : (

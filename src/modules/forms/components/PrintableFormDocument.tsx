@@ -63,6 +63,7 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
     ref
   ) {
     const isFa = docLocale === "fa";
+    const approvalTasks = submission?.approval_tasks || [];
     const version = submission?.form_version || form.published_version || form.active_version;
     const sections: FormSectionDef[] = version?.sections || [];
     const fields: FormFieldDef[] = (version?.fields || []).filter(
@@ -363,7 +364,7 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
         {approvalHistory.length > 0 && (
           <div className="mt-5 avoid-break">
             <div className="text-xs font-bold text-slate-800 mb-1.5">
-              {isFa ? "سابقه گردش تأیید و امضاهای دیجیتال" : "Approval Workflow & Audit Trail"}
+              {isFa ? "سابقه گردش تأیید و ارجاعات" : "Approval Workflow & Referral Trail"}
             </div>
             <table className="w-full border-collapse text-[11px]">
               <thead>
@@ -389,6 +390,71 @@ export const PrintableFormDocument = React.forwardRef<HTMLDivElement, PrintableF
             </table>
           </div>
         )}
+
+        {/* Bottom Signature Boxes (Applicant + Each Workflow Approval Step) */}
+        <div className="mt-5 avoid-break">
+          <div className="text-xs font-bold text-slate-800 mb-2">
+            {isFa ? "امضاها و تأییدات مراحل" : "Official Signatures & Approvals"}
+          </div>
+          <div
+            className="grid gap-3"
+            style={{
+              gridTemplateColumns: `repeat(${Math.min(4, Math.max(2, 1 + approvalTasks.length))}, minmax(0, 1fr))`,
+            }}
+          >
+            <div className="border border-slate-300 rounded p-2.5 text-center bg-slate-50/40 flex flex-col justify-between min-h-[104px]">
+              <div className="text-[11px] font-semibold text-slate-600">
+                {isFa ? "متقاضی / درخواست‌کننده" : "Applicant"}
+              </div>
+              <div className="my-1.5 flex items-center justify-center min-h-[42px]">
+                {typeof values.applicant_signature === "string" && values.applicant_signature.startsWith("data:image/") ? (
+                  <img src={values.applicant_signature} alt="Applicant signature" className="h-11 object-contain" />
+                ) : (
+                  <span className="text-[10px] text-slate-400 italic">{isFa ? "محل امضا" : "Signature"}</span>
+                )}
+              </div>
+              <div className="text-[10px] text-slate-700 font-medium">
+                {submission?.applicant_name_fa && isFa ? submission.applicant_name_fa : submission?.applicant_name || "—"}
+              </div>
+              <div className="text-[9px] text-slate-500">
+                {formatDateForDoc(submission?.submitted_at || submission?.created_at, isFa)}
+              </div>
+            </div>
+
+            {approvalTasks.map((task) => {
+              const hasSig = typeof task.signature_data === "string" && task.signature_data.startsWith("data:image/");
+              return (
+                <div
+                  key={task.id}
+                  className="border border-slate-300 rounded p-2.5 text-center bg-slate-50/40 flex flex-col justify-between min-h-[104px]"
+                >
+                  <div className="text-[11px] font-semibold text-slate-600">
+                    {isFa ? task.step_name_fa : task.step_name_en}
+                  </div>
+                  <div className="my-1.5 flex items-center justify-center min-h-[42px]">
+                    {hasSig ? (
+                      <img src={String(task.signature_data)} alt="Approver signature" className="h-11 object-contain" />
+                    ) : (
+                      <span className="text-[10px] text-slate-400 italic">
+                        {task.status === "approved"
+                          ? isFa
+                            ? "تأیید سیستمی"
+                            : "Digitally Approved"
+                          : isFa
+                          ? "در انتظار امضا"
+                          : "Pending"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-slate-700 font-medium">{task.approver_name || task.approver_id}</div>
+                  <div className="text-[9px] text-slate-500">
+                    {task.acted_at ? formatDateForDoc(task.acted_at, isFa) : isFa ? "در انتظار اقدام" : "Pending"}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="mt-6 pt-2 border-t border-slate-300 flex items-center justify-between text-[10px] text-slate-500">
           <span>{isFa ? "سیستم یکپارچه فرم‌های سازمانی یورواسلات پارس (ESP CORE)" : "Euroslot Pars Organizational Forms — ESP CORE"}</span>

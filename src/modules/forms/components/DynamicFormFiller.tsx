@@ -58,6 +58,7 @@ import type {
 } from "../types/forms.types";
 import { evaluateFormState } from "../utils/rule-evaluator";
 import { PrintableFormDocument } from "./PrintableFormDocument";
+import { SignatureFieldControl } from "./SignaturePadModal";
 
 interface DynamicFormFillerProps {
   formId?: string | null;
@@ -1010,12 +1011,11 @@ export function DynamicFormFiller({
 
       case "signature":
         return wrapField(
-          <SignaturePad
+          <SignatureFieldControl
             value={typeof val === "string" ? val : ""}
             disabled={disabled}
+            isFa={isFa}
             hintText={t("filler.signatureHint")}
-            typedPlaceholder={t("filler.typedSignaturePlaceholder")}
-            clearLabel={t("filler.clearSignature")}
             onChange={(nextVal) => updateValue(field.field_key, nextVal)}
           />
         );

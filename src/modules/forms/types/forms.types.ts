@@ -366,6 +366,13 @@ export interface ApprovalTaskOnSubmission {
   due_at?: string | null;
   acted_at?: string | null;
   comment?: string | null;
+  signature_data?: string | null;
+}
+
+export interface PersonalSignatureState {
+  has_signature: boolean;
+  data_url?: string | null;
+  updated_at?: string | null;
 }
 
 export interface ApprovalHistoryItem {

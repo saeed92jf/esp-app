@@ -10,6 +10,7 @@ import type {
   FormsDashboardData,
   FormSummary,
   NumberingRuleDef,
+  PersonalSignatureState,
   SubmissionAttachmentItem,
   SubmissionDetail,
   SubmissionSummary,
@@ -173,11 +174,24 @@ export const FormsService = {
   decideApproval: (
     taskId: string,
     decision: "approve" | "reject" | "return" | "delegate",
-    payload: { comment?: string; delegate_to_user_id?: string }
+    payload: { comment?: string; delegate_to_user_id?: string; signature_data_url?: string }
   ) =>
     apiJson<SubmissionDetail>(`/api/forms/approvals/${encodeURIComponent(taskId)}/${decision}`, {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+
+  getMySignature: () => apiJson<PersonalSignatureState>("/api/forms/signatures/me"),
+
+  saveMySignature: (data_url: string) =>
+    apiJson<PersonalSignatureState>("/api/forms/signatures/me", {
+      method: "PUT",
+      body: JSON.stringify({ data_url }),
+    }),
+
+  deleteMySignature: () =>
+    apiJson<PersonalSignatureState>("/api/forms/signatures/me", {
+      method: "DELETE",
     }),
 
   listWorkflows: (formId?: string) => {

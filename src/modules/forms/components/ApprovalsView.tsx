@@ -45,6 +45,7 @@ import { FormsService } from "../services/forms.service";
 import type { ApprovalInboxItem, FormDetail, SubmissionDetail } from "../types/forms.types";
 import { evaluateFormState } from "../utils/rule-evaluator";
 import { PrintableFormDocument } from "./PrintableFormDocument";
+import { SignatureFieldControl } from "./SignaturePadModal";
 
 export function ApprovalsView() {
   const t = useTranslations("Forms");
@@ -57,6 +58,7 @@ export function ApprovalsView() {
   const [items, setItems] = useState<ApprovalInboxItem[]>([]);
 
   const [selectedTask, setSelectedTask] = useState<ApprovalInboxItem | null>(null);
+  const [approvalSignature, setApprovalSignature] = useState("");
   const [detailLoading, setDetailLoading] = useState(false);
   const [submissionDetail, setSubmissionDetail] = useState<SubmissionDetail | null>(null);
   const [formDetail, setFormDetail] = useState<FormDetail | null>(null);
@@ -154,7 +156,9 @@ export function ApprovalsView() {
       await FormsService.decideApproval(selectedTask.task_id, decision, {
         comment: comment.trim() || undefined,
         delegate_to_user_id: decision === "delegate" ? delegateUserId : undefined,
+        signature_data_url: decision === "approve" && approvalSignature ? approvalSignature : undefined,
       });
+      setApprovalSignature("");
       toast.success(isFa ? "اقدام تأیید با موفقیت ثبت شد" : "Decision recorded");
       closeModal();
       void loadInbox();
@@ -352,6 +356,21 @@ export function ApprovalsView() {
                 {selectedTask?.status === "pending" && (
                   <Card className="border-primary/30">
                     <CardContent className="pt-4 space-y-3">
+                      <div>
+                        <Label className="text-xs mb-1.5">
+                          {isFa ? "امضای الکترونیک تأییدکننده (درج در زیر فرم)" : "Approver Electronic Signature"}
+                        </Label>
+                        <SignatureFieldControl
+                          value={approvalSignature}
+                          isFa={isFa}
+                          hintText={
+                            isFa
+                              ? "می‌توانید امضای اختصاصی خود را درج کنید یا به صورت روان در پاپ‌آپ رسم نمایید."
+                              : "Apply your saved e-signature or draw smoothly in the signature pad."
+                          }
+                          onChange={setApprovalSignature}
+                        />
+                      </div>
                       <div>
                         <Label className="text-xs mb-1.5">{t("approvals.commentPlaceholder")}</Label>
                         <Textarea

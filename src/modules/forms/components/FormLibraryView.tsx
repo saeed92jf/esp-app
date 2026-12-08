@@ -732,7 +732,11 @@ export function FormLibraryView() {
                         type="button"
                         variant="outline"
                         size="xs"
-                        onClick={() => void FormsService.openAuthorizedInline(`${url}?inline=true`)}
+                        onClick={() =>
+                          void FormsService.openAuthorizedInline(`${url}?inline=true`).catch((e) =>
+                            toast.error(e instanceof Error ? e.message : "Failed to open source file")
+                          )
+                        }
                       >
                         <ExternalLink className="size-3.5" />
                         {isFa ? "مشاهده" : "Open"}
@@ -742,7 +746,11 @@ export function FormLibraryView() {
                       type="button"
                       variant="secondary"
                       size="xs"
-                      onClick={() => void FormsService.downloadAuthorizedFile(url, sf.filename)}
+                      onClick={() =>
+                        void FormsService.downloadAuthorizedFile(url, sf.filename).catch((e) =>
+                          toast.error(e instanceof Error ? e.message : "Failed to download source file")
+                        )
+                      }
                     >
                       <Download className="size-3.5" />
                       {isFa ? "دانلود" : "Download"}
