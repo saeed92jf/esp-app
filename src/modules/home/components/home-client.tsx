@@ -5,17 +5,20 @@ import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence, type Variants } from "motion/react";
 import {
   BookA,
-  BookOpenCheck,
   Database,
-  FolderKanban,
-  Gavel,
   Headphones,
-  Landmark,
   Lightbulb,
   LogIn,
   UserPlus,
 } from "lucide-react";
-import { ListChecks, SquaresFour } from "@phosphor-icons/react";
+import {
+  Bank,
+  BookOpenText,
+  Gavel,
+  Kanban,
+  ListChecks,
+  SquaresFour,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { SiteSearch } from "@/components/features/search/site-search";
@@ -224,61 +227,56 @@ export function HomeClient() {
                       />
                     </motion.div>
 
-                    {/* 5 Fixed Stylish Executive Cards under Search (Distinct from Quick Access) */}
+                    {/* 5 Fixed Centered Executive Cards under Search (Distinct from Quick Access) */}
                     <motion.div
                       variants={fadeUp}
-                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 w-full max-w-[780px] mx-auto mt-5 sm:mt-6"
+                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5 w-full max-w-[820px] mx-auto mt-5 sm:mt-6"
                     >
                       {[
                         {
                           id: "my-task",
                           href: "/tasks",
-                          title: "MY TASK",
-                          subtitleFa: "کارهای من",
-                          subtitleEn: "My Tasks & Inbox",
+                          titleEn: "My Tasks",
+                          titleFa: "وظایف من",
+                          subtitleEn: "Inbox",
+                          subtitleFa: "کارتابل",
                           icon: ListChecks,
-                          accentBg: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
-                          topBar: "from-sky-500/70 to-blue-500/70",
                         },
                         {
                           id: "esp-bank",
                           href: "/forms/library",
-                          title: "ESP BANK",
-                          subtitleFa: "بانک فرم و مدارک",
-                          subtitleEn: "Documents & Forms",
-                          icon: Landmark,
-                          accentBg: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-                          topBar: "from-emerald-500/70 to-teal-500/70",
+                          titleEn: "ESP Bank",
+                          titleFa: "بانک اسناد",
+                          subtitleEn: "Forms",
+                          subtitleFa: "فرم‌ها",
+                          icon: Bank,
                         },
                         {
                           id: "esp-tender",
                           href: "/customers",
-                          title: "ESP TENDER",
-                          subtitleFa: "مناقصات و کارفرمایان",
-                          subtitleEn: "Tenders & Clients",
+                          titleEn: "ESP Tender",
+                          titleFa: "مناقصات",
+                          subtitleEn: "Clients",
+                          subtitleFa: "کارفرمایان",
                           icon: Gavel,
-                          accentBg: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-                          topBar: "from-amber-500/70 to-orange-500/70",
                         },
                         {
                           id: "esp-project",
                           href: "/projects",
-                          title: "ESP PROJECT",
-                          subtitleFa: "پروژه‌های سازمان",
-                          subtitleEn: "Active Projects",
-                          icon: FolderKanban,
-                          accentBg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
-                          topBar: "from-indigo-500/70 to-blue-600/70",
+                          titleEn: "ESP Projects",
+                          titleFa: "پروژه‌ها",
+                          subtitleEn: "Workspace",
+                          subtitleFa: "مدیریت",
+                          icon: Kanban,
                         },
                         {
                           id: "guidelines",
                           href: "/docs",
-                          title: "GUIDELINES",
-                          subtitleFa: "دستورالعمل‌ها و راهنما",
-                          subtitleEn: "Guides & Standards",
-                          icon: BookOpenCheck,
-                          accentBg: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
-                          topBar: "from-violet-500/70 to-purple-500/70",
+                          titleEn: "Guidelines",
+                          titleFa: "دستورالعمل‌ها",
+                          subtitleEn: "Standards",
+                          subtitleFa: "استانداردها",
+                          icon: BookOpenText,
                         },
                       ].map((card) => {
                         const CardIcon = card.icon;
@@ -286,30 +284,17 @@ export function HomeClient() {
                           <Link
                             key={card.id}
                             href={card.href}
-                            className="group relative flex flex-col justify-between gap-2 rounded-2xl border border-border/65 bg-card/85 dark:bg-card/70 backdrop-blur-md p-3.5 text-start shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-primary/45 transition-all duration-200 overflow-hidden active:scale-[0.98]"
+                            className="relative flex flex-col items-center justify-center text-center gap-2 rounded-2xl border border-border/65 bg-card/85 dark:bg-card/70 hover:bg-accent/80 dark:hover:bg-accent/60 backdrop-blur-md px-3.5 py-4 transition-colors duration-150 overflow-hidden active:scale-[0.98] last:col-span-2 sm:last:col-span-1"
                           >
-                            <span
-                              className={cn(
-                                "absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-60 group-hover:opacity-100 transition-opacity",
-                                card.topBar
-                              )}
-                              aria-hidden="true"
+                            <CardIcon
+                              className="size-7 sm:size-8 shrink-0 text-slate-500 dark:text-slate-400"
+                              weight="duotone"
                             />
-                            <div className="flex items-center justify-between gap-2">
-                              <div
-                                className={cn(
-                                  "size-8 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105",
-                                  card.accentBg
-                                )}
-                              >
-                                <CardIcon className="size-4" />
+                            <div className="min-w-0 w-full space-y-0.5">
+                              <div className="text-[13px] sm:text-sm font-semibold tracking-tight text-foreground truncate">
+                                {isRtl ? card.titleFa : card.titleEn}
                               </div>
-                            </div>
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="text-xs sm:text-[13px] font-bold tracking-wide text-foreground truncate" dir="ltr">
-                                {card.title}
-                              </div>
-                              <div className="text-[11px] text-muted-foreground truncate">
+                              <div className="text-[11px] font-normal text-muted-foreground truncate">
                                 {isRtl ? card.subtitleFa : card.subtitleEn}
                               </div>
                             </div>
