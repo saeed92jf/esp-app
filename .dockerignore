@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.local.example
+npm-debug.log*
+playwright-report
+test-results
+tmp
+*.log
+.vscode
+.idea
+coverage
+README.md

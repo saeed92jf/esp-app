@@ -10,6 +10,7 @@ const BACKEND_INTERNAL_URL =
   "http://localhost:8080/api/v1";
 
 const nextConfig: NextConfig = {
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   reactStrictMode: true,
 transpilePackages: ['three', '@react-three/drei', '@react-three/fiber', 'troika-three-text'],
   images: {
