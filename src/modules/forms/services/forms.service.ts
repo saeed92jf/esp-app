@@ -183,6 +183,26 @@ export const FormsService = {
 
   getMySignature: () => apiJson<PersonalSignatureState>("/api/forms/signatures/me"),
 
+  requestMySignature: (note?: string) =>
+    apiJson<{ success: boolean; pending_request: boolean; requested_at?: string }>("/api/forms/signatures/request", {
+      method: "POST",
+      body: JSON.stringify({ note: note || "" }),
+    }),
+
+  getUserSignatureAdmin: (userId: string) =>
+    apiJson<PersonalSignatureState>(`/api/forms/signatures/users/${encodeURIComponent(userId)}`),
+
+  uploadUserSignatureAdmin: (userId: string, data_url: string) =>
+    apiJson<PersonalSignatureState>(`/api/forms/signatures/users/${encodeURIComponent(userId)}`, {
+      method: "PUT",
+      body: JSON.stringify({ data_url }),
+    }),
+
+  deleteUserSignatureAdmin: (userId: string) =>
+    apiJson<PersonalSignatureState>(`/api/forms/signatures/users/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+    }),
+
   saveMySignature: (data_url: string) =>
     apiJson<PersonalSignatureState>("/api/forms/signatures/me", {
       method: "PUT",

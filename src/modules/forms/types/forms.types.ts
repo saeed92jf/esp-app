@@ -371,9 +371,12 @@ export interface ApprovalTaskOnSubmission {
 }
 
 export interface PersonalSignatureState {
+  user_id?: string;
   has_signature: boolean;
   data_url?: string | null;
   updated_at?: string | null;
+  pending_request?: boolean;
+  requested_at?: string | null;
 }
 
 export interface ApprovalHistoryItem {

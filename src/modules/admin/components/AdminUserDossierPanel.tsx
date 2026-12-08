@@ -29,8 +29,13 @@ import {
   Copy,
   Plus,
   Clock,
+  PenTool,
+  Upload,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormsService } from "@/modules/forms/services/forms.service";
+import type { PersonalSignatureState } from "@/modules/forms/types/forms.types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -454,6 +459,67 @@ export function AdminUserDossierPanel({
   // Editable Form Data state (populated immediately on mount from user)
   const [formData, setFormData] = useState<Partial<User>>(() => buildUserFormData(user, locale));
   const isFormFemale = isUserFemale(formData);
+  const [userSigState, setUserSigState] = useState<PersonalSignatureState | null>(null);
+  const [uploadingUserSig, setUploadingUserSig] = useState(false);
+  const sigPngInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    let active = true;
+    FormsService.getUserSignatureAdmin(user.id)
+      .then((res) => {
+        if (active) setUserSigState(res);
+      })
+      .catch(() => {
+        if (active) setUserSigState(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.id]);
+
+  const handleAdminUploadPngSignature = (file: File | null) => {
+    if (!file) return;
+    if (file.type !== "image/png" && !file.name.toLowerCase().endsWith(".png")) {
+      toast.error(isRtl ? "فقط فایل با فرمت PNG مجاز است." : "Only PNG files are allowed.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(isRtl ? "حداکثر حجم فایل PNG باید کمتر از ۲ مگابایت باشد." : "Max PNG size is 2 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      setUploadingUserSig(true);
+      try {
+        const res = await FormsService.uploadUserSignatureAdmin(user.id, dataUrl);
+        setUserSigState(res);
+        toast.success(
+          isRtl
+            ? "فایل امضای PNG با موفقیت برای کاربر بارگذاری و فعال شد."
+            : "PNG signature uploaded and activated for user."
+        );
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Failed to upload PNG signature");
+      } finally {
+        setUploadingUserSig(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAdminDeleteSignature = async () => {
+    setUploadingUserSig(true);
+    try {
+      const res = await FormsService.deleteUserSignatureAdmin(user.id);
+      setUserSigState(res);
+      toast.success(isRtl ? "امضای کاربر حذف شد." : "User signature removed.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to remove signature");
+    } finally {
+      setUploadingUserSig(false);
+    }
+  };
 
   // Sync form data whenever user changes
   const currentUserIdRef = React.useRef(user.id);
@@ -911,6 +977,78 @@ export function AdminUserDossierPanel({
                   <span className="font-semibold text-foreground">
                     {getLocalizedMilitaryStatus((user as any).militaryStatus || (user as any).militaryDuty, isFemale, locale)}
                   </span>
+                </div>
+                {/* Official PNG Electronic Signature (Admin Upload) */}
+                <div className="sm:col-span-2 lg:col-span-4 mt-2 pt-3 border-t border-border/50">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border/60 bg-muted/20 p-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <PenTool className="size-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-semibold text-foreground">
+                            {isRtl ? "امضای الکترونیک رسمی کاربر (PNG)" : "Official User E-Signature (PNG)"}
+                          </span>
+                          {userSigState?.pending_request && (
+                            <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                              {isRtl ? "درخواست ثبت امضا از پروفایل" : "Requested from Profile"}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">
+                          {userSigState?.has_signature
+                            ? isRtl
+                              ? "امضای PNG فعال است و کاربر در فرم‌ها می‌تواند آن را درج کند."
+                              : "Active PNG signature ready for user in forms."
+                            : isRtl
+                            ? "فقط مدیر می‌تواند فایل PNG امضا را برای کاربر بارگذاری کند."
+                            : "Only administrators can upload a PNG signature for this user."}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {userSigState?.has_signature && userSigState.data_url && (
+                        <img
+                          src={userSigState.data_url}
+                          alt="User PNG Signature"
+                          className="h-10 max-w-[130px] object-contain rounded border border-border bg-white p-1"
+                        />
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        disabled={uploadingUserSig}
+                        onClick={() => sigPngInputRef.current?.click()}
+                      >
+                        {uploadingUserSig ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
+                        <span>{isRtl ? "بارگذاری PNG امضا" : "Upload PNG"}</span>
+                      </Button>
+                      {userSigState?.has_signature && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          disabled={uploadingUserSig}
+                          onClick={() => void handleAdminDeleteSignature()}
+                        >
+                          <Trash2 className="size-3.5 text-destructive" />
+                        </Button>
+                      )}
+                      <input
+                        ref={sigPngInputRef}
+                        type="file"
+                        accept="image/png"
+                        className="hidden"
+                        onChange={(e) => {
+                          handleAdminUploadPngSignature(e.target.files?.[0] || null);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             ) : (

@@ -25,9 +25,13 @@ import {
   ShieldCheck,
   RotateCw,
   ArrowLeft,
+  PenTool,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FormsService } from "@/modules/forms/services/forms.service";
+import type { PersonalSignatureState } from "@/modules/forms/types/forms.types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -126,6 +130,37 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [sigState, setSigState] = useState<PersonalSignatureState | null>(null);
+  const [requestingSig, setRequestingSig] = useState(false);
+
+  useEffect(() => {
+    FormsService.getMySignature()
+      .then(setSigState)
+      .catch(() => {});
+  }, []);
+
+  const handleRequestSignature = async () => {
+    setRequestingSig(true);
+    try {
+      const res = await FormsService.requestMySignature();
+      setSigState((prev) => ({
+        has_signature: prev?.has_signature || false,
+        data_url: prev?.data_url || null,
+        updated_at: prev?.updated_at || null,
+        pending_request: res.pending_request,
+        requested_at: res.requested_at || null,
+      }));
+      toast.success(
+        isRtl
+          ? "درخواست ثبت امضای الکترونیک (PNG) برای مدیر سیستم ارسال شد."
+          : "Electronic signature request sent to administrator."
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to request signature");
+    } finally {
+      setRequestingSig(false);
+    }
+  };
 
   // Filter & Search states
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "completed" | "rejected">("all");
@@ -750,6 +785,81 @@ export function ProfileRequestsSection({ user, isRtl }: ProfileRequestsSectionPr
         <h2 className="text-3xl sm:text-4xl font-normal text-foreground">
           {isRtl ? "درخواست‌های سازمانی" : "Organizational Requests"}
         </h2>
+
+        {/* Electronic Signature (PNG) Card */}
+        <div className="rounded-2xl border border-border/70 bg-card/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <PenTool className="size-5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-semibold text-foreground">
+                  {isRtl ? "امضای الکترونیک رسمی (PNG) ویژه فرم‌ها" : "Official Electronic Signature (PNG)"}
+                </span>
+                {sigState?.has_signature ? (
+                  <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-700 border-emerald-500/30">
+                    {isRtl ? "فعال و آماده استفاده" : "Active"}
+                  </Badge>
+                ) : sigState?.pending_request ? (
+                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-700 border-amber-500/30">
+                    {isRtl ? "در انتظار بارگذاری مدیر" : "Pending Admin Upload"}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-[10px]">
+                    {isRtl ? "ثبت نشده" : "Not Registered"}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {sigState?.has_signature
+                  ? isRtl
+                    ? "فایل PNG امضای شما توسط مدیر سیستم در پرونده ثبت شده و در فرم‌های سازمانی قابل درج است."
+                    : "Your admin-uploaded PNG signature is active and ready to apply in forms."
+                  : sigState?.pending_request
+                  ? isRtl
+                    ? "درخواست شما ثبت شده است؛ پس از بارگذاری فایل PNG توسط مدیر، امضا در فرم‌ها فعال می‌شود."
+                    : "Your request is pending; once an admin uploads your PNG file, it will be active in forms."
+                  : isRtl
+                  ? "برای استفاده از امضای الکترونیک در فرم‌ها، درخواست ثبت امضای PNG را ارسال کنید تا مدیر در پروفایل شما بارگذاری نماید."
+                  : "Request an official PNG signature so an administrator can upload it to your profile."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {sigState?.has_signature && sigState.data_url && (
+              <img
+                src={sigState.data_url}
+                alt="My E-Signature"
+                className="h-11 max-w-[140px] object-contain rounded border border-border bg-white p-1"
+              />
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant={sigState?.pending_request ? "outline" : "default"}
+              disabled={requestingSig || Boolean(sigState?.pending_request)}
+              onClick={() => void handleRequestSignature()}
+              className="rounded-xl text-xs"
+            >
+              {requestingSig ? <RotateCw className="size-3.5 animate-spin" /> : <PenTool className="size-3.5" />}
+              <span>
+                {sigState?.pending_request
+                  ? isRtl
+                    ? "درخواست ارسال شده"
+                    : "Request Pending"
+                  : sigState?.has_signature
+                  ? isRtl
+                    ? "درخواست بروزرسانی امضا"
+                    : "Request Signature Update"
+                  : isRtl
+                  ? "درخواست ثبت امضای PNG"
+                  : "Request PNG Signature"}
+              </span>
+            </Button>
+          </div>
+        </div>
 
         {/* Filter Bar & Search */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
