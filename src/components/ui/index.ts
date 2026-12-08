@@ -25,6 +25,7 @@ export * from './drawer';
 export * from './dropdown-menu';
 export * from './form';
 export * from './generic-search-box';
+export { GenericSearchBox as GoogleSearchBox } from './generic-search-box';
 // google-search-box is in features
 export * from './highlight-match';
 export * from './hover-card';
