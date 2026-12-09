@@ -1,6 +1,7 @@
 // src/lib/server/organization-store.ts
 import fs from "fs";
 import path from "path";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import {
   ORGANIZATION_DEPARTMENTS,
   setLiveOrganizationDepartments,
@@ -16,14 +17,14 @@ declare global {
 function getCandidatePaths(): string[] {
   return [
     process.env.ORGANIZATION_DEPARTMENTS_FILE,
-    "C:\\ESP_DATA\\live\\data\\organization_departments.json",
+    path.join(resolveEspDataDir(), "organization_departments.json"),
     path.join(process.cwd(), "..", "..", "ESP_DATA", "live", "data", "organization_departments.json"),
     path.join(process.cwd(), "data", "organization_departments.json"),
   ].filter(Boolean) as string[];
 }
 
 function getPrimaryWritePath(): string {
-  const liveDir = "C:\\ESP_DATA\\live\\data";
+  const liveDir = resolveEspDataDir();
   if (fs.existsSync(liveDir)) {
     return path.join(liveDir, "organization_departments.json");
   }

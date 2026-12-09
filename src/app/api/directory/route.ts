@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -99,15 +100,16 @@ export async function GET(req: NextRequest) {
       // Fallback transparently to persistent disk files below
     }
 
+    const dataDir = resolveEspDataDir();
     const possibleUserPaths = [
       process.env.ADMIN_USERS_FILE || "",
-      "C:\\ESP_DATA\\live\\data\\admin_users.json",
+      path.join(dataDir, "admin_users.json"),
       path.join(process.cwd(), "..", "esp-core-api", "app", "data", "admin_users.json"),
     ].filter(Boolean);
 
     const possibleProfilePaths = [
       process.env.USER_PROFILES_FILE || "",
-      "C:\\ESP_DATA\\live\\data\\user_profiles.json",
+      path.join(dataDir, "user_profiles.json"),
       path.join(process.cwd(), "..", "esp-core-api", "app", "data", "user_profiles.json"),
     ].filter(Boolean);
 

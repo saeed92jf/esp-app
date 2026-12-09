@@ -11,8 +11,9 @@ import {
   CodingImportBatch,
 } from "@/modules/esp-coding/types";
 import { UserRole } from "@/types/auth";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
-const DATA_DIR = "C:\\ESP_DATA\\live\\data";
+const DATA_DIR = resolveEspDataDir();
 const FALLBACK_DIR = path.join(process.cwd(), "src", "data", "mock");
 
 function getStoragePath(fileName: string): string {

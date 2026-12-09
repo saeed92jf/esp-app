@@ -5,12 +5,13 @@ import fs from "fs";
 import path from "path";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { hashPasswordPbkdf2, stripSensitiveUserFields } from "@/lib/server/password-utils";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import type { User } from "@/modules/admin/types/admin.types";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const LIVE_DATA_PATH = "C:\\ESP_DATA\\live\\data\\admin_users.json";
+const LIVE_DATA_PATH = path.join(resolveEspDataDir(), "admin_users.json");
 const BACKEND_DATA_PATH = path.resolve(process.cwd(), "../esp-core-api/app/data/admin_users.json");
 
 function readDiskUsers(): User[] {

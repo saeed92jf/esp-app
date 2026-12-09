@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 // In-memory cache for fast search and pagination over 18,470 items
 let cachedItems: any[] | null = null;
@@ -14,8 +15,8 @@ function getWarehouseData(): any[] {
   }
 
   const candidatePaths = [
-    "C:\\ESP_DATA\\live\\data\\warehouse_items.json",
-    "C:\\Users\\s.jalili\\Repositories\\esp-core-api\\app\\data\\warehouse_items.json",
+    path.join(resolveEspDataDir(), "warehouse_items.json"),
+    path.resolve(process.cwd(), "..", "esp-core-api", "app", "data", "warehouse_items.json"),
   ];
 
   for (const p of candidatePaths) {
@@ -137,7 +138,7 @@ export async function POST(req: NextRequest) {
     cachedItems = allItems;
 
     // Save to file
-    const targetPath = "C:\\ESP_DATA\\live\\data\\warehouse_items.json";
+    const targetPath = path.join(resolveEspDataDir(), "warehouse_items.json");
     const localMockPath = path.join(process.cwd(), "src", "data", "mock", "warehouse_items.json");
 
     try {

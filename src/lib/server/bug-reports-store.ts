@@ -1,6 +1,7 @@
 // src/lib/server/bug-reports-store.ts
 import fs from "fs";
 import path from "path";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 export interface SmartEnvironment {
   pageUrl?: string;
@@ -153,7 +154,7 @@ function getDataDir(): string {
   if (envDataDir && fs.existsSync(envDataDir)) {
     return envDataDir;
   }
-  const persistentProdDir = "C:\\ESP_DATA\\live\\data";
+  const persistentProdDir = resolveEspDataDir();
   if (fs.existsSync(persistentProdDir)) {
     return persistentProdDir;
   }

@@ -3,6 +3,7 @@ import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { canAccess } from "@/types/auth";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +60,7 @@ const MIME_MAP: Record<string, string> = {
 };
 
 function resolveStoragePaths() {
-  const prodDataRoot = "C:\\ESP_DATA\\live\\data";
+  const prodDataRoot = resolveEspDataDir();
   const baseDir = fs.existsSync(prodDataRoot)
     ? prodDataRoot
     : path.join(process.cwd(), "data");

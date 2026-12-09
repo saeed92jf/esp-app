@@ -2,6 +2,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import fs from "fs";
+import path from "path";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 function getFallbackAuditLogs(searchParams: URLSearchParams) {
   const category = searchParams.get("category");
@@ -10,7 +12,7 @@ function getFallbackAuditLogs(searchParams: URLSearchParams) {
   const limit = searchParams.get("limit") ? Number(searchParams.get("limit")) : 100;
   const offset = searchParams.get("offset") ? Number(searchParams.get("offset")) : 0;
 
-  const persistentFile = "C:\\ESP_DATA\\live\\data\\audit_logs.json";
+  const persistentFile = path.join(resolveEspDataDir(), "audit_logs.json");
   let items: any[] = [];
   try {
     if (fs.existsSync(persistentFile)) {
@@ -94,7 +96,7 @@ export async function DELETE(req: NextRequest) {
 
   // Fallback clear
   try {
-    const persistentFile = "C:\\ESP_DATA\\live\\data\\audit_logs.json";
+    const persistentFile = path.join(resolveEspDataDir(), "audit_logs.json");
     if (fs.existsSync(persistentFile)) {
       fs.writeFileSync(persistentFile, JSON.stringify([], null, 2), "utf-8");
     }

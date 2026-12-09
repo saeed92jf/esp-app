@@ -6,6 +6,7 @@ import {
   hashPasswordPbkdf2,
   stripSensitiveUserFields,
 } from "@/lib/server/password-utils";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import type {
   User,
   PendingRequest,
@@ -76,7 +77,7 @@ function loadPersistentDiskAdminUsers(): User[] {
   try {
     const candidates = [
       process.env.ADMIN_USERS_FILE,
-      "C:\\ESP_DATA\\live\\data\\admin_users.json",
+      path.join(resolveEspDataDir(), "admin_users.json"),
       path.join(process.cwd(), "..", "..", "ESP_DATA", "live", "data", "admin_users.json"),
       path.join(process.cwd(), "src", "data", "mock", "admin-users.json"),
     ].filter(Boolean) as string[];
@@ -314,7 +315,7 @@ export function createServerAdminUser(payload: Partial<User> & { password?: stri
 
 function persistAdminUsersToDisk(users: User[]) {
   try {
-    const liveDir = "C:\\ESP_DATA\\live\\data";
+    const liveDir = resolveEspDataDir();
     const liveFile = path.join(liveDir, "admin_users.json");
     if (fs.existsSync(liveDir)) {
       fs.writeFileSync(liveFile, JSON.stringify(users, null, 2), "utf-8");
