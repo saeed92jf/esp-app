@@ -60,6 +60,26 @@ transpilePackages: ['three', '@react-three/drei', '@react-three/fiber', 'troika-
   async rewrites() {
     return [
       {
+        source: "/customers/:path*",
+        destination: "/api/media/customers/:path*",
+      },
+      {
+        source: "/licensors/:path*",
+        destination: "/api/media/licensors/:path*",
+      },
+      {
+        source: "/3D-Model/:path*",
+        destination: "/api/media/3D-Model/:path*",
+      },
+      {
+        source: "/docs/:path*",
+        destination: "/api/media/docs/:path*",
+      },
+      {
+        source: "/images/:path*",
+        destination: "/api/media/images/:path*",
+      },
+      {
         source: "/api/real/notifications/:path*",
         destination: "/api/notifications/:path*",
       },
