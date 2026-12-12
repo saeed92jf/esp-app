@@ -298,7 +298,12 @@ export function LoginForm({
               {/* Explanatory / Links Row */}
               <div className="flex items-center justify-between text-xs sm:text-sm px-0.5">
                 <RenderLink
-                  href={forgotPasswordHref}
+                  href={(() => {
+                    const currentEmail = (form.watch('identifier') || '').trim();
+                    if (!currentEmail) return forgotPasswordHref;
+                    const sep = forgotPasswordHref.includes('?') ? '&' : '?';
+                    return `${forgotPasswordHref}${sep}email=${encodeURIComponent(currentEmail)}`;
+                  })()}
                   className="text-primary hover:underline font-medium inline-flex items-center gap-1"
                 >
                   <span>{t('forgotPassword') || (isFa ? 'فراموشی رمز عبور' : 'Forgot Password?')}</span>
