@@ -62,3 +62,11 @@ graphify-out/2026-*/
 /public/coding-docs/
 /public/customers/logos/Thumbs.db
 Thumbs.db
+# Externalized media & runtime data (stored in D:\ESP_DATA / \\S-jalilipc\esp_data2)
+/public/customers/
+/public/licensors/
+/public/3D-Model/
+/public/docs/
+/public/images/
+/public/Personnel - Birthday.xlsx
+
