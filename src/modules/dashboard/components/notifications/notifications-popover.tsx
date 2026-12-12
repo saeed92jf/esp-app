@@ -251,6 +251,10 @@ export function NotificationsPopover({
   const { user } = useAuth();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
   const knownIdsRef = useRef<Set<string>>(new Set());
   const hasFetchedServerRef = useRef(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -680,7 +684,7 @@ export function NotificationsPopover({
                     )}
                     style={{ shapeRendering: "geometricPrecision" }}
                   />
-                  {unreadCount > 0 && (
+                  {hasMounted && unreadCount > 0 && (
                     <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 dark:bg-red-500 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-xs ring-2 ring-background pointer-events-none fa-num">
                       {unreadCount > 99 ? "+99" : unreadCount}
                     </span>
