@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Send, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
@@ -40,8 +41,17 @@ export function ForgotPasswordForm({
   const locale = useLocale();
   const isFa = locale === 'fa';
   const BackArrow = isFa ? ArrowRight : ArrowLeft;
+  const searchParams = useSearchParams();
+  const initialEmail =
+    searchParams?.get('email') || searchParams?.get('identifier') || '';
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
+
+  useEffect(() => {
+    if (initialEmail) {
+      setEmail(initialEmail);
+    }
+  }, [initialEmail]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
