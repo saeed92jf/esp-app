@@ -69,4 +69,17 @@ Thumbs.db
 /public/docs/
 /public/images/
 /public/Personnel - Birthday.xlsx
+/data/
+
+# Disallowed scratch, generated graph caches, backups, and temp artifacts
+/scratch/
+/graphify-out/
+*.bak
+*.backup
+*.old
+*.old.json
+*.dump
+*.db
+*.sqlite
+*.sqlite3
 
