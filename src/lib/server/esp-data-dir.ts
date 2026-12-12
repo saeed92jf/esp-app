@@ -3,12 +3,12 @@ import path from "path";
 
 /**
  * Resolves the persistent ESP live data directory across native Windows
- * (`C:\ESP_DATA\live\data`) and Linux Docker (`/app/data_store` or `ESP_DATA_DIR`).
+ * (`D:\ESP_DATA\live\data`) and Linux Docker (`/app/data_store` or `ESP_DATA_DIR`).
  */
 export function resolveEspDataDir(): string {
   const candidates = [
     process.env.ESP_DATA_DIR,
-    "C:\\ESP_DATA\\live\\data",
+    "D:\\ESP_DATA\\live\\data",
     "/app/data_store",
     path.join(process.cwd(), "..", "..", "ESP_DATA", "live", "data"),
   ].filter(Boolean) as string[];
@@ -21,6 +21,6 @@ export function resolveEspDataDir(): string {
 
   return (
     process.env.ESP_DATA_DIR ||
-    (process.platform === "win32" ? "C:\\ESP_DATA\\live\\data" : "/app/data_store")
+    (process.platform === "win32" ? "D:\\ESP_DATA\\live\\data" : "/app/data_store")
   );
 }
