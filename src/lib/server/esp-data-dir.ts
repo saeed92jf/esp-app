@@ -10,6 +10,7 @@ export function resolveEspDataDir(): string {
     process.env.ESP_DATA_DIR,
     "D:\\ESP_DATA\\live\\data",
     "/app/data_store",
+    "\\\\S-jalilipc\\esp_data2\\live\\data",
     path.join(process.cwd(), "..", "..", "ESP_DATA", "live", "data"),
   ].filter(Boolean) as string[];
 

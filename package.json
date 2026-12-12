@@ -14,9 +14,9 @@
     "clean": "rimraf .next",
     "test": "playwright test",
     "test:ui": "playwright test",
-    "test:watch": "tsx scripts/test-scheduler.ts --watch",
-    "test:schedule": "tsx scripts/test-scheduler.ts --schedule",
-    "test:quick": "tsx scripts/test-scheduler.ts --quick",
+    "test:watch": "tsx tests/scripts/test-scheduler.ts --watch",
+    "test:schedule": "tsx tests/scripts/test-scheduler.ts --schedule",
+    "test:quick": "tsx tests/scripts/test-scheduler.ts --quick",
     "test:report": "playwright show-report test-results/playwright-report"
   },
   "dependencies": {

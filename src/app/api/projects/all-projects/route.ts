@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 interface ExperienceDataset {
   fields: Array<{ id: number; name: string; columnNos: number[] }>;
@@ -27,7 +28,7 @@ function loadDataset(): {
       uniqueProductions: cachedProductions,
     };
   }
-  const filePath = path.join(process.cwd(), "data", "esp-experience.json");
+  const filePath = path.join(resolveEspDataDir(), "esp-experience.json");
   const raw = fs.readFileSync(filePath, "utf-8");
   const parsed = JSON.parse(raw) as ExperienceDataset;
   const counts: Record<string, number> = {};
