@@ -432,14 +432,14 @@ export const NAVIGATION: NavGroup[] = [
   {
     id: "plant",
     labelKey: "plant",
-    title: "ESP Plant",
-    titleFa: "پلنت",
+    title: "Plant Info",
+    titleFa: "اطلاعات پلنت",
     icon: Factory,
     color: "emerald",
     items: [
       {
         labelKey: "licensors",
-        title: "ESP Licensors",
+        title: "Licensors",
         titleFa: "لایسنسورها",
         href: "/customers?tab=licensors",
         icon: Medal,
@@ -449,8 +449,8 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "plants",
-        title: "ESP Plants",
-        titleFa: "پلنت‌ها",
+        title: "Industrial Plants",
+        titleFa: "پلنت‌های صنعتی",
         href: "/customers?tab=plants",
         icon: Factory,
         color: "emerald",
@@ -538,14 +538,14 @@ export const NAVIGATION: NavGroup[] = [
   {
     id: "knowledge",
     labelKey: "knowledge",
-    title: "ESP Media",
+    title: "Knowledge Hub",
     titleFa: "رسانه و دانش",
     icon: BookOpenText,
     color: "emerald",
     items: [
       {
         labelKey: "dictionary",
-        title: "ESP Dictionary",
+        title: "Engineering Dictionary",
         titleFa: "واژه‌نامه تخصصی",
         href: "/dictionary",
         icon: BookOpenText,
@@ -555,7 +555,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "didYouKnow",
-        title: "ESP Insights",
+        title: "Technical Insights",
         titleFa: "نکات و دانستنی‌ها",
         href: "/did-you-know",
         icon: Lightbulb,
@@ -565,7 +565,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "videos",
-        title: "ESP Videos",
+        title: "Tech Videos",
         titleFa: "ویدئوها",
         href: "/aparat",
         icon: VideoCamera,
@@ -585,7 +585,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "community",
-        title: "ESP Community",
+        title: "Community",
         titleFa: "جامعه و گفتگو",
         href: "/community",
         icon: ChatCircleDots,

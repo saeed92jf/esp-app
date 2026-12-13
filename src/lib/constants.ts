@@ -19,6 +19,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/tasks',
   '/projects',
   '/customers',
+  '/esp-bank/customer',
   '/assets',
   '/warehouse',
   '/engineering',
