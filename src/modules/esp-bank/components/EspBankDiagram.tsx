@@ -93,7 +93,7 @@ function PopupSubmenuList({
             <li
               key={child.id}
               style={{ animationDelay: `${delayMs}ms` }}
-              className="esp-bank-item-in flex items-center gap-2 px-2.5 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80 select-none"
+              className="esp-bank-item-in flex items-center gap-2 px-2.5 pt-2.5 pb-1 text-[10px] font-bold tracking-wider text-muted-foreground/80 select-none"
             >
               <span>{t(child.titleKey)}</span>
               <span className="h-px flex-1 bg-border/60" />
