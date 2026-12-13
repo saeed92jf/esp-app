@@ -124,22 +124,23 @@ function CardMenuPopover({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           size="icon"
           className={cn(
-            "h-7 w-7 rounded-lg bg-white/90 text-foreground shadow-xs transition-all hover:bg-white dark:bg-zinc-900/90 dark:hover:bg-zinc-900",
-            isOpen && "bg-white ring-2 ring-white/60 dark:bg-zinc-900 dark:ring-white/30"
+            "h-8 w-8 rounded-lg bg-transparent text-current shadow-none transition-colors hover:bg-black/5 dark:hover:bg-white/10",
+            isOpen && "bg-white/15 hover:bg-white/20 dark:hover:bg-white/20"
           )}
           aria-label={`${t(`nodes.${node.titleKey}`)} menu`}
           onClick={(e) => e.stopPropagation()}
         >
-          <Icon name="Menu" size={14} />
+          <Icon name="Menu" size={22} weight="duotone" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
+        alignOffset={-21}
         side={isRtl ? "left" : "right"}
-        sideOffset={24}
+        sideOffset={isRtl ? 27 : 24}
         collisionPadding={16}
         className="w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-xl backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
@@ -214,7 +215,7 @@ export function EspBankDiagram() {
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={18} weight="regular" />,
+          icon: <Icon name={cfg.icon} size={30} weight="duotone" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
           action: hasChildren ? (
@@ -265,7 +266,7 @@ export function EspBankDiagram() {
           titleColor={isDark ? "#fafafa" : "#0a0a0a"}
           textColor={isDark ? "#a1a1aa" : "#4b4b51"}
           inkTextColor="#ffffff"
-          chipColor={isDark ? "#18181b" : "#ffffff"}
+          chipColor="transparent"
           font="inherit"
           activeIndex={openMenuIndex !== null ? openMenuIndex : hoveredIndex}
           onActiveChange={setHoveredIndex}
