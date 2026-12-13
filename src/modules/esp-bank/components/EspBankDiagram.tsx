@@ -33,6 +33,45 @@ const PRIMARY_CONFIG: Record<
   personnel: { color: "#7c3aed", icon: "Users" },
 };
 
+const EXTRA_DISTINCT_COLORS = [
+  "#c026d3",
+  "#16a34a",
+  "#db2777",
+  "#0284c7",
+  "#ca8a04",
+  "#9333ea",
+  "#dc2626",
+  "#0f766e",
+];
+
+function resolveUniqueCardColor(
+  nodeId: string,
+  index: number,
+  usedColors: Set<string>
+): string {
+  const configured = PRIMARY_CONFIG[nodeId]?.color;
+  if (configured && !usedColors.has(configured.toLowerCase())) {
+    usedColors.add(configured.toLowerCase());
+    return configured;
+  }
+
+  for (const candidate of EXTRA_DISTINCT_COLORS) {
+    if (!usedColors.has(candidate.toLowerCase())) {
+      usedColors.add(candidate.toLowerCase());
+      return candidate;
+    }
+  }
+
+  let hash = 0;
+  for (let i = 0; i < nodeId.length; i++) {
+    hash = (hash * 31 + nodeId.charCodeAt(i)) | 0;
+  }
+  const hue = Math.abs(Math.round((Math.abs(hash) + index * 137.508) % 360));
+  const generated = `hsl(${hue}, 72%, 44%)`;
+  usedColors.add(generated);
+  return generated;
+}
+
 function PopupSubmenuList({
   nodes,
   accentColor,
@@ -261,38 +300,38 @@ export function EspBankDiagram() {
 
   const primaryNodes = ESP_BANK_TREE.children.filter((n) => n.visible);
 
-  const inkItems: InkGridItem[] = useMemo(
-    () =>
-      primaryNodes.map((node, index) => {
-        const cfg = PRIMARY_CONFIG[node.id] ?? { color: "#4080e2", icon: "Database" as IconName };
-        const hasChildren = node.children.length > 0;
-        const isOpen = openMenuIndex === index;
-        return {
-          title: t(`nodes.${node.titleKey}`),
-          description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={34} weight="duotone" />,
-          color: cfg.color,
-          seed: index * 1.37 + 0.61,
-          action: hasChildren ? (
-            <CardMenuPopover
-              node={node}
-              color={cfg.color}
-              icon={cfg.icon}
-              isRtl={isRtl}
-              isOpen={isOpen}
-              onOpenChange={(open) => {
-                if (open) {
-                  setOpenMenuIndex(index);
-                } else {
-                  setOpenMenuIndex((prev) => (prev === index ? null : prev));
-                }
-              }}
-            />
-          ) : undefined,
-        };
-      }),
-    [primaryNodes, t, isRtl, openMenuIndex]
-  );
+  const inkItems: InkGridItem[] = useMemo(() => {
+    const usedColors = new Set<string>();
+    return primaryNodes.map((node, index) => {
+      const icon = PRIMARY_CONFIG[node.id]?.icon ?? ("Database" as IconName);
+      const color = resolveUniqueCardColor(node.id, index, usedColors);
+      const hasChildren = node.children.length > 0;
+      const isOpen = openMenuIndex === index;
+      return {
+        title: t(`nodes.${node.titleKey}`),
+        description: t(`descriptions.${node.titleKey}`),
+        icon: <Icon name={icon} size={34} weight="duotone" />,
+        color,
+        seed: index * 1.37 + 0.61,
+        action: hasChildren ? (
+          <CardMenuPopover
+            node={node}
+            color={color}
+            icon={icon}
+            isRtl={isRtl}
+            isOpen={isOpen}
+            onOpenChange={(open) => {
+              if (open) {
+                setOpenMenuIndex(index);
+              } else {
+                setOpenMenuIndex((prev) => (prev === index ? null : prev));
+              }
+            }}
+          />
+        ) : undefined,
+      };
+    });
+  }, [primaryNodes, t, isRtl, openMenuIndex]);
 
   return (
     <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 animate-in fade-in duration-150">
