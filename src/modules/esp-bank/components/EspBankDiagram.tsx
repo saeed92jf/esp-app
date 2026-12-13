@@ -28,9 +28,9 @@ const PRIMARY_CONFIG: Record<
   customer: { color: "#059669", icon: "Directory" },
   cooperative: { color: "#e11d48", icon: "Machinery" },
   form: { color: "#0d9488", icon: "Documents" },
-  asset: { color: "#0891b2", icon: "Gauge" },
-  phonebook: { color: "#0284c7", icon: "Directory" },
-  personnel: { color: "#0284c7", icon: "Users" },
+  asset: { color: "#ea580c", icon: "Gauge" },
+  phonebook: { color: "#4f46e5", icon: "Directory" },
+  personnel: { color: "#7c3aed", icon: "Users" },
 };
 
 function PopupSubmenuList({
