@@ -328,9 +328,9 @@ export function HoldingsDirectoryView({
             <Combobox
               value={sortBy}
               onChange={(v) => setSortBy(v as HoldingSortOption)}
-              size="sm"
+              size="md"
               fullWidth={false}
-              className="w-full sm:w-52 h-9"
+              className="w-full sm:w-52"
               options={[
                 { value: "default", label: isRtl ? "اهمیت صنعتی و پیش‌فرض" : "Industrial Importance" },
                 { value: "subs_desc", label: isRtl ? "بیشترین شرکت‌های زیرمجموعه" : "Most Subsidiaries" },

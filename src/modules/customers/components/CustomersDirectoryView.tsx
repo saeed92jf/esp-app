@@ -295,7 +295,6 @@ export function CustomersDirectoryView({
             <Button
               type="button"
               variant={onlyWithLogo ? "default" : "outline"}
-              size="sm"
               onClick={() => setOnlyWithLogo(!onlyWithLogo)}
               className="h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer"
             >
