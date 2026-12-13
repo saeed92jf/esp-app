@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X } from "@phosphor-icons/react";
-import { Compass } from "@phosphor-icons/react";
+import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X, ArrowSquareOut, Compass } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -13,6 +12,12 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { segmentedAccordionMotion } from "@/lib/animations/segmented-accordion";
 
 export interface SideMenuContentProps {
@@ -40,15 +45,21 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
     return NAVIGATION.map((group) => {
       if (group.custom) return group;
 
-      const sectionMatches = tSections(group.labelKey)
-        .toLowerCase()
-        .includes(q);
+      const sectionLabel =
+        locale === "fa"
+          ? group.titleFa || tSections(group.labelKey)
+          : group.title || tSections(group.labelKey);
+      const sectionMatches = sectionLabel.toLowerCase().includes(q);
 
       const items = sectionMatches
         ? group.items
-        : group.items.filter((item) =>
-            tItems(item.labelKey).toLowerCase().includes(q)
-          );
+        : group.items.filter((item) => {
+            const itemLabel =
+              locale === "fa"
+                ? item.titleFa || tItems(item.labelKey)
+                : item.title || tItems(item.labelKey);
+            return itemLabel.toLowerCase().includes(q);
+          });
 
       return { ...group, items };
     }).filter((group) => group.custom || group.items.length > 0);
@@ -198,32 +209,68 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                   return (
                     <div key={group.id} className="flex flex-col gap-[2px]">
                       {/* Section Header */}
-                      <button
-                        type="button"
-                        onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
+                      <div
                         className={cn(
-                          "segmented-item group relative flex items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold w-full text-foreground/90 outline-none cursor-pointer overflow-hidden",
+                          "segmented-item group relative flex items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold w-full text-foreground/90 overflow-hidden",
                           isLastGroup && !isExpanded
                             ? "rounded-t-[6px] rounded-b-[22px] sm:rounded-b-[26px]"
                             : "rounded-[6px]"
                         )}
                       >
-                        <span className="relative z-10 flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
+                          aria-label={group.title || tSections(group.labelKey)}
+                          className="absolute inset-0 z-10 cursor-pointer outline-none"
+                        />
+                        <span className="relative z-10 flex items-center gap-3 min-w-0 pointer-events-none">
                           {GroupIcon && (
                             <AppIcon
                               icon={GroupIcon}
-                              className="size-5 shrink-0 text-zinc-700 dark:text-zinc-400 group-hover:text-foreground transition-colors"
+                              weight="duotone"
+                              className="size-5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-100 transition-colors"
                             />
                           )}
-                          <span>{group.title || tSections(group.labelKey)}</span>
+                          <span className="truncate">
+                            {locale === "fa"
+                              ? group.titleFa || tSections(group.labelKey)
+                              : group.title || tSections(group.labelKey)}
+                          </span>
                         </span>
-                        <ChevronDown
-                          className={cn(
-                            "relative z-10 size-4 text-muted-foreground transition-transform duration-150",
-                            isExpanded && "rotate-180"
+                        <div className="relative z-20 flex items-center gap-1.5 shrink-0 pointer-events-none">
+                          {group.href && (
+                            <TooltipProvider delayDuration={150}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Link
+                                    href={group.href}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleLinkClick();
+                                    }}
+                                    aria-label={locale === "fa" ? "صفحه اصلی بانک اطلاعات" : "ESP Bank Home"}
+                                    className={cn(
+                                      "pointer-events-auto -my-1 flex size-7 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 transition-colors hover:bg-foreground/[0.08] hover:text-slate-800 dark:hover:text-slate-100",
+                                      pathname === group.href && "bg-primary/12 text-primary"
+                                    )}
+                                  >
+                                    <ArrowSquareOut weight="duotone" className="size-4.5 rtl:-scale-x-100" />
+                                  </Link>
+                                </TooltipTrigger>
+                                <TooltipContent side={locale === "fa" ? "left" : "right"} sideOffset={6} className="text-xs font-medium">
+                                  {locale === "fa" ? "صفحه اصلی بانک اطلاعات" : "ESP Bank Home"}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
                           )}
-                        />
-                      </button>
+                          <ChevronDown
+                            className={cn(
+                              "size-4 text-muted-foreground transition-transform duration-150",
+                              isExpanded && "rotate-180"
+                            )}
+                          />
+                        </div>
+                      </div>
 
                       {/* Items Inside Section */}
                       <AnimatePresence initial={false}>
@@ -263,16 +310,19 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                                     {ItemIcon && (
                                       <AppIcon
                                         icon={ItemIcon}
+                                        weight="duotone"
                                         className={cn(
                                           "size-4.5 shrink-0 transition-colors",
                                           isActive
                                             ? "text-primary"
-                                            : "text-zinc-600 dark:text-zinc-400 group-hover:text-foreground"
+                                            : "text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-100"
                                         )}
                                       />
                                     )}
                                     <span className="relative z-10 transition-colors">
-                                      {item.title || tItems(item.labelKey)}
+                                      {locale === "fa"
+                                        ? item.titleFa || tItems(item.labelKey)
+                                        : item.title || tItems(item.labelKey)}
                                     </span>
                                   </span>
                                 </Link>
@@ -296,7 +346,7 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
             onClick={handleLinkClick}
             className="relative flex items-center justify-start gap-4 px-6 py-4 text-sm font-semibold w-full text-foreground/90 outline-none"
           >
-            <LayoutDashboard className="relative z-10 size-5 text-foreground/90" />
+            <LayoutDashboard weight="duotone" className="relative z-10 size-5 text-slate-500 dark:text-slate-400" />
             <span className="relative z-10">{tMenu("dashboardLink")}</span>
           </Link>
         </div>

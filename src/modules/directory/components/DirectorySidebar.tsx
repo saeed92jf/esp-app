@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef } from "react";
 import { Users, Gear as Settings } from "@phosphor-icons/react";
@@ -131,7 +131,7 @@ export function DirectorySidebar({
                 >
                   {/* Fixed 42px Circle Icon - 100% aligned with header menu button */}
                   <div className="size-[42px] shrink-0 flex items-center justify-center">
-                    <Icon
+                    <Icon weight="duotone"
                       className={cn(
                         "size-5 shrink-0 transition-colors duration-150",
                         isActive

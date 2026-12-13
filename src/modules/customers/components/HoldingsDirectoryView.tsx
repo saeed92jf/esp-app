@@ -4,7 +4,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Buildings as Building2, MagnifyingGlass as Search, Factory, TrendUp as TrendingUp, ChartPie as PieChart, CalendarBlank as Calendar, ArrowUpRight, ArrowsDownUp as ArrowUpDown, X, DownloadSimple as Download, Info, PencilSimple as Pencil, Trash as Trash2, CloudArrowUp as UploadCloud, Check, Camera } from "@phosphor-icons/react";
+import { Buildings as Building2, MagnifyingGlass as Search, Factory, TrendUp as TrendingUp, ChartPie as PieChart, CalendarBlank as Calendar, ArrowUpRight, ArrowsDownUp as ArrowUpDown, X, DownloadSimple as Download, Info, PencilSimple as Pencil, Trash as Trash2, CloudArrowUp as UploadCloud, Check, Camera, Plus } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +33,17 @@ import type { Holding } from "../types/holdings.types";
 
 export type HoldingSortOption = "default" | "subs_desc" | "year_desc" | "year_asc" | "name_asc";
 
-export function HoldingsDirectoryView() {
+export interface HoldingsDirectoryViewProps {
+  compactStickyHeader?: boolean;
+  titleOverride?: string;
+  onNavigateToCreate?: () => void;
+}
+
+export function HoldingsDirectoryView({
+  compactStickyHeader = false,
+  titleOverride,
+  onNavigateToCreate,
+}: HoldingsDirectoryViewProps = {}) {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const searchParams = useSearchParams();
@@ -220,9 +230,120 @@ export function HoldingsDirectoryView() {
     );
   }, [allHoldings]);
 
+  const handleExportHoldingsCsv = () => {
+    if (filteredHoldings.length === 0) {
+      toast.info(isRtl ? "موردی برای خروجی یافت نشد" : "No holdings to export");
+      return;
+    }
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["English Name", "Persian Name", "Abbr", "TSE Symbol", "Established Year", "Subsidiaries Count", "Website", "Phone"].join(",");
+    const body = filteredHoldings.map((h) =>
+      [
+        esc(h.nameEn),
+        esc(h.nameFa),
+        esc(h.companyAbbrv),
+        esc(h.tseSymbol),
+        esc(h.establishedYear),
+        esc(h.subsidiaries.length),
+        esc(h.website),
+        esc(h.officePhone),
+      ].join(",")
+    );
+    const csv = "\uFEFF" + [header, ...body].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "esp-holdings.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(isRtl ? `خروجی ${formatLocaleNumber(filteredHoldings.length, true)} هلدینگ دریافت شد` : `Exported ${filteredHoldings.length} holdings`);
+  };
+
   return (
-    <div className="space-y-6 w-full text-start animate-in fade-in duration-150">
-      {/* ── 1. Top Metrics Banner ── */}
+    <div className="space-y-5 w-full text-start">
+      {compactStickyHeader ? (
+        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+                {titleOverride || (isRtl ? "هلدینگ‌ها" : "Holdings")}
+              </h1>
+              <Badge variant="secondary" className={cn("text-xs tabular-nums shrink-0", isRtl && "fa-num")}>
+                {formatLocaleNumber(filteredHoldings.length, isRtl)}
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportHoldingsCsv}
+                className="h-8 rounded-lg text-xs gap-1.5 px-3 cursor-pointer"
+              >
+                <Download className="size-3.5" />
+                <span>{isRtl ? "خروجی اکسل" : "Export"}</span>
+              </Button>
+              {onNavigateToCreate && (
+                <Button
+                  size="sm"
+                  onClick={onNavigateToCreate}
+                  className="h-8 rounded-lg text-xs font-semibold gap-1.5 px-3 cursor-pointer"
+                >
+                  <Plus className="size-3.5" />
+                  <span>{isRtl ? "افزودن" : "Add New"}</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative flex-1 w-full">
+              <Search className="size-3.5 absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  isRtl
+                    ? "جستجو در نام هلدینگ، نماد بورس، شرکت‌های تابعه..."
+                    : "Search holding name, symbol, subsidiaries..."
+                }
+                className="ps-9 pe-8 h-9 rounded-lg text-xs bg-background"
+              />
+              {search && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setSearch("")}
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
+                >
+                  <X className="size-3" />
+                </Button>
+              )}
+            </div>
+
+            <Combobox
+              value={sortBy}
+              onChange={(v) => setSortBy(v as HoldingSortOption)}
+              size="md"
+              fullWidth={false}
+              className="w-full sm:w-52"
+              options={[
+                { value: "default", label: isRtl ? "اهمیت صنعتی و پیش‌فرض" : "Industrial Importance" },
+                { value: "subs_desc", label: isRtl ? "بیشترین شرکت‌های زیرمجموعه" : "Most Subsidiaries" },
+                { value: "year_desc", label: isRtl ? "جدیدترین سال تاسیس" : "Newest Est." },
+                { value: "year_asc", label: isRtl ? "با سابقه‌ترین و قدیمی‌ترین" : "Oldest Est." },
+                { value: "name_asc", label: isRtl ? "نام هلدینگ (الفبایی)" : "Alphabetical (A-Z)" },
+              ]}
+            />
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* ── 1. Top Metrics Banner ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-3">
           <div className="size-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
@@ -344,6 +465,8 @@ export function HoldingsDirectoryView() {
           </div>
         </div>
       </div>
+      </>
+      )}
 
       {/* ── 3. Holdings Cards Grid (همون کارتی و خوشگل مثل لایسنسورها) ── */}
       {filteredHoldings.length === 0 ? (

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef } from "react";
 import { Briefcase, ChartBar as BarChart3, Table as TableProperties, Users, ShieldWarning as ShieldAlert, Scroll as ScrollText, Gear as Settings, ShieldCheck, Graph as Network } from "@phosphor-icons/react";
@@ -236,7 +236,7 @@ export function AdminSidebar({
                 >
                   {/* Fixed 42px circle icon - 100% fixed position, aligned with header button */}
                   <div className="size-[42px] shrink-0 flex items-center justify-center">
-                    <Icon
+                    <Icon weight="duotone"
                       className={cn(
                         "size-5 shrink-0 transition-colors duration-150",
                         isActive

@@ -7,7 +7,10 @@ export interface ProjectSideNavItem {
   id: ProjectNavKey;
   labelFa: string;
   labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{
+    className?: string;
+    weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
+  }>;
   href: string;
 }
 

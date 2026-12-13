@@ -1,4 +1,4 @@
-// src/modules/project-gallery/components/ProjectGalleryContainer.tsx
+﻿// src/modules/project-gallery/components/ProjectGalleryContainer.tsx
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -216,7 +216,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     aria-label={item.label}
                   >
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon className="size-5 shrink-0" />
+                      <Icon weight="duotone" className="size-5 shrink-0" />
                     </div>
                     <span
                       className={cn(

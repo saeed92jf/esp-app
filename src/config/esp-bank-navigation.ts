@@ -1,4 +1,4 @@
-import type { NavColor } from "./navigation";
+﻿import type { NavColor } from "./navigation";
 
 export type EspBankNodeType =
   | "root"
@@ -31,7 +31,7 @@ export interface EspBankNode {
 export const ESP_BANK_TREE: EspBankNode = {
   id: "esp-bank",
   code: "ESP_BANK",
-  title: "ESP BANK",
+  title: "ESP Bank",
   titleKey: "root",
   parentId: null,
   route: "/esp-bank",
@@ -46,7 +46,7 @@ export const ESP_BANK_TREE: EspBankNode = {
     {
       id: "product",
       code: "ESP_PRODUCT",
-      title: "ESP PRODUCT",
+      title: "ESP Product",
       titleKey: "product",
       parentId: "esp-bank",
       route: "/esp-bank/product",
@@ -60,7 +60,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-all",
           code: "ESP_PRODUCT_ALL",
-          title: "ALL",
+          title: "All",
           titleKey: "all",
           parentId: "product",
           route: "/esp-bank/product/all",
@@ -75,7 +75,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-tower-internals",
           code: "ESP_PRODUCT_TOWER_INTERNALS",
-          title: "TOWER INTERNALS",
+          title: "Tower Internals",
           titleKey: "towerInternals",
           parentId: "product",
           route: "/esp-bank/product/tower-internals",
@@ -90,7 +90,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-reactor-internals",
           code: "ESP_PRODUCT_REACTOR_INTERNALS",
-          title: "REACTOR INTERNALS",
+          title: "Reactor Internals",
           titleKey: "reactorInternals",
           parentId: "product",
           route: "/esp-bank/product/reactor-internals",
@@ -105,7 +105,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-separator-internals",
           code: "ESP_PRODUCT_SEPARATOR_INTERNALS",
-          title: "SEPARATOR INTERNALS",
+          title: "Separator Internals",
           titleKey: "separatorInternals",
           parentId: "product",
           route: "/esp-bank/product/separator-internals",
@@ -120,7 +120,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-filtration-system",
           code: "ESP_PRODUCT_FILTRATION_SYSTEM",
-          title: "FILTRATION SYSTEM",
+          title: "Filtration System",
           titleKey: "filtrationSystem",
           parentId: "product",
           route: "/esp-bank/product/filtration-system",
@@ -135,7 +135,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-special-equipment",
           code: "ESP_PRODUCT_SPECIAL_EQUIPMENT",
-          title: "SPECIAL EQUIPMENT",
+          title: "Special Equipment",
           titleKey: "specialEquipment",
           parentId: "product",
           route: "/esp-bank/product/special-equipment",
@@ -150,7 +150,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-package",
           code: "ESP_PRODUCT_PACKAGE",
-          title: "PACKAGE",
+          title: "Package",
           titleKey: "package",
           parentId: "product",
           route: "/esp-bank/product/package",
@@ -165,7 +165,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "product-hardware",
           code: "ESP_PRODUCT_HARDWARE",
-          title: "HARDWARE",
+          title: "Hardware",
           titleKey: "hardware",
           parentId: "product",
           route: "/esp-bank/product/hardware",
@@ -184,7 +184,7 @@ export const ESP_BANK_TREE: EspBankNode = {
     {
       id: "equipment",
       code: "ESP_EQUIPMENT",
-      title: "ESP EQUIPMENT",
+      title: "ESP Equipment",
       titleKey: "equipment",
       parentId: "esp-bank",
       route: "/esp-bank/equipment",
@@ -198,7 +198,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "equipment-all",
           code: "ESP_EQUIPMENT_ALL",
-          title: "ALL",
+          title: "All",
           titleKey: "all",
           parentId: "equipment",
           route: "/esp-bank/equipment/all",
@@ -213,7 +213,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "equipment-factory-machine",
           code: "ESP_EQUIPMENT_FACTORY_MACHINE",
-          title: "FACTORY MACHINE",
+          title: "Factory Machine",
           titleKey: "factoryMachine",
           parentId: "equipment",
           route: "/esp-bank/equipment/factory-machine",
@@ -228,7 +228,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "equipment-factory-tools",
           code: "ESP_EQUIPMENT_FACTORY_TOOLS",
-          title: "FACTORY TOOLS",
+          title: "Factory Tools",
           titleKey: "factoryTools",
           parentId: "equipment",
           route: "/esp-bank/equipment/factory-tools",
@@ -247,10 +247,10 @@ export const ESP_BANK_TREE: EspBankNode = {
     {
       id: "warehouse",
       code: "ESP_WAREHOUSE",
-      title: "ESP WAREHOUSE",
+      title: "ESP Warehouse",
       titleKey: "warehouse",
       parentId: "esp-bank",
-      route: "/esp-bank/warehouse",
+      route: "/warehouse",
       type: "primary",
       order: 3,
       enabled: true,
@@ -261,7 +261,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "warehouse-all",
           code: "ESP_WAREHOUSE_ALL",
-          title: "ALL",
+          title: "All",
           titleKey: "all",
           parentId: "warehouse",
           route: "/esp-bank/warehouse/all",
@@ -276,7 +276,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "warehouse-raw-material-form",
           code: "ESP_WAREHOUSE_RAW_MATERIAL_FORM",
-          title: "RAW MATERIAL FORM",
+          title: "Raw Material Form",
           titleKey: "rawMaterialForm",
           parentId: "warehouse",
           route: "/esp-bank/warehouse/raw-material-form",
@@ -290,7 +290,7 @@ export const ESP_BANK_TREE: EspBankNode = {
             {
               id: "warehouse-raw-material-form-code",
               code: "ESP_WAREHOUSE_RAW_MATERIAL_FORM_CODE",
-              title: "RAW MATERIAL CODE",
+              title: "Raw Material Code",
               titleKey: "rawMaterialCode",
               parentId: "warehouse-raw-material-form",
               route: "/esp-bank/warehouse/raw-material-form/raw-material-code",
@@ -307,7 +307,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "warehouse-raw-material-grade",
           code: "ESP_WAREHOUSE_RAW_MATERIAL_GRADE",
-          title: "RAW MATERIAL GRADE",
+          title: "Raw Material Grade",
           titleKey: "rawMaterialGrade",
           parentId: "warehouse",
           route: "/esp-bank/warehouse/raw-material-grade",
@@ -321,7 +321,7 @@ export const ESP_BANK_TREE: EspBankNode = {
             {
               id: "warehouse-raw-material-grade-code",
               code: "ESP_WAREHOUSE_RAW_MATERIAL_GRADE_CODE",
-              title: "RAW MATERIAL CODE",
+              title: "Raw Material Code",
               titleKey: "rawMaterialCode",
               parentId: "warehouse-raw-material-grade",
               route: "/esp-bank/warehouse/raw-material-grade/raw-material-code",
@@ -342,7 +342,7 @@ export const ESP_BANK_TREE: EspBankNode = {
     {
       id: "customer",
       code: "ESP_CUSTOMER",
-      title: "ESP CUSTOMER",
+      title: "ESP Customer",
       titleKey: "customer",
       parentId: "esp-bank",
       route: "/esp-bank/customer",
@@ -356,7 +356,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-filters-heading",
           code: "ESP_CUSTOMER_FILTERS",
-          title: "FILTERS",
+          title: "Filters",
           titleKey: "filters",
           parentId: "customer",
           route: null,
@@ -371,7 +371,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-all",
           code: "ESP_CUSTOMER_ALL",
-          title: "ALL",
+          title: "All",
           titleKey: "all",
           parentId: "customer",
           route: "/esp-bank/customer/all",
@@ -386,7 +386,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-industry",
           code: "ESP_CUSTOMER_INDUSTRY",
-          title: "INDUSTRY",
+          title: "Industry",
           titleKey: "industry",
           parentId: "customer",
           route: "/esp-bank/customer/industry",
@@ -401,7 +401,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-holding",
           code: "ESP_CUSTOMER_HOLDING",
-          title: "HOLDING",
+          title: "Holding",
           titleKey: "holding",
           parentId: "customer",
           route: "/esp-bank/customer/holding",
@@ -416,7 +416,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-end-user",
           code: "ESP_CUSTOMER_END_USER",
-          title: "END USER",
+          title: "End User",
           titleKey: "endUser",
           parentId: "customer",
           route: "/esp-bank/customer/end-user",
@@ -431,7 +431,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-contractor",
           code: "ESP_CUSTOMER_CONTRACTOR",
-          title: "CONTRACTOR",
+          title: "Contractor",
           titleKey: "contractor",
           parentId: "customer",
           route: "/esp-bank/customer/contractor",
@@ -446,7 +446,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-manufacturer",
           code: "ESP_CUSTOMER_MANUFACTURER",
-          title: "MANUFACTURER",
+          title: "Manufacturer",
           titleKey: "manufacturer",
           parentId: "customer",
           route: "/esp-bank/customer/manufacturer",
@@ -461,7 +461,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-consultant",
           code: "ESP_CUSTOMER_CONSULTANT",
-          title: "CONSULTANT",
+          title: "Consultant",
           titleKey: "consultant",
           parentId: "customer",
           route: "/esp-bank/customer/consultant",
@@ -476,7 +476,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-commercial",
           code: "ESP_CUSTOMER_COMMERCIAL",
-          title: "COMMERCIAL",
+          title: "Commercial",
           titleKey: "commercial",
           parentId: "customer",
           route: "/esp-bank/customer/commercial",
@@ -491,7 +491,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "customer-others",
           code: "ESP_CUSTOMER_OTHERS",
-          title: "OTHERS",
+          title: "Others",
           titleKey: "others",
           parentId: "customer",
           route: "/esp-bank/customer/others",
@@ -506,79 +506,16 @@ export const ESP_BANK_TREE: EspBankNode = {
       ],
     },
 
-    // E. ESP PERSONNEL
-    {
-      id: "personnel",
-      code: "ESP_PERSONNEL",
-      title: "ESP PERSONNEL",
-      titleKey: "personnel",
-      parentId: "esp-bank",
-      route: "/esp-bank/personnel",
-      type: "primary",
-      order: 5,
-      enabled: true,
-      visible: true,
-      permissions: ["esp_bank.personnel.view"],
-      metadata: { color: "violet" },
-      children: [
-        {
-          id: "personnel-all",
-          code: "ESP_PERSONNEL_ALL",
-          title: "ALL",
-          titleKey: "all",
-          parentId: "personnel",
-          route: "/esp-bank/personnel/all",
-          type: "secondary",
-          order: 1,
-          enabled: true,
-          visible: true,
-          permissions: ["esp_bank.personnel.view"],
-          metadata: { color: "violet" },
-          children: [],
-        },
-        {
-          id: "personnel-office",
-          code: "ESP_PERSONNEL_OFFICE",
-          title: "OFFICE",
-          titleKey: "office",
-          parentId: "personnel",
-          route: "/esp-bank/personnel/office",
-          type: "secondary",
-          order: 2,
-          enabled: true,
-          visible: true,
-          permissions: ["esp_bank.personnel.view"],
-          metadata: { color: "violet" },
-          children: [],
-        },
-        {
-          id: "personnel-factory",
-          code: "ESP_PERSONNEL_FACTORY",
-          title: "FACTORY",
-          titleKey: "factory",
-          parentId: "personnel",
-          route: "/esp-bank/personnel/factory",
-          type: "secondary",
-          order: 3,
-          enabled: true,
-          visible: true,
-          permissions: ["esp_bank.personnel.view"],
-          metadata: { color: "violet" },
-          children: [],
-        },
-      ],
-    },
-
-    // F. ESP COOPERATIVE
+    // E. ESP COOPERATIVE
     {
       id: "cooperative",
       code: "ESP_COOPERATIVE",
-      title: "ESP COOPERATIVE",
+      title: "ESP Cooperative",
       titleKey: "cooperative",
       parentId: "esp-bank",
       route: "/esp-bank/cooperative",
       type: "primary",
-      order: 6,
+      order: 5,
       enabled: true,
       visible: true,
       permissions: ["esp_bank.cooperative.view"],
@@ -587,7 +524,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "cooperative-all",
           code: "ESP_COOPERATIVE_ALL",
-          title: "ALL",
+          title: "All",
           titleKey: "all",
           parentId: "cooperative",
           route: "/esp-bank/cooperative/all",
@@ -602,7 +539,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "cooperative-nano-palayeshi",
           code: "ESP_COOPERATIVE_NANO_PALAYESHI",
-          title: "NANO-PALAYESHI",
+          title: "Nano-Palayeshi",
           titleKey: "nanoPalayeshi",
           parentId: "cooperative",
           route: "/esp-bank/cooperative/nano-palayeshi",
@@ -617,7 +554,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "cooperative-sub-contractor",
           code: "ESP_COOPERATIVE_SUB_CONTRACTOR",
-          title: "SUB-CONTRACTOR",
+          title: "Sub-Contractor",
           titleKey: "subContractor",
           parentId: "cooperative",
           route: "/esp-bank/cooperative/sub-contractor",
@@ -632,7 +569,7 @@ export const ESP_BANK_TREE: EspBankNode = {
         {
           id: "cooperative-joint-venture",
           code: "ESP_COOPERATIVE_JOINT_VENTURE",
-          title: "JOINT VENTURE",
+          title: "Joint Venture",
           titleKey: "jointVenture",
           parentId: "cooperative",
           route: "/esp-bank/cooperative/joint-venture",
@@ -647,20 +584,71 @@ export const ESP_BANK_TREE: EspBankNode = {
       ],
     },
 
-    // G. ESP FORM (Standalone primary category, no children)
+    // F. ESP FORM
     {
       id: "form",
       code: "ESP_FORM",
-      title: "ESP FORM",
+      title: "ESP Form",
       titleKey: "form",
       parentId: "esp-bank",
-      route: "/esp-bank/form",
+      route: "/forms",
       type: "primary",
-      order: 7,
+      order: 6,
       enabled: true,
       visible: true,
       permissions: ["esp_bank.form.view"],
       metadata: { color: "teal" },
+      children: [],
+    },
+
+    // G. ESP ASSET
+    {
+      id: "asset",
+      code: "ESP_ASSET",
+      title: "ESP Asset",
+      titleKey: "asset",
+      parentId: "esp-bank",
+      route: "/assets",
+      type: "primary",
+      order: 7,
+      enabled: true,
+      visible: true,
+      permissions: ["esp_bank.view"],
+      metadata: { color: "cyan" },
+      children: [],
+    },
+
+    // H. ESP PHONEBOOK
+    {
+      id: "phonebook",
+      code: "ESP_PHONEBOOK",
+      title: "ESP Phonebook",
+      titleKey: "phonebook",
+      parentId: "esp-bank",
+      route: "/customers?tab=phonebook",
+      type: "primary",
+      order: 8,
+      enabled: true,
+      visible: true,
+      permissions: ["esp_bank.view"],
+      metadata: { color: "sky" },
+      children: [],
+    },
+
+    // I. ESP PERSONNEL
+    {
+      id: "personnel",
+      code: "ESP_PERSONNEL",
+      title: "ESP Personnel",
+      titleKey: "personnel",
+      parentId: "esp-bank",
+      route: "/directory",
+      type: "primary",
+      order: 9,
+      enabled: true,
+      visible: true,
+      permissions: ["esp_bank.personnel.view"],
+      metadata: { color: "sky" },
       children: [],
     },
   ],

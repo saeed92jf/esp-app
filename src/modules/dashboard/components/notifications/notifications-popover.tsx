@@ -15,7 +15,7 @@ import {
   CaretDown as ChevronDown,
   CaretLeft as ChevronLeft,
   Trash as Trash2,
-  Bell,
+  BellSimple as Bell,
 } from "@phosphor-icons/react";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -32,7 +32,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { HEADER_ICON_BUTTON_CLASS } from "@/lib/constants";
+import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -677,10 +677,9 @@ export function NotificationsPopover({
                   aria-label={t("tooltip")}
                 >
                   <Bell
-                    size={20}
-                    weight={open ? "fill" : "regular"}
+                    weight={open ? "fill" : "duotone"}
                     className={cn(
-                      "size-5 shrink-0",
+                      HEADER_ICON_CLASS,
                       iconClassName,
                       open && "!text-blue-600 dark:!text-blue-400"
                     )}

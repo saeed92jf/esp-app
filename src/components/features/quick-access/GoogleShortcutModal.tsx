@@ -63,7 +63,27 @@ export function GoogleShortcutModal({
   }, [isOpen, onClose]);
 
   const groups = useMemo(
-    () => NAVIGATION.filter((g) => g.id !== "settings" && g.items.length > 0),
+    () =>
+      NAVIGATION.filter((g) => g.id !== "settings" && (g.items.length > 0 || Boolean(g.href))).map(
+        (g) => ({
+          ...g,
+          items: g.href
+            ? [
+                {
+                  labelKey: g.labelKey,
+                  title: g.title,
+                  titleFa: g.titleFa,
+                  href: g.href,
+                  icon: g.icon,
+                  color: g.color,
+                  public: false,
+                  free: false,
+                },
+                ...g.items,
+              ]
+            : g.items,
+        })
+      ),
     []
   );
 

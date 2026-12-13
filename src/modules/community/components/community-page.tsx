@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -36,7 +36,7 @@ interface CategoryItem {
   labelKey: string;
   labelEn: string;
   labelFa: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone" }>;
 }
 
 const CATEGORIES: CategoryItem[] = [
@@ -806,7 +806,7 @@ export function CommunityPage() {
                     aria-label={label}
                   >
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
+                      <Icon weight="duotone"
                         className={cn(
                           "size-5 shrink-0 transition-colors duration-150",
                           isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

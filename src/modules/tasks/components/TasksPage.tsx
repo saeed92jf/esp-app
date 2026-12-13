@@ -1,4 +1,4 @@
-// src/modules/tasks/components/TasksPage.tsx
+﻿// src/modules/tasks/components/TasksPage.tsx
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
@@ -33,7 +33,7 @@ interface NavItem {
   id: TaskTab;
   labelFa: string;
   labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone" }>;
   href: string;
 }
 
@@ -264,7 +264,7 @@ export function TasksPage({
                   >
                     {/* Fixed 42px circle icon */}
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
+                      <Icon weight="duotone"
                         className={cn(
                           "size-5 shrink-0 transition-colors duration-150",
                           isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

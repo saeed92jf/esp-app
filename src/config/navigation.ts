@@ -19,6 +19,7 @@ import {
   Warehouse,
   Database,
   FileText,
+  Medal,
 } from "@phosphor-icons/react/dist/ssr";
 
 /**
@@ -318,6 +319,7 @@ export interface NavGroup {
   labelKey: string;
   title?: string;
   titleFa?: string;
+  href?: string;
   icon?: PhosphorIcon;
   /** Default color applied to items that don't specify their own color. */
   color?: NavColor;
@@ -329,24 +331,15 @@ export const NAVIGATION: NavGroup[] = [
   {
     id: "esp-bank",
     labelKey: "espBank",
-    title: "ESP BANK",
+    title: "ESP Bank",
     titleFa: "بانک اطلاعات",
+    href: "/esp-bank",
     icon: Database,
     color: "indigo",
     items: [
       {
-        labelKey: "espBankHome",
-        title: "ESP Bank Home",
-        titleFa: "صفحه اصلی بانک اطلاعات",
-        href: "/esp-bank",
-        icon: Database,
-        color: "indigo",
-        public: false,
-        free: false,
-      },
-      {
         labelKey: "espProduct",
-        title: "ESP PRODUCT",
+        title: "ESP Product",
         titleFa: "محصولات",
         href: "/esp-bank/product",
         icon: Cpu,
@@ -356,7 +349,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espEquipment",
-        title: "ESP EQUIPMENT",
+        title: "ESP Equipment",
         titleFa: "تجهیزات",
         href: "/esp-bank/equipment",
         icon: Gauge,
@@ -366,9 +359,9 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espWarehouse",
-        title: "ESP WAREHOUSE",
+        title: "ESP Warehouse",
         titleFa: "انبار",
-        href: "/esp-bank/warehouse",
+        href: "/warehouse",
         icon: Warehouse,
         color: "amber",
         public: false,
@@ -376,7 +369,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espCustomer",
-        title: "ESP CUSTOMER",
+        title: "ESP Customer",
         titleFa: "مشتریان",
         href: "/esp-bank/customer",
         icon: Buildings,
@@ -385,18 +378,8 @@ export const NAVIGATION: NavGroup[] = [
         free: false,
       },
       {
-        labelKey: "espPersonnel",
-        title: "ESP PERSONNEL",
-        titleFa: "پرسنل",
-        href: "/esp-bank/personnel",
-        icon: Users,
-        color: "violet",
-        public: false,
-        free: false,
-      },
-      {
         labelKey: "espCooperative",
-        title: "ESP COOPERATIVE",
+        title: "ESP Cooperative",
         titleFa: "همکاران و پیمانکاران",
         href: "/esp-bank/cooperative",
         icon: Factory,
@@ -406,7 +389,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espForm",
-        title: "ESP FORM",
+        title: "ESP Form",
         titleFa: "فرم‌های سازمانی",
         href: "/forms",
         icon: FileText,
@@ -421,16 +404,6 @@ export const NAVIGATION: NavGroup[] = [
         href: "/assets",
         icon: Gauge,
         color: "cyan",
-        public: true,
-        free: false,
-      },
-      {
-        labelKey: "espWarehouse",
-        title: "ESP Warehouse",
-        titleFa: "انبار",
-        href: "/warehouse",
-        icon: Warehouse,
-        color: "amber",
         public: true,
         free: false,
       },
@@ -457,17 +430,47 @@ export const NAVIGATION: NavGroup[] = [
     ],
   },
   {
+    id: "plant",
+    labelKey: "plant",
+    title: "Plant Info",
+    titleFa: "اطلاعات پلنت",
+    icon: Factory,
+    color: "emerald",
+    items: [
+      {
+        labelKey: "licensors",
+        title: "Licensors",
+        titleFa: "لایسنسورها",
+        href: "/customers?tab=licensors",
+        icon: Medal,
+        color: "amber",
+        public: false,
+        free: false,
+      },
+      {
+        labelKey: "plants",
+        title: "Industrial Plants",
+        titleFa: "پلنت‌های صنعتی",
+        href: "/customers?tab=plants",
+        icon: Factory,
+        color: "emerald",
+        public: false,
+        free: false,
+      },
+    ],
+  },
+  {
     id: "engineering",
     labelKey: "engineering",
     title: "ESP Engineering",
-    titleFa: "ESP Engineering",
+    titleFa: "مهندسی",
     icon: Cpu,
     color: "blue",
     items: [
       {
         labelKey: "ESP-Flow",
         title: "ESP Flow",
-        titleFa: "ESP Flow",
+        titleFa: "فلوچارت فرآیندها",
         href: "/ESP-Flow",
         icon: TreeStructure,
         color: "violet",
@@ -477,7 +480,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "datasheetAI",
         title: "ESP Datasheet",
-        titleFa: "ESP Datasheet",
+        titleFa: "دیتاشیت هوشمند",
         href: "/datasheet-ai",
         icon: FileMagnifyingGlass,
         color: "cyan",
@@ -487,7 +490,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "espCoding",
         title: "ESP Coding",
-        titleFa: "ESP Coding",
+        titleFa: "سیستم کدینگ",
         href: "/engineering/esp-coding",
         icon: TreeStructure,
         color: "emerald",
@@ -497,7 +500,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "espMaterial",
         title: "ESP Material",
-        titleFa: "ESP Material",
+        titleFa: "مهندسی متریال",
         href: "/engineering/esp-material",
         icon: Database,
         color: "teal",
@@ -510,14 +513,14 @@ export const NAVIGATION: NavGroup[] = [
     id: "Operations",
     labelKey: "Operations",
     title: "ESP Operations",
-    titleFa: "ESP Operations",
+    titleFa: "عملیات",
     icon: Kanban,
     color: "amber",
     items: [
       {
         labelKey: "projects",
         title: "ESP Projects",
-        titleFa: "ESP Projects",
+        titleFa: "پروژه‌ها",
         href: "/projects",
         icon: Kanban,
         color: "blue",
@@ -525,7 +528,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "tasks",
         title: "ESP Tasks",
-        titleFa: "ESP Tasks",
+        titleFa: "وظایف",
         href: "/tasks",
         icon: ListChecks,
         color: "sky",
@@ -535,15 +538,15 @@ export const NAVIGATION: NavGroup[] = [
   {
     id: "knowledge",
     labelKey: "knowledge",
-    title: "ESP Media",
-    titleFa: "ESP Media",
+    title: "Knowledge Hub",
+    titleFa: "رسانه و دانش",
     icon: BookOpenText,
     color: "emerald",
     items: [
       {
         labelKey: "dictionary",
-        title: "ESP Dictionary",
-        titleFa: "ESP Dictionary",
+        title: "Engineering Dictionary",
+        titleFa: "واژه‌نامه تخصصی",
         href: "/dictionary",
         icon: BookOpenText,
         color: "emerald",
@@ -552,8 +555,8 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "didYouKnow",
-        title: "ESP Insights",
-        titleFa: "ESP Insights",
+        title: "Technical Insights",
+        titleFa: "نکات و دانستنی‌ها",
         href: "/did-you-know",
         icon: Lightbulb,
         color: "amber",
@@ -562,8 +565,8 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "videos",
-        title: "ESP Videos",
-        titleFa: "ESP Videos",
+        title: "Tech Videos",
+        titleFa: "ویدئوها",
         href: "/aparat",
         icon: VideoCamera,
         color: "rose",
@@ -573,7 +576,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "projectGallery",
         title: "ESP Gallery",
-        titleFa: "گالری",
+        titleFa: "گالری پروژه‌ها",
         href: "/projects/gallery",
         icon: Images,
         color: "teal",
@@ -582,8 +585,8 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "community",
-        title: "ESP Community",
-        titleFa: "ESP Community",
+        title: "Community",
+        titleFa: "جامعه و گفتگو",
         href: "/community",
         icon: ChatCircleDots,
         color: "indigo",

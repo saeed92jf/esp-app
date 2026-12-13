@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Question as HelpCircle, BookOpen, Chat as MessageSquare, Headphones as HeadphonesIcon, VideoCamera as Video, Users, Bug, CaretDown as ChevronDown, X } from "@phosphor-icons/react";
+import { Lifebuoy as HelpCircle, BookOpen, Chat as MessageSquare, Headphones as HeadphonesIcon, VideoCamera as Video, Users, Bug, CaretDown as ChevronDown, X } from "@phosphor-icons/react";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -81,7 +81,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                   open && "!text-blue-600 dark:!text-blue-400"
                 )}
               >
-                <HelpCircle className={cn(iconClassName || HEADER_ICON_CLASS, open && "!text-blue-600 dark:!text-blue-400")} />
+                <HelpCircle weight="duotone" className={cn(iconClassName || HEADER_ICON_CLASS, open && "!text-blue-600 dark:!text-blue-400")} />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -123,7 +123,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                     : "opacity-0 scale-90 translate-y-2 pointer-events-none"
                 )}
               >
-                <HelpCircle className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
+                <HelpCircle weight="bold" className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
               </div>
               <span 
                 className={cn(

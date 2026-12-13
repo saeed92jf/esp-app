@@ -56,6 +56,8 @@ export interface InkGridProps {
   inkTextColor?: string
   /** Fill of the small icon chip. */
   chipColor?: string
+  /** Optional resting icon colour when chipColor is "transparent" (defaults to each item's ink colour). */
+  iconColor?: string
   /** Opacity the other cards fade to while one card is inked. 1 turns the fade off. */
   dim?: number
   /** Timing scale in ms for the bloom, drain, fades and text: 420 matches the original, larger is slower. */
@@ -419,6 +421,7 @@ export function InkGrid({
   textColor = "#4b4b51",
   inkTextColor = "#ffffff",
   chipColor = "#ffffff",
+  iconColor,
   dim = 0.46,
   duration = 420,
   font = FONT,
@@ -434,14 +437,17 @@ export function InkGrid({
   const inkRefs = React.useRef<(HTMLCanvasElement | null)[]>([])
   const titleRefs = React.useRef<(HTMLElement | null)[]>([])
   const descRefs = React.useRef<(HTMLElement | null)[]>([])
+  const iconRefs = React.useRef<(HTMLElement | null)[]>([])
+  const actionRefs = React.useRef<(HTMLElement | null)[]>([])
   const anims = React.useRef<CardAnim[]>([])
   const [cols, setCols] = React.useState(Math.max(1, Math.min(columns, items.length)))
   const [cw, setCw] = React.useState(cardWidth)
   const live = React.useRef({ current: null as number | null, req: null as number | null, inside: false, user: false, onScreen: true, hidden: false, reduced: false, raf: 0 })
   const controlled = activeIndex !== undefined
   const pendingPt = React.useRef<{ x: number; y: number } | null>(null)
-  const propsRef = React.useRef({ dim, duration, titleColor, textColor, inkTextColor, onActiveChange })
-  propsRef.current = { dim, duration, titleColor, textColor, inkTextColor, onActiveChange }
+  const itemColors = items.map((it) => it.color)
+  const propsRef = React.useRef({ dim, duration, titleColor, textColor, inkTextColor, chipColor, iconColor, itemColors, onActiveChange })
+  propsRef.current = { dim, duration, titleColor, textColor, inkTextColor, chipColor, iconColor, itemColors, onActiveChange }
 
   while (anims.current.length < items.length)
     anims.current.push({ active: false, cx: 0, cy: 0, rr: 0, far: 0, t0: -1e9, tone0: 0, tone: 0, quick: false, op0: 1, op1: 1, opT0: -1e9, opDur: 1, op: 1 })
@@ -482,7 +488,7 @@ export function InkGrid({
     const L = live.current
     L.raf = 0
     const now = performance.now()
-    const { duration: dur, titleColor, textColor, inkTextColor } = propsRef.current
+    const { duration: dur, titleColor, textColor, inkTextColor, chipColor: cc, iconColor: icCol, itemColors } = propsRef.current
     let moving = false
     anims.current.forEach((a, k) => {
       const cv = inkRefs.current[k]
@@ -498,9 +504,14 @@ export function InkGrid({
       const tone = toneAt(a, now, dur, L.reduced)
       if (tone !== (a.active ? 1 : 0)) moving = true
       a.tone = tone
-      const tEl = titleRefs.current[k], dEl = descRefs.current[k]
+      const tEl = titleRefs.current[k], dEl = descRefs.current[k], icEl = iconRefs.current[k], acEl = actionRefs.current[k]
       if (tEl) tEl.style.color = tone <= 0 ? titleColor : tone >= 1 ? inkTextColor : mixRgba(titleColor, 1, inkTextColor, 1, tone)
       if (dEl) dEl.style.color = tone <= 0 ? textColor : mixRgba(textColor, 1, inkTextColor, 0.80, tone)
+      if (cc === "transparent") {
+        const baseColor = icCol ?? itemColors[k] ?? titleColor
+        if (icEl) icEl.style.color = tone <= 0 ? baseColor : tone >= 1 ? inkTextColor : mixRgba(baseColor, 1, inkTextColor, 1, tone)
+        if (acEl) acEl.style.color = tone <= 0 ? titleColor : tone >= 1 ? inkTextColor : mixRgba(titleColor, 1, inkTextColor, 1, tone)
+      }
       const ot = L.reduced ? 1 : (now - a.opT0) / a.opDur
       a.op = a.op0 + (a.op1 - a.op0) * expoOut(ot)
       if (ot < 1) moving = true
@@ -806,22 +817,29 @@ export function InkGrid({
               >
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <span
+                    ref={(el) => {
+                      iconRefs.current[i] = el
+                    }}
                     style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 10,
+                      width: chipColor === "transparent" ? "auto" : 36,
+                      height: chipColor === "transparent" ? "auto" : 36,
+                      borderRadius: chipColor === "transparent" ? 0 : 10,
                       background: chipColor,
-                      color: it.color,
+                      color: chipColor === "transparent" ? (iconColor ?? it.color) : it.color,
                       display: 'grid',
                       placeItems: "center",
                       flex: "none",
-                      boxShadow: "0 1px 2px rgba(10, 10, 20, 0.06), 0 2px 8px rgba(10, 10, 20, 0.05)",
+                      boxShadow: chipColor === "transparent" ? "none" : "0 1px 2px rgba(10, 10, 20, 0.06), 0 2px 8px rgba(10, 10, 20, 0.05)",
                     }}
                   >
                     {icon}
                   </span>
                   {it.action ? (
                     <span
+                      ref={(el) => {
+                        actionRefs.current[i] = el
+                      }}
+                      style={{ color: chipColor === "transparent" ? titleColor : undefined }}
                       onClick={(e) => e.stopPropagation()}
                       onPointerDown={(e) => e.stopPropagation()}
                     >

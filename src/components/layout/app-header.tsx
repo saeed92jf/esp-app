@@ -168,8 +168,22 @@ export function AppHeader({
 
   let displayTag: React.ReactNode = tag;
   if (displayTag === undefined && pathname && pathname !== "/") {
-    if (pathname === "/esp-bank" || pathname.startsWith("/esp-bank/")) {
-      displayTag = isFa ? "بانک اطلاعات" : "ESP BANK";
+    if (pathname === "/esp-bank/customer" || pathname.startsWith("/esp-bank/customer/")) {
+      displayTag = isFa ? "مشتریان" : "ESP Customer";
+    } else if (pathname === "/esp-bank/product" || pathname.startsWith("/esp-bank/product/")) {
+      displayTag = isFa ? "محصولات" : "ESP Product";
+    } else if (pathname === "/esp-bank/equipment" || pathname.startsWith("/esp-bank/equipment/")) {
+      displayTag = isFa ? "تجهیزات" : "ESP Equipment";
+    } else if (pathname === "/esp-bank/warehouse" || pathname.startsWith("/esp-bank/warehouse/")) {
+      displayTag = isFa ? "انبار" : "ESP Warehouse";
+    } else if (pathname === "/esp-bank/cooperative" || pathname.startsWith("/esp-bank/cooperative/")) {
+      displayTag = isFa ? "همکاران و پیمانکاران" : "ESP Cooperative";
+    } else if (pathname === "/guidelines" || pathname.startsWith("/guidelines/")) {
+      displayTag = isFa ? "دستورالعمل‌ها" : "Guidelines";
+    } else if (pathname === "/tenders" || pathname.startsWith("/tenders/")) {
+      displayTag = isFa ? "مناقصات" : "ESP Tender";
+    } else if (pathname === "/esp-bank" || pathname.startsWith("/esp-bank/")) {
+      displayTag = isFa ? "بانک اطلاعات" : "ESP Bank";
     }
   }
   if (typeof displayTag === "string") {
@@ -195,7 +209,7 @@ export function AppHeader({
       } else if (tHeader.has(`tags.${strippedKey}`)) {
         displayTag = tHeader(`tags.${strippedKey}`);
       } else {
-        displayTag = tag;
+        displayTag = rawTag;
       }
       if (typeof displayTag === "string") {
         displayTag = displayTag.toUpperCase();
@@ -266,10 +280,11 @@ export function AppHeader({
         </Link>
 
         {/* Centralized Page Tag: Breadcrumb Arrow > and Tag Name (Responsive auto-shrinking with ellipsis & hidden on narrow mobile) */}
-        {tag && (
+        {displayTag && (
           <div className="hidden xs:inline-flex items-center gap-1 sm:gap-1.5 min-w-0 flex-shrink select-none ms-1.5 sm:ms-2.5 self-center overflow-hidden">
             <ChevronRight
-              className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0 stroke-[2.2]"
+              weight="bold"
+              className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0"
               aria-hidden="true"
             />
             <span
@@ -286,7 +301,8 @@ export function AppHeader({
             {subTag && (
               <>
                 <ChevronRight
-                  className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0 stroke-[2.2]"
+                  weight="bold"
+                  className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0"
                   aria-hidden="true"
                 />
                 <span
@@ -323,7 +339,7 @@ export function AppHeader({
             {showNotifications && (
               <NotificationsPopover
                 triggerClassName={HEADER_ICON_BUTTON_CLASS}
-                iconClassName="size-5 shrink-0"
+                iconClassName={HEADER_ICON_CLASS}
               />
             )}
             <AppsPopover

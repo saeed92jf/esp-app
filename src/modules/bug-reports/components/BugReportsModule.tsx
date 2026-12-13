@@ -1,4 +1,4 @@
-// src/modules/bug-reports/components/BugReportsModule.tsx
+﻿// src/modules/bug-reports/components/BugReportsModule.tsx
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
@@ -320,7 +320,7 @@ export function BugReportsModule({
                     >
                       {/* Fixed 42px circle icon aligned with header button */}
                       <div className="size-[42px] shrink-0 flex items-center justify-center">
-                        <Icon
+                        <Icon weight="duotone"
                           className={cn(
                             "size-5 shrink-0 transition-colors duration-150",
                             isActive
@@ -379,7 +379,7 @@ export function BugReportsModule({
                       aria-label={isRtl ? "بازگشت به داشبورد" : "Dashboard"}
                     >
                       <div className="size-[42px] shrink-0 flex items-center justify-center">
-                        <Home className="size-5 shrink-0 text-foreground/60 group-hover:text-foreground transition-colors duration-150" />
+                        <Home weight="duotone" className="size-5 shrink-0 text-foreground/60 group-hover:text-foreground transition-colors duration-150" />
                       </div>
                       <span
                         className={cn(

@@ -1,4 +1,4 @@
-// src/modules/warehouse/components/WarehouseModuleShell.tsx
+﻿// src/modules/warehouse/components/WarehouseModuleShell.tsx
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -207,7 +207,7 @@ export function WarehouseModuleShell({ initialTab }: WarehouseModuleShellProps =
                   >
                     {/* Fixed 42px circle icon - 100% fixed position, aligned with header button */}
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
+                      <Icon weight="duotone"
                         className={cn(
                           "size-5 shrink-0 transition-colors duration-150",
                           isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

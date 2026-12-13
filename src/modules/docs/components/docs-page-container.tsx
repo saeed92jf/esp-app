@@ -72,14 +72,9 @@ export function DocsPageContainer() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
-      {/* App Header with docs badge */}
+      {/* App Header */}
       <AppHeader
-        tag={
-          <span className="inline-flex items-center gap-1.5 font-medium text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
-            <BookOpen className="size-3.5" />
-            <span>{t("docsTag")}</span>
-          </span>
-        }
+        tag="ESP Docs"
         onToggleMenu={() => setMobileSidebarOpen(!mobileSidebarOpen)}
         isMenuOpen={mobileSidebarOpen}
         showMenuButton={true}

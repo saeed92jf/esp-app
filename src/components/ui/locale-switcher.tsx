@@ -43,7 +43,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           disabled={isPending}
           aria-label="Toggle Language"
         >
-          <div className="relative flex items-center justify-center w-full h-full font-bold text-[13px] font-sans tracking-widest pointer-events-none">
+          <div className="relative flex items-center justify-center w-full h-full font-bold text-[13.5px] sm:text-[14px] font-sans tracking-widest pointer-events-none">
             <span>{shortNormal}</span>
           </div>
         </button>

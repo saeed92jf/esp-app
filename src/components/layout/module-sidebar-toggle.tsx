@@ -19,6 +19,30 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_SKELETON_DELAY_MS = 220;
+const moduleSidebarMemory = new Map<string, boolean>();
+
+/**
+ * Preserves module sidebar open/collapsed state across Next.js sub-route
+ * remounts without causing SSR hydration mismatches.
+ */
+export function useModuleSidebarState(navKey: string, defaultOpen = false) {
+  const [sidebarOpen, setSidebarOpenState] = useState<boolean>(
+    () => moduleSidebarMemory.get(navKey) ?? defaultOpen
+  );
+
+  const setSidebarOpen = useCallback(
+    (value: React.SetStateAction<boolean>) => {
+      setSidebarOpenState((prev) => {
+        const next = typeof value === "function" ? value(prev) : value;
+        moduleSidebarMemory.set(navKey, next);
+        return next;
+      });
+    },
+    [navKey]
+  );
+
+  return [sidebarOpen, setSidebarOpen] as const;
+}
 
 /**
  * Coordinates instant optimistic sidebar selection at t=0ms and delays skeleton
@@ -295,7 +319,10 @@ export interface ModuleSidebarItem<T extends string = string> {
   id: T;
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{
+    className?: string;
+    weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
+  }>;
 }
 
 export interface ModuleSidebarProps<T extends string = string> {
@@ -376,6 +403,7 @@ export function ModuleSidebar<T extends string = string>({
                 >
                   <div className="size-[42px] shrink-0 flex items-center justify-center">
                     <Icon
+                      weight="duotone"
                       className={cn(
                         "size-5 shrink-0 transition-colors duration-150",
                         isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

@@ -1,4 +1,4 @@
-// src/modules/customers/components/CustomersPageContainer.tsx
+﻿// src/modules/customers/components/CustomersPageContainer.tsx
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import {
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
   useModuleRouteTransition,
+  useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ interface NavItem {
   id: CustomerTab;
   labelFa: string;
   labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone" }>;
   href: string;
 }
 
@@ -66,7 +67,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     return "directory";
   }, [initialTab, isNewRoute, tabQuery]);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", false);
 
   const isCreateAction = activeTab === "create" || actionQuery === "new";
   const resolvedNavKey = isCreateAction ? "create" : activeTab;
@@ -217,7 +218,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
                   >
                     {/* Fixed 42px circle icon */}
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
+                      <Icon weight="duotone"
                         className={cn(
                           "size-5 shrink-0 transition-colors duration-150",
                           isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
