@@ -506,9 +506,8 @@ export function InkGrid({
       if (dEl) dEl.style.color = tone <= 0 ? textColor : mixRgba(textColor, 1, inkTextColor, 0.80, tone)
       if (cc === "transparent") {
         const baseColor = itemColors[k] ?? titleColor
-        const nextIconColor = tone <= 0 ? baseColor : tone >= 1 ? inkTextColor : mixRgba(baseColor, 1, inkTextColor, 1, tone)
-        if (icEl) icEl.style.color = nextIconColor
-        if (acEl) acEl.style.color = nextIconColor
+        if (icEl) icEl.style.color = tone <= 0 ? baseColor : tone >= 1 ? inkTextColor : mixRgba(baseColor, 1, inkTextColor, 1, tone)
+        if (acEl) acEl.style.color = tone <= 0 ? titleColor : tone >= 1 ? inkTextColor : mixRgba(titleColor, 1, inkTextColor, 1, tone)
       }
       const ot = L.reduced ? 1 : (now - a.opT0) / a.opDur
       a.op = a.op0 + (a.op1 - a.op0) * expoOut(ot)
@@ -837,7 +836,7 @@ export function InkGrid({
                       ref={(el) => {
                         actionRefs.current[i] = el
                       }}
-                      style={{ color: chipColor === "transparent" ? it.color : undefined }}
+                      style={{ color: chipColor === "transparent" ? titleColor : undefined }}
                       onClick={(e) => e.stopPropagation()}
                       onPointerDown={(e) => e.stopPropagation()}
                     >

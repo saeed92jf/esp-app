@@ -42,12 +42,15 @@ function PopupSubmenuList({
 
   return (
     <ul className="space-y-1">
-      {nodes.map((child) => {
+      {nodes.map((child, idx) => {
+        const delayMs = Math.min(idx, 12) * 32;
+
         if (child.type === "group_heading") {
           return (
             <li
               key={child.id}
-              className="px-2 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground select-none"
+              style={{ animationDelay: `${delayMs}ms` }}
+              className="esp-bank-item-in px-2 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground select-none"
             >
               {t(child.titleKey)}
             </li>
@@ -57,7 +60,11 @@ function PopupSubmenuList({
         if (!child.route) return null;
 
         return (
-          <li key={child.id}>
+          <li
+            key={child.id}
+            style={{ animationDelay: `${delayMs}ms` }}
+            className="esp-bank-item-in"
+          >
             <Link
               href={child.route}
               onClick={onNavigate}
@@ -69,9 +76,13 @@ function PopupSubmenuList({
 
             {child.children.length > 0 && (
               <ul className="mt-1 ms-3 space-y-0.5 border-s border-dashed border-border ps-2">
-                {child.children.map((grandChild) =>
+                {child.children.map((grandChild, gIdx) =>
                   grandChild.route ? (
-                    <li key={grandChild.id}>
+                    <li
+                      key={grandChild.id}
+                      style={{ animationDelay: `${Math.min(idx + gIdx + 1, 14) * 32}ms` }}
+                      className="esp-bank-item-in"
+                    >
                       <Link
                         href={grandChild.route}
                         onClick={onNavigate}
@@ -133,7 +144,7 @@ function CardMenuPopover({
           aria-label={`${t(`nodes.${node.titleKey}`)} menu`}
           onClick={(e) => e.stopPropagation()}
         >
-          <Icon name="Menu" size={22} weight="duotone" />
+          <Icon name="Menu" size={22} weight="bold" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -142,7 +153,7 @@ function CardMenuPopover({
         side={isRtl ? "left" : "right"}
         sideOffset={isRtl ? 27 : 24}
         collisionPadding={16}
-        className="w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-xl backdrop-blur-md"
+        className="esp-bank-popover w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-xl backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Menu Header */}
@@ -215,7 +226,7 @@ export function EspBankDiagram() {
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={30} weight="duotone" />,
+          icon: <Icon name={cfg.icon} size={42} weight="duotone" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
           action: hasChildren ? (
@@ -278,6 +289,40 @@ export function EspBankDiagram() {
           }}
         />
       </div>
+      <style>{`
+        @keyframes espBankPopoverIn {
+          from {
+            opacity: 0;
+            transform: scale(0.94) translateY(-4px);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+          }
+        }
+        @keyframes espBankItemFadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .esp-bank-popover[data-state="open"] {
+          animation: espBankPopoverIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .esp-bank-item-in {
+          animation: espBankItemFadeUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .esp-bank-popover[data-state="open"],
+          .esp-bank-item-in {
+            animation: none !important;
+          }
+        }
+      `}</style>
     </main>
   );
 }
