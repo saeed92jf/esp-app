@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X, Link as LinkIcon, Compass } from "@phosphor-icons/react";
+import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X, ArrowSquareOut, Compass } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -244,7 +244,7 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                                       pathname === group.href && "bg-primary/12 text-primary"
                                     )}
                                   >
-                                    <LinkIcon weight="duotone" className="size-4.5" />
+                                    <ArrowSquareOut weight="duotone" className="size-4.5 rtl:-scale-x-100" />
                                   </Link>
                                 </TooltipTrigger>
                                 <TooltipContent side={locale === "fa" ? "left" : "right"} sideOffset={6} className="text-xs font-medium">
