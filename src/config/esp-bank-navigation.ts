@@ -247,10 +247,10 @@ export const ESP_BANK_TREE: EspBankNode = {
     {
       id: "warehouse",
       code: "ESP_WAREHOUSE",
-      title: "ESP WAREHOUSE",
+      title: "ESP Warehouse",
       titleKey: "warehouse",
       parentId: "esp-bank",
-      route: "/esp-bank/warehouse",
+      route: "/warehouse",
       type: "primary",
       order: 3,
       enabled: true,
@@ -618,24 +618,7 @@ export const ESP_BANK_TREE: EspBankNode = {
       children: [],
     },
 
-    // H. ESP FACTORY WAREHOUSE
-    {
-      id: "factoryWarehouse",
-      code: "ESP_FACTORY_WAREHOUSE",
-      title: "ESP Warehouse",
-      titleKey: "factoryWarehouse",
-      parentId: "esp-bank",
-      route: "/warehouse",
-      type: "primary",
-      order: 8,
-      enabled: true,
-      visible: true,
-      permissions: ["esp_bank.view"],
-      metadata: { color: "amber" },
-      children: [],
-    },
-
-    // I. ESP PHONEBOOK
+    // H. ESP PHONEBOOK
     {
       id: "phonebook",
       code: "ESP_PHONEBOOK",
@@ -644,7 +627,7 @@ export const ESP_BANK_TREE: EspBankNode = {
       parentId: "esp-bank",
       route: "/customers?tab=phonebook",
       type: "primary",
-      order: 9,
+      order: 8,
       enabled: true,
       visible: true,
       permissions: ["esp_bank.view"],
@@ -652,7 +635,7 @@ export const ESP_BANK_TREE: EspBankNode = {
       children: [],
     },
 
-    // J. ESP PERSONNEL
+    // I. ESP PERSONNEL
     {
       id: "personnel",
       code: "ESP_PERSONNEL",
@@ -661,7 +644,7 @@ export const ESP_BANK_TREE: EspBankNode = {
       parentId: "esp-bank",
       route: "/directory",
       type: "primary",
-      order: 10,
+      order: 9,
       enabled: true,
       visible: true,
       permissions: ["esp_bank.personnel.view"],

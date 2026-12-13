@@ -29,7 +29,6 @@ const PRIMARY_CONFIG: Record<
   cooperative: { color: "#e11d48", icon: "Machinery" },
   form: { color: "#0d9488", icon: "Documents" },
   asset: { color: "#0891b2", icon: "Gauge" },
-  factoryWarehouse: { color: "#d97706", icon: "Warehouse" },
   phonebook: { color: "#0284c7", icon: "Directory" },
   personnel: { color: "#0284c7", icon: "Users" },
 };
