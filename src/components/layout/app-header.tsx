@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { CaretRight as ChevronRight } from "@phosphor-icons/react";
+import { HeaderChevronRightIcon as ChevronRight } from "@/components/ui/icons";
 import { Link, usePathname } from "@/i18n/navigation";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { cn } from "@/lib/utils";

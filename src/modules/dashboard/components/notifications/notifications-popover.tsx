@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
+import { HeaderBellIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -676,7 +677,7 @@ export function NotificationsPopover({
                   )}
                   aria-label={t("tooltip")}
                 >
-                  <Bell
+                  <HeaderBellIcon
                     weight={open ? "fill" : "bold"}
                     className={cn(
                       HEADER_ICON_CLASS,

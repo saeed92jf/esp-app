@@ -5,7 +5,8 @@ import { useLocale } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { DotsSix as Grip, PencilSimple as Pencil, Lock, ArrowsOutCardinal as Move, X } from "@phosphor-icons/react";
+import { PencilSimple as Pencil, Lock, ArrowsOutCardinal as Move, X } from "@phosphor-icons/react";
+import { HeaderAppsIcon } from "@/components/ui/icons";
 import { NAVIGATION, NAV_COLOR_MAP, resolveNavIconGradient, type NavColor } from "@/config/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
@@ -121,7 +122,7 @@ export function AppsPopover({ triggerClassName, iconClassName }: { triggerClassN
                 size="icon"
                 className={cn("hidden sm:inline-flex", triggerClassName || HEADER_ICON_BUTTON_CLASS)}
               >
-                <Grip weight="bold" className={cn(iconClassName || HEADER_ICON_CLASS)} />
+                <HeaderAppsIcon className={cn(iconClassName || HEADER_ICON_CLASS)} />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
@@ -162,7 +163,7 @@ export function AppsPopover({ triggerClassName, iconClassName }: { triggerClassN
                     : "opacity-0 scale-90 translate-y-2 pointer-events-none"
                 )}
               >
-                <Grip className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
+                <HeaderAppsIcon className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
               </div>
               <span
                 className={cn(
