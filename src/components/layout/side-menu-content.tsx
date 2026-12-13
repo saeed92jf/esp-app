@@ -221,7 +221,8 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                           {GroupIcon && (
                             <AppIcon
                               icon={GroupIcon}
-                              className="size-5 shrink-0 text-zinc-700 dark:text-zinc-400 group-hover:text-foreground transition-colors"
+                              weight="duotone"
+                              className="size-5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-100 transition-colors"
                             />
                           )}
                           <span className="truncate">{group.title || tSections(group.labelKey)}</span>
@@ -239,11 +240,11 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                                     }}
                                     aria-label={locale === "fa" ? "صفحه اصلی بانک اطلاعات" : "ESP Bank Home"}
                                     className={cn(
-                                      "pointer-events-auto -my-1 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
+                                      "pointer-events-auto -my-1 flex size-7 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 transition-colors hover:bg-foreground/[0.08] hover:text-slate-800 dark:hover:text-slate-100",
                                       pathname === group.href && "bg-primary/12 text-primary"
                                     )}
                                   >
-                                    <House weight="bold" className="size-4" />
+                                    <House weight="duotone" className="size-4.5" />
                                   </Link>
                                 </TooltipTrigger>
                                 <TooltipContent side={locale === "fa" ? "left" : "right"} sideOffset={6} className="text-xs font-medium">
@@ -299,11 +300,12 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                                     {ItemIcon && (
                                       <AppIcon
                                         icon={ItemIcon}
+                                        weight="duotone"
                                         className={cn(
                                           "size-4.5 shrink-0 transition-colors",
                                           isActive
                                             ? "text-primary"
-                                            : "text-zinc-600 dark:text-zinc-400 group-hover:text-foreground"
+                                            : "text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-100"
                                         )}
                                       />
                                     )}
@@ -332,7 +334,7 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
             onClick={handleLinkClick}
             className="relative flex items-center justify-start gap-4 px-6 py-4 text-sm font-semibold w-full text-foreground/90 outline-none"
           >
-            <LayoutDashboard className="relative z-10 size-5 text-foreground/90" />
+            <LayoutDashboard weight="duotone" className="relative z-10 size-5 text-slate-500 dark:text-slate-400" />
             <span className="relative z-10">{tMenu("dashboardLink")}</span>
           </Link>
         </div>

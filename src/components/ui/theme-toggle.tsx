@@ -42,7 +42,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         >
           <div className="relative flex items-center justify-center w-full h-full pointer-events-none">
             <Sun
-              weight="bold"
+              weight="duotone"
               className={cn(
                 "absolute transition-all duration-300 ease-out",
                 HEADER_ICON_CLASS,
@@ -52,7 +52,7 @@ export function ThemeToggle({ className }: { className?: string }) {
               )}
             />
             <Moon
-              weight="bold"
+              weight="duotone"
               className={cn(
                 "absolute transition-all duration-300 ease-out",
                 HEADER_ICON_CLASS,

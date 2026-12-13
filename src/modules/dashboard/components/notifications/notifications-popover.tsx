@@ -677,7 +677,7 @@ export function NotificationsPopover({
                   aria-label={t("tooltip")}
                 >
                   <Bell
-                    weight={open ? "fill" : "bold"}
+                    weight={open ? "fill" : "duotone"}
                     className={cn(
                       HEADER_ICON_CLASS,
                       iconClassName,
