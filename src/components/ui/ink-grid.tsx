@@ -56,6 +56,8 @@ export interface InkGridProps {
   inkTextColor?: string
   /** Fill of the small icon chip. */
   chipColor?: string
+  /** Optional resting icon colour when chipColor is "transparent" (defaults to each item's ink colour). */
+  iconColor?: string
   /** Opacity the other cards fade to while one card is inked. 1 turns the fade off. */
   dim?: number
   /** Timing scale in ms for the bloom, drain, fades and text: 420 matches the original, larger is slower. */
@@ -419,6 +421,7 @@ export function InkGrid({
   textColor = "#4b4b51",
   inkTextColor = "#ffffff",
   chipColor = "#ffffff",
+  iconColor,
   dim = 0.46,
   duration = 420,
   font = FONT,
@@ -443,8 +446,8 @@ export function InkGrid({
   const controlled = activeIndex !== undefined
   const pendingPt = React.useRef<{ x: number; y: number } | null>(null)
   const itemColors = items.map((it) => it.color)
-  const propsRef = React.useRef({ dim, duration, titleColor, textColor, inkTextColor, chipColor, itemColors, onActiveChange })
-  propsRef.current = { dim, duration, titleColor, textColor, inkTextColor, chipColor, itemColors, onActiveChange }
+  const propsRef = React.useRef({ dim, duration, titleColor, textColor, inkTextColor, chipColor, iconColor, itemColors, onActiveChange })
+  propsRef.current = { dim, duration, titleColor, textColor, inkTextColor, chipColor, iconColor, itemColors, onActiveChange }
 
   while (anims.current.length < items.length)
     anims.current.push({ active: false, cx: 0, cy: 0, rr: 0, far: 0, t0: -1e9, tone0: 0, tone: 0, quick: false, op0: 1, op1: 1, opT0: -1e9, opDur: 1, op: 1 })
@@ -485,7 +488,7 @@ export function InkGrid({
     const L = live.current
     L.raf = 0
     const now = performance.now()
-    const { duration: dur, titleColor, textColor, inkTextColor, chipColor: cc, itemColors } = propsRef.current
+    const { duration: dur, titleColor, textColor, inkTextColor, chipColor: cc, iconColor: icCol, itemColors } = propsRef.current
     let moving = false
     anims.current.forEach((a, k) => {
       const cv = inkRefs.current[k]
@@ -505,7 +508,7 @@ export function InkGrid({
       if (tEl) tEl.style.color = tone <= 0 ? titleColor : tone >= 1 ? inkTextColor : mixRgba(titleColor, 1, inkTextColor, 1, tone)
       if (dEl) dEl.style.color = tone <= 0 ? textColor : mixRgba(textColor, 1, inkTextColor, 0.80, tone)
       if (cc === "transparent") {
-        const baseColor = itemColors[k] ?? titleColor
+        const baseColor = icCol ?? itemColors[k] ?? titleColor
         if (icEl) icEl.style.color = tone <= 0 ? baseColor : tone >= 1 ? inkTextColor : mixRgba(baseColor, 1, inkTextColor, 1, tone)
         if (acEl) acEl.style.color = tone <= 0 ? titleColor : tone >= 1 ? inkTextColor : mixRgba(titleColor, 1, inkTextColor, 1, tone)
       }
@@ -822,7 +825,7 @@ export function InkGrid({
                       height: chipColor === "transparent" ? "auto" : 36,
                       borderRadius: chipColor === "transparent" ? 0 : 10,
                       background: chipColor,
-                      color: it.color,
+                      color: chipColor === "transparent" ? (iconColor ?? it.color) : it.color,
                       display: 'grid',
                       placeItems: "center",
                       flex: "none",

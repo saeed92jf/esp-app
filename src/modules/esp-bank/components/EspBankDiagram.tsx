@@ -226,7 +226,7 @@ export function EspBankDiagram() {
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={42} weight="duotone" />,
+          icon: <Icon name={cfg.icon} size={42} weight="fill" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
           action: hasChildren ? (
@@ -278,7 +278,9 @@ export function EspBankDiagram() {
           textColor={isDark ? "#a1a1aa" : "#4b4b51"}
           inkTextColor="#ffffff"
           chipColor="transparent"
+          iconColor={isDark ? "#94a3b8" : "#64748b"}
           font="inherit"
+          className="esp-bank-grid"
           activeIndex={openMenuIndex !== null ? openMenuIndex : hoveredIndex}
           onActiveChange={setHoveredIndex}
           onSelect={(index) => {
@@ -310,6 +312,27 @@ export function EspBankDiagram() {
             transform: translateY(0);
           }
         }
+        @keyframes espBankCardIn {
+          from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        .esp-bank-grid .lsink-card {
+          animation: espBankCardIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .esp-bank-grid .lsink-card:nth-child(1) { animation-delay: 20ms; }
+        .esp-bank-grid .lsink-card:nth-child(2) { animation-delay: 65ms; }
+        .esp-bank-grid .lsink-card:nth-child(3) { animation-delay: 110ms; }
+        .esp-bank-grid .lsink-card:nth-child(4) { animation-delay: 155ms; }
+        .esp-bank-grid .lsink-card:nth-child(5) { animation-delay: 200ms; }
+        .esp-bank-grid .lsink-card:nth-child(6) { animation-delay: 245ms; }
+        .esp-bank-grid .lsink-card:nth-child(7) { animation-delay: 290ms; }
+        .esp-bank-grid .lsink-card:nth-child(8) { animation-delay: 335ms; }
         .esp-bank-popover[data-state="open"] {
           animation: espBankPopoverIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }
@@ -317,6 +340,7 @@ export function EspBankDiagram() {
           animation: espBankItemFadeUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         @media (prefers-reduced-motion: reduce) {
+          .esp-bank-grid .lsink-card,
           .esp-bank-popover[data-state="open"],
           .esp-bank-item-in {
             animation: none !important;
