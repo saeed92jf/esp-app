@@ -33,6 +33,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/dictionary',
   '/directory',
   '/forms',
+  '/guidelines',
   '/bug-reports',
 ];
 

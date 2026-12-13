@@ -264,7 +264,7 @@ export function HomeClient() {
                         },
                         {
                           id: "guidelines",
-                          href: "/docs",
+                          href: "/guidelines",
                           titleEn: "Guidelines",
                           titleFa: "دستورالعمل‌ها",
                           subtitleEn: "Standards",
