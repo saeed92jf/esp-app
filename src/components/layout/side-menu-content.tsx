@@ -12,6 +12,12 @@ import { AppIcon } from "@/components/ui/app-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { segmentedAccordionMotion } from "@/lib/animations/segmented-accordion";
 
 export interface SideMenuContentProps {
@@ -222,21 +228,29 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                         </span>
                         <div className="relative z-20 flex items-center gap-1.5 shrink-0 pointer-events-none">
                           {group.href && (
-                            <Link
-                              href={group.href}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleLinkClick();
-                              }}
-                              aria-label={group.title || tSections(group.labelKey)}
-                              title={group.title || tSections(group.labelKey)}
-                              className={cn(
-                                "pointer-events-auto flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
-                                pathname === group.href && "bg-primary/12 text-primary"
-                              )}
-                            >
-                              <House weight="bold" className="size-4" />
-                            </Link>
+                            <TooltipProvider delayDuration={150}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Link
+                                    href={group.href}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleLinkClick();
+                                    }}
+                                    aria-label={locale === "fa" ? "صفحه اصلی بانک اطلاعات" : "ESP Bank Home"}
+                                    className={cn(
+                                      "pointer-events-auto -my-1 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
+                                      pathname === group.href && "bg-primary/12 text-primary"
+                                    )}
+                                  >
+                                    <House weight="bold" className="size-4" />
+                                  </Link>
+                                </TooltipTrigger>
+                                <TooltipContent side={locale === "fa" ? "left" : "right"} sideOffset={6} className="text-xs font-medium">
+                                  {locale === "fa" ? "صفحه اصلی بانک اطلاعات" : "ESP Bank Home"}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
                           )}
                           <ChevronDown
                             className={cn(
