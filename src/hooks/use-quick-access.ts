@@ -14,15 +14,41 @@ import { getUserStorageKey } from '@/services/preferences.service';
 
 export const QUICK_ACCESS_MAX = 5;
 
-export const ALL_SELECTABLE_ITEMS: NavItem[] = NAVIGATION.filter(
-  (g) => g.id !== 'settings' && g.items.length > 0,
-).flatMap((g) => g.items);
+export const ALL_SELECTABLE_ITEMS: NavItem[] = (() => {
+  const raw: NavItem[] = NAVIGATION.filter(
+    (g) => g.id !== 'settings' && (g.items.length > 0 || Boolean(g.href)),
+  ).flatMap((g) => {
+    const groupEntry: NavItem[] = g.href
+      ? [
+          {
+            labelKey: g.labelKey,
+            title: g.title,
+            titleFa: g.titleFa,
+            href: g.href,
+            icon: g.icon,
+            color: g.color,
+            public: false,
+            free: false,
+          },
+        ]
+      : [];
+    return [...groupEntry, ...g.items];
+  });
+
+  const seen = new Set<string>();
+  return raw.filter((item) => {
+    const key = item.href.trim().toLowerCase().replace(/\/+$/, "");
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+})();
 
 export const DEFAULT_HREFS: string[] = [
+  "/esp-bank",
   "/ESP-Flow",
   "/tasks",
   "/projects",
-  "/customers",
   "/forms",
 ];
 
@@ -40,17 +66,27 @@ export function normalizeHref(href: string): string {
  * Known module fallbacks for routes that may be renamed, added, or refactored in development.
  */
 const KNOWN_MODULE_FALLBACKS: Record<string, Partial<NavItem>> = {
+  "/esp-bank": { labelKey: "espBank", color: "indigo" },
+  "/esp-bank/product": { labelKey: "espProduct", color: "blue" },
+  "/esp-bank/equipment": { labelKey: "espEquipment", color: "cyan" },
+  "/esp-bank/warehouse": { labelKey: "espWarehouse", color: "amber" },
+  "/esp-bank/customer": { labelKey: "espCustomer", color: "emerald" },
+  "/esp-bank/personnel": { labelKey: "espPersonnel", color: "violet" },
+  "/esp-bank/cooperative": { labelKey: "espCooperative", color: "rose" },
+  "/assets": { labelKey: "espAsset", color: "amber" },
+  "/warehouse": { labelKey: "warehouse", color: "orange" },
   "/esp-flow": { labelKey: "ESP-Flow", color: "violet" },
   "/tasks": { labelKey: "tasks", color: "sky" },
   "/projects": { labelKey: "projects", color: "blue" },
-  "/customers": { labelKey: "customers", color: "teal" },
+  "/projects/gallery": { labelKey: "projectGallery", color: "teal" },
+  "/customers": { labelKey: "espCustomer", color: "emerald" },
   "/dictionary": { labelKey: "dictionary", color: "emerald" },
   "/did-you-know": { labelKey: "didYouKnow", color: "amber" },
   "/datasheet-ai": { labelKey: "datasheetAI", color: "cyan" },
   "/aparat": { labelKey: "videos", color: "rose" },
   "/videos": { labelKey: "videos", color: "rose" },
   "/directory": { labelKey: "directory", color: "sky" },
-  "/forms": { labelKey: "espForms", color: "indigo" },
+  "/forms": { labelKey: "espForm", color: "teal" },
   "/community": { labelKey: "community", color: "indigo" },
   "/dashboard": { labelKey: "dashboard", color: "blue" },
   "/profile": { labelKey: "profile", color: "purple" },

@@ -236,13 +236,13 @@ export function QuickAccessSection({
                 {/* Catalog Grid */}
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 w-full">
                 {ALL_SELECTABLE_ITEMS.map((item, index) => {
-                  let title = item.labelKey;
+                  let title = item.title || item.labelKey;
                   try {
-                    title = tItems(item.labelKey);
+                    title = isRtl ? (item.titleFa || tItems(item.labelKey)) : (item.title || tItems(item.labelKey));
                   } catch {}
 
-                  const group = NAVIGATION.find((g) =>
-                    g.items.some((i) => i.href === item.href)
+                  const group = NAVIGATION.find(
+                    (g) => g.href === item.href || g.items.some((i) => i.href === item.href)
                   );
                   const effectiveColor = (item.color ?? group?.color ?? "sky") as NavColor;
                   const navGradientClass = resolveNavIconGradient(effectiveColor);
@@ -363,13 +363,13 @@ export function QuickAccessSection({
               >
                 <div className="flex flex-nowrap items-center justify-center min-w-max mx-auto gap-0">
                   {items.slice(0, maxItems).map((item, idx, visibleItems) => {
-                    let title = item.labelKey;
+                    let title = item.title || item.labelKey;
                     try {
-                      title = tItems(item.labelKey);
+                      title = isRtl ? (item.titleFa || tItems(item.labelKey)) : (item.title || tItems(item.labelKey));
                     } catch {}
 
-                    const group = NAVIGATION.find((g) =>
-                      g.items.some((i) => i.href === item.href)
+                    const group = NAVIGATION.find(
+                      (g) => g.href === item.href || g.items.some((i) => i.href === item.href)
                     );
                     const effectiveColor = (item.color ?? group?.color ?? "sky") as NavColor;
 
