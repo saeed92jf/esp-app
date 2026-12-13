@@ -246,11 +246,11 @@ export function HomeClient() {
                         },
                         {
                           id: "esp-tender",
-                          href: "/customers",
+                          href: "/tenders",
                           titleEn: "ESP Tender",
                           titleFa: "مناقصات",
-                          subtitleEn: "Clients",
-                          subtitleFa: "کارفرمایان",
+                          subtitleEn: "Proposals",
+                          subtitleFa: "پیگیری",
                           icon: Gavel,
                         },
                         {

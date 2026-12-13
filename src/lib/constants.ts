@@ -34,6 +34,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/directory',
   '/forms',
   '/guidelines',
+  '/tenders',
   '/bug-reports',
 ];
 

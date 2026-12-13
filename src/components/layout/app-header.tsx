@@ -180,6 +180,8 @@ export function AppHeader({
       displayTag = isFa ? "همکاران و پیمانکاران" : "ESP Cooperative";
     } else if (pathname === "/guidelines" || pathname.startsWith("/guidelines/")) {
       displayTag = isFa ? "دستورالعمل‌ها" : "Guidelines";
+    } else if (pathname === "/tenders" || pathname.startsWith("/tenders/")) {
+      displayTag = isFa ? "مناقصات" : "ESP Tender";
     } else if (pathname === "/esp-bank" || pathname.startsWith("/esp-bank/")) {
       displayTag = isFa ? "بانک اطلاعات" : "ESP Bank";
     }
