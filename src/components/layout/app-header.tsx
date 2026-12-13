@@ -170,6 +170,14 @@ export function AppHeader({
   if (displayTag === undefined && pathname && pathname !== "/") {
     if (pathname === "/esp-bank/customer" || pathname.startsWith("/esp-bank/customer/")) {
       displayTag = isFa ? "مشتریان" : "ESP Customer";
+    } else if (pathname === "/esp-bank/product" || pathname.startsWith("/esp-bank/product/")) {
+      displayTag = isFa ? "محصولات" : "ESP Product";
+    } else if (pathname === "/esp-bank/equipment" || pathname.startsWith("/esp-bank/equipment/")) {
+      displayTag = isFa ? "تجهیزات" : "ESP Equipment";
+    } else if (pathname === "/esp-bank/warehouse" || pathname.startsWith("/esp-bank/warehouse/")) {
+      displayTag = isFa ? "انبار" : "ESP Warehouse";
+    } else if (pathname === "/esp-bank/cooperative" || pathname.startsWith("/esp-bank/cooperative/")) {
+      displayTag = isFa ? "همکاران و پیمانکاران" : "ESP Cooperative";
     } else if (pathname === "/esp-bank" || pathname.startsWith("/esp-bank/")) {
       displayTag = isFa ? "بانک اطلاعات" : "ESP Bank";
     }
