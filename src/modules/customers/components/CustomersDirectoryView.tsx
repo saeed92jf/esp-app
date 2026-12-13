@@ -31,12 +31,14 @@ const PAGE_SIZE = 48;
 
 export interface CustomersDirectoryViewProps {
   isAdmin?: boolean;
+  initialIndustry?: string;
   onNavigateToCreate?: () => void;
   onCustomerUpdated?: (customer: Customer) => void;
 }
 
 export function CustomersDirectoryView({
   isAdmin: propIsAdmin,
+  initialIndustry,
   onNavigateToCreate,
   onCustomerUpdated,
 }: CustomersDirectoryViewProps = {}) {
@@ -59,10 +61,14 @@ export function CustomersDirectoryView({
 
   // Filters
   const [search, setSearch] = useState(() => urlSearch || "");
-  const [selectedIndustry, setSelectedIndustry] = useState<string>("ALL");
+  const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
   const [onlyWithLogo, setOnlyWithLogo] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+
+  useEffect(() => {
+    setSelectedIndustry(initialIndustry || "ALL");
+  }, [initialIndustry]);
 
   useEffect(() => {
     if (urlSearch !== null && urlSearch !== undefined && urlSearch !== search) {

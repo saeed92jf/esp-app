@@ -89,6 +89,27 @@ function resolveNavKey(route: string, tab: string | null, action: string | null)
   return "all";
 }
 
+function resolveInitialIndustry(navKey: CustomerNavKey): string | undefined {
+  switch (navKey) {
+    case "industry":
+      return "Industry";
+    case "end-user":
+      return "Petrochemical";
+    case "contractor":
+      return "Contracting";
+    case "manufacturer":
+      return "Manufacture";
+    case "consultant":
+      return "Consultant";
+    case "commercial":
+      return "Trading";
+    case "others":
+      return "سایر صنایع";
+    default:
+      return undefined;
+  }
+}
+
 export function EspBankCustomerContainer({ route }: { route: string }) {
   const { user } = useAuth();
   const locale = useLocale();
@@ -115,6 +136,10 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const isHoldingRoute = route.endsWith("/holding");
   const isPlantsTab = tabQuery === "plants";
   const isCreateAction = actionQuery === "new";
+  const initialIndustry = useMemo(
+    () => resolveInitialIndustry(resolvedNavKey),
+    [resolvedNavKey]
+  );
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -235,6 +260,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
           ) : (
             <CustomersDirectoryView
               isAdmin={isAdmin}
+              initialIndustry={initialIndustry}
               onNavigateToCreate={() => router.push("/esp-bank/customer?action=new")}
             />
           )}
