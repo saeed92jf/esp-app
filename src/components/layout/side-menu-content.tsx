@@ -208,8 +208,10 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                         <button
                           type="button"
                           onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
-                          className="relative z-10 flex flex-1 items-center gap-3 text-start outline-none cursor-pointer min-w-0"
-                        >
+                          aria-label={group.title || tSections(group.labelKey)}
+                          className="absolute inset-0 z-10 cursor-pointer outline-none"
+                        />
+                        <span className="relative z-10 flex items-center gap-3 min-w-0 pointer-events-none">
                           {GroupIcon && (
                             <AppIcon
                               icon={GroupIcon}
@@ -217,35 +219,31 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                             />
                           )}
                           <span className="truncate">{group.title || tSections(group.labelKey)}</span>
-                        </button>
-                        <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                        </span>
+                        <div className="relative z-20 flex items-center gap-1.5 shrink-0 pointer-events-none">
                           {group.href && (
                             <Link
                               href={group.href}
-                              onClick={handleLinkClick}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleLinkClick();
+                              }}
                               aria-label={group.title || tSections(group.labelKey)}
                               title={group.title || tSections(group.labelKey)}
                               className={cn(
-                                "flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
+                                "pointer-events-auto flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
                                 pathname === group.href && "bg-primary/12 text-primary"
                               )}
                             >
                               <House weight="bold" className="size-4" />
                             </Link>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
-                            aria-label={group.title || tSections(group.labelKey)}
-                            className="flex size-6 items-center justify-center outline-none cursor-pointer"
-                          >
-                            <ChevronDown
-                              className={cn(
-                                "size-4 text-muted-foreground transition-transform duration-150",
-                                isExpanded && "rotate-180"
-                              )}
-                            />
-                          </button>
+                          <ChevronDown
+                            className={cn(
+                              "size-4 text-muted-foreground transition-transform duration-150",
+                              isExpanded && "rotate-180"
+                            )}
+                          />
                         </div>
                       </div>
 
