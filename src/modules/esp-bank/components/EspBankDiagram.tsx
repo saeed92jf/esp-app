@@ -22,20 +22,22 @@ const PRIMARY_CONFIG: Record<
   string,
   { color: string; icon: IconName }
 > = {
-  product: { color: "#2563eb", icon: "Cpu" },
-  equipment: { color: "#0891b2", icon: "Gauge" },
+  product: { color: "#2563eb", icon: "Inventory" },
+  equipment: { color: "#0891b2", icon: "Engineering" },
   warehouse: { color: "#d97706", icon: "Warehouse" },
   customer: { color: "#059669", icon: "Directory" },
   personnel: { color: "#7c3aed", icon: "Users" },
   cooperative: { color: "#e11d48", icon: "Machinery" },
-  form: { color: "#0d9488", icon: "Document" },
+  form: { color: "#0d9488", icon: "Documents" },
 };
 
 function PopupSubmenuList({
   nodes,
+  accentColor,
   onNavigate,
 }: {
   nodes: EspBankNode[];
+  accentColor: string;
   onNavigate: () => void;
 }) {
   const t = useTranslations("EspBank.nodes");
@@ -50,9 +52,10 @@ function PopupSubmenuList({
             <li
               key={child.id}
               style={{ animationDelay: `${delayMs}ms` }}
-              className="esp-bank-item-in px-2 pt-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground select-none"
+              className="esp-bank-item-in flex items-center gap-2 px-2.5 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80 select-none"
             >
-              {t(child.titleKey)}
+              <span>{t(child.titleKey)}</span>
+              <span className="h-px flex-1 bg-border/60" />
             </li>
           );
         }
@@ -68,14 +71,24 @@ function PopupSubmenuList({
             <Link
               href={child.route}
               onClick={onNavigate}
-              className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-popover-foreground transition-colors duration-150 hover:bg-accent"
+              className="group/item flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-popover-foreground transition-all duration-150 hover:bg-accent/80"
             >
-              <span>{t(child.titleKey)}</span>
-              <Icon name="ChevronRight" size={12} className="text-muted-foreground rtl:rotate-180" />
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className="size-1.5 shrink-0 rounded-full opacity-55 transition-all duration-150 group-hover/item:scale-125 group-hover/item:opacity-100"
+                  style={{ backgroundColor: accentColor }}
+                />
+                <span className="truncate">{t(child.titleKey)}</span>
+              </span>
+              <Icon
+                name="ChevronRight"
+                size={12}
+                className="shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover/item:translate-x-0.5 group-hover/item:text-foreground rtl:rotate-180 rtl:group-hover/item:-translate-x-0.5"
+              />
             </Link>
 
             {child.children.length > 0 && (
-              <ul className="mt-1 ms-3 space-y-0.5 border-s border-dashed border-border ps-2">
+              <ul className="mt-1 ms-3.5 space-y-0.5 border-s border-border/70 ps-2.5">
                 {child.children.map((grandChild, gIdx) =>
                   grandChild.route ? (
                     <li
@@ -86,10 +99,14 @@ function PopupSubmenuList({
                       <Link
                         href={grandChild.route}
                         onClick={onNavigate}
-                        className="flex items-center justify-between rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-popover-foreground"
+                        className="group/sub flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent/70 hover:text-popover-foreground"
                       >
-                        <span>{t(grandChild.titleKey)}</span>
-                        <Icon name="ChevronRight" size={11} className="rtl:rotate-180" />
+                        <span className="truncate">{t(grandChild.titleKey)}</span>
+                        <Icon
+                          name="ChevronRight"
+                          size={11}
+                          className="shrink-0 opacity-60 transition-transform duration-150 group-hover/sub:translate-x-0.5 group-hover/sub:opacity-100 rtl:rotate-180 rtl:group-hover/sub:-translate-x-0.5"
+                        />
                       </Link>
                     </li>
                   ) : null
@@ -138,7 +155,7 @@ function CardMenuPopover({
           variant="ghost"
           size="icon"
           className={cn(
-            "h-8 w-8 rounded-lg bg-transparent text-current shadow-none transition-colors hover:bg-black/5 dark:hover:bg-white/10",
+            "h-8 w-8 rounded-lg bg-transparent text-current shadow-none transition-colors hover:bg-black/10 hover:text-current focus-visible:text-current dark:hover:bg-white/15",
             isOpen && "bg-white/15 hover:bg-white/20 dark:hover:bg-white/20"
           )}
           aria-label={`${t(`nodes.${node.titleKey}`)} menu`}
@@ -153,23 +170,48 @@ function CardMenuPopover({
         side={isRtl ? "left" : "right"}
         sideOffset={isRtl ? 27 : 24}
         collisionPadding={16}
-        className="esp-bank-popover w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-xl backdrop-blur-md"
+        className="esp-bank-popover w-[300px] overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-2xl backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Top Colored Accent Bar */}
+        <div
+          className="h-1 w-full"
+          style={{ background: `linear-gradient(90deg, ${color}, ${color}55)` }}
+        />
+
         {/* Menu Header */}
-        <div className="flex items-center justify-between gap-2.5 border-b border-border/60 bg-muted/40 px-3.5 py-2.5">
-          <div className="flex min-w-0 items-center gap-2">
+        <div
+          className="flex items-center justify-between gap-3 border-b border-border/60 px-3.5 py-3"
+          style={{ background: `linear-gradient(135deg, ${color}14 0%, transparent 75%)` }}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={{ backgroundColor: `${color}1a`, color }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
+              style={{
+                backgroundColor: `${color}18`,
+                borderColor: `${color}30`,
+                color,
+              }}
             >
-              <Icon name={icon} size={15} weight="regular" />
+              <Icon name={icon} size={17} weight="duotone" />
             </span>
-            <span className="truncate text-xs font-bold text-foreground">
-              {t(`nodes.${node.titleKey}`)}
-            </span>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-bold text-foreground">
+                {t(`nodes.${node.titleKey}`)}
+              </div>
+              <div className="truncate text-[10px] text-muted-foreground">
+                {t(`descriptions.${node.titleKey}`)}
+              </div>
+            </div>
           </div>
-          <span className="shrink-0 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground ring-1 ring-border/60">
+          <span
+            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ring-1"
+            style={{
+              backgroundColor: `${color}12`,
+              color,
+              borderColor: `${color}30`,
+            }}
+          >
             {itemCount}
           </span>
         </div>
@@ -178,6 +220,7 @@ function CardMenuPopover({
         <div className="max-h-72 overflow-y-auto px-2 py-2">
           <PopupSubmenuList
             nodes={node.children}
+            accentColor={color}
             onNavigate={() => onOpenChange(false)}
           />
         </div>
@@ -188,10 +231,15 @@ function CardMenuPopover({
             <Link
               href={node.route}
               onClick={() => onOpenChange(false)}
-              className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+              className="group/footer flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent/80"
             >
               <span className="truncate">{t(`nodes.${node.titleKey}`)}</span>
-              <Icon name="ArrowRight" size={13} className="shrink-0 text-muted-foreground rtl:rotate-180" />
+              <Icon
+                name="ArrowRight"
+                size={14}
+                className="shrink-0 transition-transform duration-150 group-hover/footer:translate-x-0.5 rtl:rotate-180 rtl:group-hover/footer:-translate-x-0.5"
+                style={{ color }}
+              />
             </Link>
           ) : (
             <div className="px-2 py-0.5 text-[11px] text-muted-foreground">
@@ -226,7 +274,7 @@ export function EspBankDiagram() {
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={42} weight="duotone" />,
+          icon: <Icon name={cfg.icon} size={34} weight="duotone" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
           action: hasChildren ? (
@@ -278,7 +326,6 @@ export function EspBankDiagram() {
           textColor={isDark ? "#a1a1aa" : "#4b4b51"}
           inkTextColor="#ffffff"
           chipColor="transparent"
-          iconColor={isDark ? "#94a3b8" : "#64748b"}
           font="inherit"
           className="esp-bank-grid"
           activeIndex={openMenuIndex !== null ? openMenuIndex : hoveredIndex}
