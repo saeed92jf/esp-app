@@ -26,9 +26,12 @@ const PRIMARY_CONFIG: Record<
   equipment: { color: "#0891b2", icon: "Engineering" },
   warehouse: { color: "#d97706", icon: "Warehouse" },
   customer: { color: "#059669", icon: "Directory" },
-  personnel: { color: "#7c3aed", icon: "Users" },
   cooperative: { color: "#e11d48", icon: "Machinery" },
   form: { color: "#0d9488", icon: "Documents" },
+  asset: { color: "#0891b2", icon: "Gauge" },
+  factoryWarehouse: { color: "#d97706", icon: "Warehouse" },
+  phonebook: { color: "#0284c7", icon: "Directory" },
+  personnel: { color: "#0284c7", icon: "Users" },
 };
 
 function PopupSubmenuList({
@@ -374,6 +377,8 @@ export function EspBankDiagram() {
         .esp-bank-grid .lsink-card:nth-child(6) { animation-delay: 245ms; }
         .esp-bank-grid .lsink-card:nth-child(7) { animation-delay: 290ms; }
         .esp-bank-grid .lsink-card:nth-child(8) { animation-delay: 335ms; }
+        .esp-bank-grid .lsink-card:nth-child(9) { animation-delay: 380ms; }
+        .esp-bank-grid .lsink-card:nth-child(10) { animation-delay: 425ms; }
         .esp-bank-popover[data-state="open"] {
           animation: espBankPopoverIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
         }

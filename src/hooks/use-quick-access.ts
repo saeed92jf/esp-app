@@ -71,7 +71,6 @@ const KNOWN_MODULE_FALLBACKS: Record<string, Partial<NavItem>> = {
   "/esp-bank/equipment": { labelKey: "espEquipment", color: "cyan" },
   "/esp-bank/warehouse": { labelKey: "espWarehouse", color: "amber" },
   "/esp-bank/customer": { labelKey: "espCustomer", color: "emerald" },
-  "/esp-bank/personnel": { labelKey: "espPersonnel", color: "violet" },
   "/esp-bank/cooperative": { labelKey: "espCooperative", color: "rose" },
   "/assets": { labelKey: "espAsset", color: "amber" },
   "/warehouse": { labelKey: "warehouse", color: "orange" },

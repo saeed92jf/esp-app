@@ -377,16 +377,6 @@ export const NAVIGATION: NavGroup[] = [
         free: false,
       },
       {
-        labelKey: "espPersonnel",
-        title: "ESP Personnel",
-        titleFa: "پرسنل",
-        href: "/esp-bank/personnel",
-        icon: Users,
-        color: "violet",
-        public: false,
-        free: false,
-      },
-      {
         labelKey: "espCooperative",
         title: "ESP Cooperative",
         titleFa: "همکاران و پیمانکاران",
