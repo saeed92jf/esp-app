@@ -16,7 +16,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name" | "color
 export function Icon({
   name,
   size = 20,
-  weight = "regular",
+  weight = "bold",
   color = "currentColor",
   className,
   title,
