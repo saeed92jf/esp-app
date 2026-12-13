@@ -1,6 +1,6 @@
 // src/services/search.service.ts
 import type { HttpClient } from "./core/http";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import { NAVIGATION } from "@/config/navigation";
 import { NAV_SEARCH_SOURCE } from "@/lib/navigation-search";
 

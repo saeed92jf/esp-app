@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { Monitor, Moon, Sun, User } from "lucide-react";
+import { Monitor, Moon, Sun, User } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 

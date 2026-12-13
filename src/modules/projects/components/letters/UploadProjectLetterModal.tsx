@@ -3,17 +3,7 @@
 
 import React, { useState, useRef } from "react";
 import { useLocale } from "next-intl";
-import {
-  FileText,
-  UploadCloud,
-  X,
-  Loader2,
-  Calendar,
-  Building2,
-  AlertCircle,
-  Paperclip,
-  CheckCircle2,
-} from "lucide-react";
+import { FileText, CloudArrowUp as UploadCloud, X, SpinnerGap as Loader2, CalendarBlank as Calendar, Buildings as Building2, WarningCircle as AlertCircle, Paperclip, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

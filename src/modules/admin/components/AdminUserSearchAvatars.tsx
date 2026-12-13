@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { getRoleRingClass } from "@/lib/role-avatar";
-import { 
-  Search, X, Code, TrendingUp, FolderKanban, Briefcase, FlaskConical,
-  ChevronsRight, ChevronRight, ChevronLeft
-} from "lucide-react";
+import { MagnifyingGlass as Search, X, Code, TrendUp as TrendingUp, Folder as FolderKanban, Briefcase, Flask as FlaskConical, CaretDoubleRight as ChevronsRight, CaretRight as ChevronRight, CaretLeft as ChevronLeft } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { User } from "../types/admin.types";
 import { getLocalizedDepartmentName } from "./AdminUsersTable";

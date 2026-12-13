@@ -16,11 +16,7 @@ import { AssetsPageContainer } from "./AssetsPageContainer";
 import { AssetCategoriesView } from "./AssetCategoriesView";
 import { AssetLocationsView } from "./AssetLocationsView";
 import { cn } from "@/lib/utils";
-import { 
-  Gauge, 
-  Layers, 
-  MapPin 
-} from "lucide-react";
+import { Gauge, Stack as Layers, MapPin } from "@phosphor-icons/react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type AssetTab = "directory" | "categories" | "locations";

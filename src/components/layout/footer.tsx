@@ -10,7 +10,7 @@ import {
   resolveLocationFromIp,
 } from '@/modules/search/services/hardware-location.service';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Building2, Building, Factory, MapPin, Phone } from 'lucide-react';
+import { Buildings as Building2, Building, Factory, MapPin, Phone } from "@phosphor-icons/react";
 
 interface OfficeLocationInfo {
   title: string;

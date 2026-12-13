@@ -3,15 +3,7 @@
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Compass,
-  GitBranch,
-  ArrowRight,
-  ArrowLeft,
-  Gauge,
-  Calculator,
-  Workflow,
-} from "lucide-react";
+import { Compass, GitBranch, ArrowRight, ArrowLeft, Gauge, Calculator, FlowArrow as Workflow } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";

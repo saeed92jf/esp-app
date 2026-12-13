@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "../services/dashboard.service";
 import { DatePicker, getJalaliDate } from "@/components/ui/date-picker";
 import * as React from "react";
-import { Users, Clock, Eye, Calendar as CalendarIcon, Flag, Store, PartyPopper } from "lucide-react";
+import { Users, Clock, Eye, CalendarBlank as CalendarIcon, Flag, Storefront as Store, Confetti as PartyPopper } from "@phosphor-icons/react";
 
 const TYPE_ICONS = {
   meeting: Users,

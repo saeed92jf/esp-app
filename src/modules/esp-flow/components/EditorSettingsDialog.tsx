@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Palette, Workflow, Scale, Settings2, Target, BookOpen, FileDown, FolderOpen } from "lucide-react";
+import { Palette, FlowArrow as Workflow, Scales as Scale, Sliders as Settings2, Target, BookOpen, FileArrowDown as FileDown, FolderOpen } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useDiagramStore } from "../store";
 import type { DiagramEdgeType, EditorSettings } from "../types";

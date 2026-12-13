@@ -3,7 +3,7 @@
 import Image from "next/image";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Calendar, Eye, PlayCircle } from "lucide-react";
+import { CalendarBlank as Calendar, Eye, PlayCircle } from "@phosphor-icons/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 import { cn } from "@/lib/utils";

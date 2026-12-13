@@ -3,21 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  Archive,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  ExternalLink,
-  Eye,
-  FileDown,
-  FilePlus2,
-  FileText,
-  FolderArchive,
-  Loader2,
-  Printer,
-  Search,
-} from "lucide-react";
+import { Archive, CaretLeft as ChevronLeft, CaretRight as ChevronRight, DownloadSimple as Download, ArrowSquareOut as ExternalLink, Eye, FileArrowDown as FileDown, FilePlus as FilePlus2, FileText, FolderSimple as FolderArchive, SpinnerGap as Loader2, Printer, MagnifyingGlass as Search } from "@phosphor-icons/react";
 import { useReactToPrint } from "react-to-print";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

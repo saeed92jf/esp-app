@@ -19,7 +19,7 @@ import {
   AssetStatus, 
   AssetCriticality 
 } from "../types/assets.types";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { CaretDown as ChevronDown, CaretUp as ChevronUp } from "@phosphor-icons/react";
 
 interface AssetUpsertModalProps {
   isOpen: boolean;

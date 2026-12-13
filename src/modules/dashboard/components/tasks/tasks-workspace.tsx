@@ -4,27 +4,7 @@ import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckSquare,
-  CheckCircle2,
-  Circle,
-  Plus,
-  Search as SearchIcon,
-  Filter,
-  Lock,
-  MessageSquare,
-  Paperclip,
-  Calendar,
-  User,
-  ShieldCheck,
-  Mail,
-  Trash2,
-  Clock,
-  Sparkles,
-  Flame,
-  X,
-  FileText,
-} from "lucide-react";
+import { CheckSquare, CheckCircle as CheckCircle2, Circle, Plus, MagnifyingGlass as SearchIcon, Funnel as Filter, Lock, Chat as MessageSquare, Paperclip, CalendarBlank as Calendar, User, ShieldCheck, Envelope as Mail, Trash as Trash2, Clock, Sparkle as Sparkles, Flame, X, FileText } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

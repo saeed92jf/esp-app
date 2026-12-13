@@ -4,16 +4,7 @@
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  ListChecks,
-  PlusCircle,
-  Kanban,
-  RefreshCw,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  X,
-} from "lucide-react";
+import { ListChecks, PlusCircle, Kanban, ArrowsClockwise as RefreshCw, CheckCircle as CheckCircle2, Clock, WarningCircle as AlertCircle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

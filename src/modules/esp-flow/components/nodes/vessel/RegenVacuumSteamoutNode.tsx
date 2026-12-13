@@ -2,7 +2,7 @@
 
 import React, { memo, useState } from "react";
 import { type NodeProps, type Node } from "@xyflow/react";
-import { Flame } from "lucide-react";
+import { Flame } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

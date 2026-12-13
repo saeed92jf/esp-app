@@ -3,29 +3,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  X,
-  Plus,
-  Trash2,
-  ChevronUp,
-  ChevronDown,
-  SlidersHorizontal,
-  CheckSquare,
-  Flame,
-  FileText,
-  Link as LinkIcon,
-  Activity,
-  Calendar,
-  ArrowRightLeft,
-  RotateCcw,
-  BarChart3,
-  Clock,
-  TrendingUp,
-  Wrench,
-  Sidebar,
-  ListTodo,
-  FolderKanban,
-} from "lucide-react";
+import { X, Plus, Trash as Trash2, CaretUp as ChevronUp, CaretDown as ChevronDown, SlidersHorizontal, CheckSquare, Flame, FileText, Link as LinkIcon, Pulse as Activity, CalendarBlank as Calendar, ArrowsLeftRight as ArrowRightLeft, ArrowCounterClockwise as RotateCcw, ChartBar as BarChart3, Clock, TrendUp as TrendingUp, Wrench, Sidebar, ListChecks as ListTodo, Folder as FolderKanban } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

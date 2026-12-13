@@ -3,27 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  User,
-  Monitor,
-  Camera,
-  Download,
-  Loader2,
-  FileText,
-  Target,
-  Copy,
-  Check,
-  RotateCcw,
-  Trash2,
-  Mail,
-  Calendar,
-  Sparkles,
-  ExternalLink,
-  Maximize2,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle as CheckCircle2, User, Monitor, Camera, DownloadSimple as Download, SpinnerGap as Loader2, FileText, Target, Copy, Check, ArrowCounterClockwise as RotateCcw, Trash as Trash2, Envelope as Mail, CalendarBlank as Calendar, Sparkle as Sparkles, ArrowSquareOut as ExternalLink, ArrowsOutSimple as Maximize2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";

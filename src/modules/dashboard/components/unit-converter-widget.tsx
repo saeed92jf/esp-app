@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ArrowRightLeft, Scale, Ruler, Thermometer, Gauge, Activity, ChevronLeft, ChevronRight, Grid, Box, Zap } from 'lucide-react';
+import { ArrowsLeftRight as ArrowRightLeft, Scales as Scale, Ruler, Thermometer, Gauge, Pulse as Activity, CaretLeft as ChevronLeft, CaretRight as ChevronRight, GridFour as Grid, Cube as Box, Lightning as Zap } from "@phosphor-icons/react";
 import { cn } from '@/lib/utils';
 import { Combobox } from "@/components/ui/combobox";
 import { motion, AnimatePresence } from 'framer-motion';

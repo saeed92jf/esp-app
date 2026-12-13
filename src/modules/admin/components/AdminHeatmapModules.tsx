@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldAlert, Plus } from "lucide-react";
+import { ShieldWarning as ShieldAlert, Plus } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { User } from "../types/admin.types";

@@ -15,16 +15,7 @@ import {
   AssetStatus 
 } from "../types/assets.types";
 import { AssetsService } from "../services/assets.service";
-import { 
-  Search, 
-  Plus, 
-  Layers, 
-  RefreshCw, 
-  CheckCircle2, 
-  PauseCircle, 
-  Wrench, 
-  Building2 
-} from "lucide-react";
+import { MagnifyingGlass as Search, Plus, Stack as Layers, ArrowsClockwise as RefreshCw, CheckCircle as CheckCircle2, PauseCircle, Wrench, Buildings as Building2 } from "@phosphor-icons/react";
 
 export const AssetsPageContainer: React.FC = () => {
   const [, startTransition] = useTransition();

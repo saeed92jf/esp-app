@@ -4,13 +4,7 @@
 import * as React from "react";
 import { useState, useRef, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  SlidersHorizontal,
-  X,
-  Check,
-  RotateCcw,
-  ChevronDown,
-} from "lucide-react";
+import { SlidersHorizontal, X, Check, ArrowCounterClockwise as RotateCcw, CaretDown as ChevronDown } from "@phosphor-icons/react";
 import {
   Popover,
   PopoverContent,

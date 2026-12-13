@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Palette, RotateCcw, Settings } from "lucide-react";
+import { Check, SpinnerGap as Loader2, Palette, ArrowCounterClockwise as RotateCcw, Gear as Settings } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { motion } from "motion/react";

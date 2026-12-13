@@ -2,18 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  RotateCcw,
-  Download,
-  Eye,
-  FileCheck2,
-} from "lucide-react";
+import { FileText, CaretLeft as ChevronLeft, CaretRight as ChevronRight, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowsOutSimple as Maximize2, ArrowCounterClockwise as RotateCcw, DownloadSimple as Download, Eye, FileText as FileCheck2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";

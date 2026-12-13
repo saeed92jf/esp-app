@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "@/i18n/navigation";
-import { User, LayoutDashboard, Settings, UserCog, LogOut, ShieldCheck } from "lucide-react";
+import { User, SquaresFour as LayoutDashboard, Gear as Settings, UserGear as UserCog, SignOut as LogOut, ShieldCheck } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 
 import { Link } from "@/i18n/navigation";

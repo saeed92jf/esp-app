@@ -3,25 +3,7 @@
 
 import React, { useState, useRef, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  X,
-  Building2,
-  UploadCloud,
-  CheckCircle2,
-  Loader2,
-  Globe,
-  Phone,
-  MapPin,
-  Image as ImageIcon,
-  Factory,
-  Flame,
-  Cpu,
-  Landmark,
-  Boxes,
-  TrendingUp,
-  ShieldCheck,
-  Plus,
-} from "lucide-react";
+import { X, Buildings as Building2, CloudArrowUp as UploadCloud, CheckCircle as CheckCircle2, SpinnerGap as Loader2, Globe, Phone, MapPin, Image as ImageIcon, Factory, Flame, Cpu, Bank as Landmark, Cube as Boxes, TrendUp as TrendingUp, ShieldCheck, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

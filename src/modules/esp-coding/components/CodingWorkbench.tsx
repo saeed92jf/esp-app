@@ -3,24 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertTriangle,
-  Atom,
-  Binary,
-  BookOpen,
-  ChevronDown,
-  Copy,
-  Download,
-  FileSpreadsheet,
-  Filter,
-  ImageIcon,
-  Layers,
-  Pencil,
-  RotateCcw,
-  Shapes,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Warning as AlertTriangle, Atom, Binary, BookOpen, CaretDown as ChevronDown, Copy, DownloadSimple as Download, FileXls as FileSpreadsheet, Funnel as Filter, Image as ImageIcon, Stack as Layers, PencilSimple as Pencil, ArrowCounterClockwise as RotateCcw, Shapes, Trash as Trash2, UploadSimple as Upload } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getAuthToken } from "@/lib/auth/token-storage";

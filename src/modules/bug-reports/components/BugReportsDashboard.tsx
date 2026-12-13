@@ -3,17 +3,7 @@
 
 import React from "react";
 import { useLocale } from "next-intl";
-import {
-  Bug,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
-  Flame,
-  ShieldCheck,
-  TrendingUp,
-  Layers,
-  ArrowUpRight,
-} from "lucide-react";
+import { Bug, WarningCircle as AlertCircle, Clock, CheckCircle as CheckCircle2, Flame, ShieldCheck, TrendUp as TrendingUp, Stack as Layers, ArrowUpRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { BugReportsAnalytics, BugReport } from "../types";

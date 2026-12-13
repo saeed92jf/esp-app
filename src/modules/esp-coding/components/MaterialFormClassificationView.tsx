@@ -2,15 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  Layers,
-  Search,
-  FileSpreadsheet,
-  ChevronRight,
-  Sparkles,
-  Info,
-  ImageIcon,
-} from "lucide-react";
+import { Stack as Layers, MagnifyingGlass as Search, FileXls as FileSpreadsheet, CaretRight as ChevronRight, Sparkle as Sparkles, Info, Image as ImageIcon } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

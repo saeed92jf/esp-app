@@ -3,18 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Binary,
-  Layers,
-  Copy,
-  RotateCcw,
-  Info,
-  ImageIcon,
-  Maximize2,
-  Search,
-  SlidersHorizontal,
-  Check,
-} from "lucide-react";
+import { Binary, Stack as Layers, Copy, ArrowCounterClockwise as RotateCcw, Info, Image as ImageIcon, ArrowsOutSimple as Maximize2, MagnifyingGlass as Search, SlidersHorizontal, Check } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

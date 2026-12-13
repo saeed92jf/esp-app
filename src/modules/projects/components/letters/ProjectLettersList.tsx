@@ -3,26 +3,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  FileText,
-  UploadCloud,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Send,
-  Download,
-  Trash2,
-  Search,
-  Filter,
-  Building2,
-  Paperclip,
-  ShieldCheck,
-  AlertCircle,
-  RefreshCw,
-  PlusCircle,
-  MessageSquare,
-  Eye,
-} from "lucide-react";
+import { FileText, CloudArrowUp as UploadCloud, CheckCircle as CheckCircle2, XCircle, Clock, PaperPlaneRight as Send, DownloadSimple as Download, Trash as Trash2, MagnifyingGlass as Search, Funnel as Filter, Buildings as Building2, Paperclip, ShieldCheck, WarningCircle as AlertCircle, ArrowsClockwise as RefreshCw, PlusCircle, Chat as MessageSquare, Eye } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

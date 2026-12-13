@@ -12,7 +12,7 @@ import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import "yet-another-react-lightbox/plugins/captions.css";
-import { Download, Pencil, Trash2 } from "lucide-react";
+import { DownloadSimple as Download, PencilSimple as Pencil, Trash as Trash2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { toast } from "sonner";

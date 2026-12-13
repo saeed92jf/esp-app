@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Calendar, Eye, Play, VideoOff } from "lucide-react";
+import { CalendarBlank as Calendar, Eye, Play, VideoCameraSlash as VideoOff } from "@phosphor-icons/react";
 import type { VideoItem } from "@/types";
 import { cn } from "@/lib/utils";
 import {

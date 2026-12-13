@@ -18,19 +18,7 @@ import {
   AssetLocation, 
   AssetStatus 
 } from "../types/assets.types";
-import { 
-  Activity, 
-  MapPin, 
-  FileText, 
-  Settings2, 
-  Calendar, 
-  Building2, 
-  Download, 
-  CheckCircle2, 
-  Wrench, 
-  PauseCircle, 
-  AlertTriangle 
-} from "lucide-react";
+import { Pulse as Activity, MapPin, FileText, Sliders as Settings2, CalendarBlank as Calendar, Buildings as Building2, DownloadSimple as Download, CheckCircle as CheckCircle2, Wrench, PauseCircle, Warning as AlertTriangle } from "@phosphor-icons/react";
 
 interface AssetDetailModalProps {
   asset: IndustrialAsset | null;

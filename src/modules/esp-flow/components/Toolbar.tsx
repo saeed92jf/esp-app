@@ -2,43 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useReactFlow, getNodesBounds, getViewportForBounds } from "@xyflow/react";
-import {
-  Undo2,
-  Redo2,
-  Save,
-  FolderOpen,
-  FilePlus2,
-  Download,
-  Upload,
-  Settings2,
-  PanelLeftClose,
-  PanelLeft,
-  PanelRightClose,
-  PanelRight,
-  Layers,
-  MousePointer2,
-  Square,
-  Lasso,
-  Workflow,
-  ImageDown,
-  ChevronDown,
-  Eraser,
-  LibraryBig,
-  MousePointerClick,
-  Spline,
-  Group,
-  Eye,
-  EyeOff,
-  AlignStartVertical,
-  AlignCenterVertical,
-  AlignEndVertical,
-  AlignStartHorizontal,
-  AlignCenterHorizontal,
-  AlignEndHorizontal,
-  StretchHorizontal,
-  StretchVertical,
-  X,
-} from "lucide-react";
+import { ArrowCounterClockwise as Undo2, ArrowClockwise as Redo2, FloppyDisk as Save, FolderOpen, FilePlus as FilePlus2, DownloadSimple as Download, UploadSimple as Upload, Sliders as Settings2, SidebarSimple as PanelLeftClose, SidebarSimple as PanelLeft, Sidebar as PanelRightClose, Sidebar as PanelRight, Stack as Layers, Cursor as MousePointer2, Square, Lasso, FlowArrow as Workflow, Image as ImageDown, CaretDown as ChevronDown, Eraser, Books as LibraryBig, CursorClick as MousePointerClick, BezierCurve as Spline, Selection as Group, Eye, EyeSlash as EyeOff, AlignTopSimple as AlignStartVertical, AlignCenterVerticalSimple as AlignCenterVertical, AlignBottomSimple as AlignEndVertical, AlignLeftSimple as AlignStartHorizontal, AlignCenterHorizontalSimple as AlignCenterHorizontal, AlignRightSimple as AlignEndHorizontal, ArrowsHorizontal as StretchHorizontal, ArrowsVertical as StretchVertical, X } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useDiagramStore } from "../store";

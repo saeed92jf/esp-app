@@ -2,23 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  Settings2,
-  Sparkles,
-  ArrowUp,
-  ArrowDown,
-  Plus,
-  Trash2,
-  CheckCircle2,
-  Save,
-  Send,
-  Eye,
-  Sliders,
-  Code2,
-  AlertCircle,
-  Copy,
-  GripVertical,
-} from "lucide-react";
+import { Sliders as Settings2, Sparkle as Sparkles, ArrowUp, ArrowDown, Plus, Trash as Trash2, CheckCircle as CheckCircle2, FloppyDisk as Save, PaperPlaneRight as Send, Eye, Sliders, Code as Code2, WarningCircle as AlertCircle, Copy, DotsSixVertical as GripVertical } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

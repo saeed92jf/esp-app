@@ -2,19 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { motion } from "motion/react";
-import { 
-  Sparkles, 
-  ArrowRight, 
-  ArrowLeft, 
-  LayoutDashboard, 
-  UserCheck, 
-  Layers, 
-  Compass, 
-  CheckCircle2, 
-  ShieldCheck,
-  LogIn,
-  UserPlus
-} from "lucide-react";
+import { Sparkle as Sparkles, ArrowRight, ArrowLeft, SquaresFour as LayoutDashboard, UserCheck, Stack as Layers, Compass, CheckCircle as CheckCircle2, ShieldCheck, SignIn as LogIn, UserPlus } from "@phosphor-icons/react";
 
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/modules/auth/hooks/use-auth";

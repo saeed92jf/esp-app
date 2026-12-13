@@ -4,25 +4,7 @@
 import React, { useState, useRef } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "motion/react";
-import {
-  ArrowRight,
-  ArrowLeft,
-  Building2,
-  UserCheck,
-  Clock,
-  Paperclip,
-  CheckCircle2,
-  Trash2,
-  Download,
-  Plus,
-  X,
-  FileText,
-  UploadCloud,
-  Loader2,
-  AlertCircle,
-  Calendar,
-  MailCheck,
-} from "lucide-react";
+import { ArrowRight, ArrowLeft, Buildings as Building2, UserCheck, Clock, Paperclip, CheckCircle as CheckCircle2, Trash as Trash2, DownloadSimple as Download, Plus, X, FileText, CloudArrowUp as UploadCloud, SpinnerGap as Loader2, WarningCircle as AlertCircle, CalendarBlank as Calendar, EnvelopeOpen as MailCheck } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";

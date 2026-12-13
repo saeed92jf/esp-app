@@ -3,20 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Link as LinkIcon,
-  ExternalLink,
-  Plus,
-  Search as SearchIcon,
-  Copy,
-  Check,
-  Trash2,
-  Folder,
-  Globe,
-  Layers,
-  X,
-  ArrowUpRight,
-} from "lucide-react";
+import { Link as LinkIcon, ArrowSquareOut as ExternalLink, Plus, MagnifyingGlass as SearchIcon, Copy, Check, Trash as Trash2, Folder, Globe, Stack as Layers, X, ArrowUpRight } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

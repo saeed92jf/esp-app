@@ -23,7 +23,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { ChevronsDownUp, ChevronsUpDown, FolderTree, GripVertical } from "lucide-react";
+import { ArrowsInLineVertical as ChevronsDownUp, CaretUpDown as ChevronsUpDown, TreeStructure as FolderTree, DotsSixVertical as GripVertical } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type {

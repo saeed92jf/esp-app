@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { DatasheetAIPage } from "@/modules/datasheet-ai";
-import { RefreshCw } from "lucide-react";
+import { ArrowsClockwise as RefreshCw } from "@phosphor-icons/react";
 
 type Props = {
   params: Promise<{ locale: string }>;

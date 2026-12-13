@@ -5,25 +5,7 @@ import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-ta
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import {
-  Building2,
-  CheckSquare,
-  ChevronDown,
-  ClipboardList,
-  Copy,
-  Database,
-  Download,
-  FileSpreadsheet,
-  FileText,
-  Filter,
-  FolderKanban,
-  Layers,
-  MessageSquareText,
-  Ruler,
-  Send,
-  SlidersHorizontal,
-  Wrench,
-} from "lucide-react";
+import { Buildings as Building2, CheckSquare, CaretDown as ChevronDown, ClipboardText as ClipboardList, Copy, Database, DownloadSimple as Download, FileXls as FileSpreadsheet, FileText, Funnel as Filter, Folder as FolderKanban, Stack as Layers, ChatText as MessageSquareText, Ruler, PaperPlaneRight as Send, SlidersHorizontal, Wrench } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

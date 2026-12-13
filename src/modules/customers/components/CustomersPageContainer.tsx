@@ -5,14 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import {
-  Building2,
-  Landmark,
-  Factory,
-  PlusCircle,
-  BookUser,
-  Award,
-} from "lucide-react";
+import { Buildings as Building2, Bank as Landmark, Factory, PlusCircle, AddressBook as BookUser, Medal as Award } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

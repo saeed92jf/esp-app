@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Upload, X, ChevronRight, ChevronLeft, Check, User, LogOut, Pencil, ChevronDown, Circle, Home, Settings, ShieldCheck } from 'lucide-react';
+import { UploadSimple as Upload, X, CaretRight as ChevronRight, CaretLeft as ChevronLeft, Check, User, SignOut as LogOut, PencilSimple as Pencil, CaretDown as ChevronDown, Circle, House as Home, Gear as Settings, ShieldCheck } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';

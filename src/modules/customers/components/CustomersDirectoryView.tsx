@@ -4,25 +4,7 @@
 import React, { useState, useEffect, useMemo, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import {
-  Building2,
-  Search,
-  Plus,
-  Globe,
-  Phone,
-  MapPin,
-  ExternalLink,
-  LayoutGrid,
-  List,
-  Briefcase,
-  Image as ImageIcon,
-  Loader2,
-  RefreshCw,
-  Pencil,
-  Factory,
-  BookUser,
-  X,
-} from "lucide-react";
+import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Factory, AddressBook as BookUser, X } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

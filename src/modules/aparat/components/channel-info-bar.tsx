@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { BadgeCheck, Clapperboard, Calendar, Eye, Users } from "lucide-react";
+import { SealCheck as BadgeCheck, FilmSlate as Clapperboard, CalendarBlank as Calendar, Eye, Users } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 interface ChannelInfoBarProps {

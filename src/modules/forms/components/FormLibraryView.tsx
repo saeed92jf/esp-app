@@ -3,23 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Download,
-  ExternalLink,
-  FilePlus2,
-  FileText,
-  FolderOpen,
-  LayoutGrid,
-  List,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Table2,
-  X,
-} from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Clock, DownloadSimple as Download, ArrowSquareOut as ExternalLink, FilePlus as FilePlus2, FileText, FolderOpen, GridFour as LayoutGrid, List, MagnifyingGlass as Search, ShieldCheck, Sparkle as Sparkles, Table as Table2, X } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

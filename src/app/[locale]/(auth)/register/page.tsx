@@ -3,19 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckCircle2,
-  Circle,
-  Lock,
-  UserPlus,
-  Mail,
-  ArrowRight,
-  ArrowLeft,
-  AlertCircle,
-  Calendar as CalendarIcon,
-  LogIn,
-  Loader2,
-} from "lucide-react";
+import { CheckCircle as CheckCircle2, Circle, Lock, UserPlus, Envelope as Mail, ArrowRight, ArrowLeft, WarningCircle as AlertCircle, CalendarBlank as CalendarIcon, SignIn as LogIn, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 
 import { Link } from "@/i18n/navigation";
 import { api } from "@/services";

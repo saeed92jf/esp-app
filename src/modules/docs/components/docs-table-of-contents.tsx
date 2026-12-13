@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { DocSection } from "../types/docs.types";
-import { ListTree, ChevronLeft, ChevronRight } from "lucide-react";
+import { TreeStructure as ListTree, CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface DocsTableOfContentsProps {

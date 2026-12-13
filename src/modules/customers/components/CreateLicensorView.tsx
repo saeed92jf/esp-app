@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import { Award, Globe, BookOpen } from "lucide-react";
+import { Medal as Award, Globe, BookOpen } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

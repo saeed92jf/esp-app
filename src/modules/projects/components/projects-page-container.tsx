@@ -5,11 +5,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import {
-  PlusCircle,
-  RefreshCw,
-  AlertCircle,
-} from "lucide-react";
+import { PlusCircle, ArrowsClockwise as RefreshCw, WarningCircle as AlertCircle } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

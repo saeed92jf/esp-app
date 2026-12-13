@@ -2,19 +2,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import {
-  Bot,
-  Send,
-  User,
-  Sparkles,
-  Cpu,
-  FileText,
-  CornerDownLeft,
-  Loader2,
-  HelpCircle,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { Robot as Bot, PaperPlaneRight as Send, User, Sparkle as Sparkles, Cpu, FileText, KeyReturn as CornerDownLeft, SpinnerGap as Loader2, Question as HelpCircle, ShieldCheck, Lightning as Zap } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

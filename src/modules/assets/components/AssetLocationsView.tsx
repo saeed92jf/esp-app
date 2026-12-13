@@ -16,7 +16,7 @@ import {
 import { Combobox } from "@/components/ui/combobox";
 import { AssetLocation } from "../types/assets.types";
 import { AssetsService } from "../services/assets.service";
-import { MapPin, Plus, Factory, Building, Wrench, Zap } from "lucide-react";
+import { MapPin, Plus, Factory, Building, Wrench, Lightning as Zap } from "@phosphor-icons/react";
 
 export const AssetLocationsView: React.FC = () => {
   const locale = useLocale();

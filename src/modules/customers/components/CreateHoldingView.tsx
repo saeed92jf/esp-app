@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import { Landmark, MapPin, ShieldCheck } from "lucide-react";
+import { Bank as Landmark, MapPin, ShieldCheck } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

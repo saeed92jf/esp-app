@@ -13,12 +13,7 @@ const LazyEChart = dynamic(
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import {
-  Search, X, Code, TrendingUp, FolderKanban, Briefcase, FlaskConical,
-  ChevronsRight, ChevronRight, ChevronLeft,
-  Clock, AlertTriangle, ExternalLink, Sparkles, CheckCircle2, GraduationCap, Building2, IdCard, CreditCard, Award,
-  CheckSquare, MessageSquare, PlusCircle, Calendar, UserCheck, PhoneCall, ShieldCheck, MapPin
-} from "lucide-react";
+import { MagnifyingGlass as Search, X, Code, TrendUp as TrendingUp, Folder as FolderKanban, Briefcase, Flask as FlaskConical, CaretDoubleRight as ChevronsRight, CaretRight as ChevronRight, CaretLeft as ChevronLeft, Clock, Warning as AlertTriangle, ArrowSquareOut as ExternalLink, Sparkle as Sparkles, CheckCircle as CheckCircle2, GraduationCap, Buildings as Building2, IdentificationCard as IdCard, CreditCard, Medal as Award, CheckSquare, Chat as MessageSquare, PlusCircle, CalendarBlank as Calendar, UserCheck, PhoneCall, ShieldCheck, MapPin } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { User } from "../types/admin.types";

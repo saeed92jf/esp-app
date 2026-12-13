@@ -3,19 +3,7 @@
 import React, { useState, useEffect, useTransition } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  Binary,
-  Layers,
-  Database,
-  ShieldCheck,
-  Search,
-  PlusCircle,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  ArrowLeft,
-  Atom,
-} from "lucide-react";
+import { Binary, Stack as Layers, Database, ShieldCheck, MagnifyingGlass as Search, PlusCircle, Clock, Sparkle as Sparkles, ArrowRight, ArrowLeft, Atom } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

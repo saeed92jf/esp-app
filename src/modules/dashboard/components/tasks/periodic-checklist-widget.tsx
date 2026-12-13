@@ -3,17 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckSquare,
-  Circle,
-  CheckCircle2,
-  Plus,
-  Trash2,
-  Calendar,
-  AlertCircle,
-  X,
-  Filter,
-} from "lucide-react";
+import { CheckSquare, Circle, CheckCircle as CheckCircle2, Plus, Trash as Trash2, CalendarBlank as Calendar, WarningCircle as AlertCircle, X, Funnel as Filter } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

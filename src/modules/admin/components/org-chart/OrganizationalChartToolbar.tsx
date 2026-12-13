@@ -1,22 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  FileCode2,
-  Image as ImageIcon,
-  LocateFixed,
-  Maximize2,
-  Minimize2,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CaretDown as ChevronDown, CaretUp as ChevronUp, DownloadSimple as Download, FileCode as FileCode2, Image as ImageIcon, CrosshairSimple as LocateFixed, ArrowsOutSimple as Maximize2, ArrowsInSimple as Minimize2, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import {

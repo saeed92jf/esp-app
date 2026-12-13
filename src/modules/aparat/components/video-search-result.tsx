@@ -1,5 +1,5 @@
 ﻿// src/components/aparat/video-search-result.tsx
-import { Calendar, Clock, Eye, VideoOff } from "lucide-react";
+import { CalendarBlank as Calendar, Clock, Eye, VideoCameraSlash as VideoOff } from "@phosphor-icons/react";
 import type { VideoListItem } from "../types";
 import {
   formatRelativeTime,

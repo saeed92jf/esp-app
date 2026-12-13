@@ -3,20 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
-import { 
-  Users, 
-  Search, 
-  X, 
-  AlertTriangle, 
-  Briefcase, 
-  Check, 
-  ChevronDown, 
-  UserPlus2, 
-  UserCheck2,
-  Building,
-  CreditCard,
-  Plus
-} from "lucide-react";
+import { Users, MagnifyingGlass as Search, X, Warning as AlertTriangle, Briefcase, Check, CaretDown as ChevronDown, UserPlus as UserPlus2, UserCheck as UserCheck2, Building, CreditCard, Plus } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

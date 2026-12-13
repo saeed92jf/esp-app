@@ -9,7 +9,7 @@ import { SettingsPanel } from "./SettingsPanel";
 import { DiagramCanvas } from "./DiagramCanvas";
 import { NewDiagramDialog, DiagramLibraryDialog } from "./Dialogs";
 import { EditorSettingsDialog } from "./EditorSettingsDialog";
-import { Check, Home } from "lucide-react";
+import { Check, House as Home } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";

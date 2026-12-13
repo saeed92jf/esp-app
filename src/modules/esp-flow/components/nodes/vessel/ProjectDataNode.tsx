@@ -2,22 +2,7 @@
 
 import React, { memo, useState, useRef } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import {
-  Trash2,
-  FolderOpen,
-  Mail,
-  Phone,
-  AlertCircle,
-  Plus,
-  Tag,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  Layers,
-  Calendar,
-  CalendarDays,
-} from "lucide-react";
+import { Trash as Trash2, FolderOpen, Envelope as Mail, Phone, WarningCircle as AlertCircle, Plus, Tag, CheckCircle as CheckCircle2, CaretDown as ChevronDown, CaretUp as ChevronUp, Info, Stack as Layers, CalendarBlank as Calendar, CalendarDots as CalendarDays } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

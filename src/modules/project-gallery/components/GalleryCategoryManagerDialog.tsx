@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Settings2, Trash2 } from "lucide-react";
+import { Plus, Sliders as Settings2, Trash as Trash2 } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

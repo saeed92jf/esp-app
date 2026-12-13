@@ -1,16 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  Database,
-  ExternalLink,
-  RotateCcw,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Database, ArrowSquareOut as ExternalLink, ArrowCounterClockwise as RotateCcw, SlidersHorizontal } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

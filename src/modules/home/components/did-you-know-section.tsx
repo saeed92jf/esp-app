@@ -3,12 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import useEmblaCarousel from "embla-carousel-react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  BookOpen,
-  ExternalLink,
-} from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, BookOpen, ArrowSquareOut as ExternalLink } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {

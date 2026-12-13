@@ -21,16 +21,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import {
-  FileText,
-  Printer,
-  Download,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Stamp,
-} from "lucide-react";
+import { FileText, Printer, DownloadSimple as Download, Buildings as Building2, CalendarBlank as Calendar, CheckCircle as CheckCircle2, Clock, Stamp } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseVoucher } from "../types/warehouse.types";

@@ -1,24 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  Check,
-  FlipHorizontal2,
-  Loader2,
-  Move,
-  RotateCcw,
-  RotateCw,
-  Trash,
-  Upload,
-  ZoomIn,
-  ZoomOut,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Crosshair,
-} from "lucide-react";
+import { Camera, Check, FlipHorizontal as FlipHorizontal2, SpinnerGap as Loader2, ArrowsOutCardinal as Move, ArrowCounterClockwise as RotateCcw, ArrowClockwise as RotateCw, Trash, UploadSimple as Upload, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Crosshair } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";

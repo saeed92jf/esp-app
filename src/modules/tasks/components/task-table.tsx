@@ -3,18 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  ShieldAlert,
-  Eye,
-  Trash2,
-  Filter,
-  ArrowUp,
-  ArrowDown,
-  X,
-  Search,
-  SlidersHorizontal,
-  RotateCcw,
-} from "lucide-react";
+import { ShieldWarning as ShieldAlert, Eye, Trash as Trash2, Funnel as Filter, ArrowUp, ArrowDown, X, MagnifyingGlass as Search, SlidersHorizontal, ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react";
 import { Combobox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

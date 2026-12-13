@@ -3,20 +3,7 @@
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  Building2,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Crown,
-  Edit3,
-  GripVertical,
-  Plus,
-  Shield,
-  Trash2,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { Buildings as Building2, CaretDown as ChevronDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Crown, PencilSimple as Edit3, DotsSixVertical as GripVertical, Plus, Shield, Trash as Trash2, UserPlus, Users } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

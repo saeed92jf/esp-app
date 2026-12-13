@@ -4,20 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  X,
-  Plus,
-  Calendar,
-  Clock,
-  Tag,
-  User,
-  Building2,
-  ShieldAlert,
-  Users,
-  UserCheck,
-  Briefcase,
-  Link2,
-} from "lucide-react";
+import { X, Plus, CalendarBlank as Calendar, Clock, Tag, User, Buildings as Building2, ShieldWarning as ShieldAlert, Users, UserCheck, Briefcase, LinkSimple as Link2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { CaretUp as ChevronUp, CaretDown as ChevronDown } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(

@@ -3,17 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  Search,
-  Bug,
-  Headset,
-  MessageSquare,
-  Lightbulb,
-  ExternalLink,
-  Layers,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Bug, Headset, Chat as MessageSquare, Lightbulb, ArrowSquareOut as ExternalLink, Stack as Layers, Star, Trash as Trash2 } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";

@@ -3,16 +3,7 @@
 
 import React from "react";
 import { ExtractionSummaryData } from "../types/datasheet.types";
-import {
-  Tag,
-  Cpu,
-  CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
-  ShieldCheck,
-  Building2,
-  FileCheck2,
-} from "lucide-react";
+import { Tag, Cpu, CheckCircle as CheckCircle2, Warning as AlertTriangle, Question as HelpCircle, ShieldCheck, Buildings as Building2, FileText as FileCheck2 } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 

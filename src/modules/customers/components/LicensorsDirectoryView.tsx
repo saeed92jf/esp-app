@@ -5,23 +5,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
-import {
-  Award,
-  Search,
-  Globe,
-  Factory,
-  Filter,
-  X,
-  Cpu,
-  Check,
-  Camera,
-  Pencil,
-  Trash2,
-  UploadCloud,
-  ArrowUpRight,
-  Plus,
-  AlertTriangle,
-} from "lucide-react";
+import { Medal as Award, MagnifyingGlass as Search, Globe, Factory, Funnel as Filter, X, Cpu, Check, Camera, PencilSimple as Pencil, Trash as Trash2, CloudArrowUp as UploadCloud, ArrowUpRight, Plus, Warning as AlertTriangle } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

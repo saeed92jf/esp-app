@@ -4,16 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
-import {
-  Headset,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  ExternalLink,
-  Upload,
-  X,
-  Mail,
-} from "lucide-react";
+import { Headset, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, SpinnerGap as Loader2, ArrowSquareOut as ExternalLink, UploadSimple as Upload, X, Envelope as Mail } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

@@ -2,39 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  User,
-  Fingerprint,
-  Calendar,
-  Phone,
-  Mail,
-  MapPin,
-  Building2,
-  Briefcase,
-  BadgeCheck,
-  ShieldAlert,
-  ShieldCheck,
-  GraduationCap,
-  Save,
-  Loader2,
-  CheckCircle2,
-  Info,
-  Send,
-  Trash,
-  ArrowRight,
-  Palette,
-  Clock,
-  Heart,
-  Users,
-  PhoneCall,
-  CreditCard,
-  Plus,
-  ChevronDown,
-  Minus,
-  X,
-  KeyRound,
-  AlertCircle
-} from "lucide-react";
+import { User, Fingerprint, CalendarBlank as Calendar, Phone, Envelope as Mail, MapPin, Buildings as Building2, Briefcase, SealCheck as BadgeCheck, ShieldWarning as ShieldAlert, ShieldCheck, GraduationCap, FloppyDisk as Save, SpinnerGap as Loader2, CheckCircle as CheckCircle2, Info, PaperPlaneRight as Send, Trash, ArrowRight, Palette, Clock, Heart, Users, PhoneCall, CreditCard, Plus, CaretDown as ChevronDown, Minus, X, Key as KeyRound, WarningCircle as AlertCircle } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";

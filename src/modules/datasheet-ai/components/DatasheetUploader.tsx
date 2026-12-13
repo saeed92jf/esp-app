@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback } from "react";
-import { UploadCloud, FileText, CheckCircle2, AlertCircle, X, Sparkles, Loader2 } from "lucide-react";
+import { CloudArrowUp as UploadCloud, FileText, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, X, Sparkle as Sparkles, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useTranslations, useLocale } from "next-intl";

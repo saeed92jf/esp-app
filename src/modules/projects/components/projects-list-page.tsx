@@ -6,37 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import { useProjects } from "../hooks/use-projects";
 import { ProjectItem, ProjectType, ProjectStatus } from "../types/projects.types";
-import {
-  FolderKanban,
-  Plus,
-  Search,
-  Building2,
-  Layers,
-  Send,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Sparkles,
-  RefreshCw,
-  List as ListIcon,
-  LayoutGrid,
-  CheckCircle2,
-  Globe2,
-  Cpu,
-  DollarSign,
-  TrendingUp,
-  X,
-  ChevronRight,
-  ChevronDown,
-  Calendar,
-  ShieldCheck,
-  UserCheck,
-  FileText,
-  PieChart,
-  BarChart3,
-  ExternalLink,
-} from "lucide-react";
+import { Folder as FolderKanban, Plus, MagnifyingGlass as Search, Buildings as Building2, Stack as Layers, PaperPlaneRight as Send, Warning as AlertTriangle, ArrowLeft, ArrowRight, Clock, Sparkle as Sparkles, ArrowsClockwise as RefreshCw, List as ListIcon, GridFour as LayoutGrid, CheckCircle as CheckCircle2, GlobeSimple as Globe2, Cpu, CurrencyDollar as DollarSign, TrendUp as TrendingUp, X, CaretRight as ChevronRight, CaretDown as ChevronDown, CalendarBlank as Calendar, ShieldCheck, UserCheck, FileText, ChartPie as PieChart, ChartBar as BarChart3, ArrowSquareOut as ExternalLink } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

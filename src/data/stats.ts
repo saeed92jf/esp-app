@@ -1,4 +1,4 @@
-import { Users, Award, Briefcase, Clock } from "lucide-react";
+import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react";
 import type { StatItem } from "@/types/stats";
 
 /**

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { Clock, Mail } from 'lucide-react';
+import { Clock, Envelope as Mail } from "@phosphor-icons/react";
 import { AnimatedSuccessCheck, cn } from '@core/ui';
 
 export interface AuthSuccessStateProps {

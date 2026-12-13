@@ -2,20 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  ShieldCheck,
-  ShieldAlert,
-  CheckCircle2,
-  XCircle,
-  RotateCcw,
-  Archive,
-  AlertCircle,
-  FileCheck2,
-  Clock,
-  Sparkles,
-  ArrowRight,
-  Send,
-} from "lucide-react";
+import { ShieldCheck, ShieldWarning as ShieldAlert, CheckCircle as CheckCircle2, XCircle, ArrowCounterClockwise as RotateCcw, Archive, WarningCircle as AlertCircle, FileText as FileCheck2, Clock, Sparkle as Sparkles, ArrowRight, PaperPlaneRight as Send } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

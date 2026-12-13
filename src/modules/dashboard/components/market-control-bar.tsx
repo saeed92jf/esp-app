@@ -35,7 +35,7 @@ const CountdownTimer = ({ lastUpdated, isFa }: { lastUpdated: number, isFa: bool
     </span>
   );
 };
-import { RefreshCw, ExternalLink, Settings2, Check } from 'lucide-react';
+import { ArrowsClockwise as RefreshCw, ArrowSquareOut as ExternalLink, Sliders as Settings2, Check } from "@phosphor-icons/react";
 import { cn } from '@/lib/utils';
 import { useDashboardSettings, IrrMode } from '../store/use-dashboard-settings';
 import { useCommodities } from '../hooks/use-commodities';

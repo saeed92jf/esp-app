@@ -3,22 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  CheckSquare,
-  CheckCircle2,
-  Clock,
-  ShieldAlert,
-  ArrowUpRight,
-  Plus,
-  Check,
-  Search,
-  X,
-  RefreshCw,
-  AlertCircle,
-  FileCheck2,
-  FolderKanban,
-  User as UserIcon,
-} from "lucide-react";
+import { CheckSquare, CheckCircle as CheckCircle2, Clock, ShieldWarning as ShieldAlert, ArrowUpRight, Plus, Check, MagnifyingGlass as Search, X, ArrowsClockwise as RefreshCw, WarningCircle as AlertCircle, FileText as FileCheck2, Folder as FolderKanban, User as UserIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

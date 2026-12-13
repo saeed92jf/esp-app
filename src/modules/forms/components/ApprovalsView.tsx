@@ -4,17 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  CheckCircle2,
-  Download,
-  Eye,
-  FileDown,
-  Forward,
-  Loader2,
-  Printer,
-  RotateCcw,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle as CheckCircle2, DownloadSimple as Download, Eye, FileArrowDown as FileDown, ArrowBendUpRight as Forward, SpinnerGap as Loader2, Printer, ArrowCounterClockwise as RotateCcw, XCircle } from "@phosphor-icons/react";
 import { useReactToPrint } from "react-to-print";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

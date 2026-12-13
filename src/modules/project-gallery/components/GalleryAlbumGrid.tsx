@@ -12,7 +12,7 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Camera, Download, Eye, FolderKanban, Pencil, Trash2 } from "lucide-react";
+import { Camera, DownloadSimple as Download, Eye, Folder as FolderKanban, PencilSimple as Pencil, Trash as Trash2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import { useState } from "react"
-import { CheckCircle2, AlertCircle } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
+import { CheckCircle as CheckCircle2, WarningCircle as AlertCircle } from "@phosphor-icons/react";import { useLocale, useTranslations } from "next-intl"
 
 import { Combobox } from "@/components/ui/combobox"
 import { cn } from "@/lib/utils"

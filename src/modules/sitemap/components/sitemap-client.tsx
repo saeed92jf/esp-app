@@ -3,26 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  Terminal,
-  FolderTree,
-  ListFilter,
-  FileCode2,
-  Copy,
-  Check,
-  Search,
-  ExternalLink,
-  ShieldCheck,
-  Radio,
-  Server,
-  ChevronDown,
-  Layers,
-  Send,
-  AlertTriangle,
-  Code2,
-  FileJson,
-  Sparkles,
-} from "lucide-react";
+import { Terminal, TreeStructure as FolderTree, FunnelSimple as ListFilter, FileCode as FileCode2, Copy, Check, MagnifyingGlass as Search, ArrowSquareOut as ExternalLink, ShieldCheck, Radio, HardDrives as Server, CaretDown as ChevronDown, Stack as Layers, PaperPlaneRight as Send, Warning as AlertTriangle, Code as Code2, FileCode as FileJson, Sparkle as Sparkles } from "@phosphor-icons/react";
 
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";

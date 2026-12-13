@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
+import { CaretDown as ChevronDown, CaretUp as ChevronUp, MagnifyingGlass as Search, X } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

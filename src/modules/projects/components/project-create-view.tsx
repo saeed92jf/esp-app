@@ -4,31 +4,7 @@
 import React, { useState, useMemo, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  FolderKanban,
-  FileText,
-  DollarSign,
-  Calendar,
-  Layers,
-  Sparkles,
-  ChevronDown,
-  ChevronRight,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  Building2,
-  Send,
-  Plus,
-  RefreshCw,
-  HardDrive,
-  Clock,
-  ShieldCheck,
-  Check,
-  User,
-  AlertCircle,
-  Tag,
-  Hash,
-} from "lucide-react";
+import { Folder as FolderKanban, FileText, CurrencyDollar as DollarSign, CalendarBlank as Calendar, Stack as Layers, Sparkle as Sparkles, CaretDown as ChevronDown, CaretRight as ChevronRight, CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, Buildings as Building2, PaperPlaneRight as Send, Plus, ArrowsClockwise as RefreshCw, HardDrive, Clock, ShieldCheck, Check, User, WarningCircle as AlertCircle, Tag, Hash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -4,19 +4,7 @@
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
 import { formatPersonName } from "@/lib/person-names";
-import {
-  ShieldAlert,
-  AlertTriangle,
-  Plus,
-  CheckCircle2,
-  Clock,
-  User,
-  Sliders,
-  Filter,
-  Layers,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ShieldWarning as ShieldAlert, Warning as AlertTriangle, Plus, CheckCircle as CheckCircle2, Clock, User, Sliders, Funnel as Filter, Stack as Layers, Sparkle as Sparkles, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

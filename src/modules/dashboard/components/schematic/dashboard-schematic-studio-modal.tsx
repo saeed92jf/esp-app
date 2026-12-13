@@ -3,15 +3,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  X,
-  Check,
-  RotateCcw,
-  SlidersHorizontal,
-  Lock,
-  LayoutGrid,
-  CheckSquare,
-} from "lucide-react";
+import { X, Check, ArrowCounterClockwise as RotateCcw, SlidersHorizontal, Lock, GridFour as LayoutGrid, CheckSquare } from "@phosphor-icons/react";
 import {
   MODULES_REGISTRY,
   TabId,

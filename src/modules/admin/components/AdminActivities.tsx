@@ -3,7 +3,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Activity, Sparkles } from "lucide-react";
+import { Pulse as Activity, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { useTheme } from "next-themes";
 import { User } from "../types/admin.types";

@@ -12,7 +12,7 @@ import {
   AlertDialogTitle 
 } from "@/components/ui/alert-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { Warning as AlertTriangle, Trash as Trash2 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 
 export function GlobalConfirmModal() {

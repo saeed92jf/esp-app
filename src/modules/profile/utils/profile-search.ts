@@ -1,31 +1,5 @@
 import React from "react";
-import {
-  User,
-  Camera,
-  Fingerprint,
-  Calendar,
-  Heart,
-  Users,
-  Phone,
-  Mail,
-  MapPin,
-  Building2,
-  Briefcase,
-  CreditCard,
-  Factory,
-  FileText,
-  PhoneCall,
-  Network,
-  Star,
-  Shield,
-  ShieldAlert,
-  GraduationCap,
-  Palette,
-  Sun,
-  Languages,
-  Clock,
-  KeyRound,
-} from "lucide-react";
+import { User, Camera, Fingerprint, CalendarBlank as Calendar, Heart, Users, Phone, Envelope as Mail, MapPin, Buildings as Building2, Briefcase, CreditCard, Factory, FileText, PhoneCall, Graph as Network, Star, Shield, ShieldWarning as ShieldAlert, GraduationCap, Palette, Sun, Translate as Languages, Clock, Key as KeyRound } from "@phosphor-icons/react";
 import { UserProfile } from "../types/profile";
 
 export interface ProfileSearchItem {

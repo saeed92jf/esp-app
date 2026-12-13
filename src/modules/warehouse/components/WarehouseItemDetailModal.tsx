@@ -13,24 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Package,
-  MapPin,
-  Calendar,
-  Layers,
-  Building2,
-  Tag,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  Scale,
-  FileSpreadsheet,
-  Ruler,
-  Briefcase,
-  FileText,
-  Clock,
-  BookmarkCheck,
-} from "lucide-react";
+import { Package, MapPin, CalendarBlank as Calendar, Stack as Layers, Buildings as Building2, Tag, ShieldCheck, CheckCircle as CheckCircle2, Warning as AlertTriangle, Scales as Scale, FileXls as FileSpreadsheet, Ruler, Briefcase, FileText, Clock, BookmarkSimple as BookmarkCheck } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseItem } from "../types/warehouse.types";

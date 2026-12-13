@@ -9,52 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Package,
-  MapPin,
-  Search,
-  Plus,
-  AlertTriangle,
-  CheckCircle2,
-  Boxes,
-  Warehouse,
-  Filter,
-  X,
-  Eye,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  BookmarkCheck,
-  Building2,
-  Loader2,
-  Ruler,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpDown,
-  Check,
-  RotateCcw,
-  Scale,
-  FileSpreadsheet,
-  Briefcase,
-  FileText,
-  Layers,
-  CircleDot,
-  GitFork,
-  Wrench,
-  Sliders,
-  Disc,
-  LayoutGrid,
-  ShieldCheck,
-  Circle,
-  Columns,
-  Gauge,
-  Atom,
-  Spline,
-  Activity,
-  Cpu,
-} from "lucide-react";
+import { Package, MapPin, MagnifyingGlass as Search, Plus, Warning as AlertTriangle, CheckCircle as CheckCircle2, Cube as Boxes, Warehouse, Funnel as Filter, X, Eye, CaretLeft as ChevronLeft, CaretRight as ChevronRight, CaretDown as ChevronDown, CaretUp as ChevronUp, Clock, BookmarkSimple as BookmarkCheck, Buildings as Building2, SpinnerGap as Loader2, Ruler, ArrowUp, ArrowDown, ArrowsDownUp as ArrowUpDown, Check, ArrowCounterClockwise as RotateCcw, Scales as Scale, FileXls as FileSpreadsheet, Briefcase, FileText, Stack as Layers, RadioButton as CircleDot, GitFork, Wrench, Sliders, Disc, GridFour as LayoutGrid, ShieldCheck, Circle, Columns, Gauge, Atom, BezierCurve as Spline, Pulse as Activity, Cpu } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseItem, StockStatus } from "../types/warehouse.types";

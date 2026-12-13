@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { AssetCategory, ParameterTemplate } from "../types/assets.types";
 import { AssetsService } from "../services/assets.service";
-import { Layers, Plus, Trash2, Sliders } from "lucide-react";
+import { Stack as Layers, Plus, Trash as Trash2, Sliders } from "@phosphor-icons/react";
 
 export const AssetCategoriesView: React.FC = () => {
   const locale = useLocale();

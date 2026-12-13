@@ -2,7 +2,7 @@
 
 import React, { memo, useMemo } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import { BoxSelect, Download, Printer } from "lucide-react";
+import { Selection as BoxSelect, DownloadSimple as Download, Printer } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

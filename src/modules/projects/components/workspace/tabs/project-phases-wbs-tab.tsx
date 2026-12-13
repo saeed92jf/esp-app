@@ -5,19 +5,7 @@ import React, { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPersonName } from "@/lib/person-names";
 import { ProjectItem, ProjectPhase } from "../../../types/projects.types";
-import {
-  Layers,
-  Plus,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  Calendar,
-  User,
-  Sliders,
-  ChevronDown,
-  ArrowUpDown,
-  Sparkles,
-} from "lucide-react";
+import { Stack as Layers, Plus, CheckCircle as CheckCircle2, Clock, WarningCircle as AlertCircle, CalendarBlank as Calendar, User, Sliders, CaretDown as ChevronDown, ArrowsDownUp as ArrowUpDown, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";

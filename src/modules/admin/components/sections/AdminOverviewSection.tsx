@@ -6,29 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import {
-  UserCircle2,
-  UserPlus,
-  Mail,
-  Phone,
-  IdCard,
-  Calendar,
-  Building2,
-  UserCheck,
-  PhoneCall,
-  GraduationCap,
-  ShieldCheck,
-  CreditCard,
-  FolderKanban,
-  Clock,
-  CheckCircle2,
-  PlusCircle,
-  ExternalLink,
-  BarChart2,
-  Activity,
-  KeyRound,
-  Radar,
-} from "lucide-react";
+import { UserCircle as UserCircle2, UserPlus, Envelope as Mail, Phone, IdentificationCard as IdCard, CalendarBlank as Calendar, Buildings as Building2, UserCheck, PhoneCall, GraduationCap, ShieldCheck, CreditCard, Folder as FolderKanban, Clock, CheckCircle as CheckCircle2, PlusCircle, ArrowSquareOut as ExternalLink, ChartBar as BarChart2, Pulse as Activity, Key as KeyRound, Broadcast as Radar } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";

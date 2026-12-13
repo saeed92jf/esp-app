@@ -10,7 +10,7 @@ import {
   useInternalNode,
   type EdgeProps,
 } from "@xyflow/react";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react";
 import { useDiagramStore } from "../../store";
 import type { DiagramEdgeData } from "../../types";
 import { resolveEdgeColor } from "../../utils/colors";

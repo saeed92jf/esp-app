@@ -3,17 +3,7 @@
 
 import React from "react";
 import { DatasheetDocument } from "../types/datasheet.types";
-import {
-  FileText,
-  Trash2,
-  Cpu,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { FileText, Trash as Trash2, Cpu, Clock, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, SpinnerGap as Loader2, CaretRight as ChevronRight, CaretLeft as ChevronLeft } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 

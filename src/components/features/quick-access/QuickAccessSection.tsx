@@ -7,7 +7,7 @@ import { useQuickAccess, QUICK_ACCESS_MAX, ALL_SELECTABLE_ITEMS, normalizeHref }
 import { NAVIGATION, type NavColor, resolveNavIconGradient } from "@/config/navigation";
 import { GoogleShortcutTile } from "./GoogleShortcutTile";
 import { AppIcon } from "@/components/ui/app-icon";
-import { Check, Plus, RotateCcw, Expand } from "lucide-react";
+import { Check, Plus, ArrowCounterClockwise as RotateCcw, ArrowsOut as Expand } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { IconGradients } from "@/components/ui/icon-gradients";

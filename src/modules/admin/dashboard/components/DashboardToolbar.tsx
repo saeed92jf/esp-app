@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Pencil, Plus, RotateCcw, Save, X } from "lucide-react";
+import { PencilSimple as Pencil, Plus, ArrowCounterClockwise as RotateCcw, FloppyDisk as Save, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 export interface DashboardToolbarProps {

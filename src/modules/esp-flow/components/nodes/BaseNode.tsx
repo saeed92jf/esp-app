@@ -13,7 +13,7 @@ import {
   type Node,
   type OnResize,
 } from "@xyflow/react";
-import { ExternalLink, Layers, ImageIcon, Upload, FileArchive, Plus, Minus, GripHorizontal, Rows3, Columns3, HelpCircle, Table } from "lucide-react";
+import { ArrowSquareOut as ExternalLink, Stack as Layers, Image as ImageIcon, UploadSimple as Upload, FileArchive, Plus, Minus, DotsSix as GripHorizontal, Rows as Rows3, Columns as Columns3, Question as HelpCircle, Table } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { RotateHandle } from "./RotateHandle";

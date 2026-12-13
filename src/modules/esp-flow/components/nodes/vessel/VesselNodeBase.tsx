@@ -3,15 +3,7 @@
 import React, { ReactNode } from "react";
 import { NodeToolbar, Position } from "@xyflow/react";
 import { cn } from "@/lib/utils";
-import {
-  Copy,
-  RotateCcw,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  MoreHorizontal,
-} from "lucide-react";
+import { Copy, ArrowCounterClockwise as RotateCcw, Trash as Trash2, CaretDown as ChevronDown, CaretUp as ChevronUp, Info, DotsThree as MoreHorizontal } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

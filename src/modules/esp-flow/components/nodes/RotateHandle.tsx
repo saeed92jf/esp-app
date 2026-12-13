@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useRef } from "react";
-import { RotateCw } from "lucide-react";
+import { ArrowClockwise as RotateCw } from "@phosphor-icons/react";
 
 /**
  * https://reactflow.dev/examples/nodes/rotatable-node

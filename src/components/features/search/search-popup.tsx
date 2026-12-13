@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, ArrowUp, Clock, Search, XCircle } from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock, MagnifyingGlass as Search, XCircle } from "@phosphor-icons/react";
 
 import { cn } from '@/lib/utils';
 import { useSearchHistory } from '@/hooks/use-search-history';

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HexColorPicker } from "react-colorful";
 import { useTranslations } from "next-intl";
-import { Check, Copy, RotateCcw, Palette, Sparkles } from "lucide-react";
+import { Check, Copy, ArrowCounterClockwise as RotateCcw, Palette, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";

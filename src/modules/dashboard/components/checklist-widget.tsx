@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import { CheckSquare, Circle, CheckCircle2, ChevronDown, ChevronUp, X, Plus } from "lucide-react";
+import { CheckSquare, Circle, CheckCircle as CheckCircle2, CaretDown as ChevronDown, CaretUp as ChevronUp, X, Plus } from "@phosphor-icons/react";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import type { ChecklistItem } from "../services/dashboard.service";
 import { cn } from "@/lib/utils";

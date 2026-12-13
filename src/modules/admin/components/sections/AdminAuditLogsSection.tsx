@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useLocale } from "next-intl";
-import { ShieldAlert } from "lucide-react";
+import { ShieldWarning as ShieldAlert } from "@phosphor-icons/react";
 import { useAdmin } from "../../hooks/useAdmin";
 import { AdminAuditLogsView } from "../AdminAuditLogsView";
 

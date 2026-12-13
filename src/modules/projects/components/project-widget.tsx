@@ -3,20 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  FolderKanban,
-  Building2,
-  ArrowUpRight,
-  Plus,
-  Search,
-  X,
-  User,
-  RefreshCw,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  FileCheck2,
-} from "lucide-react";
+import { Folder as FolderKanban, Buildings as Building2, ArrowUpRight, Plus, MagnifyingGlass as Search, X, User, ArrowsClockwise as RefreshCw, Clock, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, FileText as FileCheck2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

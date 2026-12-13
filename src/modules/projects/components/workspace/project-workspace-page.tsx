@@ -5,23 +5,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useProjectDetail } from "../../hooks/use-project-detail";
-import {
-  FileText,
-  Layers,
-  Kanban,
-  Send,
-  AlertTriangle,
-  Compass,
-  Target,
-  BarChart3,
-  ArrowRight,
-  FolderTree,
-  Building2,
-  Calendar,
-  Sparkles,
-  RefreshCw,
-  Share2,
-} from "lucide-react";
+import { FileText, Stack as Layers, Kanban, PaperPlaneRight as Send, Warning as AlertTriangle, Compass, Target, ChartBar as BarChart3, ArrowRight, TreeStructure as FolderTree, Buildings as Building2, CalendarBlank as Calendar, Sparkle as Sparkles, ArrowsClockwise as RefreshCw, ShareNetwork as Share2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";

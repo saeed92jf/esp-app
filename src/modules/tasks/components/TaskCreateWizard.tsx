@@ -4,24 +4,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Plus,
-  X,
-  Check,
-  Loader2,
-  ClipboardList,
-  Users,
-  Calendar,
-  Search,
-  Building2,
-  UserCheck,
-  AlertCircle,
-  UploadCloud,
-  Paperclip,
-  FolderKanban,
-} from "lucide-react";
+import { CaretRight as ChevronRight, CaretLeft as ChevronLeft, Plus, X, Check, SpinnerGap as Loader2, ClipboardText as ClipboardList, Users, CalendarBlank as Calendar, MagnifyingGlass as Search, Buildings as Building2, UserCheck, WarningCircle as AlertCircle, CloudArrowUp as UploadCloud, Paperclip, Folder as FolderKanban } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

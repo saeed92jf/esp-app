@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { HelpCircle, BookOpen, MessageSquare, HeadphonesIcon, Video, Users, Bug, ChevronDown, X } from "lucide-react";
+import { Question as HelpCircle, BookOpen, Chat as MessageSquare, Headphones as HeadphonesIcon, VideoCamera as Video, Users, Bug, CaretDown as ChevronDown, X } from "@phosphor-icons/react";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";

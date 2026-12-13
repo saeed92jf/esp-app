@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Loader2, Pencil } from "lucide-react";
+import { Check, SpinnerGap as Loader2, PencilSimple as Pencil } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

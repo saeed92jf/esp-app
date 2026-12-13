@@ -1,17 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import {
-  Briefcase,
-  BarChart3,
-  TableProperties,
-  Users,
-  ShieldAlert,
-  ScrollText,
-  Settings,
-  ShieldCheck,
-  Network,
-} from "lucide-react";
+import { Briefcase, ChartBar as BarChart3, Table as TableProperties, Users, ShieldWarning as ShieldAlert, Scroll as ScrollText, Gear as Settings, ShieldCheck, Graph as Network } from "@phosphor-icons/react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";

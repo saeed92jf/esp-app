@@ -3,26 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useLocale } from "next-intl";
-import {
-  FileText,
-  UploadCloud,
-  CheckCircle2,
-  Trash2,
-  GraduationCap,
-  CreditCard,
-  BookOpen,
-  Sparkles,
-  ChevronRight,
-  ArrowLeft,
-  Maximize2,
-  Download,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  X,
-  Image as ImageIcon,
-  Clock,
-} from "lucide-react";
+import { FileText, CloudArrowUp as UploadCloud, CheckCircle as CheckCircle2, Trash as Trash2, GraduationCap, CreditCard, BookOpen, Sparkle as Sparkles, CaretRight as ChevronRight, ArrowLeft, ArrowsOutSimple as Maximize2, DownloadSimple as Download, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowClockwise as RotateCw, X, Image as ImageIcon, Clock } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

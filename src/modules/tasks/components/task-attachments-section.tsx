@@ -4,17 +4,7 @@
 import React, { useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPersonName } from "@/lib/person-names";
-import {
-  FileText,
-  FileSpreadsheet,
-  FileCode,
-  FileArchive,
-  Image as ImageIcon,
-  File as GenericFile,
-  UploadCloud,
-  Download,
-  Trash2,
-} from "lucide-react";
+import { FileText, FileXls as FileSpreadsheet, FileCode, FileArchive, Image as ImageIcon, File as GenericFile, CloudArrowUp as UploadCloud, DownloadSimple as Download, Trash as Trash2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { TaskAttachment } from "../types/tasks.types";
 import { cn } from "@/lib/utils";

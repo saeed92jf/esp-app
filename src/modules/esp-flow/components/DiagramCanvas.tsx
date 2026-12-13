@@ -23,7 +23,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslations } from "next-intl";
-import { Square, Diamond, Flag, Layers, X, Lock, Unlock, Maximize2, Minimize2 } from "lucide-react";
+import { Square, Diamond, Flag, Stack as Layers, X, Lock, LockOpen as Unlock, ArrowsOutSimple as Maximize2, ArrowsInSimple as Minimize2 } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "../store";
 import { nodeTypes, DRAG_HANDLE_BY_TYPE } from "./nodes/BaseNode";

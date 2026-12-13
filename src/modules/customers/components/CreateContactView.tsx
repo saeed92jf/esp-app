@@ -3,7 +3,7 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import { UserPlus, Phone, FileText } from "lucide-react";
+import { UserPlus, Phone, FileText } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

@@ -3,23 +3,7 @@
 import React, { memo, useState, useCallback, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Position, type NodeProps, type Node, type Edge } from "@xyflow/react";
-import {
-  ChevronDown,
-  ChevronUp,
-  Info,
-  MoreHorizontal,
-  Plus,
-  FileSliders,
-  Layers,
-  Flame,
-  Cylinder,
-  Disc,
-  Target,
-  ArrowDownToLine,
-  Paperclip,
-  Paintbrush,
-  FileSpreadsheet,
-} from "lucide-react";
+import { CaretDown as ChevronDown, CaretUp as ChevronUp, Info, DotsThree as MoreHorizontal, Plus, FileText as FileSliders, Stack as Layers, Flame, Cylinder, Disc, Target, ArrowLineDown as ArrowDownToLine, Paperclip, PaintBrush as Paintbrush, FileXls as FileSpreadsheet } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";

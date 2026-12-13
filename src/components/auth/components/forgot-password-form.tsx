@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Send, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
+import { Envelope as Mail, PaperPlaneRight as Send, ArrowRight, ArrowLeft, WarningCircle as AlertCircle } from "@phosphor-icons/react";
 
 import {
   Button,

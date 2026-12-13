@@ -4,25 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  X,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  ShieldAlert,
-  Send,
-  Paperclip,
-  File,
-  FileText,
-  Mail,
-  User,
-  Calendar,
-  MessageSquare,
-  UploadCloud,
-  Check,
-  Trash2,
-  Lock,
-} from "lucide-react";
+import { X, CheckCircle as CheckCircle2, Clock, WarningCircle as AlertCircle, ShieldWarning as ShieldAlert, PaperPlaneRight as Send, Paperclip, File, FileText, Envelope as Mail, User, CalendarBlank as Calendar, Chat as MessageSquare, CloudArrowUp as UploadCloud, Check, Trash as Trash2, Lock } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

@@ -5,7 +5,7 @@ import {
   MultiButton,
   type MultiButtonItem,
 } from "@/components/ui/multi-button";
-import { Archive, Download, EllipsisVertical, Eye, Share2 } from "lucide-react";
+import { Archive, DownloadSimple as Download, DotsThreeVertical as EllipsisVertical, Eye, ShareNetwork as Share2 } from "@phosphor-icons/react";
 import { useState } from "react";
 
 const actionDefinitions = [

@@ -4,15 +4,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Reorder, useDragControls, motion, AnimatePresence } from "motion/react";
-import {
-  ChevronUp,
-  ChevronDown,
-  RotateCcw,
-  SlidersHorizontal,
-  Check,
-  GripVertical,
-  Plus,
-} from "lucide-react";
+import { CaretUp as ChevronUp, CaretDown as ChevronDown, ArrowCounterClockwise as RotateCcw, SlidersHorizontal, Check, DotsSixVertical as GripVertical, Plus } from "@phosphor-icons/react";
 import {
   ALL_SLIDE_ITEMS,
   DEFAULT_SLIDE_ITEMS,

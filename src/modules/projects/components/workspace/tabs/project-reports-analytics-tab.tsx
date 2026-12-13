@@ -4,17 +4,7 @@
 import React from "react";
 import { useLocale } from "next-intl";
 import { ProjectItem } from "../../../types/projects.types";
-import {
-  BarChart3,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  FileCheck2,
-  AlertTriangle,
-  Calendar,
-  Layers,
-  Percent,
-} from "lucide-react";
+import { ChartBar as BarChart3, TrendUp as TrendingUp, Clock, CheckCircle as CheckCircle2, FileText as FileCheck2, Warning as AlertTriangle, CalendarBlank as Calendar, Stack as Layers, Percent } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 

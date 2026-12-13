@@ -4,14 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Mail,
-  X,
-  Calendar,
-  Building2,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Envelope as Mail, X, CalendarBlank as Calendar, Buildings as Building2, Copy, Check } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { formatPersonName } from "@/lib/person-names";
 import type { DashboardTask } from "../../services/dashboard.service";

@@ -2,16 +2,7 @@
 
 import React, { memo, useState, useMemo, useEffect } from "react";
 import { type NodeProps, type Node } from "@xyflow/react";
-import {
-  FileSpreadsheet,
-  RotateCcw,
-  Search,
-  X,
-  Sparkles,
-  Link as LinkIcon,
-  Check,
-  ChevronDown,
-} from "lucide-react";
+import { FileXls as FileSpreadsheet, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as Search, X, Sparkle as Sparkles, Link as LinkIcon, Check, CaretDown as ChevronDown } from "@phosphor-icons/react";
 import { useShallow } from "zustand/react/shallow";
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

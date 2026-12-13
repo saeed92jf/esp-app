@@ -4,28 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import {
-  Database,
-  Search,
-  Filter,
-  Eye,
-  RotateCcw,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  FileText,
-  SlidersHorizontal,
-  X,
-  ImageIcon,
-  FileDown,
-  ExternalLink,
-  Info,
-  Atom,
-  Flame,
-  ShieldAlert,
-  BookOpen,
-} from "lucide-react";
+import { Database, MagnifyingGlass as Search, Funnel as Filter, Eye, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Stack as Layers, FileText, SlidersHorizontal, X, Image as ImageIcon, FileArrowDown as FileDown, ArrowSquareOut as ExternalLink, Info, Atom, Flame, ShieldWarning as ShieldAlert, BookOpen } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

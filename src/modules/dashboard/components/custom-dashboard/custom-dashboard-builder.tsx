@@ -3,26 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  LayoutDashboard,
-  Plus,
-  RotateCcw,
-  Eye,
-  EyeOff,
-  SlidersHorizontal,
-  Check,
-  Calendar as CalendarIcon,
-  ArrowRightLeft,
-  FileText,
-  Link as LinkIcon,
-  CheckSquare,
-  Flame,
-  Activity,
-  BarChart3,
-  Clock,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { SquaresFour as LayoutDashboard, Plus, ArrowCounterClockwise as RotateCcw, Eye, EyeSlash as EyeOff, SlidersHorizontal, Check, CalendarBlank as CalendarIcon, ArrowsLeftRight as ArrowRightLeft, FileText, Link as LinkIcon, CheckSquare, Flame, Pulse as Activity, ChartBar as BarChart3, Clock, Sparkle as Sparkles, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DashboardData } from "../../services/dashboard.service";
