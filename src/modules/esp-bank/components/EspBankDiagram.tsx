@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 const PRIMARY_CONFIG: Record<
   string,
@@ -91,18 +92,44 @@ function PopupSubmenuList({
   );
 }
 
-function CardMenuPopover({ node }: { node: EspBankNode }) {
+function countRouteNodes(nodes: EspBankNode[]): number {
+  let count = 0;
+  for (const node of nodes) {
+    if (node.route) count += 1;
+    if (node.children.length > 0) count += countRouteNodes(node.children);
+  }
+  return count;
+}
+
+function CardMenuPopover({
+  node,
+  color,
+  icon,
+  isRtl,
+  isOpen,
+  onOpenChange,
+}: {
+  node: EspBankNode;
+  color: string;
+  icon: IconName;
+  isRtl: boolean;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const t = useTranslations("EspBank");
-  const [open, setOpen] = useState(false);
+  const itemCount = useMemo(() => countRouteNodes(node.children), [node.children]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={isOpen} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
           type="button"
           variant="secondary"
           size="icon"
-          className="h-7 w-7 rounded-lg bg-white/90 text-foreground shadow-xs hover:bg-white dark:bg-zinc-900/90 dark:hover:bg-zinc-900"
+          className={cn(
+            "h-7 w-7 rounded-lg bg-white/90 text-foreground shadow-xs transition-all hover:bg-white dark:bg-zinc-900/90 dark:hover:bg-zinc-900",
+            isOpen && "bg-white ring-2 ring-white/60 dark:bg-zinc-900 dark:ring-white/30"
+          )}
           aria-label={`${t(`nodes.${node.titleKey}`)} menu`}
           onClick={(e) => e.stopPropagation()}
         >
@@ -110,26 +137,56 @@ function CardMenuPopover({ node }: { node: EspBankNode }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align="end"
-        side="bottom"
-        sideOffset={6}
-        className="w-64 max-h-80 overflow-y-auto p-2"
+        align="start"
+        side={isRtl ? "left" : "right"}
+        sideOffset={24}
+        collisionPadding={16}
+        className="w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-xl backdrop-blur-md"
         onClick={(e) => e.stopPropagation()}
       >
-        {node.route && (
-          <Link
-            href={node.route}
-            onClick={() => setOpen(false)}
-            className="mb-1.5 flex items-center justify-between rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15"
-          >
-            <span>{t(`nodes.${node.titleKey}`)}</span>
-            <Icon name="ArrowRight" size={13} className="rtl:rotate-180" />
-          </Link>
-        )}
-        <PopupSubmenuList
-          nodes={node.children}
-          onNavigate={() => setOpen(false)}
-        />
+        {/* Menu Header */}
+        <div className="flex items-center justify-between gap-2.5 border-b border-border/60 bg-muted/40 px-3.5 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={{ backgroundColor: `${color}1a`, color }}
+            >
+              <Icon name={icon} size={15} weight="regular" />
+            </span>
+            <span className="truncate text-xs font-bold text-foreground">
+              {t(`nodes.${node.titleKey}`)}
+            </span>
+          </div>
+          <span className="shrink-0 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground ring-1 ring-border/60">
+            {itemCount}
+          </span>
+        </div>
+
+        {/* Scrollable Menu Body (isolated from corner fillets by header & footer) */}
+        <div className="max-h-72 overflow-y-auto px-2 py-2">
+          <PopupSubmenuList
+            nodes={node.children}
+            onNavigate={() => onOpenChange(false)}
+          />
+        </div>
+
+        {/* Menu Footer */}
+        <div className="border-t border-border/60 bg-muted/25 px-2.5 py-2">
+          {node.route ? (
+            <Link
+              href={node.route}
+              onClick={() => onOpenChange(false)}
+              className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+            >
+              <span className="truncate">{t(`nodes.${node.titleKey}`)}</span>
+              <Icon name="ArrowRight" size={13} className="shrink-0 text-muted-foreground rtl:rotate-180" />
+            </Link>
+          ) : (
+            <div className="px-2 py-0.5 text-[11px] text-muted-foreground">
+              {t("nodes.root")}
+            </div>
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   );
@@ -137,9 +194,14 @@ function CardMenuPopover({ node }: { node: EspBankNode }) {
 
 export function EspBankDiagram() {
   const t = useTranslations("EspBank");
+  const locale = useLocale();
+  const isRtl = locale === "fa";
   const router = useRouter();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [openMenuIndex, setOpenMenuIndex] = useState<number | null>(null);
 
   const primaryNodes = ESP_BANK_TREE.children.filter((n) => n.visible);
 
@@ -148,26 +210,45 @@ export function EspBankDiagram() {
       primaryNodes.map((node, index) => {
         const cfg = PRIMARY_CONFIG[node.id] ?? { color: "#4080e2", icon: "Database" as IconName };
         const hasChildren = node.children.length > 0;
+        const isOpen = openMenuIndex === index;
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
           icon: <Icon name={cfg.icon} size={18} weight="regular" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
-          action: hasChildren ? <CardMenuPopover node={node} /> : undefined,
+          action: hasChildren ? (
+            <CardMenuPopover
+              node={node}
+              color={cfg.color}
+              icon={cfg.icon}
+              isRtl={isRtl}
+              isOpen={isOpen}
+              onOpenChange={(open) => {
+                if (open) {
+                  setOpenMenuIndex(index);
+                } else {
+                  setOpenMenuIndex((prev) => (prev === index ? null : prev));
+                }
+              }}
+            />
+          ) : undefined,
         };
       }),
-    [primaryNodes, t]
+    [primaryNodes, t, isRtl, openMenuIndex]
   );
 
   return (
     <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 animate-in fade-in duration-150">
       {/* Root Heading */}
-      <div className="mb-4 text-center">
-        <h1 className="text-xl font-bold tracking-wide text-foreground">
+      <div className="mb-6 flex flex-col items-center text-center">
+        <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
           {t(`nodes.${ESP_BANK_TREE.titleKey}`)}
         </h1>
-        <p className="mt-1 text-xs text-muted-foreground">{t("subtitle")}</p>
+        <div className="mt-2 h-0.5 w-10 rounded-full bg-primary/70" />
+        <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+          {t("subtitle")}
+        </p>
       </div>
 
       {/* First-Level Primary Cards (InkGrid) */}
@@ -186,6 +267,8 @@ export function EspBankDiagram() {
           inkTextColor="#ffffff"
           chipColor={isDark ? "#18181b" : "#ffffff"}
           font="inherit"
+          activeIndex={openMenuIndex !== null ? openMenuIndex : hoveredIndex}
+          onActiveChange={setHoveredIndex}
           onSelect={(index) => {
             const target = primaryNodes[index];
             if (target?.route) {
