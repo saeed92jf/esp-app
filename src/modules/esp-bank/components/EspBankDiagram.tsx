@@ -226,7 +226,7 @@ export function EspBankDiagram() {
         return {
           title: t(`nodes.${node.titleKey}`),
           description: t(`descriptions.${node.titleKey}`),
-          icon: <Icon name={cfg.icon} size={42} weight="fill" />,
+          icon: <Icon name={cfg.icon} size={42} weight="duotone" />,
           color: cfg.color,
           seed: index * 1.37 + 0.61,
           action: hasChildren ? (
