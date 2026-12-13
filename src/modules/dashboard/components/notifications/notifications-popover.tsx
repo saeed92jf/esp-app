@@ -15,7 +15,7 @@ import {
   CaretDown as ChevronDown,
   CaretLeft as ChevronLeft,
   Trash as Trash2,
-  Bell,
+  BellSimple as Bell,
 } from "@phosphor-icons/react";
 import { useRouter } from "@/i18n/navigation";
 import {
