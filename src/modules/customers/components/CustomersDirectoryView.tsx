@@ -294,9 +294,14 @@ export function CustomersDirectoryView({
 
             <Button
               type="button"
-              variant={onlyWithLogo ? "default" : "outline"}
+              variant="outline"
               onClick={() => setOnlyWithLogo(!onlyWithLogo)}
-              className="h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer"
+              className={cn(
+                "h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer border-input",
+                onlyWithLogo
+                  ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20"
+                  : "bg-background text-muted-foreground hover:text-foreground"
+              )}
             >
               <ImageIcon className="size-3.5" />
               <span>{isRtl ? "دارای لوگو" : "With Logo"}</span>
