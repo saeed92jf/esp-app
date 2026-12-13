@@ -318,6 +318,7 @@ export interface NavGroup {
   labelKey: string;
   title?: string;
   titleFa?: string;
+  href?: string;
   icon?: PhosphorIcon;
   /** Default color applied to items that don't specify their own color. */
   color?: NavColor;
@@ -329,24 +330,15 @@ export const NAVIGATION: NavGroup[] = [
   {
     id: "esp-bank",
     labelKey: "espBank",
-    title: "ESP BANK",
+    title: "ESP Bank",
     titleFa: "بانک اطلاعات",
+    href: "/esp-bank",
     icon: Database,
     color: "indigo",
     items: [
       {
-        labelKey: "espBankHome",
-        title: "ESP Bank Home",
-        titleFa: "صفحه اصلی بانک اطلاعات",
-        href: "/esp-bank",
-        icon: Database,
-        color: "indigo",
-        public: false,
-        free: false,
-      },
-      {
         labelKey: "espProduct",
-        title: "ESP PRODUCT",
+        title: "ESP Product",
         titleFa: "محصولات",
         href: "/esp-bank/product",
         icon: Cpu,
@@ -356,7 +348,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espEquipment",
-        title: "ESP EQUIPMENT",
+        title: "ESP Equipment",
         titleFa: "تجهیزات",
         href: "/esp-bank/equipment",
         icon: Gauge,
@@ -366,7 +358,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espWarehouse",
-        title: "ESP WAREHOUSE",
+        title: "ESP Warehouse",
         titleFa: "انبار",
         href: "/esp-bank/warehouse",
         icon: Warehouse,
@@ -376,7 +368,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espCustomer",
-        title: "ESP CUSTOMER",
+        title: "ESP Customer",
         titleFa: "مشتریان",
         href: "/esp-bank/customer",
         icon: Buildings,
@@ -386,7 +378,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espPersonnel",
-        title: "ESP PERSONNEL",
+        title: "ESP Personnel",
         titleFa: "پرسنل",
         href: "/esp-bank/personnel",
         icon: Users,
@@ -396,7 +388,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espCooperative",
-        title: "ESP COOPERATIVE",
+        title: "ESP Cooperative",
         titleFa: "همکاران و پیمانکاران",
         href: "/esp-bank/cooperative",
         icon: Factory,
@@ -406,7 +398,7 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espForm",
-        title: "ESP FORM",
+        title: "ESP Form",
         titleFa: "فرم‌های سازمانی",
         href: "/forms",
         icon: FileText,

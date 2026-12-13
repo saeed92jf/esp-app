@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X } from "@phosphor-icons/react";
-import { Compass } from "@phosphor-icons/react";
+import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X, House, Compass } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -198,32 +197,57 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                   return (
                     <div key={group.id} className="flex flex-col gap-[2px]">
                       {/* Section Header */}
-                      <button
-                        type="button"
-                        onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
+                      <div
                         className={cn(
-                          "segmented-item group relative flex items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold w-full text-foreground/90 outline-none cursor-pointer overflow-hidden",
+                          "segmented-item group relative flex items-center justify-between gap-2 px-5 py-3.5 text-sm font-semibold w-full text-foreground/90 overflow-hidden",
                           isLastGroup && !isExpanded
                             ? "rounded-t-[6px] rounded-b-[22px] sm:rounded-b-[26px]"
                             : "rounded-[6px]"
                         )}
                       >
-                        <span className="relative z-10 flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
+                          className="relative z-10 flex flex-1 items-center gap-3 text-start outline-none cursor-pointer min-w-0"
+                        >
                           {GroupIcon && (
                             <AppIcon
                               icon={GroupIcon}
                               className="size-5 shrink-0 text-zinc-700 dark:text-zinc-400 group-hover:text-foreground transition-colors"
                             />
                           )}
-                          <span>{group.title || tSections(group.labelKey)}</span>
-                        </span>
-                        <ChevronDown
-                          className={cn(
-                            "relative z-10 size-4 text-muted-foreground transition-transform duration-150",
-                            isExpanded && "rotate-180"
+                          <span className="truncate">{group.title || tSections(group.labelKey)}</span>
+                        </button>
+                        <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                          {group.href && (
+                            <Link
+                              href={group.href}
+                              onClick={handleLinkClick}
+                              aria-label={group.title || tSections(group.labelKey)}
+                              title={group.title || tSections(group.labelKey)}
+                              className={cn(
+                                "flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground",
+                                pathname === group.href && "bg-primary/12 text-primary"
+                              )}
+                            >
+                              <House weight="bold" className="size-4" />
+                            </Link>
                           )}
-                        />
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() => setOpenGroup(isExpanded ? undefined : group.id)}
+                            aria-label={group.title || tSections(group.labelKey)}
+                            className="flex size-6 items-center justify-center outline-none cursor-pointer"
+                          >
+                            <ChevronDown
+                              className={cn(
+                                "size-4 text-muted-foreground transition-transform duration-150",
+                                isExpanded && "rotate-180"
+                              )}
+                            />
+                          </button>
+                        </div>
+                      </div>
 
                       {/* Items Inside Section */}
                       <AnimatePresence initial={false}>
