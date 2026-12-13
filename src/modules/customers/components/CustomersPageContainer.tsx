@@ -14,6 +14,7 @@ import {
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
   useModuleRouteTransition,
+  useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -66,7 +67,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     return "directory";
   }, [initialTab, isNewRoute, tabQuery]);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", false);
 
   const isCreateAction = activeTab === "create" || actionQuery === "new";
   const resolvedNavKey = isCreateAction ? "create" : activeTab;

@@ -19,6 +19,30 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV_SKELETON_DELAY_MS = 220;
+const moduleSidebarMemory = new Map<string, boolean>();
+
+/**
+ * Preserves module sidebar open/collapsed state across Next.js sub-route
+ * remounts without causing SSR hydration mismatches.
+ */
+export function useModuleSidebarState(navKey: string, defaultOpen = false) {
+  const [sidebarOpen, setSidebarOpenState] = useState<boolean>(
+    () => moduleSidebarMemory.get(navKey) ?? defaultOpen
+  );
+
+  const setSidebarOpen = useCallback(
+    (value: React.SetStateAction<boolean>) => {
+      setSidebarOpenState((prev) => {
+        const next = typeof value === "function" ? value(prev) : value;
+        moduleSidebarMemory.set(navKey, next);
+        return next;
+      });
+    },
+    [navKey]
+  );
+
+  return [sidebarOpen, setSidebarOpen] as const;
+}
 
 /**
  * Coordinates instant optimistic sidebar selection at t=0ms and delays skeleton

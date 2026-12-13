@@ -23,6 +23,7 @@ import {
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
   useModuleRouteTransition,
+  useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
@@ -98,7 +99,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const tabQuery = searchParams.get("tab");
   const actionQuery = searchParams.get("action");
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", false);
 
   const resolvedNavKey = useMemo(
     () => resolveNavKey(route, tabQuery, actionQuery),

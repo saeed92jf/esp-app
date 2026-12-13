@@ -21,6 +21,7 @@ import {
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
   useModuleRouteTransition,
+  useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import {
   Tooltip,
@@ -65,12 +66,15 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const node = ESP_BANK_NODE_BY_ROUTE[route];
   const title = node ? t(`nodes.${node.titleKey}`) : route;
 
   const primaryCategory = useMemo(() => findPrimaryCategory(route), [route]);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState(
+    `esp-bank-${primaryCategory?.id ?? "default"}`,
+    false
+  );
   const sidebarItems = useMemo(
     () => (primaryCategory ? collectSidebarNodes(primaryCategory) : []),
     [primaryCategory]

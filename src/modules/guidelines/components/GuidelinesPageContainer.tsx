@@ -20,6 +20,7 @@ import {
   ModuleSidebarToggle,
   getModuleSidebarItemClass,
   useModuleRouteTransition,
+  useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -150,7 +151,7 @@ export function GuidelinesPageContainer() {
     return "all";
   }, [categoryParam]);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("guidelines", false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const {
