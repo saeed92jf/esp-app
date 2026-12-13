@@ -45,15 +45,21 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
     return NAVIGATION.map((group) => {
       if (group.custom) return group;
 
-      const sectionMatches = tSections(group.labelKey)
-        .toLowerCase()
-        .includes(q);
+      const sectionLabel =
+        locale === "fa"
+          ? group.titleFa || tSections(group.labelKey)
+          : group.title || tSections(group.labelKey);
+      const sectionMatches = sectionLabel.toLowerCase().includes(q);
 
       const items = sectionMatches
         ? group.items
-        : group.items.filter((item) =>
-            tItems(item.labelKey).toLowerCase().includes(q)
-          );
+        : group.items.filter((item) => {
+            const itemLabel =
+              locale === "fa"
+                ? item.titleFa || tItems(item.labelKey)
+                : item.title || tItems(item.labelKey);
+            return itemLabel.toLowerCase().includes(q);
+          });
 
       return { ...group, items };
     }).filter((group) => group.custom || group.items.length > 0);
@@ -225,7 +231,11 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                               className="size-5 shrink-0 text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-100 transition-colors"
                             />
                           )}
-                          <span className="truncate">{group.title || tSections(group.labelKey)}</span>
+                          <span className="truncate">
+                            {locale === "fa"
+                              ? group.titleFa || tSections(group.labelKey)
+                              : group.title || tSections(group.labelKey)}
+                          </span>
                         </span>
                         <div className="relative z-20 flex items-center gap-1.5 shrink-0 pointer-events-none">
                           {group.href && (
@@ -310,7 +320,9 @@ export function SideMenuContent({ onClose, showCloseButton = true }: SideMenuCon
                                       />
                                     )}
                                     <span className="relative z-10 transition-colors">
-                                      {item.title || tItems(item.labelKey)}
+                                      {locale === "fa"
+                                        ? item.titleFa || tItems(item.labelKey)
+                                        : item.title || tItems(item.labelKey)}
                                     </span>
                                   </span>
                                 </Link>

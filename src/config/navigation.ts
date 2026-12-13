@@ -442,14 +442,14 @@ export const NAVIGATION: NavGroup[] = [
     id: "engineering",
     labelKey: "engineering",
     title: "ESP Engineering",
-    titleFa: "ESP Engineering",
+    titleFa: "مهندسی",
     icon: Cpu,
     color: "blue",
     items: [
       {
         labelKey: "ESP-Flow",
         title: "ESP Flow",
-        titleFa: "ESP Flow",
+        titleFa: "فلوچارت فرآیندها",
         href: "/ESP-Flow",
         icon: TreeStructure,
         color: "violet",
@@ -459,7 +459,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "datasheetAI",
         title: "ESP Datasheet",
-        titleFa: "ESP Datasheet",
+        titleFa: "دیتاشیت هوشمند",
         href: "/datasheet-ai",
         icon: FileMagnifyingGlass,
         color: "cyan",
@@ -469,7 +469,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "espCoding",
         title: "ESP Coding",
-        titleFa: "ESP Coding",
+        titleFa: "سیستم کدینگ",
         href: "/engineering/esp-coding",
         icon: TreeStructure,
         color: "emerald",
@@ -479,7 +479,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "espMaterial",
         title: "ESP Material",
-        titleFa: "ESP Material",
+        titleFa: "مهندسی متریال",
         href: "/engineering/esp-material",
         icon: Database,
         color: "teal",
@@ -492,14 +492,14 @@ export const NAVIGATION: NavGroup[] = [
     id: "Operations",
     labelKey: "Operations",
     title: "ESP Operations",
-    titleFa: "ESP Operations",
+    titleFa: "عملیات",
     icon: Kanban,
     color: "amber",
     items: [
       {
         labelKey: "projects",
         title: "ESP Projects",
-        titleFa: "ESP Projects",
+        titleFa: "پروژه‌ها",
         href: "/projects",
         icon: Kanban,
         color: "blue",
@@ -507,7 +507,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "tasks",
         title: "ESP Tasks",
-        titleFa: "ESP Tasks",
+        titleFa: "وظایف",
         href: "/tasks",
         icon: ListChecks,
         color: "sky",
@@ -518,14 +518,14 @@ export const NAVIGATION: NavGroup[] = [
     id: "knowledge",
     labelKey: "knowledge",
     title: "ESP Media",
-    titleFa: "ESP Media",
+    titleFa: "رسانه و دانش",
     icon: BookOpenText,
     color: "emerald",
     items: [
       {
         labelKey: "dictionary",
         title: "ESP Dictionary",
-        titleFa: "ESP Dictionary",
+        titleFa: "واژه‌نامه تخصصی",
         href: "/dictionary",
         icon: BookOpenText,
         color: "emerald",
@@ -535,7 +535,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "didYouKnow",
         title: "ESP Insights",
-        titleFa: "ESP Insights",
+        titleFa: "نکات و دانستنی‌ها",
         href: "/did-you-know",
         icon: Lightbulb,
         color: "amber",
@@ -545,7 +545,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "videos",
         title: "ESP Videos",
-        titleFa: "ESP Videos",
+        titleFa: "ویدئوها",
         href: "/aparat",
         icon: VideoCamera,
         color: "rose",
@@ -555,7 +555,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "projectGallery",
         title: "ESP Gallery",
-        titleFa: "گالری",
+        titleFa: "گالری پروژه‌ها",
         href: "/projects/gallery",
         icon: Images,
         color: "teal",
@@ -565,7 +565,7 @@ export const NAVIGATION: NavGroup[] = [
       {
         labelKey: "community",
         title: "ESP Community",
-        titleFa: "ESP Community",
+        titleFa: "جامعه و گفتگو",
         href: "/community",
         icon: ChatCircleDots,
         color: "indigo",
