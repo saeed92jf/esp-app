@@ -1,5 +1,5 @@
 ﻿// src/components/aparat/video-search-result.tsx
-import { CalendarBlank as Calendar, Clock, Eye, VideoCameraSlash as VideoOff } from "@phosphor-icons/react";
+import { CalendarBlank as Calendar, Clock, Eye, VideoCameraSlash as VideoOff } from "@phosphor-icons/react/dist/ssr";
 import type { VideoListItem } from "../types";
 import {
   formatRelativeTime,

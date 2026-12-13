@@ -1,5 +1,5 @@
 import type React from "react";
-import { Database, Stack as Layers, EnvelopeOpen as MailCheck, PlusCircle } from "@phosphor-icons/react";
+import { Database, Stack as Layers, EnvelopeOpen as MailCheck, PlusCircle } from "@phosphor-icons/react/dist/ssr";
 
 export type ProjectNavKey = "roadmap" | "all" | "letters" | "create";
 

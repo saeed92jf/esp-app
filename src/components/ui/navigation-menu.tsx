@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { CaretDown as ChevronDownIcon } from "@phosphor-icons/react";
+import { CaretDown as ChevronDownIcon } from "@phosphor-icons/react/dist/ssr";
 
 function NavigationMenu({
   className,

@@ -1,7 +1,7 @@
 // src/services/stats.service.ts
 import type { HttpClient } from './core/http';
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
-import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react";
+import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react/dist/ssr";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

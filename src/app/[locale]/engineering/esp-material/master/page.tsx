@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { MaterialMasterView } from "@/modules/esp-coding";
-import { ArrowsClockwise as RefreshCw } from "@phosphor-icons/react";
+import { ArrowsClockwise as RefreshCw } from "@phosphor-icons/react/dist/ssr";
 
 type Props = {
   params: Promise<{ locale: string }>;

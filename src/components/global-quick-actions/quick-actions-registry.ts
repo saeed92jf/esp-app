@@ -1,6 +1,6 @@
 // src/components/global-quick-actions/quick-actions-registry.ts
 import React from "react";
-import { Bug, Headset, Chat as MessageSquare, Lightbulb, Target } from "@phosphor-icons/react";
+import { Bug, Headset, Chat as MessageSquare, Lightbulb, Target } from "@phosphor-icons/react/dist/ssr";
 import type { User } from "@/types/auth";
 
 export interface QuickActionDef {
