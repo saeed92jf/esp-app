@@ -173,12 +173,6 @@ function CardMenuPopover({
         className="esp-bank-popover w-[300px] overflow-hidden rounded-2xl border border-border/70 bg-popover/95 p-0 shadow-2xl backdrop-blur-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Colored Accent Bar */}
-        <div
-          className="h-1 w-full"
-          style={{ background: `linear-gradient(90deg, ${color}, ${color}55)` }}
-        />
-
         {/* Menu Header */}
         <div
           className="flex items-center justify-between gap-3 border-b border-border/60 px-3.5 py-3"
