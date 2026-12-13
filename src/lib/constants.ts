@@ -1,6 +1,6 @@
 // src/lib/constants.ts
-export const HEADER_ICON_BUTTON_CLASS = "size-[34px] sm:size-[38px] rounded-full flex items-center justify-center shrink-0 text-foreground/85 hover:text-foreground bg-transparent hover:bg-foreground/[0.07] active:scale-95 cursor-pointer outline-none border-none shadow-none transition-colors duration-150";
-export const HEADER_ICON_CLASS = "size-[22px] sm:size-[23px] shrink-0";
+export const HEADER_ICON_BUTTON_CLASS = "size-[34px] sm:size-[38px] rounded-full flex items-center justify-center shrink-0 text-foreground/60 hover:text-foreground bg-transparent hover:bg-foreground/[0.06] active:scale-95 cursor-pointer outline-none border-none shadow-none transition-all duration-150";
+export const HEADER_ICON_CLASS = "size-[21px] sm:size-[22px] shrink-0";
 
 // Global layout dimensions (kept in sync with src/styles/tokens/layout.css)
 export const HEADER_HEIGHT_PX = 64;
