@@ -323,7 +323,7 @@ export function AppHeader({
             {showNotifications && (
               <NotificationsPopover
                 triggerClassName={HEADER_ICON_BUTTON_CLASS}
-                iconClassName="size-5 shrink-0"
+                iconClassName={HEADER_ICON_CLASS}
               />
             )}
             <AppsPopover

@@ -81,7 +81,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                   open && "!text-blue-600 dark:!text-blue-400"
                 )}
               >
-                <HelpCircle className={cn(iconClassName || HEADER_ICON_CLASS, open && "!text-blue-600 dark:!text-blue-400")} />
+                <HelpCircle weight="bold" className={cn(iconClassName || HEADER_ICON_CLASS, open && "!text-blue-600 dark:!text-blue-400")} />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>

@@ -121,7 +121,7 @@ export function AppsPopover({ triggerClassName, iconClassName }: { triggerClassN
                 size="icon"
                 className={cn("hidden sm:inline-flex", triggerClassName || HEADER_ICON_BUTTON_CLASS)}
               >
-                <Grip className={cn(iconClassName || HEADER_ICON_CLASS)} />
+                <Grip weight="bold" className={cn(iconClassName || HEADER_ICON_CLASS)} />
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
