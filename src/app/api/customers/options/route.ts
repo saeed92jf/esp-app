@@ -12,8 +12,10 @@ export async function GET(req: NextRequest) {
     if (search) remoteUrl.searchParams.set("search", search);
     remoteUrl.searchParams.set("limit", limit);
 
+    const authHeader = req.headers.get("authorization");
     const remoteRes = await fetch(remoteUrl.toString(), {
       headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(5000),

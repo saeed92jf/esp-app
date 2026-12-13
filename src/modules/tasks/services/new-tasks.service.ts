@@ -1,5 +1,14 @@
 // src/modules/tasks/services/new-tasks.service.ts
 // New real tasks service that works with the new backend schema
+import { getAuthToken } from "@/lib/auth/token-storage";
+
+function getTaskAuthHeaders(isJson = false): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const token = getAuthToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (isJson) headers["Content-Type"] = "application/json";
+  return headers;
+}
 
 export interface TaskAttachmentItem {
   id?: string;
@@ -161,7 +170,7 @@ class NewTasksService {
     if (params?.assigneeId) url.searchParams.set("assignee_id", params.assigneeId);
     if (params?.status) url.searchParams.set("status", params.status);
 
-    const res = await fetch(url.toString());
+    const res = await fetch(url.toString(), { headers: getTaskAuthHeaders() });
     if (!res.ok) throw new Error("Failed to fetch tasks");
     const data = await res.json();
     const result: NewTask[] = Array.isArray(data) ? data : (data.items || data.tasks || []);
@@ -171,7 +180,7 @@ class NewTasksService {
   }
 
   async getTaskById(id: string): Promise<NewTask | null> {
-    const res = await fetch(`${this.baseUrl}/${id}`);
+    const res = await fetch(`${this.baseUrl}/${id}`, { headers: getTaskAuthHeaders() });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Failed to fetch task ${id}`);
     return res.json();
@@ -180,7 +189,7 @@ class NewTasksService {
   async createTask(task: NewTaskCreate): Promise<NewTask> {
     const res = await fetch(this.baseUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getTaskAuthHeaders(true),
       body: JSON.stringify(task),
     });
     if (!res.ok) {
@@ -194,7 +203,7 @@ class NewTasksService {
   async updateTask(id: string, updates: NewTaskUpdate): Promise<NewTask> {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: getTaskAuthHeaders(true),
       body: JSON.stringify(updates),
     });
     if (!res.ok) throw new Error(`Failed to update task ${id}`);
@@ -203,7 +212,7 @@ class NewTasksService {
   }
 
   async deleteTask(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE" });
+    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE", headers: getTaskAuthHeaders() });
     if (!res.ok) throw new Error(`Failed to delete task ${id}`);
     this.clearCache();
   }
@@ -211,7 +220,7 @@ class NewTasksService {
   async addProgress(taskId: string, progress: ProgressCreate): Promise<NewTask> {
     const res = await fetch(`${this.baseUrl}/${taskId}/progress`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getTaskAuthHeaders(true),
       body: JSON.stringify(progress),
     });
     if (!res.ok) {
