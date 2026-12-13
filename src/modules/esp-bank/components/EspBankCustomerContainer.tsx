@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import {
   Buildings,
   Bank as Landmark,
-  Factory,
   HardHat,
   Wrench,
   Briefcase,
@@ -32,19 +31,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { formatLocaleNumber } from "@/lib/format-number";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
-import { EspBankBreadcrumbs } from "./EspBankBreadcrumbs";
 import { CustomersDirectoryView } from "@/modules/customers/components/CustomersDirectoryView";
 import { HoldingsDirectoryView } from "@/modules/customers/components/HoldingsDirectoryView";
-import { PlantsDirectoryView } from "@/modules/customers/components/PlantsDirectoryView";
 import { CreateCustomerView } from "@/modules/customers/components/CreateCustomerView";
 import { CreateHoldingView } from "@/modules/customers/components/CreateHoldingView";
+import { customersService } from "@/modules/customers/services/customers.service";
+import { IRANIAN_HOLDINGS } from "@/modules/customers/data/holdings.data";
 
 type CustomerNavKey =
   | "all"
   | "industry"
   | "holding"
-  | "plants"
   | "end-user"
   | "contractor"
   | "manufacturer"
@@ -64,7 +63,6 @@ interface CustomerNavItem {
 const CUSTOMER_NAV_ITEMS: CustomerNavItem[] = [
   { id: "all", labelFa: "همه مشتریان", labelEn: "All Clients", icon: SquaresFour, href: "/esp-bank/customer/all" },
   { id: "holding", labelFa: "هلدینگ‌ها", labelEn: "Holdings", icon: Landmark, href: "/esp-bank/customer/holding" },
-  { id: "plants", labelFa: "پلنت‌ها", labelEn: "Plants", icon: Factory, href: "/esp-bank/customer?tab=plants" },
   { id: "industry", labelFa: "صنعت", labelEn: "Industry", icon: Buildings, href: "/esp-bank/customer/industry" },
   { id: "end-user", labelFa: "کارفرمای نهایی", labelEn: "End User", icon: UserCheck, href: "/esp-bank/customer/end-user" },
   { id: "contractor", labelFa: "پیمانکار", labelEn: "Contractor", icon: HardHat, href: "/esp-bank/customer/contractor" },
@@ -75,9 +73,8 @@ const CUSTOMER_NAV_ITEMS: CustomerNavItem[] = [
   { id: "create", labelFa: "ساخت مورد جدید", labelEn: "Create New", icon: PlusCircle, href: "/esp-bank/customer?action=new" },
 ];
 
-function resolveNavKey(route: string, tab: string | null, action: string | null): CustomerNavKey {
+function resolveNavKey(route: string, action: string | null): CustomerNavKey {
   if (action === "new") return "create";
-  if (tab === "plants") return "plants";
   if (route.endsWith("/holding")) return "holding";
   if (route.endsWith("/industry")) return "industry";
   if (route.endsWith("/end-user")) return "end-user";
@@ -117,14 +114,58 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const isAdmin = user?.role === "superadmin" || user?.role === "admin";
   const router = useRouter();
   const searchParams = useSearchParams();
-  const tabQuery = searchParams.get("tab");
   const actionQuery = searchParams.get("action");
 
   const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", false);
 
+  const cachedMeta = useMemo(
+    () => customersService.getCachedCustomers({ limit: 48, offset: 0 }),
+    []
+  );
+  const [totalClients, setTotalClients] = useState<number>(() => cachedMeta?.total ?? 0);
+  const [industriesList, setIndustriesList] = useState<{ name: string; count: number }[]>(
+    () => cachedMeta?.industries ?? []
+  );
+
+  useEffect(() => {
+    if (industriesList.length > 0 && totalClients > 0) return;
+    let active = true;
+    customersService
+      .getCustomers({ limit: 1, offset: 0 })
+      .then((res) => {
+        if (!active) return;
+        setTotalClients(res.total || 0);
+        if (res.industries?.length) setIndustriesList(res.industries);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [industriesList.length, totalClients]);
+
+  const categoryCounts = useMemo(() => {
+    const sumMatching = (needle: string) => {
+      const q = needle.toLowerCase();
+      return industriesList
+        .filter((ind) => ind.name.toLowerCase().includes(q))
+        .reduce((acc, ind) => acc + ind.count, 0);
+    };
+    return {
+      all: totalClients,
+      holding: IRANIAN_HOLDINGS.length,
+      industry: sumMatching("Industry"),
+      "end-user": sumMatching("Petrochemical"),
+      contractor: sumMatching("Contracting"),
+      manufacturer: sumMatching("Manufacture"),
+      consultant: sumMatching("Consultant"),
+      commercial: sumMatching("Trading"),
+      others: sumMatching("سایر صنایع"),
+    } as Partial<Record<CustomerNavKey, number>>;
+  }, [industriesList, totalClients]);
+
   const resolvedNavKey = useMemo(
-    () => resolveNavKey(route, tabQuery, actionQuery),
-    [route, tabQuery, actionQuery]
+    () => resolveNavKey(route, actionQuery),
+    [route, actionQuery]
   );
 
   const {
@@ -134,12 +175,18 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   } = useModuleRouteTransition<CustomerNavKey>(resolvedNavKey);
 
   const isHoldingRoute = route.endsWith("/holding");
-  const isPlantsTab = tabQuery === "plants";
   const isCreateAction = actionQuery === "new";
   const initialIndustry = useMemo(
     () => resolveInitialIndustry(resolvedNavKey),
     [resolvedNavKey]
   );
+
+  const activeNavMeta = CUSTOMER_NAV_ITEMS.find((i) => i.id === resolvedNavKey);
+  const activeTitle = activeNavMeta
+    ? isRtl
+      ? activeNavMeta.labelFa
+      : activeNavMeta.labelEn
+    : undefined;
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -173,6 +220,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
                 const NavIcon = item.icon;
                 const isActive = displayNavKey === item.id;
                 const label = isRtl ? item.labelFa : item.labelEn;
+                const count = categoryCounts[item.id];
 
                 const buttonElement = (
                   <Link
@@ -207,14 +255,27 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
                     </div>
                     <span
                       className={cn(
-                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
+                        "inline-flex flex-1 items-center justify-between gap-2 text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
                         isActive ? "font-semibold text-white" : "font-medium text-foreground/75 group-hover:text-foreground",
                         sidebarOpen
-                          ? "opacity-100 max-w-[170px] pe-3 ps-1"
+                          ? "opacity-100 max-w-[180px] pe-3 ps-1"
                           : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
                       )}
                     >
-                      {label}
+                      <span className="truncate">{label}</span>
+                      {typeof count === "number" && count > 0 && (
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none",
+                            isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-muted text-muted-foreground",
+                            isRtl && "fa-num"
+                          )}
+                        >
+                          {formatLocaleNumber(count, isRtl)}
+                        </span>
+                      )}
                     </span>
                   </Link>
                 );
@@ -224,7 +285,9 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
                     <Tooltip key={item.id}>
                       <TooltipTrigger asChild>{buttonElement}</TooltipTrigger>
                       <TooltipContent side={isRtl ? "left" : "right"} className="text-xs font-medium">
-                        {label}
+                        {typeof count === "number" && count > 0
+                          ? `${label} (${formatLocaleNumber(count, isRtl)})`
+                          : label}
                       </TooltipContent>
                     </Tooltip>
                   );
@@ -236,11 +299,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
           </TooltipProvider>
         </aside>
 
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto animate-in fade-in duration-150">
-          <div className="mb-4">
-            <EspBankBreadcrumbs route={route} />
-          </div>
-
+        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 pb-6 pt-2 max-w-7xl mx-auto animate-in fade-in duration-150">
           {isNavigating ? (
             <ModuleContentSkeleton />
           ) : isHoldingRoute && isCreateAction ? (
@@ -250,8 +309,6 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
             />
           ) : isHoldingRoute ? (
             <HoldingsDirectoryView />
-          ) : isPlantsTab ? (
-            <PlantsDirectoryView />
           ) : isCreateAction ? (
             <CreateCustomerView
               onCustomerCreated={() => router.push("/esp-bank/customer")}
@@ -261,6 +318,9 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
             <CustomersDirectoryView
               isAdmin={isAdmin}
               initialIndustry={initialIndustry}
+              compactStickyHeader={true}
+              hideIndustryFilter={true}
+              titleOverride={activeTitle}
               onNavigateToCreate={() => router.push("/esp-bank/customer?action=new")}
             />
           )}

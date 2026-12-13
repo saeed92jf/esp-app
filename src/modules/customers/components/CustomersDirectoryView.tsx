@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Factory, AddressBook as BookUser, X } from "@phosphor-icons/react";
+import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Factory, AddressBook as BookUser, X, DownloadSimple } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,9 @@ const PAGE_SIZE = 48;
 export interface CustomersDirectoryViewProps {
   isAdmin?: boolean;
   initialIndustry?: string;
+  compactStickyHeader?: boolean;
+  hideIndustryFilter?: boolean;
+  titleOverride?: string;
   onNavigateToCreate?: () => void;
   onCustomerUpdated?: (customer: Customer) => void;
 }
@@ -39,6 +42,9 @@ export interface CustomersDirectoryViewProps {
 export function CustomersDirectoryView({
   isAdmin: propIsAdmin,
   initialIndustry,
+  compactStickyHeader = false,
+  hideIndustryFilter = false,
+  titleOverride,
   onNavigateToCreate,
   onCustomerUpdated,
 }: CustomersDirectoryViewProps = {}) {
@@ -96,6 +102,55 @@ export function CustomersDirectoryView({
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportCsv = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      const res = await customersService.getCustomers({
+        search: search.trim() || undefined,
+        industry: selectedIndustry !== "ALL" ? selectedIndustry : undefined,
+        city: selectedCity !== "ALL" ? selectedCity : undefined,
+        has_logo: onlyWithLogo ? true : undefined,
+        limit: 2500,
+        offset: 0,
+      });
+      const rows = res.items || [];
+      if (rows.length === 0) {
+        toast.info(isRtl ? "موردی برای خروجی یافت نشد" : "No records to export");
+        return;
+      }
+      const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["English Name", "Persian Name", "Industry", "City", "Website", "Tel", "National ID"].join(",");
+      const body = rows.map((c) =>
+        [
+          esc(c.company_name_en),
+          esc(c.persian_title_fa),
+          esc(c.industry),
+          esc(c.city),
+          esc(c.website),
+          esc(c.tel_code1),
+          esc(c.national_id_number),
+        ].join(",")
+      );
+      const csv = "\uFEFF" + [header, ...body].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `esp-customers-${selectedIndustry === "ALL" ? "all" : selectedIndustry.toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success(isRtl ? `خروجی ${formatLocaleNumber(rows.length, true)} رکورد دریافت شد` : `Exported ${rows.length} records`);
+    } catch {
+      toast.error(isRtl ? "خطا در دریافت خروجی" : "Export failed");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Initial and filtered load
   const loadCustomers = async (
@@ -168,8 +223,128 @@ export function CustomersDirectoryView({
   };
 
   return (
-    <div className="space-y-6 w-full animate-in fade-in duration-150" dir={isRtl ? "rtl" : "ltr"}>
-      {/* Top Banner / Hero Card */}
+    <div className="space-y-5 w-full animate-in fade-in duration-150" dir={isRtl ? "rtl" : "ltr"}>
+      {compactStickyHeader ? (
+        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-2 pb-3 bg-panel/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50 space-y-2.5">
+          {/* Compact Title + Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+                {titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}
+              </h1>
+              <Badge variant="secondary" className={cn("text-xs tabular-nums shrink-0", isRtl && "fa-num")}>
+                {formatLocaleNumber(totalCount, isRtl)}
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleExportCsv}
+                disabled={isExporting}
+                className="h-8 rounded-lg text-xs gap-1.5 px-3 cursor-pointer"
+              >
+                {isExporting ? <Loader2 className="size-3.5 animate-spin" /> : <DownloadSimple className="size-3.5" />}
+                <span>{isRtl ? "خروجی اکسل" : "Export"}</span>
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  if (onNavigateToCreate) {
+                    onNavigateToCreate();
+                  } else {
+                    setIsAddModalOpen(true);
+                  }
+                }}
+                className="h-8 rounded-lg text-xs font-semibold gap-1.5 px-3 cursor-pointer"
+              >
+                <Plus className="size-3.5" />
+                <span>{isRtl ? "افزودن" : "Add New"}</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Compact Search & Filters Row */}
+          <div className="flex flex-col sm:flex-row items-center gap-2">
+            <div className="relative flex-1 w-full">
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  isRtl
+                    ? "جستجو در نام، شهر، شناسه ملی..."
+                    : "Search by name, city, national ID..."
+                }
+                className="ps-9 pe-8 h-9 text-xs rounded-lg bg-background"
+              />
+              {search && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setSearch("")}
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground hover:text-foreground rounded-md cursor-pointer"
+                >
+                  <X className="size-3" />
+                </Button>
+              )}
+            </div>
+
+            <div className="w-full sm:w-44">
+              <Combobox
+                value={selectedCity}
+                onChange={setSelectedCity}
+                size="sm"
+                options={[
+                  { value: "ALL", label: isRtl ? "همه شهرها" : "All Cities" },
+                  ...citiesList.map((cty) => ({
+                    value: cty,
+                    label: getCustomerDisplayCity(cty, isRtl) || cty,
+                  })),
+                ]}
+              />
+            </div>
+
+            <Button
+              type="button"
+              variant={onlyWithLogo ? "default" : "outline"}
+              size="sm"
+              onClick={() => setOnlyWithLogo(!onlyWithLogo)}
+              className="h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer"
+            >
+              <ImageIcon className="size-3.5" />
+              <span>{isRtl ? "دارای لوگو" : "With Logo"}</span>
+            </Button>
+
+            <div className="flex items-center rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5">
+              <Button
+                type="button"
+                variant={viewMode === "grid" ? "default" : "ghost"}
+                size="icon-xs"
+                onClick={() => setViewMode("grid")}
+                className="size-7.5 rounded-md cursor-pointer"
+                title={isRtl ? "نمایش شبکه‌ای" : "Grid View"}
+              >
+                <LayoutGrid className="size-3.5" />
+              </Button>
+              <Button
+                type="button"
+                variant={viewMode === "table" ? "default" : "ghost"}
+                size="icon-xs"
+                onClick={() => setViewMode("table")}
+                className="size-7.5 rounded-md cursor-pointer"
+                title={isRtl ? "نمایش جدول" : "Table View"}
+              >
+                <List className="size-3.5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Top Banner / Hero Card */}
       <div className="relative overflow-hidden rounded-3xl border border-border/70 bg-card/60 backdrop-blur-sm p-6 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2">
@@ -329,30 +504,34 @@ export function CustomersDirectoryView({
           </div>
 
           {/* Industry Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-            <Button
-              type="button"
-              variant={selectedIndustry === "ALL" ? "default" : "outline"}
-              size="xs"
-              onClick={() => setSelectedIndustry("ALL")}
-              className="rounded-full text-xs font-medium shrink-0 h-7 px-3 tabular-nums cursor-pointer"
-            >
-              {isRtl ? "همه صنایع" : "All Industries"} ({formatLocaleNumber(totalCount, isRtl)})
-            </Button>
-            {industriesList.slice(0, 10).map((ind) => (
+          {!hideIndustryFilter && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
               <Button
-                key={ind.name}
                 type="button"
-                variant={selectedIndustry === ind.name ? "default" : "outline"}
+                variant={selectedIndustry === "ALL" ? "default" : "outline"}
                 size="xs"
-                onClick={() => setSelectedIndustry(ind.name)}
+                onClick={() => setSelectedIndustry("ALL")}
                 className="rounded-full text-xs font-medium shrink-0 h-7 px-3 tabular-nums cursor-pointer"
               >
-                {getCustomerDisplayIndustry(ind.name, isRtl) || ind.name} ({formatLocaleNumber(ind.count, isRtl)})
+                {isRtl ? "همه صنایع" : "All Industries"} ({formatLocaleNumber(totalCount, isRtl)})
               </Button>
-            ))}
-          </div>
+              {industriesList.slice(0, 10).map((ind) => (
+                <Button
+                  key={ind.name}
+                  type="button"
+                  variant={selectedIndustry === ind.name ? "default" : "outline"}
+                  size="xs"
+                  onClick={() => setSelectedIndustry(ind.name)}
+                  className="rounded-full text-xs font-medium shrink-0 h-7 px-3 tabular-nums cursor-pointer"
+                >
+                  {getCustomerDisplayIndustry(ind.name, isRtl) || ind.name} ({formatLocaleNumber(ind.count, isRtl)})
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
+        </>
+      )}
 
         {/* Results Header */}
         <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
