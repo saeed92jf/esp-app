@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { HeaderChevronRightIcon as ChevronRight } from "@/components/ui/icons";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { cn } from "@/lib/utils";
@@ -269,7 +269,8 @@ export function AppHeader({
         {tag && (
           <div className="hidden xs:inline-flex items-center gap-1 sm:gap-1.5 min-w-0 flex-shrink select-none ms-1.5 sm:ms-2.5 self-center overflow-hidden">
             <ChevronRight
-              className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0 stroke-[2.2]"
+              weight="bold"
+              className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0"
               aria-hidden="true"
             />
             <span
@@ -286,7 +287,8 @@ export function AppHeader({
             {subTag && (
               <>
                 <ChevronRight
-                  className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0 stroke-[2.2]"
+                  weight="bold"
+                  className="size-3.5 sm:size-4 text-muted-foreground/60 rtl:rotate-180 shrink-0"
                   aria-hidden="true"
                 />
                 <span

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
-import { HeaderSunIcon, HeaderMoonIcon } from "@/components/ui/icons";
+import { SunDim, MoonStars } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import {
@@ -41,7 +41,8 @@ export function ThemeToggle({ className }: { className?: string }) {
           aria-label="Toggle Dark Mode"
         >
           <div className="relative flex items-center justify-center w-full h-full pointer-events-none">
-            <HeaderSunIcon
+            <SunDim
+              weight="bold"
               className={cn(
                 "absolute transition-all duration-300 ease-out",
                 HEADER_ICON_CLASS,
@@ -50,7 +51,8 @@ export function ThemeToggle({ className }: { className?: string }) {
                   : "opacity-100 scale-100 rotate-0"
               )}
             />
-            <HeaderMoonIcon
+            <MoonStars
+              weight="bold"
               className={cn(
                 "absolute transition-all duration-300 ease-out",
                 HEADER_ICON_CLASS,
