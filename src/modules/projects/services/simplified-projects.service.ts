@@ -1,9 +1,18 @@
 // src/modules/projects/services/simplified-projects.service.ts
+import { getAuthToken } from "@/lib/auth/token-storage";
 import {
   SimplifiedProject,
   SimplifiedProjectCreate,
   ProjectDocument,
 } from "../types/simplified-projects.types";
+
+function getAuthHeaders(isJson = false): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const token = getAuthToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (isJson) headers["Content-Type"] = "application/json";
+  return headers;
+}
 
 class SimplifiedProjectsService {
   private baseUrl = "/api/projects";
@@ -68,7 +77,7 @@ class SimplifiedProjectsService {
     if (params?.managerId) url.searchParams.set("manager_id", params.managerId);
 
     const res = await fetch(url.toString(), {
-      headers: { Accept: "application/json" },
+      headers: getAuthHeaders(),
     });
     if (!res.ok) throw new Error("Failed to fetch projects");
     const data = await res.json();
@@ -79,7 +88,7 @@ class SimplifiedProjectsService {
   }
 
   async getProjectById(id: string): Promise<SimplifiedProject | null> {
-    const res = await fetch(`${this.baseUrl}/${id}`);
+    const res = await fetch(`${this.baseUrl}/${id}`, { headers: getAuthHeaders() });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`Failed to fetch project ${id}`);
     return res.json();
@@ -88,7 +97,7 @@ class SimplifiedProjectsService {
   async createProject(project: SimplifiedProjectCreate): Promise<SimplifiedProject> {
     const res = await fetch(this.baseUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(true),
       body: JSON.stringify(project),
     });
     if (!res.ok) {
@@ -105,7 +114,7 @@ class SimplifiedProjectsService {
   ): Promise<SimplifiedProject> {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(true),
       body: JSON.stringify(updates),
     });
     if (!res.ok) throw new Error(`Failed to update project ${id}`);
@@ -114,7 +123,7 @@ class SimplifiedProjectsService {
   }
 
   async deleteProject(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE" });
+    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE", headers: getAuthHeaders() });
     if (!res.ok) throw new Error(`Failed to delete project ${id}`);
     this.clearCache();
   }
@@ -122,7 +131,7 @@ class SimplifiedProjectsService {
   async addDocument(projectId: string, document: ProjectDocument): Promise<SimplifiedProject> {
     const res = await fetch(`${this.baseUrl}/${projectId}/documents`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(true),
       body: JSON.stringify(document),
     });
     if (!res.ok) throw new Error("Failed to add project document");

@@ -1,10 +1,19 @@
 // src/modules/customers/services/customers.service.ts
+import { getAuthToken } from "@/lib/auth/token-storage";
 import {
   Customer,
   CustomerOption,
   CustomerCreateInput,
   CustomersListResponse,
 } from "../types/customers.types";
+
+function getAuthHeaders(isJson = false): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const token = getAuthToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (isJson) headers["Content-Type"] = "application/json";
+  return headers;
+}
 
 export interface CustomersQueryParams {
   search?: string;
@@ -57,7 +66,7 @@ class CustomersService {
 
     const res = await fetch(url.toString(), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: getAuthHeaders(),
       cache: "no-store",
     });
 
@@ -78,7 +87,7 @@ class CustomersService {
 
     const res = await fetch(url.toString(), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -91,7 +100,7 @@ class CustomersService {
   async getCustomer(id: string): Promise<Customer> {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -105,10 +114,7 @@ class CustomersService {
   async createCustomer(payload: CustomerCreateInput): Promise<Customer> {
     const res = await fetch(this.baseUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers: getAuthHeaders(true),
       body: JSON.stringify(payload),
     });
 
@@ -124,10 +130,7 @@ class CustomersService {
   async updateCustomer(id: string, payload: Partial<CustomerCreateInput>): Promise<Customer> {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
+      headers: getAuthHeaders(true),
       body: JSON.stringify(payload),
     });
 
@@ -143,7 +146,7 @@ class CustomersService {
   async deleteCustomer(id: string): Promise<void> {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "DELETE",
-      headers: { Accept: "application/json" },
+      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -158,8 +161,10 @@ class CustomersService {
     const formData = new FormData();
     formData.append("file", file);
 
+    const token = getAuthToken();
     const res = await fetch(`${this.baseUrl}/upload-logo`, {
       method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: formData,
     });
 

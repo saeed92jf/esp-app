@@ -20,8 +20,10 @@ export async function GET(req: NextRequest) {
     remoteUrl.searchParams.set("limit", limit);
     remoteUrl.searchParams.set("offset", offset);
 
+    const authHeader = req.headers.get("authorization");
     const remoteRes = await fetch(remoteUrl.toString(), {
       headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(5000),
@@ -50,9 +52,11 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
+    const authHeader = req.headers.get("authorization");
     const remoteRes = await fetch(`${BACKEND_API_URL}/customers`, {
       method: "POST",
       headers: {
+        ...(authHeader ? { Authorization: authHeader } : {}),
         "Content-Type": "application/json",
         Accept: "application/json",
       },
