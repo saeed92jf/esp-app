@@ -1,5 +1,5 @@
 import React from "react";
-import { User, Camera, Fingerprint, CalendarBlank as Calendar, Heart, Users, Phone, Envelope as Mail, MapPin, Buildings as Building2, Briefcase, CreditCard, Factory, FileText, PhoneCall, Graph as Network, Star, Shield, ShieldWarning as ShieldAlert, GraduationCap, Palette, Sun, Translate as Languages, Clock, Key as KeyRound } from "@phosphor-icons/react";
+import { User, Camera, Fingerprint, CalendarBlank as Calendar, Heart, Users, Phone, Envelope as Mail, MapPin, Buildings as Building2, Briefcase, CreditCard, Factory, FileText, PhoneCall, Graph as Network, Star, Shield, ShieldWarning as ShieldAlert, GraduationCap, Palette, Sun, Translate as Languages, Clock, Key as KeyRound } from "@phosphor-icons/react/dist/ssr";
 import { UserProfile } from "../types/profile";
 
 export interface ProfileSearchItem {

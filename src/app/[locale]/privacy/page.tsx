@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Shield, Database, Cookie, UserCheck } from "@phosphor-icons/react";
+import { Shield, Database, Cookie, UserCheck } from "@phosphor-icons/react/dist/ssr";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 

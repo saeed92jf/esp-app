@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CaretUp as ChevronUp, CaretDown as ChevronDown } from "@phosphor-icons/react";
+import { CaretUp as ChevronUp, CaretDown as ChevronDown } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(

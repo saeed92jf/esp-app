@@ -1,6 +1,6 @@
 // src/modules/dashboard/config/modules-registry.ts
 import * as React from "react";
-import { CheckSquare, CheckCircle as CheckCircle2, Flame, FileText, Link as LinkIcon, CalendarBlank as Calendar, ArrowsLeftRight as ArrowRightLeft, Pulse as Activity, ChartBar as BarChart3, Clock, TrendUp as TrendingUp, Wrench, SquaresFour as LayoutDashboard, Stack as Layers, Sparkle as Sparkles, Folder as FolderKanban, Binary } from "@phosphor-icons/react";
+import { CheckSquare, CheckCircle as CheckCircle2, Flame, FileText, Link as LinkIcon, CalendarBlank as Calendar, ArrowsLeftRight as ArrowRightLeft, Pulse as Activity, ChartBar as BarChart3, Clock, TrendUp as TrendingUp, Wrench, SquaresFour as LayoutDashboard, Stack as Layers, Sparkle as Sparkles, Folder as FolderKanban, Binary } from "@phosphor-icons/react/dist/ssr";
 
 export type TabId = "tasks" | "custom" | "administrative" | "market";
 

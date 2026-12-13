@@ -19,7 +19,7 @@ import {
   Warehouse,
   Database,
   FileText,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/dist/ssr";
 
 /**
  * Semantic color tokens for navigation items and groups.

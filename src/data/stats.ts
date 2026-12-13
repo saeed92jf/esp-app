@@ -1,4 +1,4 @@
-import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react";
+import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react/dist/ssr";
 import type { StatItem } from "@/types/stats";
 
 /**

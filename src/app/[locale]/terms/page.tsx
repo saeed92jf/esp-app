@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Scales as Scale, Signature as FileSignature, Lightbulb, Warning as AlertTriangle } from "@phosphor-icons/react";
+import { Scales as Scale, Signature as FileSignature, Lightbulb, Warning as AlertTriangle } from "@phosphor-icons/react/dist/ssr";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 

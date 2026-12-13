@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { SealCheck as BadgeCheck, FilmSlate as Clapperboard, CalendarBlank as Calendar, Eye, Users } from "@phosphor-icons/react";
+import { SealCheck as BadgeCheck, FilmSlate as Clapperboard, CalendarBlank as Calendar, Eye, Users } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
 
 interface ChannelInfoBarProps {
