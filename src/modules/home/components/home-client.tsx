@@ -237,11 +237,11 @@ export function HomeClient() {
                         },
                         {
                           id: "esp-bank",
-                          href: "/forms/library",
+                          href: "/esp-bank",
                           titleEn: "ESP Bank",
-                          titleFa: "بانک اسناد",
-                          subtitleEn: "Forms",
-                          subtitleFa: "فرم‌ها",
+                          titleFa: "بانک اطلاعات",
+                          subtitleEn: "Data Bank",
+                          subtitleFa: "دسته‌بندی‌ها",
                           icon: Bank,
                         },
                         {
@@ -284,7 +284,7 @@ export function HomeClient() {
                               weight="duotone"
                             />
                             <div className="min-w-0 w-full space-y-0.5">
-                              <div className="text-[13px] sm:text-sm font-semibold tracking-tight text-foreground truncate">
+                              <div className="text-[13px] sm:text-sm font-medium tracking-tight text-foreground truncate">
                                 {isRtl ? card.titleFa : card.titleEn}
                               </div>
                               <div className="text-[11px] font-normal text-muted-foreground truncate">
