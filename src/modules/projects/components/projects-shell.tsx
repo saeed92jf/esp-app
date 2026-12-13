@@ -1,4 +1,4 @@
-// src/modules/projects/components/projects-shell.tsx
+﻿// src/modules/projects/components/projects-shell.tsx
 "use client";
 
 import React, {
@@ -231,7 +231,7 @@ export function ProjectsShell({ children }: { children: React.ReactNode }) {
                       aria-label={label}
                     >
                       <div className="size-[42px] shrink-0 flex items-center justify-center">
-                        <Icon
+                        <Icon weight="duotone"
                           className={cn(
                             "size-5 shrink-0 transition-colors duration-150",
                             isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

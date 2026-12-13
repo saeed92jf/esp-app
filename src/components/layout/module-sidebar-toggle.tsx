@@ -295,7 +295,10 @@ export interface ModuleSidebarItem<T extends string = string> {
   id: T;
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{
+    className?: string;
+    weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone";
+  }>;
 }
 
 export interface ModuleSidebarProps<T extends string = string> {
@@ -376,6 +379,7 @@ export function ModuleSidebar<T extends string = string>({
                 >
                   <div className="size-[42px] shrink-0 flex items-center justify-center">
                     <Icon
+                      weight="duotone"
                       className={cn(
                         "size-5 shrink-0 transition-colors duration-150",
                         isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"

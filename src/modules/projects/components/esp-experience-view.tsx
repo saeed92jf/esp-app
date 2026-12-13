@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-table";
@@ -1164,7 +1164,7 @@ export function EspExperienceView() {
                 label: isRtl ? "شماره پیشنهاد" : "Quotation",
                 value: String(detailRow.Quotation_No),
               },
-            ].filter(Boolean) as Array<{ icon: React.ComponentType<{ className?: string }>; label: string; value: string }>;
+            ].filter(Boolean) as Array<{ icon: React.ComponentType<{ className?: string; weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone" }>; label: string; value: string }>;
 
             return (
               <>
@@ -1630,7 +1630,7 @@ export function EspExperienceView() {
                     aria-label={label}
                   >
                     <div className="size-[42px] shrink-0 flex items-center justify-center">
-                      <Icon
+                      <Icon weight="duotone"
                         className={cn(
                           "size-5 shrink-0 transition-colors duration-150",
                           isActive ? "text-white" : "text-foreground/60 group-hover:text-foreground"
