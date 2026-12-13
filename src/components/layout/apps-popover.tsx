@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Grip, Pencil, Lock, Move, X } from "lucide-react";
+import { DotsSix as Grip, PencilSimple as Pencil, Lock, ArrowsOutCardinal as Move, X } from "@phosphor-icons/react";
 import { NAVIGATION, NAV_COLOR_MAP, resolveNavIconGradient, type NavColor } from "@/config/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/modules/auth/hooks/use-auth";

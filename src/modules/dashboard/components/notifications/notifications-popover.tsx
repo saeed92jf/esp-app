@@ -7,16 +7,16 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import {
   X,
-  Calendar,
+  CalendarBlank as Calendar,
   Lock,
-  Mail,
+  Envelope as Mail,
   Flame,
-  CheckCheck,
-  ChevronDown,
-  ChevronLeft,
-  Trash2,
+  Checks as CheckCheck,
+  CaretDown as ChevronDown,
+  CaretLeft as ChevronLeft,
+  Trash as Trash2,
   Bell,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useRouter } from "@/i18n/navigation";
 import {
   Popover,
@@ -677,12 +677,13 @@ export function NotificationsPopover({
                   aria-label={t("tooltip")}
                 >
                   <Bell
+                    size={20}
+                    weight={open ? "fill" : "regular"}
                     className={cn(
-                      "size-5 shrink-0 stroke-none",
+                      "size-5 shrink-0",
                       iconClassName,
                       open && "!text-blue-600 dark:!text-blue-400"
                     )}
-                    style={{ shapeRendering: "geometricPrecision" }}
                   />
                   {hasMounted && unreadCount > 0 && (
                     <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 dark:bg-red-500 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-xs ring-2 ring-background pointer-events-none fa-num">

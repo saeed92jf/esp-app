@@ -3,25 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  Calendar,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  Building2,
-  User,
-  Search,
-  Layers,
-  ArrowUpRight,
-  TrendingUp,
-  Timer,
-  ChevronDown,
-  PieChart,
-  Users as UsersIcon,
-  BarChart3,
-  CheckSquare,
-  Sparkles,
-} from "lucide-react";
+import { CalendarBlank as Calendar, Clock, CheckCircle as CheckCircle2, Warning as AlertTriangle, Buildings as Building2, User, MagnifyingGlass as Search, Stack as Layers, ArrowUpRight, TrendUp as TrendingUp, Timer, CaretDown as ChevronDown, ChartPie as PieChart, Users as UsersIcon, ChartBar as BarChart3, CheckSquare, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

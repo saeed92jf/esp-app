@@ -14,53 +14,12 @@ import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
 import { getRoleRingClass, getRoleGradient, getRoleGlowShadow, getRoleBadgeClass } from "@/lib/role-avatar";
-import {
-  UserCircle2,
-  Mail,
-  Phone,
-  Briefcase,
-  GraduationCap,
-  HeartHandshake,
-  CreditCard,
-  Plus,
-  Minus,
-  Trash2,
-  Star,
-  ChevronDown,
-  Check,
-  RotateCcw,
-  Sparkles,
-  Users,
-  UserPlus,
-  ArrowRight,
-  ArrowLeft,
-  DollarSign,
-  Building2,
-  CheckCircle2,
-  Globe,
-  ShieldCheck,
-  Lock,
-  KeyRound,
-  Eye,
-  EyeOff,
-  RefreshCw,
-  Copy,
-  Clock,
-  Banknote,
-  Calendar,
-  AlertCircle,
-  XCircle,
-  FileCheck,
-  FolderGit2,
-  ExternalLink,
-  Tag,
-  Filter,
-} from "lucide-react";
+import { UserCircle as UserCircle2, Envelope as Mail, Phone, Briefcase, GraduationCap, Handshake as HeartHandshake, CreditCard, Plus, Minus, Trash as Trash2, Star, CaretDown as ChevronDown, Check, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles, Users, UserPlus, ArrowRight, ArrowLeft, CurrencyDollar as DollarSign, Buildings as Building2, CheckCircle as CheckCircle2, Globe, ShieldCheck, Lock, Key as KeyRound, Eye, EyeSlash as EyeOff, ArrowsClockwise as RefreshCw, Copy, Clock, Money as Banknote, CalendarBlank as Calendar, WarningCircle as AlertCircle, XCircle, FileText as FileCheck, Folder as FolderGit2, ArrowSquareOut as ExternalLink, Tag, Funnel as Filter } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useConfirm } from "@/hooks/use-confirm";
 import { api } from "@/services";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
-import { UserCog } from "lucide-react";
+import { UserGear as UserCog } from "@phosphor-icons/react";
 import {
   getDegreeOptions,
   getSupplementaryPlanOptions,

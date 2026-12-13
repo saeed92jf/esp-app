@@ -1,17 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  Search,
-  Users,
-  RefreshCw,
-  UserCheck,
-  UserX,
-  X,
-  Grid,
-  List,
-  Settings,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Users, ArrowsClockwise as RefreshCw, UserCheck, UserMinus as UserX, X, GridFour as Grid, List, Gear as Settings } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

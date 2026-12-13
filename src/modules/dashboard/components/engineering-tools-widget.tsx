@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'motion/react';
-import { Wrench, ExternalLink, Calculator, Droplets, BookOpen, Scaling } from 'lucide-react';
+import { Wrench, ArrowSquareOut as ExternalLink, Calculator, Drop as Droplets, BookOpen, ArrowsOutSimple as Scaling } from "@phosphor-icons/react";
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 

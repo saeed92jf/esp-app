@@ -3,12 +3,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  RotateCcw,
-  LayoutDashboard,
-  SlidersHorizontal,
-  Plus,
-} from "lucide-react";
+import { ArrowCounterClockwise as RotateCcw, SquaresFour as LayoutDashboard, SlidersHorizontal, Plus } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { HiddenWidgetBadge } from "./widget-shell";
 import { getModuleMeta } from "../config/modules-registry";

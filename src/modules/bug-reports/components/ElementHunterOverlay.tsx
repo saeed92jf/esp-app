@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { Crosshair, Target, X, Check, Eye } from "lucide-react";
+import { Crosshair, Target, X, Check, Eye } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

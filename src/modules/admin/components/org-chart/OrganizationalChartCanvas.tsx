@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Loader2 } from "lucide-react";
+import { SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import type { OrgChart, OrgChartHierarchyNode } from "d3-org-chart";
 import type {
   OrgChartCanvasHandle,

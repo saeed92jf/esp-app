@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Plus, LayoutGrid } from "lucide-react";
+import { Plus, GridFour as LayoutGrid } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

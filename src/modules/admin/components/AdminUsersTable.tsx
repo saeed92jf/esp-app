@@ -24,18 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { HighlightMatch } from "@/components/ui/highlight-match";
-import {
-  Search, X, Eye, EyeOff, Copy, LayoutDashboard,
-  FileCheck, CheckCheck, XCircle, ZoomIn, ZoomOut, RotateCw, FileText, CheckCircle2,
-  TableProperties, Mail, Phone,
-  FolderKanban, Award, Filter,
-  ArrowUp, ArrowDown, ArrowUpDown, Check, RotateCcw,
-  AlertCircle, KeyRound, ShieldCheck, UserCheck, UserCog, UserX, UserPlus,
-  Building, Calendar, Users, Mars, Venus,
-  Building2, Briefcase, DollarSign, Clock, MapPin, Factory, Laptop, Hash,
-  Heart, Shield, Layers, Trash2, Lock, Sparkles, Loader2, Send,
-  Download, Upload, FileSpreadsheet, FileJson, LogOut, ShieldAlert, Activity, MoreVertical
-} from "lucide-react";
+import { MagnifyingGlass as Search, X, Eye, EyeSlash as EyeOff, Copy, SquaresFour as LayoutDashboard, FileText as FileCheck, Checks as CheckCheck, XCircle, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowClockwise as RotateCw, FileText, CheckCircle as CheckCircle2, Table as TableProperties, Envelope as Mail, Phone, Folder as FolderKanban, Medal as Award, Funnel as Filter, ArrowUp, ArrowDown, ArrowsDownUp as ArrowUpDown, Check, ArrowCounterClockwise as RotateCcw, WarningCircle as AlertCircle, Key as KeyRound, ShieldCheck, UserCheck, UserGear as UserCog, UserMinus as UserX, UserPlus, Building, CalendarBlank as Calendar, Users, GenderMale as Mars, GenderFemale as Venus, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Clock, MapPin, Factory, Laptop, Hash, Heart, Shield, Stack as Layers, Trash as Trash2, Lock, Sparkle as Sparkles, SpinnerGap as Loader2, PaperPlaneRight as Send, DownloadSimple as Download, UploadSimple as Upload, FileXls as FileSpreadsheet, FileCode as FileJson, SignOut as LogOut, ShieldWarning as ShieldAlert, Pulse as Activity, DotsThreeVertical as MoreVertical } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

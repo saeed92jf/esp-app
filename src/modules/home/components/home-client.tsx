@@ -3,14 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence, type Variants } from "motion/react";
-import {
-  BookA,
-  Database,
-  Headphones,
-  Lightbulb,
-  LogIn,
-  UserPlus,
-} from "lucide-react";
+import { BookOpenText as BookA, Database, Headphones, Lightbulb, SignIn as LogIn, UserPlus } from "@phosphor-icons/react";
 import {
   Bank,
   BookOpenText,

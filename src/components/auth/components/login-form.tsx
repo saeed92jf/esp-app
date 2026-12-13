@@ -5,16 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations, useLocale } from 'next-intl';
 import { motion } from 'motion/react';
-import {
-  MailCheck,
-  Mail,
-  Lock,
-  LogIn,
-  HelpCircle,
-  AlertCircle,
-  ArrowRight,
-  ArrowLeft,
-} from 'lucide-react';
+import { EnvelopeOpen as MailCheck, Envelope as Mail, Lock, SignIn as LogIn, Question as HelpCircle, WarningCircle as AlertCircle, ArrowRight, ArrowLeft } from "@phosphor-icons/react";
 import { useSearchParams } from 'next/navigation';
 
 import { getLoginSchema, type LoginInput } from '../validations/auth';

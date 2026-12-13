@@ -12,17 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { IndustrialAsset, AssetCategory, AssetLocation, AssetStatus } from "../types/assets.types";
-import { 
-  Activity, 
-  MapPin, 
-  FileText, 
-  Layers, 
-  MoreVertical, 
-  CheckCircle2, 
-  PauseCircle, 
-  Wrench, 
-  AlertTriangle 
-} from "lucide-react";
+import { Pulse as Activity, MapPin, FileText, Stack as Layers, DotsThreeVertical as MoreVertical, CheckCircle as CheckCircle2, PauseCircle, Wrench, Warning as AlertTriangle } from "@phosphor-icons/react";
 
 interface AssetCardProps {
   asset: IndustrialAsset;

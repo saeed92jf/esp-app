@@ -154,17 +154,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Loader2, Home, User, Briefcase, Star, Shield, ShieldAlert,
-  GraduationCap, Search, KeyRound, Smartphone, Lock, 
-  Activity, Mail, Pencil, Menu, HelpCircle, Grip, Settings,
-  Camera, Fingerprint, Calendar, Phone, MapPin, ChevronRight, ChevronDown, ArrowLeft, ArrowRight, Map, Upload, Trash, Plus,
-  Monitor, Sun, Moon, Palette, Languages, Clock, CheckCircle2,
-  Heart, Users, PhoneCall, CreditCard, Check, X,
-  Building2, Factory, Laptop, Network, AlertCircle, Info,
-  FileCheck, UserCog, Send, ShieldCheck,
-  FolderGit2, Tag, Filter, ExternalLink, Award, Layers, Globe
-} from "lucide-react";
+import { SpinnerGap as Loader2, House as Home, User, Briefcase, Star, Shield, ShieldWarning as ShieldAlert, GraduationCap, MagnifyingGlass as Search, Key as KeyRound, DeviceMobile as Smartphone, Lock, Pulse as Activity, Envelope as Mail, PencilSimple as Pencil, List as Menu, Question as HelpCircle, DotsSix as Grip, Gear as Settings, Camera, Fingerprint, CalendarBlank as Calendar, Phone, MapPin, CaretRight as ChevronRight, CaretDown as ChevronDown, ArrowLeft, ArrowRight, MapTrifold as Map, UploadSimple as Upload, Trash, Plus, Monitor, Sun, Moon, Palette, Translate as Languages, Clock, CheckCircle as CheckCircle2, Heart, Users, PhoneCall, CreditCard, Check, X, Buildings as Building2, Factory, Laptop, Graph as Network, WarningCircle as AlertCircle, Info, FileText as FileCheck, UserGear as UserCog, PaperPlaneRight as Send, ShieldCheck, Folder as FolderGit2, Tag, Funnel as Filter, ArrowSquareOut as ExternalLink, Medal as Award, Stack as Layers, Globe } from "@phosphor-icons/react";
 import {
   segmentedAccordionMotion,
   getSegmentedAccordionHeaderClass,
@@ -218,14 +208,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Cog,
-  Wrench,
-  FileText,
-  Video,
-  Box,
-  FolderOpen,
-} from "lucide-react";
+import { Gear as Cog, Wrench, FileText, VideoCamera as Video, Cube as Box, FolderOpen } from "@phosphor-icons/react";
 
 
 const WrenchIcon = () => (

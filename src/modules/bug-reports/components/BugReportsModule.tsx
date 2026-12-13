@@ -5,21 +5,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import {
-  ListOrdered,
-  PlusCircle,
-  RefreshCw,
-  AlertCircle,
-  User,
-  MessageSquare,
-  Lightbulb,
-  Headset,
-  Search,
-  ShieldAlert,
-  Mail,
-  Home,
-  Trash2,
-} from "lucide-react";
+import { ListNumbers as ListOrdered, PlusCircle, ArrowsClockwise as RefreshCw, WarningCircle as AlertCircle, User, Chat as MessageSquare, Lightbulb, Headset, MagnifyingGlass as Search, ShieldWarning as ShieldAlert, Envelope as Mail, House as Home, Trash as Trash2 } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

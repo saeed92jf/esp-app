@@ -4,20 +4,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  SlidersHorizontal,
-  X,
-  Search,
-  Check,
-  Plus,
-  Trash2,
-  RotateCcw,
-  Sidebar,
-  LayoutGrid,
-  Sparkles,
-  Layers,
-  ArrowRightLeft,
-} from "lucide-react";
+import { SlidersHorizontal, X, MagnifyingGlass as Search, Check, Plus, Trash as Trash2, ArrowCounterClockwise as RotateCcw, Sidebar, GridFour as LayoutGrid, Sparkle as Sparkles, Stack as Layers, ArrowsLeftRight as ArrowRightLeft } from "@phosphor-icons/react";
 import {
   MODULES_REGISTRY,
   TabId,

@@ -3,18 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import {
-  MapPin,
-  Search,
-  Crosshair,
-  Maximize2,
-  Minimize2,
-  Trash2,
-  Check,
-  Loader2,
-  Plus,
-  Minus
-} from "lucide-react";
+import { MapPin, MagnifyingGlass as Search, Crosshair, ArrowsOutSimple as Maximize2, ArrowsInSimple as Minimize2, Trash as Trash2, Check, SpinnerGap as Loader2, Plus, Minus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import "leaflet/dist/leaflet.css";

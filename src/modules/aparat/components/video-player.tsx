@@ -3,15 +3,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  AlertTriangle,
-  Calendar,
-  Clock,
-  ExternalLink,
-  Eye,
-  User,
-  Video as VideoIcon,
-} from "lucide-react";
+import { Warning as AlertTriangle, CalendarBlank as Calendar, Clock, ArrowSquareOut as ExternalLink, Eye, User, VideoCamera as VideoIcon } from "@phosphor-icons/react";
 
 import type { VideoItem } from "../types";
 import {

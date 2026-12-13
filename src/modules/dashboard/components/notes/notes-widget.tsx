@@ -3,17 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  FileText,
-  Plus,
-  Search as SearchIcon,
-  Pin,
-  Trash2,
-  Tag,
-  Check,
-  X,
-  Palette,
-} from "lucide-react";
+import { FileText, Plus, MagnifyingGlass as SearchIcon, PushPin as Pin, Trash as Trash2, Tag, Check, X, Palette } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";

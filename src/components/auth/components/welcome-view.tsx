@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Sparkle as Sparkles, ArrowRight, ArrowLeft } from "@phosphor-icons/react";
 
 import {
   Button,

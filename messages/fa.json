@@ -141,7 +141,15 @@
       "atlas": "مشتریان و واحدها",
       "forms": "فرم‌های سازمانی",
       "esp forms": "فرم‌های سازمانی",
-      "espForms": "فرم‌های سازمانی"
+      "espForms": "فرم‌های سازمانی",
+      "espBank": "بانک اطلاعات",
+      "espBankHome": "صفحه اصلی بانک اطلاعات",
+      "espProduct": "محصولات",
+      "espEquipment": "تجهیزات",
+      "espCustomer": "مشتریان",
+      "espPersonnel": "پرسنل",
+      "espCooperative": "همکاران و پیمانکاران",
+      "espForm": "فرم‌ها"
     }
   },
   "Home": {
@@ -685,6 +693,14 @@
       "customers": "ESP Customers",
       "atlas": "اطلس",
       "organization": "ESP Organization",
+      "espBank": "بانک اطلاعات",
+      "espBankHome": "صفحه اصلی بانک اطلاعات",
+      "espProduct": "محصولات",
+      "espEquipment": "تجهیزات",
+      "espCustomer": "مشتریان",
+      "espPersonnel": "پرسنل",
+      "espCooperative": "همکاران و پیمانکاران",
+      "espForm": "فرم‌ها",
       "projects": "ESP Projects",
       "espExperience": "همه پروژه‌ها",
       "projectGallery": "گالری پروژه‌ها",
@@ -736,7 +752,15 @@
       "espWarehouse": "ESP Warehouse",
       "assets": "ESP Asset",
       "warehouse": "ESP Warehouse",
-      "espForms": "فرم‌های سازمانی"
+      "espForms": "فرم‌های سازمانی",
+      "espBank": "بانک اطلاعات",
+      "espBankHome": "صفحه اصلی بانک اطلاعات",
+      "espProduct": "محصولات",
+      "espEquipment": "تجهیزات",
+      "espCustomer": "مشتریان",
+      "espPersonnel": "پرسنل",
+      "espCooperative": "همکاران و پیمانکاران",
+      "espForm": "فرم‌ها"
     },
     "descriptions": {
       "dashboard": "نمای کلی از وضعیت و شاخص‌های کلیدی کسب‌وکار شما.",
@@ -782,7 +806,8 @@
       "Claud-Flow": "جریان ابری",
       "espCoding": "سامانه جامع و متمرکز کدگذاری قطعات و مشخصات متریال (ESP Coding)",
       "espMaterial": "بانک اطلاعات جامع مستر دیتای متریال، مشخصات مکانیکی و طبقه‌بندی فرم‌ها (ESP Material)",
-      "espForms": "مدیریت، تکمیل، گردش تأیید، صدور PDF و آرشیو فرم‌های سازمانی و اسناد ایزو ۹۰۰۱"
+      "espForms": "مدیریت، تکمیل، گردش تأیید، صدور PDF و آرشیو فرم‌های سازمانی و اسناد ایزو ۹۰۰۱",
+      "espBank": "ناوبری متمرکز دسته‌بندی‌ها و بانک اطلاعات سازمانی"
     }
   },
   "NotFound": {
@@ -3705,6 +3730,57 @@
       "loading": "در حال بارگذاری تصاویر پروژه‌ها...",
       "emptyTitle": "تصویری یافت نشد",
       "emptySubtitle": "تصویر جدیدی آپلود کنید یا فیلترهای جستجو و دسته‌بندی را تغییر دهید."
+    }
+  },
+  "EspBank": {
+    "headerTag": "بانک اطلاعات",
+    "subtitle": "ناوبری متمرکز دسته‌بندی‌ها و اطلاعات سازمانی",
+    "emptyState": "این بخش برای پیاده‌سازی در فازهای آینده آماده است.",
+    "descriptions": {
+      "product": "تجهیزات داخلی برج، راکتور، سپراتور، فیلتراسیون، پکیج و سخت‌افزار.",
+      "equipment": "ماشین‌آلات کارخانه و ابزارآلات صنعتی تولید.",
+      "warehouse": "فرم و گرید مواد اولیه، کدگذاری و موجودی انبار.",
+      "customer": "صنعت، هلدینگ، کارفرما، پیمانکار، سازنده و مشاور.",
+      "personnel": "پرونده پرسنل دفتر مرکزی و کارخانه.",
+      "cooperative": "همکاران نانوپالایشی، پیمانکاران فرعی و سرمایه‌گذاری مشترک.",
+      "form": "فرم‌های سازمانی، کتابخانه ایزو ۹۰۰۱ و گردش تأیید."
+    },
+    "nodes": {
+      "root": "بانک اطلاعات",
+      "product": "محصولات",
+      "equipment": "تجهیزات",
+      "warehouse": "انبار",
+      "customer": "مشتریان",
+      "personnel": "پرسنل",
+      "cooperative": "همکاران و پیمانکاران",
+      "form": "فرم‌ها",
+      "all": "همه",
+      "towerInternals": "تجهیزات داخلی برج",
+      "reactorInternals": "تجهیزات داخلی راکتور",
+      "separatorInternals": "تجهیزات داخلی سپراتور",
+      "filtrationSystem": "سیستم فیلتراسیون",
+      "specialEquipment": "تجهیزات خاص",
+      "package": "پکیج",
+      "hardware": "سخت‌افزار و اتصالات",
+      "factoryMachine": "ماشین‌آلات کارخانه",
+      "factoryTools": "ابزارآلات کارخانه",
+      "rawMaterialForm": "فرم مواد اولیه",
+      "rawMaterialGrade": "گرید مواد اولیه",
+      "rawMaterialCode": "کد مواد اولیه",
+      "filters": "فیلترها",
+      "industry": "صنعت",
+      "holding": "هلدینگ",
+      "endUser": "کارفرمای نهایی",
+      "contractor": "پیمانکار",
+      "manufacturer": "سازنده",
+      "consultant": "مشاور",
+      "commercial": "بازرگانی",
+      "others": "سایر",
+      "office": "دفتر مرکزی",
+      "factory": "کارخانه",
+      "nanoPalayeshi": "نانو پالایشی",
+      "subContractor": "پیمانکار فرعی",
+      "jointVenture": "سرمایه‌گذاری مشترک"
     }
   }
 }

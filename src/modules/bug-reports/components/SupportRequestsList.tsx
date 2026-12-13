@@ -3,19 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  Search,
-  Headset,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  Trash2,
-  ExternalLink,
-  Mail,
-  User,
-  Layers,
-  Paperclip,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Headset, CheckCircle as CheckCircle2, Clock, WarningCircle as AlertCircle, Trash as Trash2, ArrowSquareOut as ExternalLink, Envelope as Mail, User, Stack as Layers, Paperclip } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";

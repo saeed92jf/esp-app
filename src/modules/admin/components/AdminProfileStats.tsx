@@ -2,10 +2,7 @@
 import type { UserRole } from "@/types/auth";
 
 import React, { useState, useEffect } from "react";
-import { 
-  Mail, Phone, ShieldCheck, ShieldAlert, GraduationCap, Users, UserCheck, 
-  Briefcase, Eye, EyeOff, Building2, RotateCw, Settings, Download
-} from "lucide-react";
+import { Envelope as Mail, Phone, ShieldCheck, ShieldWarning as ShieldAlert, GraduationCap, Users, UserCheck, Briefcase, Eye, EyeSlash as EyeOff, Buildings as Building2, ArrowClockwise as RotateCw, Gear as Settings, DownloadSimple as Download } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import { User } from "../types/admin.types";

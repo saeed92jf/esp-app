@@ -2,18 +2,7 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import {
-  BookOpen,
-  Binary,
-  Shapes,
-  Atom,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  Search,
-  Ruler,
-  ShieldCheck,
-} from "lucide-react";
+import { BookOpen, Binary, Shapes, Atom, CheckCircle as CheckCircle2, Warning as AlertTriangle, Stack as Layers, MagnifyingGlass as Search, Ruler, ShieldCheck } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FileText, Table2 } from "lucide-react";
+import { FileText, Table as Table2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type {
   ApprovalHistoryItem,

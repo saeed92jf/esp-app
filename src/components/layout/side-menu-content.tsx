@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { ChevronDown, LayoutDashboard, Search as SearchIcon, User, X } from "lucide-react";
+import { CaretDown as ChevronDown, SquaresFour as LayoutDashboard, MagnifyingGlass as SearchIcon, User, X } from "@phosphor-icons/react";
 import { Compass } from "@phosphor-icons/react";
 import { motion, AnimatePresence } from "motion/react";
 

@@ -2,18 +2,7 @@
 
 import React, { memo, useMemo, useState } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import {
-  FileSpreadsheet,
-  Download,
-  Printer,
-  Search,
-  Scale,
-  Boxes,
-  Percent,
-  Layers,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { FileXls as FileSpreadsheet, DownloadSimple as Download, Printer, MagnifyingGlass as Search, Scales as Scale, Cube as Boxes, Percent, Stack as Layers, CaretDown as ChevronDown, CaretUp as ChevronUp } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

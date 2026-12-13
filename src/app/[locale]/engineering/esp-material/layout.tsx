@@ -3,10 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Database,
-  Layers,
-} from "lucide-react";
+import { Database, Stack as Layers } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

@@ -4,14 +4,7 @@ import React, { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  AlertCircle,
-  KeyRound,
-  Lock,
-  ArrowRight,
-  ArrowLeft,
-  Check,
-} from 'lucide-react';
+import { WarningCircle as AlertCircle, Key as KeyRound, Lock, ArrowRight, ArrowLeft, Check } from "@phosphor-icons/react";
 
 import {
   Button,

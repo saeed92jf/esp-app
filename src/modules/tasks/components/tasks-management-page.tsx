@@ -5,41 +5,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckSquare,
-  CheckCircle2,
-  Clock,
-  ShieldAlert,
-  Plus,
-  Search,
-  Filter,
-  Kanban,
-  Table2,
-  List as ListIcon,
-  RefreshCw,
-  ArrowRight,
-  ArrowLeft,
-  X,
-  AlertCircle,
-  FileText,
-  Building2,
-  Sparkles,
-  ShieldCheck,
-  UserCheck,
-  User,
-  Users,
-  BarChart3,
-  CalendarDays,
-  SlidersHorizontal,
-  ChevronRight,
-  TrendingUp,
-  Briefcase,
-  PieChart,
-  Check,
-  FolderKanban,
-  PlusCircle,
-  Loader2,
-} from "lucide-react";
+import { CheckSquare, CheckCircle as CheckCircle2, Clock, ShieldWarning as ShieldAlert, Plus, MagnifyingGlass as Search, Funnel as Filter, Kanban, Table as Table2, List as ListIcon, ArrowsClockwise as RefreshCw, ArrowRight, ArrowLeft, X, WarningCircle as AlertCircle, FileText, Buildings as Building2, Sparkle as Sparkles, ShieldCheck, UserCheck, User, Users, ChartBar as BarChart3, CalendarDots as CalendarDays, SlidersHorizontal, CaretRight as ChevronRight, TrendUp as TrendingUp, Briefcase, ChartPie as PieChart, Check, Folder as FolderKanban, PlusCircle, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

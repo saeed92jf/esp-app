@@ -1,6 +1,6 @@
 // src/services/navigation.service.ts
 import type { HttpClient } from './core/http';
-import type { LucideIcon } from 'lucide-react';
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import { NAVIGATION, type NavGroup, type NavItem } from '@/config/navigation';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

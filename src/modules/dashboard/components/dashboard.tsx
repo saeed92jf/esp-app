@@ -49,12 +49,7 @@ import { ProjectsSlideWidget } from "@/modules/projects/components/slide-drawer/
 import { Responsive, WidthProvider } from "react-grid-layout/legacy";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-import {
-  SlidersHorizontal,
-  X,
-  Lock,
-  LayoutDashboard,
-} from "lucide-react";
+import { SlidersHorizontal, X, Lock, SquaresFour as LayoutDashboard } from "@phosphor-icons/react";
 import {
   Tooltip,
   TooltipContent,

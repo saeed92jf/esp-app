@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { GripVertical, X } from "lucide-react";
+import { DotsSixVertical as GripVertical, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,

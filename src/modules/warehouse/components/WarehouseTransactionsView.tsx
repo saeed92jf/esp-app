@@ -14,21 +14,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ArrowLeftRight,
-  RotateCcw,
-  Search,
-  Filter,
-  CheckCircle2,
-  Clock,
-  Activity,
-  Layers,
-  FileCheck2,
-  X,
-  Eye,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowsLeftRight as ArrowLeftRight, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as Search, Funnel as Filter, CheckCircle as CheckCircle2, Clock, Pulse as Activity, Stack as Layers, FileText as FileCheck2, X, Eye } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseTransaction, MovementType } from "../types/warehouse.types";

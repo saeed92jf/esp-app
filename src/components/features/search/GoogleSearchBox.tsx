@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Search, ArrowUpRight, ArrowUpLeft, CornerDownLeft } from "lucide-react";
+import { MagnifyingGlass as Search, ArrowUpRight, ArrowUpLeft, KeyReturn as CornerDownLeft } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { GenericSearchBox } from "@/components/ui/generic-search-box";
 import { HighlightMatch } from "@/components/ui/highlight-match";

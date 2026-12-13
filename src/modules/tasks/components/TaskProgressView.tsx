@@ -4,44 +4,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckCircle2,
-  Clock,
-  Users,
-  Send,
-  Loader2,
-  CheckSquare,
-  AlertCircle,
-  FileText,
-  FileCode,
-  Tag,
-  Building2,
-  ShieldCheck,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  ArrowLeft,
-  ArrowDown,
-  Paperclip,
-  Image as ImageIcon,
-  FolderKanban,
-  Bell,
-  Play,
-  Calendar,
-  Edit2,
-  X,
-  CheckCheck,
-  CornerUpLeft,
-  Download,
-  Eye,
-  Smile,
-  Copy,
-  Check,
-  MessageSquare,
-  Plus,
-  UserPlus,
-  Search,
-} from "lucide-react";
+import { CheckCircle as CheckCircle2, Clock, Users, PaperPlaneRight as Send, SpinnerGap as Loader2, CheckSquare, WarningCircle as AlertCircle, FileText, FileCode, Tag, Buildings as Building2, ShieldCheck, Trash as Trash2, CaretDown as ChevronDown, CaretUp as ChevronUp, ArrowLeft, ArrowDown, Paperclip, Image as ImageIcon, Folder as FolderKanban, Bell, Play, CalendarBlank as Calendar, PencilSimple as Edit2, X, Checks as CheckCheck, ArrowBendUpLeft as CornerUpLeft, DownloadSimple as Download, Eye, Smiley as Smile, Copy, Check, Chat as MessageSquare, Plus, UserPlus, MagnifyingGlass as Search } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";

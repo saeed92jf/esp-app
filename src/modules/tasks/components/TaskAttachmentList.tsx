@@ -2,18 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FileText,
-  FileSpreadsheet,
-  FileCode,
-  FileArchive,
-  Image as ImageIcon,
-  File as GenericFile,
-  Download,
-  X,
-  Eye,
-  Paperclip,
-} from "lucide-react";
+import { FileText, FileXls as FileSpreadsheet, FileCode, FileArchive, Image as ImageIcon, File as GenericFile, DownloadSimple as Download, X, Eye, Paperclip } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

@@ -2,19 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
-import {
-  Atom,
-  Binary,
-  CheckCircle2,
-  Copy,
-  ImageIcon,
-  Layers,
-  RotateCcw,
-  ScanSearch,
-  Search,
-  Shapes,
-  Sparkles,
-} from "lucide-react";
+import { Atom, Binary, CheckCircle as CheckCircle2, Copy, Image as ImageIcon, Stack as Layers, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as ScanSearch, MagnifyingGlass as Search, Shapes, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

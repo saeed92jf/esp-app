@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 import { useLocale } from "next-intl";
-import { RotateCw, Home, AlertTriangle } from "lucide-react";
+import { ArrowClockwise as RotateCw, House as Home, Warning as AlertTriangle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";

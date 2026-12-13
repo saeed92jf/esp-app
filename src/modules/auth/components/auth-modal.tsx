@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useAuthModal } from "../hooks/use-auth-modal";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { Lock, Sparkles, ArrowRight, UserPlus, LogIn } from "lucide-react";
+import { Lock, Sparkle as Sparkles, ArrowRight, UserPlus, SignIn as LogIn } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface AuthModalProps {

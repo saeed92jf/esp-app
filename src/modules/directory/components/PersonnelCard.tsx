@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Copy,
-  Check,
-  ExternalLink,
-  Briefcase,
-} from "lucide-react";
+import { Phone, Envelope as Mail, MapPin, Copy, Check, ArrowSquareOut as ExternalLink, Briefcase } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

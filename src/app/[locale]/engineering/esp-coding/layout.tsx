@@ -3,15 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  Binary,
-  Layers,
-  Database,
-  LayoutDashboard,
-  ScanSearch,
-  Atom,
-  Shapes,
-} from "lucide-react";
+import { Binary, Stack as Layers, Database, SquaresFour as LayoutDashboard, MagnifyingGlass as ScanSearch, Atom, Shapes } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

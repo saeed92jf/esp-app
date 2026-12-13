@@ -2,7 +2,7 @@
 'use client';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from "@phosphor-icons/react";
 import { Button } from '@/components/ui/button';
 
 // Light/dark switch. Guards against hydration mismatch by deferring the

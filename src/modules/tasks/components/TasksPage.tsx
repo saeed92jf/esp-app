@@ -6,14 +6,7 @@ import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Kanban,
-  PlusCircle,
-  RefreshCw,
-  AlertCircle,
-  X,
-  ListChecks,
-} from "lucide-react";
+import { Kanban, PlusCircle, ArrowsClockwise as RefreshCw, WarningCircle as AlertCircle, X, ListChecks } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

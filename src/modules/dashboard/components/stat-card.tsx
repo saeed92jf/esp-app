@@ -3,10 +3,7 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import { cn } from '@/lib/utils';
-import {
-  Activity, CheckCircle2, Clock, FileText, MessageSquare,
-  Package, Users, Wallet, Wrench, TrendingUp, TrendingDown, Minus,
-} from 'lucide-react';
+import { Pulse as Activity, CheckCircle as CheckCircle2, Clock, FileText, Chat as MessageSquare, Package, Users, Wallet, Wrench, TrendUp as TrendingUp, TrendDown as TrendingDown, Minus } from "@phosphor-icons/react";
 import type { StatCard as StatCardType } from '../services/dashboard.service';
 import { useDashboardSettings } from '../store/use-dashboard-settings';
 import { motion, useAnimation } from 'framer-motion';

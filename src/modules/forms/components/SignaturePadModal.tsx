@@ -3,16 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import SignaturePadLib from "signature_pad";
 import { toast } from "sonner";
-import {
-  Check,
-  Clock,
-  Eraser,
-  ExternalLink,
-  PenTool,
-  RotateCcw,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { Check, Clock, Eraser, ArrowSquareOut as ExternalLink, PenNib as PenTool, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles, Trash as Trash2 } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

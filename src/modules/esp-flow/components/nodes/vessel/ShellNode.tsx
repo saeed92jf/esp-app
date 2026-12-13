@@ -2,7 +2,7 @@
 
 import React, { memo, useState } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import { Cylinder, Plus } from "lucide-react";
+import { Cylinder, Plus } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, CalendarIcon, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Check, CalendarBlank as CalendarIcon, CaretLeft as ChevronLeft, CaretRight as ChevronRight, X } from "@phosphor-icons/react";
 import { format } from "date-fns-jalali";
 import { toPersianDigits } from "@/utils/textDirection";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { motion } from "motion/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Combobox } from "@/components/ui/combobox";
-import { ChevronDown } from "lucide-react";
+import { CaretDown as ChevronDown } from "@phosphor-icons/react";
 
 const JALALI_MONTHS_FA = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 const JALALI_MONTHS_EN = ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"];

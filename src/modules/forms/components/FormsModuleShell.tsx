@@ -2,14 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Archive,
-  CheckSquare,
-  FileText,
-  FolderOpen,
-  LayoutDashboard,
-  Settings2,
-} from "lucide-react";
+import { Archive, CheckSquare, FileText, FolderOpen, SquaresFour as LayoutDashboard, Sliders as Settings2 } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import {

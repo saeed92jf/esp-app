@@ -4,15 +4,7 @@
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
 import { ProjectItem, StrategicGoalLink } from "../../../types/projects.types";
-import {
-  Target,
-  Plus,
-  TrendingUp,
-  Award,
-  Compass,
-  CheckCircle,
-  BarChart2,
-} from "lucide-react";
+import { Target, Plus, TrendUp as TrendingUp, Medal as Award, Compass, CheckCircle, ChartBar as BarChart2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";

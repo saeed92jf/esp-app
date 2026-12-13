@@ -3,16 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  Search,
-  Trash2,
-  Eye,
-  CheckCircle2,
-  Clock,
-  Users,
-  ChevronDown,
-  Filter,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Trash as Trash2, Eye, CheckCircle as CheckCircle2, Clock, Users, CaretDown as ChevronDown, Funnel as Filter } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

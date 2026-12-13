@@ -3,48 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "framer-motion";
-import {
-  Network,
-  Users,
-  Search,
-  UserCheck,
-  ShieldCheck,
-  Building2,
-  ChevronDown,
-  ChevronUp,
-  Briefcase,
-  Sparkles,
-  UserPlus,
-  UserMinus,
-  RefreshCw,
-  GitFork,
-  LayoutGrid,
-  CheckCircle2,
-  Crown,
-  Scale,
-  FileSearch,
-  Layers,
-  ExternalLink,
-  HelpCircle,
-  FileText,
-  BadgeCheck,
-  FolderTree,
-  Wrench,
-  Factory,
-  Compass,
-  Cpu,
-  GraduationCap,
-  HardHat,
-  Plus,
-  Trash2,
-  Tag,
-  Check,
-  X,
-  AlertTriangle,
-  FolderPlus,
-  UserCog,
-  SlidersHorizontal,
-} from "lucide-react";
+import { Graph as Network, Users, MagnifyingGlass as Search, UserCheck, ShieldCheck, Buildings as Building2, CaretDown as ChevronDown, CaretUp as ChevronUp, Briefcase, Sparkle as Sparkles, UserPlus, UserMinus, ArrowsClockwise as RefreshCw, GitFork, GridFour as LayoutGrid, CheckCircle as CheckCircle2, Crown, Scales as Scale, FileMagnifyingGlass as FileSearch, Stack as Layers, ArrowSquareOut as ExternalLink, Question as HelpCircle, FileText, SealCheck as BadgeCheck, TreeStructure as FolderTree, Wrench, Factory, Compass, Cpu, GraduationCap, HardHat, Plus, Trash as Trash2, Tag, Check, X, Warning as AlertTriangle, FolderPlus, UserGear as UserCog, SlidersHorizontal } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { api } from "@/services";
 import { useAdmin } from "../hooks/useAdmin";

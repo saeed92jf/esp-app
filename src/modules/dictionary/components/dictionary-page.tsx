@@ -5,36 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  BookA,
-  BookOpen,
-  Search,
-  Plus,
-  Star,
-  Sparkles,
-  Volume2,
-  Copy,
-  Check,
-  Trash2,
-  Download,
-  Upload,
-  RotateCcw,
-  SlidersHorizontal,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  ExternalLink,
-  Share2,
-  FileText,
-  BookmarkCheck,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
-  Hash,
-  Award,
-  Layers,
-  ArrowRight,
-} from "lucide-react";
+import { BookOpenText as BookA, BookOpen, MagnifyingGlass as Search, Plus, Star, Sparkle as Sparkles, SpeakerHigh as Volume2, Copy, Check, Trash as Trash2, DownloadSimple as Download, UploadSimple as Upload, ArrowCounterClockwise as RotateCcw, SlidersHorizontal, CaretRight as ChevronRight, CaretLeft as ChevronLeft, X, ArrowSquareOut as ExternalLink, ShareNetwork as Share2, FileText, BookmarkSimple as BookmarkCheck, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Question as HelpCircle, Hash, Medal as Award, Stack as Layers, ArrowRight } from "@phosphor-icons/react";
 import {
   DiceOne,
   DiceTwo,

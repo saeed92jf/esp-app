@@ -4,38 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  ArrowLeft,
-  FileText,
-  FolderGit2,
-  Layers,
-  Tag,
-  Building2,
-  CheckCircle2,
-  AlertCircle,
-  Percent,
-  Calendar as CalendarIcon,
-  Clock,
-  ListChecks,
-  Users,
-  MessageSquare,
-  Paperclip,
-  Activity,
-  Check,
-  ChevronRight,
-  ChevronDown,
-  Trash2,
-  Share2,
-  Circle,
-  Plus,
-  Loader2,
-  ShieldAlert,
-  Edit2,
-  Fingerprint,
-  Lock,
-  Sparkles,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowLeft, FileText, Folder as FolderGit2, Stack as Layers, Tag, Buildings as Building2, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Percent, CalendarBlank as CalendarIcon, Clock, ListChecks, Users, Chat as MessageSquare, Paperclip, Pulse as Activity, Check, CaretRight as ChevronRight, CaretDown as ChevronDown, Trash as Trash2, ShareNetwork as Share2, Circle, Plus, SpinnerGap as Loader2, ShieldWarning as ShieldAlert, PencilSimple as Edit2, Fingerprint, Lock, Sparkle as Sparkles, SlidersHorizontal } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

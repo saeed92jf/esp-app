@@ -4,30 +4,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Lightbulb,
-  Search,
-  Plus,
-  Star,
-  Copy,
-  Check,
-  Trash2,
-  Download,
-  Upload,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  ExternalLink,
-  Share2,
-  Sparkles,
-  Layers,
-  SlidersHorizontal,
-  BookmarkCheck,
-  CheckCircle2,
-  Shuffle,
-  Eye,
-  BookOpen,
-} from "lucide-react";
+import { Lightbulb, MagnifyingGlass as Search, Plus, Star, Copy, Check, Trash as Trash2, DownloadSimple as Download, UploadSimple as Upload, CaretRight as ChevronRight, CaretLeft as ChevronLeft, X, ArrowSquareOut as ExternalLink, ShareNetwork as Share2, Sparkle as Sparkles, Stack as Layers, SlidersHorizontal, BookmarkSimple as BookmarkCheck, CheckCircle as CheckCircle2, Shuffle, Eye, BookOpen } from "@phosphor-icons/react";
 import {
   DiceOne,
   DiceTwo,

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldCheck, Info } from "lucide-react";
+import { ShieldCheck, Info } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { toPersianDigits } from "@/utils/textDirection";
 import { Badge } from "@/components/ui/badge";

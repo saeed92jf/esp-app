@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'motion/react';
-import { ExternalLink, Database, Activity, Coins, CalendarDays, LineChart } from 'lucide-react';
+import { ArrowSquareOut as ExternalLink, Database, Pulse as Activity, Coins, CalendarDots as CalendarDays, ChartLine as LineChart } from "@phosphor-icons/react";
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { MoreVertical, ArrowRight, ArrowLeft, SlidersHorizontal, Trash2, type LucideIcon } from "lucide-react";
+import { DotsThreeVertical as MoreVertical, ArrowRight, ArrowLeft, SlidersHorizontal, Trash as Trash2, type Icon as LucideIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,

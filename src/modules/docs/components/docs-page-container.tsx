@@ -9,7 +9,7 @@ import { DocsSidebar } from "./docs-sidebar";
 import { DocsContentView } from "./docs-content-view";
 import { DocsTableOfContents } from "./docs-table-of-contents";
 import { DOCS_CATEGORIES } from "../data/docs-data";
-import { Menu, X, BookOpen, Search, ArrowRight, ArrowLeft } from "lucide-react";
+import { List as Menu, X, BookOpen, MagnifyingGlass as Search, ArrowRight, ArrowLeft } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export function DocsPageContainer() {

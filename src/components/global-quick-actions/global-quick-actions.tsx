@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, Link } from "@/i18n/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronRight, Settings } from "lucide-react";
+import { CaretRight as ChevronRight, Gear as Settings } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EspCoreIcon } from "@/components/brand/esp-core-icon";

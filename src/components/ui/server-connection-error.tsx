@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { WifiOff, RotateCw, ServerOff, AlertTriangle, ShieldAlert, Database, Globe } from "lucide-react";
+import { WifiSlash as WifiOff, ArrowClockwise as RotateCw, HardDrives as ServerOff, Warning as AlertTriangle, ShieldWarning as ShieldAlert, Database, Globe } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";

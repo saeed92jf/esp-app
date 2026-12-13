@@ -2,7 +2,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Film, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { FilmStrip as Film, UserPlus, Users, type Icon as LucideIcon } from "@phosphor-icons/react";
 
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';

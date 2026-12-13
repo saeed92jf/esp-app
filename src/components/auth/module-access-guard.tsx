@@ -3,17 +3,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
-import {
-  Lock,
-  ShieldAlert,
-  KeyRound,
-  X,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  Loader2,
-  Layers,
-} from "lucide-react";
+import { Lock, ShieldWarning as ShieldAlert, Key as KeyRound, X, CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, SpinnerGap as Loader2, Stack as Layers } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { api } from "@/services";

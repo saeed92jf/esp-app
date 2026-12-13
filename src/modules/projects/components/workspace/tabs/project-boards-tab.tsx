@@ -8,20 +8,7 @@ import {
   ProjectItem,
   ProjectTaskItem,
 } from "../../../types/projects.types";
-import {
-  Kanban,
-  ListTodo,
-  Plus,
-  MessageSquare,
-  Paperclip,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  User,
-  Calendar,
-  Flame,
-  ArrowRight,
-} from "lucide-react";
+import { Kanban, ListChecks as ListTodo, Plus, Chat as MessageSquare, Paperclip, CheckCircle as CheckCircle2, Clock, Warning as AlertTriangle, User, CalendarBlank as Calendar, Flame, ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";

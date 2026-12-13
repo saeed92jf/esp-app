@@ -14,12 +14,7 @@ import {
   useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import {
-  Package,
-  MapPin,
-  ArrowLeftRight,
-  FileText,
-} from "lucide-react";
+import { Package, MapPin, ArrowsLeftRight as ArrowLeftRight, FileText } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { WarehouseTab } from "../types/warehouse.types";
 import { WarehouseInventoryView } from "./WarehouseInventoryView";

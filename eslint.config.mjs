@@ -33,6 +33,29 @@ const eslintConfig = [
       ],
       "@typescript-eslint/no-empty-object-type": "off",
       "prefer-const": "warn",
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              message: "Use @/components/ui/icons or @phosphor-icons/react instead.",
+            },
+            {
+              name: "react-icons",
+              message: "Use @/components/ui/icons or @phosphor-icons/react instead.",
+            },
+            {
+              name: "@heroicons/react",
+              message: "Use @/components/ui/icons or @phosphor-icons/react instead.",
+            },
+            {
+              name: "@tabler/icons-react",
+              message: "Use @/components/ui/icons or @phosphor-icons/react instead.",
+            },
+          ],
+        },
+      ],
     },
   },
   eslintConfigPrettier,

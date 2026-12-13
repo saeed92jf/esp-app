@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Plus, X, RotateCcw, Check } from "lucide-react";
+import { Plus, X, ArrowCounterClockwise as RotateCcw, Check } from "@phosphor-icons/react";
 import { NAVIGATION } from "@/config/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

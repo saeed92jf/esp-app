@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { ChevronRight } from "lucide-react";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { AnimatedHamburger } from "@/components/ui/animated-hamburger";
 import { cn } from "@/lib/utils";
@@ -167,8 +167,14 @@ export function AppHeader({
       : isPanelBackgroundRoute(pathname);
 
   let displayTag: React.ReactNode = tag;
-  if (typeof tag === "string") {
-    const cleanKey = tag.toLowerCase().trim().replace(/^\.+/, "");
+  if (displayTag === undefined && pathname && pathname !== "/") {
+    if (pathname === "/esp-bank" || pathname.startsWith("/esp-bank/")) {
+      displayTag = isFa ? "بانک اطلاعات" : "ESP BANK";
+    }
+  }
+  if (typeof displayTag === "string") {
+    const rawTag = displayTag;
+    const cleanKey = rawTag.toLowerCase().trim().replace(/^\.+/, "");
     const strippedKey = cleanKey.replace(/^esp\s+/, "");
 
     if (isFa) {
@@ -181,7 +187,7 @@ export function AppHeader({
       } else if (tHeader.has(`tags.${strippedKey}`)) {
         displayTag = tHeader(`tags.${strippedKey}`);
       } else {
-        displayTag = tag.replace(/^esp\s+/i, "");
+        displayTag = rawTag.replace(/^esp\s+/i, "");
       }
     } else {
       if (tHeader.has(`tags.${cleanKey}`)) {

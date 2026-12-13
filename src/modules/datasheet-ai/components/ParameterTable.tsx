@@ -7,20 +7,7 @@ import {
   ParameterCategory,
   ParameterVerificationStatus,
 } from "../types/datasheet.types";
-import {
-  Search,
-  Filter,
-  CheckCircle2,
-  AlertCircle,
-  Edit2,
-  Check,
-  X,
-  FileSpreadsheet,
-  ExternalLink,
-  Layers,
-  ShieldCheck,
-  Flag,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Funnel as Filter, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, PencilSimple as Edit2, Check, X, FileXls as FileSpreadsheet, ArrowSquareOut as ExternalLink, Stack as Layers, ShieldCheck, Flag } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

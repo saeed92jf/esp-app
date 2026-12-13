@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useCommodities } from '../hooks/use-commodities';
 import { useDashboardSettings } from '../store/use-dashboard-settings';
 import type { CommodityItem } from '../services/commodities.service';
-import { TrendingDown, TrendingUp, Minus, Activity, RefreshCw } from 'lucide-react';
+import { TrendDown as TrendingDown, TrendUp as TrendingUp, Minus, Pulse as Activity, ArrowsClockwise as RefreshCw } from "@phosphor-icons/react";
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';

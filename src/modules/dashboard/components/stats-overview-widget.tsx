@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Edit3, BarChart2, Check } from 'lucide-react';
+import { PencilSimple as Edit3, ChartBar as BarChart2, Check } from "@phosphor-icons/react";
 import { cn } from '@/lib/utils';
 import { StatCard } from './stat-card';
 import type { StatCard as StatCardType } from '../services/dashboard.service';

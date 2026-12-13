@@ -3,20 +3,7 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import {
-  FileText,
-  Download,
-  Calendar,
-  Building2,
-  User,
-  ShieldCheck,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Send,
-  MessageSquare,
-  Paperclip,
-} from "lucide-react";
+import { FileText, DownloadSimple as Download, CalendarBlank as Calendar, Buildings as Building2, User, ShieldCheck, CheckCircle as CheckCircle2, XCircle, Clock, PaperPlaneRight as Send, Chat as MessageSquare, Paperclip } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

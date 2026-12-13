@@ -21,14 +21,7 @@ import {
 } from 'recharts';
 import * as React from 'react';
 import { useDashboardSettings } from '../store/use-dashboard-settings';
-import {
-  BarChart2,
-  BarChart3,
-  LineChart as LineChartIcon,
-  AreaChart as AreaChartIcon,
-  TrendingUp,
-  TrendingDown,
-} from 'lucide-react';
+import { ChartBar as BarChart2, ChartBar as BarChart3, ChartLine as LineChartIcon, ChartLine as AreaChartIcon, TrendUp as TrendingUp, TrendDown as TrendingDown } from "@phosphor-icons/react";
 import { Combobox } from '@/components/ui/combobox';
 import { useCommodities } from '../hooks/use-commodities';
 import { cn } from '@/lib/utils';

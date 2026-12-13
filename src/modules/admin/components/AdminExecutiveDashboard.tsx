@@ -5,28 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
-import {
-  Users,
-  UserCheck,
-  Building2,
-  Briefcase,
-  ShieldCheck,
-  BarChart3,
-  GraduationCap,
-  MapPin,
-  TableProperties,
-  Search,
-  ChevronUp,
-  ChevronDown,
-  Network,
-  Layers,
-  TrendingUp,
-  X,
-  Gauge,
-  PieChart as PieChartIcon,
-  Mars,
-  Venus,
-} from "lucide-react";
+import { Users, UserCheck, Buildings as Building2, Briefcase, ShieldCheck, ChartBar as BarChart3, GraduationCap, MapPin, Table as TableProperties, MagnifyingGlass as Search, CaretUp as ChevronUp, CaretDown as ChevronDown, Graph as Network, Stack as Layers, TrendUp as TrendingUp, X, Gauge, ChartPie as PieChartIcon, GenderMale as Mars, GenderFemale as Venus } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

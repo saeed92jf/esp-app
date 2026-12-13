@@ -4,19 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "motion/react";
-import {
-  Clock,
-  UserCheck,
-  Building2,
-  Paperclip,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  Search,
-  Filter,
-  Layers,
-  ChevronRight,
-} from "lucide-react";
+import { Clock, UserCheck, Buildings as Building2, Paperclip, CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, MagnifyingGlass as Search, Funnel as Filter, Stack as Layers, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

@@ -10,15 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  Mail,
-  Phone,
-  MapPin,
-  GraduationCap,
-  Briefcase,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Envelope as Mail, Phone, MapPin, GraduationCap, Briefcase, Copy, Check } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import type { User } from "@/modules/admin/types/admin.types";

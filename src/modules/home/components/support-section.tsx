@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Headset } from "@phosphor-icons/react";
-import { Mail, Copy, Check, Send } from "lucide-react";
+import { Envelope as Mail, Copy, Check, PaperPlaneRight as Send } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 

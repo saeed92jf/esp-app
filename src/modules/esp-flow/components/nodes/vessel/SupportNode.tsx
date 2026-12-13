@@ -2,7 +2,7 @@
 
 import React, { memo, useEffect } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import { ArrowDownToLine } from "lucide-react";
+import { ArrowLineDown as ArrowDownToLine } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

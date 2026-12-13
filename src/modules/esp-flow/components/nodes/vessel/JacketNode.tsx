@@ -2,7 +2,7 @@
 
 import React, { memo, useState } from "react";
 import { type NodeProps, type Node } from "@xyflow/react";
-import { Layers } from "lucide-react";
+import { Stack as Layers } from "@phosphor-icons/react";
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";
 import { Input } from "@/components/ui/input";

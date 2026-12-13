@@ -3,24 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Shapes,
-  Atom,
-  Copy,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Maximize2,
-  Filter,
-  Check,
-  Scale,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-  Link2,
-  Unlink,
-  Zap,
-} from "lucide-react";
+import { Shapes, Atom, Copy, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as Search, SlidersHorizontal, ArrowsOutSimple as Maximize2, Funnel as Filter, Check, Scales as Scale, ShieldCheck, ArrowRight, Sparkle as Sparkles, LinkSimple as Link2, LinkBreak as Unlink, Lightning as Zap } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

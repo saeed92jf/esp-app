@@ -3,18 +3,7 @@
 
 import React, { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Columns3,
-  Grid2x2,
-  LayoutGrid,
-  List,
-  Search,
-  Settings2,
-  Upload,
-  X,
-} from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Columns as Columns3, GridFour as Grid2x2, GridFour as LayoutGrid, List, MagnifyingGlass as Search, Sliders as Settings2, UploadSimple as Upload, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

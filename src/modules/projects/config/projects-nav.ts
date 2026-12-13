@@ -1,5 +1,5 @@
 import type React from "react";
-import { Database, Layers, MailCheck, PlusCircle } from "lucide-react";
+import { Database, Stack as Layers, EnvelopeOpen as MailCheck, PlusCircle } from "@phosphor-icons/react";
 
 export type ProjectNavKey = "roadmap" | "all" | "letters" | "create";
 

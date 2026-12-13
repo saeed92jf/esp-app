@@ -11,18 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import {
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  Maximize2,
-  Check,
-  X,
-  Move,
-  Upload,
-  Palette,
-  Eye,
-} from "lucide-react";
+import { MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowClockwise as RotateCw, ArrowsOutSimple as Maximize2, Check, X, ArrowsOutCardinal as Move, UploadSimple as Upload, Palette, Eye } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface AvatarCropModalProps {

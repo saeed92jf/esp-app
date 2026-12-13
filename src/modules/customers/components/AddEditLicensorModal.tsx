@@ -3,23 +3,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
-import {
-  Award,
-  Globe,
-  MapPin,
-  Building2,
-  Phone,
-  Mail,
-  User,
-  BookOpen,
-  Camera,
-  UploadCloud,
-  Check,
-  X,
-  Plus,
-  Pencil,
-  FileText,
-} from "lucide-react";
+import { Medal as Award, Globe, MapPin, Buildings as Building2, Phone, Envelope as Mail, User, BookOpen, Camera, CloudArrowUp as UploadCloud, Check, X, Plus, PencilSimple as Pencil, FileText } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

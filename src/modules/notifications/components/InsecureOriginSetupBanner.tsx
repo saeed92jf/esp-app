@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLocale } from 'next-intl';
-import { X, Copy, Check, Bell, BellOff, ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react';
+import { X, Copy, Check, Bell, BellSlash as BellOff, CaretDown as ChevronDown, CaretUp as ChevronUp, ShieldWarning as ShieldAlert } from "@phosphor-icons/react";
 
 const LS_DISMISSED_KEY = 'esp_insecure_origin_dismissed';
 const LS_SHOW_AGAIN_KEY = 'esp_insecure_origin_show_always';

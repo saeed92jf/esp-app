@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Copy,
-  Trash2,
-  Maximize,
-  CheckSquare,
-  ClipboardPaste,
-  Layers,
-} from "lucide-react";
+import { Copy, Trash as Trash2, CornersOut as Maximize, CheckSquare, Clipboard as ClipboardPaste, Stack as Layers } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { DiagramNodeType } from "../types";

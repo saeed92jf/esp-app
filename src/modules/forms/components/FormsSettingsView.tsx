@@ -3,20 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import {
-  Building2,
-  CheckCircle2,
-  Hash,
-  Loader2,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Save,
-  Sparkles,
-  Star,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Buildings as Building2, CheckCircle as CheckCircle2, Hash, SpinnerGap as Loader2, PencilSimple as Pencil, Plus, ArrowsClockwise as RefreshCw, FloppyDisk as Save, Sparkle as Sparkles, Star, Trash as Trash2, X } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

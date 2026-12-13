@@ -29,40 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import {
-  MessageSquare,
-  Megaphone,
-  Wrench,
-  CheckCircle2,
-  Coffee,
-  Search,
-  Plus,
-  Paperclip,
-  Send,
-  Pin,
-  FileText,
-  Download,
-  X,
-  Loader2,
-  AlertCircle,
-  LogIn,
-  Trash2,
-  Sparkles,
-  ChevronUp,
-  ChevronDown,
-  Check,
-  Tag,
-  Code,
-  Eye,
-  Clock,
-  Flame,
-  Radio,
-  HelpCircle,
-  Award,
-  Layers,
-  Home,
-  Settings,
-} from "lucide-react";
+import { Chat as MessageSquare, Megaphone, Wrench, CheckCircle as CheckCircle2, Coffee, MagnifyingGlass as Search, Plus, Paperclip, PaperPlaneRight as Send, PushPin as Pin, FileText, DownloadSimple as Download, X, SpinnerGap as Loader2, WarningCircle as AlertCircle, SignIn as LogIn, Trash as Trash2, Sparkle as Sparkles, CaretUp as ChevronUp, CaretDown as ChevronDown, Check, Tag, Code, Eye, Clock, Flame, Radio, Question as HelpCircle, Medal as Award, Stack as Layers, House as Home, Gear as Settings } from "@phosphor-icons/react";
 
 interface CategoryItem {
   id: string;

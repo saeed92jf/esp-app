@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useUpdateNodeInternals } from "@xyflow/react";
 import { useDiagramStore } from "../store";
-import { Trash2, Copy, ExternalLink, Smile, RotateCcw, FileText, Palette, Shapes } from "lucide-react";
+import { Trash as Trash2, Copy, ArrowSquareOut as ExternalLink, Smiley as Smile, ArrowCounterClockwise as RotateCcw, FileText, Palette, Shapes } from "@phosphor-icons/react";
 import type { DiagramEdgeType, DiagramNodeType } from "../types";
 import { COLOR_TOKEN_ORDER, NODE_COLOR_TOKENS, EDGE_COLOR_TOKENS, type ColorToken } from "../utils/colors";
 import { cn } from "@/lib/utils";

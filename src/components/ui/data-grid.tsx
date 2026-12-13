@@ -18,7 +18,7 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, ArrowUpDown, CircleOff, Loader2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowsDownUp as ArrowUpDown, Prohibit as CircleOff, SpinnerGap as Loader2, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";

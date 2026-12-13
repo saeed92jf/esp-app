@@ -19,6 +19,7 @@ const PROTECTED_PREFIXES = [
   '/ESP-Flow',
   '/datasheet-ai',
   '/forms',
+  '/esp-bank',
 ];
 
 export default function middleware(request: NextRequest) {

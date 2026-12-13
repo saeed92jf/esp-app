@@ -7,17 +7,7 @@ import { UserModuleAccess } from "../types/admin.types";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  KeyRound, 
-  Search, 
-  CheckSquare, 
-  Square, 
-  X, 
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  FolderLock
-} from "lucide-react";
+import { Key as KeyRound, MagnifyingGlass as Search, CheckSquare, Square, X, Sparkle as Sparkles, ShieldCheck, CheckCircle as CheckCircle2, FolderLock } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface AdminModuleAccessStepProps {

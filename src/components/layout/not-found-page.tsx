@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { ArrowRight, ArrowLeft, Home } from "lucide-react";
+import { ArrowRight, ArrowLeft, House as Home } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { AuthRobotMascot } from "@core/auth-core";

@@ -9,26 +9,7 @@ import {
   DocCallout,
   DocStep,
 } from "../types/docs.types";
-import {
-  Clock,
-  Calendar,
-  Share2,
-  Check,
-  Copy,
-  Sparkles,
-  Info,
-  AlertCircle,
-  AlertTriangle,
-  Lightbulb,
-  ThumbsUp,
-  ThumbsDown,
-  ChevronLeft,
-  ChevronRight,
-  Code2,
-  Calculator,
-  ShieldCheck,
-  Tag,
-} from "lucide-react";
+import { Clock, CalendarBlank as Calendar, ShareNetwork as Share2, Check, Copy, Sparkle as Sparkles, Info, WarningCircle as AlertCircle, Warning as AlertTriangle, Lightbulb, ThumbsUp, ThumbsDown, CaretLeft as ChevronLeft, CaretRight as ChevronRight, Code as Code2, Calculator, ShieldCheck, Tag } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface DocsContentViewProps {

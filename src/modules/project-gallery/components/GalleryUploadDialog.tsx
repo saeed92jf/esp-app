@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw, UploadCloud, X } from "lucide-react";
+import { WarningCircle as AlertCircle, CheckCircle as CheckCircle2, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, CloudArrowUp as UploadCloud, X } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Search } from "lucide-react";
+import { MagnifyingGlass as Search } from "@phosphor-icons/react";
 import {
   ROBOT_VISOR_CLIP_PATH,
   ROBOT_LEFT_ARM_PATHS,

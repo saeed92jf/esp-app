@@ -2,21 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  FileSearch,
-  Bot,
-  Sparkles,
-  Layers,
-  UploadCloud,
-  FileSpreadsheet,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-  Cpu,
-  ShieldCheck,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { FileMagnifyingGlass as FileSearch, Robot as Bot, Sparkle as Sparkles, Stack as Layers, CloudArrowUp as UploadCloud, FileXls as FileSpreadsheet, CheckCircle as CheckCircle2, Warning as AlertTriangle, ArrowsClockwise as RefreshCw, Cpu, ShieldCheck, CaretRight as ChevronRight, CaretLeft as ChevronLeft } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

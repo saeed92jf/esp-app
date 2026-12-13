@@ -3,21 +3,7 @@
 import * as React from "react";
 import { useState, useMemo, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  Search,
-  Copy,
-  Check,
-  X,
-  Lightbulb,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  MoreHorizontal,
-  Columns2,
-  ScrollText,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Copy, Check, X, Lightbulb, BookOpen, CaretLeft as ChevronLeft, CaretRight as ChevronRight, CaretDoubleLeft as ChevronsLeft, CaretDoubleRight as ChevronsRight, DotsThree as MoreHorizontal, Columns as Columns2, Scroll as ScrollText } from "@phosphor-icons/react";
 import { HighlightMatch } from "@/components/ui/highlight-match";
 import { motion } from "motion/react";
 import {

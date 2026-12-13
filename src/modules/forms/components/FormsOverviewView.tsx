@@ -2,18 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  FileCheck2,
-  FilePlus2,
-  FileText,
-  FolderKanban,
-  Hourglass,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, CheckCircle as CheckCircle2, ClipboardText as ClipboardList, Clock, FileText as FileCheck2, FilePlus as FilePlus2, FileText, Folder as FolderKanban, Hourglass, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

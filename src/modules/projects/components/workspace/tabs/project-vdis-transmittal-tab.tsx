@@ -4,29 +4,7 @@
 import React, { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
-import {
-  Mail,
-  Send,
-  Inbox,
-  CheckCircle2,
-  AlertCircle,
-  FileText,
-  FileCode,
-  Paperclip,
-  Clock,
-  User,
-  Building2,
-  Check,
-  X,
-  Plus,
-  Download,
-  ShieldCheck,
-  ShieldAlert,
-  ArrowRight,
-  ExternalLink,
-  ChevronRight,
-  Eye,
-} from "lucide-react";
+import { Envelope as Mail, PaperPlaneRight as Send, Tray as Inbox, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, FileText, FileCode, Paperclip, Clock, User, Buildings as Building2, Check, X, Plus, DownloadSimple as Download, ShieldCheck, ShieldWarning as ShieldAlert, ArrowRight, ArrowSquareOut as ExternalLink, CaretRight as ChevronRight, Eye } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

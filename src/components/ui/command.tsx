@@ -15,9 +15,7 @@ import {
   InputGroup,
   InputGroupAddon,
 } from "@/components/ui/input-group"
-import { SearchIcon, CheckIcon } from "lucide-react"
-
-function Command({
+import { MagnifyingGlass as SearchIcon, Check as CheckIcon } from "@phosphor-icons/react";function Command({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive>) {

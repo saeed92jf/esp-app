@@ -4,24 +4,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import {
-  Building2,
-  Search,
-  Factory,
-  TrendingUp,
-  PieChart,
-  Calendar,
-  ArrowUpRight,
-  ArrowUpDown,
-  X,
-  Download,
-  Info,
-  Pencil,
-  Trash2,
-  UploadCloud,
-  Check,
-  Camera,
-} from "lucide-react";
+import { Buildings as Building2, MagnifyingGlass as Search, Factory, TrendUp as TrendingUp, ChartPie as PieChart, CalendarBlank as Calendar, ArrowUpRight, ArrowsDownUp as ArrowUpDown, X, DownloadSimple as Download, Info, PencilSimple as Pencil, Trash as Trash2, CloudArrowUp as UploadCloud, Check, Camera } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

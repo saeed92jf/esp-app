@@ -4,29 +4,7 @@
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import {
-  Building2,
-  Globe,
-  Phone,
-  Mail,
-  MapPin,
-  ExternalLink,
-  Download,
-  Pencil,
-  Copy,
-  Check,
-  Factory,
-  Cpu,
-  Wrench,
-  ShieldCheck,
-  BookOpen,
-  X,
-  Layers,
-  Sparkles,
-  ArrowUpRight,
-  Info,
-  Calendar,
-} from "lucide-react";
+import { Buildings as Building2, Globe, Phone, Envelope as Mail, MapPin, ArrowSquareOut as ExternalLink, DownloadSimple as Download, PencilSimple as Pencil, Copy, Check, Factory, Cpu, Wrench, ShieldCheck, BookOpen, X, Stack as Layers, Sparkle as Sparkles, ArrowUpRight, Info, CalendarBlank as Calendar } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

@@ -5,35 +5,7 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  Search,
-  MoreVertical,
-  ChevronLeft,
-  ChevronDown,
-  User,
-  UserPlus,
-  UserCheck,
-  Phone,
-  Mail,
-  Building2,
-  Camera,
-  Copy,
-  Check,
-  Trash2,
-  Pencil,
-  X,
-  MessageCircle,
-  Briefcase,
-  Layers,
-  Cpu,
-  Wrench,
-  Factory,
-  ShieldCheck,
-  ArrowUpRight,
-  Flame,
-  Award,
-  Landmark,
-} from "lucide-react";
+import { MagnifyingGlass as Search, DotsThreeVertical as MoreVertical, CaretLeft as ChevronLeft, CaretDown as ChevronDown, User, UserPlus, UserCheck, Phone, Envelope as Mail, Buildings as Building2, Camera, Copy, Check, Trash as Trash2, PencilSimple as Pencil, X, ChatCircle as MessageCircle, Briefcase, Stack as Layers, Cpu, Wrench, Factory, ShieldCheck, ArrowUpRight, Flame, Medal as Award, Bank as Landmark } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

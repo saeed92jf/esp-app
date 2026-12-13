@@ -3,19 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Flame,
-  Plus,
-  Trash2,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Sparkles,
-  X,
-  Calendar,
-  Globe,
-} from "lucide-react";
+import { Flame, Plus, Trash as Trash2, Check, CaretLeft as ChevronLeft, CaretRight as ChevronRight, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles, X, CalendarBlank as Calendar, Globe } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

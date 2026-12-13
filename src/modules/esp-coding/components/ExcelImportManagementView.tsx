@@ -2,16 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  FileSpreadsheet,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  ShieldCheck,
-  Search,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
+import { FileXls as FileSpreadsheet, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Clock, ShieldCheck, MagnifyingGlass as Search, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

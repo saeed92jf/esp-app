@@ -15,28 +15,7 @@ import {
   TransmittalLetter,
   ProjectRiskItem,
 } from "../../../types/projects.types";
-import {
-  Building2,
-  FileText,
-  DollarSign,
-  FolderTree,
-  Users,
-  Copy,
-  Check,
-  ExternalLink,
-  Layers,
-  Calendar,
-  Briefcase,
-  Server,
-  Kanban,
-  Send,
-  AlertTriangle,
-  Compass,
-  Target,
-  BarChart3,
-  ChevronDown,
-  ChevronsUpDown,
-} from "lucide-react";
+import { Buildings as Building2, FileText, CurrencyDollar as DollarSign, TreeStructure as FolderTree, Users, Copy, Check, ArrowSquareOut as ExternalLink, Stack as Layers, CalendarBlank as Calendar, Briefcase, HardDrives as Server, Kanban, PaperPlaneRight as Send, Warning as AlertTriangle, Compass, Target, ChartBar as BarChart3, CaretDown as ChevronDown, CaretUpDown as ChevronsUpDown } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";

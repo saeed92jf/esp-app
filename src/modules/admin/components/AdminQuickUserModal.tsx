@@ -19,19 +19,7 @@ import { toast } from "sonner";
 import { api } from "@/services";
 import { User } from "../types/admin.types";
 import { cn } from "@/lib/utils";
-import {
-  UserPlus,
-  RefreshCw,
-  Copy,
-  Eye,
-  EyeOff,
-  Building2,
-  Mail,
-  ShieldCheck,
-  Check,
-  Sparkles,
-  Calendar,
-} from "lucide-react";
+import { UserPlus, ArrowsClockwise as RefreshCw, Copy, Eye, EyeSlash as EyeOff, Buildings as Building2, Envelope as Mail, ShieldCheck, Check, Sparkle as Sparkles, CalendarBlank as Calendar } from "@phosphor-icons/react";
 import {
   ESP_DEPARTMENTS,
   ESP_LOCATIONS,

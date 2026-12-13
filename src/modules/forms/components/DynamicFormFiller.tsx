@@ -4,27 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Download,
-  Eraser,
-  ExternalLink,
-  FileDown,
-  FileText,
-  Image as ImageIcon,
-  Loader2,
-  Paperclip,
-  Plus,
-  Printer,
-  Save,
-  Send,
-  ShieldCheck,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, DownloadSimple as Download, Eraser, ArrowSquareOut as ExternalLink, FileArrowDown as FileDown, FileText, Image as ImageIcon, SpinnerGap as Loader2, Paperclip, Plus, Printer, FloppyDisk as Save, PaperPlaneRight as Send, ShieldCheck, Trash as Trash2, UploadSimple as Upload, X } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

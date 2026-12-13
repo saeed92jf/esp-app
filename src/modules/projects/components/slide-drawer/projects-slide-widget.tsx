@@ -4,14 +4,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  FolderKanban,
-  ArrowLeft,
-  ExternalLink,
-  Plus,
-  Building2,
-  RefreshCw,
-} from "lucide-react";
+import { Folder as FolderKanban, ArrowLeft, ArrowSquareOut as ExternalLink, Plus, Buildings as Building2, ArrowsClockwise as RefreshCw } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";

@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { CaretDown as ChevronDown, Plus } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";

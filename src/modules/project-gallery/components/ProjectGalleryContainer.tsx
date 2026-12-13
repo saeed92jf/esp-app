@@ -5,15 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  AlertCircle,
-  Camera,
-  FolderKanban,
-  Loader2,
-  Package,
-  Shapes,
-  Trash2,
-} from "lucide-react";
+import { WarningCircle as AlertCircle, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2 } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,

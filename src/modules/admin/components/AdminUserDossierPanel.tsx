@@ -2,37 +2,7 @@
 
 import React, { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  UserCircle2,
-  Briefcase,
-  FileText,
-  HeartPulse,
-  GraduationCap,
-  Building2,
-  MapPin,
-  Phone,
-  Mail,
-  Calendar,
-  CreditCard,
-  KeyRound,
-  Edit2,
-  Check,
-  X,
-  Save,
-  Loader2,
-  Hash,
-  Award,
-  Sparkles,
-  Lock,
-  Eye,
-  EyeOff,
-  Copy,
-  Plus,
-  Clock,
-  PenTool,
-  Upload,
-  Trash2,
-} from "lucide-react";
+import { UserCircle as UserCircle2, Briefcase, FileText, Heartbeat as HeartPulse, GraduationCap, Buildings as Building2, MapPin, Phone, Envelope as Mail, CalendarBlank as Calendar, CreditCard, Key as KeyRound, PencilSimple as Edit2, Check, X, FloppyDisk as Save, SpinnerGap as Loader2, Hash, Medal as Award, Sparkle as Sparkles, Lock, Eye, EyeSlash as EyeOff, Copy, Plus, Clock, PenNib as PenTool, UploadSimple as Upload, Trash as Trash2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { FormsService } from "@/modules/forms/services/forms.service";
 import type { PersonalSignatureState } from "@/modules/forms/types/forms.types";

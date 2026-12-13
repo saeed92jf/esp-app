@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import type { Table } from "@tanstack/react-table";
-import { Columns3, RotateCcw, Search, X } from "lucide-react";
+import { Columns as Columns3, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as Search, X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 export interface DataGridToolbarProps<TData> {

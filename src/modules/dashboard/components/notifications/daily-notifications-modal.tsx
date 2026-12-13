@@ -3,19 +3,7 @@
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  X,
-  Calendar,
-  Lock,
-  Mail,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Check,
-  ShieldCheck,
-  ArrowRight,
-  Bell,
-} from "lucide-react";
+import { X, CalendarBlank as Calendar, Lock, Envelope as Mail, CheckCircle as CheckCircle2, Clock, Flame, Check, ShieldCheck, ArrowRight, Bell } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {

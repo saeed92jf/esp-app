@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { GripVertical, Eye, EyeOff } from "lucide-react";
+import { DotsSixVertical as GripVertical, Eye, EyeSlash as EyeOff } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,

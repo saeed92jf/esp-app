@@ -3,25 +3,7 @@
 
 import React, { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  MessageSquare,
-  CornerDownLeft,
-  Send,
-  Heart,
-  User,
-  X,
-  Paperclip,
-  FileText,
-  FileCode,
-  Download,
-  Image as ImageIcon,
-  Sparkles,
-  ShieldAlert,
-  Mail,
-  Trash2,
-  Check,
-  Loader2,
-} from "lucide-react";
+import { Chat as MessageSquare, KeyReturn as CornerDownLeft, PaperPlaneRight as Send, Heart, User, X, Paperclip, FileText, FileCode, DownloadSimple as Download, Image as ImageIcon, Sparkle as Sparkles, ShieldWarning as ShieldAlert, Envelope as Mail, Trash as Trash2, Check, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";

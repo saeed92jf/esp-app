@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
-import { Activity, Cpu, HardDrive, Network, Server } from "lucide-react";
+import { Pulse as Activity, Cpu, HardDrive, Graph as Network, HardDrives as Server } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { WidgetShell } from "./widget-shell";
 

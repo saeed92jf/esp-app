@@ -4,21 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { DocCategory, DocArticle } from "../types/docs.types";
-import {
-  Search,
-  X,
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-  Rocket,
-  CheckSquare,
-  Cpu,
-  Shield,
-  HelpCircle,
-  FileText,
-  BookOpen,
-  Sparkles,
-} from "lucide-react";
+import { MagnifyingGlass as Search, X, CaretDown as ChevronDown, CaretRight as ChevronRight, CaretLeft as ChevronLeft, RocketLaunch as Rocket, CheckSquare, Cpu, Shield, Question as HelpCircle, FileText, BookOpen, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 interface DocsSidebarProps {

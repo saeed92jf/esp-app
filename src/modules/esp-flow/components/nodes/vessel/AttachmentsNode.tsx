@@ -2,7 +2,7 @@
 
 import React, { memo, useState } from "react";
 import { Position, type NodeProps, type Node } from "@xyflow/react";
-import { Trash2, Paperclip, ChevronDown, ChevronUp, Plus, Settings } from "lucide-react";
+import { Trash as Trash2, Paperclip, CaretDown as ChevronDown, CaretUp as ChevronUp, Plus, Gear as Settings } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

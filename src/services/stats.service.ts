@@ -1,7 +1,7 @@
 // src/services/stats.service.ts
 import type { HttpClient } from './core/http';
-import type { LucideIcon } from 'lucide-react';
-import { Users, Award, Briefcase, Clock } from 'lucide-react';
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
+import { Users, Medal as Award, Briefcase, Clock } from "@phosphor-icons/react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

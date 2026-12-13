@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { TrendingUp, TrendingDown, Minus, RefreshCw, AlertCircle, Building2 } from "lucide-react";
+import { TrendUp as TrendingUp, TrendDown as TrendingDown, Minus, ArrowsClockwise as RefreshCw, WarningCircle as AlertCircle, Buildings as Building2 } from "@phosphor-icons/react";
 import { useDashboardSettings } from "../store/use-dashboard-settings";
 import { ScrollArea } from "@/components/ui/scroll-area";
 

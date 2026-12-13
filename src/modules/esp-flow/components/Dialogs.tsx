@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { X, FileText, Trash2, Clock } from "lucide-react";
+import { X, FileText, Trash as Trash2, Clock } from "@phosphor-icons/react";
 import { useDiagramStore } from "../store";
 import { useTranslations, useLocale } from "next-intl";
 

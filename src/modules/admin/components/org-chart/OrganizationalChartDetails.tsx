@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Building2, LocateFixed, UserPlus, Users } from "lucide-react";
+import { Buildings as Building2, CrosshairSimple as LocateFixed, UserPlus, Users } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

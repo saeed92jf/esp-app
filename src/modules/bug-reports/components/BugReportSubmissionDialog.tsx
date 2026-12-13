@@ -4,23 +4,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
-import {
-  Bug,
-  Camera,
-  Upload,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  Loader2,
-  Trash2,
-  ExternalLink,
-  Info,
-  Monitor,
-  Sparkles,
-  Target,
-  Crosshair,
-  Mail,
-} from "lucide-react";
+import { Bug, Camera, UploadSimple as Upload, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, X, SpinnerGap as Loader2, Trash as Trash2, ArrowSquareOut as ExternalLink, Info, Monitor, Sparkle as Sparkles, Target, Crosshair, Envelope as Mail } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

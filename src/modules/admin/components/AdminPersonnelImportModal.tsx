@@ -26,30 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import {
-  Upload,
-  FileSpreadsheet,
-  FileJson,
-  CheckCircle2,
-  AlertTriangle,
-  Search,
-  Download,
-  UserPlus,
-  Loader2,
-  RotateCcw,
-  Sparkles,
-  ChevronDown,
-  ChevronUp,
-  Database,
-  ShieldAlert,
-  Equal,
-  CopyCheck,
-  GitCompareArrows,
-  PlusCircle,
-  Eye,
-  EyeOff,
-  Check,
-} from "lucide-react";
+import { UploadSimple as Upload, FileXls as FileSpreadsheet, FileCode as FileJson, CheckCircle as CheckCircle2, Warning as AlertTriangle, MagnifyingGlass as Search, DownloadSimple as Download, UserPlus, SpinnerGap as Loader2, ArrowCounterClockwise as RotateCcw, Sparkle as Sparkles, CaretDown as ChevronDown, CaretUp as ChevronUp, Database, ShieldWarning as ShieldAlert, Equals as Equal, Check as CopyCheck, GitDiff as GitCompareArrows, PlusCircle, Eye, EyeSlash as EyeOff, Check } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/services";
 import type { User } from "../types/admin.types";

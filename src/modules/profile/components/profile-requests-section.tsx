@@ -2,31 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  Send,
-  Plus,
-  Laptop,
-  Network,
-  GraduationCap,
-  Sparkles,
-  ClipboardList,
-  Wrench,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
-  UserCheck,
-  Search,
-  FileText,
-  Mail,
-  Building2,
-  ChevronRight,
-  Tag,
-  ShieldCheck,
-  RotateCw,
-  ArrowLeft,
-  PenTool,
-} from "lucide-react";
+import { PaperPlaneRight as Send, Plus, Laptop, Graph as Network, GraduationCap, Sparkle as Sparkles, ClipboardText as ClipboardList, Wrench, Clock, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, XCircle, UserCheck, MagnifyingGlass as Search, FileText, Envelope as Mail, Buildings as Building2, CaretRight as ChevronRight, Tag, ShieldCheck, ArrowClockwise as RotateCw, ArrowLeft, PenNib as PenTool } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

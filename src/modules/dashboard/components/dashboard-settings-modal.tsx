@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Combobox } from '@/components/ui/combobox';
 import { useDashboardSettings } from '../store/use-dashboard-settings';
 import { useCommodities } from '../hooks/use-commodities';
-import { BarChart3, TrendingUp } from 'lucide-react';
+import { ChartBar as BarChart3, TrendUp as TrendingUp } from "@phosphor-icons/react";
 
 interface DashboardSettingsModalProps {
   open: boolean;

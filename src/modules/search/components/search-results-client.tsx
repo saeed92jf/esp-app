@@ -5,12 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  SlidersHorizontal,
-  ChevronDown,
-  Database,
-  RotateCcw,
-} from "lucide-react";
+import { SlidersHorizontal, CaretDown as ChevronDown, Database, ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react";
 import { Logo } from "@/components/brand/logo";
 import { GoogleSearchBox } from "@/components/features/search/GoogleSearchBox";
 import { ThemeToggle } from "@/components/ui/theme-toggle";

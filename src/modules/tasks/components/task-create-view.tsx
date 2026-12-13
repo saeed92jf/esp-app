@@ -3,32 +3,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  ArrowRight,
-  ArrowLeft,
-  Calendar as CalendarIcon,
-  Clock,
-  Tag,
-  User,
-  Building2,
-  ShieldAlert,
-  Users,
-  UserCheck,
-  Briefcase,
-  Plus,
-  Trash2,
-  ListChecks,
-  Sparkles,
-  Layers,
-  FileText,
-  AlertCircle,
-  Check,
-  ChevronRight,
-  Loader2,
-  FolderOpen,
-  CalendarClock,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowRight, ArrowLeft, CalendarBlank as CalendarIcon, Clock, Tag, User, Buildings as Building2, ShieldWarning as ShieldAlert, Users, UserCheck, Briefcase, Plus, Trash as Trash2, ListChecks, Sparkle as Sparkles, Stack as Layers, FileText, WarningCircle as AlertCircle, Check, CaretRight as ChevronRight, SpinnerGap as Loader2, FolderOpen, Calendar as CalendarClock, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -13,18 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  MapPin,
-  Warehouse,
-  Thermometer,
-  Droplets,
-  Layers,
-  UserCheck,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  ShieldAlert,
-} from "lucide-react";
+import { MapPin, Warehouse, Thermometer, Drop as Droplets, Stack as Layers, UserCheck, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Eye, ShieldWarning as ShieldAlert } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseBay } from "../types/warehouse.types";

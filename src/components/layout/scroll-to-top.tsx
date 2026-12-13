@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronUp } from "lucide-react";
+import { CaretUp as ChevronUp } from "@phosphor-icons/react";
 
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);

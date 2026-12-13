@@ -143,7 +143,15 @@
       "atlas": "ESP Customers",
       "forms": "ESP Forms",
       "esp forms": "ESP Forms",
-      "espForms": "ESP Forms"
+      "espForms": "ESP Forms",
+      "espBank": "ESP BANK",
+      "espBankHome": "ESP Bank Home",
+      "espProduct": "ESP PRODUCT",
+      "espEquipment": "ESP EQUIPMENT",
+      "espCustomer": "ESP CUSTOMER",
+      "espPersonnel": "ESP PERSONNEL",
+      "espCooperative": "ESP COOPERATIVE",
+      "espForm": "ESP FORM"
     }
   },
   "Home": {
@@ -687,6 +695,14 @@
       "customers": "ESP Customers",
       "atlas": "ESP Atlas",
       "organization": "ESP Organization",
+      "espBank": "ESP BANK",
+      "espBankHome": "ESP Bank Home",
+      "espProduct": "ESP PRODUCT",
+      "espEquipment": "ESP EQUIPMENT",
+      "espCustomer": "ESP CUSTOMER",
+      "espPersonnel": "ESP PERSONNEL",
+      "espCooperative": "ESP COOPERATIVE",
+      "espForm": "ESP FORM",
       "projects": "ESP Projects",
       "espExperience": "ESP All Projects",
       "projectGallery": "ESP Gallery",
@@ -738,7 +754,15 @@
       "espWarehouse": "ESP Warehouse",
       "assets": "ESP Asset",
       "warehouse": "ESP Warehouse",
-      "espForms": "ESP Forms"
+      "espForms": "ESP Forms",
+      "espBank": "ESP BANK",
+      "espBankHome": "ESP Bank Home",
+      "espProduct": "ESP PRODUCT",
+      "espEquipment": "ESP EQUIPMENT",
+      "espCustomer": "ESP CUSTOMER",
+      "espPersonnel": "ESP PERSONNEL",
+      "espCooperative": "ESP COOPERATIVE",
+      "espForm": "ESP FORM"
     },
     "descriptions": {
       "dashboard": "A clear overview of your key metrics and activity.",
@@ -784,7 +808,8 @@
       "Claud-Flow": "Claude Flow",
       "espCoding": "Centralized product and material specification coding system",
       "espMaterial": "Comprehensive material master database, mechanical properties, and form classifications",
-      "espForms": "Organizational forms, ISO 9001:2015 library, requests, approval workflows, PDF generation, and archive."
+      "espForms": "Organizational forms, ISO 9001:2015 library, requests, approval workflows, PDF generation, and archive.",
+      "espBank": "Centralized information bank and category navigation."
     }
   },
   "NotFound": {
@@ -3707,6 +3732,57 @@
       "loading": "Loading project photographs...",
       "emptyTitle": "No photographs found",
       "emptySubtitle": "Upload project photos or adjust your search and category filters."
+    }
+  },
+  "EspBank": {
+    "headerTag": "ESP BANK",
+    "subtitle": "Centralized Information & Category Navigation",
+    "emptyState": "This module is ready for future implementation.",
+    "descriptions": {
+      "product": "Tower, reactor, separator, filtration, package & hardware products.",
+      "equipment": "Factory machinery and industrial manufacturing tools.",
+      "warehouse": "Raw material forms, grades, codes, and inventory.",
+      "customer": "Industry, holding, end user, contractor & consultant directory.",
+      "personnel": "Office and factory personnel records and organization.",
+      "cooperative": "Nano-palayeshi, sub-contractors & joint venture partners.",
+      "form": "Organizational forms, ISO 9001:2015 library & workflows."
+    },
+    "nodes": {
+      "root": "ESP BANK",
+      "product": "ESP PRODUCT",
+      "equipment": "ESP EQUIPMENT",
+      "warehouse": "ESP WAREHOUSE",
+      "customer": "ESP CUSTOMER",
+      "personnel": "ESP PERSONNEL",
+      "cooperative": "ESP COOPERATIVE",
+      "form": "ESP FORM",
+      "all": "ALL",
+      "towerInternals": "TOWER INTERNALS",
+      "reactorInternals": "REACTOR INTERNALS",
+      "separatorInternals": "SEPARATOR INTERNALS",
+      "filtrationSystem": "FILTRATION SYSTEM",
+      "specialEquipment": "SPECIAL EQUIPMENT",
+      "package": "PACKAGE",
+      "hardware": "HARDWARE",
+      "factoryMachine": "FACTORY MACHINE",
+      "factoryTools": "FACTORY TOOLS",
+      "rawMaterialForm": "RAW MATERIAL FORM",
+      "rawMaterialGrade": "RAW MATERIAL GRADE",
+      "rawMaterialCode": "RAW MATERIAL CODE",
+      "filters": "FILTERS",
+      "industry": "INDUSTRY",
+      "holding": "HOLDING",
+      "endUser": "END USER",
+      "contractor": "CONTRACTOR",
+      "manufacturer": "MANUFACTURER",
+      "consultant": "CONSULTANT",
+      "commercial": "COMMERCIAL",
+      "others": "OTHERS",
+      "office": "OFFICE",
+      "factory": "FACTORY",
+      "nanoPalayeshi": "NANO-PALAYESHI",
+      "subContractor": "SUB-CONTRACTOR",
+      "jointVenture": "JOINT VENTURE"
     }
   }
 }

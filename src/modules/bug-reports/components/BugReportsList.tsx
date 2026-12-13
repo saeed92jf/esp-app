@@ -3,19 +3,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import {
-  Search,
-  Filter,
-  Bug,
-  AlertCircle,
-  Clock,
-  CheckCircle2,
-  ChevronDown,
-  Layers,
-  ArrowUpDown,
-  ExternalLink,
-  Trash2,
-} from "lucide-react";
+import { MagnifyingGlass as Search, Funnel as Filter, Bug, WarningCircle as AlertCircle, Clock, CheckCircle as CheckCircle2, CaretDown as ChevronDown, Stack as Layers, ArrowsDownUp as ArrowUpDown, ArrowSquareOut as ExternalLink, Trash as Trash2 } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";

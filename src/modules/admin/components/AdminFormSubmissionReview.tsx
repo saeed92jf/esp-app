@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
-import { Download, ExternalLink, FileDown, Loader2, Printer } from "lucide-react";
+import { DownloadSimple as Download, ArrowSquareOut as ExternalLink, FileArrowDown as FileDown, SpinnerGap as Loader2, Printer } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";

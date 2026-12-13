@@ -2,43 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  ScrollText,
-  RotateCw,
-  Search,
-  Filter,
-  Trash2,
-  ShieldAlert,
-  ShieldCheck,
-  User,
-  Clock,
-  LogIn,
-  LogOut,
-  FolderPlus,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  XCircle,
-  Laptop,
-  Globe,
-  SlidersHorizontal,
-  ChevronDown,
-  ChevronUp,
-  FileCode,
-  Sparkles,
-  CheckCheck,
-  Download,
-  Copy,
-  Check,
-  Package,
-  Building2,
-  Briefcase,
-  Users,
-  Calendar,
-  Activity,
-  Layers,
-  X,
-} from "lucide-react";
+import { Scroll as ScrollText, ArrowClockwise as RotateCw, MagnifyingGlass as Search, Funnel as Filter, Trash as Trash2, ShieldWarning as ShieldAlert, ShieldCheck, User, Clock, SignIn as LogIn, SignOut as LogOut, FolderPlus, CheckCircle as CheckCircle2, Warning as AlertTriangle, Info, XCircle, Laptop, Globe, SlidersHorizontal, CaretDown as ChevronDown, CaretUp as ChevronUp, FileCode, Sparkle as Sparkles, Checks as CheckCheck, DownloadSimple as Download, Copy, Check, Package, Buildings as Building2, Briefcase, Users, CalendarBlank as Calendar, Pulse as Activity, Stack as Layers, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/services";
 import { SystemAuditLog } from "../types/admin.types";

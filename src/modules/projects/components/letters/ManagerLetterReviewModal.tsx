@@ -3,19 +3,7 @@
 
 import React, { useState, useRef } from "react";
 import { useLocale } from "next-intl";
-import {
-  CheckCircle2,
-  XCircle,
-  FileText,
-  UploadCloud,
-  X,
-  Loader2,
-  Download,
-  AlertCircle,
-  MessageSquare,
-  ShieldCheck,
-  Building2,
-} from "lucide-react";
+import { CheckCircle as CheckCircle2, XCircle, FileText, CloudArrowUp as UploadCloud, X, SpinnerGap as Loader2, DownloadSimple as Download, WarningCircle as AlertCircle, Chat as MessageSquare, ShieldCheck, Buildings as Building2 } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

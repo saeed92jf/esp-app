@@ -2,20 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  KeyRound,
-  Check,
-  X,
-  Clock,
-  RotateCw,
-  Search,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
-  ShieldCheck,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { Key as KeyRound, Check, X, Clock, ArrowClockwise as RotateCw, MagnifyingGlass as Search, CheckCircle as CheckCircle2, XCircle, WarningCircle as AlertCircle, ShieldCheck, Stack as Layers, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/services";
 import { ModuleAccessRequest, User } from "../types/admin.types";

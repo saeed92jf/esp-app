@@ -4,7 +4,7 @@
 import React from "react";
 import { useLocale } from "next-intl";
 import { motion } from "motion/react";
-import { Clock, Users, CheckCircle2, Paperclip, FolderKanban } from "lucide-react";
+import { Clock, Users, CheckCircle as CheckCircle2, Paperclip, Folder as FolderKanban } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { NewTask } from "../services/new-tasks.service";
 import { formatPersonName } from "@/lib/person-names";

@@ -2,52 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { DragEvent } from "react";
-import {
-  Square,
-  Circle,
-  Diamond,
-  Database,
-  Type,
-  StickyNote,
-  ArrowRightCircle,
-  Flag,
-  Hexagon,
-  Search,
-  Triangle,
-  Cloud,
-  FileText,
-  Columns3,
-  Timer,
-  Layers,
-  Hash,
-  Sigma,
-  Ruler,
-  RectangleHorizontal,
-  Shapes,
-  Image as ImageIconLucide,
-  Pi,
-  Table,
-  Workflow,
-  Boxes,
-  FileSpreadsheet,
-  Grid3x3,
-  BarChart3,
-  Scale,
-  Cylinder,
-  Box,
-  Disc,
-  Target,
-  Settings,
-  ArrowDownToLine,
-  Paperclip,
-  Link,
-  Layers as LayersIcon,
-  Filter,
-  ClipboardList,
-  FileSliders,
-  Paintbrush,
-  Flame,
-} from "lucide-react";
+import { Square, Circle, Diamond, Database, TextT as Type, Note as StickyNote, ArrowCircleRight as ArrowRightCircle, Flag, Hexagon, MagnifyingGlass as Search, Triangle, Cloud, FileText, Columns as Columns3, Timer, Stack as Layers, Hash, Sigma, Ruler, Rectangle as RectangleHorizontal, Shapes, Image as ImageIconLucide, Pi, Table, FlowArrow as Workflow, Cube as Boxes, FileXls as FileSpreadsheet, GridNine as Grid3x3, ChartBar as BarChart3, Scales as Scale, Cylinder, Cube as Box, Disc, Target, Gear as Settings, ArrowLineDown as ArrowDownToLine, Paperclip, Link, Stack as LayersIcon, Funnel as Filter, ClipboardText as ClipboardList, FileText as FileSliders, PaintBrush as Paintbrush, Flame } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useDiagramStore } from "../store";
 import type { PaletteItem, PaletteCategory } from "../types";

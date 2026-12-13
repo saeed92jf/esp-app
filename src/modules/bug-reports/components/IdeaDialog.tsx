@@ -4,12 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
-import {
-  Lightbulb,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { Lightbulb, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,

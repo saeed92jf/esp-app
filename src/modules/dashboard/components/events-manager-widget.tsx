@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
-import { Users, Clock, Eye, Calendar as CalendarIcon, X, Flag, Store, PartyPopper, Filter, CalendarX2, RotateCcw, Plus, Search as SearchIcon } from "lucide-react";
+import { Users, Clock, Eye, CalendarBlank as CalendarIcon, X, Flag, Storefront as Store, Confetti as PartyPopper, Funnel as Filter, CalendarX as CalendarX2, ArrowCounterClockwise as RotateCcw, Plus, MagnifyingGlass as SearchIcon } from "@phosphor-icons/react";
 
 const TYPE_ICONS = {
   meeting: Users,

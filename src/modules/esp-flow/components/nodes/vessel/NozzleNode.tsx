@@ -2,12 +2,7 @@
 
 import React, { memo, useState } from "react";
 import { type NodeProps, type Node } from "@xyflow/react";
-import {
-  Trash2,
-  Target,
-  Plus,
-  Minus,
-} from "lucide-react";
+import { Trash as Trash2, Target, Plus, Minus } from "@phosphor-icons/react";
 
 import { useDiagramStore } from "@/modules/esp-flow/store";
 import type { DiagramNodeData, DiagramNodeType } from "@/modules/esp-flow/types";

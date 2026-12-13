@@ -4,26 +4,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import {
-  Factory,
-  Flame,
-  Search,
-  Filter,
-  Layers,
-  Sparkles,
-  Gauge,
-  Cpu,
-  ArrowUpRight,
-  ArrowUpDown,
-  Calendar,
-  BarChart3,
-  Download,
-  X,
-  Droplets,
-  Boxes,
-  Zap,
-  Info,
-} from "lucide-react";
+import { Factory, Flame, MagnifyingGlass as Search, Funnel as Filter, Stack as Layers, Sparkle as Sparkles, Gauge, Cpu, ArrowUpRight, ArrowsDownUp as ArrowUpDown, CalendarBlank as Calendar, ChartBar as BarChart3, DownloadSimple as Download, X, Drop as Droplets, Cube as Boxes, Lightning as Zap, Info } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

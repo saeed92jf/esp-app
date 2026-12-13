@@ -2,18 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import {
-  Database,
-  Plus,
-  RefreshCw,
-  Trash2,
-  ExternalLink,
-  Pencil,
-  Layers,
-  Sparkles,
-  CheckCircle2,
-  X,
-} from "lucide-react";
+import { Database, Plus, ArrowsClockwise as RefreshCw, Trash as Trash2, ArrowSquareOut as ExternalLink, PencilSimple as Pencil, Stack as Layers, Sparkle as Sparkles, CheckCircle as CheckCircle2, X } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import {

@@ -4,28 +4,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  X,
-  CheckCircle2,
-  Clock,
-  ShieldAlert,
-  Calendar,
-  User,
-  Plus,
-  Trash2,
-  FileText,
-  ListTodo,
-  MessageSquare,
-  Paperclip,
-  Activity,
-  AlertCircle,
-  Building2,
-  Sliders,
-  UserPlus,
-  UserMinus,
-  Sparkles,
-  FolderGit2,
-} from "lucide-react";
+import { X, CheckCircle as CheckCircle2, Clock, ShieldWarning as ShieldAlert, CalendarBlank as Calendar, User, Plus, Trash as Trash2, FileText, ListChecks as ListTodo, Chat as MessageSquare, Paperclip, Pulse as Activity, WarningCircle as AlertCircle, Buildings as Building2, Sliders, UserPlus, UserMinus, Sparkle as Sparkles, Folder as FolderGit2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

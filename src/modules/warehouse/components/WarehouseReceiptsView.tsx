@@ -14,19 +14,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import {
-  FileText,
-  Search,
-  Filter,
-  CheckCircle2,
-  Clock,
-  Printer,
-  Eye,
-  X,
-  FileCheck2,
-  FilePlus2,
-  ClipboardList,
-} from "lucide-react";
+import { FileText, MagnifyingGlass as Search, Funnel as Filter, CheckCircle as CheckCircle2, Clock, Printer, Eye, X, FileText as FileCheck2, FilePlus as FilePlus2, ClipboardText as ClipboardList } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseVoucher, VoucherType } from "../types/warehouse.types";

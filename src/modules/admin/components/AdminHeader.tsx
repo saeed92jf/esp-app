@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Plus, ChevronsRight, ChevronsLeft, ChevronRight, ChevronLeft, Search } from "lucide-react";
+import { ArrowLeft, Plus, CaretDoubleRight as ChevronsRight, CaretDoubleLeft as ChevronsLeft, CaretRight as ChevronRight, CaretLeft as ChevronLeft, MagnifyingGlass as Search } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
 import { User } from "../types/admin.types";
