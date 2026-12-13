@@ -69,7 +69,7 @@ export function CustomersDirectoryView({
   const [search, setSearch] = useState(() => urlSearch || "");
   const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
-  const [onlyWithLogo, setOnlyWithLogo] = useState(false);
+  const [onlyWithLogo, setOnlyWithLogo] = useState(true);
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   useEffect(() => {
@@ -223,9 +223,9 @@ export function CustomersDirectoryView({
   };
 
   return (
-    <div className="space-y-5 w-full animate-in fade-in duration-150" dir={isRtl ? "rtl" : "ltr"}>
+    <div className="space-y-5 w-full" dir={isRtl ? "rtl" : "ltr"}>
       {compactStickyHeader ? (
-        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-2 pb-3 bg-panel/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50 space-y-2.5">
+        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50 space-y-2.5">
           {/* Compact Title + Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -265,8 +265,8 @@ export function CustomersDirectoryView({
             </div>
           </div>
 
-          {/* Compact Search & Filters Row */}
-          <div className="flex flex-col sm:flex-row items-center gap-2">
+          {/* Compact Search & Filters Row (uniform h-9 height) */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative flex-1 w-full">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
               <Input
@@ -292,21 +292,6 @@ export function CustomersDirectoryView({
               )}
             </div>
 
-            <div className="w-full sm:w-44">
-              <Combobox
-                value={selectedCity}
-                onChange={setSelectedCity}
-                size="sm"
-                options={[
-                  { value: "ALL", label: isRtl ? "همه شهرها" : "All Cities" },
-                  ...citiesList.map((cty) => ({
-                    value: cty,
-                    label: getCustomerDisplayCity(cty, isRtl) || cty,
-                  })),
-                ]}
-              />
-            </div>
-
             <Button
               type="button"
               variant={onlyWithLogo ? "default" : "outline"}
@@ -318,13 +303,13 @@ export function CustomersDirectoryView({
               <span>{isRtl ? "دارای لوگو" : "With Logo"}</span>
             </Button>
 
-            <div className="flex items-center rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5">
+            <div className="flex items-center h-9 rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5">
               <Button
                 type="button"
                 variant={viewMode === "grid" ? "default" : "ghost"}
                 size="icon-xs"
                 onClick={() => setViewMode("grid")}
-                className="size-7.5 rounded-md cursor-pointer"
+                className="h-full w-8 rounded-md cursor-pointer"
                 title={isRtl ? "نمایش شبکه‌ای" : "Grid View"}
               >
                 <LayoutGrid className="size-3.5" />
@@ -334,7 +319,7 @@ export function CustomersDirectoryView({
                 variant={viewMode === "table" ? "default" : "ghost"}
                 size="icon-xs"
                 onClick={() => setViewMode("table")}
-                className="size-7.5 rounded-md cursor-pointer"
+                className="h-full w-8 rounded-md cursor-pointer"
                 title={isRtl ? "نمایش جدول" : "Table View"}
               >
                 <List className="size-3.5" />

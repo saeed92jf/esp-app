@@ -299,7 +299,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
           </TooltipProvider>
         </aside>
 
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 pb-6 pt-2 max-w-7xl mx-auto animate-in fade-in duration-150">
+        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 pb-6 pt-0 max-w-7xl mx-auto">
           {isNavigating ? (
             <ModuleContentSkeleton />
           ) : isHoldingRoute && isCreateAction ? (
@@ -308,7 +308,11 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
               onCancel={() => router.push("/esp-bank/customer/holding")}
             />
           ) : isHoldingRoute ? (
-            <HoldingsDirectoryView />
+            <HoldingsDirectoryView
+              compactStickyHeader={true}
+              titleOverride={activeTitle}
+              onNavigateToCreate={() => router.push("/esp-bank/customer/holding?action=new")}
+            />
           ) : isCreateAction ? (
             <CreateCustomerView
               onCustomerCreated={() => router.push("/esp-bank/customer")}
