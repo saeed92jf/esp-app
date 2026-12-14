@@ -1,0 +1,162 @@
+/* Sleek Glassmorphic Lightbox Theme for ESP Gallery */
+.esp-gallery-lightbox {
+  --yarl__color_backdrop: rgba(9, 13, 22, 0.92);
+  --yarl__color_button: rgba(255, 255, 255, 0.88);
+  --yarl__color_button_active: #ffffff;
+  --yarl__color_button_disabled: rgba(255, 255, 255, 0.32);
+  --yarl__slide_captions_container_background: linear-gradient(
+    to top,
+    rgba(9, 13, 22, 0.88) 0%,
+    rgba(9, 13, 22, 0.55) 60%,
+    transparent 100%
+  );
+}
+
+.esp-gallery-lightbox .yarl__container {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Uniform, sleek top toolbar */
+.esp-gallery-lightbox .yarl__toolbar {
+  top: 14px;
+  right: 16px;
+  left: auto;
+  padding: 6px;
+  gap: 6px;
+  border-radius: 16px;
+  background: rgba(18, 24, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  align-items: center;
+}
+
+[dir="rtl"] .esp-gallery-lightbox .yarl__toolbar {
+  left: 16px;
+  right: auto;
+}
+
+/* Every button in toolbar has the exact same size, radius, and hover feel */
+.esp-gallery-lightbox .yarl__toolbar .yarl__button {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.esp-gallery-lightbox .yarl__toolbar .yarl__button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+.esp-gallery-lightbox .yarl__toolbar .yarl__button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.esp-gallery-lightbox .yarl__toolbar .yarl__button svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Navigation Prev / Next Glass Pill Arrows */
+.esp-gallery-lightbox .yarl__navigation_prev,
+.esp-gallery-lightbox .yarl__navigation_next {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  margin: 0 14px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(18, 24, 38, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease !important;
+}
+
+.esp-gallery-lightbox .yarl__navigation_prev:hover,
+.esp-gallery-lightbox .yarl__navigation_next:hover {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.esp-gallery-lightbox .yarl__navigation_prev svg,
+.esp-gallery-lightbox .yarl__navigation_next svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Sleek Thumbnails Strip */
+.esp-gallery-lightbox .yarl__thumbnails_container {
+  background: rgba(12, 17, 28, 0.84) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 10px 16px !important;
+}
+
+.esp-gallery-lightbox .yarl__thumbnails_vignette {
+  background: linear-gradient(
+    to right,
+    rgba(12, 17, 28, 0.95) 0%,
+    transparent 6%,
+    transparent 94%,
+    rgba(12, 17, 28, 0.95) 100%
+  ) !important;
+}
+
+.esp-gallery-lightbox .yarl__thumbnails_thumbnail {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  opacity: 0.58;
+  transition: opacity 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
+}
+
+.esp-gallery-lightbox .yarl__thumbnails_thumbnail:hover {
+  opacity: 0.92;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.esp-gallery-lightbox .yarl__thumbnails_thumbnail_active {
+  opacity: 1 !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+.esp-gallery-lightbox .yarl__thumbnails_thumbnail img {
+  object-fit: cover !important;
+}
+
+/* Refined Captions */
+.esp-gallery-lightbox .yarl__slide_title {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  color: #ffffff !important;
+}
+
+.esp-gallery-lightbox .yarl__slide_description {
+  font-size: 12px !important;
+  color: rgba(226, 232, 240, 0.78) !important;
+  margin-top: 4px !important;
+}

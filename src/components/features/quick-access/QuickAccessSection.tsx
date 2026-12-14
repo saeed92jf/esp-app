@@ -9,6 +9,7 @@ import { GoogleShortcutTile } from "./GoogleShortcutTile";
 import { AppIcon } from "@/components/ui/app-icon";
 import { Check, Plus, ArrowCounterClockwise as RotateCcw, ArrowsOut as Expand } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { HoverIcon } from "@/components/ui/interactions";
 import { cn } from "@/lib/utils";
 import { IconGradients } from "@/components/ui/icon-gradients";
 
@@ -361,7 +362,7 @@ export function QuickAccessSection({
                 exit="exit"
                 className="w-full overflow-x-auto no-scrollbar py-1"
               >
-                <div className="flex flex-nowrap items-center justify-center min-w-max mx-auto gap-0">
+                <div className="flex flex-nowrap items-center justify-center min-w-max mx-auto gap-1 sm:gap-1.5">
                   {items.slice(0, maxItems).map((item, idx, visibleItems) => {
                     let title = item.title || item.labelKey;
                     try {
@@ -390,39 +391,23 @@ export function QuickAccessSection({
                     );
                   })}
 
-                  {/* Expand Card (styled identically to shortcuts, opens edit mode) */}
-                  <div
-                    key="expand-tile"
-                    role="button"
-                    tabIndex={0}
-                    onClick={handleToggleEditMode}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleToggleEditMode();
-                      }
-                    }}
-                    className="group relative flex flex-col items-center justify-start w-[84px] sm:w-[104px] h-[96px] sm:h-[116px] shrink-0 focus:outline-none text-center rounded-[12px] sm:rounded-[14px] overflow-hidden bg-transparent active:scale-95 transition-transform duration-150 transform-gpu cursor-pointer"
-                    aria-label={tHome("quickAccess.expand")}
-                  >
-                    {/* GPU-accelerated instant hover layer (matching .segmented-item color & speed) */}
-                    <span 
-                      className="absolute inset-0 rounded-[inherit] bg-accent opacity-0 transition-opacity duration-100 ease-out group-hover:opacity-100 group-hover:duration-0 pointer-events-none" 
-                      aria-hidden="true" 
-                    />
+                </div>
 
-                    <div className="relative z-10 flex flex-col items-center justify-start w-full h-full pt-3 sm:pt-4 pointer-events-none">
-                      <div className="flex size-10 sm:size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 shadow-xs">
-                        <Expand className="size-4.5 sm:size-5.5 text-muted-foreground stroke-[2.2]" />
-                      </div>
-                      <span
-                        className="mt-2 sm:mt-3 text-[11px] sm:text-[12.5px] font-medium tracking-normal text-foreground/90 leading-tight block w-full max-w-[60px] sm:max-w-[76px] truncate text-center"
-                        title={tHome("quickAccess.expand")}
-                      >
-                        {tHome("quickAccess.expand")}
-                      </span>
-                    </div>
-                  </div>
+                {/* Expand Action Below Cards (No hover background, icon animates) */}
+                <div className="mt-4 sm:mt-5 flex justify-center">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleToggleEditMode}
+                    aria-label={tHome("quickAccess.expand")}
+                    className="group h-auto gap-1.5 px-2 py-1 bg-transparent hover:bg-transparent dark:hover:bg-transparent text-xs font-normal text-muted-foreground hover:text-primary shadow-none"
+                  >
+                    <HoverIcon intensity="medium" variant="scale" className="text-muted-foreground group-hover:text-primary transition-colors duration-200">
+                      <Expand weight="light" className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-115 group-hover:rotate-45" />
+                    </HoverIcon>
+                    <span>{tHome("quickAccess.expand")}</span>
+                  </Button>
                 </div>
               </motion.div>
             )}

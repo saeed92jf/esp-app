@@ -3,6 +3,7 @@ import * as React from "react";
 import { CaretDown as ChevronDown, Plus } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
+import { smartMatchesStrings } from "@/core/search/search-engine";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -143,18 +144,18 @@ export function Combobox({
   const isLargeList = options.length > 100;
 
   const visibleOptions = React.useMemo(() => {
-    if (!isLargeList) return options;
-    const q = trimmedSearch.toLowerCase();
-    const matched = q
-      ? options.filter((opt) => {
-          if (opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q)) return true;
-          if (opt.hint && opt.hint.toLowerCase().includes(q)) return true;
-          if (opt.searchTerms?.some((t) => t.toLowerCase().includes(q))) return true;
-          return false;
-        })
+    const matched = trimmedSearch
+      ? options.filter((opt) =>
+          smartMatchesStrings(
+            trimmedSearch,
+            [opt.label, opt.value, opt.hint, ...(opt.searchTerms ?? [])],
+            { enableFuzzy: !isLargeList }
+          )
+        )
       : options;
+    if (!isLargeList) return matched;
     const sliced = matched.slice(0, 100);
-    if (!q && selected && !sliced.some((o) => o.value === selected.value)) {
+    if (!trimmedSearch && selected && !sliced.some((o) => o.value === selected.value)) {
       return [selected, ...sliced.slice(0, 99)];
     }
     return sliced;
@@ -260,7 +261,7 @@ export function Combobox({
         dir={resolvedDir}
         onWheel={(e) => e.stopPropagation()}
       >
-        <Command shouldFilter={!isLargeList} className="p-0">
+        <Command shouldFilter={false} className="p-0">
           {shouldShowSearch && (
             <CommandInput
               value={searchValue}

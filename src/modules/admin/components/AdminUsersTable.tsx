@@ -356,8 +356,8 @@ export function isPlaceholderOrMissingEmail(email?: string | null): boolean {
   const clean = email.trim().toLowerCase();
   if (clean === "-" || clean === "--" || clean === "none" || clean === "no-email" || clean === "null") return true;
   const username = clean.split("@")[0].trim();
-  // Match u followed by digits (e.g. u227, u123, u99)
-  if (/^u\d+$/i.test(username)) return true;
+  // Match u/esp/user/applicant followed by digits (e.g. u227, u5465, u-123, esp_123, user_123)
+  if (/^(?:u|esp|user|applicant)[-_]?\d+$/i.test(username)) return true;
   return false;
 }
 

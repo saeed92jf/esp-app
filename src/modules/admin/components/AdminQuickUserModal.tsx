@@ -166,7 +166,7 @@ export function AdminQuickUserModal({
         fullName: fullNameEn.trim(),
         firstName,
         lastName,
-        email: cleanEmail || `${prefix}@euroslotpars.com`,
+        email: cleanEmail || "",
         phone: mobile.trim() || undefined,
         mobile: mobile.trim() || undefined,
         nationalId: nationalId.trim() || undefined,

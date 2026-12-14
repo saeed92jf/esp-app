@@ -6,6 +6,13 @@ import MiniSearch from "minisearch";
 import { getAuthToken } from "@/lib/auth/token-storage";
 import { ALL_AUTO_MODULE_DOCS, normalizeSearchText } from "@/lib/navigation-search";
 import {
+  detectKeyboardLayoutMistake,
+  getRegisteredSearchEntities,
+  getSynonymsForQuery,
+  getTransliterationVariants,
+  parseSearchOperators,
+} from "@/core/search";
+import {
   ALL_SEARCH_ITEMS,
   SEARCH_SUGGESTIONS_LEXICON,
 } from "../data/search-items";
@@ -243,19 +250,41 @@ export interface ISearchService {
 
 export class UniversalSearchService implements ISearchService {
   private searchLocalMiniSearch(rawQuery: string): SearchItem[] {
-    const normalizedQuery = normalizeSearchText(rawQuery);
-    if (!normalizedQuery) return [];
+    const parsed = parseSearchOperators(rawQuery);
+    const effectiveRaw = parsed.hasOperators ? parsed.cleanQuery || rawQuery : rawQuery;
+    const normalizedQuery = normalizeSearchText(effectiveRaw);
+    if (!normalizedQuery && !parsed.hasOperators) return [];
 
-    const isEn = isEnglishQuery(rawQuery);
+    const isEn = isEnglishQuery(effectiveRaw);
     const ms = getMiniSearch();
 
     // Primary AND prefix + fuzzy match
-    let hits = ms.search(normalizedQuery);
-    // Fallback to bilingual expanded OR match if few direct hits
-    if (hits.length < 6) {
+    let hits = normalizedQuery ? ms.search(normalizedQuery) : [];
+
+    // Bidirectional keyboard-layout fallback (e.g. "slv" -> "سلام", "l,pv" -> "موتور")
+    const kb = detectKeyboardLayoutMistake(effectiveRaw);
+    if (hits.length < 3 && kb.changed && kb.converted) {
+      const kbNorm = normalizeSearchText(kb.converted);
+      if (kbNorm) {
+        const kbHits = ms.search(kbNorm);
+        const seen = new Set(hits.map((h) => h.id));
+        for (const kh of kbHits) {
+          if (!seen.has(kh.id)) {
+            hits.push({ ...kh, score: kh.score * 0.85 });
+          }
+        }
+      }
+    }
+
+    // Fallback to centralized synonyms + transliteration + bilingual expanded OR match
+    if (hits.length < 6 && normalizedQuery) {
       const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-      const expanded = expandQueryTokens(tokens);
-      const orQuery = expanded.join(" ");
+      const expanded = new Set([
+        ...expandQueryTokens(tokens),
+        ...getSynonymsForQuery(effectiveRaw),
+        ...getTransliterationVariants(effectiveRaw),
+      ]);
+      const orQuery = Array.from(expanded).join(" ");
       if (orQuery) {
         const relaxedHits = ms.search(orQuery, { combineWith: "OR" });
         const seen = new Set(hits.map((h) => h.id));
@@ -267,10 +296,28 @@ export class UniversalSearchService implements ISearchService {
       }
     }
 
+    const enabledCategories = new Set(
+      getRegisteredSearchEntities({ onlyEnabled: true }).map((e) => e.entityType)
+    );
+
     const out: SearchItem[] = [];
     for (const h of hits) {
       const item = LOCAL_ITEMS_BY_ID.get(String(h.id));
       if (!item) continue;
+      if (!enabledCategories.has(item.category)) continue;
+
+      const combined = normalizeSearchText(
+        `${item.title} ${item.titleEn || ""} ${item.snippet} ${item.snippetEn || ""} ${item.keywords.join(" ")} ${item.metadata?.status || ""}`
+      );
+
+      // Respect excluded terms (NOT / -term)
+      if (parsed.excludedTerms.some((ex) => combined.includes(normalizeSearchText(ex)))) {
+        continue;
+      }
+      // Respect exact phrases "..."
+      if (parsed.exactPhrases.some((ph) => !combined.includes(normalizeSearchText(ph)))) {
+        continue;
+      }
 
       let boostedScore = h.score * 12;
       const tFa = normalizeSearchText(item.title);
@@ -447,12 +494,16 @@ export class UniversalSearchService implements ISearchService {
     const isEn = isEnglishQuery(rawQuery);
     const normalizedQuery = normalizeSearchText(rawQuery);
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
+    const kb = detectKeyboardLayoutMistake(rawQuery);
 
     // Run ultra-fast client MiniSearch immediately
     const localItems = this.searchLocalMiniSearch(rawQuery);
 
     // Fetch live DB FTS5 + RapidFuzz results from FastAPI backend
     let remoteItems: SearchItem[] = [];
+    let remoteDidYouMean: string | undefined;
+    let usedKeyboardFallback = false;
+    let keyboardCorrectionTarget: string | undefined;
     if (!IS_FAKE_MODE) {
       try {
         const url = `${API_BASE}/search?q=${encodeURIComponent(rawQuery)}&category=all&locale=${encodeURIComponent(locale)}&limit=80`;
@@ -462,6 +513,30 @@ export class UniversalSearchService implements ISearchService {
           if (Array.isArray(payload?.results)) {
             remoteItems = payload.results;
           }
+          if (typeof payload?.didYouMean === "string" && payload.didYouMean.trim()) {
+            remoteDidYouMean = payload.didYouMean.trim();
+          }
+        }
+        // If primary query yielded few hits and keyboard layout conversion differs, check converted term
+        if (
+          remoteItems.length < 3 &&
+          kb.changed &&
+          kb.converted &&
+          kb.converted.toLowerCase() !== rawQuery.toLowerCase()
+        ) {
+          const kbUrl = `${API_BASE}/search?q=${encodeURIComponent(kb.converted)}&category=all&locale=${encodeURIComponent(locale)}&limit=40`;
+          const kbRes = await fetch(kbUrl, { signal, headers: { Accept: "application/json" } });
+          if (kbRes.ok) {
+            const kbPayload = await kbRes.json();
+            if (Array.isArray(kbPayload?.results) && kbPayload.results.length > 0) {
+              usedKeyboardFallback = true;
+              keyboardCorrectionTarget =
+                typeof kbPayload?.didYouMean === "string" && kbPayload.didYouMean.trim()
+                  ? kbPayload.didYouMean.trim()
+                  : kb.converted;
+              remoteItems = [...remoteItems, ...kbPayload.results];
+            }
+          }
         }
       } catch {
         // Fallback smoothly to local MiniSearch results
@@ -469,13 +544,18 @@ export class UniversalSearchService implements ISearchService {
     }
 
     // Merge remote DB items & local MiniSearch items cleanly without duplicates
+    const getDedupeKey = (item: SearchItem) => {
+      if (item.category === "modules" && item.href) {
+        return `modules::${item.href}`;
+      }
+      return item.id || (item.href ? `${item.sourceType || item.category}::${item.href}` : "");
+    };
     const mergedMap = new Map<string, SearchItem>();
     for (const item of remoteItems) {
-      const dedupeKey = item.href ? `${item.sourceType || item.category}::${item.href}` : item.id;
-      mergedMap.set(dedupeKey, item);
+      mergedMap.set(getDedupeKey(item), item);
     }
     for (const item of localItems) {
-      const dedupeKey = item.href ? `${item.sourceType || item.category}::${item.href}` : item.id;
+      const dedupeKey = getDedupeKey(item);
       const existing = mergedMap.get(dedupeKey);
       if (!existing) {
         mergedMap.set(dedupeKey, item);
@@ -518,6 +598,10 @@ export class UniversalSearchService implements ISearchService {
       executionTime: elapsed,
       categoryCounts,
       relatedSearches,
+      keyboardCorrection: usedKeyboardFallback
+        ? { ...kb, converted: keyboardCorrectionTarget || kb.converted }
+        : undefined,
+      didYouMean: remoteDidYouMean,
     };
 
     searchCache.set(cacheKey, response);

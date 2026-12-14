@@ -26,6 +26,7 @@ const DEFAULT_PREFS: UserPreferences = {
     "/ESP-Flow",
     "/tasks",
     "/projects",
+    "/esp-bank/customer",
     "/forms",
   ],
   favoriteApps: [

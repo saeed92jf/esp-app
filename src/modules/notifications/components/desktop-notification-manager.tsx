@@ -69,7 +69,7 @@ export function playNotificationChime() {
 export async function triggerDesktopNotification({
   title,
   body,
-  icon = '/esp-core-fav-icon.svg',
+  icon = '/ESP-CORE-Icon.png',
   tag,
   actionUrl,
   onClick,
@@ -366,7 +366,7 @@ export function DesktopNotificationManager() {
             triggerDesktopNotification({
               title,
               body,
-              icon: '/esp-core-fav-icon.svg',
+              icon: '/ESP-CORE-Icon.png',
               tag: item.id,
               actionUrl: actionUrl || '/tasks',
               onClick: () => {

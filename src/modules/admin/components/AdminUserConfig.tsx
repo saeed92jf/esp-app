@@ -906,11 +906,7 @@ export function AdminUserConfig({
       return;
     }
 
-    // Generate fallback email if empty
-    const cleanUsername = form.firstName.trim() && form.lastName.trim()
-      ? `${form.firstName.trim().toLowerCase()[0]}.${form.lastName.trim().toLowerCase().replace(/[^a-z0-9]/g, "")}`
-      : (form.employeeId?.trim().toLowerCase().replace(/[^a-z0-9]/g, "") || `u${form.phone.trim().slice(-6)}`);
-    const effectiveEmail = form.email.trim() || `${cleanUsername}@euroslotpars.com`;
+    const effectiveEmail = form.email.trim();
 
     // Password is optional; auto-generate if empty
     const effectivePassword = form.password?.trim() || generateRandomPassword();

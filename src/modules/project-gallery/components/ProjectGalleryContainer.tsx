@@ -50,6 +50,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawScope = searchParams.get("scope");
+  const initialQuery = searchParams.get("q") || "";
+  const targetPhotoId = searchParams.get("photo") || "";
   const scope: "projects" | "products" | "assets" =
     rawScope === "products" ? "products" : rawScope === "assets" ? "assets" : "projects";
   const { user } = useAuth();
@@ -71,7 +73,21 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
 
   const galleryScope: GalleryScope =
     scope === "products" ? "product" : scope === "assets" ? "asset" : "project";
-  const gallery = useProjectGallery({ scope: galleryScope, initialProjectId: lockedProjectId || "" });
+  const gallery = useProjectGallery({
+    scope: galleryScope,
+    initialProjectId: lockedProjectId || "",
+    initialSearch: initialQuery,
+  });
+  const openedPhotoIdRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!targetPhotoId || openedPhotoIdRef.current === targetPhotoId) return;
+    const idx = gallery.photos.findIndex((p) => p.id === targetPhotoId);
+    if (idx >= 0) {
+      openedPhotoIdRef.current = targetPhotoId;
+      setLightboxIndex(idx);
+    }
+  }, [targetPhotoId, gallery.photos]);
 
   useEffect(() => {
     const el = loadMoreSentinelRef.current;

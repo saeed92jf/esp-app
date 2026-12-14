@@ -672,12 +672,12 @@ export function NotificationsPopover({
                   className={cn(
                     triggerClassName || HEADER_ICON_BUTTON_CLASS,
                     "relative",
-                    open && "!text-blue-600 dark:!text-blue-400"
+                    open && "!text-blue-600 dark:!text-blue-400 !bg-blue-600/10 dark:!bg-blue-400/15 hover:!text-blue-600 dark:hover:!text-blue-400"
                   )}
                   aria-label={t("tooltip")}
                 >
                   <Bell
-                    weight={open ? "fill" : "duotone"}
+                    weight="duotone"
                     className={cn(
                       HEADER_ICON_CLASS,
                       iconClassName,
@@ -736,7 +736,7 @@ export function NotificationsPopover({
                       : "opacity-0 scale-90 translate-y-2 pointer-events-none"
                   )}
                 >
-                  <Bell className="size-5 sm:size-5.5 text-blue-600 dark:text-blue-400" />
+                  <Bell weight="fill" className="size-5 sm:size-5.5 text-blue-600 dark:text-blue-400" />
                 </div>
                 <span
                   className={cn(
@@ -796,7 +796,7 @@ export function NotificationsPopover({
                 >
                   <div className="relative z-10 flex items-center gap-3 flex-1 min-w-0 overflow-hidden">
                     <div className="flex items-center justify-center size-11 sm:size-12 shrink-0 select-none">
-                      <Bell className="size-9.5 sm:size-11 text-blue-600 dark:text-blue-400" />
+                      <Bell weight="fill" className="size-9.5 sm:size-11 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="flex flex-col items-start gap-0.5 flex-1 w-0 min-w-0 max-w-full overflow-hidden">
                       <div className="flex items-center gap-2 w-full min-w-0">

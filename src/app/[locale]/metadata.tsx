@@ -21,7 +21,7 @@ export async function generateMetadata({
     keywords: t('keywords'),
     authors: [{ name: 'ESP Team' }],
     icons: {
-      icon: '/favicon.ico?v=2',
+      icon: '/favicon.ico?v=3',
     },
     openGraph: {
       title: t('ogTitle'),
