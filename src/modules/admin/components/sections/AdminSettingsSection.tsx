@@ -13,6 +13,7 @@ import { PRIMARY_COLORS, DEFAULT_PRIMARY_COLOR, type PrimaryColorId } from "@/co
 import { usePrimaryColor } from "@/hooks/use-primary-color";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { AdminEmailAccountsCard } from "@/modules/admin/components/sections/AdminEmailAccountsCard";
+import { AdminAiSettingsCard } from "@/modules/admin/components/sections/AdminAiSettingsCard";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -321,6 +322,9 @@ export function AdminSettingsSection() {
 
       {/* Email Accounts & Mail Servers Card */}
       <AdminEmailAccountsCard />
+
+      {/* AI Settings (Google Gemini) Card */}
+      <AdminAiSettingsCard />
     </div>
   );
 }
