@@ -90,7 +90,7 @@ export function AiReviewProcessingDialog({
   const locale = useLocale();
   const isFa = locale === "fa";
 
-  const [phase, setPhase] = useState<"checking" | "running" | "done" | "error">("checking");
+  const [phase, setPhase] = useState<"checking" | "connected" | "running" | "done" | "error">("checking");
   const [modelName, setModelName] = useState<string>("");
   const [storagePath, setStoragePath] = useState<string>("");
   const [progress, setProgress] = useState<number>(10);
@@ -110,7 +110,7 @@ export function AiReviewProcessingDialog({
     setPhase("checking");
     setModelName("");
     setStoragePath("");
-    setProgress(12);
+    setProgress(20);
     setErrorMsg(null);
     setSummary(null);
     setLogs([
@@ -122,9 +122,8 @@ export function AiReviewProcessingDialog({
       },
     ]);
 
-    const runPipeline = async () => {
+    const runPreflight = async () => {
       try {
-        // Step 1: Preflight check (reads live DB settings + pings Gemini generateContent)
         const preRes = await fetch("/api/tenders/ai-review/preflight", {
           method: "POST",
           headers: authHeaders(),
@@ -149,46 +148,21 @@ export function AiReviewProcessingDialog({
           return;
         }
 
-        // Step 2: Run actual Gemini analysis using live Rule 37 prompt
-        setPhase("running");
-        setProgress(52);
+        setPhase("connected");
+        setProgress(45);
         setLogs((prev) => [
           ...prev,
           {
             ts: nowTs(),
-            level: "info",
-            stage: "analyze",
-            message: `Using model '${preJson.model_name}' — sending ${payload.files.length} file(s) & request letter...`,
+            level: "ok",
+            stage: "ready",
+            message:
+              "Ready. Click 'Analyze Data' to run full Rule 37 classification, risk & emphasis extraction.",
           },
         ]);
-
-        const runRes = await fetch("/api/tenders/ai-review/run", {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify(payload),
-        });
-        const runJson = await runRes.json().catch(() => ({}));
-        if (cancelled) return;
-
-        if (runJson.model_name) setModelName(runJson.model_name);
-        if (runJson.storage_path) setStoragePath(runJson.storage_path);
-        if (Array.isArray(runJson.logs) && runJson.logs.length > 0) {
-          setLogs(runJson.logs);
-        }
-
-        if (!runRes.ok || !runJson.ok) {
-          setPhase("error");
-          setProgress(100);
-          setErrorMsg(runJson.error || runJson.detail || "AI analysis failed.");
-          return;
-        }
-
-        setSummary(runJson.summary || null);
-        setProgress(100);
-        setPhase("done");
       } catch (err: unknown) {
         if (cancelled) return;
-        const msg = err instanceof Error ? err.message : "Network error during AI Review.";
+        const msg = err instanceof Error ? err.message : "Network error during AI connection check.";
         setLogs((prev) => [...prev, { ts: nowTs(), level: "error", stage: "network", message: msg }]);
         setErrorMsg(msg);
         setPhase("error");
@@ -196,11 +170,60 @@ export function AiReviewProcessingDialog({
       }
     };
 
-    runPipeline();
+    runPreflight();
     return () => {
       cancelled = true;
     };
   }, [open, payload]);
+
+  const handleAnalyzeData = async () => {
+    if (!payload) return;
+    setPhase("running");
+    setProgress(68);
+    setErrorMsg(null);
+    setSummary(null);
+    setLogs((prev) => [
+      ...prev,
+      {
+        ts: nowTs(),
+        level: "info",
+        stage: "analyze",
+        message: `Starting Rule 37 analysis with '${modelName}' (${payload.files.length} file(s))...`,
+      },
+    ]);
+
+    try {
+      const runRes = await fetch("/api/tenders/ai-review/run", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+      });
+      const runJson = await runRes.json().catch(() => ({}));
+
+      if (runJson.model_name) setModelName(runJson.model_name);
+      if (runJson.storage_path) setStoragePath(runJson.storage_path);
+      if (Array.isArray(runJson.logs) && runJson.logs.length > 0) {
+        setLogs(runJson.logs);
+      }
+
+      if (!runRes.ok || !runJson.ok) {
+        setPhase("error");
+        setProgress(100);
+        setErrorMsg(runJson.error || runJson.detail || "AI analysis failed.");
+        return;
+      }
+
+      setSummary(runJson.summary || null);
+      setProgress(100);
+      setPhase("done");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Network error during AI analysis.";
+      setLogs((prev) => [...prev, { ts: nowTs(), level: "error", stage: "network", message: msg }]);
+      setErrorMsg(msg);
+      setPhase("error");
+      setProgress(100);
+    }
+  };
 
   const isBusy = phase === "checking" || phase === "running";
 
@@ -241,7 +264,7 @@ export function AiReviewProcessingDialog({
             <div className="relative size-12 rounded-2xl bg-background/90 backdrop-blur-md border border-border shadow-md flex items-center justify-center">
               {phase === "error" ? (
                 <WarningCircle className="size-6 text-destructive" weight="fill" />
-              ) : phase === "done" ? (
+              ) : phase === "done" || phase === "connected" ? (
                 <CheckCircle className="size-6 text-emerald-600 dark:text-emerald-400" weight="fill" />
               ) : (
                 <Sparkle className="size-6 text-primary animate-pulse" weight="duotone" />
@@ -259,7 +282,8 @@ export function AiReviewProcessingDialog({
               className={cn(
                 "text-[11px] gap-1 bg-background/85 backdrop-blur-sm",
                 phase === "error" && "border-destructive/40 text-destructive",
-                phase === "done" && "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+                (phase === "done" || phase === "connected") &&
+                  "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
               )}
             >
               {isBusy && <SpinnerGap className="size-3 animate-spin" />}
@@ -268,17 +292,21 @@ export function AiReviewProcessingDialog({
                   ? isFa
                     ? "بررسی اتصال..."
                     : "Checking Connection..."
-                  : phase === "running"
+                  : phase === "connected"
                     ? isFa
-                      ? "در حال تحلیل مدارک..."
-                      : "Analyzing Package..."
-                    : phase === "done"
+                      ? "متصل و آماده تحلیل"
+                      : "Connected — Ready"
+                    : phase === "running"
                       ? isFa
-                        ? "اتصال و تحلیل موفق"
-                        : "Connected & Completed"
-                      : isFa
-                        ? "خطای اتصال"
-                        : "Connection Failed"}
+                        ? "در حال تحلیل مدارک..."
+                        : "Analyzing Package..."
+                      : phase === "done"
+                        ? isFa
+                          ? "اتصال و تحلیل موفق"
+                          : "Connected & Completed"
+                        : isFa
+                          ? "خطای اتصال"
+                          : "Connection Failed"}
               </span>
             </Badge>
           </div>
@@ -411,10 +439,16 @@ export function AiReviewProcessingDialog({
           )}
         </div>
 
-        <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20">
+        <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20 gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             {isFa ? "بستن" : "Close"}
           </Button>
+          {phase === "connected" && (
+            <Button type="button" size="sm" onClick={handleAnalyzeData} className="gap-1.5 font-semibold">
+              <Sparkle className="size-4" weight="duotone" />
+              {isFa ? "تحلیل داده‌ها" : "Analyze Data"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
