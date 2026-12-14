@@ -59,6 +59,14 @@ export function NewQuotationView() {
     MOCK_MARKETING_EMAILS[0]?.id ?? ""
   );
   const [selectedAttachmentId, setSelectedAttachmentId] = useState<string | null>(null);
+  const [readIds, setReadIds] = useState<Set<string>>(
+    () =>
+      new Set(
+        MOCK_MARKETING_EMAILS.filter((e) => !e.unread).map((e) => e.id)
+      )
+  );
+  const isEmailUnread = (email: MarketingEmail) => !readIds.has(email.id);
+  const unreadCount = MOCK_MARKETING_EMAILS.filter(isEmailUnread).length;
 
   // Manual quotation state
   const [manualTitle, setManualTitle] = useState("");
@@ -152,8 +160,8 @@ export function NewQuotationView() {
         <Badge variant="outline" className="w-fit gap-1.5 text-xs font-medium">
           <EnvelopeSimple className="size-3.5 text-primary" />
           {isFa
-            ? `${MOCK_MARKETING_EMAILS.filter((e) => e.unread).length} ایمیل خوانده‌نشده`
-            : `${MOCK_MARKETING_EMAILS.filter((e) => e.unread).length} Unread Inquiries`}
+            ? `${unreadCount} ایمیل خوانده‌نشده`
+            : `${unreadCount} Unread Inquiries`}
         </Badge>
       </div>
 
@@ -176,11 +184,11 @@ export function NewQuotationView() {
 
         {/* MODE 1: OUTLOOK-STYLE MARKETING EMAILS */}
         <TabsContent value="emails" className="mt-0 animate-in fade-in duration-150">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            {/* Left Panel: Email Table */}
-            <Card className="xl:col-span-7 overflow-hidden p-0 flex flex-col">
-              <div className="p-3.5 border-b border-border flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between bg-muted/20">
-                <div className="relative w-full sm:max-w-xs">
+          <div className="grid grid-cols-1 xl:grid-cols-[440px_1fr] gap-4 items-start">
+            {/* Left Panel: Compact Email Table */}
+            <Card className="overflow-hidden p-0 gap-0 flex flex-col">
+              <div className="p-3 border-b border-border flex items-center gap-2 justify-between bg-muted/20">
+                <div className="relative flex-1 min-w-0">
                   <MagnifyingGlass className="size-4 text-muted-foreground absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
                     value={searchQuery}
@@ -201,20 +209,17 @@ export function NewQuotationView() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
+                <table className="w-full text-sm border-collapse table-fixed">
                   <thead>
                     <tr className="border-b border-border bg-muted/30 text-muted-foreground text-xs">
-                      <th className="text-start font-medium py-2.5 px-3">
-                        {isFa ? "فرستنده / شرکت" : "Sender / Company"}
+                      <th className="text-start font-medium py-2.5 px-3 w-[34%]">
+                        {isFa ? "فرستنده / شرکت" : "Sender"}
                       </th>
-                      <th className="text-start font-medium py-2.5 px-3">
-                        {isFa ? "موضوع" : "Subject"}
+                      <th className="text-start font-medium py-2.5 px-2.5 w-[52%]">
+                        {isFa ? "موضوع / کد و تاریخ" : "Subject & RFQ"}
                       </th>
-                      <th className="text-start font-medium py-2.5 px-3 whitespace-nowrap">
-                        {isFa ? "تاریخ" : "Date"}
-                      </th>
-                      <th className="text-end font-medium py-2.5 px-3 whitespace-nowrap">
-                        {isFa ? "بررسی هوشمند" : "AI Review"}
+                      <th className="text-end font-medium py-2.5 px-2.5 w-[14%] whitespace-nowrap">
+                        {isFa ? "AI" : "AI"}
                       </th>
                     </tr>
                   </thead>
@@ -222,7 +227,7 @@ export function NewQuotationView() {
                     {filteredEmails.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={4}
+                          colSpan={3}
                           className="py-10 text-center text-sm text-muted-foreground"
                         >
                           {isFa ? "ایمیلی پیدا نشد." : "No matching emails found."}
@@ -231,21 +236,28 @@ export function NewQuotationView() {
                     ) : (
                       filteredEmails.map((email) => {
                         const isSelected = selectedEmail?.id === email.id;
+                        const unread = isEmailUnread(email);
                         return (
                           <tr
                             key={email.id}
                             onClick={() => {
                               setSelectedEmailId(email.id);
                               setSelectedAttachmentId(null);
+                              setReadIds((prev) => {
+                                if (prev.has(email.id)) return prev;
+                                const next = new Set(prev);
+                                next.add(email.id);
+                                return next;
+                              });
                             }}
                             className={cn(
                               "cursor-pointer transition-colors hover:bg-muted/40",
                               isSelected && "bg-primary/5 hover:bg-primary/10"
                             )}
                           >
-                            <td className="py-3 px-3 align-top max-w-[190px]">
-                              <div className="flex items-start gap-2">
-                                {email.unread ? (
+                            <td className="py-3 px-3 align-top">
+                              <div className="flex items-start gap-2 min-w-0">
+                                {unread ? (
                                   <EnvelopeSimple
                                     className="size-4 text-primary shrink-0 mt-0.5"
                                     weight="fill"
@@ -256,26 +268,29 @@ export function NewQuotationView() {
                                 <div className="min-w-0">
                                   <div
                                     className={cn(
-                                      "truncate text-foreground",
-                                      email.unread ? "font-semibold" : "font-medium"
+                                      "truncate text-xs text-foreground",
+                                      unread ? "font-semibold" : "font-medium"
                                     )}
                                   >
                                     {email.company}
                                   </div>
-                                  <div className="text-xs text-muted-foreground truncate">
+                                  <div className="text-[11px] text-muted-foreground truncate">
                                     {email.senderName}
                                   </div>
                                 </div>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 align-top min-w-[200px]">
+                            <td className="py-3 px-2.5 align-top">
                               <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                <Badge variant="secondary" className="text-[11px] px-1.5 py-0">
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
                                   {email.rfqCode}
                                 </Badge>
+                                <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                                  {isFa ? email.receivedAtFa : email.receivedAt}
+                                </span>
                                 {email.attachments.length > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
+                                  <span className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground">
                                     <Paperclip className="size-3" />
                                     {email.attachments.length}
                                   </span>
@@ -283,28 +298,25 @@ export function NewQuotationView() {
                               </div>
                               <div
                                 className={cn(
-                                  "text-foreground line-clamp-1",
-                                  email.unread ? "font-semibold" : "font-normal"
+                                  "text-xs text-foreground line-clamp-1",
+                                  unread ? "font-semibold" : "font-normal"
                                 )}
                               >
                                 {isFa ? email.subjectFa : email.subject}
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 align-top text-xs text-muted-foreground whitespace-nowrap">
-                              {isFa ? email.receivedAtFa : email.receivedAt}
-                            </td>
-
-                            <td className="py-3 px-3 align-top text-end whitespace-nowrap">
+                            <td className="py-3 px-2.5 align-top text-end whitespace-nowrap">
                               <Button
                                 type="button"
-                                size="sm"
+                                size="icon"
                                 variant="outline"
                                 onClick={(e) => handleAiReviewPlaceholder(email, e)}
-                                className="h-8 gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10"
+                                title={isFa ? "بررسی با هوش مصنوعی" : "Review with AI"}
+                                aria-label={isFa ? "بررسی با هوش مصنوعی" : "Review with AI"}
+                                className="size-8 border-primary/30 text-primary hover:bg-primary/10"
                               >
                                 <Sparkle className="size-3.5" weight="duotone" />
-                                {isFa ? "بررسی با هوش مصنوعی" : "Review with AI"}
                               </Button>
                             </td>
                           </tr>
@@ -317,7 +329,7 @@ export function NewQuotationView() {
             </Card>
 
             {/* Right Panel: Outlook-Style Reading Pane */}
-            <Card className="xl:col-span-5 p-0 gap-0 overflow-hidden flex flex-col h-[calc(100dvh-230px)] min-h-[540px] max-h-[820px]">
+            <Card className="p-0 gap-0 overflow-hidden flex flex-col h-[calc(100dvh-230px)] min-h-[540px] max-h-[820px]">
               {!selectedEmail ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-10 text-muted-foreground gap-2">
                   <EnvelopeSimpleOpen className="size-10 opacity-40" />
