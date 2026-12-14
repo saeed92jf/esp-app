@@ -14,6 +14,7 @@ import { usePrimaryColor } from "@/hooks/use-primary-color";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { AdminEmailAccountsCard } from "@/modules/admin/components/sections/AdminEmailAccountsCard";
 import { AdminAiSettingsCard } from "@/modules/admin/components/sections/AdminAiSettingsCard";
+import { AdminStoragePathsCard } from "@/modules/admin/components/sections/AdminStoragePathsCard";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -325,6 +326,9 @@ export function AdminSettingsSection() {
 
       {/* AI Settings (Google Gemini) Card */}
       <AdminAiSettingsCard />
+
+      {/* Module Storage Paths Card */}
+      <AdminStoragePathsCard />
     </div>
   );
 }
