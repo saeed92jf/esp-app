@@ -20,6 +20,8 @@ import {
   Database,
   FileText,
   Medal,
+  Gavel,
+  FilePlus,
 } from "@phosphor-icons/react/dist/ssr";
 
 /**
@@ -454,6 +456,36 @@ export const NAVIGATION: NavGroup[] = [
         href: "/customers?tab=plants",
         icon: Factory,
         color: "emerald",
+        public: false,
+        free: false,
+      },
+    ],
+  },
+  {
+    id: "tender",
+    labelKey: "tender",
+    title: "ESP Tender",
+    titleFa: "مناقصات",
+    icon: Gavel,
+    color: "indigo",
+    items: [
+      {
+        labelKey: "newQuotation",
+        title: "New Quotation",
+        titleFa: "کوتیشن جدید",
+        href: "/tenders/new-quotation",
+        icon: FilePlus,
+        color: "blue",
+        public: false,
+        free: false,
+      },
+      {
+        labelKey: "espQuotation",
+        title: "ESP Quotation",
+        titleFa: "کوتیشن‌ها",
+        href: "/tenders/esp-quotation",
+        icon: FileText,
+        color: "indigo",
         public: false,
         free: false,
       },

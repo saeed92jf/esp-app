@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { PRIMARY_COLORS, DEFAULT_PRIMARY_COLOR, type PrimaryColorId } from "@/config/settings";
 import { usePrimaryColor } from "@/hooks/use-primary-color";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { AdminEmailAccountsCard } from "@/modules/admin/components/sections/AdminEmailAccountsCard";
+import { AdminAiSettingsCard } from "@/modules/admin/components/sections/AdminAiSettingsCard";
+import { AdminStoragePathsCard } from "@/modules/admin/components/sections/AdminStoragePathsCard";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -317,6 +320,15 @@ export function AdminSettingsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Email Accounts & Mail Servers Card */}
+      <AdminEmailAccountsCard />
+
+      {/* AI Settings (Google Gemini) Card */}
+      <AdminAiSettingsCard />
+
+      {/* Module Storage Paths Card */}
+      <AdminStoragePathsCard />
     </div>
   );
 }
