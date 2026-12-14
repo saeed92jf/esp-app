@@ -36,6 +36,14 @@ export interface AiReviewPayload {
     size_bytes?: number;
     file_type?: string;
   }>;
+  rawFiles?: File[];
+}
+
+interface OrganizedResult {
+  package_folder: string;
+  saved_count: number;
+  excel_file: string;
+  skipped_junk?: string[];
 }
 
 interface LogEntry {
@@ -97,6 +105,7 @@ export function AiReviewProcessingDialog({
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [summary, setSummary] = useState<AiSummary | null>(null);
+  const [organized, setOrganized] = useState<OrganizedResult | null>(null);
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -113,6 +122,7 @@ export function AiReviewProcessingDialog({
     setProgress(20);
     setErrorMsg(null);
     setSummary(null);
+    setOrganized(null);
     setLogs([
       {
         ts: nowTs(),
@@ -182,6 +192,7 @@ export function AiReviewProcessingDialog({
     setProgress(68);
     setErrorMsg(null);
     setSummary(null);
+    setOrganized(null);
     setLogs((prev) => [
       ...prev,
       {
@@ -193,11 +204,48 @@ export function AiReviewProcessingDialog({
     ]);
 
     try {
-      const runRes = await fetch("/api/tenders/ai-review/run", {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify(payload),
-      });
+      let runRes: Response;
+      if (payload.rawFiles && payload.rawFiles.length > 0) {
+        const fd = new FormData();
+        const relativePaths = payload.rawFiles.map(
+          (f) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name
+        );
+        fd.append(
+          "metadata_json",
+          JSON.stringify({
+            source: payload.source,
+            rfq_code: payload.rfq_code,
+            company: payload.company,
+            subject: payload.subject,
+            body_text: payload.body_text,
+            relative_paths: relativePaths,
+          })
+        );
+        for (const file of payload.rawFiles) {
+          fd.append("files", file, file.name);
+        }
+        const token = getAuthToken();
+        const headers: Record<string, string> = { Accept: "application/json" };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        runRes = await fetch("/api/tenders/ai-review/execute", {
+          method: "POST",
+          headers,
+          body: fd,
+        });
+      } else {
+        runRes = await fetch("/api/tenders/ai-review/run", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            source: payload.source,
+            rfq_code: payload.rfq_code,
+            company: payload.company,
+            subject: payload.subject,
+            body_text: payload.body_text,
+            files: payload.files,
+          }),
+        });
+      }
       const runJson = await runRes.json().catch(() => ({}));
 
       if (runJson.model_name) setModelName(runJson.model_name);
@@ -214,6 +262,7 @@ export function AiReviewProcessingDialog({
       }
 
       setSummary(runJson.summary || null);
+      setOrganized(runJson.organized || null);
       setProgress(100);
       setPhase("done");
     } catch (err: unknown) {
@@ -379,6 +428,25 @@ export function AiReviewProcessingDialog({
           {errorMsg && (
             <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
               {errorMsg}
+            </div>
+          )}
+
+          {organized && (
+            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs space-y-1">
+              <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle className="size-4 shrink-0" weight="fill" />
+                <span>
+                  {isFa
+                    ? `${organized.saved_count} فایل در ساختار ۱۳ پوشه‌ای دسته‌بندی و ذخیره شد`
+                    : `Organized ${organized.saved_count} file(s) into the 13-folder structure`}
+                </span>
+              </div>
+              <div className="font-mono text-[11px] text-foreground break-all" dir="ltr">
+                {organized.package_folder}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                {isFa ? `فایل اکسل خلاصه: ${organized.excel_file}` : `Excel summary: ${organized.excel_file}`}
+              </div>
             </div>
           )}
 

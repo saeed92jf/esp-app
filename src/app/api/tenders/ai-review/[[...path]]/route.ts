@@ -14,17 +14,22 @@ async function proxy(
   const headers: Record<string, string> = { Accept: "application/json" };
   const auth = req.headers.get("authorization");
   if (auth) headers["Authorization"] = auth;
-  const ct = req.headers.get("content-type");
+  const ct = req.headers.get("content-type") || "";
   if (ct) headers["Content-Type"] = ct;
 
   const init: RequestInit = {
     method: req.method,
     headers,
     cache: "no-store",
-    signal: AbortSignal.timeout(60000),
+    signal: AbortSignal.timeout(90000),
   };
+
   if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "DELETE") {
-    init.body = await req.text();
+    if (ct.includes("multipart/form-data")) {
+      init.body = await req.arrayBuffer();
+    } else {
+      init.body = await req.text();
+    }
   }
 
   try {

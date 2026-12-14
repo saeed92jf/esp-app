@@ -366,6 +366,7 @@ export function NewQuotationView() {
         size_bytes: f.size,
         file_type: f.type || undefined,
       })),
+      rawFiles: selectedFiles,
     });
     setAiDialogOpen(true);
   };
