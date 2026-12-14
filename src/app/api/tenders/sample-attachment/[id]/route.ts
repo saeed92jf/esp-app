@@ -216,14 +216,26 @@ export async function GET(
     return NextResponse.json({ error: "Attachment not found" }, { status: 404 });
   }
   const { email, attachment } = hit;
-  const isDownload = new URL(req.url).searchParams.get("download") === "1";
+  const paramsObj = new URL(req.url).searchParams;
+  const isDownload = paramsObj.get("download") === "1";
+  const isRaw = paramsObj.get("raw") === "1";
 
   if (attachment.type === "pdf") {
     const bytes = await buildSamplePdf(attachment.name, email.rfqCode, email.company);
+    if (isRaw) {
+      // Serve raw octet-stream for internal PDF.js canvas preview so IDM never intercepts it
+      return new NextResponse(Buffer.from(bytes), {
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
     return new NextResponse(Buffer.from(bytes), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="${attachment.name}"`,
+        "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename="${attachment.name}"`,
         "Cache-Control": "no-store",
       },
     });

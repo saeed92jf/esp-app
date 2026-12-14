@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { DxfPreviewCanvas } from "./DxfPreviewCanvas";
+import { PdfPreviewCanvas } from "./PdfPreviewCanvas";
 import type { EmailAttachment } from "../data/mock-marketing-emails";
 
 interface AttachmentPreviewPaneProps {
@@ -197,11 +198,7 @@ export function AttachmentPreviewPane({
       {/* Preview Body */}
       <div className="flex-1 flex flex-col bg-background overflow-hidden">
         {isPdf && (
-          <iframe
-            src={url}
-            title={attachment.name}
-            className="w-full flex-1 min-h-[420px] border-0 bg-muted/10"
-          />
+          <PdfPreviewCanvas url={url} fileName={attachment.name} />
         )}
 
         {(isExcel || isWord || isCad) && loading && (
