@@ -21,7 +21,7 @@ async function proxy(
     method: req.method,
     headers,
     cache: "no-store",
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(180000),
   };
 
   if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "DELETE") {
