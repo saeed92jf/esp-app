@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
 import {
   MOCK_MARKETING_EMAILS,
   type EmailAttachment,
@@ -57,6 +58,7 @@ export function NewQuotationView() {
   const [selectedEmailId, setSelectedEmailId] = useState<string>(
     MOCK_MARKETING_EMAILS[0]?.id ?? ""
   );
+  const [selectedAttachmentId, setSelectedAttachmentId] = useState<string | null>(null);
 
   // Manual quotation state
   const [manualTitle, setManualTitle] = useState("");
@@ -232,7 +234,10 @@ export function NewQuotationView() {
                         return (
                           <tr
                             key={email.id}
-                            onClick={() => setSelectedEmailId(email.id)}
+                            onClick={() => {
+                              setSelectedEmailId(email.id);
+                              setSelectedAttachmentId(null);
+                            }}
                             className={cn(
                               "cursor-pointer transition-colors hover:bg-muted/40",
                               isSelected && "bg-primary/5 hover:bg-primary/10"
@@ -376,26 +381,67 @@ export function NewQuotationView() {
                           : `${selectedEmail.attachments.length} Attachments`}
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {selectedEmail.attachments.map((att) => (
-                          <div
-                            key={att.id}
-                            className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border bg-muted/30 text-xs"
-                          >
-                            <AttachmentIcon type={att.type} />
-                            <span className="font-medium text-foreground max-w-[180px] truncate">
-                              {att.name}
-                            </span>
-                            <span className="text-muted-foreground">{att.size}</span>
-                          </div>
-                        ))}
+                        {selectedEmail.attachments.map((att) => {
+                          const isAttActive = selectedAttachmentId === att.id;
+                          return (
+                            <Button
+                              key={att.id}
+                              type="button"
+                              variant={isAttActive ? "default" : "outline"}
+                              size="sm"
+                              onClick={() =>
+                                setSelectedAttachmentId((prev) =>
+                                  prev === att.id ? null : att.id
+                                )
+                              }
+                              className={cn(
+                                "h-8 gap-2 px-2.5 text-xs font-normal",
+                                isAttActive
+                                  ? "ring-2 ring-primary/30"
+                                  : "bg-muted/30 hover:bg-muted/60"
+                              )}
+                            >
+                              <AttachmentIcon type={att.type} />
+                              <span className="font-medium max-w-[180px] truncate">
+                                {att.name}
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-[11px]",
+                                  isAttActive
+                                    ? "text-primary-foreground/80"
+                                    : "text-muted-foreground"
+                                )}
+                              >
+                                {att.size}
+                              </span>
+                            </Button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
 
-                  {/* Email Body */}
-                  <div className="p-5 flex-1 text-sm text-foreground leading-7 whitespace-pre-line">
-                    {isFa ? selectedEmail.bodyFa : selectedEmail.body}
-                  </div>
+                  {/* Email Body OR Inline Attachment Preview */}
+                  {(() => {
+                    const activeAttachment = selectedEmail.attachments.find(
+                      (a) => a.id === selectedAttachmentId
+                    );
+                    if (activeAttachment) {
+                      return (
+                        <AttachmentPreviewPane
+                          attachment={activeAttachment}
+                          url={`/api/tenders/sample-attachment/${activeAttachment.id}`}
+                          onBack={() => setSelectedAttachmentId(null)}
+                        />
+                      );
+                    }
+                    return (
+                      <div className="p-5 flex-1 text-sm text-foreground leading-7 whitespace-pre-line animate-in fade-in duration-150">
+                        {isFa ? selectedEmail.bodyFa : selectedEmail.body}
+                      </div>
+                    );
+                  })()}
                 </>
               )}
             </Card>
