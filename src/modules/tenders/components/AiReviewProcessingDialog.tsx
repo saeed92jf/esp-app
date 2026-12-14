@@ -1,16 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import {
   Sparkle,
   CheckCircle,
+  WarningCircle,
   SpinnerGap,
-  FileArchive,
-  FilePdf,
+  TerminalWindow,
   FolderOpen,
-  FileXls,
-  EnvelopeSimpleOpen,
+  Cpu,
 } from "@phosphor-icons/react";
 import {
   Dialog,
@@ -22,122 +21,266 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { getAuthToken } from "@/lib/auth/token-storage";
 import { cn } from "@/lib/utils";
+
+export interface AiReviewPayload {
+  source: "email" | "manual";
+  rfq_code?: string;
+  company?: string;
+  subject?: string;
+  body_text: string;
+  files: Array<{
+    name: string;
+    relative_path?: string;
+    size_bytes?: number;
+    file_type?: string;
+  }>;
+}
+
+interface LogEntry {
+  ts: string;
+  level: "info" | "ok" | "warn" | "error";
+  stage: string;
+  message: string;
+}
+
+interface ClassificationItem {
+  file: string;
+  folder: string;
+  confidence: string;
+  reason: string;
+}
+
+interface AiSummary {
+  classifications?: ClassificationItem[];
+  risks?: string[];
+  emphases?: string[];
+  questions?: string[];
+}
 
 interface AiReviewProcessingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
-  fileCount?: number;
+  payload: AiReviewPayload | null;
 }
 
-const STEPS = [
-  {
-    key: "read",
-    icon: EnvelopeSimpleOpen,
-    en: "Reading request letter & document metadata",
-    fa: "خواندن متن درخواست و مشخصات مدارک",
-  },
-  {
-    key: "archives",
-    icon: FileArchive,
-    en: "Checking & extracting ZIP / RAR archives",
-    fa: "بررسی و استخراج فایل‌های فشرده ZIP / RAR",
-  },
-  {
-    key: "cad",
-    icon: FilePdf,
-    en: "Converting DWG drawings to PDF (keeping originals)",
-    fa: "تبدیل نقشه‌های DWG به PDF (با حفظ فایل اصلی)",
-  },
-  {
-    key: "classify",
-    icon: FolderOpen,
-    en: "Classifying files into the 13 Template Quotation folders",
-    fa: "دسته‌بندی مدارک در ۱۳ پوشه استاندارد Template Quotation",
-  },
-  {
-    key: "excel",
-    icon: FileXls,
-    en: "Structuring technical data, risks & emphases into Excel",
-    fa: "استخراج داده‌های فنی، ریسک‌ها و تاکیدها در اکسل ۶ شیتی",
-  },
-];
+function authHeaders(): Record<string, string> {
+  const token = getAuthToken();
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "Content-Type": "application/json",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+function nowTs(): string {
+  const d = new Date();
+  return d.toISOString().slice(11, 23);
+}
 
 export function AiReviewProcessingDialog({
   open,
   onOpenChange,
   title,
-  fileCount = 0,
+  payload,
 }: AiReviewProcessingDialogProps) {
   const locale = useLocale();
   const isFa = locale === "fa";
 
-  const [activeStep, setActiveStep] = useState(0);
-  const [progress, setProgress] = useState(8);
+  const [phase, setPhase] = useState<"checking" | "running" | "done" | "error">("checking");
+  const [modelName, setModelName] = useState<string>("");
+  const [storagePath, setStoragePath] = useState<string>("");
+  const [progress, setProgress] = useState<number>(10);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [summary, setSummary] = useState<AiSummary | null>(null);
+  const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!open) {
-      setActiveStep(0);
-      setProgress(8);
-      return;
-    }
+    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [logs]);
 
-    const stepTimer = window.setInterval(() => {
-      setActiveStep((prev) => (prev < STEPS.length - 1 ? prev + 1 : prev));
-    }, 1500);
+  useEffect(() => {
+    if (!open || !payload) return;
 
-    const progressTimer = window.setInterval(() => {
-      setProgress((prev) => (prev < 92 ? prev + 2 : prev));
-    }, 180);
+    let cancelled = false;
+    setPhase("checking");
+    setModelName("");
+    setStoragePath("");
+    setProgress(12);
+    setErrorMsg(null);
+    setSummary(null);
+    setLogs([
+      {
+        ts: nowTs(),
+        level: "info",
+        stage: "init",
+        message: "Reading active AI model & API key from Admin Settings...",
+      },
+    ]);
 
-    return () => {
-      window.clearInterval(stepTimer);
-      window.clearInterval(progressTimer);
+    const runPipeline = async () => {
+      try {
+        // Step 1: Preflight check (reads live DB settings + pings Gemini generateContent)
+        const preRes = await fetch("/api/tenders/ai-review/preflight", {
+          method: "POST",
+          headers: authHeaders(),
+        });
+        const preJson = await preRes.json().catch(() => ({}));
+        if (cancelled) return;
+
+        if (preJson.model_name) setModelName(preJson.model_name);
+        if (preJson.storage_path) setStoragePath(preJson.storage_path);
+        if (Array.isArray(preJson.logs) && preJson.logs.length > 0) {
+          setLogs(preJson.logs);
+        }
+
+        if (!preRes.ok || !preJson.ok) {
+          setPhase("error");
+          setProgress(100);
+          setErrorMsg(
+            preJson.error ||
+              preJson.detail ||
+              "Could not connect to the configured Google AI model."
+          );
+          return;
+        }
+
+        // Step 2: Run actual Gemini analysis using live Rule 37 prompt
+        setPhase("running");
+        setProgress(52);
+        setLogs((prev) => [
+          ...prev,
+          {
+            ts: nowTs(),
+            level: "info",
+            stage: "analyze",
+            message: `Using model '${preJson.model_name}' — sending ${payload.files.length} file(s) & request letter...`,
+          },
+        ]);
+
+        const runRes = await fetch("/api/tenders/ai-review/run", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify(payload),
+        });
+        const runJson = await runRes.json().catch(() => ({}));
+        if (cancelled) return;
+
+        if (runJson.model_name) setModelName(runJson.model_name);
+        if (runJson.storage_path) setStoragePath(runJson.storage_path);
+        if (Array.isArray(runJson.logs) && runJson.logs.length > 0) {
+          setLogs(runJson.logs);
+        }
+
+        if (!runRes.ok || !runJson.ok) {
+          setPhase("error");
+          setProgress(100);
+          setErrorMsg(runJson.error || runJson.detail || "AI analysis failed.");
+          return;
+        }
+
+        setSummary(runJson.summary || null);
+        setProgress(100);
+        setPhase("done");
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const msg = err instanceof Error ? err.message : "Network error during AI Review.";
+        setLogs((prev) => [...prev, { ts: nowTs(), level: "error", stage: "network", message: msg }]);
+        setErrorMsg(msg);
+        setPhase("error");
+        setProgress(100);
+      }
     };
-  }, [open]);
+
+    runPipeline();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, payload]);
+
+  const isBusy = phase === "checking" || phase === "running";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden gap-0">
+      <DialogContent className="sm:max-w-2xl p-0 overflow-hidden gap-0">
         {/* Animated Nano-Banana / Gemini Hero Surface */}
-        <div className="relative h-44 w-full overflow-hidden flex flex-col items-center justify-center bg-gradient-to-br from-primary/15 via-violet-500/15 to-cyan-500/15 border-b border-border/60">
-          {/* Soft drifting aura blobs */}
-          <div className="absolute -top-12 -start-10 size-44 rounded-full bg-primary/30 blur-3xl animate-pulse" />
-          <div
-            className="absolute -bottom-14 -end-10 size-48 rounded-full bg-violet-500/25 blur-3xl animate-pulse"
-            style={{ animationDelay: "600ms" }}
-          />
-          <div
-            className="absolute top-6 end-16 size-32 rounded-full bg-cyan-400/20 blur-2xl animate-pulse"
-            style={{ animationDelay: "300ms" }}
-          />
+        <div
+          className={cn(
+            "relative h-36 w-full overflow-hidden flex flex-col items-center justify-center border-b border-border/60 transition-colors duration-300",
+            phase === "error"
+              ? "bg-gradient-to-br from-rose-500/15 via-orange-500/10 to-background"
+              : phase === "done"
+                ? "bg-gradient-to-br from-emerald-500/15 via-cyan-500/10 to-background"
+                : "bg-gradient-to-br from-primary/15 via-violet-500/15 to-cyan-500/15"
+          )}
+        >
+          {isBusy && (
+            <>
+              <div className="absolute -top-12 -start-10 size-44 rounded-full bg-primary/30 blur-3xl animate-pulse" />
+              <div
+                className="absolute -bottom-14 -end-10 size-48 rounded-full bg-violet-500/25 blur-3xl animate-pulse"
+                style={{ animationDelay: "500ms" }}
+              />
+            </>
+          )}
 
-          {/* Shimmer sweep */}
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)] dark:bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.08)_50%,transparent_75%)] bg-[length:200%_100%] animate-pulse" />
-
-          {/* Central orbiting sparkle emblem */}
           <div className="relative flex items-center justify-center">
-            <div className="absolute size-20 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
-            <div
-              className="absolute size-24 rounded-full border border-violet-500/30 border-b-cyan-400/70 animate-spin"
-              style={{ animationDirection: "reverse", animationDuration: "3.2s" }}
-            />
-            <div className="relative size-14 rounded-2xl bg-background/90 backdrop-blur-md border border-primary/30 shadow-lg flex items-center justify-center">
-              <Sparkle className="size-7 text-primary animate-pulse" weight="duotone" />
+            {isBusy && (
+              <>
+                <div className="absolute size-16 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+                <div
+                  className="absolute size-20 rounded-full border border-violet-500/30 border-b-cyan-400/70 animate-spin"
+                  style={{ animationDirection: "reverse", animationDuration: "3s" }}
+                />
+              </>
+            )}
+            <div className="relative size-12 rounded-2xl bg-background/90 backdrop-blur-md border border-border shadow-md flex items-center justify-center">
+              {phase === "error" ? (
+                <WarningCircle className="size-6 text-destructive" weight="fill" />
+              ) : phase === "done" ? (
+                <CheckCircle className="size-6 text-emerald-600 dark:text-emerald-400" weight="fill" />
+              ) : (
+                <Sparkle className="size-6 text-primary animate-pulse" weight="duotone" />
+              )}
             </div>
           </div>
 
-          <div className="relative mt-4 flex items-center gap-2">
-            <Badge variant="secondary" className="text-[11px] font-medium bg-background/80 backdrop-blur-sm border border-border/60 gap-1.5 px-2.5 py-0.5">
-              <SpinnerGap className="size-3 animate-spin text-primary" />
-              <span>{isFa ? "در حال پردازش هوشمند مدارک..." : "AI Processing Package..."}</span>
+          <div className="relative mt-3 flex flex-wrap items-center justify-center gap-2 px-4">
+            <Badge variant="secondary" className="text-[11px] font-mono gap-1.5 bg-background/85 backdrop-blur-sm">
+              <Cpu className="size-3.5 text-primary" />
+              <span>{modelName ? `Model: ${modelName}` : isFa ? "در حال خواندن مدل..." : "Loading model..."}</span>
             </Badge>
-            {fileCount > 0 && (
-              <Badge variant="outline" className="text-[11px] bg-background/80 backdrop-blur-sm">
-                {isFa ? `${fileCount} فایل` : `${fileCount} Files`}
-              </Badge>
-            )}
+            <Badge
+              variant="outline"
+              className={cn(
+                "text-[11px] gap-1 bg-background/85 backdrop-blur-sm",
+                phase === "error" && "border-destructive/40 text-destructive",
+                phase === "done" && "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
+              )}
+            >
+              {isBusy && <SpinnerGap className="size-3 animate-spin" />}
+              <span>
+                {phase === "checking"
+                  ? isFa
+                    ? "بررسی اتصال..."
+                    : "Checking Connection..."
+                  : phase === "running"
+                    ? isFa
+                      ? "در حال تحلیل مدارک..."
+                      : "Analyzing Package..."
+                    : phase === "done"
+                      ? isFa
+                        ? "اتصال و تحلیل موفق"
+                        : "Connected & Completed"
+                      : isFa
+                        ? "خطای اتصال"
+                        : "Connection Failed"}
+              </span>
+            </Badge>
           </div>
         </div>
 
@@ -145,62 +288,130 @@ export function AiReviewProcessingDialog({
           <DialogTitle className="text-base font-bold text-foreground truncate">
             {title || (isFa ? "تحلیل و دسته‌بندی هوشمند کوتیشن" : "AI Quotation Review")}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            {isFa
-              ? "لطفاً چند لحظه صبر کنید؛ ساختار پوشه‌ها و خلاصه اکسل در حال آماده‌سازی است."
-              : "Please wait while the AI analyzes documents, prepares folder classifications, and builds the Excel summary."}
+          <DialogDescription className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
+            {storagePath ? (
+              <>
+                <FolderOpen className="size-3.5 shrink-0" />
+                <span className="font-mono truncate" dir="ltr">
+                  {storagePath}
+                </span>
+              </>
+            ) : isFa ? (
+              "دریافت زنده مدل و کلید API از تنظیمات ادمین"
+            ) : (
+              "Loading live model & encrypted API key from Admin Settings"
+            )}
           </DialogDescription>
         </DialogHeader>
 
-        {/* Smooth Progress Bar */}
-        <div className="px-5 pt-2 pb-3 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>{isFa ? "پیشرفت پردازش" : "Progress"}</span>
-            <span className="font-mono font-semibold text-foreground">{progress}%</span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+        {/* Progress Bar */}
+        <div className="px-5 pb-3">
+          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-primary via-violet-500 to-cyan-500 transition-all duration-300 ease-out"
+              className={cn(
+                "h-full rounded-full transition-all duration-300 ease-out",
+                phase === "error"
+                  ? "bg-destructive"
+                  : phase === "done"
+                    ? "bg-emerald-500"
+                    : "bg-gradient-to-r from-primary via-violet-500 to-cyan-500"
+              )}
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
-        {/* Live Multi-Step Pipeline */}
-        <div className="px-5 pb-4 space-y-2">
-          {STEPS.map((step, idx) => {
-            const StepIcon = step.icon;
-            const isDone = idx < activeStep;
-            const isCurrent = idx === activeStep;
-            return (
-              <div
-                key={step.key}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl border px-3 py-2 text-xs transition-all duration-200",
-                  isDone && "border-emerald-500/25 bg-emerald-500/5 text-foreground",
-                  isCurrent && "border-primary/40 bg-primary/5 text-foreground shadow-xs",
-                  !isDone && !isCurrent && "border-border/50 bg-muted/20 text-muted-foreground opacity-70"
-                )}
-              >
-                {isDone ? (
-                  <CheckCircle className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" weight="fill" />
-                ) : isCurrent ? (
-                  <SpinnerGap className="size-4 text-primary shrink-0 animate-spin" />
-                ) : (
-                  <StepIcon className="size-4 shrink-0" />
-                )}
-                <span className={cn("truncate", isCurrent && "font-semibold")}>
-                  {isFa ? step.fa : step.en}
+        {/* Live Log Console + Summary */}
+        <div className="px-5 pb-4 space-y-3 max-h-[50vh] overflow-y-auto">
+          <div className="rounded-xl border border-border bg-zinc-950 text-zinc-100 p-3 space-y-1.5 font-mono text-[11px]" dir="ltr">
+            <div className="flex items-center gap-1.5 text-zinc-400 border-b border-zinc-800 pb-1.5 mb-1.5">
+              <TerminalWindow className="size-3.5" />
+              <span>AI Execution Logs</span>
+            </div>
+            {logs.map((entry, idx) => (
+              <div key={idx} className="flex items-start gap-2 leading-relaxed">
+                <span className="text-zinc-500 shrink-0">{entry.ts}</span>
+                <span
+                  className={cn(
+                    "uppercase font-bold shrink-0 w-12",
+                    entry.level === "ok" && "text-emerald-400",
+                    entry.level === "error" && "text-rose-400",
+                    entry.level === "warn" && "text-amber-400",
+                    entry.level === "info" && "text-sky-400"
+                  )}
+                >
+                  [{entry.level}]
                 </span>
+                <span className="text-zinc-200 break-words min-w-0">{entry.message}</span>
               </div>
-            );
-          })}
+            ))}
+            <div ref={logEndRef} />
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
+              {errorMsg}
+            </div>
+          )}
+
+          {summary && (
+            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-3 text-xs">
+              {Array.isArray(summary.classifications) && summary.classifications.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="font-bold text-foreground">
+                    {isFa ? "دسته‌بندی پیشنهادی مدارک" : "Suggested Classifications"}
+                  </div>
+                  <div className="divide-y divide-border rounded-lg border border-border bg-background">
+                    {summary.classifications.map((item, i) => (
+                      <div key={i} className="p-2.5 space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground truncate">{item.file}</span>
+                          <Badge variant="outline" className="text-[10px] shrink-0">
+                            {item.confidence}
+                          </Badge>
+                        </div>
+                        <div className="font-mono text-[11px] text-primary break-all" dir="ltr">
+                          {item.folder}
+                        </div>
+                        {item.reason && (
+                          <div className="text-[11px] text-muted-foreground">{item.reason}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Array.isArray(summary.questions) && summary.questions.length > 0 && (
+                <div className="space-y-1">
+                  <div className="font-bold text-foreground">
+                    {isFa ? "سوالات هوش مصنوعی درباره مدارک" : "Open Questions"}
+                  </div>
+                  <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
+                    {summary.questions.map((q, i) => (
+                      <li key={i}>{q}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {Array.isArray(summary.risks) && summary.risks.length > 0 && (
+                <div className="space-y-1">
+                  <div className="font-bold text-foreground">
+                    {isFa ? "ریسک‌های شناسایی‌شده" : "Identified Risks"}
+                  </div>
+                  <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
+                    {summary.risks.map((r, i) => (
+                      <li key={i}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20 sm:justify-between">
-          <span className="text-[11px] text-muted-foreground">
-            {isFa ? "پیش‌نمایش طراحی (اتصال نهایی بک‌اند AI در مرحله بعد)" : "Processing preview (live AI pipeline connects next)"}
-          </span>
+        <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20">
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             {isFa ? "بستن" : "Close"}
           </Button>

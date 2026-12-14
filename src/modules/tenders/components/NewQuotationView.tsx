@@ -38,7 +38,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
-import { AiReviewProcessingDialog } from "./AiReviewProcessingDialog";
+import { AiReviewProcessingDialog, type AiReviewPayload } from "./AiReviewProcessingDialog";
 import {
   MOCK_MARKETING_EMAILS,
   type EmailAttachment,
@@ -223,7 +223,7 @@ export function NewQuotationView() {
 
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const [aiDialogTitle, setAiDialogTitle] = useState("");
-  const [aiDialogFileCount, setAiDialogFileCount] = useState(0);
+  const [aiDialogPayload, setAiDialogPayload] = useState<AiReviewPayload | null>(null);
 
   const handleAiReviewPlaceholder = (email: MarketingEmail, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -232,7 +232,17 @@ export function NewQuotationView() {
         ? `بررسی هوشمند ${email.rfqCode} — ${email.company}`
         : `AI Review — ${email.rfqCode} (${email.company})`
     );
-    setAiDialogFileCount(email.attachments.length);
+    setAiDialogPayload({
+      source: "email",
+      rfq_code: email.rfqCode,
+      company: email.company,
+      subject: isFa ? email.subjectFa : email.subject,
+      body_text: isFa ? email.bodyFa : email.body,
+      files: email.attachments.map((att) => ({
+        name: att.name,
+        file_type: att.type,
+      })),
+    });
     setAiDialogOpen(true);
   };
 
@@ -344,7 +354,19 @@ export function NewQuotationView() {
         manualRefCode.trim() ||
         (isFa ? "تحلیل هوشمند کوتیشن دستی" : "AI Review — Manual Quotation")
     );
-    setAiDialogFileCount(selectedFiles.length);
+    setAiDialogPayload({
+      source: "manual",
+      rfq_code: manualRefCode.trim() || undefined,
+      company: manualClient.trim() || undefined,
+      subject: manualTitle.trim() || undefined,
+      body_text: manualLetterText,
+      files: selectedFiles.map((f) => ({
+        name: f.name,
+        relative_path: (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name,
+        size_bytes: f.size,
+        file_type: f.type || undefined,
+      })),
+    });
     setAiDialogOpen(true);
   };
 
@@ -905,7 +927,7 @@ export function NewQuotationView() {
         open={aiDialogOpen}
         onOpenChange={setAiDialogOpen}
         title={aiDialogTitle}
-        fileCount={aiDialogFileCount}
+        payload={aiDialogPayload}
       />
 
       <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
