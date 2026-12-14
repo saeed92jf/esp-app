@@ -43,6 +43,7 @@ interface GoogleAiSettings {
 }
 
 const DEFAULT_MODELS: AiModelOption[] = [
+  { value: "gemini-3-flash-live", label: "Gemini 3 Flash Live" },
   { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Recommended)" },
   { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro (High Reasoning)" },
   { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite (Fast & Low Cost)" },
@@ -236,21 +237,6 @@ export function AdminAiSettingsCard() {
           <form onSubmit={handleSave} className="space-y-4 animate-in fade-in duration-150">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
-                  <span>{isRtl ? "مدل گوگل (Model Type)" : "Model Type"}</span>
-                </label>
-                <Combobox
-                  options={modelOptions}
-                  value={modelName}
-                  onChange={(val) => setModelName(val || "gemini-2.5-flash")}
-                  showSearch={false}
-                  allowClear={false}
-                  creatable
-                  placeholder={isRtl ? "انتخاب مدل..." : "Select model..."}
-                />
-              </div>
-
-              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-foreground flex items-center justify-between gap-2">
                   <span>{isRtl ? "کلید API گوگل" : "Google API Key"}</span>
                   {data?.has_api_key && (
@@ -273,6 +259,21 @@ export function AdminAiSettingsCard() {
                         : "•••••••• (leave blank to keep current key)"
                       : "AIza..."
                   }
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                  <span>{isRtl ? "مدل گوگل (Model Type)" : "Model Type"}</span>
+                </label>
+                <Combobox
+                  options={modelOptions}
+                  value={modelName}
+                  onChange={(val) => setModelName(val || "gemini-2.5-flash")}
+                  showSearch={false}
+                  allowClear={false}
+                  creatable
+                  placeholder={isRtl ? "انتخاب مدل..." : "Select model..."}
                 />
               </div>
             </div>
