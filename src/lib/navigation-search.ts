@@ -4,8 +4,11 @@
 
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { NAVIGATION, type NavColor } from "@/config/navigation";
+import { normalizeSearchText } from "@/core/search/search-normalizer";
 import enMessages from "../../messages/en.json";
 import faMessages from "../../messages/fa.json";
+
+export { normalizeSearchText };
 
 export interface NavSearchSource {
   href: string;
@@ -43,32 +46,7 @@ export interface AutoModuleSearchDoc {
   keywords: string[];
 }
 
-const PERSIAN_DIGIT_MAP: Record<string, string> = {
-  "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
-  "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
-  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
-  "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
-};
-
-/**
- * Normalizes text for fast, accurate Persian & English search (mirrors backend normalizer 1:1).
- */
-export function normalizeSearchText(text: string): string {
-  if (!text) return "";
-  return text
-    .toLowerCase()
-    .replace(/[۰-۹٠-٩]/g, (ch) => PERSIAN_DIGIT_MAP[ch] ?? ch)
-    .replace(/[\u200C\u200D\u200E\u200F\ufeff]/g, " ")
-    .replace(/[يىئ]/g, "ی")
-    .replace(/[ك]/g, "ک")
-    .replace(/[آأإ]/g, "ا")
-    .replace(/[ةۀ]/g, "ه")
-    .replace(/[ؤ]/g, "و")
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[-_/]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+// Normalization consolidated into @/core/search/search-normalizer
 
 /**
  * Built-in phonetic & semantic bridge so newly added English or Persian module names
@@ -210,8 +188,8 @@ const BILINGUAL_KEYWORDS: Record<
     iconName: "FileMagnifyingGlass",
   },
   "/engineering/esp-coding": {
-    en: ["esp coding", "coding", "classification", "catalog", "equipment codification", "mesc", "product code", "formula"],
-    fa: ["ای اس پی کدینگ", "کدگذاری", "کدینگ", "طبقه‌بندی قطعات", "کاتالوگ تجهیزات", "کد محصول", "فرمول کدگذاری"],
+    en: ["esp coding", "coding", "classification", "catalog", "equipment codification", "mesc", "product code", "formula", "random", "random packing", "structured packing", "tower internal", "demister", "tray"],
+    fa: ["ای اس پی کدینگ", "کدگذاری", "کدینگ", "طبقه‌بندی قطعات", "کاتالوگ تجهیزات", "کد محصول", "فرمول کدگذاری", "رندوم", "پکینگ", "استراکچر", "دیمیستر", "سینی"],
     descriptionEn: "Equipment Classification & Codification System",
     descriptionFa: "سامانه جامع کدگذاری قطعات، محصولات و مشخصات متریال",
     iconName: "TreeStructure",

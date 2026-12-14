@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { Buildings as Building2, CheckSquare, CaretDown as ChevronDown, ClipboardText as ClipboardList, Copy, Database, DownloadSimple as Download, FileXls as FileSpreadsheet, FileText, Funnel as Filter, Folder as FolderKanban, Stack as Layers, ChatText as MessageSquareText, Ruler, PaperPlaneRight as Send, SlidersHorizontal, Wrench } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
+import { smartMatchesStrings } from "@/core/search";
 import {
   ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
@@ -359,14 +360,12 @@ export function EspExperienceView() {
   // Filter loaded rows immediately across all 96 fields while server fetch runs
   const allFieldsGlobalFilterFn = useCallback<FilterFn<EspProjectRecord>>(
     (row, _columnId, filterValue) => {
-      const q = String(filterValue || "").trim().toLowerCase();
+      const q = String(filterValue || "").trim();
       if (!q) return true;
-      for (const val of Object.values(row.original)) {
-        if (val !== null && val !== undefined && String(val).toLowerCase().includes(q)) {
-          return true;
-        }
-      }
-      return false;
+      const values = Object.values(row.original)
+        .filter((v) => v !== null && v !== undefined)
+        .map((v) => String(v));
+      return smartMatchesStrings(q, values, { enableFuzzy: false });
     },
     []
   );

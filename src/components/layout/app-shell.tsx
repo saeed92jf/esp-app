@@ -11,6 +11,7 @@ import { PresenceTracker } from '@/modules/auth/hooks/use-presence';
 import { DesktopNotificationManager } from '@/modules/notifications/components/desktop-notification-manager';
 import { ModuleAccessGuard } from '@/components/auth/module-access-guard';
 import { GlobalQuickActions } from '@/components/global-quick-actions/global-quick-actions';
+import { GlobalSearchProvider, GlobalSearchOverlay } from '@/components/search';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -33,6 +34,7 @@ export function AppShell({ children }: AppShellProps) {
         isPanelBg ? 'bg-panel dark:bg-background' : 'bg-background'
       )}
     >
+      <GlobalSearchProvider>
       <ConditionalHeader />
       <main
         className={cn(
@@ -43,11 +45,13 @@ export function AppShell({ children }: AppShellProps) {
         {children}
       </main>
       <GlobalConfirmModal />
+      <GlobalSearchOverlay />
       <PresenceTracker />
       <DesktopNotificationManager />
       <ModuleAccessGuard />
       <GlobalQuickActions />
       <ConditionalFooter />
+      </GlobalSearchProvider>
     </div>
   );
 }

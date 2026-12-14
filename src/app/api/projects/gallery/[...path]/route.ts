@@ -1,6 +1,7 @@
 // src/app/api/projects/gallery/[...path]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { AUTH_TOKEN_KEY } from "@/services/core/types";
 
 async function proxyGalleryRequest(
   req: NextRequest,
@@ -19,6 +20,12 @@ async function proxyGalleryRequest(
     const authHeader = req.headers.get("authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    } else {
+      const cookieToken =
+        req.cookies.get(AUTH_TOKEN_KEY)?.value || req.cookies.get("esp_auth_token")?.value;
+      if (cookieToken) {
+        headers.set("Authorization", `Bearer ${cookieToken}`);
+      }
     }
     const contentType = req.headers.get("content-type");
     if (contentType) {

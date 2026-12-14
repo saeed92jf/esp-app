@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { DotsThreeVertical as MoreVertical, ArrowRight, ArrowLeft, SlidersHorizontal, Trash as Trash2, type Icon as LucideIcon } from "@phosphor-icons/react";
@@ -13,6 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { type NavColor, resolveNavIconGradient } from "@/config/navigation";
 import { AppIcon } from "@/components/ui/app-icon";
+import { Button } from "@/components/ui/button";
+import { ESP_EASING, useInteractionCapabilities } from "@/lib/animations/hover-system";
 import { useAuthModal } from "@/modules/auth/hooks/use-auth-modal";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 
@@ -51,6 +54,12 @@ export function GoogleShortcutTile({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user } = useAuth();
   const navGradientClass = resolveNavIconGradient(color);
+  const { allowMotion, allowPointerEffects } = useInteractionCapabilities();
+
+  const mouseX = useMotionValue(-999);
+  const mouseY = useMotionValue(-999);
+  const spotlightOpacity = useMotionValue(0);
+  const spotlightBg = useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, rgba(2, 132, 199, 0.14), transparent 75%)`;
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (onClick) {
@@ -62,55 +71,74 @@ export function GoogleShortcutTile({
     <Link
       href={href}
       onClick={handleClick}
+      onPointerEnter={(e) => {
+        if (!allowPointerEffects) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        mouseX.set(e.clientX - rect.left);
+        mouseY.set(e.clientY - rect.top);
+        spotlightOpacity.set(1);
+      }}
+      onPointerMove={(e) => {
+        if (!allowPointerEffects) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        mouseX.set(e.clientX - rect.left);
+        mouseY.set(e.clientY - rect.top);
+      }}
+      onPointerLeave={() => {
+        spotlightOpacity.set(0);
+      }}
       className={cn(
-        "group relative flex flex-col items-center justify-start w-[84px] sm:w-[104px] h-[96px] sm:h-[116px] shrink-0 focus:outline-none text-center rounded-[12px] sm:rounded-[14px] overflow-hidden bg-transparent active:scale-95 transition-transform duration-150 transform-gpu cursor-pointer",
+        "group relative flex flex-col items-center justify-start w-[84px] sm:w-[104px] h-[96px] sm:h-[116px] shrink-0 focus:outline-none text-center rounded-[12px] sm:rounded-[14px] overflow-visible hover:z-30 focus-visible:z-30 bg-transparent active:scale-95 [&:has(button:active)]:scale-100 transition-transform duration-150 transform-gpu cursor-pointer",
+        isMenuOpen && "z-30",
         className
       )}
     >
-      {/* GPU-accelerated instant hover layer (matching .segmented-item color & speed) */}
-      <span 
-        className="absolute inset-0 rounded-[inherit] bg-accent opacity-0 transition-opacity duration-100 ease-out group-hover:opacity-100 group-hover:duration-0 pointer-events-none" 
-        aria-hidden="true" 
-      />
-
-      {/* 3-dots More Actions Button (Appears on hover with delay, no background by default, darkens on button hover) */}
+      {/* 3-dots More Actions Button (Appears immediately on hover, crisp contrast) */}
       {(onRemove || onEdit) && (
-        <div 
+        <div
           className={cn(
-            "absolute top-1 end-1 z-30 transition-opacity duration-200",
-            isMenuOpen 
-              ? "opacity-100" 
-              : "opacity-0 group-hover:opacity-100 delay-0 group-hover:delay-300"
+            "absolute top-1 end-1 z-30 transition-opacity duration-100 ease-out",
+            isMenuOpen
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
           )}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+          }}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
           }}
         >
-          <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen} dir={isRtl ? "rtl" : "ltr"}>
+          <DropdownMenu modal={false} open={isMenuOpen} onOpenChange={setIsMenuOpen} dir={isRtl ? "rtl" : "ltr"}>
             <DropdownMenuTrigger asChild>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 className={cn(
-                  "size-5.5 sm:size-6 rounded-full flex items-center justify-center transition-colors duration-150 outline-none cursor-pointer",
-                  "bg-transparent text-muted-foreground/75 hover:text-foreground",
+                  "size-6 rounded-full flex items-center justify-center transition-colors duration-150 outline-none cursor-pointer",
+                  "bg-transparent text-slate-600 dark:text-slate-300 hover:text-foreground",
                   "hover:bg-black/10 dark:hover:bg-white/15",
                   isMenuOpen && "bg-black/10 dark:bg-white/15 text-foreground"
                 )}
                 aria-label="Options"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                }}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                 }}
               >
-                <MoreVertical className="size-3.5" />
-              </button>
+                <MoreVertical weight="bold" className="size-3.5" />
+              </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent 
-              align={isRtl ? "start" : "end"} 
-              side="bottom" 
+            <DropdownMenuContent
+              align={isRtl ? "start" : "end"}
+              side="bottom"
               sideOffset={4}
-              className="w-40 p-1 rounded-xl shadow-lg border border-border/50 bg-popover z-50 text-xs duration-200 ease-out data-open:duration-200 data-open:fade-in-0 data-open:zoom-in-95 data-closed:duration-150"
+              className="w-40 p-1 rounded-xl shadow-lg border border-border/50 bg-popover z-50 text-xs data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-120 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-100"
               onClick={(e) => e.stopPropagation()}
             >
               {onMoveEarlier && canMoveEarlier && (
@@ -120,9 +148,9 @@ export function GoogleShortcutTile({
                     setIsMenuOpen(false);
                     onMoveEarlier();
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
+                  className="px-2.5 py-1.5 text-xs font-normal rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
                 >
-                  {isRtl ? <ArrowRight className="size-3.5 text-primary" /> : <ArrowLeft className="size-3.5 text-primary" />}
+                  {isRtl ? <ArrowRight weight="light" className="size-3.5 text-primary" /> : <ArrowLeft weight="light" className="size-3.5 text-primary" />}
                   <span>{isRtl ? "انتقال به راست (جلو)" : "Move earlier"}</span>
                 </DropdownMenuItem>
               )}
@@ -134,9 +162,9 @@ export function GoogleShortcutTile({
                     setIsMenuOpen(false);
                     onMoveLater();
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
+                  className="px-2.5 py-1.5 text-xs font-normal rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
                 >
-                  {isRtl ? <ArrowLeft className="size-3.5 text-primary" /> : <ArrowRight className="size-3.5 text-primary" />}
+                  {isRtl ? <ArrowLeft weight="light" className="size-3.5 text-primary" /> : <ArrowRight weight="light" className="size-3.5 text-primary" />}
                   <span>{isRtl ? "انتقال به چپ (عقب)" : "Move later"}</span>
                 </DropdownMenuItem>
               )}
@@ -148,9 +176,9 @@ export function GoogleShortcutTile({
                     setIsMenuOpen(false);
                     onEdit();
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
+                  className="px-2.5 py-1.5 text-xs font-normal rounded-lg cursor-pointer transition-colors gap-2 w-full justify-start"
                 >
-                  <SlidersHorizontal className="size-3.5 text-muted-foreground" />
+                  <SlidersHorizontal weight="light" className="size-3.5 text-muted-foreground" />
                   <span>{isRtl ? "ویرایش و چیدمان" : t("quickAccess.editCards")}</span>
                 </DropdownMenuItem>
               )}
@@ -162,9 +190,9 @@ export function GoogleShortcutTile({
                     setIsMenuOpen(false);
                     onRemove(href);
                   }}
-                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 transition-colors gap-2 w-full justify-start"
+                  className="px-2.5 py-1.5 text-xs font-normal rounded-lg cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 transition-colors gap-2 w-full justify-start"
                 >
-                  <Trash2 className="size-3.5" />
+                  <Trash2 weight="light" className="size-3.5" />
                   <span>{t("quickAccess.delete")}</span>
                 </DropdownMenuItem>
               )}
@@ -173,14 +201,37 @@ export function GoogleShortcutTile({
         </div>
       )}
 
-      {/* Content Container (relative z-10 to sit above GPU segmented-item background) */}
-      <div className="relative z-10 flex flex-col items-center justify-start w-full h-full pt-3 sm:pt-4 pointer-events-none">
-        {/* Google Circular Icon Bubble */}
-        <div
+      {/* Content Container (min-h-full expands on hover for wrapped title without shifting neighboring tiles) */}
+      <motion.div
+        whileHover={allowMotion ? { y: -2 } : undefined}
+        animate={allowMotion && isMenuOpen ? { y: -2 } : undefined}
+        transition={{ duration: 0.24, ease: ESP_EASING.smooth }}
+        className="relative z-10 flex flex-col items-center justify-start w-full min-h-full pt-3 sm:pt-4 pb-2 px-1 rounded-[12px] sm:rounded-[14px] pointer-events-none transform-gpu"
+      >
+        {/* Silky surface fade + ESP blue pointer spotlight */}
+        <span
           className={cn(
-            "flex size-10 sm:size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 shadow-xs"
+            "absolute inset-0 rounded-[inherit] overflow-hidden border border-transparent group-hover:border-primary/20 transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:duration-200 group-hover:shadow-sm pointer-events-none",
+            isMenuOpen && "border-primary/20 shadow-sm"
           )}
+          aria-hidden="true"
         >
+          <span
+            className={cn(
+              "absolute inset-0 rounded-[inherit] bg-accent/85 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:duration-200 will-change-[opacity]",
+              isMenuOpen && "opacity-100"
+            )}
+          />
+          {allowPointerEffects && (
+            <motion.span
+              className="absolute inset-0 rounded-[inherit] transition-opacity duration-400"
+              style={{ background: spotlightBg, opacity: spotlightOpacity }}
+            />
+          )}
+        </span>
+
+        {/* Google Circular Icon Bubble */}
+        <div className="relative z-10 flex size-10 sm:size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 shadow-xs shrink-0">
           {Icon && (
             <AppIcon
               icon={Icon}
@@ -192,12 +243,15 @@ export function GoogleShortcutTile({
 
         {/* Shortcut Title */}
         <span
-          className="mt-2 sm:mt-3 text-[11px] sm:text-[12.5px] font-medium tracking-normal text-foreground/90 leading-tight block w-full max-w-[60px] sm:max-w-[76px] truncate text-center"
+          className={cn(
+            "relative z-10 mt-2 sm:mt-3 text-[11px] sm:text-[12.5px] font-medium tracking-normal text-foreground/90 leading-tight block w-full max-w-[66px] sm:max-w-[80px] group-hover:max-w-[78px] sm:group-hover:max-w-[94px] truncate group-hover:whitespace-normal group-hover:overflow-visible group-hover:text-clip group-hover:break-words text-center",
+            isMenuOpen && "max-w-[78px] sm:max-w-[94px] whitespace-normal overflow-visible text-clip break-words"
+          )}
           title={title}
         >
           {title}
         </span>
-      </div>
+      </motion.div>
     </Link>
   );
 }

@@ -17,8 +17,8 @@ self.addEventListener('push', (event) => {
     const title = payload.title || 'اعلان جدید - یورواسلات پارس';
     const options = {
       body: payload.body || '',
-      icon: payload.icon || '/esp-core-fav-icon.svg',
-      badge: payload.badge || '/esp-core-fav-icon.svg',
+      icon: payload.icon || '/ESP-CORE-Icon.png',
+      badge: payload.badge || '/ESP-CORE-Icon.png',
       tag: payload.tag || `esp-${Date.now()}`,
       silent: true,
       data: payload.data || { url: '/' },

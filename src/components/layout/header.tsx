@@ -21,6 +21,7 @@ import { DashboardAvatar } from "@/modules/dashboard/components/dashboard-avatar
 import { HelpPopover } from "@/components/layout/help-popover";
 import { NotificationsPopover } from "@/modules/dashboard/components/notifications/notifications-popover";
 import { AppsPopover } from "@/components/layout/apps-popover";
+import { GlobalSearchTrigger } from "@/components/search";
 import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
 import { SideMenu } from "@/components/layout/side-menu";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
@@ -54,7 +55,11 @@ export function Header() {
         logoHref="/"
         rightActions={
           <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <ThemeToggle />
+            <GlobalSearchTrigger
+        triggerClassName={HEADER_ICON_BUTTON_CLASS}
+        iconClassName={HEADER_ICON_CLASS}
+      />
+      <ThemeToggle />
             <LocaleSwitcher />
           </div>
         }
@@ -71,6 +76,10 @@ export function Header() {
     </div>
   ) : (
     <div className="flex items-center gap-1.5 sm:gap-2.5">
+      <GlobalSearchTrigger
+        triggerClassName={HEADER_ICON_BUTTON_CLASS}
+        iconClassName={HEADER_ICON_CLASS}
+      />
       <ThemeToggle />
       <LocaleSwitcher />
       {user ? (

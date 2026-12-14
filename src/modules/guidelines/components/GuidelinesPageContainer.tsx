@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useLocale } from "next-intl";
+import { smartMatchesStrings } from "@/core/search";
 import { useSearchParams } from "next/navigation";
 import {
   BookOpenText,
@@ -161,19 +162,19 @@ export function GuidelinesPageContainer() {
   } = useModuleRouteTransition<GuidelineCategory>(activeCategory);
 
   const filteredGuidelines = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     return GUIDELINES_CATALOG.filter((item) => {
       if (activeCategory !== "all" && item.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
-      return (
-        item.code.toLowerCase().includes(q) ||
-        item.titleEn.toLowerCase().includes(q) ||
-        item.titleFa.toLowerCase().includes(q) ||
-        item.summaryEn.toLowerCase().includes(q) ||
-        item.summaryFa.toLowerCase().includes(q)
-      );
+      return smartMatchesStrings(q, [
+        item.code,
+        item.titleEn,
+        item.titleFa,
+        item.summaryEn,
+        item.summaryFa,
+      ]);
     });
   }, [activeCategory, searchQuery]);
 

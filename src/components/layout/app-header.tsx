@@ -12,6 +12,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LocaleSwitcher } from "@/components/ui/locale-switcher";
 import { HelpPopover } from "@/components/layout/help-popover";
 import { AppsPopover } from "@/components/layout/apps-popover";
+import { GlobalSearchTrigger } from "@/components/search";
 import { NotificationsPopover } from "@/modules/dashboard/components/notifications/notifications-popover";
 import { DashboardAvatar } from "@/modules/dashboard/components/dashboard-avatar";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
@@ -330,6 +331,10 @@ export function AppHeader({
           rightActions
         ) : (
           <>
+            <GlobalSearchTrigger
+              triggerClassName={HEADER_ICON_BUTTON_CLASS}
+              iconClassName={HEADER_ICON_CLASS}
+            />
             <ThemeToggle />
             <LocaleSwitcher />
             <HelpPopover

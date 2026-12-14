@@ -43,6 +43,12 @@ export interface SearchItem {
     status?: string;
     espNumber?: string;
     customSource?: string;
+    avatar?: string;
+    logo?: string;
+    image?: string;
+    ext?: string;
+    personnelCode?: string;
+    email?: string;
   };
   keywords: string[];
   isManual?: boolean;
@@ -69,6 +75,8 @@ export interface SearchStats {
   query: string;
 }
 
+import type { KeyboardCorrectionResult } from "@/core/search/search-types";
+
 export interface SearchResponse {
   results: SearchItem[];
   total: number;
@@ -76,6 +84,8 @@ export interface SearchResponse {
   executionTime: number;
   categoryCounts: Partial<Record<SearchCategory, number>> & Record<string, number>;
   relatedSearches: string[];
+  keyboardCorrection?: KeyboardCorrectionResult;
+  didYouMean?: string;
 }
 
 export interface SearchSourceState {

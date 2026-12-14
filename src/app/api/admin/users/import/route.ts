@@ -167,7 +167,7 @@ export async function POST(req: NextRequest) {
         const newUser: User = {
           id: newId,
           name: item.fullNameFa || item.name || item.fullName || "کاربر جدید",
-          email: email || `${newId}@euroslotpars.com`,
+          email: email || "",
           role: item.role || "staff",
           status: "offline",
           accountStatus: item.accountStatus || "active",

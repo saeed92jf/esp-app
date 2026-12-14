@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef, useTransition } from "reac
 import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
+import { smartMatchesStrings } from "@/core/search";
 import { motion, AnimatePresence } from "motion/react";
 import { BookOpenText as BookA, BookOpen, MagnifyingGlass as Search, Plus, Star, Sparkle as Sparkles, SpeakerHigh as Volume2, Copy, Check, Trash as Trash2, DownloadSimple as Download, UploadSimple as Upload, ArrowCounterClockwise as RotateCcw, SlidersHorizontal, CaretRight as ChevronRight, CaretLeft as ChevronLeft, X, ArrowSquareOut as ExternalLink, ShareNetwork as Share2, FileText, BookmarkSimple as BookmarkCheck, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Question as HelpCircle, Hash, Medal as Award, Stack as Layers, ArrowRight } from "@phosphor-icons/react";
 import {
@@ -201,17 +202,18 @@ export function DictionaryPage() {
     }
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter((t) => {
-        const inTerm = t.term.toLowerCase().includes(q);
-        const inSecondary = t.secondaryTerm?.toLowerCase().includes(q);
-        const inAbbr = t.abbreviation?.toLowerCase().includes(q);
-        const inDesc = t.shortDesc.toLowerCase().includes(q);
-        const inTip = t.keyTip.toLowerCase().includes(q);
-        const inTags = t.tags.some((tag) => tag.toLowerCase().includes(q));
-        const inStandards = t.standards?.some((s) => s.toLowerCase().includes(q));
-        return inTerm || inSecondary || inAbbr || inDesc || inTip || inTags || inStandards;
-      });
+      const q = searchQuery.trim();
+      list = list.filter((t) =>
+        smartMatchesStrings(q, [
+          t.term,
+          t.secondaryTerm,
+          t.abbreviation,
+          t.shortDesc,
+          t.keyTip,
+          ...t.tags,
+          ...(t.standards ?? []),
+        ])
+      );
     }
 
     return list;

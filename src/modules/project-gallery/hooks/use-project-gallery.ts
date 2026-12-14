@@ -20,19 +20,22 @@ const categoriesCache = new Map<GalleryScope, GalleryCategory[]>();
 interface UseProjectGalleryOptions {
   scope?: GalleryScope;
   initialProjectId?: string;
+  initialSearch?: string;
   pageSize?: number;
 }
 
 export function useProjectGallery({
   scope = "project",
   initialProjectId = "",
+  initialSearch = "",
   pageSize = 30,
 }: UseProjectGalleryOptions = {}) {
   const [projectId, setProjectId] = useState<string>(initialProjectId);
   const [categoryId, setCategoryId] = useState<string>("");
   const [selectedTag, setSelectedTag] = useState<string>("");
-  const [search, setSearch] = useState<string>("");
-  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [search, setSearch] = useState<string>(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch.trim());
+  const prevScopeRef = useRef<GalleryScope>(scope);
   const [sortBy, setSortBy] = useState<GallerySortBy>("newest");
   const [layoutMode, setLayoutMode] = useState<GalleryLayoutMode>("masonry");
 
@@ -59,6 +62,8 @@ export function useProjectGallery({
   }, [initialProjectId]);
 
   useEffect(() => {
+    if (prevScopeRef.current === scope) return;
+    prevScopeRef.current = scope;
     setCategoryId("");
     setSelectedTag("");
     setSearch("");
