@@ -207,7 +207,7 @@ function buildSampleDxf(rfqCode: string, company: string): string {
 
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -216,6 +216,7 @@ export async function GET(
     return NextResponse.json({ error: "Attachment not found" }, { status: 404 });
   }
   const { email, attachment } = hit;
+  const isDownload = new URL(req.url).searchParams.get("download") === "1";
 
   if (attachment.type === "pdf") {
     const bytes = await buildSamplePdf(attachment.name, email.rfqCode, email.company);
@@ -253,6 +254,19 @@ export async function GET(
   }
 
   if (attachment.type === "dwg") {
+    if (isDownload) {
+      // Serve the original .dwg file on download (never the converted .dxf preview)
+      return new NextResponse(
+        `AC1032 - Sample original DWG placeholder for ${attachment.name} (${email.rfqCode})`,
+        {
+          headers: {
+            "Content-Type": "application/acad",
+            "Content-Disposition": `attachment; filename="${attachment.name}"`,
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
     const dxf = buildSampleDxf(email.rfqCode, email.company);
     const dxfName = attachment.name.replace(/\.dwg$/i, ".dxf");
     return new NextResponse(dxf, {

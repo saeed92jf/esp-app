@@ -67,6 +67,7 @@ export function AttachmentPreviewPane({
   const isWord = attachment.type === "docx";
   const isPdf = attachment.type === "pdf";
   const isCad = attachment.type === "dwg";
+  const downloadUrl = url.includes("?") ? `${url}&download=1` : `${url}?download=1`;
 
   useEffect(() => {
     let cancelled = false;
@@ -185,7 +186,7 @@ export function AttachmentPreviewPane({
             size="sm"
             className="h-7 gap-1 text-xs"
           >
-            <a href={url} download={attachment.name}>
+            <a href={downloadUrl} download={attachment.name}>
               <DownloadSimple className="size-3.5" />
               {isFa ? "دانلود" : "Download"}
             </a>
@@ -299,7 +300,7 @@ export function AttachmentPreviewPane({
               </p>
             </div>
             <Button asChild variant="outline" size="sm" className="gap-1.5">
-              <a href={url} download={attachment.name}>
+              <a href={downloadUrl} download={attachment.name}>
                 <DownloadSimple className="size-4" />
                 {isFa ? "دانلود فایل" : "Download File"}
               </a>
