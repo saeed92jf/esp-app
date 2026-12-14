@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { DxfPreviewCanvas } from "./DxfPreviewCanvas";
 import type { EmailAttachment } from "../data/mock-marketing-emails";
 
 interface AttachmentPreviewPaneProps {
@@ -59,9 +60,13 @@ export function AttachmentPreviewPane({
   // Word state (Mammoth)
   const [docxHtml, setDocxHtml] = useState<string>("");
 
+  // DXF / converted DWG state (dxf-parser)
+  const [dxfText, setDxfText] = useState<string>("");
+
   const isExcel = attachment.type === "xlsx";
   const isWord = attachment.type === "docx";
   const isPdf = attachment.type === "pdf";
+  const isCad = attachment.type === "dwg";
 
   useEffect(() => {
     let cancelled = false;
@@ -69,8 +74,9 @@ export function AttachmentPreviewPane({
     setSheets([]);
     setActiveSheetIdx(0);
     setDocxHtml("");
+    setDxfText("");
 
-    if (!isExcel && !isWord) return;
+    if (!isExcel && !isWord && !isCad) return;
 
     const loadPreview = async () => {
       setLoading(true);
@@ -79,6 +85,13 @@ export function AttachmentPreviewPane({
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
+
+        if (isCad) {
+          const text = await res.text();
+          if (!cancelled) setDxfText(text);
+          return;
+        }
+
         const buffer = await res.arrayBuffer();
 
         if (isExcel) {
@@ -119,7 +132,7 @@ export function AttachmentPreviewPane({
     return () => {
       cancelled = true;
     };
-  }, [attachment.id, url, isExcel, isWord, isFa]);
+  }, [attachment.id, url, isExcel, isWord, isCad, isFa]);
 
   const activeSheet = sheets[activeSheetIdx] ?? null;
 
@@ -148,7 +161,7 @@ export function AttachmentPreviewPane({
             {attachment.name}
           </span>
           <Badge variant="secondary" className="text-[11px] px-1.5 py-0 uppercase shrink-0">
-            {attachment.type}
+            {isCad ? "DWG → DXF" : attachment.type}
           </Badge>
         </div>
 
@@ -190,7 +203,7 @@ export function AttachmentPreviewPane({
           />
         )}
 
-        {(isExcel || isWord) && loading && (
+        {(isExcel || isWord || isCad) && loading && (
           <div className="flex-1 flex flex-col items-center justify-center p-10 gap-2 text-muted-foreground">
             <SpinnerGap className="size-6 animate-spin text-primary" />
             <span className="text-xs">
@@ -199,7 +212,7 @@ export function AttachmentPreviewPane({
           </div>
         )}
 
-        {(isExcel || isWord) && !loading && error && (
+        {(isExcel || isWord || isCad) && !loading && error && (
           <div className="flex-1 flex flex-col items-center justify-center p-10 gap-2 text-center">
             <WarningCircle className="size-7 text-destructive" weight="duotone" />
             <p className="text-sm font-medium text-foreground">
@@ -266,7 +279,11 @@ export function AttachmentPreviewPane({
           />
         )}
 
-        {!isPdf && !isExcel && !isWord && (
+        {isCad && !loading && !error && dxfText && (
+          <DxfPreviewCanvas dxfText={dxfText} fileName={attachment.name} />
+        )}
+
+        {!isPdf && !isExcel && !isWord && !isCad && (
           <div className="flex-1 flex flex-col items-center justify-center p-10 text-center gap-3">
             <TypeIcon type={attachment.type} />
             <div className="space-y-1">

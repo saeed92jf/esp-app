@@ -127,6 +127,85 @@ async function buildSampleDocx(title: string, rfqCode: string, company: string):
   return (await zip.generateAsync({ type: "nodebuffer" })) as Buffer;
 }
 
+function buildSampleDxf(rfqCode: string, company: string): string {
+  const lines: string[] = [];
+  const push = (...pairs: Array<string | number>) => {
+    for (const p of pairs) lines.push(String(p));
+  };
+  const addLine = (layer: string, x1: number, y1: number, x2: number, y2: number) => {
+    push(0, "LINE", 8, layer, 10, x1, 20, y1, 30, 0, 11, x2, 21, y2, 31, 0);
+  };
+  const addCircle = (layer: string, cx: number, cy: number, r: number) => {
+    push(0, "CIRCLE", 8, layer, 10, cx, 20, cy, 30, 0, 40, r);
+  };
+  const addText = (layer: string, x: number, y: number, h: number, txt: string) => {
+    push(0, "TEXT", 8, layer, 10, x, 20, y, 30, 0, 40, h, 1, txt);
+  };
+
+  push(0, "SECTION", 2, "TABLES", 0, "TABLE", 2, "LAYER", 70, 5);
+  for (const [name, color] of [
+    ["SHELL", 7],
+    ["PACKING", 4],
+    ["DISTRIBUTOR", 2],
+    ["NOZZLES", 3],
+    ["TEXT", 1],
+  ] as const) {
+    push(0, "LAYER", 2, name, 70, 0, 62, color, 6, "CONTINUOUS");
+  }
+  push(0, "ENDTAB", 0, "ENDSEC");
+
+  push(0, "SECTION", 2, "ENTITIES");
+  // Column C-201 Shell outline
+  addLine("SHELL", 0, 0, 0, 260);
+  addLine("SHELL", 100, 0, 100, 260);
+  addLine("SHELL", 0, 0, 100, 0);
+  addLine("SHELL", 0, 260, 100, 260);
+  // Top & Bottom elliptical head approximations
+  push(0, "ARC", 8, "SHELL", 10, 50, 20, 260, 30, 0, 40, 50, 50, 0, 51, 180);
+  push(0, "ARC", 8, "SHELL", 10, 50, 20, 0, 30, 0, 40, 50, 50, 180, 51, 360);
+
+  // Structured Packing Beds (Bed 1 & Bed 2)
+  for (const [y0, y1] of [[45, 115], [150, 220]]) {
+    addLine("PACKING", 4, y0, 96, y0);
+    addLine("PACKING", 4, y1, 96, y1);
+    for (let x = 4; x < 96; x += 12) {
+      addLine("PACKING", x, y0, x + 12, y1);
+      addLine("PACKING", x + 12, y0, x, y1);
+    }
+  }
+
+  // Liquid Distributors & Support Grids
+  for (const y of [42, 128, 147, 232]) {
+    addLine("DISTRIBUTOR", 2, y, 98, y);
+    addLine("DISTRIBUTOR", 2, y + 3, 98, y + 3);
+  }
+  for (let x = 14; x < 90; x += 14) {
+    addCircle("DISTRIBUTOR", x, 136, 2.2);
+    addCircle("DISTRIBUTOR", x, 240, 2.2);
+  }
+
+  // Nozzles (Feed, Reflux, Vapor Out, Bottoms)
+  addLine("NOZZLES", -22, 132, 0, 132);
+  addLine("NOZZLES", -22, 140, 0, 140);
+  addLine("NOZZLES", 100, 236, 122, 236);
+  addLine("NOZZLES", 100, 244, 122, 244);
+  addLine("NOZZLES", 45, 310, 45, 326);
+  addLine("NOZZLES", 55, 310, 55, 326);
+  addLine("NOZZLES", 45, -50, 45, -66);
+  addLine("NOZZLES", 55, -50, 55, -66);
+
+  // Engineering Annotations
+  addText("TEXT", 128, 238, 6, "N1: REFLUX IN (DN100)");
+  addText("TEXT", 112, 184, 6, "BED 2: 250Y PACKING");
+  addText("TEXT", -115, 135, 6, "N2: FEED IN (DN150)");
+  addText("TEXT", 112, 78, 6, "BED 1: 250Y PACKING");
+  addText("TEXT", 10, -78, 7, `${rfqCode} - COLUMN C-201 (${company})`);
+
+  push(0, "ENDSEC", 0, "EOF");
+  return lines.join("\n");
+}
+
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -168,6 +247,18 @@ export async function GET(
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "Content-Disposition": `inline; filename="${attachment.name}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  if (attachment.type === "dwg") {
+    const dxf = buildSampleDxf(email.rfqCode, email.company);
+    const dxfName = attachment.name.replace(/\.dwg$/i, ".dxf");
+    return new NextResponse(dxf, {
+      headers: {
+        "Content-Type": "application/dxf; charset=utf-8",
+        "Content-Disposition": `inline; filename="${dxfName}"`,
         "Cache-Control": "no-store",
       },
     });
