@@ -35,6 +35,49 @@ import {
   type MarketingEmail,
 } from "../data/mock-marketing-emails";
 
+interface DroppedFileItem {
+  file: File;
+  relativePath: string;
+}
+
+async function readAllDirectoryEntries(
+  reader: FileSystemDirectoryReader
+): Promise<FileSystemEntry[]> {
+  const all: FileSystemEntry[] = [];
+  while (true) {
+    const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => {
+      reader.readEntries(resolve, reject);
+    });
+    if (!batch.length) break;
+    all.push(...batch);
+  }
+  return all;
+}
+
+async function collectEntries(
+  entry: FileSystemEntry,
+  parentPath = ""
+): Promise<DroppedFileItem[]> {
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) => {
+      (entry as FileSystemFileEntry).file(resolve, reject);
+    });
+    const relativePath = parentPath ? `${parentPath}/${file.name}` : file.name;
+    return [{ file, relativePath }];
+  }
+  if (entry.isDirectory) {
+    const nextParent = parentPath ? `${parentPath}/${entry.name}` : entry.name;
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    const entries = await readAllDirectoryEntries(reader);
+    const results: DroppedFileItem[] = [];
+    for (const child of entries) {
+      results.push(...(await collectEntries(child, nextParent)));
+    }
+    return results;
+  }
+  return [];
+}
+
 function AttachmentIcon({ type }: { type: EmailAttachment["type"] }) {
   switch (type) {
     case "pdf":
@@ -107,8 +150,10 @@ export function NewQuotationView() {
   const [manualRefCode, setManualRefCode] = useState("");
   const [manualLetterText, setManualLetterText] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isDragOver, setIsDragOver] = useState(false);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const filesInputRef = useRef<HTMLInputElement | null>(null);
+  const dragDepthRef = useRef(0);
 
   const filteredEmails = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -147,18 +192,93 @@ export function NewQuotationView() {
     setAiDialogOpen(true);
   };
 
-  const handleFilesSelected = (list: FileList | null) => {
-    if (!list || list.length === 0) return;
-    const incoming = Array.from(list);
+  const addFilesDeduped = (incoming: File[]) => {
+    if (incoming.length === 0) return;
     setSelectedFiles((prev) => {
-      const seen = new Set(prev.map((f) => `${f.name}-${f.size}`));
+      const keyOf = (f: File) =>
+        `${(f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name}-${f.size}`;
+      const seen = new Set(prev.map(keyOf));
       const next = [...prev];
       for (const f of incoming) {
-        const key = `${f.name}-${f.size}`;
-        if (!seen.has(key)) next.push(f);
+        const key = keyOf(f);
+        if (!seen.has(key)) {
+          seen.add(key);
+          next.push(f);
+        }
       }
       return next;
     });
+  };
+
+  const handleFilesSelected = (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    addFilesDeduped(Array.from(list));
+  };
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    setIsDragOver(true);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "copy";
+    if (!isDragOver) setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setIsDragOver(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragOver(false);
+
+    const items = Array.from(e.dataTransfer.items || []);
+    const entries = items
+      .map((item) => item.webkitGetAsEntry?.())
+      .filter((entry): entry is FileSystemEntry => Boolean(entry));
+
+    if (entries.length > 0) {
+      try {
+        const collected: DroppedFileItem[] = [];
+        for (const entry of entries) {
+          collected.push(...(await collectEntries(entry)));
+        }
+        const filesWithPaths = collected.map(({ file, relativePath }) => {
+          try {
+            Object.defineProperty(file, "webkitRelativePath", {
+              value: relativePath,
+              configurable: true,
+            });
+          } catch {
+            // Keep original File if webkitRelativePath is non-configurable
+          }
+          return file;
+        });
+        addFilesDeduped(filesWithPaths);
+        if (filesWithPaths.length > 0) {
+          toast.success(
+            isFa
+              ? `${filesWithPaths.length} فایل از پوشه/فایل‌های رهاشده اضافه شد.`
+              : `Added ${filesWithPaths.length} file(s) from drop.`
+          );
+        }
+        return;
+      } catch {
+        // Fallback to flat DataTransfer.files
+      }
+    }
+
+    handleFilesSelected(e.dataTransfer.files);
   };
 
   const handleRemoveFile = (index: number) => {
@@ -593,18 +713,38 @@ export function NewQuotationView() {
                   onChange={(e) => handleFilesSelected(e.target.files)}
                 />
 
-                <div className="rounded-xl border border-dashed border-border bg-muted/20 p-6 flex flex-col items-center justify-center text-center gap-3">
-                  <div className="size-11 rounded-xl bg-background border border-border flex items-center justify-center">
+                <div
+                  onDragEnter={handleDragEnter}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={cn(
+                    "rounded-xl border border-dashed p-6 flex flex-col items-center justify-center text-center gap-3 transition-colors duration-150",
+                    isDragOver
+                      ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                      : "border-border bg-muted/20 hover:border-primary/40"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "size-11 rounded-xl bg-background border flex items-center justify-center transition-colors",
+                      isDragOver ? "border-primary text-primary" : "border-border"
+                    )}
+                  >
                     <UploadSimple className="size-5 text-primary" weight="duotone" />
                   </div>
                   <div className="space-y-0.5">
                     <p className="text-sm font-medium text-foreground">
-                      {isFa
-                        ? "پوشه کامل مدارک یا فایل‌های استعلام را انتخاب کنید"
-                        : "Select a complete document folder or individual files"}
+                      {isDragOver
+                        ? isFa
+                          ? "پوشه یا فایل‌ها را اینجا رها کنید..."
+                          : "Drop folder or files here..."
+                        : isFa
+                          ? "پوشه کامل یا فایل‌های استعلام را اینجا بکشید و رها کنید یا انتخاب نمایید"
+                          : "Drag & drop a complete folder or files here, or select below"}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      PDF, DWG, XLSX, DOCX, ZIP
+                      PDF, DWG, XLSX, DOCX, ZIP, RAR
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2">
@@ -641,7 +781,8 @@ export function NewQuotationView() {
                         <div className="flex items-center gap-2 min-w-0">
                           <Paperclip className="size-3.5 text-muted-foreground shrink-0" />
                           <span className="truncate font-medium text-foreground">
-                            {file.name}
+                            {(file as File & { webkitRelativePath?: string }).webkitRelativePath ||
+                              file.name}
                           </span>
                           <span className="text-muted-foreground shrink-0">
                             {(file.size / 1024).toFixed(0)} KB
