@@ -54,7 +54,7 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
   const isFa = locale === "fa";
   const pathname = usePathname();
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", true);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", false);
 
   const activeRoute: TenderSubRoute = pathname.includes("/esp-quotation")
     ? "esp-quotation"
@@ -174,7 +174,7 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
           </TooltipProvider>
         </aside>
 
-        <main className="flex-1 min-w-0 animate-in fade-in duration-150">
+        <main className="flex-1 bg-transparent w-full relative z-10 min-w-0 animate-in fade-in duration-150">
           {children}
         </main>
       </div>
