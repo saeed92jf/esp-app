@@ -317,7 +317,7 @@ export function NewQuotationView() {
             </Card>
 
             {/* Right Panel: Outlook-Style Reading Pane */}
-            <Card className="xl:col-span-5 p-0 overflow-hidden flex flex-col h-[calc(100dvh-230px)] min-h-[540px] max-h-[820px]">
+            <Card className="xl:col-span-5 p-0 gap-0 overflow-hidden flex flex-col h-[calc(100dvh-230px)] min-h-[540px] max-h-[820px]">
               {!selectedEmail ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-10 text-muted-foreground gap-2">
                   <EnvelopeSimpleOpen className="size-10 opacity-40" />
@@ -330,7 +330,7 @@ export function NewQuotationView() {
               ) : (
                 <>
                   {/* Reading Pane Header */}
-                  <div className="p-4 border-b border-border space-y-3 bg-muted/15">
+                  <div className="p-4 border-b border-border space-y-3 bg-muted/15 shrink-0">
                     <div className="flex items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -373,7 +373,7 @@ export function NewQuotationView() {
 
                   {/* Attachments Strip */}
                   {selectedEmail.attachments.length > 0 && (
-                    <div className="px-4 py-3 border-b border-border bg-background space-y-2">
+                    <div className="px-4 py-3 border-b border-border bg-background space-y-2 shrink-0">
                       <div className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                         <Paperclip className="size-3.5" />
                         {isFa
@@ -437,7 +437,10 @@ export function NewQuotationView() {
                       );
                     }
                     return (
-                      <div className="p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-sm text-foreground leading-7 whitespace-pre-line animate-in fade-in duration-150">
+                      <div
+                        className="p-5 flex-1 min-h-0 overflow-y-scroll overscroll-contain text-sm text-foreground leading-7 whitespace-pre-line animate-in fade-in duration-150"
+                        style={{ scrollbarGutter: "stable" }}
+                      >
                         {isFa ? selectedEmail.bodyFa : selectedEmail.body}
                       </div>
                     );
