@@ -98,14 +98,15 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
                 onToggle={() => setSidebarOpen((v) => !v)}
               />
               {TENDER_SIDEBAR_ITEMS.map((item) => {
-                const Icon = item.icon;
+                const NavIcon = item.icon;
                 const isActive = displayNavKey === item.id;
                 const label = isFa ? item.labelFa : item.labelEn;
 
-                const linkContent = (
+                const buttonElement = (
                   <Link
+                    key={item.id}
                     href={item.href}
-                    prefetch
+                    data-sidebar-active={isActive ? "true" : undefined}
                     onMouseEnter={() => router.prefetch(item.href)}
                     onFocus={() => router.prefetch(item.href)}
                     onClick={(e) =>
@@ -114,41 +115,60 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
                         item.id,
                         () => router.push(item.href),
                         () => {
-                          if (typeof window !== "undefined" && window.innerWidth < 768) {
+                          if (
+                            typeof window !== "undefined" &&
+                            window.innerWidth < 768
+                          ) {
                             setSidebarOpen(false);
                           }
                         }
                       )
                     }
-                    className={getModuleSidebarItemClass(isActive, sidebarOpen)}
+                    className={getModuleSidebarItemClass(sidebarOpen, isActive)}
+                    aria-label={label}
                   >
-                    <Icon
+                    <div className="size-[42px] shrink-0 flex items-center justify-center">
+                      <NavIcon
+                        weight="duotone"
+                        className={cn(
+                          "size-5 shrink-0 transition-colors duration-150",
+                          isActive
+                            ? "text-white"
+                            : "text-slate-500 dark:text-slate-400 group-hover:text-foreground"
+                        )}
+                      />
+                    </div>
+                    <span
                       className={cn(
-                        "size-[18px] shrink-0",
-                        isActive ? "text-primary" : "text-muted-foreground"
+                        "inline-block text-sm whitespace-nowrap truncate overflow-hidden transition-[max-width,opacity,padding] duration-150 ease-out select-none",
+                        isActive
+                          ? "font-semibold text-white"
+                          : "font-medium text-foreground/75 group-hover:text-foreground",
+                        sidebarOpen
+                          ? "opacity-100 max-w-[170px] pe-3 ps-1"
+                          : "opacity-0 max-w-0 pe-0 ps-0 pointer-events-none"
                       )}
-                      weight={isActive ? "duotone" : "regular"}
-                    />
-                    {sidebarOpen && (
-                      <span className="truncate text-sm font-medium">
-                        {label}
-                      </span>
-                    )}
+                    >
+                      {label}
+                    </span>
                   </Link>
                 );
 
-                if (sidebarOpen) {
-                  return <div key={item.id}>{linkContent}</div>;
+                if (!sidebarOpen) {
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>{buttonElement}</TooltipTrigger>
+                      <TooltipContent
+                        side={isFa ? "left" : "right"}
+                        className="text-xs font-medium"
+                      >
+                        {label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
                 }
 
-                return (
-                  <Tooltip key={item.id} delayDuration={100}>
-                    <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
-                    <TooltipContent side={isFa ? "left" : "right"}>
-                      {label}
-                    </TooltipContent>
-                  </Tooltip>
-                );
+                return buttonElement;
               })}
             </ModuleSidebarNav>
           </TooltipProvider>
