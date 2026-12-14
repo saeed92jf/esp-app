@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import {
   EnvelopeSimple,
@@ -59,12 +59,44 @@ export function NewQuotationView() {
     MOCK_MARKETING_EMAILS[0]?.id ?? ""
   );
   const [selectedAttachmentId, setSelectedAttachmentId] = useState<string | null>(null);
+  const READ_STORAGE_KEY = "esp-tenders-read-email-ids";
   const [readIds, setReadIds] = useState<Set<string>>(
     () =>
       new Set(
         MOCK_MARKETING_EMAILS.filter((e) => !e.unread).map((e) => e.id)
       )
   );
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(READ_STORAGE_KEY);
+      if (!raw) return;
+      const saved: unknown = JSON.parse(raw);
+      if (Array.isArray(saved)) {
+        setReadIds((prev) => {
+          const next = new Set(prev);
+          for (const id of saved) {
+            if (typeof id === "string") next.add(id);
+          }
+          return next;
+        });
+      }
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, []);
+  const markAsRead = (id: string) => {
+    setReadIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      try {
+        localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(Array.from(next)));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
   const isEmailUnread = (email: MarketingEmail) => !readIds.has(email.id);
   const unreadCount = MOCK_MARKETING_EMAILS.filter(isEmailUnread).length;
 
@@ -243,12 +275,7 @@ export function NewQuotationView() {
                             onClick={() => {
                               setSelectedEmailId(email.id);
                               setSelectedAttachmentId(null);
-                              setReadIds((prev) => {
-                                if (prev.has(email.id)) return prev;
-                                const next = new Set(prev);
-                                next.add(email.id);
-                                return next;
-                              });
+                              markAsRead(email.id);
                             }}
                             className={cn(
                               "cursor-pointer transition-colors hover:bg-muted/40",
