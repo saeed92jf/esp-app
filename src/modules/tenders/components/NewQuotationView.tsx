@@ -18,6 +18,8 @@ import {
   FileCode,
   X,
   CheckCircle,
+  Folder,
+  ListBullets,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
 import { AiReviewProcessingDialog } from "./AiReviewProcessingDialog";
@@ -151,9 +161,43 @@ export function NewQuotationView() {
   const [manualLetterText, setManualLetterText] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const filesInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
+
+  const uploadStats = useMemo(() => {
+    const folders = new Set<string>();
+    const extCounts = new Map<string, number>();
+
+    for (const file of selectedFiles) {
+      const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+      const parts = rel.split("/").filter(Boolean);
+      // Add every parent directory prefix (supports nested folders)
+      if (parts.length > 1) {
+        let accum = "";
+        for (let i = 0; i < parts.length - 1; i++) {
+          accum = accum ? `${accum}/${parts[i]}` : parts[i];
+          folders.add(accum);
+        }
+      }
+      const dotIdx = file.name.lastIndexOf(".");
+      const ext =
+        dotIdx > 0 && dotIdx < file.name.length - 1
+          ? file.name.slice(dotIdx).toLowerCase()
+          : isFa
+            ? "بدون پسوند"
+            : "(No Ext)";
+      extCounts.set(ext, (extCounts.get(ext) ?? 0) + 1);
+    }
+
+    const breakdown = Array.from(extCounts.entries()).sort((a, b) => b[1] - a[1]);
+    return {
+      fileCount: selectedFiles.length,
+      folderCount: folders.size,
+      breakdown,
+    };
+  }, [selectedFiles, isFa]);
 
   const filteredEmails = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -772,7 +816,35 @@ export function NewQuotationView() {
                 </div>
 
                 {selectedFiles.length > 0 && (
-                  <div className="rounded-lg border border-border divide-y divide-border max-h-48 overflow-y-auto">
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                          <Paperclip className="size-3.5 text-primary" />
+                          {isFa
+                            ? `${uploadStats.fileCount} فایل`
+                            : `${uploadStats.fileCount} Files`}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                          <Folder className="size-3.5 text-primary" weight="duotone" />
+                          {isFa
+                            ? `${uploadStats.folderCount} فولدر`
+                            : `${uploadStats.folderCount} Folders`}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 gap-1.5 text-xs"
+                        onClick={() => setDetailsDialogOpen(true)}
+                      >
+                        <ListBullets className="size-3.5" />
+                        {isFa ? "جزئیات" : "Details"}
+                      </Button>
+                    </div>
+
+                    <div className="rounded-lg border border-border divide-y divide-border max-h-48 overflow-y-auto">
                     {selectedFiles.map((file, idx) => (
                       <div
                         key={`${file.name}-${idx}`}
@@ -801,6 +873,7 @@ export function NewQuotationView() {
                       </div>
                     ))}
                   </div>
+                  </>
                 )}
               </div>
 
@@ -834,6 +907,49 @@ export function NewQuotationView() {
         title={aiDialogTitle}
         fileCount={aiDialogFileCount}
       />
+
+      <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
+        <DialogContent className="sm:max-w-md p-0 overflow-hidden gap-0">
+          <DialogHeader className="px-5 pt-5 pb-3 border-b border-border/50">
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <ListBullets className="size-5 text-primary" />
+              <span>{isFa ? "جزئیات فایل‌ها بر اساس پسوند" : "File Breakdown by Extension"}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {isFa
+                ? `مجموع: ${uploadStats.fileCount} فایل در ${uploadStats.folderCount} فولدر`
+                : `Total: ${uploadStats.fileCount} files across ${uploadStats.folderCount} folders`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="px-5 py-4 max-h-72 overflow-y-auto">
+            <div className="rounded-lg border border-border divide-y divide-border">
+              {uploadStats.breakdown.map(([ext, count]) => (
+                <div
+                  key={ext}
+                  className="px-3 py-2 flex items-center justify-between text-xs"
+                >
+                  <span className="font-mono font-semibold text-foreground uppercase" dir="ltr">
+                    {ext}
+                  </span>
+                  <Badge variant="secondary" className="font-mono text-[11px] px-2 py-0.5">
+                    {count}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          </div>
+          <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDetailsDialogOpen(false)}
+            >
+              {isFa ? "بستن" : "Close"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
