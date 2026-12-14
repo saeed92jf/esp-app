@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence, type Variants } from "motion/react";
-import { BookOpenText as BookA, Database, Headphones, Lightbulb, SignIn as LogIn, UserPlus } from "@phosphor-icons/react";
+import { BookOpenText as BookA, Headphones, Lightbulb, SignIn as LogIn, UserPlus } from "@phosphor-icons/react";
 import {
   Bank,
   BookOpenText,
@@ -25,9 +25,7 @@ import { DidYouKnowSection } from "@/modules/home/components/did-you-know-sectio
 import { SupportSection } from "@/modules/home/components/support-section";
 import { MultiButton, MultiButtonGroup } from "@/components/ui/multi-button";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link, useRouter } from "@/i18n/navigation";
-import { SearchDbManagerDialog } from "@/modules/search/components/SearchDbManagerDialog";
 import { syncNavigationModulesToDb } from "@/modules/search/services/search.service";
 
 const fadeUp: Variants = {
@@ -82,9 +80,7 @@ export function HomeClient() {
   }, []);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isSearchDbOpen, setIsSearchDbOpen] = useState(false);
   const [isQuickAccessEditing, setIsQuickAccessEditing] = useState(false);
-  const isAdminUser = user?.role === "admin" || user?.role === "superadmin";
 
   useEffect(() => {
     syncNavigationModulesToDb();
@@ -191,39 +187,13 @@ export function HomeClient() {
                         placeholder={t("hero.searchPlaceholder")}
                         onOpenChange={setIsSearchOpen}
                         showAiModeButton={false}
-                        endAdornment={
-                          isAdminUser ? (
-                            <TooltipProvider delayDuration={150}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setIsSearchDbOpen(true);
-                                    }}
-                                    aria-label={isRtl ? "دیتابیس سرچ" : "Search DB"}
-                                    className="size-8.5 sm:size-9 rounded-full shrink-0 bg-gradient-to-br from-primary/15 via-sky-500/10 to-indigo-500/15 hover:from-primary/25 hover:via-sky-500/20 hover:to-indigo-500/25 dark:from-primary/25 dark:via-sky-400/15 dark:to-indigo-400/25 dark:hover:from-primary/35 dark:hover:via-sky-400/25 dark:hover:to-indigo-400/35 text-primary border border-primary/20 hover:border-primary/40 dark:border-primary/30 dark:hover:border-primary/50 shadow-xs hover:shadow-sm transition-all duration-150 active:scale-95 cursor-pointer"
-                                  >
-                                    <Database className="size-4 sm:size-[17px] stroke-[2]" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom" className="text-xs font-medium">
-                                  {isRtl ? "دیتابیس سرچ" : "Search DB"}
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          ) : undefined
-                        }
                       />
                     </motion.div>
 
                     {/* 5 Fixed Centered Executive Cards under Search (Distinct from Quick Access) */}
                     <motion.div
                       variants={fadeUp}
-                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5 w-full max-w-[820px] mx-auto mt-5 sm:mt-6"
+                      className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-3.5 w-full max-w-[820px] mx-auto mt-8 sm:mt-10"
                     >
                       {[
                         {
@@ -277,14 +247,29 @@ export function HomeClient() {
                           <Link
                             key={card.id}
                             href={card.href}
-                            className="relative flex flex-col items-center justify-center text-center gap-2 rounded-2xl border border-border/65 bg-card/85 dark:bg-card/70 hover:bg-accent/80 dark:hover:bg-accent/60 backdrop-blur-md px-3.5 py-4 transition-colors duration-150 overflow-hidden active:scale-[0.98] last:col-span-2 sm:last:col-span-1"
+                            onPointerEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              e.currentTarget.style.setProperty("--ink-x", `${e.clientX - rect.left}px`);
+                              e.currentTarget.style.setProperty("--ink-y", `${e.clientY - rect.top}px`);
+                            }}
+                            onPointerLeave={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              e.currentTarget.style.setProperty("--ink-x", `${e.clientX - rect.left}px`);
+                              e.currentTarget.style.setProperty("--ink-y", `${e.clientY - rect.top}px`);
+                            }}
+                            className="group relative flex flex-col items-center justify-center text-center gap-2 rounded-2xl border border-border/65 bg-card/85 dark:bg-card/70 backdrop-blur-md px-3.5 py-4 overflow-hidden active:scale-[0.98] transition-transform duration-150 transform-gpu last:col-span-2 sm:last:col-span-1"
                           >
+                            <span
+                              aria-hidden="true"
+                              style={{ left: "var(--ink-x, 50%)", top: "var(--ink-y, 50%)" }}
+                              className="pointer-events-none absolute w-[240%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/80 dark:bg-accent/60 scale-0 group-hover:scale-100 transition-transform duration-300 ease-out will-change-transform transform-gpu"
+                            />
                             <CardIcon
-                              className="size-7 sm:size-8 shrink-0 text-slate-500 dark:text-slate-400"
+                              className="relative z-10 size-7 sm:size-8 shrink-0 text-slate-500 dark:text-slate-400"
                               weight="duotone"
                             />
-                            <div className="min-w-0 w-full space-y-0.5">
-                              <div className="text-[13px] sm:text-sm font-medium tracking-tight text-foreground truncate">
+                            <div className="relative z-10 min-w-0 w-full space-y-0.5">
+                              <div className="text-[13px] sm:text-sm font-normal tracking-tight text-foreground truncate">
                                 {isRtl ? card.titleFa : card.titleEn}
                               </div>
                               <div className="text-[11px] font-normal text-muted-foreground truncate">
@@ -296,13 +281,6 @@ export function HomeClient() {
                       })}
                     </motion.div>
                   </div>
-
-                  {isAdminUser && (
-                    <SearchDbManagerDialog
-                      open={isSearchDbOpen}
-                      onOpenChange={setIsSearchDbOpen}
-                    />
-                  )}
 
                   {/* Quick Access Shortcuts - Spaced harmoniously relative to search and tags */}
                   <motion.div variants={fadeUp} className="mt-6 sm:mt-7 w-full">

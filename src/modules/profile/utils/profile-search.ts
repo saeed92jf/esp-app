@@ -1,6 +1,7 @@
 import React from "react";
 import { User, Camera, Fingerprint, CalendarBlank as Calendar, Heart, Users, Phone, Envelope as Mail, MapPin, Buildings as Building2, Briefcase, CreditCard, Factory, FileText, PhoneCall, Graph as Network, Star, Shield, ShieldWarning as ShieldAlert, GraduationCap, Palette, Sun, Translate as Languages, Clock, Key as KeyRound } from "@phosphor-icons/react/dist/ssr";
 import { UserProfile } from "../types/profile";
+import { detectKeyboardLayoutMistake, normalizeSearchText as coreNormalizeSearchText } from "@/core/search";
 
 export interface ProfileSearchItem {
   id: string;
@@ -31,22 +32,7 @@ export interface ProfileSearchResult extends ProfileSearchItem {
  * - Lowercases Latin characters
  */
 export function normalizeSearchText(text?: string | null): string {
-  if (!text) return "";
-  return text
-    .toString()
-    .toLowerCase()
-    .replace(/[\u200B-\u200D\uFEFF]/g, " ")
-    .replace(/[ي]/g, "ی")
-    .replace(/[ك]/g, "ک")
-    .replace(/[آأإٱ]/g, "ا")
-    .replace(/[ة]/g, "ه")
-    .replace(/[ؤ]/g, "و")
-    .replace(/[ئ]/g, "ی")
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[-_.,/:;\\()«»"'[\]]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return coreNormalizeSearchText(text);
 }
 
 export const PROFILE_SEARCH_INDEX: ProfileSearchItem[] = [
@@ -707,8 +693,24 @@ export function searchProfileItems(
   formData: UserProfile | null,
   user?: any
 ): ProfileSearchResult[] {
-  const query = normalizeSearchText(rawQuery);
+  let query = normalizeSearchText(rawQuery);
   if (!query) return [];
+  const kb = detectKeyboardLayoutMistake(rawQuery);
+  if (kb.changed && kb.confidence >= 0.6 && kb.converted) {
+    // Allow matching either original or keyboard-converted query
+    const directHits = searchProfileItemsCore(query, locale, formData, user);
+    if (directHits.length > 0) return directHits;
+    return searchProfileItemsCore(normalizeSearchText(kb.converted), locale, formData, user);
+  }
+  return searchProfileItemsCore(query, locale, formData, user);
+}
+
+function searchProfileItemsCore(
+  query: string,
+  locale: string,
+  formData: UserProfile | null,
+  user?: any
+): ProfileSearchResult[] {
 
   const queryWords = query.split(" ").filter(Boolean);
   const results: ProfileSearchResult[] = [];

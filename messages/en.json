@@ -144,14 +144,14 @@
       "forms": "ESP Forms",
       "esp forms": "ESP Forms",
       "espForms": "ESP Forms",
-      "espBank": "ESP BANK",
+      "espBank": "ESP Bank",
       "espBankHome": "ESP Bank Home",
-      "espProduct": "ESP PRODUCT",
-      "espEquipment": "ESP EQUIPMENT",
-      "espCustomer": "ESP CUSTOMER",
-      "espPersonnel": "ESP PERSONNEL",
-      "espCooperative": "ESP COOPERATIVE",
-      "espForm": "ESP FORM"
+      "espProduct": "ESP Product",
+      "espEquipment": "ESP Equipment",
+      "espCustomer": "ESP Customer",
+      "espPersonnel": "ESP Personnel",
+      "espCooperative": "ESP Cooperative",
+      "espForm": "ESP Form"
     }
   },
   "Home": {
@@ -197,7 +197,7 @@
       "done": "Done",
       "delete": "Delete",
       "editCards": "Edit Cards",
-      "expand": "Expand"
+      "expand": "Customize Shortcuts"
     },
     "didYouKnow": {
       "eyebrow": "Engineering & Industrial Insights",
@@ -611,6 +611,7 @@
     "categories": {
       "core": "Core & Portal",
       "engineering": "ESP Engineering",
+      "Operations": "Operations",
       "projectManagement": "ESP Projects",
       "knowledge": "ESP Media",
       "community": "ESP Community",
@@ -663,8 +664,11 @@
   },
   "Menu": {
     "title": "Menu",
-    "popular": "Your favorites",
-    "appsEditHint": "Drag apps and drop them into Popular",
+    "popular": "Your Favorites",
+    "appsEditHint": "Grab an icon and drag it around! ✨",
+    "appsDropToAdd": "Nice! Drop it now to add to Favorites",
+    "appsDropToReplace": "Full! Drop on an icon to replace it",
+    "appsDropToRemove": "Drop it now to remove from Favorites",
     "done": "Done",
     "subtitle": "All item in one menu",
     "open": "open",
@@ -682,6 +686,7 @@
     "sections": {
       "main": "Main",
       "engineering": "ESP Engineering",
+      "Operations": "Operations",
       "projectManagement": "ESP Projects",
       "knowledge": "ESP Media",
       "community": "ESP Community",
@@ -747,7 +752,7 @@
       "customers": "ESP Customers",
       "clients": "ESP Clients",
       "holdings": "ESP Holdings",
-      "licensors": "ESP Licensors",
+      "licensors": "Licensors",
       "plants": "Industrial Plants",
       "newQuotation": "New Quotation",
       "espQuotation": "ESP Quotation",
@@ -760,14 +765,14 @@
       "assets": "ESP Asset",
       "warehouse": "ESP Warehouse",
       "espForms": "ESP Forms",
-      "espBank": "ESP BANK",
+      "espBank": "ESP Bank",
       "espBankHome": "ESP Bank Home",
-      "espProduct": "ESP PRODUCT",
-      "espEquipment": "ESP EQUIPMENT",
-      "espCustomer": "ESP CUSTOMER",
-      "espPersonnel": "ESP PERSONNEL",
-      "espCooperative": "ESP COOPERATIVE",
-      "espForm": "ESP FORM"
+      "espProduct": "ESP Product",
+      "espEquipment": "ESP Equipment",
+      "espCustomer": "ESP Customer",
+      "espPersonnel": "ESP Personnel",
+      "espCooperative": "ESP Cooperative",
+      "espForm": "ESP Form"
     },
     "descriptions": {
       "dashboard": "A clear overview of your key metrics and activity.",
@@ -782,6 +787,7 @@
       "clients": "Directory of industrial clients, petrochemical complexes, and refineries.",
       "holdings": "Industrial holdings, parent groups, and subsidiary companies.",
       "licensors": "Process technology licensors and engineering know-how partners.",
+      "plants": "Directory of industrial and petrochemical plants, units, and licensed technologies.",
       "phonebook": "Direct contacts, managers, and organizational phonebook.",
       "projects": "Define, organize, and track your recent engineering projects.",
       "espExperience": "Complete repository of all company projects, technical specs, and reference documents.",

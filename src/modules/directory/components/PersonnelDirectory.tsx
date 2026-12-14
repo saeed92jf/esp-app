@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppHeader } from "@/components/layout/app-header";
+import { smartMatchesStrings } from "@/core/search";
 import {
   ModuleContentSkeleton,
   useModuleRouteTransition,
 } from "@/components/layout/module-sidebar-toggle";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PersonnelCard } from "./PersonnelCard";
@@ -47,13 +49,21 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
   const t = useTranslations("Directory");
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") || "";
   useOrganizationStructure();
 
   const isSettingsRoute = pathname.endsWith("/directory/settings") || pathname.endsWith("/settings");
 
   const [personnel, setPersonnel] = useState<PersonnelItem[]>(() => cachedPersonnelDirectory || []);
   const [loading, setLoading] = useState(() => !cachedPersonnelDirectory);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+
+  useEffect(() => {
+    if (urlQuery) {
+      setSearchQuery(urlQuery);
+    }
+  }, [urlQuery]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("active");
   const [selectedDept, setSelectedDept] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
@@ -170,36 +180,25 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
         }
       }
 
-      // 2. Bilingual search query (matches both FA and EN values regardless of active locale)
+      // 2. Bilingual smart search query (normalization, digits, keyboard layout, fuzzy)
       if (q) {
-        const matchName =
-          person.fullNameFa?.toLowerCase().includes(q) ||
-          person.fullNameEn?.toLowerCase().includes(q) ||
-          getSingleLocalizedName(person, "fa").toLowerCase().includes(q) ||
-          getSingleLocalizedName(person, "en").toLowerCase().includes(q);
-        const matchExt = person.contact.extension?.includes(q);
-        const matchCode = person.personnelCode ? String(person.personnelCode).toLowerCase().includes(q) : false;
-        const matchEmail = person.email?.toLowerCase().includes(q);
-        const matchTitle =
-          person.jobTitleFa?.toLowerCase().includes(q) ||
-          person.jobTitleEn?.toLowerCase().includes(q) ||
-          getLocalizedJobTitle(person, "fa").toLowerCase().includes(q) ||
-          getLocalizedJobTitle(person, "en").toLowerCase().includes(q);
-        const matchDept =
-          person.department?.toLowerCase().includes(q) ||
-          getDirectoryDepartmentLabel(person.department, "fa").toLowerCase().includes(q) ||
-          getDirectoryDepartmentLabel(person.department, "en").toLowerCase().includes(q);
-
-        if (
-          !matchName &&
-          !matchExt &&
-          !matchCode &&
-          !matchEmail &&
-          !matchTitle &&
-          !matchDept
-        ) {
-          return false;
-        }
+        const matched = smartMatchesStrings(q, [
+          person.fullNameFa,
+          person.fullNameEn,
+          getSingleLocalizedName(person, "fa"),
+          getSingleLocalizedName(person, "en"),
+          person.contact.extension,
+          person.personnelCode ? String(person.personnelCode) : null,
+          person.email,
+          person.jobTitleFa,
+          person.jobTitleEn,
+          getLocalizedJobTitle(person, "fa"),
+          getLocalizedJobTitle(person, "en"),
+          person.department,
+          getDirectoryDepartmentLabel(person.department, "fa"),
+          getDirectoryDepartmentLabel(person.department, "en"),
+        ]);
+        if (!matched) return false;
       }
 
       return true;
@@ -541,13 +540,31 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
                   </div>
                 ) : viewMode === "grid" ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
-                    {filteredPersonnel.map((person) => (
-                      <PersonnelCard
+                    {filteredPersonnel.map((person, idx) => (
+                      <div
                         key={person.id}
-                        person={person}
-                        allUsersLookup={allUsersLookup}
-                        onOpenDetails={handleOpenDetails}
-                      />
+                        data-person-id={person.id}
+                        ref={
+                          urlQuery && idx === 0
+                            ? (el) => {
+                                if (el) {
+                                  requestAnimationFrame(() =>
+                                    el.scrollIntoView({ behavior: "smooth", block: "center" })
+                                  );
+                                }
+                              }
+                            : undefined
+                        }
+                        className={cn(
+                          urlQuery && idx === 0 && "rounded-2xl ring-2 ring-primary/50 ring-offset-2"
+                        )}
+                      >
+                        <PersonnelCard
+                          person={person}
+                          allUsersLookup={allUsersLookup}
+                          onOpenDetails={handleOpenDetails}
+                        />
+                      </div>
                     ))}
                   </div>
                 ) : (

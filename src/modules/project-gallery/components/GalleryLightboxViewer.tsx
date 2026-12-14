@@ -12,7 +12,23 @@ import Captions from "yet-another-react-lightbox/plugins/captions";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import "yet-another-react-lightbox/plugins/captions.css";
-import { DownloadSimple as Download, PencilSimple as Pencil, Trash as Trash2 } from "@phosphor-icons/react";
+import "./GalleryLightboxViewer.css";
+import {
+  ArrowsInSimple,
+  ArrowsOutSimple,
+  CaretLeft,
+  CaretRight,
+  ClosedCaptioning,
+  DownloadSimple as Download,
+  FilmStrip,
+  MagnifyingGlassMinus,
+  MagnifyingGlassPlus,
+  Pause,
+  PencilSimple as Pencil,
+  Play,
+  Trash as Trash2,
+  X,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { toast } from "sonner";
@@ -64,6 +80,7 @@ export function GalleryLightboxViewer({
 
   return (
     <Lightbox
+      className="esp-gallery-lightbox"
       open={activeIndex >= 0}
       close={onClose}
       index={activeIndex}
@@ -73,7 +90,33 @@ export function GalleryLightboxViewer({
       }}
       plugins={[Fullscreen, Zoom, Thumbnails, Slideshow, Captions]}
       zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
+      thumbnails={{
+        position: "bottom",
+        width: 84,
+        height: 58,
+        border: 2,
+        borderRadius: 12,
+        padding: 2,
+        gap: 10,
+        vignette: true,
+        showToggle: true,
+      }}
       captions={{ showToggle: true, descriptionTextAlign: isRtl ? "end" : "start" }}
+      render={{
+        iconPrev: () => <CaretLeft className="size-5" weight="bold" />,
+        iconNext: () => <CaretRight className="size-5" weight="bold" />,
+        iconClose: () => <X className="size-4.5" weight="bold" />,
+        iconZoomIn: () => <MagnifyingGlassPlus className="size-4.5" />,
+        iconZoomOut: () => <MagnifyingGlassMinus className="size-4.5" />,
+        iconEnterFullscreen: () => <ArrowsOutSimple className="size-4.5" />,
+        iconExitFullscreen: () => <ArrowsInSimple className="size-4.5" />,
+        iconSlideshowPlay: () => <Play className="size-4.5" weight="fill" />,
+        iconSlideshowPause: () => <Pause className="size-4.5" weight="fill" />,
+        iconThumbnailsVisible: () => <FilmStrip className="size-4.5" weight="fill" />,
+        iconThumbnailsHidden: () => <FilmStrip className="size-4.5" />,
+        iconCaptionsVisible: () => <ClosedCaptioning className="size-4.5" weight="fill" />,
+        iconCaptionsHidden: () => <ClosedCaptioning className="size-4.5" />,
+      }}
       toolbar={{
         buttons: [
           ...(activePhoto
@@ -82,16 +125,16 @@ export function GalleryLightboxViewer({
                   key="download-photo"
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon"
                   onClick={() =>
                     projectGalleryService.downloadOriginalPhoto(activePhoto).catch((err: unknown) => {
                       toast.error(err instanceof Error ? err.message : t("actions.downloadError"));
                     })
                   }
-                  className="yarl__button text-white/90 hover:text-emerald-300"
+                  className="yarl__button hover:!text-emerald-300"
                   title={t("actions.download")}
                 >
-                  <Download className="size-4" />
+                  <Download className="size-4.5" />
                 </Button>,
               ]
             : []),
@@ -101,12 +144,12 @@ export function GalleryLightboxViewer({
                   key="edit-photo"
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon"
                   onClick={() => onEditPhoto(activePhoto)}
-                  className="yarl__button text-white/90 hover:text-white"
+                  className="yarl__button"
                   title={t("actions.edit")}
                 >
-                  <Pencil className="size-4" />
+                  <Pencil className="size-4.5" />
                 </Button>,
               ]
             : []),
@@ -116,12 +159,12 @@ export function GalleryLightboxViewer({
                   key="delete-photo"
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon"
                   onClick={() => onDeletePhoto(activePhoto)}
-                  className="yarl__button text-white/90 hover:text-red-400"
+                  className="yarl__button hover:!text-red-400"
                   title={t("actions.delete")}
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 className="size-4.5" />
                 </Button>,
               ]
             : []),
@@ -129,6 +172,7 @@ export function GalleryLightboxViewer({
           "fullscreen",
           "zoom",
           "thumbnails",
+          "captions",
           "close",
         ],
       }}

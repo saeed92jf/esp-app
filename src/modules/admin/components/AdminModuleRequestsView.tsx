@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Key as KeyRound, Check, X, Clock, ArrowClockwise as RotateCw, MagnifyingGlass as Search, CheckCircle as CheckCircle2, XCircle, WarningCircle as AlertCircle, ShieldCheck, Stack as Layers, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api } from "@/services";
+import { smartMatchesStrings } from "@/core/search";
 import { ModuleAccessRequest, User } from "../types/admin.types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -153,11 +154,12 @@ export function AdminModuleRequestsView({
         return false;
       }
       if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        const matchName = r.userName?.toLowerCase().includes(q);
-        const matchEmail = r.userEmail?.toLowerCase().includes(q);
-        const matchMod = r.moduleName?.toLowerCase().includes(q) || r.moduleId?.toLowerCase().includes(q);
-        return matchName || matchEmail || matchMod;
+        return smartMatchesStrings(searchQuery.trim(), [
+          r.userName,
+          r.userEmail,
+          r.moduleName,
+          r.moduleId,
+        ]);
       }
       return true;
     });

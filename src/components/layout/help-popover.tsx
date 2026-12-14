@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
+import { HoverIcon } from "@/components/ui/interactions";
 import {
   segmentedAccordionMotion,
   getSegmentedAccordionHeaderClass,
@@ -78,7 +79,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                 className={cn(
                   "hidden sm:inline-flex",
                   triggerClassName || HEADER_ICON_BUTTON_CLASS,
-                  open && "!text-blue-600 dark:!text-blue-400"
+                  open && "!text-blue-600 dark:!text-blue-400 !bg-blue-600/10 dark:!bg-blue-400/15 hover:!text-blue-600 dark:hover:!text-blue-400"
                 )}
               >
                 <HelpCircle weight="duotone" className={cn(iconClassName || HEADER_ICON_CLASS, open && "!text-blue-600 dark:!text-blue-400")} />
@@ -123,7 +124,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                     : "opacity-0 scale-90 translate-y-2 pointer-events-none"
                 )}
               >
-                <HelpCircle weight="bold" className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
+                <HelpCircle weight="fill" className="size-4.5 sm:size-5 text-blue-600 dark:text-blue-400" />
               </div>
               <span 
                 className={cn(
@@ -173,7 +174,7 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
               >
                 <div className="relative z-10 flex items-center gap-3.5 flex-1 min-w-0 max-w-full overflow-hidden">
                   <div className="flex items-center justify-center size-12 sm:size-14 shrink-0 select-none">
-                    <span className="text-5xl sm:text-6xl font-black text-blue-600 dark:text-blue-400 mb-1 leading-none">?</span>
+                    <HelpCircle weight="fill" className="size-10 sm:size-11 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div className="flex flex-col items-start gap-0.5 flex-1 w-0 min-w-0 max-w-full overflow-hidden">
                     <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate w-full max-w-full min-w-0 text-start">{t("title")}</h3>
@@ -206,9 +207,9 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
                             isLast ? "rounded-b-[32px]" : "rounded-b-[6px]"
                           )}
                         >
-                          <div className="relative z-10 shrink-0 flex items-center justify-center size-5 text-muted-foreground group-hover:text-foreground transition-colors">
+                          <HoverIcon intensity="subtle" variant="scale" className="relative z-10 size-5 text-muted-foreground group-hover:text-foreground transition-colors">
                             <Icon className="size-4.5" />
-                          </div>
+                          </HoverIcon>
                           <span className="relative z-10 text-sm font-medium text-foreground/90 group-hover:text-foreground transition-colors flex-1 min-w-0 max-w-full truncate text-start">
                             {item.title}
                           </span>

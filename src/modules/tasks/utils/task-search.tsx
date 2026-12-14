@@ -3,6 +3,7 @@
 
 import React, { useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { normalizeSearchText, smartMatchesStrings } from "@/core/search";
 
 /**
  * Escapes special regex characters in a string
@@ -23,17 +24,7 @@ function escapeRegExp(str: string): string {
  * - Normalizes Zero-Width Non-Joiner (ZWNJ \u200C / \u200D) into spaces
  */
 export function normalizeSearchTerm(text?: string | null): string {
-  if (!text) return "";
-  return text
-    .toLowerCase()
-    .replace(/[\u200C\u200D]/g, " ")
-    .replace(/[ي]/g, "ی")
-    .replace(/[ك]/g, "ک")
-    .replace(/[آأإ]/g, "ا")
-    .replace(/[ة]/g, "ه")
-    .replace(/[\u064B-\u065F]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalizeSearchText(text);
 }
 
 /**
@@ -109,9 +100,16 @@ export function matchesSmartSearch(
     .map(normalizeSearchTerm);
 
   // Every token must match in at least one of the fields
-  return queryTokens.every((token) =>
-    normalizedFields.some((field) => field.includes(token))
-  );
+  if (
+    queryTokens.every((token) =>
+      normalizedFields.some((field) => field.includes(token))
+    )
+  ) {
+    return true;
+  }
+
+  // Fallback to centralized Smart Search (keyboard layout, synonyms, fuzzy)
+  return smartMatchesStrings(query, fields, { enableFuzzy: true });
 }
 
 interface HighlightMatchProps {

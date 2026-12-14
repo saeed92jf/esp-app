@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { SlidersHorizontal, CaretDown as ChevronDown, Database, ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react";
+import { SlidersHorizontal, CaretDown as ChevronDown, CaretLeft, CaretRight, ArrowCounterClockwise as RotateCcw, SquaresFour, User, Buildings, Kanban, ListChecks, Factory, Barcode, Images } from "@phosphor-icons/react";
 import { Logo } from "@/components/brand/logo";
 import { GoogleSearchBox } from "@/components/features/search/GoogleSearchBox";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -16,18 +16,22 @@ import { AppsPopover } from "@/components/layout/apps-popover";
 import { DashboardAvatar } from "@/modules/dashboard/components/dashboard-avatar";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { HEADER_ICON_BUTTON_CLASS, HEADER_ICON_CLASS } from "@/lib/constants";
 import { HighlightMatch } from "@/components/ui/highlight-match";
 import { cn } from "@/lib/utils";
 import { SearchEmptyState } from "./search-empty-state";
 import { Footer } from "@/components/layout/footer";
 import { SideMenu } from "@/components/layout/side-menu";
-import { SearchKnowledgeCard } from "./SearchKnowledgeCard";
-import { SearchDbManagerDialog } from "./SearchDbManagerDialog";
 import { ALL_AUTO_MODULE_DOCS } from "@/lib/navigation-search";
 import { useUniversalSearch } from "../hooks/use-universal-search";
 import type { SearchCategory, SearchItem } from "../types/search.types";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
+import { NAVIGATION, resolveNavIconGradient, type NavColor } from "@/config/navigation";
+import { AppIcon } from "@/components/ui/app-icon";
+import { IconGradients } from "@/components/ui/icon-gradients";
+import { withMediaAuth } from "@/modules/project-gallery/services/gallery.service";
+import { getDirectoryValidEmail } from "@/modules/directory/utils";
 
 const START_OFFSET_CLASS = "sm:w-[220px] md:w-[240px] shrink-0";
 
@@ -50,14 +54,10 @@ export function SearchResultsClient() {
     setCategory,
     response,
     isSearching,
-    refresh,
   } = useUniversalSearch({
     initialQuery: urlQuery,
     initialCategory: urlCategory,
   });
-
-  const [isSearchDbOpen, setIsSearchDbOpen] = useState(false);
-  const isAdminUser = user?.role === "admin" || user?.role === "superadmin";
 
   const [, startTransition] = useTransition();
 
@@ -87,16 +87,6 @@ export function SearchResultsClient() {
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
       if (cat !== "all") params.set("category", cat);
-      router.push(`/search?${params.toString()}`);
-    });
-  };
-
-  const handleRelatedClick = (term: string) => {
-    setQuery(term);
-    startTransition(() => {
-      const params = new URLSearchParams();
-      params.set("q", term);
-      if (category !== "all") params.set("category", category);
       router.push(`/search?${params.toString()}`);
     });
   };
@@ -210,34 +200,16 @@ export function SearchResultsClient() {
     return displayedResults.slice(0, visibleCount);
   }, [displayedResults, visibleCount]);
 
-  // Google-Style Knowledge / Entity Card for "all" category
-  const featuredEntity = useMemo(() => {
-    if (category !== "all" || displayedResults.length === 0 || !response.query.trim()) {
-      return null;
-    }
-
-    // 1. Prioritize any module match (per user instruction)
-    const matchingModule = displayedResults.find(
-      (item) => item.category === "modules" || item.id.startsWith("mod-")
-    );
-    if (matchingModule) return matchingModule;
-
-    // 2. Otherwise, check top result if it represents a distinct primary section
-    const top = displayedResults[0];
-    if (
-      top.category === "projects" ||
-      top.category === "tasks" ||
-      top.category === "customers" ||
-      top.category === "assets" ||
-      top.category === "coding" ||
-      top.category === "videos" ||
-      top.category === "dictionary"
-    ) {
-      return top;
-    }
-
-    return null;
-  }, [category, displayedResults, response.query]);
+  const categorizedCarouselRows = useMemo(() => {
+    const allVisual = displayedResults.filter((i) => i.category === "gallery");
+    const groups = {
+      modules: displayedResults.filter((i) => i.category === "modules").slice(0, 12),
+      personnel: displayedResults.filter((i) => i.category === "personnel").slice(0, 12),
+      visual: allVisual.slice(0, 6),
+      visualTotal: allVisual.length,
+    };
+    return groups;
+  }, [displayedResults]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors selection:bg-primary/20">
@@ -466,33 +438,7 @@ export function SearchResultsClient() {
                       />
                     </motion.div>
 
-                    {/* Section 3: Search DB Inside Search Settings (for Admins) */}
-                    {isAdminUser && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.24, delay: 0.19, ease: [0.16, 1, 0.3, 1] }}
-                        className="pt-2 border-t border-border/50"
-                      >
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setIsAdvancedMenuOpen(false);
-                            setIsSearchDbOpen(true);
-                          }}
-                          className="w-full justify-between h-9 rounded-xl px-3 text-xs font-medium border-border/70 bg-background/70 hover:bg-muted/70"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Database className="size-3.5 text-primary shrink-0" />
-                            <span>{isRtl ? "مدیریت دیتابیس سرچ (Search DB)" : "Manage Search DB"}</span>
-                          </span>
-                        </Button>
-                      </motion.div>
-                    )}
-
-                    {/* Section 4: Reset Filters */}
+                    {/* Section 3: Reset Filters */}
                     {(sortBy !== "most_relevant" || selectedModule !== "all") && (
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
@@ -554,59 +500,288 @@ export function SearchResultsClient() {
             </div>
 
           {/* ──────────────────────────────────────────────────────────── */}
+            {/* Google-Style Spell Correction ("Did you mean") Banner */}
+            {response.didYouMean &&
+              response.didYouMean.toLowerCase() !== response.query.trim().toLowerCase() && (
+                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2 text-xs">
+                  <span className="text-muted-foreground">
+                    {isRtl ? "نمایش نتایج برای" : "Showing results for"}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleSearchSubmit(response.didYouMean!)}
+                    className="h-6 px-2 text-xs font-semibold text-primary hover:bg-primary/15 rounded-lg"
+                  >
+                    {response.didYouMean}
+                  </Button>
+                  <span className="text-muted-foreground">
+                    {isRtl
+                      ? `(منظورتان این بود؟ جایگزین «${response.query}»)`
+                      : `(Did you mean this instead of "${response.query}"?)`}
+                  </span>
+                </div>
+              )}
+
+            {/* Keyboard Layout Correction Suggestion Banner */}
+            {!response.didYouMean &&
+              response.keyboardCorrection?.changed &&
+              response.keyboardCorrection.converted &&
+              response.keyboardCorrection.converted.toLowerCase() !== response.query.trim().toLowerCase() && (
+                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2 text-xs">
+                  <span className="text-muted-foreground">
+                    {isRtl ? "منظورتان این بود؟ (اصلاح چیدمان کیبورد):" : "Did you mean (keyboard-layout correction):"}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleSearchSubmit(response.keyboardCorrection!.converted)}
+                    className="h-6 px-2 text-xs font-semibold text-primary hover:bg-primary/15 rounded-lg"
+                  >
+                    {response.keyboardCorrection.converted}
+                  </Button>
+                </div>
+              )}
+
           {/* RESULTS LIST                                                 */}
           {/* ──────────────────────────────────────────────────────────── */}
           {displayedResults.length > 0 ? (
             <div className="space-y-5 w-full">
-              {/* Google-like Knowledge / Entity Card for "ALL" category */}
-              {featuredEntity && (
-                <SearchKnowledgeCard
-                  item={featuredEntity}
+              {/* Categorized Horizontal Carousels: Row 1 Modules (Quick-Card style), Row 2 Personnel (Avatar+Name+Email), Row 3+ Visual/Images */}
+              {(categorizedCarouselRows.modules.length > 0 ||
+                categorizedCarouselRows.personnel.length > 0 ||
+                categorizedCarouselRows.visual.length > 0) && (
+                <TooltipProvider delayDuration={200}>
+                  <IconGradients />
+                  <div className="space-y-4">
+                    {categorizedCarouselRows.modules.length > 0 && (
+                      <SearchCategoryCarousel
+                        title={isRtl ? "ماژول‌ها" : "Modules"}
+                        isRtl={isRtl}
+                      >
+                        {categorizedCarouselRows.modules.map((item) => {
+                          const cardTitle = isRtl ? item.title : item.titleEn || item.title;
+                          const matchedGroup = NAVIGATION.find(
+                            (g) =>
+                              g.href === item.href ||
+                              g.items.some((nav) => nav.href === item.href)
+                          );
+                          const matchedNav = matchedGroup?.items.find(
+                            (nav) => nav.href === item.href
+                          );
+                          const ModIcon = matchedNav?.icon || matchedGroup?.icon || SquaresFour;
+                          const modColor = (item.color ||
+                            matchedNav?.color ||
+                            matchedGroup?.color ||
+                            "sky") as NavColor;
+                          const gradientClass = resolveNavIconGradient(modColor);
+
+                          return (
+                            <Tooltip key={`mod-card-${item.id}`}>
+                              <TooltipTrigger asChild>
+                                <Link
+                                  href={item.href}
+                                  className="group shrink-0 snap-start flex flex-col items-center justify-start w-[108px] h-[112px] rounded-2xl border border-border/70 bg-card/90 hover:bg-accent/70 hover:border-primary/40 p-3 text-center transition-colors"
+                                >
+                                  <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+                                    <AppIcon
+                                      icon={ModIcon}
+                                      className={cn("size-6", gradientClass)}
+                                      aria-hidden="true"
+                                    />
+                                  </div>
+                                  <span className="mt-2.5 text-xs font-medium text-foreground/90 w-full truncate">
+                                    {cardTitle}
+                                  </span>
+                                </Link>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom">{cardTitle}</TooltipContent>
+                            </Tooltip>
+                          );
+                        })}
+                      </SearchCategoryCarousel>
+                    )}
+
+                    {categorizedCarouselRows.personnel.length > 0 && (
+                      <SearchCategoryCarousel
+                        title={isRtl ? "پرسنل" : "Personnel"}
+                        isRtl={isRtl}
+                      >
+                        {categorizedCarouselRows.personnel.map((item, idx) => {
+                          const cardTitle = isRtl ? item.title : item.titleEn || item.title;
+                          const validEmail = getDirectoryValidEmail(item.metadata?.email);
+                          const emailOrBadge =
+                            validEmail ||
+                            (isRtl ? item.badge : item.badgeEn || item.badge) ||
+                            (isRtl ? "بدون ایمیل" : "No Email");
+                          const avatarUrl = item.metadata?.avatar;
+                          const initials = cardTitle
+                            .split(/\s+/)
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .map((w) => w[0]?.toUpperCase() || "")
+                            .join("");
+                          const avatarColors = [
+                            "bg-sky-600",
+                            "bg-indigo-600",
+                            "bg-teal-600",
+                            "bg-emerald-600",
+                            "bg-violet-600",
+                            "bg-amber-600",
+                            "bg-rose-600",
+                            "bg-cyan-600",
+                          ];
+                          const avatarBg = avatarColors[idx % avatarColors.length];
+
+                          return (
+                            <Tooltip key={`pers-card-${item.id}`}>
+                              <TooltipTrigger asChild>
+                                <Link
+                                  href={item.href}
+                                  className="group shrink-0 snap-start flex items-center gap-3 w-[236px] h-[72px] rounded-2xl border border-border/70 bg-card/90 hover:bg-accent/70 hover:border-primary/40 px-3.5 py-2.5 transition-colors"
+                                >
+                                  {avatarUrl ? (
+                                    <img
+                                      src={avatarUrl}
+                                      alt={cardTitle}
+                                      className="size-10 rounded-full object-cover shrink-0 border border-border/60"
+                                    />
+                                  ) : (
+                                    <span
+                                      className={cn(
+                                        "flex size-10 items-center justify-center rounded-full text-white text-xs font-semibold shrink-0 shadow-xs",
+                                        avatarBg
+                                      )}
+                                    >
+                                      {initials || <User className="size-4.5 text-white" weight="duotone" />}
+                                    </span>
+                                  )}
+                                  <div className="min-w-0 flex-1 space-y-0.5 text-start">
+                                    <div className="text-xs sm:text-[13px] font-medium text-foreground truncate">
+                                      {cardTitle}
+                                    </div>
+                                    <div className="text-[11px] text-muted-foreground truncate">
+                                      {emailOrBadge}
+                                    </div>
+                                  </div>
+                                </Link>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom">
+                                <div className="space-y-0.5 text-xs">
+                                  <div className="font-medium">{cardTitle}</div>
+                                  {emailOrBadge && <div className="opacity-80">{emailOrBadge}</div>}
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        })}
+                      </SearchCategoryCarousel>
+                    )}
+
+                    {categorizedCarouselRows.visual.length > 0 && (
+                      <SearchCategoryCarousel
+                        title={isRtl ? "گالری تصاویر" : "Photo Gallery"}
+                        isRtl={isRtl}
+                        viewAllLabel={
+                          categorizedCarouselRows.visualTotal > categorizedCarouselRows.visual.length
+                            ? isRtl
+                              ? "مشاهده همه"
+                              : "View All"
+                            : undefined
+                        }
+                        onViewAll={
+                          categorizedCarouselRows.visualTotal > categorizedCarouselRows.visual.length
+                            ? () => {
+                                const firstHref = categorizedCarouselRows.visual[0]?.href || "";
+                                const params = new URLSearchParams();
+                                if (firstHref.includes("scope=products")) params.set("scope", "products");
+                                else if (firstHref.includes("scope=assets")) params.set("scope", "assets");
+                                if (response.query.trim()) params.set("q", response.query.trim());
+                                router.push(`/projects/gallery?${params.toString()}`);
+                              }
+                            : undefined
+                        }
+                      >
+                        {categorizedCarouselRows.visual.map((item) => {
+                          const cardTitle = isRtl ? item.title : item.titleEn || item.title;
+                          const sub = isRtl ? item.badge : item.badgeEn || item.badge;
+                          const rawImgUrl = item.metadata?.logo || item.metadata?.avatar || item.metadata?.image;
+                          const imgUrl =
+                            rawImgUrl && rawImgUrl.startsWith("/api/projects/gallery/media/")
+                              ? withMediaAuth(rawImgUrl)
+                              : rawImgUrl;
+                          const isPhoto = item.category === "gallery";
+                          const FallbackIcon =
+                            item.category === "customers"
+                              ? Buildings
+                              : item.category === "projects"
+                                ? Kanban
+                                : item.category === "assets"
+                                  ? Factory
+                                  : item.category === "gallery"
+                                    ? Images
+                                    : Barcode;
+
+                          return (
+                            <Tooltip key={`vis-card-${item.id}`}>
+                              <TooltipTrigger asChild>
+                                <Link
+                                  href={item.href}
+                                  className="group shrink-0 snap-start flex flex-col w-[196px] h-[168px] rounded-2xl border border-border/70 bg-card/90 hover:bg-accent/70 hover:border-primary/40 overflow-hidden transition-colors"
+                                >
+                                  <div className="h-[112px] w-full bg-muted/40 flex items-center justify-center overflow-hidden border-b border-border/40">
+                                    {imgUrl ? (
+                                      <img
+                                        src={imgUrl}
+                                        alt={cardTitle}
+                                        className={
+                                          isPhoto
+                                            ? "h-full w-full object-cover"
+                                            : "h-full w-full object-contain bg-white p-1.5"
+                                        }
+                                      />
+                                    ) : (
+                                      <FallbackIcon className="size-7 text-primary/80" weight="duotone" />
+                                    )}
+                                  </div>
+                                  <div className="flex-1 px-2.5 py-2 flex flex-col justify-center min-w-0">
+                                    <div className="text-xs font-medium text-foreground truncate">
+                                      {cardTitle}
+                                    </div>
+                                    {sub && (
+                                      <div className="text-[10px] text-muted-foreground truncate">
+                                        {sub}
+                                      </div>
+                                    )}
+                                  </div>
+                                </Link>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom">
+                                <div className="space-y-0.5 text-xs">
+                                  <div className="font-medium">{cardTitle}</div>
+                                  {sub && <div className="opacity-80">{sub}</div>}
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        })}
+                      </SearchCategoryCarousel>
+                    )}
+                  </div>
+                </TooltipProvider>
+              )}
+
+              {paginatedResults.map((item) => (
+                <SearchResultCard
+                  key={item.id}
+                  item={item}
                   query={response.query}
                   locale={locale}
                   isRtl={isRtl}
                 />
-              )}
-
-              {paginatedResults.map((item, idx) => {
-                const midpointIndex = Math.min(3, Math.max(1, Math.floor(paginatedResults.length / 2)));
-                const showRelatedHere = response.relatedSearches.length > 0 && idx === midpointIndex - 1;
-
-                return (
-                  <React.Fragment key={item.id}>
-                    <SearchResultCard
-                      item={item}
-                      query={response.query}
-                      locale={locale}
-                      isRtl={isRtl}
-                    />
-
-                    {/* Engineering-Style Related Searches (In the middle of results, No Icons, No Fillet / Sharp Corners) */}
-                    {showRelatedHere && (
-                      <div className="my-7 sm:my-9 rounded-none border border-border/80 bg-muted/20 dark:bg-muted/10 p-4 sm:p-5 backdrop-blur-xs">
-                        <div className="mb-3 flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                          <span>{t("relatedSearches")}</span>
-                          <span className="text-[11px] font-mono text-muted-foreground/60 fa-num">
-                            {response.relatedSearches.length} {isRtl ? "مورد" : "items"}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {response.relatedSearches.map((term) => (
-                            <button
-                              key={term}
-                              type="button"
-                              onClick={() => handleRelatedClick(term)}
-                              className="px-3 py-1.5 rounded-none border border-border/80 bg-background/90 hover:bg-muted/70 text-foreground/90 hover:text-foreground text-xs font-medium transition-colors cursor-pointer hover:border-primary/50 shadow-2xs"
-                            >
-                              {term}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </React.Fragment>
-                );
-              })}
+              ))}
 
               {/* Load More Button for Speed & High Performance */}
               {displayedResults.length > visibleCount && (
@@ -650,13 +825,6 @@ export function SearchResultsClient() {
     {/* 4. MAIN APPLICATION FOOTER (Full width like all pages)      */}
     {/* ──────────────────────────────────────────────────────────── */}
     <Footer />
-    {isAdminUser && (
-      <SearchDbManagerDialog
-        open={isSearchDbOpen}
-        onOpenChange={setIsSearchDbOpen}
-        onMutated={refresh}
-      />
-    )}
     </div>
   );
 }
@@ -751,5 +919,82 @@ function SearchResultCard({
         </div>
       )}
     </article>
+  );
+}
+
+function SearchCategoryCarousel({
+  title,
+  isRtl,
+  viewAllLabel,
+  onViewAll,
+  children,
+}: {
+  title: string;
+  isRtl: boolean;
+  viewAllLabel?: string;
+  onViewAll?: () => void;
+  children: React.ReactNode;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-[11px] font-semibold text-muted-foreground tracking-wide">
+          {title}
+        </span>
+        {viewAllLabel && onViewAll && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onViewAll}
+            className="h-6 px-2 text-[11px] font-medium text-primary hover:text-primary/80"
+          >
+            {viewAllLabel}
+          </Button>
+        )}
+      </div>
+      <div className="relative flex items-center gap-1.5">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={isRtl ? "قبلی" : "Previous"}
+          onClick={() => {
+            rowRef.current?.scrollBy({
+              left: isRtl ? 240 : -240,
+              behavior: "smooth",
+            });
+          }}
+          className="hidden sm:inline-flex size-7 shrink-0 rounded-full border-border/70 bg-card/90 shadow-xs text-muted-foreground hover:text-foreground"
+        >
+          {isRtl ? <CaretRight className="size-3.5" /> : <CaretLeft className="size-3.5" />}
+        </Button>
+
+        <div
+          ref={rowRef}
+          className="flex-1 min-w-0 flex flex-nowrap items-stretch gap-2.5 overflow-x-auto no-scrollbar py-0.5 snap-x snap-mandatory scroll-smooth"
+        >
+          {children}
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={isRtl ? "بعدی" : "Next"}
+          onClick={() => {
+            rowRef.current?.scrollBy({
+              left: isRtl ? -240 : 240,
+              behavior: "smooth",
+            });
+          }}
+          className="hidden sm:inline-flex size-7 shrink-0 rounded-full border-border/70 bg-card/90 shadow-xs text-muted-foreground hover:text-foreground"
+        >
+          {isRtl ? <CaretLeft className="size-3.5" /> : <CaretRight className="size-3.5" />}
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -12,20 +12,20 @@ const DEFAULT_PREFERENCES = {
   primaryColor: "blue",
   theme: "system",
   quickAccessHrefs: [
+    "/esp-bank",
     "/ESP-Flow",
     "/tasks",
     "/projects",
-    "/customers",
-    "/dictionary",
-    "/did-you-know",
+    "/esp-bank/customer",
+    "/forms",
   ],
   favoriteApps: [
+    "/esp-bank",
     "/ESP-Flow",
     "/tasks",
     "/projects",
-    "/customers",
-    "/dictionary",
-    "/did-you-know",
+    "/esp-bank/customer",
+    "/forms",
   ],
 };
 

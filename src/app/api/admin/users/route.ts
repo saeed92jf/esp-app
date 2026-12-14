@@ -79,11 +79,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const authHeader = req.headers.get("authorization");
 
-    // Email is optional: generate a standard fallback email if omitted
+    // Email is optional: keep empty when omitted instead of generating placeholder emails
     if (!body.email || !body.email.trim()) {
-      const codeOrPhone = (body.employeeId || body.personnelCode || body.phone || body.mobile || "").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-      const prefix = codeOrPhone ? `esp_${codeOrPhone}` : `u_${Date.now()}`;
-      body.email = `${prefix}@euroslotpars.com`;
+      body.email = "";
     }
 
     // Password is optional: generate a secure fallback password if omitted
