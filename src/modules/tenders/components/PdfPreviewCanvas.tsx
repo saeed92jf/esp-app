@@ -91,7 +91,7 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
 
         const wrapper = document.createElement("div");
         wrapper.className =
-          "bg-white rounded-md shadow-sm border border-border overflow-hidden mx-auto";
+          "bg-white rounded-md shadow-sm border border-border overflow-hidden mx-auto shrink-0";
         wrapper.style.width = `${Math.floor(viewport.width)}px`;
 
         const canvas = document.createElement("canvas");
@@ -148,7 +148,7 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-[420px]">
+    <div className="flex flex-col flex-1 min-h-0 h-[560px]">
       {/* PDF Toolbar */}
       <div className="px-3 py-1.5 border-b border-border bg-muted/20 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -185,10 +185,11 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
         </div>
       </div>
 
-      {/* Rendered PDF Canvas Pages */}
+      {/* Rendered PDF Canvas Pages (vertical + horizontal scroll for all pages) */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-auto max-h-[500px] bg-muted/30 p-4 flex flex-col gap-4"
+        className="flex-1 min-h-0 overflow-x-auto overflow-y-scroll overscroll-contain bg-muted/30 p-4 flex flex-col gap-4"
+        style={{ scrollbarGutter: "stable" }}
       />
     </div>
   );

@@ -139,7 +139,7 @@ export function AttachmentPreviewPane({
   const activeSheet = sheets[activeSheetIdx] ?? null;
 
   return (
-    <div className="flex flex-col flex-1 min-h-[380px] animate-in fade-in duration-150">
+    <div className="flex flex-col flex-1 min-h-0">
       {/* Preview Toolbar */}
       <div className="px-4 py-2.5 border-b border-border bg-muted/25 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -196,7 +196,7 @@ export function AttachmentPreviewPane({
       </div>
 
       {/* Preview Body */}
-      <div className="flex-1 flex flex-col bg-background overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col bg-background overflow-hidden">
         {isPdf && (
           <PdfPreviewCanvas url={url} fileName={attachment.name} />
         )}
@@ -221,9 +221,9 @@ export function AttachmentPreviewPane({
         )}
 
         {isExcel && !loading && !error && activeSheet && (
-          <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden h-[560px]">
             {sheets.length > 1 && (
-              <div className="px-3 py-1.5 border-b border-border bg-muted/15 flex items-center gap-1 overflow-x-auto">
+              <div className="px-3 py-1.5 border-b border-border bg-muted/15 flex items-center gap-1 overflow-x-auto shrink-0">
                 {sheets.map((sh, idx) => (
                   <Button
                     key={sh.name}
@@ -238,7 +238,10 @@ export function AttachmentPreviewPane({
                 ))}
               </div>
             )}
-            <div className="flex-1 overflow-auto max-h-[440px]">
+            <div
+              className="flex-1 min-h-0 overflow-x-auto overflow-y-scroll overscroll-contain"
+              style={{ scrollbarGutter: "stable" }}
+            >
               <table className="w-full text-xs border-collapse">
                 <tbody>
                   {activeSheet.rows.map((row, rIdx) => (
