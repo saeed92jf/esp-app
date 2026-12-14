@@ -139,9 +139,9 @@ export function AttachmentPreviewPane({
   const activeSheet = sheets[activeSheetIdx] ?? null;
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex flex-col flex-1 min-h-0 h-full overflow-hidden">
       {/* Preview Toolbar */}
-      <div className="px-4 py-2.5 border-b border-border bg-muted/25 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2.5 border-b border-border bg-muted/25 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <Button
             type="button"
@@ -221,7 +221,7 @@ export function AttachmentPreviewPane({
         )}
 
         {isExcel && !loading && !error && activeSheet && (
-          <div className="flex-1 min-h-0 flex flex-col overflow-hidden h-[560px]">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden h-full">
             {sheets.length > 1 && (
               <div className="px-3 py-1.5 border-b border-border bg-muted/15 flex items-center gap-1 overflow-x-auto shrink-0">
                 {sheets.map((sh, idx) => (
@@ -239,10 +239,10 @@ export function AttachmentPreviewPane({
               </div>
             )}
             <div
-              className="flex-1 min-h-0 overflow-x-auto overflow-y-scroll overscroll-contain"
+              className="flex-1 min-h-0 w-full overflow-auto overscroll-contain"
               style={{ scrollbarGutter: "stable" }}
             >
-              <table className="w-full text-xs border-collapse">
+              <table className="w-max min-w-full text-xs border-collapse">
                 <tbody>
                   {activeSheet.rows.map((row, rIdx) => (
                     <tr

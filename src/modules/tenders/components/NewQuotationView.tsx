@@ -317,7 +317,7 @@ export function NewQuotationView() {
             </Card>
 
             {/* Right Panel: Outlook-Style Reading Pane */}
-            <Card className="xl:col-span-5 p-0 overflow-hidden flex flex-col min-h-[460px]">
+            <Card className="xl:col-span-5 p-0 overflow-hidden flex flex-col h-[calc(100dvh-230px)] min-h-[540px] max-h-[820px]">
               {!selectedEmail ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-center p-10 text-muted-foreground gap-2">
                   <EnvelopeSimpleOpen className="size-10 opacity-40" />

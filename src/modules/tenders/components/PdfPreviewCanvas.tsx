@@ -91,8 +91,9 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
 
         const wrapper = document.createElement("div");
         wrapper.className =
-          "bg-white rounded-md shadow-sm border border-border overflow-hidden mx-auto shrink-0";
+          "bg-white rounded-md shadow-sm border border-border overflow-hidden shrink-0";
         wrapper.style.width = `${Math.floor(viewport.width)}px`;
+        wrapper.style.height = `${Math.floor(viewport.height)}px`;
 
         const canvas = document.createElement("canvas");
         canvas.width = Math.floor(viewport.width * dpr);
@@ -148,9 +149,9 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 h-[560px]">
+    <div className="flex flex-col flex-1 min-h-0 h-full overflow-hidden">
       {/* PDF Toolbar */}
-      <div className="px-3 py-1.5 border-b border-border bg-muted/20 flex items-center justify-between gap-2">
+      <div className="px-3 py-1.5 border-b border-border bg-muted/20 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <FilePdf className="size-3.5 text-rose-500" weight="duotone" />
           <Badge variant="secondary" className="text-[11px] px-1.5 py-0">
@@ -185,12 +186,16 @@ export function PdfPreviewCanvas({ url, fileName }: PdfPreviewCanvasProps) {
         </div>
       </div>
 
-      {/* Rendered PDF Canvas Pages (vertical + horizontal scroll for all pages) */}
+      {/* Rendered PDF Canvas Pages (full vertical + horizontal scroll for all pages & zoomed views) */}
       <div
-        ref={containerRef}
-        className="flex-1 min-h-0 overflow-x-auto overflow-y-scroll overscroll-contain bg-muted/30 p-4 flex flex-col gap-4"
-        style={{ scrollbarGutter: "stable" }}
-      />
+        className="flex-1 min-h-0 w-full overflow-auto overscroll-contain bg-muted/30"
+        style={{ scrollbarGutter: "stable both-edges" }}
+      >
+        <div
+          ref={containerRef}
+          className="p-4 flex flex-col gap-4 w-max min-w-full items-center"
+        />
+      </div>
     </div>
   );
 }

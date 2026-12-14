@@ -59,6 +59,32 @@ async function buildSamplePdf(title: string, rfqCode: string, company: string): 
     y -= 20;
   }
 
+  // Add page 2 & page 3 so multi-page vertical scrolling is immediately testable
+  for (const extraPage of [2, 3]) {
+    const p = doc.addPage([595, 842]);
+    p.drawRectangle({ x: 0, y: 780, width: 595, height: 62, color: rgb(0.12, 0.24, 0.45) });
+    p.drawText(`${rfqCode} - PAGE ${extraPage} OF 3  |  ${company}`, {
+      x: 40,
+      y: 806,
+      size: 12,
+      font: fontBold,
+      color: rgb(1, 1, 1),
+    });
+    const heading =
+      extraPage === 2
+        ? "Page 2 - Mechanical & Material Specifications"
+        : "Page 3 - Quality Control, ITP & Delivery Terms";
+    p.drawText(heading, { x: 40, y: 740, size: 13, font: fontBold, color: rgb(0.1, 0.1, 0.1) });
+    let py = 700;
+    for (let i = 1; i <= 14; i++) {
+      p.drawText(
+        `${extraPage}.${i}  Specification clause sample line for multi-page PDF scroll verification.`,
+        { x: 40, y: py, size: 10.5, font, color: rgb(0.22, 0.22, 0.22) }
+      );
+      py -= 28;
+    }
+  }
+
   return await doc.save();
 }
 
