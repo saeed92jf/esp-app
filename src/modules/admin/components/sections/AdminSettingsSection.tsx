@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { PRIMARY_COLORS, DEFAULT_PRIMARY_COLOR, type PrimaryColorId } from "@/config/settings";
 import { usePrimaryColor } from "@/hooks/use-primary-color";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { AdminEmailAccountsCard } from "@/modules/admin/components/sections/AdminEmailAccountsCard";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -317,6 +318,9 @@ export function AdminSettingsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Email Accounts & Mail Servers Card */}
+      <AdminEmailAccountsCard />
     </div>
   );
 }
