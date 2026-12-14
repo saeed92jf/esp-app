@@ -505,6 +505,22 @@ export function NewQuotationView() {
                 </p>
               </div>
 
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  {isFa ? "متن نامه یا درخواست" : "Request Letter / Message"}
+                </label>
+                <Textarea
+                  value={manualLetterText}
+                  onChange={(e) => setManualLetterText(e.target.value)}
+                  rows={6}
+                  placeholder={
+                    isFa
+                      ? "متن کامل درخواست، شرح تجهیزات یا توضیحات فنی و بازرگانی را اینجا وارد کنید..."
+                      : "Paste the full inquiry letter, equipment scope, and commercial notes here..."
+                  }
+                />
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-sm font-medium text-foreground">
@@ -541,22 +557,6 @@ export function NewQuotationView() {
                   onChange={(e) => setManualClient(e.target.value)}
                   placeholder={
                     isFa ? "مثال: پتروشیمی مارون" : "e.g. Marun Petrochemical Co."
-                  }
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  {isFa ? "متن نامه یا درخواست" : "Request Letter / Message"}
-                </label>
-                <Textarea
-                  value={manualLetterText}
-                  onChange={(e) => setManualLetterText(e.target.value)}
-                  rows={6}
-                  placeholder={
-                    isFa
-                      ? "متن کامل درخواست، شرح تجهیزات یا توضیحات فنی و بازرگانی را اینجا وارد کنید..."
-                      : "Paste the full inquiry letter, equipment scope, and commercial notes here..."
                   }
                 />
               </div>
@@ -669,8 +669,8 @@ export function NewQuotationView() {
                   {isFa ? "پاک کردن فرم" : "Clear Form"}
                 </Button>
                 <Button type="submit" className="gap-2">
-                  <CheckCircle className="size-4" />
-                  {isFa ? "ثبت کوتیشن جدید" : "Save Quotation Draft"}
+                  <Sparkle className="size-4" weight="duotone" />
+                  {isFa ? "بررسی AI" : "AI Review"}
                 </Button>
               </div>
             </form>
