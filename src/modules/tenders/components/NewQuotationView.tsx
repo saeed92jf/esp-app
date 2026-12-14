@@ -28,6 +28,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
+import { AiReviewProcessingDialog } from "./AiReviewProcessingDialog";
 import {
   MOCK_MARKETING_EMAILS,
   type EmailAttachment,
@@ -131,13 +132,19 @@ export function NewQuotationView() {
     );
   }, [filteredEmails, selectedEmailId]);
 
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [aiDialogTitle, setAiDialogTitle] = useState("");
+  const [aiDialogFileCount, setAiDialogFileCount] = useState(0);
+
   const handleAiReviewPlaceholder = (email: MarketingEmail, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    toast.info(
+    setAiDialogTitle(
       isFa
-        ? `دکمه بررسی با هوش مصنوعی برای «${email.rfqCode}» فعلاً فقط در مرحله طراحی است و هنوز متصل نشده.`
-        : `AI Review for ${email.rfqCode} is UI-only and not connected yet.`
+        ? `بررسی هوشمند ${email.rfqCode} — ${email.company}`
+        : `AI Review — ${email.rfqCode} (${email.company})`
     );
+    setAiDialogFileCount(email.attachments.length);
+    setAiDialogOpen(true);
   };
 
   const handleFilesSelected = (list: FileList | null) => {
@@ -160,19 +167,21 @@ export function NewQuotationView() {
 
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!manualTitle.trim() || !manualLetterText.trim()) {
+    if (!manualLetterText.trim() && selectedFiles.length === 0) {
       toast.error(
         isFa
-          ? "لطفاً عنوان کوتیشن و متن درخواست را وارد کنید."
-          : "Please enter a quotation title and request letter text."
+          ? "لطفاً متن نامه درخواست را وارد کنید یا حداقل یک فایل انتخاب نمایید."
+          : "Please enter the request letter or select at least one file."
       );
       return;
     }
-    toast.success(
-      isFa
-        ? "پیش‌نویس کوتیشن دستی آماده شد (ذخیره‌سازی بک‌اند در فاز بعدی متصل می‌شود)."
-        : "Manual quotation draft prepared (backend persistence will be connected next)."
+    setAiDialogTitle(
+      manualTitle.trim() ||
+        manualRefCode.trim() ||
+        (isFa ? "تحلیل هوشمند کوتیشن دستی" : "AI Review — Manual Quotation")
     );
+    setAiDialogFileCount(selectedFiles.length);
+    setAiDialogOpen(true);
   };
 
   return (
@@ -677,6 +686,13 @@ export function NewQuotationView() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <AiReviewProcessingDialog
+        open={aiDialogOpen}
+        onOpenChange={setAiDialogOpen}
+        title={aiDialogTitle}
+        fileCount={aiDialogFileCount}
+      />
     </div>
   );
 }
