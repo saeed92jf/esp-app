@@ -437,7 +437,7 @@ export function NewQuotationView() {
                       );
                     }
                     return (
-                      <div className="p-5 flex-1 text-sm text-foreground leading-7 whitespace-pre-line animate-in fade-in duration-150">
+                      <div className="p-5 flex-1 min-h-0 overflow-y-auto overscroll-contain text-sm text-foreground leading-7 whitespace-pre-line animate-in fade-in duration-150">
                         {isFa ? selectedEmail.bodyFa : selectedEmail.body}
                       </div>
                     );
