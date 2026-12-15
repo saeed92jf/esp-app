@@ -2,6 +2,7 @@
 
 import { INITIAL_COMPANY_CONTACTS } from "../data/contacts.data";
 import { normalizeTitle } from "../utils/petro-unifier";
+import { buildSearchVariants, smartMatch } from "../utils/smart-search";
 import { getAuthToken, getCookie, setAuthToken } from "@/lib/auth/token-storage";
 import type { CompanyContact, ContactCreateInput, ContactDepartment, ContactIndustry } from "../types/contacts.types";
 
@@ -164,19 +165,28 @@ class ContactsService {
     }
 
     if (filters?.search && filters.search.trim()) {
-      const q = filters.search.trim().toLowerCase();
-      list = list.filter(
-        (c) =>
-          c.fullNameFa.toLowerCase().includes(q) ||
-          (c.fullNameEn && c.fullNameEn.toLowerCase().includes(q)) ||
-          c.companyNameFa.toLowerCase().includes(q) ||
-          c.jobTitleFa.toLowerCase().includes(q) ||
-          (c.phoneDirect && c.phoneDirect.includes(q)) ||
-          (c.phoneExtension && c.phoneExtension.includes(q)) ||
-          (c.mobilePhone && c.mobilePhone.includes(q)) ||
-          (c.email && c.email.toLowerCase().includes(q)) ||
-          (c.locationFa && c.locationFa.toLowerCase().includes(q))
-      );
+      const variants = buildSearchVariants(filters.search);
+      list = list.filter((c) => {
+        const haystack = [
+          c.fullNameFa,
+          c.fullNameEn,
+          c.companyNameFa,
+          c.companyNameEn,
+          c.jobTitleFa,
+          c.jobTitleEn,
+          c.departmentTitleFa,
+          c.department,
+          c.phoneDirect,
+          c.phoneExtension,
+          c.mobilePhone,
+          c.email,
+          c.locationFa,
+          c.notesFa,
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return smartMatch(haystack, variants).matched;
+      });
     }
 
     return list;
@@ -305,28 +315,34 @@ class ContactsService {
         if (rows.length === 0) return this.contacts;
 
         const mapped: CompanyContact[] = rows.map((r: Record<string, unknown>) => {
-          const fullName = String(r.full_name || `${r.first_name || ""} ${r.last_name || ""}`).trim() || "-";
+          const fullNameFa = String(r.full_name || `${r.first_name || ""} ${r.last_name || ""}`).trim();
+          const fullNameEn = r.full_name_en ? String(r.full_name_en).trim() : undefined;
           const compFa = String(r.company_name_fa || r.company_name_en || "-").trim();
           const compEn = r.company_name_en ? String(r.company_name_en).trim() : undefined;
           const jobTitle = String(r.job_title || "").trim();
+          const jobTitleEn = r.job_title_en ? String(r.job_title_en).trim() : undefined;
           const dept = inferDepartmentFromTitle(jobTitle);
           const phone = r.phone ? String(r.phone).trim() : undefined;
           const ext = r.extension ? String(r.extension).trim() : undefined;
           const mobile = r.mobile ? String(r.mobile).trim() : undefined;
           const email = r.email ? String(r.email).trim() : undefined;
           const notes = r.notes ? String(r.notes).trim() : undefined;
+          const companyLogoUrl = r.company_logo_url ? String(r.company_logo_url).trim() : undefined;
+          const companyLogoDarkBg = Boolean(r.company_logo_dark_bg);
 
           const item: CompanyContact = {
             id: String(r.id),
-            fullNameFa: fullName,
-            fullNameEn: fullName,
+            fullNameFa: fullNameFa || "",
+            fullNameEn,
             companyId: r.customer_id ? String(r.customer_id) : undefined,
             companyNameFa: compFa,
             companyNameEn: compEn,
+            companyLogoUrl,
+            companyLogoDarkBg,
             department: dept.department,
             departmentTitleFa: dept.departmentTitleFa,
             jobTitleFa: jobTitle || "-",
-            jobTitleEn: jobTitle || undefined,
+            jobTitleEn: jobTitleEn || undefined,
             phoneDirect: phone,
             phoneExtension: ext,
             mobilePhone: mobile,

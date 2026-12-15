@@ -25,7 +25,7 @@ const moduleSidebarMemory = new Map<string, boolean>();
  * Preserves module sidebar open/collapsed state across Next.js sub-route
  * remounts without causing SSR hydration mismatches.
  */
-export function useModuleSidebarState(navKey: string, defaultOpen = false) {
+export function useModuleSidebarState(navKey: string, defaultOpen = true) {
   const [sidebarOpen, setSidebarOpenState] = useState<boolean>(
     () => moduleSidebarMemory.get(navKey) ?? defaultOpen
   );

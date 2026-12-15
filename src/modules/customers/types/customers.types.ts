@@ -20,6 +20,8 @@ export interface Customer {
   national_id_number?: string | null;
   registration_number?: string | null;
   logo_url?: string | null;
+  logo_dark_bg?: boolean | null;
+  logo_bg_mode?: "auto" | "light" | "dark" | null;
   tags?: string[] | null;
   created_at?: string;
   updated_at?: string;
@@ -122,5 +124,15 @@ export interface CustomersListResponse {
   limit: number;
   industries: { name: string; count: number }[];
   cities: string[];
+  category_counts?: {
+    all: number;
+    industry: number;
+    end_user: number;
+    contractor: number;
+    manufacturer: number;
+    consultant: number;
+    commercial: number;
+    others: number;
+  };
 }
 

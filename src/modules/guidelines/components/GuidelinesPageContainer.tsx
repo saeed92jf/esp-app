@@ -152,7 +152,7 @@ export function GuidelinesPageContainer() {
     return "all";
   }, [categoryParam]);
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("guidelines", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("guidelines", true);
   const [searchQuery, setSearchQuery] = useState("");
 
   const {

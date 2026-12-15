@@ -73,7 +73,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
     null
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const activeTab: "directory" | "contacts" | "settings" =
     initialTab || (isSettingsRoute ? "settings" : isContactsRoute ? "contacts" : "directory");
   const {

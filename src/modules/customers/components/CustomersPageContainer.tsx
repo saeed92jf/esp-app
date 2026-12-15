@@ -67,7 +67,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     return "directory";
   }, [initialTab, isNewRoute, tabQuery]);
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", true);
 
   const isCreateAction = activeTab === "create" || actionQuery === "new";
   const resolvedNavKey = isCreateAction ? "create" : activeTab;

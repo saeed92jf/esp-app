@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { MagnifyingGlass as Search, Copy, Check, X, Lightbulb, BookOpen, CaretLeft as ChevronLeft, CaretRight as ChevronRight, CaretDoubleLeft as ChevronsLeft, CaretDoubleRight as ChevronsRight, DotsThree as MoreHorizontal, Columns as Columns2, Scroll as ScrollText } from "@phosphor-icons/react";
 import { HighlightMatch } from "@/components/ui/highlight-match";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { motion } from "motion/react";
 import {
   DiceOne,
@@ -470,17 +471,21 @@ export function EngineeringDictionary({ className }: EngineeringDictionaryProps)
           return false;
         }
 
-        // Search match
+        // Search match (smart bilingual, keyboard fix, typo tolerance)
         if (!q) return true;
+        const variants = buildSearchVariants(q);
+        const haystack = [
+          item.term,
+          item.secondaryTerm,
+          item.shortDesc,
+          item.abbreviation,
+          ...item.tags,
+          ...(item.standards || []),
+        ]
+          .filter(Boolean)
+          .join(" ");
 
-        const inTerm = item.term.toLowerCase().includes(q);
-        const inSecondary = item.secondaryTerm?.toLowerCase().includes(q);
-        const inDesc = item.shortDesc.toLowerCase().includes(q);
-        const inAbbr = item.abbreviation?.toLowerCase().includes(q);
-        const inTags = item.tags.some((tg) => tg.toLowerCase().includes(q));
-        const inStandards = item.standards?.some((s) => s.toLowerCase().includes(q));
-
-        return inTerm || inSecondary || inDesc || inAbbr || inTags || inStandards;
+        return smartMatch(haystack, variants).matched;
       });
     };
 
