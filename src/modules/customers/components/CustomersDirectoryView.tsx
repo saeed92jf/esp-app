@@ -609,7 +609,7 @@ export function CustomersDirectoryView({
                   <div className="space-y-3.5">
                     {/* Top Bar: Logo & Badges */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="relative size-16 rounded-xl border border-border/70 bg-white dark:bg-zinc-900 p-2 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
+                      <div className="relative size-20 sm:size-24 rounded-xl border border-border/70 bg-white dark:bg-zinc-900 p-1.5 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
                         {c.logo_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -660,6 +660,27 @@ export function CustomersDirectoryView({
                         <p className="text-xs text-muted-foreground font-sans line-clamp-1">
                           {displaySubtitle}
                         </p>
+                      )}
+                      {Array.isArray(c.tags) && c.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1.5">
+                          {c.tags.slice(0, 3).map((tag) => (
+                            <Badge
+                              key={tag}
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 h-5 font-normal bg-muted/40 border-border/60 text-muted-foreground"
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                          {c.tags.length > 3 && (
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 h-5 font-normal bg-muted/30 border-border/60 text-muted-foreground"
+                            >
+                              +{c.tags.length - 3}
+                            </Badge>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>

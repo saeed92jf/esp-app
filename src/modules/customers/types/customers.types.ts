@@ -20,6 +20,7 @@ export interface Customer {
   national_id_number?: string | null;
   registration_number?: string | null;
   logo_url?: string | null;
+  tags?: string[] | null;
   created_at?: string;
   updated_at?: string;
   is_custom?: boolean;
