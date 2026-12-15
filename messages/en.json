@@ -3225,6 +3225,7 @@
     "departmentTag": "Department: {name}",
     "sidebar": {
       "directory": "Directory",
+      "contacts": "Company Contacts",
       "settings": "Settings"
     },
     "settings": {
