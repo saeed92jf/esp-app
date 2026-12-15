@@ -315,7 +315,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
 
   useEffect(() => {
     let active = true;
-    contactsService.syncFromBackend().then(() => {
+    contactsService.syncFromBackend(Boolean(user?.id)).then(() => {
       if (active) {
         refreshContacts();
       }
@@ -323,7 +323,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
     return () => {
       active = false;
     };
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     const companyParam = searchParams.get("company");

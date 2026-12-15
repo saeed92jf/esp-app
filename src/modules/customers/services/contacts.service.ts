@@ -2,7 +2,7 @@
 
 import { INITIAL_COMPANY_CONTACTS } from "../data/contacts.data";
 import { normalizeTitle } from "../utils/petro-unifier";
-import { getAuthToken } from "@/lib/auth/token-storage";
+import { getAuthToken, getCookie, setAuthToken } from "@/lib/auth/token-storage";
 import type { CompanyContact, ContactCreateInput, ContactDepartment, ContactIndustry } from "../types/contacts.types";
 
 const CONTACTS_STORAGE_KEY = "esp_petro_company_contacts_v2";
@@ -267,14 +267,38 @@ class ContactsService {
     this.syncPromise = (async () => {
       try {
         this.load();
-        const token = getAuthToken();
-        const res = await fetch("/api/directory/contacts?limit=5000", {
-          headers: {
-            Accept: "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          cache: "no-store",
-        });
+        const fetchContacts = async (tok: string | null) =>
+          fetch("/api/directory/contacts?limit=5000", {
+            headers: {
+              Accept: "application/json",
+              ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+            },
+            cache: "no-store",
+          });
+
+        let token = getAuthToken();
+        let res = await fetchContacts(token);
+
+        if (res.status === 401) {
+          const refreshToken =
+            localStorage.getItem("esp-refresh-token") || getCookie("esp-refresh-token");
+          if (refreshToken) {
+            const refRes = await fetch("/api/real/auth/refresh", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ refresh_token: refreshToken }),
+            });
+            if (refRes.ok) {
+              const refData = await refRes.json();
+              if (refData?.access_token) {
+                setAuthToken(refData.access_token, refData.refresh_token);
+                token = refData.access_token;
+                res = await fetchContacts(token);
+              }
+            }
+          }
+        }
+
         if (!res.ok) return this.contacts;
         const json = await res.json();
         const rows = Array.isArray(json?.items) ? json.items : [];
