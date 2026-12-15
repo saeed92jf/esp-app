@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAuthToken } from "@/lib/auth/token-storage";
 import { useLocale } from "next-intl";
 
 export interface CompanyContactItem {
@@ -68,7 +69,12 @@ export function CompanyContactsView() {
       if (debouncedQuery) {
         params.set("search", debouncedQuery);
       }
+      const token = getAuthToken();
       const res = await fetch(`/api/directory/contacts?${params.toString()}`, {
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         cache: "no-store",
       });
       if (res.ok) {
