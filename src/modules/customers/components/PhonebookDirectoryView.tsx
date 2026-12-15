@@ -314,6 +314,18 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
   }, [search, selectedCompany, selectedDept, selectedIndustry]);
 
   useEffect(() => {
+    let active = true;
+    contactsService.syncFromBackend().then(() => {
+      if (active) {
+        refreshContacts();
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const companyParam = searchParams.get("company");
     if (companyParam) {
       setSelectedCompany(companyParam);
