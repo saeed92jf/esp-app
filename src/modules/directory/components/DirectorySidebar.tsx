@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React, { useEffect, useRef } from "react";
-import { Users, Gear as Settings } from "@phosphor-icons/react";
+import { Users, Buildings, Gear as Settings } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -21,8 +21,8 @@ import {
 export interface DirectorySidebarProps {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
-  activeTab: "directory" | "settings";
-  onTabChange?: (tab: "directory" | "settings") => void;
+  activeTab: "directory" | "contacts" | "settings";
+  onTabChange?: (tab: "directory" | "contacts" | "settings") => void;
 }
 
 export function DirectorySidebar({
@@ -44,6 +44,7 @@ export function DirectorySidebar({
     const timer = window.setTimeout(() => {
       try {
         router.prefetch("/directory");
+        router.prefetch("/directory/contacts");
         router.prefetch("/directory/settings");
       } catch {}
     }, 200);
@@ -57,6 +58,13 @@ export function DirectorySidebar({
       icon: Users,
       href: "/directory",
       isActive: activeTab === "directory",
+    },
+    {
+      id: "contacts" as const,
+      label: t("sidebar.contacts"),
+      icon: Buildings,
+      href: "/directory/contacts",
+      isActive: activeTab === "contacts",
     },
     {
       id: "settings" as const,
