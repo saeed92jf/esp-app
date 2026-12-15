@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { downloadLogo } from "../utils/download-logo";
 import type { Holding, HoldingSubsidiary } from "../types/holdings.types";
+import { detectImageNeedsDarkBg } from "./EditLogoDialog";
 import { getAllUnifiedPlants } from "../utils/petro-unifier";
 
 interface HoldingDetailModalProps {
@@ -478,7 +479,7 @@ export function HoldingDetailModal({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {holding.subsidiaries.map((sub) => {
                     const subLogo = getSubsidiaryLogo(sub);
                     const subName = isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa);
@@ -486,33 +487,41 @@ export function HoldingDetailModal({
                     return (
                       <div
                         key={sub.id}
-                        className="p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/40 transition-all shadow-2xs space-y-3 flex flex-col justify-between"
+                        className="group p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between"
                       >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start justify-between gap-2.5">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className="size-11 rounded-xl bg-white dark:bg-zinc-900 border border-border/80 p-1 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
-                                {subLogo ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={subLogo}
-                                    alt={subName}
-                                    className="max-h-full max-w-full object-contain select-none"
-                                  />
-                                ) : (
-                                  <Building2 className="size-5 text-muted-foreground/50" />
-                                )}
+                        <div className="space-y-3">
+                          {/* Large Crisp Logo Showcase */}
+                          <div className="w-full h-28 sm:h-32 rounded-xl bg-white dark:bg-zinc-900 border border-border/70 p-3 flex items-center justify-center overflow-hidden shadow-2xs">
+                            {subLogo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={subLogo}
+                                alt={subName}
+                                onLoad={(e) => {
+                                  if (detectImageNeedsDarkBg(e.currentTarget, subLogo)) {
+                                    e.currentTarget.parentElement?.classList.remove("bg-white", "dark:bg-zinc-900");
+                                    e.currentTarget.parentElement?.classList.add("bg-slate-900", "dark:bg-zinc-950");
+                                  }
+                                }}
+                                className="max-h-20 sm:max-h-24 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground/60">
+                                <Building2 className="size-7 opacity-60" />
+                                <span className="text-[10px] font-semibold uppercase tracking-wider">No Image</span>
                               </div>
-                              <div className="min-w-0">
-                                <h4 className="text-xs sm:text-sm font-bold text-foreground truncate">
-                                  {subName}
-                                </h4>
-                                <div className="text-[11px] text-muted-foreground truncate font-sans">
-                                  {sub.industry}
-                                </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                                {subName}
+                              </h4>
+                              <div className="text-[11px] text-muted-foreground truncate font-sans mt-0.5">
+                                {sub.industry}
                               </div>
                             </div>
-
                             {sub.tseSymbol && (
                               <Badge variant="outline" className="text-[10px] py-0 px-2 h-5 bg-primary/10 text-primary border-primary/20 font-bold shrink-0">
                                 {sub.tseSymbol}

@@ -25,6 +25,8 @@ export interface CompanyContact {
   companyId?: string;
   companyNameFa: string;
   companyNameEn?: string;
+  companyLogoUrl?: string;
+  companyLogoDarkBg?: boolean;
   industry?: ContactIndustry;
   department: ContactDepartment;
   departmentTitleFa: string; // e.g. "مدیریت بازرگانی و قراردادها"

@@ -116,7 +116,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const searchParams = useSearchParams();
   const actionQuery = searchParams.get("action");
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", true);
 
   const cachedMeta = useMemo(
     () => customersService.getCachedCustomers({ limit: 48, offset: 0 }),
@@ -126,9 +126,12 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const [industriesList, setIndustriesList] = useState<{ name: string; count: number }[]>(
     () => cachedMeta?.industries ?? []
   );
+  const [backendCategoryCounts, setBackendCategoryCounts] = useState<
+    Record<string, number> | undefined
+  >(() => cachedMeta?.category_counts);
 
   useEffect(() => {
-    if (industriesList.length > 0 && totalClients > 0) return;
+    if (backendCategoryCounts && totalClients > 0) return;
     let active = true;
     customersService
       .getCustomers({ limit: 1, offset: 0 })
@@ -136,14 +139,28 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
         if (!active) return;
         setTotalClients(res.total || 0);
         if (res.industries?.length) setIndustriesList(res.industries);
+        if (res.category_counts) setBackendCategoryCounts(res.category_counts);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [industriesList.length, totalClients]);
+  }, [backendCategoryCounts, totalClients]);
 
   const categoryCounts = useMemo(() => {
+    if (backendCategoryCounts) {
+      return {
+        all: backendCategoryCounts.all ?? totalClients,
+        holding: IRANIAN_HOLDINGS.length,
+        industry: backendCategoryCounts.industry ?? 0,
+        "end-user": backendCategoryCounts.end_user ?? 0,
+        contractor: backendCategoryCounts.contractor ?? 0,
+        manufacturer: backendCategoryCounts.manufacturer ?? 0,
+        consultant: backendCategoryCounts.consultant ?? 0,
+        commercial: backendCategoryCounts.commercial ?? 0,
+        others: backendCategoryCounts.others ?? 0,
+      } as Partial<Record<CustomerNavKey, number>>;
+    }
     const sumMatching = (needle: string) => {
       const q = needle.toLowerCase();
       return industriesList
@@ -161,7 +178,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
       commercial: sumMatching("Trading"),
       others: sumMatching("سایر صنایع"),
     } as Partial<Record<CustomerNavKey, number>>;
-  }, [industriesList, totalClients]);
+  }, [backendCategoryCounts, industriesList, totalClients]);
 
   const resolvedNavKey = useMemo(
     () => resolveNavKey(route, actionQuery),

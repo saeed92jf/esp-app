@@ -54,7 +54,7 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
   const isFa = locale === "fa";
   const pathname = usePathname();
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", true);
 
   const activeRoute: TenderSubRoute = pathname.includes("/esp-quotation")
     ? "esp-quotation"

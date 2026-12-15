@@ -61,15 +61,22 @@ const COMMON_CITIES = [
   "قزوین",
 ];
 
-const PROCESS_TYPES: { id: PlantProcessType; labelFa: string; labelEn: string }[] = [
-  { id: "olefin", labelFa: "واحد الفین (اتیلن / پروپیلن)", labelEn: "Olefin" },
-  { id: "aromatic", labelFa: "واحد آروماتیک (بنزن / پارازایلین)", labelEn: "Aromatic" },
-  { id: "methanol", labelFa: "واحد متانول (مگامتانول)", labelEn: "Methanol" },
+const PROCESS_TYPES: { id: string; labelFa: string; labelEn: string }[] = [
+  { id: "olefin", labelFa: "واحد الفین (اتیلن / پروپیلن)", labelEn: "Olefin (Ethylene / Propylene)" },
+  { id: "aromatic", labelFa: "واحد آروماتیک (بنزن / پارازایلین)", labelEn: "Aromatic (Benzene / PX)" },
+  { id: "methanol", labelFa: "واحد متانول (مگامتانول)", labelEn: "Methanol / Mega-Methanol" },
   { id: "urea_ammonia", labelFa: "واحد اوره و آمونیاک", labelEn: "Urea & Ammonia" },
-  { id: "polymer", labelFa: "واحد پلیمر (HDPE/LDPE/PP)", labelEn: "Polymer" },
-  { id: "refinery", labelFa: "پالایشگاه و میعانات گازی", labelEn: "Refinery" },
-  { id: "utility", labelFa: "یوتیلیتی متمرکز", labelEn: "Utility" },
-  { id: "chemicals", labelFa: "صنایع شیمیایی و پایین‌دستی", labelEn: "Chemicals" },
+  { id: "polymer", labelFa: "واحد پلیمر (HDPE / LDPE / PP / PVC)", labelEn: "Polymer (HDPE / LDPE / PP / PVC)" },
+  { id: "refinery", labelFa: "پالایشگاه نفت و میعانات گازی", labelEn: "Oil & Condensate Refinery" },
+  { id: "gas_processing", labelFa: "پالایشگاه و فرآورش گاز (NGL / LNG)", labelEn: "Gas Processing / NGL / LNG" },
+  { id: "utility", labelFa: "یوتیلیتی متمرکز و نیروگاه", labelEn: "Central Utility & Power Plant" },
+  { id: "chemicals", labelFa: "صنایع شیمیایی و پایین‌دستی", labelEn: "Chemicals & Downstream" },
+  { id: "steel_metallurgy", labelFa: "فولاد، ذوب و متالورژی", labelEn: "Steel & Metallurgy" },
+  { id: "water_treatment", labelFa: "تصفیه آب و پساب صنعتی", labelEn: "Water & Wastewater Treatment" },
+  { id: "mining_cement", labelFa: "معدن، سیمان و آهک", labelEn: "Mining, Cement & Lime" },
+  { id: "epc_engineering", labelFa: "مهندسی مشاور و پیمانکاری (EPC)", labelEn: "Engineering & EPC" },
+  { id: "manufacturing", labelFa: "ساخت تجهیزات و ماشین‌سازی", labelEn: "Equipment Manufacturing" },
+  { id: "other", labelFa: "سایر (Other)", labelEn: "Other" },
 ];
 
 export function EditCustomerModal({
@@ -99,7 +106,7 @@ export function EditCustomerModal({
 
   // Petrochemical
   const [isPetro, setIsPetro] = useState(true);
-  const [processType, setProcessType] = useState<PlantProcessType>("olefin");
+  const [processType, setProcessType] = useState<string>("olefin");
   const [complexNameFa, setComplexNameFa] = useState("");
   const [plantCode, setPlantCode] = useState("");
   const [unitTypeFa, setUnitTypeFa] = useState("");
@@ -455,25 +462,26 @@ export function EditCustomerModal({
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">{isRtl ? "نوع واحد فرآیندی تخصصی" : "Process Type"}</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {PROCESS_TYPES.map((pt) => (
-                    <Button
-                      key={pt.id}
-                      type="button"
-                      variant={processType === pt.id ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setProcessType(pt.id)}
-                      className={cn(
-                        "h-auto p-2 justify-start text-xs font-normal border transition-colors cursor-pointer",
-                        processType === pt.id ? "font-bold" : "border-border/70 hover:bg-muted/40"
-                      )}
-                    >
-                      <span className="truncate block">{pt.labelFa}</span>
-                    </Button>
-                  ))}
-                </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold">{isRtl ? "نوع واحد فرآیندی تخصصی (Process Type)" : "Process Type"}</Label>
+                <Combobox
+                  options={PROCESS_TYPES.map((pt) => ({
+                    value: pt.id,
+                    label: isRtl ? pt.labelFa : pt.labelEn,
+                  }))}
+                  value={PROCESS_TYPES.some((pt) => pt.id === processType) ? processType : processType ? "other" : ""}
+                  onChange={(v) => setProcessType(v as PlantProcessType)}
+                  placeholder={isRtl ? "انتخاب نوع فرآیند یا صنعت..." : "Select process type..."}
+                  className="h-9 text-xs rounded-lg"
+                />
+                {(processType === "other" || (processType && !PROCESS_TYPES.some((pt) => pt.id === processType))) && (
+                  <Input
+                    value={processType === "other" ? "" : processType}
+                    onChange={(e) => setProcessType((e.target.value || "other") as PlantProcessType)}
+                    placeholder={isRtl ? "نوع فرآیند سفارشی را وارد کنید..." : "Enter custom process type..."}
+                    className="h-9 text-xs rounded-lg"
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -618,7 +626,7 @@ export function EditCustomerModal({
           </div>
 
           {/* Sticky Non-Cut Footer Actions */}
-          <div className="flex items-center justify-between p-4 sm:p-5 border-t border-border/80 bg-muted/20 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-border/80 bg-muted/20 shrink-0 gap-3">
             <Button
               type="button"
               variant="outline"

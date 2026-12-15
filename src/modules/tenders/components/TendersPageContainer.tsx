@@ -70,7 +70,7 @@ export function TendersPageContainer() {
     return "all";
   }, [statusParam]);
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", true);
   const [searchQuery, setSearchQuery] = useState("");
 
   const {
