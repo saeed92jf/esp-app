@@ -141,7 +141,7 @@ export function CustomersDirectoryView({
   const [search, setSearch] = useState(() => urlSearch || "");
   const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
-  const [onlyWithLogo, setOnlyWithLogo] = useState(false);
+  const [logoFilter, setLogoFilter] = useState<"all" | "yes" | "no">("all");
   const [viewMode, setViewModeState] = useState<"grid" | "table">(() => {
     if (typeof window !== "undefined") {
       const saved = window.sessionStorage.getItem("esp_customers_view_mode");
@@ -198,7 +198,7 @@ export function CustomersDirectoryView({
         search: search.trim() || undefined,
         industry: selectedIndustry !== "ALL" ? selectedIndustry : undefined,
         city: selectedCity !== "ALL" ? selectedCity : undefined,
-        has_logo: onlyWithLogo ? true : undefined,
+        has_logo: logoFilter === "yes" ? true : logoFilter === "no" ? false : undefined,
         limit: 2500,
         offset: 0,
       });
@@ -243,11 +243,11 @@ export function CustomersDirectoryView({
     currentSearch: string,
     currentInd: string,
     currentCity: string,
-    withLogo: boolean,
+    logoState: "all" | "yes" | "no",
     loadMore = false,
     newOffset = 0
   ) => {
-    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && !withLogo && newOffset === 0;
+    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && logoState === "all" && newOffset === 0;
     const hasCache = isUnfilteredInitial && Boolean(cachedInitial);
 
     if (loadMore) {
@@ -261,7 +261,7 @@ export function CustomersDirectoryView({
         search: currentSearch.trim() || undefined,
         industry: currentInd !== "ALL" ? currentInd : undefined,
         city: currentCity !== "ALL" ? currentCity : undefined,
-        has_logo: withLogo ? true : undefined,
+        has_logo: logoState === "yes" ? true : logoState === "no" ? false : undefined,
         limit: PAGE_SIZE,
         offset: newOffset,
       });
@@ -291,12 +291,12 @@ export function CustomersDirectoryView({
   useEffect(() => {
     const handler = setTimeout(() => {
       startTransition(() => {
-        loadCustomers(search, selectedIndustry, selectedCity, onlyWithLogo, false, 0);
+        loadCustomers(search, selectedIndustry, selectedCity, logoFilter, false, 0);
       });
     }, 250);
 
     return () => clearTimeout(handler);
-  }, [search, selectedIndustry, selectedCity, onlyWithLogo]);
+  }, [search, selectedIndustry, selectedCity, logoFilter]);
 
   const handleCustomerAdded = (newCustomer: Customer) => {
     setCustomers((prev) => [newCustomer, ...prev]);
@@ -307,8 +307,8 @@ export function CustomersDirectoryView({
 
   const handleLoadMore = useCallback(() => {
     if (isLoadingMore || !hasMore || isLoading) return;
-    loadCustomers(search, selectedIndustry, selectedCity, onlyWithLogo, true, offset);
-  }, [isLoadingMore, hasMore, isLoading, search, selectedIndustry, selectedCity, onlyWithLogo, offset]);
+    loadCustomers(search, selectedIndustry, selectedCity, logoFilter, true, offset);
+  }, [isLoadingMore, hasMore, isLoading, search, selectedIndustry, selectedCity, logoFilter, offset]);
 
   useEffect(() => {
     const sentinel = loadMoreSentinelRef.current;
@@ -397,20 +397,30 @@ export function CustomersDirectoryView({
               )}
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOnlyWithLogo(!onlyWithLogo)}
-              className={cn(
-                "h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 cursor-pointer border-input",
-                onlyWithLogo
-                  ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20"
-                  : "bg-background text-muted-foreground hover:text-foreground"
-              )}
+            <div
+              className="flex items-center h-9 rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5"
+              role="group"
+              aria-label={isRtl ? "فیلتر لوگو" : "Logo filter"}
             >
-              <ImageIcon className="size-3.5" />
-              <span>{isRtl ? "دارای لوگو" : "With Logo"}</span>
-            </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "yes" ? "default" : "ghost"}
+                size="xs"
+                onClick={() => setLogoFilter((v) => (v === "yes" ? "all" : "yes"))}
+                className="h-full px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "با لوگو" : "With Logo"}
+              </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "no" ? "default" : "ghost"}
+                size="xs"
+                onClick={() => setLogoFilter((v) => (v === "no" ? "all" : "no"))}
+                className="h-full px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "بدون لوگو" : "No Logo"}
+              </Button>
+            </div>
 
             <div className="flex items-center h-9 rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5">
               <Button
@@ -561,16 +571,31 @@ export function CustomersDirectoryView({
               />
             </div>
 
-            {/* Logo Toggle */}
-            <Button
-              type="button"
-              variant={onlyWithLogo ? "default" : "outline"}
-              onClick={() => setOnlyWithLogo(!onlyWithLogo)}
-              className="h-11 rounded-xl text-xs gap-1.5 px-3.5 shrink-0 w-full sm:w-auto"
+            {/* Logo Filter */}
+            <div
+              className="flex items-center h-11 rounded-xl border border-border p-1 bg-muted/30 shrink-0 gap-1 w-full sm:w-auto"
+              role="group"
+              aria-label={isRtl ? "فیلتر لوگو" : "Logo filter"}
             >
-              <ImageIcon className="size-3.5" />
-              <span>{isRtl ? "فقط دارای لوگو" : "With Logo Only"}</span>
-            </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "yes" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setLogoFilter((v) => (v === "yes" ? "all" : "yes"))}
+                className="h-full flex-1 sm:flex-initial px-3 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "با لوگو" : "With Logo"}
+              </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "no" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setLogoFilter((v) => (v === "no" ? "all" : "no"))}
+                className="h-full flex-1 sm:flex-initial px-3 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "بدون لوگو" : "No Logo"}
+              </Button>
+            </div>
 
             {/* View Mode Toggle */}
             <div className="flex items-center rounded-xl border border-border p-1 bg-muted/30 shrink-0 gap-1">
@@ -674,7 +699,7 @@ export function CustomersDirectoryView({
                   setSearch("");
                   setSelectedIndustry("ALL");
                   setSelectedCity("ALL");
-                  setOnlyWithLogo(false);
+                  setLogoFilter("all");
                 }}
                 className="rounded-xl text-xs h-9"
               >
@@ -886,7 +911,7 @@ export function CustomersDirectoryView({
             globalSearch={search}
             selectedIndustry={selectedIndustry}
             selectedCity={selectedCity}
-            onlyWithLogo={onlyWithLogo}
+            logoFilter={logoFilter}
             isRtl={isRtl}
             isAdmin={isAdmin}
             title={titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}

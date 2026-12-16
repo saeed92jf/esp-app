@@ -35,18 +35,6 @@ import { buildSearchVariants, highlightText, smartMatch } from "@/lib/smart-sear
 import { customersService } from "../services/customers.service";
 import type { Customer } from "../types/customers.types";
 
-type QuickPreset =
-  | "all"
-  | "complete"
-  | "incomplete"
-  | "with_logo"
-  | "no_logo"
-  | "with_website"
-  | "with_phone"
-  | "with_email"
-  | "target"
-  | "government";
-
 type TriFilter = "all" | "yes" | "no";
 type SortKey =
   | "name"
@@ -279,7 +267,7 @@ export interface CustomersDataTableProps {
   globalSearch: string;
   selectedIndustry?: string;
   selectedCity?: string;
-  onlyWithLogo?: boolean;
+  logoFilter?: TriFilter;
   isRtl: boolean;
   isAdmin: boolean;
   title?: string;
@@ -296,7 +284,7 @@ export function CustomersDataTable({
   globalSearch,
   selectedIndustry,
   selectedCity,
-  onlyWithLogo = false,
+  logoFilter = "all",
   isRtl,
   isAdmin,
   title,
@@ -318,7 +306,6 @@ export function CustomersDataTable({
   const [industryFilter, setIndustryFilter] = useState<string[]>([]);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
   const [cityFilter, setCityFilter] = useState<string[]>([]);
-  const [logoFilter, setLogoFilter] = useState<TriFilter>("all");
   const [websiteFilter, setWebsiteFilter] = useState<TriFilter>("all");
   const [phoneFilter, setPhoneFilter] = useState<TriFilter>("all");
   const [emailFilter, setEmailFilter] = useState<TriFilter>("all");
@@ -392,11 +379,13 @@ export function CustomersDataTable({
       const cLow = selectedCity.toLowerCase();
       base = base.filter((c) => String(c.city || "").toLowerCase().includes(cLow));
     }
-    if (onlyWithLogo) {
+    if (logoFilter === "yes") {
       base = base.filter((c) => Boolean(c.logo_url));
+    } else if (logoFilter === "no") {
+      base = base.filter((c) => !c.logo_url);
     }
     return base;
-  }, [allRows, activeCategory, selectedCity, onlyWithLogo]);
+  }, [allRows, activeCategory, selectedCity, logoFilter]);
 
   // Sync edits made in parent modal back into table rows immediately
   useEffect(() => {
@@ -449,44 +438,6 @@ export function CustomersDataTable({
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [allRows]);
 
-  // Preset counts (scoped to active sidebar Type)
-  const presetCounts = useMemo(() => {
-    let complete = 0;
-    let incomplete = 0;
-    let withLogo = 0;
-    let noLogo = 0;
-    let withWebsite = 0;
-    let withPhone = 0;
-    let withEmail = 0;
-    let target = 0;
-    let government = 0;
-    for (const c of categoryRows) {
-      const comp = getCompleteness(c);
-      if (comp >= 95) complete++;
-      else incomplete++;
-      if (c.logo_url) withLogo++;
-      else noLogo++;
-      if ((c.website || "").trim()) withWebsite++;
-      if ((c.tel_code1 || "").trim()) withPhone++;
-      if ((c.email || "").trim()) withEmail++;
-      const tagsLower = (c.tags || []).map((t) => String(t).toLowerCase());
-      if (tagsLower.includes("target")) target++;
-      if (tagsLower.includes("government")) government++;
-    }
-    return {
-      all: categoryRows.length,
-      complete,
-      incomplete,
-      with_logo: withLogo,
-      no_logo: noLogo,
-      with_website: withWebsite,
-      with_phone: withPhone,
-      with_email: withEmail,
-      target,
-      government,
-    };
-  }, [categoryRows]);
-
   const effectiveSearch = (tableSearch || globalSearch || "").trim();
   const searchVariants = useMemo(
     () => (effectiveSearch ? buildSearchVariants(effectiveSearch) : null),
@@ -505,8 +456,6 @@ export function CustomersDataTable({
       if (industryFilter.length > 0 && !industryFilter.includes((c.industry || "—").trim())) return false;
       if (cityFilter.length > 0 && !cityFilter.includes((c.city || "").trim())) return false;
       if (tagFilter.length > 0 && !(c.tags || []).some((t) => tagFilter.includes(String(t).trim()))) return false;
-      if (logoFilter === "yes" && !c.logo_url) return false;
-      if (logoFilter === "no" && Boolean(c.logo_url)) return false;
       if (websiteFilter === "yes" && !(c.website || "").trim()) return false;
       if (websiteFilter === "no" && Boolean((c.website || "").trim())) return false;
       if (phoneFilter === "yes" && !(c.tel_code1 || "").trim()) return false;
@@ -548,7 +497,6 @@ export function CustomersDataTable({
     industryFilter,
     cityFilter,
     tagFilter,
-    logoFilter,
     websiteFilter,
     phoneFilter,
     emailFilter,
@@ -622,7 +570,6 @@ export function CustomersDataTable({
     industryFilter.length > 0 ||
     cityFilter.length > 0 ||
     tagFilter.length > 0 ||
-    logoFilter !== "all" ||
     websiteFilter !== "all" ||
     phoneFilter !== "all" ||
     emailFilter !== "all" ||
@@ -636,7 +583,6 @@ export function CustomersDataTable({
     setIndustryFilter([]);
     setCityFilter([]);
     setTagFilter([]);
-    setLogoFilter("all");
     setWebsiteFilter("all");
     setPhoneFilter("all");
     setEmailFilter("all");
@@ -663,19 +609,6 @@ export function CustomersDataTable({
   const toggleArr = (arr: string[], val: string, setter: (next: string[]) => void) => {
     setter(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
   };
-
-  const presets: { id: QuickPreset; fa: string; en: string; count: number }[] = [
-    { id: "all", fa: "همه", en: "All", count: presetCounts.all },
-    { id: "complete", fa: "اطلاعات کامل", en: "Complete Info", count: presetCounts.complete },
-    { id: "incomplete", fa: "نیازمند تکمیل", en: "Incomplete", count: presetCounts.incomplete },
-    { id: "with_logo", fa: "دارای لوگو", en: "With Logo", count: presetCounts.with_logo },
-    { id: "no_logo", fa: "بدون لوگو", en: "No Logo", count: presetCounts.no_logo },
-    { id: "with_website", fa: "دارای سایت", en: "With Website", count: presetCounts.with_website },
-    { id: "with_phone", fa: "دارای تلفن", en: "With Phone", count: presetCounts.with_phone },
-    { id: "with_email", fa: "دارای ایمیل", en: "With Email", count: presetCounts.with_email },
-    { id: "target", fa: "هدف (Target)", en: "Target", count: presetCounts.target },
-    { id: "government", fa: "دولتی", en: "Government", count: presetCounts.government },
-  ];
 
   const colDefs: { key: ColumnKey; fa: string; en: string }[] = [
     { key: "name", fa: "نام شرکت", en: "Company Name" },
@@ -776,90 +709,43 @@ export function CustomersDataTable({
       {/* Slim Table Toolbar (wraps cleanly on narrow screens so filters are never lost) */}
       <div className="shrink-0 px-3 py-2.5 border-b border-border/70 bg-muted/20">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Combinable Filters: Tri-State Segmented Controls for Opposite Pairs + Toggle Switches */}
+          {/* Simple Combinable Table Filters */}
           <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-[200px]">
-            {/* Logo Tri-State Switch: All | With Logo | No Logo */}
+            {/* Info Completeness Toggle: Complete Info | Incomplete */}
             <div
-              className="inline-flex items-center h-7 rounded-lg border border-border/70 bg-background p-0.5 text-[11px] shrink-0"
-              role="group"
-              aria-label={isRtl ? "فیلتر لوگو" : "Logo filter"}
-            >
-              <span className="px-1.5 text-[10px] font-semibold text-muted-foreground select-none">
-                {isRtl ? "لوگو:" : "Logo:"}
-              </span>
-              {(
-                [
-                  { id: "all", fa: "همه", en: "All", count: presetCounts.all },
-                  { id: "yes", fa: "دارد", en: "With", count: presetCounts.with_logo },
-                  { id: "no", fa: "ندارد", en: "No", count: presetCounts.no_logo },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setLogoFilter(opt.id)}
-                  className={cn(
-                    "h-full px-2 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap",
-                    logoFilter === opt.id
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {isRtl ? opt.fa : opt.en}
-                  {opt.id !== "all" && (
-                    <span className={cn("tabular-nums ms-1 text-[10px]", logoFilter === opt.id ? "opacity-90" : "opacity-60")}>
-                      ({formatLocaleNumber(opt.count, isRtl)})
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Info Completeness Tri-State Switch: All | Complete | Incomplete */}
-            <div
-              className="inline-flex items-center h-7 rounded-lg border border-border/70 bg-background p-0.5 text-[11px] shrink-0"
+              className="inline-flex items-center h-7 rounded-lg border border-border/70 bg-background p-0.5 gap-0.5 shrink-0"
               role="group"
               aria-label={isRtl ? "فیلتر تکمیل اطلاعات" : "Info completeness filter"}
             >
-              <span className="px-1.5 text-[10px] font-semibold text-muted-foreground select-none">
-                {isRtl ? "اطلاعات:" : "Info:"}
-              </span>
               {(
                 [
-                  { id: "all", fa: "همه", en: "All", count: presetCounts.all },
-                  { id: "complete", fa: "کامل", en: "Full", count: presetCounts.complete },
-                  { id: "incomplete", fa: "ناقص", en: "Partial", count: presetCounts.incomplete },
+                  { id: "complete", fa: "اطلاعات کامل", en: "Complete Info" },
+                  { id: "incomplete", fa: "اطلاعات ناقص", en: "Incomplete" },
                 ] as const
               ).map((opt) => (
-                <button
+                <Button
                   key={opt.id}
                   type="button"
-                  onClick={() => setInfoFilter(opt.id)}
+                  variant={infoFilter === opt.id ? "default" : "ghost"}
+                  size="xs"
+                  onClick={() => setInfoFilter((v) => (v === opt.id ? "all" : opt.id))}
                   className={cn(
-                    "h-full px-2 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap",
-                    infoFilter === opt.id
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                    "h-full px-2 rounded-md text-[11px] font-medium cursor-pointer whitespace-nowrap",
+                    infoFilter !== opt.id && "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {isRtl ? opt.fa : opt.en}
-                  {opt.id !== "all" && (
-                    <span className={cn("tabular-nums ms-1 text-[10px]", infoFilter === opt.id ? "opacity-90" : "opacity-60")}>
-                      ({formatLocaleNumber(opt.count, isRtl)})
-                    </span>
-                  )}
-                </button>
+                </Button>
               ))}
             </div>
 
-            {/* Single-State Combinable Toggle Switches */}
+            {/* Simple Toggle Pills */}
             {(
               [
                 {
                   id: "with_website",
                   fa: "دارای سایت",
                   en: "Website",
-                  count: presetCounts.with_website,
                   active: websiteFilter === "yes",
                   onToggle: () => setWebsiteFilter((v) => (v === "yes" ? "all" : "yes")),
                 },
@@ -867,7 +753,6 @@ export function CustomersDataTable({
                   id: "with_phone",
                   fa: "دارای تلفن",
                   en: "Phone",
-                  count: presetCounts.with_phone,
                   active: phoneFilter === "yes",
                   onToggle: () => setPhoneFilter((v) => (v === "yes" ? "all" : "yes")),
                 },
@@ -875,7 +760,6 @@ export function CustomersDataTable({
                   id: "with_email",
                   fa: "دارای ایمیل",
                   en: "Email",
-                  count: presetCounts.with_email,
                   active: emailFilter === "yes",
                   onToggle: () => setEmailFilter((v) => (v === "yes" ? "all" : "yes")),
                 },
@@ -883,7 +767,6 @@ export function CustomersDataTable({
                   id: "target",
                   fa: "هدف (Target)",
                   en: "Target",
-                  count: presetCounts.target,
                   active: onlyTarget,
                   onToggle: () => setOnlyTarget((v) => !v),
                 },
@@ -891,43 +774,28 @@ export function CustomersDataTable({
                   id: "government",
                   fa: "دولتی",
                   en: "Government",
-                  count: presetCounts.government,
                   active: onlyGov,
                   onToggle: () => setOnlyGov((v) => !v),
                 },
               ]
             ).map((t) => (
-              <button
+              <Button
                 key={t.id}
                 type="button"
+                variant="outline"
+                size="xs"
                 role="switch"
                 aria-checked={t.active}
                 onClick={t.onToggle}
                 className={cn(
-                  "shrink-0 h-7 px-2 rounded-lg text-[11px] font-medium transition-all border cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5",
+                  "shrink-0 h-7 px-2.5 rounded-lg text-[11px] font-medium cursor-pointer whitespace-nowrap",
                   t.active
-                    ? "bg-primary/12 text-primary border-primary/50 dark:bg-primary/20"
+                    ? "bg-primary/12 text-primary border-primary/50 hover:bg-primary/15 hover:text-primary dark:bg-primary/20"
                     : "bg-background text-muted-foreground border-border/70 hover:text-foreground hover:border-border"
                 )}
               >
-                <span
-                  className={cn(
-                    "w-5 h-3 rounded-full relative transition-colors shrink-0",
-                    t.active ? "bg-primary" : "bg-muted-foreground/30"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "absolute top-0.5 size-2 rounded-full bg-white transition-all",
-                      t.active ? "start-2.5" : "start-0.5"
-                    )}
-                  />
-                </span>
-                <span>{isRtl ? t.fa : t.en}</span>
-                <span className={cn("tabular-nums text-[10px]", t.active ? "opacity-90" : "opacity-60")}>
-                  ({formatLocaleNumber(t.count, isRtl)})
-                </span>
-              </button>
+                {isRtl ? t.fa : t.en}
+              </Button>
             ))}
           </div>
 
@@ -1619,9 +1487,13 @@ export function CustomersDataTable({
       {/* Slim Pinned Status Footer */}
       <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-2 text-xs">
         <div className="text-muted-foreground tabular-nums">
-          {isRtl
-            ? `نمایش ${formatLocaleNumber(visibleRows.length, true)} از ${formatLocaleNumber(sortedRows.length, true)} شرکت`
-            : `Showing ${visibleRows.length} of ${sortedRows.length} companies`}
+          {sortedRows.length !== allRows.length
+            ? isRtl
+              ? `نتایج فیلتر: ${formatLocaleNumber(sortedRows.length, true)} از ${formatLocaleNumber(allRows.length, true)} شرکت (نمایش ${formatLocaleNumber(visibleRows.length, true)} مورد)`
+              : `Filtered: ${sortedRows.length} of ${allRows.length} companies (showing ${visibleRows.length})`
+            : isRtl
+              ? `نمایش ${formatLocaleNumber(visibleRows.length, true)} از ${formatLocaleNumber(sortedRows.length, true)} شرکت`
+              : `Showing ${visibleRows.length} of ${sortedRows.length} companies`}
         </div>
         {hasMoreRows ? (
           <button
