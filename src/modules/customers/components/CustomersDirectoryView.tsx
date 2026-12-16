@@ -328,9 +328,9 @@ export function CustomersDirectoryView({
   }, [hasMore, isLoadingMore, isLoading, handleLoadMore]);
 
   return (
-    <div className={cn("w-full", viewMode === "table" ? "space-y-3" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
+    <div className={cn("w-full min-w-0", viewMode === "table" ? "space-y-3" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
       {compactStickyHeader ? (
-        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/80 dark:bg-background/80 backdrop-blur-xl border-t-0 border-b border-border/35 space-y-2.5 [backface-visibility:hidden] will-change-[backdrop-filter]">
+        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-panel/80 dark:bg-background/80 backdrop-blur-xl border-t-0 border-b border-border/35 space-y-2.5 [backface-visibility:hidden] will-change-[backdrop-filter]">
           {/* Compact Title + Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -370,9 +370,9 @@ export function CustomersDirectoryView({
             </div>
           </div>
 
-          {/* Compact Search & Filters Row (uniform h-9 height) */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative flex-1 w-full">
+          {/* Compact Search & Filters Row (uniform h-9 height, wraps cleanly on narrow screens) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
               <Input
                 value={search}
@@ -402,7 +402,7 @@ export function CustomersDirectoryView({
               variant="outline"
               onClick={() => setOnlyWithLogo(!onlyWithLogo)}
               className={cn(
-                "h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer border-input",
+                "h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 cursor-pointer border-input",
                 onlyWithLogo
                   ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20"
                   : "bg-background text-muted-foreground hover:text-foreground"

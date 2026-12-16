@@ -316,7 +316,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
           </TooltipProvider>
         </aside>
 
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-6 pb-4 pt-0 max-w-[1440px] mx-auto">
+        <main className="flex-1 min-w-0 bg-transparent w-full relative z-10 px-4 sm:px-6 pb-4 pt-0 max-w-[1440px] mx-auto">
           {isNavigating ? (
             <ModuleContentSkeleton />
           ) : isHoldingRoute && isCreateAction ? (

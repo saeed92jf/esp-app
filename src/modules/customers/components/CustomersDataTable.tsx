@@ -742,16 +742,16 @@ export function CustomersDataTable({
       ref={containerRef}
       style={tableHeight ? { height: `${tableHeight}px` } : undefined}
       className={cn(
-        "min-h-[280px] w-full max-w-full flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
+        "min-h-[280px] w-full min-w-0 max-w-full flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
         !tableHeight && "h-[calc(100dvh-285px)]"
       )}
       dir={isRtl ? "rtl" : "ltr"}
     >
-      {/* Slim Table Toolbar (unified header lives directly above) */}
-      <div className="shrink-0 px-3 py-2.5 border-b border-border/70 bg-muted/20 space-y-2">
+      {/* Slim Table Toolbar (wraps cleanly on narrow screens so filters are never lost) */}
+      <div className="shrink-0 px-3 py-2.5 border-b border-border/70 bg-muted/20">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Clean Quick Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-[200px]">
             {presets.map((p) => {
               const active = quickPreset === p.id;
               return (
