@@ -295,7 +295,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "مونواکسید کربن"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "methanol-fanavaran"
+        "plantId": "methanol-fanavaran",
+        "customerDirectoryId": "sub_fanavaran"
       },
       {
         "id": "ghadir",
@@ -368,7 +369,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "گاز مایع LPG"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "refinery-star"
+        "plantId": "refinery-star",
+        "customerDirectoryId": "sub_pgr-star"
       },
       {
         "id": "pasargad-oil",
@@ -757,7 +759,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "کوپلیمر رندوم"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pp-jppc"
+        "plantId": "pp-jppc",
+        "customerDirectoryId": "sub_jppc"
       },
       {
         "id": "mis-petro",
@@ -832,7 +835,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "توربین بخار نیروگاهی",
           "کمپرسورهای سانتریفیوژ نفت و گاز"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_tuga"
       },
       {
         "id": "mapna-oil-gas",
@@ -847,7 +851,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "توسعه میادین گازی",
           "واحدهای یوتیلیتی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_mapna-oil-gas"
       },
       {
         "id": "mapna-boiler",
@@ -896,7 +901,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Taban Farda Petrochemical Co.",
         "industry": "پتروشیمی",
         "logoUrl": "/customers/logos/ahdaf_sub_26.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-26"
       },
       {
         "id": "ahdaf-sub-25",
@@ -913,7 +919,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Ahdaf Oil Refining Industries",
         "industry": "روانکار و روغن صنعتی",
         "logoUrl": "/customers/logos/ahdaf_sub_24.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-24"
       },
       {
         "id": "ahdaf-sub-23",
@@ -921,7 +928,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Shayestegan Ahdaf Services Dev.",
         "industry": "خدمات فنی و بازرگانی",
         "logoUrl": "/customers/logos/ahdaf_sub_23.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-23"
       },
       {
         "id": "ahdaf-sub-22",
@@ -947,7 +955,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Shayestegan Ayandeh Services Dev.",
         "industry": "خدمات تخصصی",
         "logoUrl": "/customers/logos/ahdaf_sub_20.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-20"
       },
       {
         "id": "ahdaf-sub-19",
@@ -955,7 +964,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Ahdaf International Trading Co.",
         "industry": "بازرگانی بین‌الملل",
         "logoUrl": "/customers/logos/ahdaf_sub_19.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-19"
       },
       {
         "id": "ahdaf-sub-18",
@@ -963,7 +973,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Kani Navid Pars Mining & Industrial Dev.",
         "industry": "صنعت و معدن",
         "logoUrl": "/customers/logos/ahdaf_sub_18.svg",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-18"
       },
       {
         "id": "ahdaf-sub-14",
@@ -971,7 +982,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Ahdaf Energy Industries Dev.",
         "industry": "انرژی و نیروگاه",
         "logoUrl": "/customers/logos/ahdaf_sub_14.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-14"
       },
       {
         "id": "kangan-petro",
@@ -986,7 +998,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اتیلن پلیمری",
           "پروپان و بوتان"
         ],
-        "plantId": "olefin-kangan"
+        "plantId": "olefin-kangan",
+        "customerDirectoryId": "sub_kangan-petro"
       },
       {
         "id": "ahdaf-sub-12",
@@ -994,7 +1007,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Iranian Offshore Engineering & Construction (IOEC)",
         "industry": "سکوهای دریایی و خطوط لوله",
         "logoUrl": "/customers/logos/ahdaf_sub_12.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-12"
       },
       {
         "id": "ahdaf-sub-11",
@@ -1029,7 +1043,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Mehr Ayandegan Financial Group",
         "industry": "سرمایه‌گذاری و مالی",
         "logoUrl": "/customers/logos/ahdaf_sub_8.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-8"
       },
       {
         "id": "ahdaf-sub-7",
@@ -1037,7 +1052,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Farasco Assaluyeh Co.",
         "industry": "لجستیک و خدمات بندری",
         "logoUrl": "/customers/logos/ahdaf_sub_7.webp",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-7"
       },
       {
         "id": "oiec-corp",
@@ -1127,7 +1143,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "نفت، گاز، پتروشیمی و پالایشگاه",
         "role": "هلدینگ ارشد انرژی شستا",
         "plantLocation": "سراسر کشور",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_tappico-ssic"
       },
       {
         "id": "tipico-ssic",
@@ -1137,7 +1154,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "تیپیکو",
         "industry": "داروسازی و مواد اولیه دارویی",
         "role": "بزرگترین هلدینگ دارویی کشور",
-        "plantLocation": "تهران، البرز، تبریز و اصفهان"
+        "plantLocation": "تهران، البرز، تبریز و اصفهان",
+        "customerDirectoryId": "sub_tipico-ssic"
       },
       {
         "id": "tasico-ssic",
@@ -1147,7 +1165,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "تاصیکو",
         "industry": "معادن، طلا، فولاد و فلزات اساسی",
         "role": "هلدینگ معدنی شستا",
-        "plantLocation": "معادن و صنایع معدنی کشور"
+        "plantLocation": "معادن و صنایع معدنی کشور",
+        "customerDirectoryId": "sub_tasico-ssic"
       },
       {
         "id": "sita-ssic",
@@ -1157,7 +1176,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "سیتا",
         "industry": "سیمان، کلینکر و مصالح ساختمانی",
         "role": "بزرگترین تولیدکننده سیمان کشور",
-        "plantLocation": "کارخانجات سیمان سراسر ایران"
+        "plantLocation": "کارخانجات سیمان سراسر ایران",
+        "customerDirectoryId": "sub_sita-ssic"
       },
       {
         "id": "saba-tamin-ssic",
@@ -1167,7 +1187,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "صبا",
         "industry": "بانکداری، بیمه، تامین سرمایه و کارگزاری",
         "role": "بازوی مالی و خدمات بازار سرمایه شستا",
-        "plantLocation": "تهران"
+        "plantLocation": "تهران",
+        "customerDirectoryId": "sub_saba-tamin-ssic"
       }
     ],
     "tags": [
@@ -1224,7 +1245,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "صادرات دریایی LAB و مشتقات هیدروکربوری"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_shiran-bushehr-terminal"
       }
     ],
     "tags": [
@@ -1311,7 +1333,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "اوره و آمونیاک"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_lavan-petro"
       }
     ],
     "tags": [
@@ -1370,7 +1393,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "انبارش گوگرد",
           "بارگیری کشتی‌های مخزن‌دار آمونیاک"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_gubretas-logistics"
       }
     ],
     "tags": [

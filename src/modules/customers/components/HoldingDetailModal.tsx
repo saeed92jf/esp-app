@@ -32,6 +32,9 @@ import { downloadLogo } from "../utils/download-logo";
 import type { Holding, HoldingSubsidiary } from "../types/holdings.types";
 import { detectImageNeedsDarkBg } from "./EditLogoDialog";
 import { getAllUnifiedPlants } from "../utils/petro-unifier";
+import { customersService } from "../services/customers.service";
+import { CustomerDetailModal } from "./CustomerDetailModal";
+import type { Customer } from "../types/customers.types";
 
 interface HoldingDetailModalProps {
   holding: Holding | null;
@@ -67,8 +70,50 @@ export function HoldingDetailModal({
 
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [selectedSubCustomer, setSelectedSubCustomer] = useState<Customer | null>(null);
+  const [loadingSubId, setLoadingSubId] = useState<string | null>(null);
 
   if (!isOpen || !holding) return null;
+
+  const handleOpenSubsidiary = async (sub: HoldingSubsidiary) => {
+    if (loadingSubId) return;
+    setLoadingSubId(sub.id);
+    try {
+      let customer: Customer | null = null;
+      if (sub.customerDirectoryId) {
+        try {
+          customer = await customersService.getCustomer(sub.customerDirectoryId);
+        } catch {
+          customer = null;
+        }
+      }
+      if (!customer) {
+        const res = await customersService.getCustomers({ search: sub.nameFa, limit: 5 });
+        customer = res.items?.[0] || null;
+      }
+      if (!customer) {
+        customer = {
+          id: sub.customerDirectoryId || `sub_${sub.id}`,
+          persian_title_fa: sub.nameFa,
+          company_name_en: sub.nameEn || sub.nameFa,
+          company_abbrv: sub.companyAbbrv,
+          industry: sub.industry,
+          city: sub.plantLocation,
+          logo_url: getSubsidiaryLogo(sub) || null,
+          holding_id: holding.id,
+          holding_name_fa: holding.nameFa,
+          tse_symbol: sub.tseSymbol,
+          main_products_fa: sub.products,
+          is_petrochemical: true,
+        };
+      }
+      setSelectedSubCustomer(customer);
+    } catch {
+      toast.error(isRtl ? "خطا در دریافت اطلاعات شرکت" : "Failed to load company details");
+    } finally {
+      setLoadingSubId(null);
+    }
+  };
 
   const handleCopy = (text: string, fieldId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -487,7 +532,8 @@ export function HoldingDetailModal({
                     return (
                       <div
                         key={sub.id}
-                        className="group p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between"
+                        onClick={() => handleOpenSubsidiary(sub)}
+                        className="group p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between cursor-pointer"
                       >
                         <div className="space-y-3">
                           {/* Large Crisp Logo Showcase */}
@@ -563,17 +609,26 @@ export function HoldingDetailModal({
                           )}
                         </div>
 
-                        {sub.plantId && (
-                          <div className="pt-2 border-t border-border/60">
+                        <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                          <Link
+                            href={`/customers?search=${encodeURIComponent(sub.nameFa)}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[11px] font-semibold text-muted-foreground hover:text-primary hover:underline flex items-center gap-1"
+                          >
+                            <span>{isRtl ? "کارت در همه مشتریان" : "In All Clients"}</span>
+                            <ArrowUpRight className="size-3" />
+                          </Link>
+                          {sub.plantId && (
                             <Link
                               href={`/customers/plants?q=${encodeURIComponent(sub.nameFa)}`}
-                              className="text-[11px] font-bold text-primary hover:underline flex items-center justify-between"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
                             >
-                              <span>{isRtl ? "مشاهده پلنت در دایرکتوری" : "View Plant Details"}</span>
+                              <span>{isRtl ? "پلنت" : "Plant"}</span>
                               <ArrowUpRight className="size-3" />
                             </Link>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -672,6 +727,12 @@ export function HoldingDetailModal({
           </Button>
         </div>
       </DialogContent>
+
+      <CustomerDetailModal
+        customer={selectedSubCustomer}
+        isOpen={!!selectedSubCustomer}
+        onClose={() => setSelectedSubCustomer(null)}
+      />
     </Dialog>
   );
 }
