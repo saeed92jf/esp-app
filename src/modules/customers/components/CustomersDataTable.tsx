@@ -188,6 +188,22 @@ function getInitials(name: string, fallback = "CO"): string {
   return fallback;
 }
 
+function getValidIranNationalId(raw?: string | null): string | null {
+  if (!raw) return null;
+  const ascii = String(raw)
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, "");
+  if (ascii.length !== 11 || /^(\d)\1{10}$/.test(ascii)) return null;
+  const check = Number(ascii[10]);
+  const d10 = Number(ascii[9]) + 2;
+  const weights = [29, 27, 23, 19, 17, 29, 27, 23, 19, 17];
+  let sum = 0;
+  for (let i = 0; i < 10; i++) sum += (Number(ascii[i]) + d10) * weights[i];
+  const rem = sum % 11 === 10 ? 0 : sum % 11;
+  return rem === check ? ascii : null;
+}
+
 function getCompleteness(c: Customer): number {
   let score = 0;
   if ((c.persian_title_fa || "").trim() && (c.company_name_en || "").trim()) score += 20;
@@ -461,8 +477,8 @@ export function CustomersDataTable({
       if (industryFilter.length > 0 && !industryFilter.includes((c.industry || "—").trim())) return false;
       if (cityFilter.length > 0 && !cityFilter.includes((c.city || "").trim())) return false;
       if (tagFilter.length > 0 && !(c.tags || []).some((t) => tagFilter.includes(String(t).trim()))) return false;
-      if (nationalIdFilter === "yes" && !(c.national_id_number || "").trim()) return false;
-      if (nationalIdFilter === "no" && Boolean((c.national_id_number || "").trim())) return false;
+      if (nationalIdFilter === "yes" && !getValidIranNationalId(c.national_id_number)) return false;
+      if (nationalIdFilter === "no" && Boolean(getValidIranNationalId(c.national_id_number))) return false;
       if (websiteFilter === "yes" && !(c.website || "").trim()) return false;
       if (websiteFilter === "no" && Boolean((c.website || "").trim())) return false;
       if (phoneFilter === "yes" && !(c.tel_code1 || "").trim()) return false;
@@ -1240,8 +1256,8 @@ export function CustomersDataTable({
               )}
 
               {visibleCols.completeness && (
-                <th className="py-2.5 px-3 text-start min-w-[120px] whitespace-nowrap">
-                  <div className="flex items-center gap-1">
+                <th className="py-2.5 px-2 text-center w-20 min-w-[76px] whitespace-nowrap">
+                  <div className="flex items-center justify-center gap-1">
                     <button
                       type="button"
                       onClick={() => toggleSort("completeness")}
@@ -1377,8 +1393,10 @@ export function CustomersDataTable({
                     )}
 
                     {visibleCols.industry && (
-                      <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
-                        {getCustomerDisplayIndustry(c.industry, isRtl) || c.industry || "—"}
+                      <td className="py-2 px-3 text-muted-foreground max-w-[165px]">
+                        <span className="block truncate" title={getCustomerDisplayIndustry(c.industry, isRtl) || c.industry || undefined}>
+                          {getCustomerDisplayIndustry(c.industry, isRtl) || c.industry || "—"}
+                        </span>
                       </td>
                     )}
 
@@ -1400,38 +1418,47 @@ export function CustomersDataTable({
                     )}
 
                     {visibleCols.city && (
-                      <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
+                      <td className="py-2 px-3 text-muted-foreground max-w-[155px]">
                         {(() => {
                           const cityRaw = (c.city || "").trim();
                           if (!cityRaw) return "—";
                           const cityEn = getCustomerDisplayCity(cityRaw, false);
-                          const hasPersian = /[\u0600-\u06FF]/.test(cityRaw);
-                          if (hasPersian && cityEn && cityEn !== cityRaw) {
+                          const cityFa = getCustomerDisplayCity(cityRaw, true);
+                          const faHasPersian = Boolean(cityFa && /[\u0600-\u06FF]/.test(cityFa));
+                          if (faHasPersian && cityEn && cityEn !== cityFa) {
                             return (
-                              <div className="flex flex-col leading-tight gap-0.5">
-                                <span className="text-[11px] font-medium text-foreground/85" dir="ltr">
+                              <div className="flex flex-col leading-tight gap-0.5 min-w-0">
+                                <span className="text-[11px] font-medium text-foreground/85 truncate block" dir="ltr" title={cityEn}>
                                   {effectiveSearch ? highlightText(cityEn, effectiveSearch) : cityEn}
                                 </span>
-                                <span className="text-[11px] text-muted-foreground">
-                                  {effectiveSearch ? highlightText(cityRaw, effectiveSearch) : cityRaw}
+                                <span className="text-[11px] text-muted-foreground truncate block" title={cityFa!}>
+                                  {effectiveSearch ? highlightText(cityFa!, effectiveSearch) : cityFa}
                                 </span>
                               </div>
                             );
                           }
-                          return effectiveSearch ? highlightText(cityEn || cityRaw, effectiveSearch) : (cityEn || cityRaw);
+                          const fallback = isRtl ? (cityFa || cityRaw) : (cityEn || cityRaw);
+                          return (
+                            <span className="truncate block" title={fallback}>
+                              {effectiveSearch ? highlightText(fallback, effectiveSearch) : fallback}
+                            </span>
+                          );
                         })()}
                       </td>
                     )}
 
                     {visibleCols.national_id && (
                       <td className="py-2 px-3 whitespace-nowrap">
-                        {c.national_id_number ? (
-                          <span className="tabular-nums font-mono text-[11px] text-foreground/90" dir="ltr">
-                            {effectiveSearch ? highlightText(c.national_id_number, effectiveSearch) : c.national_id_number}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground/50">—</span>
-                        )}
+                        {(() => {
+                          const validNid = getValidIranNationalId(c.national_id_number);
+                          return validNid ? (
+                            <span className="tabular-nums font-mono text-[11px] text-foreground/90" dir="ltr">
+                              {effectiveSearch ? highlightText(validNid, effectiveSearch) : validNid}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground/50">—</span>
+                          );
+                        })()}
                       </td>
                     )}
 
@@ -1453,7 +1480,7 @@ export function CustomersDataTable({
                             <span className="text-[11px] text-muted-foreground/50">—</span>
                           )}
                           {c.tel_code1 ? (
-                            <span className="tabular-nums text-[11px] text-muted-foreground" dir="ltr">
+                            <span className="tabular-nums text-[11px] text-muted-foreground truncate block max-w-[175px]" dir="ltr" title={c.tel_code1}>
                               {c.tel_code1}
                             </span>
                           ) : (
@@ -1476,27 +1503,50 @@ export function CustomersDataTable({
                     )}
 
                     {visibleCols.completeness && (
-                      <td className="py-2 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2 min-w-[90px]">
-                          <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-                            <div
-                              className={cn(
-                                "h-full rounded-full transition-all",
-                                comp >= 95
-                                  ? "bg-emerald-500"
-                                  : comp >= 70
-                                  ? "bg-primary"
-                                  : comp >= 45
-                                  ? "bg-amber-500"
-                                  : "bg-destructive"
-                              )}
-                              style={{ width: `${comp}%` }}
-                            />
-                          </div>
-                          <span className="text-[10px] font-medium tabular-nums text-muted-foreground w-8 text-end">
-                            {comp}%
-                          </span>
-                        </div>
+                      <td className="py-1.5 px-2 text-center w-20">
+                        {(() => {
+                          const r = 14;
+                          const circ = 2 * Math.PI * r;
+                          const offset = circ * (1 - Math.min(100, Math.max(0, comp)) / 100);
+                          const strokeClass =
+                            comp >= 95
+                              ? "text-emerald-500"
+                              : comp >= 70
+                              ? "text-primary"
+                              : comp >= 45
+                              ? "text-amber-500"
+                              : "text-destructive";
+                          return (
+                            <div className="relative inline-flex items-center justify-center size-9" title={`${comp}%`}>
+                              <svg className="size-9 -rotate-90" viewBox="0 0 36 36">
+                                <circle
+                                  cx="18"
+                                  cy="18"
+                                  r={r}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="3"
+                                  className="text-muted/60"
+                                />
+                                <circle
+                                  cx="18"
+                                  cy="18"
+                                  r={r}
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="3"
+                                  strokeLinecap="round"
+                                  strokeDasharray={circ}
+                                  strokeDashoffset={offset}
+                                  className={cn("transition-all duration-300", strokeClass)}
+                                />
+                              </svg>
+                              <span className="absolute text-[9.5px] font-semibold tabular-nums text-foreground">
+                                {comp}%
+                              </span>
+                            </div>
+                          );
+                        })()}
                       </td>
                     )}
 

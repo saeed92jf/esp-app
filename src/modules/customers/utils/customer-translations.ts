@@ -387,21 +387,38 @@ export function getCustomerDisplayIndustry(industry?: string | null, isRtl = fal
 }
 
 /**
- * Translates Iranian cities and multi-part location strings into English.
+ * Translates Iranian cities and multi-part location strings into English or Persian.
+ * Strictly prevents Persian script in English mode and translates common English cities in Persian mode.
  */
+const CITY_EN_TO_FA_LOWER: Record<string, string> = (() => {
+  const map: Record<string, string> = {};
+  for (const [fa, en] of Object.entries(CITY_FA_TO_EN)) {
+    const key = en.toLowerCase().trim();
+    if (!map[key]) map[key] = fa;
+  }
+  return map;
+})();
+
 export function getCustomerDisplayCity(city?: string | null, isRtl = false): string | null {
   if (!city || city.trim() === "" || city === "N/A" || city === "—") {
     return null;
   }
 
   const clean = city.trim();
+  const hasPersian = /[\u0600-\u06FF]/.test(clean);
 
   if (isRtl) {
+    if (hasPersian) return clean;
+    const directFa = CITY_EN_TO_FA_LOWER[clean.toLowerCase()];
+    if (directFa) return directFa;
+    for (const [enLow, fa] of Object.entries(CITY_EN_TO_FA_LOWER)) {
+      if (clean.toLowerCase().includes(enLow)) return fa;
+    }
     return clean;
   }
 
-  // If already pure English/Latin without Persian script
-  if (!/[\u0600-\u06FF]/.test(clean)) {
+  // English mode: strictly NO Persian characters
+  if (!hasPersian) {
     return clean;
   }
 
@@ -419,28 +436,26 @@ export function getCustomerDisplayCity(city?: string | null, isRtl = false): str
 
     const translatedParts = parts.map((p) => {
       if (CITY_FA_TO_EN[p]) return CITY_FA_TO_EN[p];
-      // strip province prefixes if any
       const stripped = p
         .replace(/استان\s*/g, "")
         .replace(/شهرستان\s*/g, "")
+        .replace(/شهرک\s*صنعتی\s*/g, "")
         .replace(/بندر\s*/g, "Bandar ")
         .trim();
       return CITY_FA_TO_EN[stripped] || p;
     });
 
-    // If reverse order like Province - City, let's format nicely as "City, Province"
-    if (translatedParts.length === 2) {
-      const [part1, part2] = translatedParts;
+    const cleanParts = translatedParts.filter((p) => !/[\u0600-\u06FF]/.test(p));
+    if (cleanParts.length === 2) {
+      const [part1, part2] = cleanParts;
       const provinceNames = ["Khuzestan", "Bushehr", "Fars", "Isfahan", "Markazi", "Mazandaran", "Gilan", "Hormozgan", "Kerman", "Kermanshah", "Alborz", "Golestan", "Sistan", "Tehran", "Qazvin"];
       if (provinceNames.includes(part1) && !provinceNames.includes(part2)) {
         return `${part2}, ${part1}`;
       }
       return `${part1} - ${part2}`;
     }
-
-    const filtered = translatedParts.filter((p) => !/[\u0600-\u06FF]/.test(p));
-    if (filtered.length > 0) {
-      return filtered.join(", ");
+    if (cleanParts.length > 0) {
+      return cleanParts.join(", ");
     }
   }
 
