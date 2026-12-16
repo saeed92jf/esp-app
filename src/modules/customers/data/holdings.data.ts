@@ -1043,7 +1043,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nationalIdNumber": "10320227890",
     "registrationNumber": "373450",
     "economicCode": "411369456593",
-    "website": "https://sepehroil.com",
+    "website": "https://www.sepehrenergy.com",
     "descriptionFa": "شرکت هلدینگ انرژی سپهر وابسته به گروه مالی سپهر صادرات (بانک صادرات ایران) مجری مگاپروژه‌های متانول و پتروشیمی از جمله پتروشیمی سبلان، دنا و سیراف انرژی در عسلویه است.",
     "descriptionEn": "Sepehr Energy Holding, backed by Bank Saderat's Sepehr Financial Group, executes mega-scale petrochemical and methanol developments including Sabalan, Dena, and Siraf Energy complexes in Assaluyeh.",
     "subsidiaries": [
