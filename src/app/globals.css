@@ -947,20 +947,19 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Global Radix ScrollArea styling */
 [data-slot="scroll-area-scrollbar"][data-orientation="vertical"] {
-  width: 6px !important;
-  background: transparent !important;
+  background: transparent;
 }
 [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
-  height: 6px !important;
-  background: transparent !important;
+  background: transparent;
 }
 [data-slot="scroll-area-thumb"] {
-  background-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) !important;
-  border-radius: 9999px !important;
+  background-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  border-radius: 9999px;
   transition: background-color 150ms ease;
 }
-[data-slot="scroll-area-thumb"]:hover {
-  background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent) !important;
+[data-slot="scroll-area-thumb"]:hover,
+[data-slot="scroll-area-scrollbar"]:hover [data-slot="scroll-area-thumb"] {
+  background-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
 }
 
 /* Popover Scrollbars: strictly bounded between sticky header and bottom fillet */
@@ -1056,7 +1055,6 @@ h1, h2, h3, h4, h5, h6 {
   top: 48px !important;
   bottom: 18px !important;
   height: auto !important;
-  width: 6px !important;
   inset-inline-end: 4px !important;
   inset-inline-start: auto !important;
   z-index: 40;
@@ -1067,7 +1065,6 @@ h1, h2, h3, h4, h5, h6 {
   inset-inline-end: 16px !important;
   bottom: 4px !important;
   width: auto !important;
-  height: 6px !important;
   z-index: 40;
 }
 
