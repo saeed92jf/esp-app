@@ -57,8 +57,79 @@ type SortKey =
   | "contacts"
   | "completeness";
 
+type SidebarCategoryKey =
+  | "all"
+  | "industry"
+  | "end_user"
+  | "contractor"
+  | "manufacturer"
+  | "consultant"
+  | "commercial"
+  | "others";
+
+const SIDEBAR_TYPES: { key: SidebarCategoryKey; fa: string; en: string }[] = [
+  { key: "all", fa: "همه مشتریان", en: "All Clients" },
+  { key: "industry", fa: "صنعت", en: "Industry" },
+  { key: "end_user", fa: "کارفرمای نهایی", en: "End User" },
+  { key: "contractor", fa: "پیمانکار", en: "Contractor" },
+  { key: "manufacturer", fa: "سازنده", en: "Manufacturer" },
+  { key: "consultant", fa: "مشاور", en: "Consultant" },
+  { key: "commercial", fa: "بازرگانی", en: "Commercial" },
+  { key: "others", fa: "سایر", en: "Others" },
+];
+
+const SIDEBAR_TYPE_LABELS = new Map(SIDEBAR_TYPES.map((t) => [t.key, t]));
+
+/** Exact mirror of backend `_matches_sidebar_category` in customers.py */
+function getCustomerCategoryKeys(c: Customer): SidebarCategoryKey[] {
+  const ind = String(c.industry || "").toLowerCase();
+  const tags = (c.tags || []).map((t) => String(t).toLowerCase());
+  const blob = `${ind} ${tags.join(" ")}`;
+  const matched: SidebarCategoryKey[] = [];
+  if (["petrochemical", "gas refinery", "oil refinery", "condensate refinery", "power plant", "end user", "end_user"].some((k) => blob.includes(k))) {
+    matched.push("end_user");
+  }
+  if (["contracting", "epc", "contractor"].some((k) => blob.includes(k))) {
+    matched.push("contractor");
+  }
+  if (["manufacture", "manufacturer"].some((k) => blob.includes(k))) {
+    matched.push("manufacturer");
+  }
+  if (["consultant", "engineering", "inspection"].some((k) => blob.includes(k))) {
+    matched.push("consultant");
+  }
+  if (["trading", "commercial"].some((k) => blob.includes(k))) {
+    matched.push("commercial");
+  }
+  if (["industry", "cement", "lime", "water treatment", "municipal sewage"].some((k) => blob.includes(k))) {
+    matched.push("industry");
+  }
+  if (matched.length === 0) {
+    matched.push("others");
+  }
+  return matched;
+}
+
+function resolveActiveCategory(selectedIndustry?: string): SidebarCategoryKey {
+  if (!selectedIndustry || selectedIndustry === "ALL") return "all";
+  const low = selectedIndustry.toLowerCase().trim();
+  if (low.startsWith("cat:")) {
+    const key = low.slice(4) as SidebarCategoryKey;
+    if (SIDEBAR_TYPE_LABELS.has(key)) return key;
+  }
+  if (low === "industry") return "industry";
+  if (low === "petrochemical" || low === "end_user") return "end_user";
+  if (low === "contracting" || low === "contractor") return "contractor";
+  if (low === "manufacture" || low === "manufacturer") return "manufacturer";
+  if (low === "consultant") return "consultant";
+  if (low === "trading" || low === "commercial") return "commercial";
+  if (low === "سایر صنایع" || low === "others") return "others";
+  return "all";
+}
+
 type ColumnKey =
   | "name"
+  | "type"
   | "industry"
   | "tags"
   | "city"
@@ -77,8 +148,9 @@ const PAGE_SIZE_OPTIONS: ComboboxOption[] = [
 
 const DEFAULT_VISIBLE_COLUMNS: Record<ColumnKey, boolean> = {
   name: true,
+  type: true,
   industry: true,
-  tags: true,
+  tags: false,
   city: true,
   contact: true,
   email: false,
@@ -206,12 +278,14 @@ export interface CustomersDataTableProps {
   globalSearch: string;
   selectedIndustry?: string;
   selectedCity?: string;
+  onlyWithLogo?: boolean;
   isRtl: boolean;
   isAdmin: boolean;
   title?: string;
   onSelectCustomer: (c: Customer) => void;
   onEditCustomer: (c: Customer) => void;
   onEditLogo: (c: Customer) => void;
+  onCategoryChange?: (categoryKey: string) => void;
   onSwitchToGrid?: () => void;
   onAddNew?: () => void;
 }
@@ -221,12 +295,14 @@ export function CustomersDataTable({
   globalSearch,
   selectedIndustry,
   selectedCity,
+  onlyWithLogo = false,
   isRtl,
   isAdmin,
   title,
   onSelectCustomer,
   onEditCustomer,
   onEditLogo,
+  onCategoryChange,
   onSwitchToGrid,
   onAddNew,
 }: CustomersDataTableProps) {
@@ -257,26 +333,20 @@ export function CustomersDataTable({
   const [pageSize, setPageSize] = useState(50);
   const [visibleCols, setVisibleCols] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE_COLUMNS);
 
-  // Load full filtered dataset so column filters/sorting/export cover ALL matching rows
+  const activeCategory = resolveActiveCategory(selectedIndustry);
+
+  // Load FULL customer list once so sidebar & Type column stay 100% synced instantaneously
   useEffect(() => {
     let cancelled = false;
     setLoadingAll(true);
-    const normalizedIndustry =
-      selectedIndustry && selectedIndustry !== "ALL" ? selectedIndustry : undefined;
-    const normalizedCity =
-      selectedCity && selectedCity !== "ALL" ? selectedCity : undefined;
-
     customersService
       .getCustomers({
-        industry: normalizedIndustry,
-        city: normalizedCity,
         limit: 5000,
         offset: 0,
       })
       .then((res) => {
         if (!cancelled && Array.isArray(res.items)) {
           setAllRows(res.items);
-          setPage(1);
         }
       })
       .catch(() => {
@@ -288,7 +358,42 @@ export function CustomersDataTable({
     return () => {
       cancelled = true;
     };
-  }, [selectedIndustry, selectedCity]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Rows scoped to the active sidebar category (`Type`) so counts & presets always match sidebar
+  const typeCounts = useMemo(() => {
+    const counts: Record<SidebarCategoryKey, number> = {
+      all: allRows.length,
+      industry: 0,
+      end_user: 0,
+      contractor: 0,
+      manufacturer: 0,
+      consultant: 0,
+      commercial: 0,
+      others: 0,
+    };
+    for (const c of allRows) {
+      for (const k of getCustomerCategoryKeys(c)) {
+        counts[k] += 1;
+      }
+    }
+    return counts;
+  }, [allRows]);
+
+  const categoryRows = useMemo(() => {
+    let base = allRows;
+    if (activeCategory !== "all") {
+      base = base.filter((c) => getCustomerCategoryKeys(c).includes(activeCategory));
+    }
+    if (selectedCity && selectedCity !== "ALL") {
+      const cLow = selectedCity.toLowerCase();
+      base = base.filter((c) => String(c.city || "").toLowerCase().includes(cLow));
+    }
+    if (onlyWithLogo) {
+      base = base.filter((c) => Boolean(c.logo_url));
+    }
+    return base;
+  }, [allRows, activeCategory, selectedCity, onlyWithLogo]);
 
   // Sync edits made in parent modal back into table rows immediately
   useEffect(() => {
@@ -341,7 +446,7 @@ export function CustomersDataTable({
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
   }, [allRows]);
 
-  // Preset counts
+  // Preset counts (scoped to active sidebar Type)
   const presetCounts = useMemo(() => {
     let complete = 0;
     let incomplete = 0;
@@ -352,7 +457,7 @@ export function CustomersDataTable({
     let withEmail = 0;
     let target = 0;
     let government = 0;
-    for (const c of allRows) {
+    for (const c of categoryRows) {
       const comp = getCompleteness(c);
       if (comp >= 95) complete++;
       else incomplete++;
@@ -366,7 +471,7 @@ export function CustomersDataTable({
       if (tagsLower.includes("government")) government++;
     }
     return {
-      all: allRows.length,
+      all: categoryRows.length,
       complete,
       incomplete,
       with_logo: withLogo,
@@ -377,7 +482,7 @@ export function CustomersDataTable({
       target,
       government,
     };
-  }, [allRows]);
+  }, [categoryRows]);
 
   const effectiveSearch = (tableSearch || globalSearch || "").trim();
   const searchVariants = useMemo(
@@ -386,7 +491,7 @@ export function CustomersDataTable({
   );
 
   const filteredRows = useMemo(() => {
-    return allRows.filter((c) => {
+    return categoryRows.filter((c) => {
       // Quick preset
       if (quickPreset === "complete" && getCompleteness(c) < 95) return false;
       if (quickPreset === "incomplete" && getCompleteness(c) >= 95) return false;
@@ -438,7 +543,7 @@ export function CustomersDataTable({
       return true;
     });
   }, [
-    allRows,
+    categoryRows,
     quickPreset,
     industryFilter,
     cityFilter,
@@ -485,7 +590,7 @@ export function CustomersDataTable({
 
   useEffect(() => {
     setPage(1);
-  }, [quickPreset, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, pageSize]);
+  }, [activeCategory, quickPreset, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, pageSize]);
 
   const hasActiveFilters =
     quickPreset !== "all" ||
@@ -548,6 +653,7 @@ export function CustomersDataTable({
 
   const colDefs: { key: ColumnKey; fa: string; en: string }[] = [
     { key: "name", fa: "نام شرکت", en: "Company Name" },
+    { key: "type", fa: "نوع", en: "Type" },
     { key: "industry", fa: "صنعت", en: "Industry" },
     { key: "tags", fa: "برچسب‌ها", en: "Tags" },
     { key: "city", fa: "شهر", en: "City" },
@@ -699,6 +805,53 @@ export function CustomersDataTable({
                     <span>{isRtl ? "نام شرکت" : "Company Name"}</span>
                     {renderSortIcon("name")}
                   </button>
+                </th>
+              )}
+
+              {visibleCols.type && (
+                <th className="py-2.5 px-3 text-start min-w-[130px] whitespace-nowrap">
+                  <div className="flex items-center gap-1">
+                    <span>{isRtl ? "نوع" : "Type"}</span>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "p-1 rounded hover:bg-muted transition-colors cursor-pointer",
+                            activeCategory !== "all" ? "text-primary bg-primary/10" : "text-muted-foreground/70"
+                          )}
+                          title={isRtl ? "فیلتر نوع (هماهنگ با منوی کناری)" : "Filter Type (Synced with Sidebar)"}
+                        >
+                          <Funnel className="size-3" weight={activeCategory !== "all" ? "fill" : "regular"} />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-52 p-1.5" dir={isRtl ? "rtl" : "ltr"}>
+                        <div className="space-y-0.5">
+                          {SIDEBAR_TYPES.map((st) => {
+                            const selected = activeCategory === st.key;
+                            return (
+                              <button
+                                key={st.key}
+                                type="button"
+                                onClick={() => onCategoryChange?.(st.key)}
+                                className={cn(
+                                  "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer",
+                                  selected
+                                    ? "bg-primary text-primary-foreground font-medium"
+                                    : "hover:bg-muted text-foreground"
+                                )}
+                              >
+                                <span>{isRtl ? st.fa : st.en}</span>
+                                <span className={cn("text-[10px] tabular-nums", selected ? "opacity-90" : "text-muted-foreground")}>
+                                  {formatLocaleNumber(typeCounts[st.key] || 0, isRtl)}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
                 </th>
               )}
 
@@ -1097,6 +1250,29 @@ export function CustomersDataTable({
                               </div>
                             )}
                           </div>
+                        </div>
+                      </td>
+                    )}
+
+                    {visibleCols.type && (
+                      <td className="py-2 px-3">
+                        <div className="flex flex-wrap gap-1 max-w-[160px]">
+                          {getCustomerCategoryKeys(c).slice(0, 2).map((tk) => {
+                            const lbl = SIDEBAR_TYPE_LABELS.get(tk);
+                            return (
+                              <Badge
+                                key={tk}
+                                variant={activeCategory === tk ? "default" : "secondary"}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onCategoryChange?.(tk);
+                                }}
+                                className="text-[10px] px-1.5 py-0 font-normal cursor-pointer"
+                              >
+                                {lbl ? (isRtl ? lbl.fa : lbl.en) : tk}
+                              </Badge>
+                            );
+                          })}
                         </div>
                       </td>
                     )}

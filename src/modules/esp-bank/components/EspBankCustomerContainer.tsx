@@ -343,6 +343,19 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
               hideIndustryFilter={true}
               titleOverride={activeTitle}
               onNavigateToCreate={() => router.push("/esp-bank/customer?action=new")}
+              onCategoryChange={(catKey) => {
+                const routeMap: Record<string, string> = {
+                  all: "/esp-bank/customer/all",
+                  industry: "/esp-bank/customer/industry",
+                  end_user: "/esp-bank/customer/end-user",
+                  contractor: "/esp-bank/customer/contractor",
+                  manufacturer: "/esp-bank/customer/manufacturer",
+                  consultant: "/esp-bank/customer/consultant",
+                  commercial: "/esp-bank/customer/commercial",
+                  others: "/esp-bank/customer/others",
+                };
+                router.push(routeMap[catKey] || "/esp-bank/customer/all");
+              }}
             />
           )}
         </main>

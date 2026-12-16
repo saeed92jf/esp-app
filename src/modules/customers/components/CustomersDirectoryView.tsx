@@ -107,6 +107,7 @@ export interface CustomersDirectoryViewProps {
   titleOverride?: string;
   onNavigateToCreate?: () => void;
   onCustomerUpdated?: (customer: Customer) => void;
+  onCategoryChange?: (categoryKey: string) => void;
 }
 
 export function CustomersDirectoryView({
@@ -117,6 +118,7 @@ export function CustomersDirectoryView({
   titleOverride,
   onNavigateToCreate,
   onCustomerUpdated,
+  onCategoryChange,
 }: CustomersDirectoryViewProps = {}) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -139,8 +141,21 @@ export function CustomersDirectoryView({
   const [search, setSearch] = useState(() => urlSearch || "");
   const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
-  const [onlyWithLogo, setOnlyWithLogo] = useState(true);
-  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+  const [onlyWithLogo, setOnlyWithLogo] = useState(false);
+  const [viewMode, setViewModeState] = useState<"grid" | "table">(() => {
+    if (typeof window !== "undefined") {
+      const saved = window.sessionStorage.getItem("esp_customers_view_mode");
+      if (saved === "table" || saved === "grid") return saved;
+    }
+    return "grid";
+  });
+
+  const setViewMode = useCallback((mode: "grid" | "table") => {
+    setViewModeState(mode);
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("esp_customers_view_mode", mode);
+    }
+  }, []);
 
   useEffect(() => {
     setSelectedIndustry(initialIndustry || "ALL");
@@ -871,12 +886,14 @@ export function CustomersDirectoryView({
             globalSearch={search}
             selectedIndustry={selectedIndustry}
             selectedCity={selectedCity}
+            onlyWithLogo={onlyWithLogo}
             isRtl={isRtl}
             isAdmin={isAdmin}
             title={titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}
             onSelectCustomer={(c) => setDetailCustomer(c)}
             onEditCustomer={(c) => setEditingCustomer(c)}
             onEditLogo={(c) => setEditingLogoCustomer(c)}
+            onCategoryChange={onCategoryChange}
             onSwitchToGrid={() => setViewMode("grid")}
             onAddNew={() => {
               if (onNavigateToCreate) onNavigateToCreate();
