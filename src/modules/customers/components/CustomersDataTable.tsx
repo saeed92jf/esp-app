@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -160,14 +160,14 @@ const DEFAULT_VISIBLE_COLUMNS: Record<ColumnKey, boolean> = {
 };
 
 const AVATAR_TONES = [
-  "bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25",
-  "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
-  "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25",
-  "bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25",
-  "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
-  "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25",
-  "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
-  "bg-teal-500/12 text-teal-700 dark:text-teal-300 border-teal-500/25",
+  "bg-gradient-to-br from-blue-500 to-indigo-600 text-white border-blue-400/30 shadow-xs",
+  "bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-emerald-400/30 shadow-xs",
+  "bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-400/30 shadow-xs",
+  "bg-gradient-to-br from-violet-500 to-purple-600 text-white border-violet-400/30 shadow-xs",
+  "bg-gradient-to-br from-cyan-500 to-sky-600 text-white border-cyan-400/30 shadow-xs",
+  "bg-gradient-to-br from-rose-500 to-pink-600 text-white border-rose-400/30 shadow-xs",
+  "bg-gradient-to-br from-indigo-500 to-blue-700 text-white border-indigo-400/30 shadow-xs",
+  "bg-gradient-to-br from-teal-500 to-emerald-700 text-white border-teal-400/30 shadow-xs",
 ];
 
 function getAvatarTone(seed: string): string {
@@ -708,9 +708,34 @@ export function CustomersDataTable({
     </Popover>
   );
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tableHeight, setTableHeight] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const updateHeight = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top;
+      const available = Math.floor(window.innerHeight - top - 16);
+      setTableHeight(Math.max(340, available));
+    };
+    updateHeight();
+    const raf = window.requestAnimationFrame(updateHeight);
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, []);
+
   return (
     <div
-      className="h-[calc(100vh-var(--header-height,64px)-142px)] min-h-[420px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+      ref={containerRef}
+      style={tableHeight ? { height: `${tableHeight}px` } : undefined}
+      className={cn(
+        "min-h-[340px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
+        !tableHeight && "h-[calc(100dvh-210px)]"
+      )}
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* Slim Table Toolbar (unified header lives directly above) */}
