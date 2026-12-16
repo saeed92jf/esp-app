@@ -3,8 +3,8 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { Buildings as Building2, Factory, MapPin, CalendarBlank as Calendar, ShieldCheck, Sparkle as Sparkles, ArrowSquareOut as ExternalLink, DownloadSimple as Download, Phone, ArrowUpRight, X, Stack as Layers, Info, Copy, Check, Camera, PencilSimple as Pencil } from "@phosphor-icons/react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Buildings as Building2, Factory, MapPin, CalendarBlank as Calendar, ShieldCheck, Sparkle as Sparkles, ArrowSquareOut as ExternalLink, DownloadSimple as Download, Globe, Phone, ArrowUpRight, X, Stack as Layers, Info, Copy, Check, Camera, PencilSimple as Pencil } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -67,6 +67,7 @@ export function HoldingDetailModal({
 }: HoldingDetailModalProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -527,22 +528,27 @@ export function HoldingDetailModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {holding.subsidiaries.map((sub) => {
                     const subLogo = getSubsidiaryLogo(sub);
-                    const subName = isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa);
+                    const subNamePrimary = isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa);
+                    const subNameSecondary = isRtl ? sub.nameEn : sub.nameFa;
+                    const subWebsite = (sub.website || "").trim();
 
                     return (
                       <div
                         key={sub.id}
-                        onClick={() => handleOpenSubsidiary(sub)}
+                        onClick={() => {
+                          onClose();
+                          router.push(`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`);
+                        }}
                         className="group p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between cursor-pointer"
                       >
                         <div className="space-y-3">
-                          {/* Large Crisp Logo Showcase */}
+                          {/* Logo */}
                           <div className="w-full h-28 sm:h-32 rounded-xl bg-white dark:bg-zinc-900 border border-border/70 p-3 flex items-center justify-center overflow-hidden shadow-2xs">
                             {subLogo ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 src={subLogo}
-                                alt={subName}
+                                alt={subNamePrimary}
                                 onLoad={(e) => {
                                   if (detectImageNeedsDarkBg(e.currentTarget, subLogo)) {
                                     e.currentTarget.parentElement?.classList.remove("bg-white", "dark:bg-zinc-900");
@@ -559,76 +565,37 @@ export function HoldingDetailModal({
                             )}
                           </div>
 
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h4 className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                                {subName}
-                              </h4>
-                              <div className="text-[11px] text-muted-foreground truncate font-sans mt-0.5">
-                                {sub.industry}
-                              </div>
-                            </div>
-                            {sub.tseSymbol && (
-                              <Badge variant="outline" className="text-[10px] py-0 px-2 h-5 bg-primary/10 text-primary border-primary/20 font-bold shrink-0">
-                                {sub.tseSymbol}
-                              </Badge>
+                          {/* Persian & English Name */}
+                          <div className="min-w-0 space-y-0.5">
+                            <h4 className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                              {subNamePrimary}
+                            </h4>
+                            {subNameSecondary && subNameSecondary !== subNamePrimary && (
+                              <p className="text-[11px] text-muted-foreground truncate font-sans" dir={isRtl ? "ltr" : "rtl"}>
+                                {subNameSecondary}
+                              </p>
                             )}
                           </div>
-
-                          <div className="space-y-1 text-xs">
-                            {sub.plantLocation && (
-                              <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-                                <span>{isRtl ? "موقعیت مجتمع:" : "Location:"}</span>
-                                <span className="font-medium text-foreground">{sub.plantLocation}</span>
-                              </div>
-                            )}
-                            {sub.role && (
-                              <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-                                <span>{isRtl ? "نقش صنعتی:" : "Role:"}</span>
-                                <span className="font-medium text-foreground">{sub.role}</span>
-                              </div>
-                            )}
-                          </div>
-
-                          {sub.products && sub.products.length > 0 && (
-                            <div className="flex flex-wrap gap-1 pt-1">
-                              {sub.products.slice(0, 3).map((prod, pIdx) => (
-                                <span
-                                  key={pIdx}
-                                  className="text-[10px] px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground font-medium"
-                                >
-                                  {prod}
-                                </span>
-                              ))}
-                              {sub.products.length > 3 && (
-                                <span className="text-[10px] px-1 py-0.5 rounded-md bg-muted/40 text-muted-foreground/80 font-mono">
-                                  +{sub.products.length - 3}
-                                </span>
-                              )}
-                            </div>
-                          )}
                         </div>
 
-                        <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
-                          <Link
-                            href={`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-[11px] font-semibold text-muted-foreground hover:text-primary hover:underline flex items-center gap-1"
-                          >
-                            <span>{isRtl ? "کارت در همه مشتریان" : "In All Clients"}</span>
-                            <ArrowUpRight className="size-3" />
-                          </Link>
-                          {sub.plantId && (
-                            <Link
-                              href={`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`}
+                        {/* Website */}
+                        {subWebsite && (
+                          <div className="pt-2 border-t border-border/60">
+                            <a
+                              href={subWebsite.startsWith("http") ? subWebsite : `https://${subWebsite}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
+                              dir="ltr"
+                              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline truncate max-w-full"
                             >
-                              <span>{isRtl ? "پلنت" : "Plant"}</span>
-                              <ArrowUpRight className="size-3" />
-                            </Link>
-                          )}
-                        </div>
+                              <Globe className="size-3.5 shrink-0" />
+                              <span className="truncate">
+                                {subWebsite.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                              </span>
+                            </a>
+                          </div>
+                        )}
                       </div>
                     );
                   })}

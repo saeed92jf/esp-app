@@ -13,6 +13,7 @@ export interface HoldingSubsidiary {
   isCustomerOfEsp?: boolean;
   plantId?: string; // Links to PlantFacility in plants catalog
   logoUrl?: string;
+  website?: string;
   customerDirectoryId?: string;
 }
 

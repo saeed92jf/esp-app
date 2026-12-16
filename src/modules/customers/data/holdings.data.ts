@@ -39,7 +39,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "olefin-bipc",
         "customerDirectoryId": "12",
-        "logoUrl": "/customers/logos/12.webp"
+        "logoUrl": "/customers/logos/12.webp",
+        "website": "https://bipc.org.ir/"
       },
       {
         "id": "nouri",
@@ -60,7 +61,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "aromatic-nouri",
         "customerDirectoryId": "15",
-        "logoUrl": "/customers/logos/15.webp"
+        "logoUrl": "/customers/logos/15.webp",
+        "website": "www.nopc.co"
       },
       {
         "id": "bouali",
@@ -80,7 +82,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "aromatic-bouali",
         "customerDirectoryId": "16",
-        "logoUrl": "/customers/logos/16.webp"
+        "logoUrl": "/customers/logos/16.webp",
+        "website": "www.bspc.ir"
       },
       {
         "id": "pars",
@@ -99,7 +102,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "64",
-        "logoUrl": "/customers/logos/64.webp"
+        "logoUrl": "/customers/logos/64.webp",
+        "website": "www.pgpic.ir"
       },
       {
         "id": "shgoya",
@@ -117,7 +121,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pet-tondgooyan",
         "customerDirectoryId": "80",
-        "logoUrl": "/customers/logos/80.webp"
+        "logoUrl": "/customers/logos/80.webp",
+        "website": "https://stpc.ir/"
       },
       {
         "id": "arvand",
@@ -137,7 +142,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pvc-arvand",
         "customerDirectoryId": "9",
-        "logoUrl": "/customers/logos/09.webp"
+        "logoUrl": "/customers/logos/09.webp",
+        "website": "www.arvandpvc.ir"
       },
       {
         "id": "mobin",
@@ -158,7 +164,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "utility-mobin",
         "customerDirectoryId": "58",
-        "logoUrl": "/customers/logos/58.webp"
+        "logoUrl": "/customers/logos/58.webp",
+        "website": "www.mobinec.ir"
       },
       {
         "id": "fajr",
@@ -194,7 +201,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "26",
-        "logoUrl": "/customers/logos/26.webp"
+        "logoUrl": "/customers/logos/26.webp",
+        "website": "www.gpetroc.ir"
       },
       {
         "id": "karun",
@@ -211,7 +219,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "37",
-        "logoUrl": "/customers/logos/37.webp"
+        "logoUrl": "/customers/logos/37.webp",
+        "website": "https://krnpc.ir/"
       },
       {
         "id": "bidboland",
@@ -229,7 +238,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "151",
-        "logoUrl": "/customers/logos/151.webp"
+        "logoUrl": "/customers/logos/151.webp",
+        "website": "www.pgbidboland.ir"
       }
     ],
     "tags": [
@@ -278,7 +288,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "olefin-sharak",
         "customerDirectoryId": "73",
-        "logoUrl": "/customers/logos/73.webp"
+        "logoUrl": "/customers/logos/73.webp",
+        "website": "https://www.arpc.ir/"
       },
       {
         "id": "fanavaran",
@@ -314,7 +325,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pvc-ghadir",
         "customerDirectoryId": "86",
-        "logoUrl": "/customers/logos/86.webp"
+        "logoUrl": "/customers/logos/86.webp",
+        "website": "www.gpc.ir"
       },
       {
         "id": "khorasan",
@@ -333,7 +345,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "urea-khorasan",
         "customerDirectoryId": "42",
-        "logoUrl": "/customers/logos/42.webp"
+        "logoUrl": "/customers/logos/42.webp",
+        "website": "https://www.khpc.ir/"
       },
       {
         "id": "abadan",
@@ -352,7 +365,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pvc-abadan",
         "customerDirectoryId": "1",
-        "logoUrl": "/customers/logos/01.webp"
+        "logoUrl": "/customers/logos/01.webp",
+        "website": "https://www.abadan-petro.com/"
       },
       {
         "id": "pgr-star",
@@ -451,7 +465,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "urea-pardis",
         "customerDirectoryId": "62",
-        "logoUrl": "/customers/logos/62.webp"
+        "logoUrl": "/customers/logos/62.webp",
+        "website": "https://www.paupc.ir/"
       },
       {
         "id": "zagros",
@@ -468,7 +483,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "methanol-zagros",
         "customerDirectoryId": "82",
-        "logoUrl": "/customers/logos/82.webp"
+        "logoUrl": "/customers/logos/82.webp",
+        "website": "https://www.zpcir.com/"
       },
       {
         "id": "shiraz-petro",
@@ -488,7 +504,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "urea-shiraz",
         "customerDirectoryId": "75",
-        "logoUrl": "/customers/logos/75.webp"
+        "logoUrl": "/customers/logos/75.webp",
+        "website": "https://www.spc.co.ir/"
       },
       {
         "id": "kermanshah-petro",
@@ -506,7 +523,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "urea-kermanshah",
         "customerDirectoryId": "39",
-        "logoUrl": "/customers/logos/39.webp"
+        "logoUrl": "/customers/logos/39.webp",
+        "website": "https://www.kpic.ir/"
       },
       {
         "id": "tabriz-petro",
@@ -525,7 +543,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "olefin-tabriz",
         "customerDirectoryId": "78",
-        "logoUrl": "/customers/logos/78.webp"
+        "logoUrl": "/customers/logos/78.webp",
+        "website": "www.tpco.ir"
       },
       {
         "id": "tabriz-refinery",
@@ -546,7 +565,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "refinery-tabriz",
         "customerDirectoryId": "135",
-        "logoUrl": "/customers/logos/135.webp"
+        "logoUrl": "/customers/logos/135.webp",
+        "website": "https://www.tbzrefinery.co.ir/"
       },
       {
         "id": "shiraz-refinery",
@@ -565,7 +585,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "134",
-        "logoUrl": "/customers/logos/134.webp"
+        "logoUrl": "/customers/logos/134.webp",
+        "website": "https://sorc.ir/"
       }
     ],
     "tags": [
@@ -609,7 +630,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "olefin-kavian",
         "customerDirectoryId": "38",
-        "logoUrl": "/customers/logos/38.webp"
+        "logoUrl": "/customers/logos/38.webp",
+        "website": "www.petrokavian.com"
       },
       {
         "id": "lorestan",
@@ -627,7 +649,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pe-lorestan",
         "customerDirectoryId": "48",
-        "logoUrl": "/customers/logos/48.webp"
+        "logoUrl": "/customers/logos/48.webp",
+        "website": "www.lpc.co.ir"
       },
       {
         "id": "mahabad",
@@ -645,7 +668,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pe-mahabad",
         "customerDirectoryId": "49",
-        "logoUrl": "/customers/logos/49.webp"
+        "logoUrl": "/customers/logos/49.webp",
+        "website": "www.mapc.ir"
       },
       {
         "id": "kordestan",
@@ -677,7 +701,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pe-kermanshah",
         "customerDirectoryId": "40",
-        "logoUrl": "/customers/logos/40.webp"
+        "logoUrl": "/customers/logos/40.webp",
+        "website": "www.krpc.ir"
       },
       {
         "id": "miandoab",
@@ -742,7 +767,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "olefin-jam",
         "customerDirectoryId": "34",
-        "logoUrl": "/customers/logos/34.webp"
+        "logoUrl": "/customers/logos/34.webp",
+        "website": "https://www.jpcomplex.ir/"
       },
       {
         "id": "jppc",
@@ -777,7 +803,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "urea-mis",
         "customerDirectoryId": "53",
-        "logoUrl": "/customers/logos/53.webp"
+        "logoUrl": "/customers/logos/53.webp",
+        "website": "www.misipcc.com"
       },
       {
         "id": "oxin-steel",
@@ -793,7 +820,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "1766",
-        "logoUrl": "/customers/logos/1766.webp"
+        "logoUrl": "/customers/logos/1766.webp",
+        "website": "www.oxinsteel.ir"
       }
     ],
     "tags": [
@@ -868,7 +896,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "352",
-        "logoUrl": "/customers/logos/352_hq.webp"
+        "logoUrl": "/customers/logos/352_hq.webp",
+        "website": "https://mapnabe.com/"
       }
     ],
     "tags": [
@@ -911,7 +940,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "پتروشیمی",
         "logoUrl": "/customers/logos/ahdaf_sub_25.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "2"
+        "customerDirectoryId": "2",
+        "website": "www.ampc-co.com"
       },
       {
         "id": "ahdaf-sub-24",
@@ -1017,7 +1047,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "توربین و کمپرسور صنعتی",
         "logoUrl": "/customers/logos/ahdaf_sub_11.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "377"
+        "customerDirectoryId": "377",
+        "website": "otcc.ir/"
       },
       {
         "id": "ahdaf-sub-10",
@@ -1026,7 +1057,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "قیر و فرآورده‌های نفتی",
         "logoUrl": "/customers/logos/ahdaf_sub_10.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "172"
+        "customerDirectoryId": "172",
+        "website": "https://www.jeyoil.com/"
       },
       {
         "id": "ahdaf-sub-9",
@@ -1035,7 +1067,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "پتروشیمی",
         "logoUrl": "/customers/logos/ahdaf_sub_9.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "72"
+        "customerDirectoryId": "72",
+        "website": "www.napc.ir"
       },
       {
         "id": "ahdaf-sub-8",
@@ -1067,7 +1100,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "طراحی و احداث پالایشگاه‌های گاز",
           "توسعه میادین نفتی"
         ],
-        "customerDirectoryId": "461"
+        "customerDirectoryId": "461",
+        "website": "www.oiecgroup.com"
       },
       {
         "id": "ahdaf-sub-5",
@@ -1076,7 +1110,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "سرمایه‌گذاری انرژی",
         "logoUrl": "/customers/logos/ahdaf_sub_5.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "438"
+        "customerDirectoryId": "438",
+        "website": "https://www.ripi.ir/"
       },
       {
         "id": "sepahan-oil",
@@ -1092,7 +1127,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اکستراکت",
           "پارافین و واکس"
         ],
-        "customerDirectoryId": "749"
+        "customerDirectoryId": "749",
+        "website": "https://sepahanoil.com/"
       },
       {
         "id": "ahdaf-sub-1",
@@ -1101,7 +1137,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "تجهیزات نفت و گاز",
         "logoUrl": "/customers/logos/ahdaf_sub_1.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "1158"
+        "customerDirectoryId": "1158",
+        "website": "https://www.peic.co"
       }
     ],
     "tags": [
@@ -1232,7 +1269,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "170",
-        "logoUrl": "/customers/logos/170.webp"
+        "logoUrl": "/customers/logos/170.webp",
+        "website": "www.ecicig.ir/"
       },
       {
         "id": "shiran-bushehr-terminal",
@@ -1290,7 +1328,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "methanol-sabalan",
         "customerDirectoryId": "69",
-        "logoUrl": "/customers/logos/69_hq.webp"
+        "logoUrl": "/customers/logos/69_hq.webp",
+        "website": "www.sabalanpico.com"
       },
       {
         "id": "dena-petro",
@@ -1305,7 +1344,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "20",
-        "logoUrl": "/customers/logos/20.webp"
+        "logoUrl": "/customers/logos/20.webp",
+        "website": "http://denapico.com/"
       },
       {
         "id": "siraf-energy",
@@ -1320,7 +1360,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "76",
-        "logoUrl": "/customers/logos/76.webp"
+        "logoUrl": "/customers/logos/76.webp",
+        "website": "http://sirafco.com/"
       },
       {
         "id": "lavan-petro",
@@ -1379,7 +1420,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "fertilizer-razi",
         "customerDirectoryId": "67",
-        "logoUrl": "/customers/logos/67.webp"
+        "logoUrl": "/customers/logos/67.webp",
+        "website": "http://www.razip.com/"
       },
       {
         "id": "gubretas-logistics",
@@ -1434,7 +1476,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "customerDirectoryId": "787",
-        "logoUrl": "/customers/logos/787.svg"
+        "logoUrl": "/customers/logos/787.svg",
+        "website": "https://petro-techna.com"
       }
     ],
     "tags": [
