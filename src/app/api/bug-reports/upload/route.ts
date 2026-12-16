@@ -1,10 +1,11 @@
 // src/app/api/bug-reports/upload/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { resolveEspUploadsDir } from "@/lib/server/esp-data-dir";
 import fs from "fs";
 import path from "path";
 
-const UPLOAD_DIR = path.resolve(process.cwd(), "public", "uploads", "bug_attachments");
+const UPLOAD_DIR = path.join(resolveEspUploadsDir(), "bug_attachments");
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
       }
     } catch {}
 
-    // Fallback: Local Next.js storage in public/uploads/bug_attachments
+    // Fallback: External persistent uploads directory (Rule 32)
     if (!fs.existsSync(UPLOAD_DIR)) {
       fs.mkdirSync(UPLOAD_DIR, { recursive: true });
     }
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
       {
         id: fileId,
         fileName: file.name,
-        fileUrl: `/uploads/bug_attachments/${safeName}`,
+        fileUrl: `/api/media/bug_attachments/${safeName}`,
         fileSize: buffer.length,
         contentType: file.type || "application/octet-stream",
         uploadedAt: new Date().toISOString(),

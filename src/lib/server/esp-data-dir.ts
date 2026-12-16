@@ -25,3 +25,27 @@ export function resolveEspDataDir(): string {
     (process.platform === "win32" ? "D:\\ESP_DATA\\live\\data" : "/app/data_store")
   );
 }
+
+/**
+ * Resolves the persistent ESP live uploads directory across native Windows
+ * (`D:\ESP_DATA\live\uploads`) and Linux Docker (`/data/uploads` or `ESP_UPLOADS_DIR`).
+ */
+export function resolveEspUploadsDir(): string {
+  const candidates = [
+    process.env.ESP_UPLOADS_DIR,
+    "/data/uploads",
+    "D:\\ESP_DATA\\live\\uploads",
+    "\\\\S-jalilipc\\esp_data2\\live\\uploads",
+  ].filter(Boolean) as string[];
+
+  for (const dir of candidates) {
+    try {
+      if (fs.existsSync(dir)) return dir;
+    } catch {}
+  }
+
+  return (
+    process.env.ESP_UPLOADS_DIR ||
+    (process.platform === "win32" ? "D:\\ESP_DATA\\live\\uploads" : "/data/uploads")
+  );
+}
