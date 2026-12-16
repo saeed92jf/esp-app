@@ -716,17 +716,24 @@ export function CustomersDataTable({
       const el = containerRef.current;
       if (!el) return;
       const top = el.getBoundingClientRect().top;
-      const available = Math.floor(window.innerHeight - top - 64);
-      setTableHeight(Math.max(320, available));
+      const available = Math.floor(window.innerHeight - top - 88);
+      setTableHeight(Math.max(280, available));
     };
     updateHeight();
     const raf = window.requestAnimationFrame(updateHeight);
-    const timer = window.setTimeout(updateHeight, 120);
+    const timer = window.setTimeout(updateHeight, 140);
     window.addEventListener("resize", updateHeight);
+    const ro = typeof ResizeObserver !== "undefined" && containerRef.current?.parentElement
+      ? new ResizeObserver(updateHeight)
+      : null;
+    if (ro && containerRef.current?.parentElement) {
+      ro.observe(containerRef.current.parentElement);
+    }
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       window.removeEventListener("resize", updateHeight);
+      ro?.disconnect();
     };
   }, []);
 
@@ -735,8 +742,8 @@ export function CustomersDataTable({
       ref={containerRef}
       style={tableHeight ? { height: `${tableHeight}px` } : undefined}
       className={cn(
-        "min-h-[320px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
-        !tableHeight && "h-[calc(100dvh-260px)]"
+        "min-h-[280px] w-full max-w-full flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
+        !tableHeight && "h-[calc(100dvh-285px)]"
       )}
       dir={isRtl ? "rtl" : "ltr"}
     >
@@ -817,9 +824,9 @@ export function CustomersDataTable({
         </div>
       </div>
 
-      {/* Scrollable Table Body (No Page Scroll!) */}
-      <div className="flex-1 min-h-0 overflow-auto">
-        <table className="w-full text-xs text-start border-collapse">
+      {/* Scrollable Table Body (No Page Scroll, Responsive Horizontal Scroll on Narrow Screens) */}
+      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+        <table className="w-full min-w-[760px] text-xs text-start border-collapse">
           <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-sm border-b border-border text-muted-foreground font-semibold">
             <tr>
               {visibleCols.name && (
@@ -1436,7 +1443,7 @@ export function CustomersDataTable({
       </div>
 
       {/* Pinned Pagination Footer */}
-      <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
         <div className="text-muted-foreground tabular-nums">
           {isRtl
             ? `نمایش ${formatLocaleNumber(sortedRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1, true)} تا ${formatLocaleNumber(Math.min(safePage * pageSize, sortedRows.length), true)} از ${formatLocaleNumber(sortedRows.length, true)} شرکت`
