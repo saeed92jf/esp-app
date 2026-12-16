@@ -75,7 +75,7 @@ function CustomerCardLogo({
   return (
     <div
       className={cn(
-        "w-full h-36 sm:h-40 rounded-xl sm:rounded-2xl border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all",
+        "w-full h-36 sm:h-40 rounded-[12px] border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all",
         effectiveDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
       )}
     >
@@ -762,7 +762,7 @@ export function CustomersDirectoryView({
                 <div
                   key={c.id}
                   onClick={() => setDetailCustomer(c)}
-                  className="group rounded-2xl border border-border/80 hover:border-primary/50 bg-card p-4 sm:p-5 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
+                  className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
                 >
                   <div className="space-y-4">
                     {/* 1. Holdings-Style Large Crisp Logo Showcase with Auto Dark BG & Hover Actions */}

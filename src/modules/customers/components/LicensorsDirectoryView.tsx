@@ -541,13 +541,13 @@ export function LicensorsDirectoryView() {
               <div
                 key={licensor.id}
                 onClick={() => handleOpenDetail(licensor)}
-                className="group rounded-2xl border border-border/80 hover:border-primary/50 bg-card p-4 sm:p-5 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
+                className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
               >
                 {/* Top Section: Logo & Core Info */}
                 <div className="space-y-4">
                   {/* 1. Large Crisp Logo Showcase */}
                   <div className="relative group/logo-thumb w-full">
-                    <div className="w-full h-36 sm:h-40 rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
+                    <div className="w-full h-36 sm:h-40 rounded-[12px] bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
                       {hasLogo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

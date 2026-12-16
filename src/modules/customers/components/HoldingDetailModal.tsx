@@ -539,11 +539,11 @@ export function HoldingDetailModal({
                           onClose();
                           router.push(`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`);
                         }}
-                        className="group p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between cursor-pointer"
+                        className="group p-3 rounded-[20px] border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between cursor-pointer"
                       >
                         <div className="space-y-3">
                           {/* Logo */}
-                          <div className="w-full h-28 sm:h-32 rounded-xl bg-white dark:bg-zinc-900 border border-border/70 p-3 flex items-center justify-center overflow-hidden shadow-2xs">
+                          <div className="w-full h-28 sm:h-32 rounded-lg bg-white dark:bg-zinc-900 border border-border/70 p-3 flex items-center justify-center overflow-hidden shadow-2xs">
                             {subLogo ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
