@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Dialog,
   DialogContent,
@@ -380,7 +381,7 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                   <div className="relative w-full h-44 rounded-xl border border-border/60 overflow-hidden flex items-center justify-center p-3 bg-muted/20">
                     <div
                       className={cn(
-                        "absolute inset-0 pointer-events-none z-0 transition-opacity duration-200",
+                        "absolute inset-0 pointer-events-none z-0",
                         "bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.18),rgba(15,23,42,0.05)_68%,transparent_100%)]",
                         "dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.18),rgba(15,23,42,0.72)_72%)]"
                       )}
@@ -513,9 +514,10 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
 
       {/* Detail Modal */}
       <Dialog open={Boolean(selectedMachine)} onOpenChange={(open) => !open && setSelectedMachine(null)}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-5" dir={isRtl ? "rtl" : "ltr"}>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] p-0 overflow-hidden flex flex-col rounded-2xl" dir={isRtl ? "rtl" : "ltr"}>
           {selectedMachine && (
-            <div className="space-y-4">
+            <ScrollArea className="max-h-[90vh] w-full">
+            <div className="space-y-4 p-5">
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <Badge variant="secondary" className="font-mono text-xs">{selectedMachine.code}</Badge>
@@ -530,14 +532,13 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                 </DialogDescription>
               </DialogHeader>
 
-              {/* Hero Stage with Fade-Up Bounce */}
+              {/* Hero Stage (static background, fade-up bounce on machine image only) */}
               <div
                 key={selectedMachine.id}
                 className="relative w-full h-56 rounded-xl border border-border/70 overflow-hidden flex items-center justify-center p-4 bg-muted/20"
               >
                 <div
-                  style={{ animationDelay: "120ms" }}
-                  className="esp-machine-bg-bounce absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.25),rgba(15,23,42,0.08)_72%)] dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.24),rgba(15,23,42,0.8)_75%)]"
+                  className="absolute inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.22),rgba(15,23,42,0.06)_72%)] dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.22),rgba(15,23,42,0.78)_75%)]"
                 />
                 {selectedMachine.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -620,6 +621,7 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                 </div>
               )}
             </div>
+            </ScrollArea>
           )}
         </DialogContent>
       </Dialog>
