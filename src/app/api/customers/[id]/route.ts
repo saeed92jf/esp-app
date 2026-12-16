@@ -65,14 +65,18 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
+    const authHeader = req.headers.get("authorization");
     const remoteRes = await fetch(`${BACKEND_API_URL}/customers/${id}`, {
       method: "DELETE",
-      headers: { Accept: "application/json" },
+      headers: {
+        Accept: "application/json",
+        ...(authHeader ? { Authorization: authHeader } : {}),
+      },
       signal: AbortSignal.timeout(5000),
     });
 

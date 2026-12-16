@@ -4,7 +4,15 @@
 import React, { useState, useEffect, useMemo, useTransition, useRef, useCallback } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Factory, AddressBook as BookUser, X, DownloadSimple } from "@phosphor-icons/react";
+import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Trash, Factory, AddressBook as BookUser, X, DownloadSimple } from "@phosphor-icons/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -165,6 +173,9 @@ export function CustomersDirectoryView({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [detailCustomer, setDetailCustomer] = useState<Customer | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deletedCustomerId, setDeletedCustomerId] = useState<string | null>(null);
   const [editingLogoCustomer, setEditingLogoCustomer] = useState<Customer | null>(null);
 
   const { user } = useAuth();
@@ -295,6 +306,27 @@ export function CustomersDirectoryView({
   const handleCustomerAdded = (newCustomer: Customer) => {
     setCustomers((prev) => [newCustomer, ...prev]);
     setTotalCount((prev) => prev + 1);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingCustomer || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await customersService.deleteCustomer(deletingCustomer.id);
+      const removedId = deletingCustomer.id;
+      setCustomers((prev) => prev.filter((c) => c.id !== removedId));
+      setTotalCount((prev) => Math.max(0, prev - 1));
+      setDeletedCustomerId(removedId);
+      if (detailCustomer?.id === removedId) {
+        setDetailCustomer(null);
+      }
+      setDeletingCustomer(null);
+      toast.success(isRtl ? "شرکت با موفقیت حذف شد." : "Company deleted successfully.");
+    } catch (err: any) {
+      toast.error(err?.message || (isRtl ? "خطا در حذف شرکت" : "Failed to delete company"));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
@@ -875,17 +907,30 @@ export function CustomersDirectoryView({
 
                     <div className="flex items-center gap-3">
                       {isAdmin && (
-                        <span
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingCustomer(c);
-                          }}
-                          className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
-                          title={isRtl ? "ویرایش مشخصات کارفرما (ادمین)" : "Edit Client Details (Admin)"}
-                        >
-                          <Pencil className="size-3" />
-                          <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                        </span>
+                        <>
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingCustomer(c);
+                            }}
+                            className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                            title={isRtl ? "ویرایش مشخصات کارفرما (ادمین)" : "Edit Client Details (Admin)"}
+                          >
+                            <Pencil className="size-3" />
+                            <span>{isRtl ? "ویرایش" : "Edit"}</span>
+                          </span>
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeletingCustomer(c);
+                            }}
+                            className="text-[11px] font-semibold text-destructive hover:underline flex items-center gap-1 cursor-pointer"
+                            title={isRtl ? "حذف شرکت (ادمین)" : "Delete Company (Admin)"}
+                          >
+                            <Trash className="size-3" />
+                            <span>{isRtl ? "حذف" : "Delete"}</span>
+                          </span>
+                        </>
                       )}
                       <span className="text-xs font-semibold text-primary group-hover:underline flex items-center gap-1">
                         <span>{isRtl ? "مشاهده جزئیات" : "View Details"}</span>
@@ -911,6 +956,8 @@ export function CustomersDirectoryView({
             title={titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}
             onSelectCustomer={(c) => setDetailCustomer(c)}
             onEditCustomer={(c) => setEditingCustomer(c)}
+            onDeleteCustomer={(c) => setDeletingCustomer(c)}
+            deletedCustomerId={deletedCustomerId}
             onEditLogo={(c) => setEditingLogoCustomer(c)}
             onCategoryChange={onCategoryChange}
             onSwitchToGrid={() => setViewMode("grid")}
@@ -959,6 +1006,7 @@ export function CustomersDirectoryView({
           setDetailCustomer(null);
           setEditingCustomer(c);
         }}
+        onDelete={(c) => setDeletingCustomer(c)}
       />
 
       {/* Edit Customer Modal (Admin Only) */}
@@ -968,6 +1016,46 @@ export function CustomersDirectoryView({
         onClose={() => setEditingCustomer(null)}
         onCustomerUpdated={handleCustomerUpdatedInternal}
       />
+
+      {/* Delete Confirmation Dialog (Admin Only) */}
+      <Dialog open={!!deletingCustomer} onOpenChange={(open) => !open && !isDeleting && setDeletingCustomer(null)}>
+        <DialogContent className="sm:max-w-md" dir={isRtl ? "rtl" : "ltr"}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash className="size-4 shrink-0" />
+              <span>{isRtl ? "حذف شرکت" : "Delete Company"}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed pt-1">
+              {isRtl
+                ? `آیا از حذف «${deletingCustomer ? getCustomerDisplayName(deletingCustomer, true) : ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`
+                : `Are you sure you want to delete "${deletingCustomer ? getCustomerDisplayName(deletingCustomer, false) : ""}"? This action cannot be undone.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDeleting}
+              onClick={() => setDeletingCustomer(null)}
+              className="rounded-lg cursor-pointer"
+            >
+              {isRtl ? "انصراف" : "Cancel"}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isDeleting}
+              onClick={handleConfirmDelete}
+              className="rounded-lg gap-1.5 cursor-pointer"
+            >
+              {isDeleting && <Loader2 className="size-3.5 animate-spin" />}
+              <span>{isRtl ? "تایید و حذف" : "Delete"}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Logo Editor Popup (Admin Only) */}
       <EditLogoDialog

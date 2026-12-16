@@ -19,6 +19,7 @@ import {
   Plus,
   SpinnerGap,
   SquaresFour,
+  Trash,
   X,
 } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
@@ -295,6 +296,8 @@ export interface CustomersDataTableProps {
   title?: string;
   onSelectCustomer: (c: Customer) => void;
   onEditCustomer: (c: Customer) => void;
+  onDeleteCustomer?: (c: Customer) => void;
+  deletedCustomerId?: string | null;
   onEditLogo: (c: Customer) => void;
   onCategoryChange?: (categoryKey: string) => void;
   onSwitchToGrid?: () => void;
@@ -312,6 +315,8 @@ export function CustomersDataTable({
   title,
   onSelectCustomer,
   onEditCustomer,
+  onDeleteCustomer,
+  deletedCustomerId,
   onEditLogo,
   onCategoryChange,
   onSwitchToGrid,
@@ -427,6 +432,11 @@ export function CustomersDataTable({
       return changed ? next : prev;
     });
   }, [initialCustomers]);
+
+  useEffect(() => {
+    if (!deletedCustomerId) return;
+    setAllRows((prev) => prev.filter((row) => row.id !== deletedCustomerId));
+  }, [deletedCustomerId]);
 
   // Facets derived from dataset
   const industryOptions = useMemo(() => {
@@ -1571,19 +1581,36 @@ export function CustomersDataTable({
                             <BookOpen className="size-3.5" />
                           </Link>
                           {isAdmin && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onEditCustomer(c);
-                              }}
-                              className="size-7 p-0 rounded-lg text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 cursor-pointer"
-                              title={isRtl ? "ویرایش" : "Edit"}
-                            >
-                              <PencilSimple className="size-3.5" />
-                            </Button>
+                            <>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEditCustomer(c);
+                                }}
+                                className="size-7 p-0 rounded-lg text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 cursor-pointer"
+                                title={isRtl ? "ویرایش" : "Edit"}
+                              >
+                                <PencilSimple className="size-3.5" />
+                              </Button>
+                              {onDeleteCustomer && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onDeleteCustomer(c);
+                                  }}
+                                  className="size-7 p-0 rounded-lg text-destructive hover:bg-destructive/10 cursor-pointer"
+                                  title={isRtl ? "حذف شرکت" : "Delete Company"}
+                                >
+                                  <Trash className="size-3.5" />
+                                </Button>
+                              )}
+                            </>
                           )}
                         </div>
                       </td>

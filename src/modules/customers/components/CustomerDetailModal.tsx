@@ -4,7 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { X, Buildings as Building2, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, Briefcase, PencilSimple as Pencil, Factory, Flame, Cpu, Bank as Landmark, Cube as Boxes, TrendUp as TrendingUp, ArrowUpRight, AddressBook as BookUser, DownloadSimple as Download, ShieldCheck, Sparkle as Sparkles, Copy, Check, Stack as Layers } from "@phosphor-icons/react";
+import { X, Buildings as Building2, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, Briefcase, PencilSimple as Pencil, Trash, Factory, Flame, Cpu, Bank as Landmark, Cube as Boxes, TrendUp as TrendingUp, ArrowUpRight, AddressBook as BookUser, DownloadSimple as Download, ShieldCheck, Sparkle as Sparkles, Copy, Check, Stack as Layers } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -50,6 +50,7 @@ interface CustomerDetailModalProps {
   onClose: () => void;
   isAdmin?: boolean;
   onEdit?: (customer: Customer) => void;
+  onDelete?: (customer: Customer) => void;
 }
 
 function getProcessBadgeColor(type: PlantProcessType): string {
@@ -104,6 +105,7 @@ export function CustomerDetailModal({
   onClose,
   isAdmin = false,
   onEdit,
+  onDelete,
 }: CustomerDetailModalProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -907,6 +909,21 @@ export function CustomerDetailModal({
               >
                 <Pencil className="size-3.5 me-1" />
                 <span>{isRtl ? "ویرایش مشخصات (ادمین)" : "Edit Customer"}</span>
+              </Button>
+            )}
+            {isAdmin && onDelete && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  onClose();
+                  onDelete(customer);
+                }}
+                className="rounded-xl text-xs font-semibold h-8 border-destructive/40 text-destructive hover:bg-destructive/10 cursor-pointer"
+              >
+                <Trash className="size-3.5 me-1" />
+                <span>{isRtl ? "حذف شرکت" : "Delete"}</span>
               </Button>
             )}
 
