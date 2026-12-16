@@ -89,19 +89,19 @@ function resolveNavKey(route: string, action: string | null): CustomerNavKey {
 function resolveInitialIndustry(navKey: CustomerNavKey): string | undefined {
   switch (navKey) {
     case "industry":
-      return "Industry";
+      return "cat:industry";
     case "end-user":
-      return "Petrochemical";
+      return "cat:end_user";
     case "contractor":
-      return "Contracting";
+      return "cat:contractor";
     case "manufacturer":
-      return "Manufacture";
+      return "cat:manufacturer";
     case "consultant":
-      return "Consultant";
+      return "cat:consultant";
     case "commercial":
-      return "Trading";
+      return "cat:commercial";
     case "others":
-      return "سایر صنایع";
+      return "cat:others";
     default:
       return undefined;
   }
