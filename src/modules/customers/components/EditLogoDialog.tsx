@@ -28,7 +28,7 @@ export type LogoBgMode = "auto" | "light" | "dark";
 
 export function detectImageNeedsDarkBg(img: HTMLImageElement, url: string): boolean {
   const low = (url || "").toLowerCase().split("?")[0];
-  if (!low.endsWith(".png") && !low.endsWith(".svg")) return false;
+  if (!low.endsWith(".png") && !low.endsWith(".svg") && !low.endsWith(".webp")) return false;
   try {
     const canvas = document.createElement("canvas");
     const size = 48;
@@ -85,26 +85,42 @@ export function EditLogoDialog({
   onSave,
 }: EditLogoDialogProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
   const [logoUrl, setLogoUrl] = useState(initialLogoUrl || "");
   const [bgMode, setBgMode] = useState<LogoBgMode>(initialBgMode || "auto");
   const [autoDetectedDark, setAutoDetectedDark] = useState(Boolean(initialDarkBg));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     if (open) {
       setLogoUrl(initialLogoUrl || "");
       setBgMode(initialBgMode || "auto");
       setAutoDetectedDark(Boolean(initialDarkBg));
+      setIsDragging(false);
+      dragDepthRef.current = 0;
     }
   }, [open, initialLogoUrl, initialBgMode, initialDarkBg]);
 
   const effectiveDarkBg =
     bgMode === "dark" ? true : bgMode === "light" ? false : autoDetectedDark;
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const isSupportedImageFile = (file: File): boolean => {
+    if (file.type && file.type.startsWith("image/")) return true;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    return ["png", "jpg", "jpeg", "webp", "svg", "gif", "avif", "ico"].includes(ext);
+  };
+
+  const uploadImageFile = async (file: File) => {
+    if (!isSupportedImageFile(file)) {
+      toast.error(
+        isRtl
+          ? "فرمت فایل مجاز نیست. فرمت‌های مجاز: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO"
+          : "Unsupported image format. Allowed: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO."
+      );
+      return;
+    }
     if (file.size > 5 * 1024 * 1024) {
       toast.error(isRtl ? "حجم فایل نباید بیش از ۵ مگابایت باشد." : "Logo file must be under 5MB.");
       return;
@@ -112,6 +128,7 @@ export function EditLogoDialog({
     setUploading(true);
     try {
       const res = await customersService.uploadLogo(file);
+      // Append cache-busting query if needed? No, filename is already unique with timestamp.
       setLogoUrl(res.url);
       setAutoDetectedDark(false);
       toast.success(isRtl ? "فایل لوگو با موفقیت آپلود شد." : "Logo uploaded successfully.");
@@ -119,7 +136,55 @@ export function EditLogoDialog({
       toast.error(err?.message || (isRtl ? "خطا در آپلود فایل" : "Upload failed"));
     } finally {
       setUploading(false);
-      e.target.value = "";
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadImageFile(file);
+    e.target.value = "";
+  };
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    if (e.dataTransfer.types.includes("Files")) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = "copy";
+    }
+    if (!isDragging && e.dataTransfer.types.includes("Files")) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current -= 1;
+    if (dragDepthRef.current <= 0) {
+      dragDepthRef.current = 0;
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragging(false);
+    if (uploading) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      await uploadImageFile(file);
     }
   };
 
@@ -164,15 +229,46 @@ export function EditLogoDialog({
         </DialogHeader>
 
         <div className="p-5 space-y-4">
-          {/* Live Preview */}
+          {/* Live Preview & Drag-and-Drop Zone */}
           <div className="flex flex-col items-center gap-3">
             <div
+              onDragEnter={handleDragEnter}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => !uploading && fileInputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && !uploading) {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
               className={cn(
-                "w-full h-36 rounded-2xl border border-border/80 flex items-center justify-center p-4 overflow-hidden shadow-inner transition-colors",
-                effectiveDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
+                "relative w-full h-36 rounded-2xl border-2 border-dashed flex items-center justify-center p-4 overflow-hidden shadow-inner transition-all cursor-pointer select-none",
+                isDragging
+                  ? "border-primary bg-primary/10 ring-2 ring-primary/20 scale-[1.01]"
+                  : effectiveDarkBg
+                  ? "border-slate-700 bg-slate-900 dark:bg-zinc-950 hover:border-primary/60"
+                  : "border-border/80 bg-white dark:bg-zinc-900 hover:border-primary/60"
               )}
             >
-              {logoUrl ? (
+              {isDragging ? (
+                <div className="flex flex-col items-center gap-1.5 text-primary pointer-events-none">
+                  <UploadCloud className="size-9 animate-bounce" />
+                  <span className="text-xs font-bold">
+                    {isRtl ? "فایل تصویر را اینجا رها کنید" : "Drop Image Here"}
+                  </span>
+                </div>
+              ) : uploading ? (
+                <div className="flex flex-col items-center gap-1.5 text-primary pointer-events-none">
+                  <Loader2 className="size-7 animate-spin" />
+                  <span className="text-xs font-medium">
+                    {isRtl ? "در حال آپلود..." : "Uploading..."}
+                  </span>
+                </div>
+              ) : logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={logoUrl}
@@ -181,12 +277,16 @@ export function EditLogoDialog({
                     const needsDark = detectImageNeedsDarkBg(e.currentTarget, logoUrl);
                     setAutoDetectedDark(needsDark);
                   }}
-                  className="max-h-24 max-w-[85%] object-contain"
+                  className="max-h-24 max-w-[85%] object-contain pointer-events-none"
                 />
               ) : (
-                <div className="flex flex-col items-center gap-1.5 text-muted-foreground/60">
-                  <ImageIcon className="size-8 opacity-60" />
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">No Image</span>
+                <div className="flex flex-col items-center gap-1.5 text-muted-foreground/70 pointer-events-none">
+                  <UploadCloud className="size-8 opacity-60" />
+                  <span className="text-[11px] font-semibold">
+                    {isRtl
+                      ? "تصویر را بکشید و اینجا رها کنید یا کلیک کنید"
+                      : "Drag & Drop Image Here or Click"}
+                  </span>
                 </div>
               )}
             </div>
@@ -194,7 +294,7 @@ export function EditLogoDialog({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon,.svg,.png,.jpg,.jpeg,.webp,.gif,.avif,.ico"
               className="hidden"
               onChange={handleFileUpload}
             />
@@ -207,7 +307,11 @@ export function EditLogoDialog({
               className="w-full rounded-xl h-9 text-xs gap-1.5 cursor-pointer"
             >
               {uploading ? <Loader2 className="size-4 animate-spin" /> : <UploadCloud className="size-4 text-primary" />}
-              <span>{isRtl ? "آپلود فایل لوگو (SVG / PNG / JPG)" : "Upload Logo File (SVG / PNG / JPG)"}</span>
+              <span>
+                {isRtl
+                  ? "آپلود یا کشیدن فایل لوگو (SVG / PNG / JPG / WEBP)"
+                  : "Upload or Drop Logo (SVG / PNG / JPG / WEBP)"}
+              </span>
             </Button>
           </div>
 

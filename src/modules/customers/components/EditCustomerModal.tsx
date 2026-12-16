@@ -103,6 +103,7 @@ export function EditCustomerModal({
   const [plantAddress, setPlantAddress] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
 
   // Petrochemical
   const [isPetro, setIsPetro] = useState(true);
@@ -182,12 +183,19 @@ export function EditCustomerModal({
 
   if (!isOpen || !customer) return null;
 
-  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const isSupportedImageFile = (file: File): boolean => {
+    if (file.type && file.type.startsWith("image/")) return true;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    return ["png", "jpg", "jpeg", "webp", "svg", "gif", "avif", "ico"].includes(ext);
+  };
 
-    if (!file.type.startsWith("image/")) {
-      toast.error(isRtl ? "لطفاً یک فایل تصویری انتخاب کنید." : "Please select an image file.");
+  const uploadLogoFile = async (file: File) => {
+    if (!isSupportedImageFile(file)) {
+      toast.error(
+        isRtl
+          ? "فرمت فایل مجاز نیست. فرمت‌های مجاز: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO"
+          : "Unsupported image format. Allowed: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO."
+      );
       return;
     }
 
@@ -207,6 +215,21 @@ export function EditCustomerModal({
       setIsUploadingLogo(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  };
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadLogoFile(file);
+  };
+
+  const handleLogoDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingLogo(false);
+    if (isUploadingLogo) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) await uploadLogoFile(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -333,8 +356,26 @@ export function EditCustomerModal({
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           {activeTab === "general" && (
             <div className="space-y-4">
-              {/* Logo Preview */}
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-border bg-muted/20">
+              {/* Logo Preview & Drag-and-Drop */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!isDraggingLogo) setIsDraggingLogo(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingLogo(false);
+                }}
+                onDrop={handleLogoDrop}
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-xl border-2 border-dashed transition-colors",
+                  isDraggingLogo
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-muted/20"
+                )}
+              >
                 <div className="relative size-14 rounded-xl border border-border bg-background flex items-center justify-center overflow-hidden shrink-0">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -345,13 +386,15 @@ export function EditCustomerModal({
                 </div>
                 <div className="flex-1">
                   <span className="text-xs font-bold text-foreground block">
-                    {isRtl ? "لوگوی شرکت" : "Logo"}
+                    {isDraggingLogo
+                      ? (isRtl ? "تصویر را اینجا رها کنید" : "Drop Image Here")
+                      : (isRtl ? "لوگوی شرکت (کشیدن و رها کردن یا انتخاب)" : "Logo (Drag & Drop or Select)")}
                   </span>
                   <input
                     type="file"
                     ref={fileInputRef}
                     onChange={handleLogoFileChange}
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon,.svg,.png,.jpg,.jpeg,.webp,.gif,.avif,.ico"
                     className="hidden"
                   />
                   <Button
