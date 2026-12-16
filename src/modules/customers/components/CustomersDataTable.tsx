@@ -309,8 +309,10 @@ export function CustomersDataTable({
   const [allRows, setAllRows] = useState<Customer[]>(initialCustomers);
   const [loadingAll, setLoadingAll] = useState(false);
 
-  // Quick preset & per-column filters
-  const [quickPreset, setQuickPreset] = useState<QuickPreset>("all");
+  // Quick toggle & per-column filters
+  const [infoFilter, setInfoFilter] = useState<"all" | "complete" | "incomplete">("all");
+  const [onlyTarget, setOnlyTarget] = useState(false);
+  const [onlyGov, setOnlyGov] = useState(false);
   const [tableSearch, setTableSearch] = useState("");
   const [industryFilter, setIndustryFilter] = useState<string[]>([]);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
@@ -492,16 +494,11 @@ export function CustomersDataTable({
 
   const filteredRows = useMemo(() => {
     return categoryRows.filter((c) => {
-      // Quick preset
-      if (quickPreset === "complete" && getCompleteness(c) < 95) return false;
-      if (quickPreset === "incomplete" && getCompleteness(c) >= 95) return false;
-      if (quickPreset === "with_logo" && !c.logo_url) return false;
-      if (quickPreset === "no_logo" && Boolean(c.logo_url)) return false;
-      if (quickPreset === "with_website" && !(c.website || "").trim()) return false;
-      if (quickPreset === "with_phone" && !(c.tel_code1 || "").trim()) return false;
-      if (quickPreset === "with_email" && !(c.email || "").trim()) return false;
-      if (quickPreset === "target" && !(c.tags || []).some((t) => String(t).toLowerCase() === "target")) return false;
-      if (quickPreset === "government" && !(c.tags || []).some((t) => String(t).toLowerCase() === "government")) return false;
+      // Combinable quick toggles
+      if (infoFilter === "complete" && getCompleteness(c) < 95) return false;
+      if (infoFilter === "incomplete" && getCompleteness(c) >= 95) return false;
+      if (onlyTarget && !(c.tags || []).some((t) => String(t).toLowerCase() === "target")) return false;
+      if (onlyGov && !(c.tags || []).some((t) => String(t).toLowerCase() === "government")) return false;
 
       // Column filters
       if (industryFilter.length > 0 && !industryFilter.includes((c.industry || "—").trim())) return false;
@@ -544,7 +541,9 @@ export function CustomersDataTable({
     });
   }, [
     categoryRows,
-    quickPreset,
+    infoFilter,
+    onlyTarget,
+    onlyGov,
     industryFilter,
     cityFilter,
     tagFilter,
@@ -581,19 +580,43 @@ export function CustomersDataTable({
     });
   }, [filteredRows, sortKey, sortDir, isRtl]);
 
-  const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const pagedRows = useMemo(
-    () => sortedRows.slice((safePage - 1) * pageSize, safePage * pageSize),
-    [sortedRows, safePage, pageSize]
+  const [visibleCount, setVisibleCount] = useState(50);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  const visibleRows = useMemo(
+    () => sortedRows.slice(0, visibleCount),
+    [sortedRows, visibleCount]
   );
+  const hasMoreRows = visibleCount < sortedRows.length;
 
   useEffect(() => {
-    setPage(1);
-  }, [activeCategory, quickPreset, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, pageSize]);
+    setVisibleCount(50);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [activeCategory, infoFilter, onlyTarget, onlyGov, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, sortKey, sortDir]);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    const root = scrollContainerRef.current;
+    if (!sentinel || !root || !hasMoreRows) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((prev) => Math.min(sortedRows.length, prev + 50));
+        }
+      },
+      { root, rootMargin: "200px 0px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreRows, sortedRows.length]);
 
   const hasActiveFilters =
-    quickPreset !== "all" ||
+    infoFilter !== "all" ||
+    onlyTarget ||
+    onlyGov ||
     Boolean(tableSearch.trim()) ||
     industryFilter.length > 0 ||
     cityFilter.length > 0 ||
@@ -605,7 +628,9 @@ export function CustomersDataTable({
     completenessFilter !== "all";
 
   const resetAllFilters = () => {
-    setQuickPreset("all");
+    setInfoFilter("all");
+    setOnlyTarget(false);
+    setOnlyGov(false);
     setTableSearch("");
     setIndustryFilter([]);
     setCityFilter([]);
@@ -750,29 +775,116 @@ export function CustomersDataTable({
       {/* Slim Table Toolbar (wraps cleanly on narrow screens so filters are never lost) */}
       <div className="shrink-0 px-3 py-2.5 border-b border-border/70 bg-muted/20">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Clean Quick Filter Pills */}
+          {/* Combinable Toggle Switches */}
           <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-[200px]">
-            {presets.map((p) => {
-              const active = quickPreset === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setQuickPreset(p.id)}
+            {(
+              [
+                {
+                  id: "with_logo",
+                  fa: "دارای لوگو",
+                  en: "With Logo",
+                  count: presetCounts.with_logo,
+                  active: logoFilter === "yes",
+                  onToggle: () => setLogoFilter((v) => (v === "yes" ? "all" : "yes")),
+                },
+                {
+                  id: "no_logo",
+                  fa: "بدون لوگو",
+                  en: "No Logo",
+                  count: presetCounts.no_logo,
+                  active: logoFilter === "no",
+                  onToggle: () => setLogoFilter((v) => (v === "no" ? "all" : "no")),
+                },
+                {
+                  id: "complete",
+                  fa: "اطلاعات کامل",
+                  en: "Complete Info",
+                  count: presetCounts.complete,
+                  active: infoFilter === "complete",
+                  onToggle: () => setInfoFilter((v) => (v === "complete" ? "all" : "complete")),
+                },
+                {
+                  id: "incomplete",
+                  fa: "نیازمند تکمیل",
+                  en: "Incomplete",
+                  count: presetCounts.incomplete,
+                  active: infoFilter === "incomplete",
+                  onToggle: () => setInfoFilter((v) => (v === "incomplete" ? "all" : "incomplete")),
+                },
+                {
+                  id: "with_website",
+                  fa: "دارای سایت",
+                  en: "With Website",
+                  count: presetCounts.with_website,
+                  active: websiteFilter === "yes",
+                  onToggle: () => setWebsiteFilter((v) => (v === "yes" ? "all" : "yes")),
+                },
+                {
+                  id: "with_phone",
+                  fa: "دارای تلفن",
+                  en: "With Phone",
+                  count: presetCounts.with_phone,
+                  active: phoneFilter === "yes",
+                  onToggle: () => setPhoneFilter((v) => (v === "yes" ? "all" : "yes")),
+                },
+                {
+                  id: "with_email",
+                  fa: "دارای ایمیل",
+                  en: "With Email",
+                  count: presetCounts.with_email,
+                  active: emailFilter === "yes",
+                  onToggle: () => setEmailFilter((v) => (v === "yes" ? "all" : "yes")),
+                },
+                {
+                  id: "target",
+                  fa: "هدف (Target)",
+                  en: "Target",
+                  count: presetCounts.target,
+                  active: onlyTarget,
+                  onToggle: () => setOnlyTarget((v) => !v),
+                },
+                {
+                  id: "government",
+                  fa: "دولتی",
+                  en: "Government",
+                  count: presetCounts.government,
+                  active: onlyGov,
+                  onToggle: () => setOnlyGov((v) => !v),
+                },
+              ]
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="switch"
+                aria-checked={t.active}
+                onClick={t.onToggle}
+                className={cn(
+                  "shrink-0 h-7 px-2 rounded-lg text-[11px] font-medium transition-all border cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5",
+                  t.active
+                    ? "bg-primary/12 text-primary border-primary/50 dark:bg-primary/20"
+                    : "bg-background text-muted-foreground border-border/70 hover:text-foreground hover:border-border"
+                )}
+              >
+                <span
                   className={cn(
-                    "shrink-0 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-colors border cursor-pointer whitespace-nowrap",
-                    active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background text-muted-foreground border-border/70 hover:text-foreground hover:border-border"
+                    "w-5 h-3 rounded-full relative transition-colors shrink-0",
+                    t.active ? "bg-primary" : "bg-muted-foreground/30"
                   )}
                 >
-                  {isRtl ? p.fa : p.en}{" "}
-                  <span className={cn("tabular-nums ms-1", active ? "opacity-90" : "opacity-60")}>
-                    ({formatLocaleNumber(p.count, isRtl)})
-                  </span>
-                </button>
-              );
-            })}
+                  <span
+                    className={cn(
+                      "absolute top-0.5 size-2 rounded-full bg-white transition-all",
+                      t.active ? "start-2.5" : "start-0.5"
+                    )}
+                  />
+                </span>
+                <span>{isRtl ? t.fa : t.en}</span>
+                <span className={cn("tabular-nums text-[10px]", t.active ? "opacity-90" : "opacity-60")}>
+                  ({formatLocaleNumber(t.count, isRtl)})
+                </span>
+              </button>
+            ))}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -824,8 +936,8 @@ export function CustomersDataTable({
         </div>
       </div>
 
-      {/* Scrollable Table Body (No Page Scroll, Responsive Horizontal Scroll on Narrow Screens) */}
-      <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+      {/* Scrollable Table Body (Infinite Scroll, No Page Scroll) */}
+      <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-auto overscroll-contain">
         <table className="w-full min-w-[760px] text-xs text-start border-collapse">
           <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-sm border-b border-border text-muted-foreground font-semibold">
             <tr>
@@ -1236,14 +1348,14 @@ export function CustomersDataTable({
           </thead>
 
           <tbody className="divide-y divide-border/50">
-            {pagedRows.length === 0 ? (
+            {visibleRows.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-16 text-center text-muted-foreground text-sm">
                   {isRtl ? "شرکتی با این فیلترها پیدا نشد." : "No companies match the active filters."}
                 </td>
               </tr>
             ) : (
-              pagedRows.map((c) => {
+              visibleRows.map((c) => {
                 const title = getCustomerTitle(c, isRtl);
                 const subtitle = getCustomerSubtitle(c, isRtl);
                 const initials = getInitials(title);
@@ -1440,46 +1552,41 @@ export function CustomersDataTable({
             )}
           </tbody>
         </table>
+        {hasMoreRows && (
+          <div
+            ref={loadMoreRef}
+            className="py-3 text-center text-[11px] text-muted-foreground flex items-center justify-center gap-1.5"
+          >
+            <SpinnerGap className="size-3.5 animate-spin text-primary" />
+            <span>
+              {isRtl
+                ? `اسکرول برای نمایش ${formatLocaleNumber(sortedRows.length - visibleRows.length, true)} مورد دیگر...`
+                : `Scroll to load ${sortedRows.length - visibleRows.length} more...`}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Pinned Pagination Footer */}
-      <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      {/* Slim Pinned Status Footer */}
+      <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-2 text-xs">
         <div className="text-muted-foreground tabular-nums">
           {isRtl
-            ? `نمایش ${formatLocaleNumber(sortedRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1, true)} تا ${formatLocaleNumber(Math.min(safePage * pageSize, sortedRows.length), true)} از ${formatLocaleNumber(sortedRows.length, true)} شرکت`
-            : `Showing ${sortedRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, sortedRows.length)} of ${sortedRows.length}`}
+            ? `نمایش ${formatLocaleNumber(visibleRows.length, true)} از ${formatLocaleNumber(sortedRows.length, true)} شرکت`
+            : `Showing ${visibleRows.length} of ${sortedRows.length} companies`}
         </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground text-[11px]">{isRtl ? "ردیف در صفحه:" : "Rows:"}</span>
-            <Combobox
-              options={PAGE_SIZE_OPTIONS}
-              value={String(pageSize)}
-              onChange={(val) => setPageSize(Number(val) || 50)}
-              placeholder="50"
-              className="h-7 w-[74px] text-xs rounded-lg"
-            />
-          </div>
-
-          <div className="flex items-center gap-0.5" dir="ltr">
-            <Button type="button" variant="outline" size="sm" disabled={safePage <= 1} onClick={() => setPage(1)} className="size-7 p-0 rounded-lg cursor-pointer">
-              <CaretDoubleLeft className="size-3.5" />
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="size-7 p-0 rounded-lg cursor-pointer">
-              <CaretLeft className="size-3.5" />
-            </Button>
-            <span className="px-2 tabular-nums text-[11px] font-medium">
-              {safePage} / {totalPages}
-            </span>
-            <Button type="button" variant="outline" size="sm" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="size-7 p-0 rounded-lg cursor-pointer">
-              <CaretRight className="size-3.5" />
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={safePage >= totalPages} onClick={() => setPage(totalPages)} className="size-7 p-0 rounded-lg cursor-pointer">
-              <CaretDoubleRight className="size-3.5" />
-            </Button>
-          </div>
-        </div>
+        {hasMoreRows ? (
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => Math.min(sortedRows.length, prev + 100))}
+            className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+          >
+            {isRtl ? "بارگذاری ۱۰۰ مورد بیشتر" : "Load 100 more"}
+          </button>
+        ) : (
+          <span className="text-[11px] text-muted-foreground/70">
+            {isRtl ? "همه موارد نمایش داده شد" : "All loaded"}
+          </span>
+        )}
       </div>
     </div>
   );
