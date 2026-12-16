@@ -365,31 +365,27 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
           key={animCycle}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
         >
-          {filtered.map((m, idx) => {
+          {filtered.map((m) => {
             const primaryName = isRtl ? m.name_fa || m.name_en : m.name_en || m.name_fa;
             const secondaryName = isRtl ? m.name_en : m.name_fa;
-            const fgDelay = Math.min(idx, 15) * 35;
-            const bgDelay = fgDelay + 160;
 
             return (
               <div
                 key={m.id}
                 onClick={() => setSelectedMachine(m)}
-                className="group p-3 rounded-[20px] border border-border/80 bg-card hover:border-primary/50 hover:shadow-lg transition-all duration-200 flex flex-col justify-between gap-3 cursor-pointer"
+                className="group p-3 rounded-[20px] border border-border/80 bg-card hover:border-primary/50 hover:shadow-lg transition-all duration-150 animate-in fade-in flex flex-col justify-between gap-3 cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Concentric inner stage (radius 12px = outer 20px - 8px padding) */}
                   <div className="relative w-full h-44 rounded-xl border border-border/60 overflow-hidden flex items-center justify-center p-3 bg-muted/20">
-                    {/* Stage 2: Background bounces IN AFTER the machine cutout */}
                     <div
-                      style={{ animationDelay: `${bgDelay}ms` }}
                       className={cn(
-                        "esp-machine-bg-bounce esp-machine-bg-hover absolute inset-0 pointer-events-none z-0",
-                        "bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.22),rgba(15,23,42,0.06)_68%,transparent_100%)]",
-                        "dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.22),rgba(15,23,42,0.75)_72%)]"
+                        "absolute inset-0 pointer-events-none z-0 transition-opacity duration-200",
+                        "bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.18),rgba(15,23,42,0.05)_68%,transparent_100%)]",
+                        "dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.18),rgba(15,23,42,0.72)_72%)]"
                       )}
                     >
-                      <div className="absolute inset-0 opacity-30 bg-[linear-gradient(to_right,rgba(148,163,184,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.18)_1px,transparent_1px)] bg-[size:18px_18px]" />
+                      <div className="absolute inset-0 opacity-25 bg-[linear-gradient(to_right,rgba(148,163,184,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.18)_1px,transparent_1px)] bg-[size:18px_18px]" />
                     </div>
 
                     {/* Top badges */}
@@ -402,21 +398,17 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                       </Badge>
                     </div>
 
-                    {/* Stage 1: Foreground machine cutout bounces IN FIRST */}
+                    {/* Machine image */}
                     {m.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={m.image_url}
                         alt={primaryName}
                         loading="lazy"
-                        style={{ animationDelay: `${fgDelay}ms` }}
-                        className="esp-machine-fg-bounce esp-machine-fg-hover relative z-10 max-h-36 max-w-[88%] object-contain select-none drop-shadow-md"
+                        className="relative z-10 max-h-36 max-w-[88%] object-contain select-none drop-shadow-md transition-transform duration-200 group-hover:scale-105"
                       />
                     ) : (
-                      <div
-                        style={{ animationDelay: `${fgDelay}ms` }}
-                        className="esp-machine-fg-bounce relative z-10 flex flex-col items-center gap-1 text-muted-foreground/50"
-                      >
+                      <div className="relative z-10 flex flex-col items-center gap-1 text-muted-foreground/50">
                         <Cube className="size-10" />
                         <span className="text-[10px] font-semibold uppercase tracking-wider">No Image</span>
                       </div>
@@ -538,10 +530,13 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                 </DialogDescription>
               </DialogHeader>
 
-              {/* Hero Stage with Staggered Bounce */}
-              <div className="relative w-full h-56 rounded-xl border border-border/70 overflow-hidden flex items-center justify-center p-4 bg-muted/20">
+              {/* Hero Stage with Fade-Up Bounce */}
+              <div
+                key={selectedMachine.id}
+                className="relative w-full h-56 rounded-xl border border-border/70 overflow-hidden flex items-center justify-center p-4 bg-muted/20"
+              >
                 <div
-                  style={{ animationDelay: "150ms" }}
+                  style={{ animationDelay: "120ms" }}
                   className="esp-machine-bg-bounce absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(8,145,178,0.25),rgba(15,23,42,0.08)_72%)] dark:bg-[radial-gradient(circle_at_50%_45%,rgba(34,211,238,0.24),rgba(15,23,42,0.8)_75%)]"
                 />
                 {selectedMachine.image_url ? (
@@ -549,10 +544,10 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                   <img
                     src={selectedMachine.image_url}
                     alt={selectedMachine.name_en}
-                    className="esp-machine-fg-bounce relative z-10 max-h-48 max-w-[85%] object-contain drop-shadow-xl"
+                    className="esp-machine-popup-fadeup-bounce relative z-10 max-h-48 max-w-[85%] object-contain drop-shadow-xl"
                   />
                 ) : (
-                  <Cube className="size-14 text-muted-foreground/40 relative z-10" />
+                  <Cube className="size-14 text-muted-foreground/40 relative z-10 esp-machine-popup-fadeup-bounce" />
                 )}
               </div>
 
