@@ -896,7 +896,7 @@ export function CustomersDirectoryView({
                         </a>
                       )}
                       <Link
-                        href={`/customers?tab=phonebook&company=${encodeURIComponent(displayName)}`}
+                        href={`/esp-bank/customer/all?search=${encodeURIComponent(displayName)}`}
                         onClick={(e) => e.stopPropagation()}
                         className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                         title={isRtl ? "دفترچه تلفن و مخاطبین شرکت" : "Company Contacts in Phonebook"}

@@ -704,7 +704,7 @@ export function LicensorDetailModal({
                           <TableRow key={idx} className="border-b border-border/50 hover:bg-muted/30">
                             <TableCell className="py-3">
                               <Link
-                                href={`/customers/plants?q=${encodeURIComponent(plant.complexNameFa || plant.plantNameFa)}`}
+                                href={`/esp-bank/customer/all?search=${encodeURIComponent(plant.complexNameFa || plant.plantNameFa)}`}
                                 className="group/link block space-y-0.5"
                               >
                                 <span className="text-xs font-bold text-primary group-hover/link:underline flex items-center gap-1">

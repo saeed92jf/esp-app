@@ -1573,7 +1573,7 @@ export function CustomersDataTable({
                       <td className="py-2 px-3">
                         <div className="flex items-center justify-center gap-1">
                           <Link
-                            href={`/customers?tab=phonebook&company=${encodeURIComponent(title)}`}
+                            href={`/esp-bank/customer/all?search=${encodeURIComponent(title)}`}
                             onClick={(e) => e.stopPropagation()}
                             className="size-7 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 flex items-center justify-center transition-colors"
                             title={isRtl ? "دفترچه تلفن" : "Phonebook"}

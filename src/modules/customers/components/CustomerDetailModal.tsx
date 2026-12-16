@@ -434,7 +434,7 @@ export function CustomerDetailModal({
 
                   {/* Direct Link to Phonebook Directory */}
                   <Link
-                    href={`/customers?tab=phonebook&company=${encodeURIComponent(customer.persian_title_fa || customer.company_name_en)}`}
+                    href={`/esp-bank/customer/all?search=${encodeURIComponent(customer.persian_title_fa || customer.company_name_en)}`}
                     onClick={onClose}
                     className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:bg-primary/[0.03] transition-all shadow-2xs space-y-1.5 flex flex-col justify-between group"
                   >
@@ -636,7 +636,7 @@ export function CustomerDetailModal({
                             <span>{isRtl ? "لایسنسورها و صاحبان دانش فنی فرآیند:" : "Process Licensors & Technology Owners:"}</span>
                           </span>
                           <Link
-                            href="/customers?tab=licensors"
+                            href="/esp-bank/customer/all"
                             onClick={onClose}
                             className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
                           >
@@ -695,7 +695,7 @@ export function CustomerDetailModal({
                     {/* CTA Link to Plants Directory */}
                     <div className="pt-2 flex items-center justify-between">
                       <Link
-                        href={`/customers?tab=plants&id=${plantInfo.id}`}
+                        href="/esp-bank/customer/all"
                         onClick={onClose}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary px-3.5 py-2 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 transition-colors"
                       >
@@ -826,7 +826,7 @@ export function CustomerDetailModal({
 
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <Link
-                        href={`/customers?tab=holdings&id=${holdingInfo.id}`}
+                        href={`/esp-bank/customer/holding?id=${holdingInfo.id}`}
                         onClick={onClose}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                       >

@@ -187,7 +187,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
 
             {plant.holdingId && plant.holdingId !== "private" && (
               <Link
-                href={`/customers?tab=holdings&id=${plant.holdingId}`}
+                href={`/esp-bank/customer/holding?id=${plant.holdingId}`}
                 onClick={onClose}
                 className="inline-flex items-center justify-center h-8 px-2.5 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-xs font-semibold gap-1"
                 title={isRtl ? "مشاهده پرونده هلدینگ مادر" : "View Parent Holding"}
@@ -400,7 +400,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                 {/* Quick Action Links */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <Link
-                    href={`/customers?search=${encodeURIComponent(plant.complexNameFa.replace('شرکت ', '').replace('پتروشیمی ', ''))}`}
+                    href={`/esp-bank/customer/all?search=${encodeURIComponent(plant.complexNameFa.replace('شرکت ', '').replace('پتروشیمی ', ''))}`}
                     onClick={onClose}
                     className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:bg-primary/[0.03] transition-all shadow-2xs flex items-center justify-between group"
                   >
@@ -421,7 +421,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                   </Link>
 
                   <Link
-                    href={`/customers?tab=phonebook&company=${encodeURIComponent(plant.complexNameFa.replace('شرکت ', '').replace('پتروشیمی ', ''))}`}
+                    href={`/esp-bank/customer/all?search=${encodeURIComponent(plant.complexNameFa.replace('شرکت ', '').replace('پتروشیمی ', ''))}`}
                     onClick={onClose}
                     className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:bg-primary/[0.03] transition-all shadow-2xs flex items-center justify-between group"
                   >
@@ -453,7 +453,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                       <span>{isRtl ? "لایسنسورها و صاحبان دانش فنی فرآیند:" : "Process Licensors & Technology Providers:"}</span>
                     </div>
                     <Link
-                      href="/customers?tab=licensors"
+                      href="/esp-bank/customer/all"
                       onClick={onClose}
                       className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
                     >
@@ -467,7 +467,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
                       plant.licensors.map((lic, idx) => (
                         <Link
                           key={idx}
-                          href={`/customers?tab=licensors&q=${encodeURIComponent(lic)}`}
+                          href={`/esp-bank/customer/all?search=${encodeURIComponent(lic)}`}
                           onClick={onClose}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/10 hover:bg-primary/20 text-primary font-semibold text-xs transition-colors"
                         >
@@ -638,7 +638,7 @@ export function PlantDetailModal({ plant, isOpen, onClose }: PlantDetailModalPro
 
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <Link
-                        href={`/customers?tab=holdings&id=${holdingInfo.id}`}
+                        href={`/esp-bank/customer/holding?id=${holdingInfo.id}`}
                         onClick={onClose}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                       >

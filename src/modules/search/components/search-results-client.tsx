@@ -151,7 +151,7 @@ export function SearchResultsClient() {
         if (h === selectedModule.toLowerCase() || h.startsWith(needle)) return true;
         if (needle === "/projects" && item.category === "projects") return true;
         if (needle === "/tasks" && item.category === "tasks") return true;
-        if (needle === "/customers" && item.category === "customers") return true;
+        if (needle === "/esp-bank/customer/all" && item.category === "customers") return true;
         if (needle === "/assets" && item.category === "assets") return true;
         if (needle === "/warehouse" && item.category === "warehouse") return true;
         if (needle === "/engineering/esp-coding" && item.category === "coding") return true;

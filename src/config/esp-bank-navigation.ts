@@ -625,7 +625,7 @@ export const ESP_BANK_TREE: EspBankNode = {
       title: "ESP Phonebook",
       titleKey: "phonebook",
       parentId: "esp-bank",
-      route: "/customers?tab=phonebook",
+      route: "/esp-bank/customer/all",
       type: "primary",
       order: 8,
       enabled: true,

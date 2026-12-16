@@ -117,7 +117,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
   }, [activeTab]);
 
   const handleCustomerCreated = (_newCustomer: Customer) => {
-    router.push("/customers");
+    router.push("/esp-bank/customer/all");
   };
 
   const prefetchedRef = useRef(false);
@@ -265,12 +265,12 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
           ) : activeTab === "create" ? (
             <CreateCustomerView
               onCustomerCreated={handleCustomerCreated}
-              onCancel={() => router.push("/customers")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : activeTab === "holdings" && actionQuery === "new" ? (
             <CreateHoldingView
-              onHoldingCreated={() => router.push("/customers?tab=holdings")}
-              onCancel={() => router.push("/customers?tab=holdings")}
+              onHoldingCreated={() => router.push("/esp-bank/customer/holding")}
+              onCancel={() => router.push("/esp-bank/customer/holding")}
             />
           ) : activeTab === "holdings" ? (
             <HoldingsDirectoryView />
@@ -278,22 +278,22 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
             <PlantsDirectoryView />
           ) : activeTab === "licensors" && actionQuery === "new" ? (
             <CreateLicensorView
-              onLicensorCreated={() => router.push("/customers?tab=licensors")}
-              onCancel={() => router.push("/customers?tab=licensors")}
+              onLicensorCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : activeTab === "licensors" ? (
             <LicensorsDirectoryView />
           ) : activeTab === "phonebook" && actionQuery === "new" ? (
             <CreateContactView
-              onContactCreated={() => router.push("/customers?tab=phonebook")}
-              onCancel={() => router.push("/customers?tab=phonebook")}
+              onContactCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : activeTab === "phonebook" ? (
             <PhonebookDirectoryView isAdmin={isAdmin} />
           ) : (
             <CustomersDirectoryView
               isAdmin={isAdmin}
-              onNavigateToCreate={() => router.push("/customers/new")}
+              onNavigateToCreate={() => router.push("/esp-bank/customer/all?action=new")}
             />
           )}
         </main>

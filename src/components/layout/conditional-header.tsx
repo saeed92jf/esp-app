@@ -17,7 +17,7 @@ const HIDDEN_PREFIXES = [
   '/profile',
   '/projects',
   '/tasks',
-  '/customers',
+  '/esp-bank/customer',
   '/assets',
   '/warehouse',
   '/directory',

@@ -243,14 +243,14 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionFa: "گالری متمرکز تصاویر پروژه‌ها، محصولات و بانک تصاویر PNG بدون پس‌زمینه",
     iconName: "Images",
   },
-  "/customers": {
+  "/esp-bank/customer/all": {
     en: ["esp atlas", "esp clients", "esp customers", "customers", "clients", "petrochemical", "refinery", "holdings", "licensors"],
     fa: ["ای اس پی اطلس", "اطلس", "مشتریان", "کارفرمایان", "کلاینت‌ها", "پتروشیمی", "پالایشگاه", "هلدینگ", "لایسنسور"],
     descriptionEn: "Petrochemical, Refinery & Industrial Clients Directory",
     descriptionFa: "بانک اطلاعات جامع مجتمع‌ها، مشتریان، کارفرمایان و صنایع",
     iconName: "Buildings",
   },
-  "/customers?tab=holdings": {
+  "/esp-bank/customer/holding": {
     en: ["esp holdings", "holdings", "parent companies", "industrial groups", "subsidiaries"],
     fa: ["هلدینگ‌ها", "هلدینگ", "شرکت‌های مادر", "گروه‌های صنعتی", "زیرمجموعه‌ها"],
     descriptionEn: "Industrial Holdings & Corporate Groups Directory",

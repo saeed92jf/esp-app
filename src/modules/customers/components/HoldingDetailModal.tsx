@@ -611,7 +611,7 @@ export function HoldingDetailModal({
 
                         <div className="pt-2 border-t border-border/60 flex items-center justify-between gap-2">
                           <Link
-                            href={`/customers?search=${encodeURIComponent(sub.nameFa)}`}
+                            href={`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`}
                             onClick={(e) => e.stopPropagation()}
                             className="text-[11px] font-semibold text-muted-foreground hover:text-primary hover:underline flex items-center gap-1"
                           >
@@ -620,7 +620,7 @@ export function HoldingDetailModal({
                           </Link>
                           {sub.plantId && (
                             <Link
-                              href={`/customers/plants?q=${encodeURIComponent(sub.nameFa)}`}
+                              href={`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`}
                               onClick={(e) => e.stopPropagation()}
                               className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1"
                             >
