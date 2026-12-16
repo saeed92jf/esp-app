@@ -27,7 +27,6 @@ import { CustomerDetailModal } from "./CustomerDetailModal";
 import { EditCustomerModal } from "./EditCustomerModal";
 import { EditLogoDialog, detectImageNeedsDarkBg, type LogoBgMode } from "./EditLogoDialog";
 import { CustomersDataTable } from "./CustomersDataTable";
-import { CustomerLocationTooltips } from "./CustomerLocationTooltips";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { downloadLogo } from "../utils/download-logo";
@@ -865,7 +864,6 @@ export function CustomersDirectoryView({
                       >
                         <BookUser className="size-3.5 text-primary" />
                       </Link>
-                      <CustomerLocationTooltips customer={c} isRtl={isRtl} />
                     </div>
 
                     <div className="flex items-center gap-3">
