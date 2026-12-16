@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { buildSearchVariants, highlightText, smartMatch } from "@/lib/smart-search";
 import { customersService } from "../services/customers.service";
-import { splitCustomerNames } from "../utils/customer-translations";
+import { splitCustomerNames, getCustomerDisplayIndustry } from "../utils/customer-translations";
 import type { Customer } from "../types/customers.types";
 
 type TriFilter = "all" | "yes" | "no";
@@ -953,19 +953,27 @@ export function CustomersDataTable({
                         />
                         <div className="max-h-60 overflow-y-auto pe-1 space-y-0.5">
                           {industryOptions
-                            .filter(([k]) => k.toLowerCase().includes(indSearch.toLowerCase()))
-                            .map(([k, cnt]) => (
+                            .filter(([k]) => {
+                              const q = indSearch.trim().toLowerCase();
+                              if (!q) return true;
+                              const label = (getCustomerDisplayIndustry(k, isRtl) || k).toLowerCase();
+                              return k.toLowerCase().includes(q) || label.includes(q);
+                            })
+                            .map(([k, cnt]) => {
+                              const label = getCustomerDisplayIndustry(k, isRtl) || k;
+                              return (
                               <label key={k} className="flex items-center justify-between gap-3 px-2 py-1 rounded-md hover:bg-muted text-xs cursor-pointer">
                                 <span className="flex items-center gap-2 min-w-0">
                                   <Checkbox
                                     checked={industryFilter.includes(k)}
                                     onCheckedChange={() => toggleArr(industryFilter, k, setIndustryFilter)}
                                   />
-                                  <span className="truncate">{k}</span>
+                                  <span className="truncate">{label}</span>
                                 </span>
                                 <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{cnt}</span>
                               </label>
-                            ))}
+                              );
+                            })}
                         </div>
                         {industryFilter.length > 0 && (
                           <Button type="button" variant="ghost" size="sm" onClick={() => setIndustryFilter([])} className="w-full h-7 text-[11px]">
@@ -1345,7 +1353,7 @@ export function CustomersDataTable({
 
                     {visibleCols.industry && (
                       <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
-                        {c.industry || "—"}
+                        {getCustomerDisplayIndustry(c.industry, isRtl) || c.industry || "—"}
                       </td>
                     )}
 

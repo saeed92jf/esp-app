@@ -182,6 +182,8 @@ export const INDUSTRY_EN_TO_FA: Record<string, string> = {
   "Power Plant": "نیروگاه و انرژی",
   "Mining": "معدن و صنایع معدنی",
   "Cement": "صنایع سیمان",
+  "Other Industries": "سایر صنایع",
+  "Others": "سایر",
 };
 
 /**
@@ -224,6 +226,8 @@ export const INDUSTRY_FA_TO_EN: Record<string, string> = {
   "سیمان": "Cement",
   "دارویی": "Pharmaceuticals",
   "صنایع دارویی": "Pharmaceuticals",
+  "سایر صنایع": "Other Industries",
+  "سایر": "Others",
 };
 
 /**
