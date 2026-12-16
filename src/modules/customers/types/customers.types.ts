@@ -11,6 +11,8 @@ export interface Customer {
   city?: string | null;
   tel_code1?: string | null;
   tel_code2?: string | null;
+  email?: string | null;
+  contacts_count?: number | null;
   plant_address_en?: string | null;
   plant_address_fa?: string | null;
   office_address_en?: string | null;

@@ -26,6 +26,7 @@ import { AddCustomerModal } from "./AddCustomerModal";
 import { CustomerDetailModal } from "./CustomerDetailModal";
 import { EditCustomerModal } from "./EditCustomerModal";
 import { EditLogoDialog, detectImageNeedsDarkBg, type LogoBgMode } from "./EditLogoDialog";
+import { CustomersDataTable } from "./CustomersDataTable";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { downloadLogo } from "../utils/download-logo";
@@ -861,142 +862,23 @@ export function CustomersDirectoryView({
           </div>
         )}
 
-        {/* Table View */}
-        {viewMode === "table" && customers.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
-                  <tr>
-                    <th className="py-3 px-4 text-start">{isRtl ? "لوگو" : "Logo"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "نام شرکت" : "Company Name"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "نام تجاری / حوزه" : "Abbrv / Category"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "صنعت" : "Industry"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "شهر" : "City"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "وب‌سایت" : "Website"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "تماس" : "Phone"}</th>
-                    <th className="py-3 px-4 text-center">{isRtl ? "عملیات" : "Action"}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {customers.map((c) => {
-                    const displayName = getCustomerDisplayName(c, isRtl);
-                    const displayCity = getCustomerDisplayCity(c.city, isRtl);
-                    const badge = getCustomerDisplayProcessBadge(c, isRtl);
-                    const displaySubtitle = getCustomerDisplaySubtitle(c, isRtl);
-
-                    return (
-                      <tr
-                        key={c.id}
-                        onClick={() => setDetailCustomer(c)}
-                        className="hover:bg-muted/30 transition-colors cursor-pointer"
-                      >
-                        <td className="py-2.5 px-4">
-                          <div className="size-10 rounded-lg border border-border/80 bg-white dark:bg-zinc-900 p-1 flex items-center justify-center shrink-0 shadow-2xs">
-                            {c.logo_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={c.logo_url}
-                                alt={displayName}
-                                className="object-contain size-full"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <Building2 className="size-4 text-muted-foreground/60" />
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 font-bold text-foreground">
-                          {highlightText(displayName, search)}
-                        </td>
-                        <td className="py-2.5 px-4 font-sans text-muted-foreground">
-                          {displaySubtitle ? highlightText(displaySubtitle, search) : "—"}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          {badge ? (
-                            <Badge
-                              variant={badge.isPetro ? "outline" : "secondary"}
-                              className={cn(
-                                "text-[10px]",
-                                badge.isPetro && "bg-primary/10 text-primary border-primary/30 font-semibold gap-1"
-                              )}
-                            >
-                              {badge.isPetro && <Factory className="size-3" />}
-                              <span>{badge.label}</span>
-                            </Badge>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="py-2.5 px-4 text-muted-foreground">{displayCity ? highlightText(displayCity, search) : "—"}</td>
-                        <td className="py-2.5 px-4 text-xs font-sans">
-                          {c.website ? (
-                            <a
-                              href={c.website.startsWith("http") ? c.website : `https://${c.website}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-primary hover:underline flex items-center gap-1"
-                            >
-                              <span className="truncate max-w-[120px] block">{c.website.replace("https://", "").replace("http://", "")}</span>
-                              <ExternalLink className="size-3 shrink-0" />
-                            </a>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="py-2.5 px-4 text-xs tabular-nums" dir="ltr">
-                          {c.tel_code1 || "—"}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <Link
-                              href={`/customers?tab=phonebook&company=${encodeURIComponent(displayName)}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="size-7 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 flex items-center justify-center transition-colors"
-                              title={isRtl ? "مخاطبین شرکت در دفترچه تلفن" : "Company Contacts in Phonebook"}
-                            >
-                              <BookUser className="size-3.5" />
-                            </Link>
-                            {isAdmin && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setEditingCustomer(c);
-                                }}
-                                className="h-7 text-xs rounded-lg px-2 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 gap-1"
-                                title={isRtl ? "ویرایش کارفرما (ادمین)" : "Edit Customer (Admin)"}
-                              >
-                                <Pencil className="size-3" />
-                                <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDetailCustomer(c);
-                              }}
-                              className="h-7 text-xs rounded-lg px-2 text-primary"
-                            >
-                              {isRtl ? "جزئیات" : "View"}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* Table View (Admin Users Table Style — No Page Scroll, Column Filters, Quick Presets) */}
+        {viewMode === "table" && (
+          <CustomersDataTable
+            initialCustomers={customers}
+            globalSearch={search}
+            selectedIndustry={selectedIndustry}
+            selectedCity={selectedCity}
+            isRtl={isRtl}
+            isAdmin={isAdmin}
+            onSelectCustomer={(c) => setDetailCustomer(c)}
+            onEditCustomer={(c) => setEditingCustomer(c)}
+            onEditLogo={(c) => setEditingLogoCustomer(c)}
+          />
         )}
 
-        {/* Infinite Scroll Sentinel */}
-        {hasMore && (
+        {/* Infinite Scroll Sentinel (Grid View Only) */}
+        {viewMode === "grid" && hasMore && (
           <div
             ref={loadMoreSentinelRef}
             className="pt-6 pb-2 flex items-center justify-center min-h-[48px] text-xs text-muted-foreground gap-2"
