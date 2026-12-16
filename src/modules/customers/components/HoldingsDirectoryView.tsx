@@ -80,6 +80,7 @@ export function HoldingsDirectoryView({
   const [customLogos, setCustomLogos] = useState<Record<string, string>>({});
   const [customLogoBg, setCustomLogoBg] = useState<Record<string, { bgMode: LogoBgMode; darkBg: boolean }>>({});
   const [autoDarkIds, setAutoDarkIds] = useState<Record<string, boolean>>({});
+  const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [editingLogoHolding, setEditingLogoHolding] = useState<Holding | null>(null);
 
   // Load saved custom logos & holding overrides from localStorage + PostgreSQL
@@ -554,7 +555,7 @@ export function HoldingsDirectoryView({
                             isDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
                           )}
                         >
-                          {logoSrc ? (
+                          {logoSrc && !failedLogoIds[holding.id] ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={logoSrc}
@@ -567,8 +568,8 @@ export function HoldingsDirectoryView({
                                 }
                               }}
                               className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
-                              onError={(e) => {
-                                (e.target as HTMLElement).style.display = "none";
+                              onError={() => {
+                                setFailedLogoIds((prev) => (prev[holding.id] ? prev : { ...prev, [holding.id]: true }));
                               }}
                             />
                           ) : (
