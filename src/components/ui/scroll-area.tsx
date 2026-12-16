@@ -144,8 +144,8 @@ function ScrollBar({
       style={verticalStyle}
       className={cn(
         "group/scrollbar z-20 flex touch-none p-0.5 rounded-full transition-[width,height,background-color] duration-150 ease-out select-none hover:bg-muted/35",
-        "data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:hover:h-3.5 data-[orientation=horizontal]:flex-col",
-        "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2 data-[orientation=vertical]:hover:w-3.5",
+        "data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:hover:h-4 data-[orientation=horizontal]:flex-col",
+        "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:hover:w-4",
         className
       )}
       {...props}
