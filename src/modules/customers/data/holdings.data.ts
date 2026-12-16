@@ -309,7 +309,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "plantId": "methanol-fanavaran",
-        "customerDirectoryId": "sub_fanavaran"
+        "customerDirectoryId": "23",
+        "logoUrl": "/customers/logos/23.webp",
+        "website": "https://www.fnpetro.ir"
       },
       {
         "id": "ghadir",
@@ -386,7 +388,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "plantId": "refinery-star",
-        "customerDirectoryId": "sub_pgr-star"
+        "customerDirectoryId": "158",
+        "logoUrl": "/customers/logos/158.webp",
+        "website": "https://www.pgsoc.ir"
       },
       {
         "id": "pasargad-oil",
@@ -1392,7 +1396,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اوره و آمونیاک"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_lavan-petro"
+        "customerDirectoryId": "854"
       }
     ],
     "tags": [
