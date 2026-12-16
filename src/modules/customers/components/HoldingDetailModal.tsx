@@ -566,8 +566,11 @@ export function HoldingDetailModal({
                           </div>
 
                           {/* Persian & English Name */}
-                          <div className="min-w-0 space-y-0.5">
-                            <h4 className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                          <div className="min-w-0 space-y-0.5 text-center">
+                            <h4
+                              className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors"
+                              dir={isRtl ? "rtl" : "ltr"}
+                            >
                               {subNamePrimary}
                             </h4>
                             {subNameSecondary && subNameSecondary !== subNamePrimary && (
