@@ -1256,7 +1256,7 @@ export function CustomersDataTable({
               )}
 
               {visibleCols.completeness && (
-                <th className="py-2.5 px-2 text-center w-20 min-w-[76px] whitespace-nowrap">
+                <th className="py-2.5 px-2.5 text-center w-24 min-w-[88px] whitespace-nowrap">
                   <div className="flex items-center justify-center gap-1">
                     <button
                       type="button"
@@ -1503,11 +1503,12 @@ export function CustomersDataTable({
                     )}
 
                     {visibleCols.completeness && (
-                      <td className="py-1.5 px-2 text-center w-20">
+                      <td className="py-2 px-2.5 text-center w-24">
                         {(() => {
-                          const r = 14;
+                          const r = 9;
                           const circ = 2 * Math.PI * r;
-                          const offset = circ * (1 - Math.min(100, Math.max(0, comp)) / 100);
+                          const pct = Math.min(100, Math.max(0, comp));
+                          const offset = circ * (1 - pct / 100);
                           const strokeClass =
                             comp >= 95
                               ? "text-emerald-500"
@@ -1517,20 +1518,28 @@ export function CustomersDataTable({
                               ? "text-amber-500"
                               : "text-destructive";
                           return (
-                            <div className="relative inline-flex items-center justify-center size-9" title={`${comp}%`}>
-                              <svg className="size-9 -rotate-90" viewBox="0 0 36 36">
+                            <div
+                              className="inline-flex items-center justify-center gap-1.5"
+                              title={`${comp}%`}
+                            >
+                              <svg
+                                className="size-6 -rotate-90 shrink-0"
+                                viewBox="0 0 24 24"
+                                shapeRendering="geometricPrecision"
+                                aria-hidden="true"
+                              >
                                 <circle
-                                  cx="18"
-                                  cy="18"
+                                  cx="12"
+                                  cy="12"
                                   r={r}
                                   fill="none"
                                   stroke="currentColor"
                                   strokeWidth="3"
-                                  className="text-muted/60"
+                                  className="text-muted-foreground/20"
                                 />
                                 <circle
-                                  cx="18"
-                                  cy="18"
+                                  cx="12"
+                                  cy="12"
                                   r={r}
                                   fill="none"
                                   stroke="currentColor"
@@ -1541,7 +1550,7 @@ export function CustomersDataTable({
                                   className={cn("transition-all duration-300", strokeClass)}
                                 />
                               </svg>
-                              <span className="absolute text-[9.5px] font-semibold tabular-nums text-foreground">
+                              <span className="text-[11px] font-semibold tabular-nums text-foreground/90 w-8 text-end">
                                 {comp}%
                               </span>
                             </div>
