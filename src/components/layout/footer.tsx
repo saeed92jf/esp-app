@@ -100,6 +100,7 @@ export function Footer({
   const effectiveStartOffset = startOffsetClass;
 
   const [ipAddress, setIpAddress] = useState<string>('192.168.10.45');
+  const [activeLocTooltip, setActiveLocTooltip] = useState<'hq' | 'factory' | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -117,7 +118,7 @@ export function Footer({
   const companyLocations = isRtl ? LOCATION_DETAILS.fa : LOCATION_DETAILS.en;
 
   const locationTooltipClass =
-    'z-[200] w-[290px] sm:w-[340px] p-3 rounded-xl border border-border/70 bg-popover/95 text-popover-foreground shadow-2xl backdrop-blur-md select-text text-start text-xs leading-relaxed fa-num origin-bottom animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-bottom-1 duration-150 ease-out';
+    'z-[200] w-[290px] sm:w-[340px] p-3 rounded-xl border border-border bg-popover text-popover-foreground shadow-none select-text text-start text-xs leading-relaxed fa-num origin-bottom animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1.5 duration-100 ease-out';
 
   const defaultLinks: FooterLinkItem[] = [
     {
@@ -166,16 +167,20 @@ export function Footer({
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
             </span>
 
-            <TooltipProvider delayDuration={50} skipDelayDuration={0}>
-              <Tooltip>
+            <TooltipProvider delayDuration={0} skipDelayDuration={0} disableHoverableContent>
+              <Tooltip open={activeLocTooltip === 'hq'}>
                 <TooltipTrigger asChild>
                   <div
                     role="button"
                     tabIndex={0}
                     aria-label={companyLocations.hq.title}
-                    className="group/hq inline-flex items-center gap-1 cursor-pointer rounded px-1.5 py-0.5 transition-colors select-none hover:bg-muted/50 outline-none focus-visible:ring-1 focus-visible:ring-ring shrink-0"
+                    onMouseEnter={() => setActiveLocTooltip('hq')}
+                    onMouseLeave={() => setActiveLocTooltip((cur) => (cur === 'hq' ? null : cur))}
+                    onFocus={() => setActiveLocTooltip('hq')}
+                    onBlur={() => setActiveLocTooltip((cur) => (cur === 'hq' ? null : cur))}
+                    className="inline-flex items-center gap-1 cursor-pointer rounded px-1.5 py-0.5 transition-colors select-none hover:bg-muted/50 hover:text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring shrink-0"
                   >
-                    <span className="truncate group-hover/hq:text-primary transition-colors underline-offset-4 group-hover/hq:underline">
+                    <span className="truncate underline-offset-4 hover:underline">
                       {isRtl ? 'دفتر مرکزی' : 'Headquarters'}
                     </span>
                   </div>
@@ -183,7 +188,7 @@ export function Footer({
                 <TooltipContent side="top" align="start" sideOffset={8} className={locationTooltipClass}>
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-1.5 font-bold text-[11.5px] text-foreground">
-                      <Building className="size-3.5 text-primary shrink-0" />
+                      <Building className="size-3.5 text-muted-foreground shrink-0" />
                       <span>{companyLocations.hq.title}</span>
                     </div>
                     <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
@@ -192,7 +197,7 @@ export function Footer({
                     </div>
                     {companyLocations.hq.phone && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
-                        <Phone className="size-3 text-emerald-500 shrink-0" />
+                        <Phone className="size-3 text-muted-foreground/70 shrink-0" />
                         <span className="font-mono text-[10.5px] dir-ltr text-foreground/85">{companyLocations.hq.phone}</span>
                         {companyLocations.hq.fax && (
                           <span className="text-[10px] text-muted-foreground/80">
@@ -207,15 +212,19 @@ export function Footer({
 
               <span className="opacity-30 shrink-0">-</span>
 
-              <Tooltip>
+              <Tooltip open={activeLocTooltip === 'factory'}>
                 <TooltipTrigger asChild>
                   <div
                     role="button"
                     tabIndex={0}
                     aria-label={companyLocations.factory.title}
-                    className="group/fac inline-flex items-center gap-1 cursor-pointer rounded px-1.5 py-0.5 transition-colors select-none hover:bg-muted/50 outline-none focus-visible:ring-1 focus-visible:ring-ring shrink-0"
+                    onMouseEnter={() => setActiveLocTooltip('factory')}
+                    onMouseLeave={() => setActiveLocTooltip((cur) => (cur === 'factory' ? null : cur))}
+                    onFocus={() => setActiveLocTooltip('factory')}
+                    onBlur={() => setActiveLocTooltip((cur) => (cur === 'factory' ? null : cur))}
+                    className="inline-flex items-center gap-1 cursor-pointer rounded px-1.5 py-0.5 transition-colors select-none hover:bg-muted/50 hover:text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring shrink-0"
                   >
-                    <span className="truncate group-hover/fac:text-amber-500 transition-colors underline-offset-4 group-hover/fac:underline">
+                    <span className="truncate underline-offset-4 hover:underline">
                       {isRtl ? 'کارخانه' : 'Factory'}
                     </span>
                   </div>
@@ -223,7 +232,7 @@ export function Footer({
                 <TooltipContent side="top" align="start" sideOffset={8} className={locationTooltipClass}>
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-1.5 font-bold text-[11.5px] text-foreground">
-                      <Factory className="size-3.5 text-amber-500 shrink-0" />
+                      <Factory className="size-3.5 text-muted-foreground shrink-0" />
                       <span>{companyLocations.factory.title}</span>
                     </div>
                     <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
@@ -232,7 +241,7 @@ export function Footer({
                     </div>
                     {companyLocations.factory.phone && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
-                        <Phone className="size-3 text-emerald-500 shrink-0" />
+                        <Phone className="size-3 text-muted-foreground/70 shrink-0" />
                         <span className="font-mono text-[10.5px] dir-ltr text-foreground/85">{companyLocations.factory.phone}</span>
                         {companyLocations.factory.fax && (
                           <span className="text-[10px] text-muted-foreground/80">
