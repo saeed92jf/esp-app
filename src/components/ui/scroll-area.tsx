@@ -141,16 +141,21 @@ function ScrollBar({
       orientation={orientation}
       style={verticalStyle}
       className={cn(
-        "group/scrollbar z-20 flex touch-none p-px transition-[width,height,background-color] duration-150 ease-out select-none",
-        "data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:hover:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:border-t data-[orientation=horizontal]:border-t-transparent",
-        "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5 data-[orientation=vertical]:hover:w-2.5 data-[orientation=vertical]:border-s data-[orientation=vertical]:border-s-transparent",
+        "group/scrollbar z-20 flex touch-none p-0.5 rounded-full transition-colors duration-150 ease-out select-none hover:bg-muted/35",
+        "data-[orientation=horizontal]:h-3.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:justify-end",
+        "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-3.5 data-[orientation=vertical]:justify-end",
         className
       )}
       {...props}
     >
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border/80 transition-colors duration-150 group-hover/scrollbar:bg-muted-foreground/50 dark:group-hover/scrollbar:bg-muted-foreground/60"
+        className={cn(
+          "relative rounded-full bg-border/80 transition-[width,height,background-color] duration-150 ease-out group-hover/scrollbar:bg-muted-foreground/60 active:bg-muted-foreground/80",
+          orientation === "vertical"
+            ? "w-1.5 group-hover/scrollbar:w-3"
+            : "h-1.5 group-hover/scrollbar:h-3"
+        )}
       />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   )
