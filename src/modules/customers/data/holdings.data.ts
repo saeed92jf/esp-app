@@ -1172,11 +1172,11 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameFa": "شرکت پترو تکنا",
     "nameEn": "Petro Techna Co.",
     "companyAbbrv": "PTC",
-    "logoUrl": "/customers/logos/787.webp",
+    "logoUrl": "/customers/logos/787.svg",
+    "website": "https://petro-techna.com",
     "postalCode": "1937743911",
     "nationalIdNumber": "10861205693",
     "registrationNumber": "2814",
-    "economicCode": "0",
     "descriptionFa": "شرکت پترو تکنا در زمینه مهندسی، مشاوره، تدارکات و احداث تجهیزات فرآیندی سطح‌الارضی نفت و گاز و تفکیک‌کننده‌ها فعالیت می‌نماید.",
     "descriptionEn": "Petro Techna provides specialized engineering, procurement, and process package solutions for surface oil, gas, and separation systems.",
     "subsidiaries": [
