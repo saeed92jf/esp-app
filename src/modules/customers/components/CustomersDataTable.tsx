@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { buildSearchVariants, highlightText, smartMatch } from "@/lib/smart-search";
 import { customersService } from "../services/customers.service";
-import { splitCustomerNames, getCustomerDisplayIndustry } from "../utils/customer-translations";
+import { splitCustomerNames, getCustomerDisplayIndustry, getCustomerDisplayCity } from "../utils/customer-translations";
 import type { Customer } from "../types/customers.types";
 
 type TriFilter = "all" | "yes" | "no";
@@ -41,6 +41,7 @@ type SortKey =
   | "name"
   | "industry"
   | "city"
+  | "national_id"
   | "website"
   | "phone"
   | "email"
@@ -123,6 +124,7 @@ type ColumnKey =
   | "industry"
   | "tags"
   | "city"
+  | "national_id"
   | "contact"
   | "email"
   | "contacts"
@@ -142,6 +144,7 @@ const DEFAULT_VISIBLE_COLUMNS: Record<ColumnKey, boolean> = {
   industry: true,
   tags: false,
   city: true,
+  national_id: true,
   contact: true,
   email: false,
   contacts: false,
@@ -308,6 +311,7 @@ export function CustomersDataTable({
   const [industryFilter, setIndustryFilter] = useState<string[]>([]);
   const [tagFilter, setTagFilter] = useState<string[]>([]);
   const [cityFilter, setCityFilter] = useState<string[]>([]);
+  const [nationalIdFilter, setNationalIdFilter] = useState<TriFilter>("all");
   const [websiteFilter, setWebsiteFilter] = useState<TriFilter>("all");
   const [phoneFilter, setPhoneFilter] = useState<TriFilter>("all");
   const [emailFilter, setEmailFilter] = useState<TriFilter>("all");
@@ -457,6 +461,8 @@ export function CustomersDataTable({
       if (industryFilter.length > 0 && !industryFilter.includes((c.industry || "—").trim())) return false;
       if (cityFilter.length > 0 && !cityFilter.includes((c.city || "").trim())) return false;
       if (tagFilter.length > 0 && !(c.tags || []).some((t) => tagFilter.includes(String(t).trim()))) return false;
+      if (nationalIdFilter === "yes" && !(c.national_id_number || "").trim()) return false;
+      if (nationalIdFilter === "no" && Boolean((c.national_id_number || "").trim())) return false;
       if (websiteFilter === "yes" && !(c.website || "").trim()) return false;
       if (websiteFilter === "no" && Boolean((c.website || "").trim())) return false;
       if (phoneFilter === "yes" && !(c.tel_code1 || "").trim()) return false;
@@ -480,6 +486,7 @@ export function CustomersDataTable({
           c.industry,
           c.city,
           c.website,
+          c.national_id_number,
           c.tel_code1,
           c.email,
           (c.tags || []).join(" "),
@@ -497,6 +504,7 @@ export function CustomersDataTable({
     industryFilter,
     cityFilter,
     tagFilter,
+    nationalIdFilter,
     websiteFilter,
     phoneFilter,
     emailFilter,
@@ -516,6 +524,8 @@ export function CustomersDataTable({
           return String(a.industry || "").localeCompare(String(b.industry || "")) * dir;
         case "city":
           return String(a.city || "").localeCompare(String(b.city || ""), isRtl ? "fa" : "en") * dir;
+        case "national_id":
+          return String(a.national_id_number || "").localeCompare(String(b.national_id_number || "")) * dir;
         case "website":
           return String(a.website || "").localeCompare(String(b.website || "")) * dir;
         case "phone":
@@ -544,7 +554,7 @@ export function CustomersDataTable({
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [activeCategory, infoFilter, onlyGov, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, sortKey, sortDir]);
+  }, [activeCategory, infoFilter, onlyGov, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, nationalIdFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, sortKey, sortDir]);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -569,6 +579,7 @@ export function CustomersDataTable({
     industryFilter.length > 0 ||
     cityFilter.length > 0 ||
     tagFilter.length > 0 ||
+    nationalIdFilter !== "all" ||
     websiteFilter !== "all" ||
     phoneFilter !== "all" ||
     emailFilter !== "all" ||
@@ -581,6 +592,7 @@ export function CustomersDataTable({
     setIndustryFilter([]);
     setCityFilter([]);
     setTagFilter([]);
+    setNationalIdFilter("all");
     setWebsiteFilter("all");
     setPhoneFilter("all");
     setEmailFilter("all");
@@ -614,6 +626,7 @@ export function CustomersDataTable({
     { key: "industry", fa: "صنعت", en: "Industry" },
     { key: "tags", fa: "برچسب‌ها", en: "Tags" },
     { key: "city", fa: "شهر", en: "City" },
+    { key: "national_id", fa: "شناسه ملی", en: "National ID" },
     { key: "contact", fa: "تماس و وب‌سایت", en: "Contact & Web" },
     { key: "email", fa: "ایمیل", en: "Email" },
     { key: "contacts", fa: "مخاطبین", en: "Contacts" },
@@ -1056,20 +1069,28 @@ export function CustomersDataTable({
                         />
                         <div className="max-h-60 overflow-y-auto pe-1 space-y-0.5">
                           {cityOptions
-                            .filter(([k]) => k.toLowerCase().includes(citySearch.toLowerCase()))
+                            .filter(([k]) => {
+                              const q = citySearch.trim().toLowerCase();
+                              if (!q) return true;
+                              const label = (getCustomerDisplayCity(k, isRtl) || k).toLowerCase();
+                              return k.toLowerCase().includes(q) || label.includes(q);
+                            })
                             .slice(0, 120)
-                            .map(([k, cnt]) => (
+                            .map(([k, cnt]) => {
+                              const label = getCustomerDisplayCity(k, isRtl) || k;
+                              return (
                               <label key={k} className="flex items-center justify-between gap-3 px-2 py-1 rounded-md hover:bg-muted text-xs cursor-pointer">
                                 <span className="flex items-center gap-2 min-w-0">
                                   <Checkbox
                                     checked={cityFilter.includes(k)}
                                     onCheckedChange={() => toggleArr(cityFilter, k, setCityFilter)}
                                   />
-                                  <span className="truncate">{k}</span>
+                                  <span className="truncate">{label}</span>
                                 </span>
                                 <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{cnt}</span>
                               </label>
-                            ))}
+                              );
+                            })}
                         </div>
                         {cityFilter.length > 0 && (
                           <Button type="button" variant="ghost" size="sm" onClick={() => setCityFilter([])} className="w-full h-7 text-[11px]">
@@ -1078,6 +1099,22 @@ export function CustomersDataTable({
                         )}
                       </PopoverContent>
                     </Popover>
+                  </div>
+                </th>
+              )}
+
+              {visibleCols.national_id && (
+                <th className="py-2.5 px-3 text-start min-w-[125px] whitespace-nowrap">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("national_id")}
+                      className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+                    >
+                      <span>{isRtl ? "شناسه ملی" : "National ID"}</span>
+                      {renderSortIcon("national_id")}
+                    </button>
+                    {renderTriFilter("شناسه ملی", "National ID", nationalIdFilter, setNationalIdFilter)}
                   </div>
                 </th>
               )}
@@ -1364,7 +1401,37 @@ export function CustomersDataTable({
 
                     {visibleCols.city && (
                       <td className="py-2 px-3 text-muted-foreground whitespace-nowrap">
-                        {c.city ? (effectiveSearch ? highlightText(c.city, effectiveSearch) : c.city) : "—"}
+                        {(() => {
+                          const cityRaw = (c.city || "").trim();
+                          if (!cityRaw) return "—";
+                          const cityEn = getCustomerDisplayCity(cityRaw, false);
+                          const hasPersian = /[\u0600-\u06FF]/.test(cityRaw);
+                          if (hasPersian && cityEn && cityEn !== cityRaw) {
+                            return (
+                              <div className="flex flex-col leading-tight gap-0.5">
+                                <span className="text-[11px] font-medium text-foreground/85" dir="ltr">
+                                  {effectiveSearch ? highlightText(cityEn, effectiveSearch) : cityEn}
+                                </span>
+                                <span className="text-[11px] text-muted-foreground">
+                                  {effectiveSearch ? highlightText(cityRaw, effectiveSearch) : cityRaw}
+                                </span>
+                              </div>
+                            );
+                          }
+                          return effectiveSearch ? highlightText(cityEn || cityRaw, effectiveSearch) : (cityEn || cityRaw);
+                        })()}
+                      </td>
+                    )}
+
+                    {visibleCols.national_id && (
+                      <td className="py-2 px-3 whitespace-nowrap">
+                        {c.national_id_number ? (
+                          <span className="tabular-nums font-mono text-[11px] text-foreground/90" dir="ltr">
+                            {effectiveSearch ? highlightText(c.national_id_number, effectiveSearch) : c.national_id_number}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/50">—</span>
+                        )}
                       </td>
                     )}
 
