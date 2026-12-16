@@ -313,8 +313,8 @@ export function CustomersDirectoryView({
   }, [hasMore, isLoadingMore, isLoading, handleLoadMore]);
 
   return (
-    <div className="space-y-5 w-full" dir={isRtl ? "rtl" : "ltr"}>
-      {compactStickyHeader ? (
+    <div className={cn("w-full", viewMode === "table" ? "pt-3 space-y-0" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
+      {viewMode === "table" ? null : compactStickyHeader ? (
         <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/80 dark:bg-background/80 backdrop-blur-xl border-t-0 border-b border-border/35 space-y-2.5 [backface-visibility:hidden] will-change-[backdrop-filter]">
           {/* Compact Title + Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -410,7 +410,7 @@ export function CustomersDirectoryView({
               </Button>
               <Button
                 type="button"
-                variant={viewMode === "table" ? "default" : "ghost"}
+                variant="ghost"
                 size="icon-xs"
                 onClick={() => setViewMode("table")}
                 className="h-full w-8 rounded-md cursor-pointer"
@@ -571,7 +571,7 @@ export function CustomersDirectoryView({
               </Button>
               <Button
                 type="button"
-                variant={viewMode === "table" ? "default" : "ghost"}
+                variant="ghost"
                 size="icon-sm"
                 onClick={() => setViewMode("table")}
                 className="size-8 rounded-lg cursor-pointer"
@@ -612,7 +612,8 @@ export function CustomersDirectoryView({
         </>
       )}
 
-        {/* Results Header */}
+        {/* Results Header (Grid View Only) */}
+        {viewMode === "grid" && (
         <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
           <div>
             {isRtl ? (
@@ -632,9 +633,10 @@ export function CustomersDirectoryView({
             </div>
           )}
         </div>
+        )}
 
-        {/* Empty State */}
-        {!isLoading && customers.length === 0 && (
+        {/* Empty State (Grid View Only) */}
+        {viewMode === "grid" && !isLoading && customers.length === 0 && (
           <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card/50 space-y-4">
             <div className="size-14 rounded-2xl bg-muted flex items-center justify-center mx-auto text-muted-foreground">
               <Building2 className="size-7" />
@@ -871,9 +873,15 @@ export function CustomersDirectoryView({
             selectedCity={selectedCity}
             isRtl={isRtl}
             isAdmin={isAdmin}
+            title={titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}
             onSelectCustomer={(c) => setDetailCustomer(c)}
             onEditCustomer={(c) => setEditingCustomer(c)}
             onEditLogo={(c) => setEditingLogoCustomer(c)}
+            onSwitchToGrid={() => setViewMode("grid")}
+            onAddNew={() => {
+              if (onNavigateToCreate) onNavigateToCreate();
+              else setIsAddModalOpen(true);
+            }}
           />
         )}
 

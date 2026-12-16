@@ -13,9 +13,12 @@ import {
   Columns,
   DownloadSimple,
   Funnel,
+  List,
   MagnifyingGlass,
   PencilSimple,
+  Plus,
   SpinnerGap,
+  SquaresFour,
   X,
 } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
@@ -55,13 +58,11 @@ type SortKey =
   | "completeness";
 
 type ColumnKey =
-  | "logo"
   | "name"
   | "industry"
   | "tags"
   | "city"
-  | "website"
-  | "phone"
+  | "contact"
   | "email"
   | "contacts"
   | "completeness"
@@ -75,18 +76,52 @@ const PAGE_SIZE_OPTIONS: ComboboxOption[] = [
 ];
 
 const DEFAULT_VISIBLE_COLUMNS: Record<ColumnKey, boolean> = {
-  logo: true,
   name: true,
   industry: true,
   tags: true,
   city: true,
-  website: true,
-  phone: true,
+  contact: true,
   email: false,
   contacts: false,
   completeness: true,
   actions: true,
 };
+
+const AVATAR_TONES = [
+  "bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25",
+  "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+  "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25",
+  "bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25",
+  "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
+  "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25",
+  "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+  "bg-teal-500/12 text-teal-700 dark:text-teal-300 border-teal-500/25",
+];
+
+function getAvatarTone(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  }
+  return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
+}
+
+function getInitials(name: string, fallback = "CO"): string {
+  const cleaned = (name || "")
+    .replace(/^(شرکت|صنایع|گروه|مجتمع|سازمان|پالایشگاه|پتروشیمی|مهندسی|مهندسین|مشاوران|کارخانه|کارخانجات|تولیدی|ملی|سهامی|خاص|عام)\s+/i, "")
+    .replace(/\b(the|co\.?|ltd\.?|inc\.?|corp\.?|company|group|industries|industrial)\b/gi, "")
+    .replace(/[()[\].,\-_/\\]+/g, " ")
+    .trim();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  if (words.length === 1 && words[0].length >= 2) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
+  if (words.length === 1) return words[0][0].toUpperCase();
+  return fallback;
+}
 
 function getCompleteness(c: Customer): number {
   let score = 0;
@@ -173,9 +208,12 @@ export interface CustomersDataTableProps {
   selectedCity?: string;
   isRtl: boolean;
   isAdmin: boolean;
+  title?: string;
   onSelectCustomer: (c: Customer) => void;
   onEditCustomer: (c: Customer) => void;
   onEditLogo: (c: Customer) => void;
+  onSwitchToGrid?: () => void;
+  onAddNew?: () => void;
 }
 
 export function CustomersDataTable({
@@ -185,9 +223,12 @@ export function CustomersDataTable({
   selectedCity,
   isRtl,
   isAdmin,
+  title,
   onSelectCustomer,
   onEditCustomer,
   onEditLogo,
+  onSwitchToGrid,
+  onAddNew,
 }: CustomersDataTableProps) {
   const [allRows, setAllRows] = useState<Customer[]>(initialCustomers);
   const [loadingAll, setLoadingAll] = useState(false);
@@ -500,13 +541,11 @@ export function CustomersDataTable({
   ];
 
   const colDefs: { key: ColumnKey; fa: string; en: string }[] = [
-    { key: "logo", fa: "لوگو", en: "Logo" },
     { key: "name", fa: "نام شرکت", en: "Company Name" },
     { key: "industry", fa: "صنعت", en: "Industry" },
     { key: "tags", fa: "برچسب‌ها", en: "Tags" },
     { key: "city", fa: "شهر", en: "City" },
-    { key: "website", fa: "وب‌سایت", en: "Website" },
-    { key: "phone", fa: "تلفن", en: "Phone" },
+    { key: "contact", fa: "تماس و وب‌سایت", en: "Contact & Web" },
     { key: "email", fa: "ایمیل", en: "Email" },
     { key: "contacts", fa: "مخاطبین", en: "Contacts" },
     { key: "completeness", fa: "تکمیل اطلاعات", en: "Completeness" },
@@ -559,33 +598,40 @@ export function CustomersDataTable({
 
   return (
     <div
-      className="h-[calc(100vh-205px)] min-h-[460px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+      className="h-[calc(100vh-var(--header-height,64px)-28px)] min-h-[500px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* Top Toolbar */}
       <div className="shrink-0 p-3 border-b border-border/70 bg-muted/20 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Quick Table Search */}
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <MagnifyingGlass className="size-3.5 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
-            <Input
-              value={tableSearch}
-              onChange={(e) => setTableSearch(e.target.value)}
-              placeholder={isRtl ? "جستجو در جدول..." : "Filter table rows..."}
-              className="h-8 ps-8 pe-7 text-xs rounded-lg bg-background"
-            />
-            {tableSearch && (
-              <button
-                type="button"
-                onClick={() => setTableSearch("")}
-                className="absolute top-1/2 -translate-y-1/2 end-2 text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="size-3" />
-              </button>
+          <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
+            {title && (
+              <h1 className="text-sm sm:text-base font-bold text-foreground whitespace-nowrap shrink-0">
+                {title}
+              </h1>
             )}
+            {/* Quick Table Search */}
+            <div className="relative flex-1 min-w-[180px] max-w-sm">
+              <MagnifyingGlass className="size-3.5 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
+              <Input
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                placeholder={isRtl ? "جستجو در جدول..." : "Filter table rows..."}
+                className="h-8 ps-8 pe-7 text-xs rounded-lg bg-background"
+              />
+              {tableSearch && (
+                <button
+                  type="button"
+                  onClick={() => setTableSearch("")}
+                  className="absolute top-1/2 -translate-y-1/2 end-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {loadingAll && (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <SpinnerGap className="size-3.5 animate-spin text-primary" />
@@ -644,6 +690,42 @@ export function CustomersDataTable({
               <DownloadSimple className="size-3.5" />
               <span>{isRtl ? "خروجی اکسل" : "Export CSV"}</span>
             </Button>
+
+            {onAddNew && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={onAddNew}
+                className="h-8 px-2.5 text-xs rounded-lg gap-1 cursor-pointer font-semibold"
+              >
+                <Plus className="size-3.5" />
+                <span>{isRtl ? "افزودن" : "Add"}</span>
+              </Button>
+            )}
+
+            {onSwitchToGrid && (
+              <div className="flex items-center h-8 rounded-lg border border-border p-0.5 bg-muted/40 gap-0.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={onSwitchToGrid}
+                  className="h-full w-7 rounded-md cursor-pointer"
+                  title={isRtl ? "نمایش شبکه‌ای" : "Grid View"}
+                >
+                  <SquaresFour className="size-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="icon-xs"
+                  className="h-full w-7 rounded-md cursor-default"
+                  title={isRtl ? "نمایش جدول" : "Table View"}
+                >
+                  <List className="size-3.5" />
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -678,17 +760,8 @@ export function CustomersDataTable({
         <table className="w-full text-xs text-start border-collapse">
           <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-sm border-b border-border text-muted-foreground font-semibold">
             <tr>
-              {visibleCols.logo && (
-                <th className="py-2.5 px-3 text-start w-16 whitespace-nowrap">
-                  <div className="flex items-center gap-1">
-                    <span>{isRtl ? "لوگو" : "Logo"}</span>
-                    {renderTriFilter("لوگو", "Logo", logoFilter, setLogoFilter)}
-                  </div>
-                </th>
-              )}
-
               {visibleCols.name && (
-                <th className="py-2.5 px-3 text-start min-w-[240px] whitespace-nowrap">
+                <th className="py-2.5 px-3 text-start min-w-[230px] whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => toggleSort("name")}
@@ -865,34 +938,93 @@ export function CustomersDataTable({
                 </th>
               )}
 
-              {visibleCols.website && (
-                <th className="py-2.5 px-3 text-start min-w-[140px] whitespace-nowrap">
+              {visibleCols.contact && (
+                <th className="py-2.5 px-3 text-start min-w-[165px] whitespace-nowrap">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => toggleSort("website")}
                       className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
                     >
-                      <span>{isRtl ? "وب‌سایت" : "Website"}</span>
+                      <span>{isRtl ? "تماس و وب‌سایت" : "Contact & Web"}</span>
                       {renderSortIcon("website")}
                     </button>
-                    {renderTriFilter("سایت", "Website", websiteFilter, setWebsiteFilter)}
-                  </div>
-                </th>
-              )}
-
-              {visibleCols.phone && (
-                <th className="py-2.5 px-3 text-start min-w-[125px] whitespace-nowrap">
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("phone")}
-                      className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
-                    >
-                      <span>{isRtl ? "تلفن" : "Phone"}</span>
-                      {renderSortIcon("phone")}
-                    </button>
-                    {renderTriFilter("تلفن", "Phone", phoneFilter, setPhoneFilter)}
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "p-1 rounded hover:bg-muted transition-colors cursor-pointer",
+                            websiteFilter !== "all" || phoneFilter !== "all"
+                              ? "text-primary bg-primary/10"
+                              : "text-muted-foreground/70"
+                          )}
+                        >
+                          <Funnel
+                            className="size-3"
+                            weight={websiteFilter !== "all" || phoneFilter !== "all" ? "fill" : "regular"}
+                          />
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-48 p-2 space-y-2.5" dir={isRtl ? "rtl" : "ltr"}>
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-semibold text-muted-foreground px-1">
+                            {isRtl ? "وب‌سایت" : "Website"}
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(
+                              [
+                                { id: "all", fa: "همه", en: "All" },
+                                { id: "yes", fa: "دارد", en: "Yes" },
+                                { id: "no", fa: "ندارد", en: "No" },
+                              ] as const
+                            ).map((o) => (
+                              <button
+                                key={o.id}
+                                type="button"
+                                onClick={() => setWebsiteFilter(o.id)}
+                                className={cn(
+                                  "py-1 rounded text-[11px] border cursor-pointer",
+                                  websiteFilter === o.id
+                                    ? "bg-primary text-primary-foreground border-primary"
+                                    : "hover:bg-muted border-border/60"
+                                )}
+                              >
+                                {isRtl ? o.fa : o.en}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-semibold text-muted-foreground px-1">
+                            {isRtl ? "تلفن" : "Phone"}
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(
+                              [
+                                { id: "all", fa: "همه", en: "All" },
+                                { id: "yes", fa: "دارد", en: "Yes" },
+                                { id: "no", fa: "ندارد", en: "No" },
+                              ] as const
+                            ).map((o) => (
+                              <button
+                                key={o.id}
+                                type="button"
+                                onClick={() => setPhoneFilter(o.id)}
+                                className={cn(
+                                  "py-1 rounded text-[11px] border cursor-pointer",
+                                  phoneFilter === o.id
+                                    ? "bg-primary text-primary-foreground border-primary"
+                                    : "hover:bg-muted border-border/60"
+                                )}
+                              >
+                                {isRtl ? o.fa : o.en}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </th>
               )}
@@ -990,7 +1122,7 @@ export function CustomersDataTable({
           <tbody className="divide-y divide-border/50">
             {pagedRows.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-16 text-center text-muted-foreground text-sm">
+                <td colSpan={9} className="py-16 text-center text-muted-foreground text-sm">
                   {isRtl ? "شرکتی با این فیلترها پیدا نشد." : "No companies match the active filters."}
                 </td>
               </tr>
@@ -998,6 +1130,8 @@ export function CustomersDataTable({
               pagedRows.map((c) => {
                 const title = getCustomerTitle(c, isRtl);
                 const subtitle = getCustomerSubtitle(c, isRtl);
+                const initials = getInitials(title);
+                const tone = getAvatarTone(String(c.id || title));
                 const comp = getCompleteness(c);
                 return (
                   <tr
@@ -1005,42 +1139,36 @@ export function CustomersDataTable({
                     onClick={() => onSelectCustomer(c)}
                     className="hover:bg-muted/40 transition-colors cursor-pointer"
                   >
-                    {visibleCols.logo && (
-                      <td className="py-2 px-3">
-                        <div
-                          onClick={(e) => {
-                            if (isAdmin) {
-                              e.stopPropagation();
-                              onEditLogo(c);
-                            }
-                          }}
-                          className={cn(
-                            "size-9 rounded-lg border border-border/80 flex items-center justify-center p-1 overflow-hidden shrink-0",
-                            c.logo_dark_bg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900",
-                            isAdmin && "hover:border-primary"
-                          )}
-                          title={isAdmin ? (isRtl ? "کلیک برای ویرایش لوگو" : "Click to edit logo") : undefined}
-                        >
-                          {c.logo_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={c.logo_url} alt={title} className="object-contain size-full" loading="lazy" />
-                          ) : (
-                            <span className="text-[9px] font-semibold text-muted-foreground/50">N/A</span>
-                          )}
-                        </div>
-                      </td>
-                    )}
-
                     {visibleCols.name && (
                       <td className="py-2 px-3">
-                        <div className="font-semibold text-foreground leading-snug">
-                          {effectiveSearch ? highlightText(title, effectiveSearch) : title}
-                        </div>
-                        {subtitle && (
-                          <div className="text-[11px] text-muted-foreground truncate max-w-[260px]" dir={isRtl ? "ltr" : "rtl"}>
-                            {effectiveSearch ? highlightText(subtitle, effectiveSearch) : subtitle}
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            onClick={(e) => {
+                              if (isAdmin) {
+                                e.stopPropagation();
+                                onEditLogo(c);
+                              }
+                            }}
+                            className={cn(
+                              "size-9 rounded-lg border flex items-center justify-center shrink-0 text-[11px] font-bold tracking-tight select-none transition-transform",
+                              tone,
+                              isAdmin && "hover:scale-105 hover:border-primary"
+                            )}
+                            title={isAdmin ? (isRtl ? "کلیک برای ویرایش لوگو" : "Click to edit logo") : undefined}
+                          >
+                            {initials}
                           </div>
-                        )}
+                          <div className={cn("min-w-0 flex-1", isRtl ? "text-right" : "text-left")}>
+                            <div className="font-semibold text-foreground leading-snug truncate max-w-[270px]">
+                              {effectiveSearch ? highlightText(title, effectiveSearch) : title}
+                            </div>
+                            {subtitle && (
+                              <div className={cn("text-[11px] text-muted-foreground truncate max-w-[270px]", isRtl ? "text-right" : "text-left")}>
+                                {effectiveSearch ? highlightText(subtitle, effectiveSearch) : subtitle}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </td>
                     )}
 
@@ -1073,27 +1201,31 @@ export function CustomersDataTable({
                       </td>
                     )}
 
-                    {visibleCols.website && (
-                      <td className="py-2 px-3 whitespace-nowrap" dir="ltr">
-                        {c.website ? (
-                          <a
-                            href={c.website.startsWith("http") ? c.website : `https://${c.website}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="text-primary hover:underline truncate block max-w-[160px]"
-                          >
-                            {c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
-                          </a>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                    )}
-
-                    {visibleCols.phone && (
-                      <td className="py-2 px-3 tabular-nums whitespace-nowrap text-muted-foreground" dir="ltr">
-                        {c.tel_code1 || "—"}
+                    {visibleCols.contact && (
+                      <td className="py-2 px-3 whitespace-nowrap">
+                        <div className="flex flex-col gap-0.5 items-start">
+                          {c.website ? (
+                            <a
+                              href={c.website.startsWith("http") ? c.website : `https://${c.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              dir="ltr"
+                              className="text-primary hover:underline truncate block max-w-[175px] text-[11px] font-medium"
+                            >
+                              {c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-muted-foreground/50">—</span>
+                          )}
+                          {c.tel_code1 ? (
+                            <span className="tabular-nums text-[11px] text-muted-foreground" dir="ltr">
+                              {c.tel_code1}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground/40">—</span>
+                          )}
+                        </div>
                       </td>
                     )}
 
