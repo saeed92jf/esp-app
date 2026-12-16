@@ -716,14 +716,16 @@ export function CustomersDataTable({
       const el = containerRef.current;
       if (!el) return;
       const top = el.getBoundingClientRect().top;
-      const available = Math.floor(window.innerHeight - top - 16);
-      setTableHeight(Math.max(340, available));
+      const available = Math.floor(window.innerHeight - top - 64);
+      setTableHeight(Math.max(320, available));
     };
     updateHeight();
     const raf = window.requestAnimationFrame(updateHeight);
+    const timer = window.setTimeout(updateHeight, 120);
     window.addEventListener("resize", updateHeight);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       window.removeEventListener("resize", updateHeight);
     };
   }, []);
@@ -733,8 +735,8 @@ export function CustomersDataTable({
       ref={containerRef}
       style={tableHeight ? { height: `${tableHeight}px` } : undefined}
       className={cn(
-        "min-h-[340px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
-        !tableHeight && "h-[calc(100dvh-210px)]"
+        "min-h-[320px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs",
+        !tableHeight && "h-[calc(100dvh-260px)]"
       )}
       dir={isRtl ? "rtl" : "ltr"}
     >
@@ -1257,7 +1259,7 @@ export function CustomersDataTable({
                               }
                             }}
                             className={cn(
-                              "size-9 rounded-lg border flex items-center justify-center shrink-0 text-[11px] font-bold tracking-tight select-none transition-transform",
+                              "size-9 rounded-full border flex items-center justify-center shrink-0 text-[11px] font-bold tracking-tight select-none transition-transform",
                               tone,
                               isAdmin && "hover:scale-105 hover:border-primary"
                             )}
