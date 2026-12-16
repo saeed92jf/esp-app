@@ -152,8 +152,17 @@ export function HoldingsDirectoryView({
   }, [customHoldings, holdingOverrides]);
 
   const getHoldingLogo = (holding: Holding): string => {
-    if (customLogos[holding.id] !== undefined) {
-      return customLogos[holding.id];
+    const custom = (customLogos[holding.id] || "").trim();
+    if (custom) {
+      // If localStorage has a legacy raster extension for the same stem, prefer the updated .webp/.svg URL
+      if (holding.logoUrl && /^\/customers\/logos\/.+\.(webp|svg)$/i.test(holding.logoUrl)) {
+        const baseCustom = custom.replace(/\.(png|jpe?g|gif|ico|bmp)$/i, "");
+        const baseDefault = holding.logoUrl.replace(/\.(webp|svg)$/i, "");
+        if (baseCustom === baseDefault) {
+          return holding.logoUrl;
+        }
+      }
+      return custom;
     }
     return holding.logoUrl || "";
   };
@@ -555,9 +564,10 @@ export function HoldingsDirectoryView({
                             isDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
                           )}
                         >
-                          {logoSrc && !failedLogoIds[holding.id] ? (
+                          {logoSrc && !failedLogoIds[logoSrc] ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
+                              key={logoSrc}
                               src={logoSrc}
                               alt={displayName}
                               onLoad={(e) => {
@@ -569,7 +579,7 @@ export function HoldingsDirectoryView({
                               }}
                               className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
                               onError={() => {
-                                setFailedLogoIds((prev) => (prev[holding.id] ? prev : { ...prev, [holding.id]: true }));
+                                setFailedLogoIds((prev) => (prev[logoSrc] ? prev : { ...prev, [logoSrc]: true }));
                               }}
                             />
                           ) : (
