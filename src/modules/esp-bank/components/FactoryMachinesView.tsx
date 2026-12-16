@@ -391,7 +391,7 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
 
                     {/* Top badges */}
                     <div className="absolute top-2 inset-x-2 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
-                      <Badge variant="secondary" className="text-[10px] font-mono bg-background/85 backdrop-blur-xs border-border/70">
+                      <Badge variant="secondary" className="text-[10px] font-sans tabular-nums bg-background/85 backdrop-blur-xs border-border/70">
                         {m.code}
                       </Badge>
                       <Badge variant="outline" className="text-[10px] bg-background/85 backdrop-blur-xs">
@@ -435,7 +435,7 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                     <MapPin className="size-3.5 shrink-0 text-primary/70" />
                     <span className="truncate">{m.location_factory || "—"}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 shrink-0 font-mono">
+                  <span className="inline-flex items-center gap-1 shrink-0 font-sans tabular-nums">
                     {m.origin || m.operating_year || m.model || "—"}
                   </span>
                 </div>
@@ -475,7 +475,7 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{m.code}</TableCell>
+                  <TableCell className="font-sans tabular-nums text-xs">{m.code}</TableCell>
                   <TableCell>
                     <div className="min-w-0 max-w-xs">
                       <p className="text-xs font-semibold truncate">{isRtl ? m.name_fa || m.name_en : m.name_en || m.name_fa}</p>
@@ -520,8 +520,8 @@ export function FactoryMachinesView({ titleOverride }: { titleOverride?: string 
             <div className="space-y-4 p-5">
               <DialogHeader>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <Badge variant="secondary" className="font-mono text-xs">{selectedMachine.code}</Badge>
-                  <Badge variant="outline" className="font-mono text-xs">{selectedMachine.doc_no}</Badge>
+                  <Badge variant="secondary" className="font-sans tabular-nums text-xs">{selectedMachine.code}</Badge>
+                  <Badge variant="outline" className="font-sans tabular-nums text-xs">{selectedMachine.doc_no}</Badge>
                   <Badge className="text-xs">{selectedMachine.category}</Badge>
                 </div>
                 <DialogTitle className="text-base sm:text-lg font-bold">
