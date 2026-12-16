@@ -313,8 +313,8 @@ export function CustomersDirectoryView({
   }, [hasMore, isLoadingMore, isLoading, handleLoadMore]);
 
   return (
-    <div className={cn("w-full", viewMode === "table" ? "pt-3 space-y-0" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
-      {viewMode === "table" ? null : compactStickyHeader ? (
+    <div className={cn("w-full", viewMode === "table" ? "space-y-3" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
+      {compactStickyHeader ? (
         <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/80 dark:bg-background/80 backdrop-blur-xl border-t-0 border-b border-border/35 space-y-2.5 [backface-visibility:hidden] will-change-[backdrop-filter]">
           {/* Compact Title + Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -410,7 +410,7 @@ export function CustomersDirectoryView({
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant={viewMode === "table" ? "default" : "ghost"}
                 size="icon-xs"
                 onClick={() => setViewMode("table")}
                 className="h-full w-8 rounded-md cursor-pointer"
@@ -571,7 +571,7 @@ export function CustomersDirectoryView({
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant={viewMode === "table" ? "default" : "ghost"}
                 size="icon-sm"
                 onClick={() => setViewMode("table")}
                 className="size-8 rounded-lg cursor-pointer"

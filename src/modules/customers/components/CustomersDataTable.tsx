@@ -261,16 +261,22 @@ export function CustomersDataTable({
   useEffect(() => {
     let cancelled = false;
     setLoadingAll(true);
+    const normalizedIndustry =
+      selectedIndustry && selectedIndustry !== "ALL" ? selectedIndustry : undefined;
+    const normalizedCity =
+      selectedCity && selectedCity !== "ALL" ? selectedCity : undefined;
+
     customersService
       .getCustomers({
-        industry: selectedIndustry || undefined,
-        city: selectedCity || undefined,
+        industry: normalizedIndustry,
+        city: normalizedCity,
         limit: 5000,
         offset: 0,
       })
       .then((res) => {
         if (!cancelled && Array.isArray(res.items)) {
           setAllRows(res.items);
+          setPage(1);
         }
       })
       .catch(() => {
@@ -598,44 +604,41 @@ export function CustomersDataTable({
 
   return (
     <div
-      className="h-[calc(100vh-var(--header-height,64px)-28px)] min-h-[500px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
+      className="h-[calc(100vh-var(--header-height,64px)-142px)] min-h-[420px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-xs"
       dir={isRtl ? "rtl" : "ltr"}
     >
-      {/* Top Toolbar */}
-      <div className="shrink-0 p-3 border-b border-border/70 bg-muted/20 space-y-2.5">
+      {/* Slim Table Toolbar (unified header lives directly above) */}
+      <div className="shrink-0 px-3 py-2.5 border-b border-border/70 bg-muted/20 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 flex-1 min-w-[240px]">
-            {title && (
-              <h1 className="text-sm sm:text-base font-bold text-foreground whitespace-nowrap shrink-0">
-                {title}
-              </h1>
-            )}
-            {/* Quick Table Search */}
-            <div className="relative flex-1 min-w-[180px] max-w-sm">
-              <MagnifyingGlass className="size-3.5 text-muted-foreground absolute top-1/2 -translate-y-1/2 start-2.5 pointer-events-none" />
-              <Input
-                value={tableSearch}
-                onChange={(e) => setTableSearch(e.target.value)}
-                placeholder={isRtl ? "جستجو در جدول..." : "Filter table rows..."}
-                className="h-8 ps-8 pe-7 text-xs rounded-lg bg-background"
-              />
-              {tableSearch && (
+          {/* Clean Quick Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar flex-1 min-w-0">
+            {presets.map((p) => {
+              const active = quickPreset === p.id;
+              return (
                 <button
+                  key={p.id}
                   type="button"
-                  onClick={() => setTableSearch("")}
-                  className="absolute top-1/2 -translate-y-1/2 end-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  onClick={() => setQuickPreset(p.id)}
+                  className={cn(
+                    "shrink-0 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-colors border cursor-pointer whitespace-nowrap",
+                    active
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-muted-foreground border-border/70 hover:text-foreground hover:border-border"
+                  )}
                 >
-                  <X className="size-3" />
+                  {isRtl ? p.fa : p.en}{" "}
+                  <span className={cn("tabular-nums ms-1", active ? "opacity-90" : "opacity-60")}>
+                    ({formatLocaleNumber(p.count, isRtl)})
+                  </span>
                 </button>
-              )}
-            </div>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {loadingAll && (
               <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <SpinnerGap className="size-3.5 animate-spin text-primary" />
-                {isRtl ? "بارگذاری کامل..." : "Loading all..."}
               </span>
             )}
             {hasActiveFilters && (
@@ -644,16 +647,16 @@ export function CustomersDataTable({
                 variant="ghost"
                 size="sm"
                 onClick={resetAllFilters}
-                className="h-8 px-2.5 text-xs rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                className="h-7 px-2 text-xs rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10 cursor-pointer"
               >
-                {isRtl ? "پاکسازی فیلترها" : "Reset"}
+                {isRtl ? "پاکسازی" : "Reset"}
               </Button>
             )}
 
             {/* Column Visibility */}
             <Popover>
               <PopoverTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-xs rounded-lg gap-1.5 cursor-pointer">
+                <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs rounded-lg gap-1.5 cursor-pointer">
                   <Columns className="size-3.5" />
                   <span>{isRtl ? "ستون‌ها" : "Columns"}</span>
                 </Button>
@@ -677,81 +680,7 @@ export function CustomersDataTable({
                 </div>
               </PopoverContent>
             </Popover>
-
-            {/* Export CSV */}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => exportCsv(sortedRows, isRtl)}
-              className="h-8 px-2.5 text-xs rounded-lg gap-1.5 cursor-pointer"
-              disabled={sortedRows.length === 0}
-            >
-              <DownloadSimple className="size-3.5" />
-              <span>{isRtl ? "خروجی اکسل" : "Export CSV"}</span>
-            </Button>
-
-            {onAddNew && (
-              <Button
-                type="button"
-                size="sm"
-                onClick={onAddNew}
-                className="h-8 px-2.5 text-xs rounded-lg gap-1 cursor-pointer font-semibold"
-              >
-                <Plus className="size-3.5" />
-                <span>{isRtl ? "افزودن" : "Add"}</span>
-              </Button>
-            )}
-
-            {onSwitchToGrid && (
-              <div className="flex items-center h-8 rounded-lg border border-border p-0.5 bg-muted/40 gap-0.5">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={onSwitchToGrid}
-                  className="h-full w-7 rounded-md cursor-pointer"
-                  title={isRtl ? "نمایش شبکه‌ای" : "Grid View"}
-                >
-                  <SquaresFour className="size-3.5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="icon-xs"
-                  className="h-full w-7 rounded-md cursor-default"
-                  title={isRtl ? "نمایش جدول" : "Table View"}
-                >
-                  <List className="size-3.5" />
-                </Button>
-              </div>
-            )}
           </div>
-        </div>
-
-        {/* Clean Quick Filter Pills (no unnecessary icons) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-          {presets.map((p) => {
-            const active = quickPreset === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setQuickPreset(p.id)}
-                className={cn(
-                  "shrink-0 h-7 px-2.5 rounded-lg text-[11px] font-medium transition-colors border cursor-pointer whitespace-nowrap",
-                  active
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background text-muted-foreground border-border/70 hover:text-foreground hover:border-border"
-                )}
-              >
-                {isRtl ? p.fa : p.en}{" "}
-                <span className={cn("tabular-nums ms-1", active ? "opacity-90" : "opacity-60")}>
-                  ({formatLocaleNumber(p.count, isRtl)})
-                </span>
-              </button>
-            );
-          })}
         </div>
       </div>
 
