@@ -259,22 +259,46 @@ export const UNIT_TYPE_FA_TO_EN: Record<string, string> = {
   "پالایشگاه": "Refinery Complex",
 };
 
+const PERSIAN_SCRIPT_RE = /[\u0600-\u06FF]/;
+const LATIN_SCRIPT_RE = /[A-Za-z]/;
+
+/**
+ * Resolves clean Persian and English company names even when swapped in the database.
+ */
+export function splitCustomerNames(customer: Customer): { fa: string; en: string } {
+  const rawFa = (customer.persian_title_fa || "").trim();
+  const rawEn = (customer.company_name_en || "").trim();
+
+  const faIsPersian = PERSIAN_SCRIPT_RE.test(rawFa);
+  const enIsPersian = PERSIAN_SCRIPT_RE.test(rawEn);
+  const faIsLatin = LATIN_SCRIPT_RE.test(rawFa) && !faIsPersian;
+  const enIsLatin = LATIN_SCRIPT_RE.test(rawEn) && !enIsPersian;
+
+  if (enIsPersian && faIsLatin) {
+    return { fa: rawEn, en: rawFa };
+  }
+
+  return {
+    fa: faIsPersian ? rawFa : enIsPersian ? rawEn : rawFa,
+    en: enIsLatin ? rawEn : faIsLatin ? rawFa : rawEn,
+  };
+}
+
 /**
  * Returns clean customer name depending on current locale.
  * In English mode, strictly returns the English name with ZERO Persian characters.
  */
 export function getCustomerDisplayName(customer: Customer, isRtl: boolean): string {
+  const { fa, en } = splitCustomerNames(customer);
   if (isRtl) {
-    return customer.persian_title_fa || customer.company_name_en;
+    return fa || en || customer.company_abbrv || "—";
   }
-  // English mode
-  if (customer.company_name_en && customer.company_name_en.trim()) {
-    return customer.company_name_en.trim();
+  if (en) {
+    return en;
   }
   if (customer.company_abbrv) {
     return customer.company_abbrv;
   }
-  // Fallback: clean romanized or fallback
   return "Industrial Client";
 }
 
@@ -284,9 +308,10 @@ export function getCustomerDisplayName(customer: Customer, isRtl: boolean): stri
  * In English: returns Abbreviation, or Process/Industry, NEVER Persian text.
  */
 export function getCustomerDisplaySubtitle(customer: Customer, isRtl: boolean): string | null {
+  const { fa, en } = splitCustomerNames(customer);
   if (isRtl) {
-    if (customer.company_name_en && customer.company_name_en !== customer.persian_title_fa) {
-      return customer.company_name_en;
+    if (en && en !== fa) {
+      return en;
     }
     return null;
   }

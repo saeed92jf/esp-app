@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { buildSearchVariants, highlightText, smartMatch } from "@/lib/smart-search";
 import { customersService } from "../services/customers.service";
+import { splitCustomerNames } from "../utils/customer-translations";
 import type { Customer } from "../types/customers.types";
 
 type TriFilter = "all" | "yes" | "no";
@@ -197,16 +198,18 @@ function getCompleteness(c: Customer): number {
 }
 
 function getCustomerTitle(c: Customer, isRtl: boolean): string {
-  if (isRtl) return c.persian_title_fa || c.company_name_en || "—";
-  return c.company_name_en || c.persian_title_fa || "—";
+  const { fa, en } = splitCustomerNames(c);
+  if (isRtl) return fa || en || c.company_abbrv || "—";
+  return en || fa || c.company_abbrv || "—";
 }
 
 function getCustomerSubtitle(c: Customer, isRtl: boolean): string {
+  const { fa, en } = splitCustomerNames(c);
   if (isRtl) {
-    if (c.company_name_en && c.company_name_en !== c.persian_title_fa) return c.company_name_en;
+    if (en && en !== fa) return en;
     return c.company_abbrv || "";
   }
-  if (c.persian_title_fa && c.persian_title_fa !== c.company_name_en) return c.persian_title_fa;
+  if (fa && fa !== en) return fa;
   return c.company_abbrv || "";
 }
 
