@@ -34,7 +34,6 @@ import { formatLocaleNumber } from "@/lib/format-number";
 import { buildSearchVariants, highlightText, smartMatch } from "@/lib/smart-search";
 import { customersService } from "../services/customers.service";
 import { splitCustomerNames, getCustomerDisplayIndustry, getCustomerDisplayCity } from "../utils/customer-translations";
-import { CustomerLocationTooltips } from "./CustomerLocationTooltips";
 import type { Customer } from "../types/customers.types";
 
 type TriFilter = "all" | "yes" | "no";
@@ -1563,7 +1562,6 @@ export function CustomersDataTable({
                     {visibleCols.actions && (
                       <td className="py-2 px-3">
                         <div className="flex items-center justify-center gap-1">
-                          <CustomerLocationTooltips customer={c} isRtl={isRtl} />
                           <Link
                             href={`/customers?tab=phonebook&company=${encodeURIComponent(title)}`}
                             onClick={(e) => e.stopPropagation()}
