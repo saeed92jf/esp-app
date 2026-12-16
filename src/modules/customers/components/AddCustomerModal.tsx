@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useLocale } from "next-intl";
 import { X, Buildings as Building2, CloudArrowUp as UploadCloud, CheckCircle as CheckCircle2, SpinnerGap as Loader2, Globe, Phone, MapPin, Image as ImageIcon, Factory, Flame, Cpu, Bank as Landmark, Cube as Boxes, TrendUp as TrendingUp, ShieldCheck, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -232,7 +233,7 @@ export function AddCustomerModal({
     }
   };
 
-  return (
+  const modalContent = (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div
         className="relative w-full max-w-3xl bg-card border border-border/80 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
@@ -628,4 +629,6 @@ export function AddCustomerModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }
