@@ -641,7 +641,7 @@ export function CustomersDataTable({
           <Funnel className="size-3" weight={value !== "all" ? "fill" : "regular"} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-40 p-1.5" dir={isRtl ? "rtl" : "ltr"}>
+      <PopoverContent align="start" className="w-max min-w-[10.5rem] p-1.5 gap-0.5" dir={isRtl ? "rtl" : "ltr"}>
         {(
           [
             { id: "all", fa: "همه", en: "All" },
@@ -825,7 +825,7 @@ export function CustomersDataTable({
                   <span>{isRtl ? "ستون‌ها" : "Columns"}</span>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-48 p-2" dir={isRtl ? "rtl" : "ltr"}>
+              <PopoverContent align="end" className="w-max min-w-[12rem] p-2" dir={isRtl ? "rtl" : "ltr"}>
                 <div className="space-y-1">
                   {colDefs.map((col) => (
                     <label
@@ -888,7 +888,7 @@ export function CustomersDataTable({
                           <Funnel className="size-3" weight={activeCategory !== "all" ? "fill" : "regular"} />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-52 p-1.5" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[13rem] p-1.5" dir={isRtl ? "rtl" : "ltr"}>
                         <div className="space-y-0.5">
                           {SIDEBAR_TYPES.map((st) => {
                             const selected = activeCategory === st.key;
@@ -941,18 +941,18 @@ export function CustomersDataTable({
                           <Funnel className="size-3" weight={industryFilter.length > 0 ? "fill" : "regular"} />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-60 p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[14rem] max-w-[min(90vw,24rem)] p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
                         <Input
                           value={indSearch}
                           onChange={(e) => setIndSearch(e.target.value)}
                           placeholder={isRtl ? "جستجوی صنعت..." : "Search industry..."}
                           className="h-7 text-xs"
                         />
-                        <div className="max-h-52 overflow-y-auto space-y-0.5">
+                        <div className="max-h-60 overflow-y-auto pe-1 space-y-0.5">
                           {industryOptions
                             .filter(([k]) => k.toLowerCase().includes(indSearch.toLowerCase()))
                             .map(([k, cnt]) => (
-                              <label key={k} className="flex items-center justify-between gap-2 px-1.5 py-1 rounded hover:bg-muted text-xs cursor-pointer">
+                              <label key={k} className="flex items-center justify-between gap-3 px-2 py-1 rounded-md hover:bg-muted text-xs cursor-pointer">
                                 <span className="flex items-center gap-2 min-w-0">
                                   <Checkbox
                                     checked={industryFilter.includes(k)}
@@ -960,7 +960,7 @@ export function CustomersDataTable({
                                   />
                                   <span className="truncate">{k}</span>
                                 </span>
-                                <span className="text-[10px] text-muted-foreground tabular-nums">{cnt}</span>
+                                <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{cnt}</span>
                               </label>
                             ))}
                         </div>
@@ -991,18 +991,18 @@ export function CustomersDataTable({
                           <Funnel className="size-3" weight={tagFilter.length > 0 ? "fill" : "regular"} />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-56 p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[14rem] max-w-[min(90vw,24rem)] p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
                         <Input
                           value={tagSearch}
                           onChange={(e) => setTagSearch(e.target.value)}
                           placeholder={isRtl ? "جستجوی برچسب..." : "Search tag..."}
                           className="h-7 text-xs"
                         />
-                        <div className="max-h-52 overflow-y-auto space-y-0.5">
+                        <div className="max-h-60 overflow-y-auto pe-1 space-y-0.5">
                           {tagOptions
                             .filter(([k]) => k.toLowerCase().includes(tagSearch.toLowerCase()))
                             .map(([k, cnt]) => (
-                              <label key={k} className="flex items-center justify-between gap-2 px-1.5 py-1 rounded hover:bg-muted text-xs cursor-pointer">
+                              <label key={k} className="flex items-center justify-between gap-3 px-2 py-1 rounded-md hover:bg-muted text-xs cursor-pointer">
                                 <span className="flex items-center gap-2 min-w-0">
                                   <Checkbox
                                     checked={tagFilter.includes(k)}
@@ -1010,7 +1010,7 @@ export function CustomersDataTable({
                                   />
                                   <span className="truncate">{k}</span>
                                 </span>
-                                <span className="text-[10px] text-muted-foreground tabular-nums">{cnt}</span>
+                                <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{cnt}</span>
                               </label>
                             ))}
                         </div>
@@ -1048,19 +1048,19 @@ export function CustomersDataTable({
                           <Funnel className="size-3" weight={cityFilter.length > 0 ? "fill" : "regular"} />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-56 p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[14rem] max-w-[min(90vw,24rem)] p-2 space-y-2" dir={isRtl ? "rtl" : "ltr"}>
                         <Input
                           value={citySearch}
                           onChange={(e) => setCitySearch(e.target.value)}
                           placeholder={isRtl ? "جستجوی شهر..." : "Search city..."}
                           className="h-7 text-xs"
                         />
-                        <div className="max-h-52 overflow-y-auto space-y-0.5">
+                        <div className="max-h-60 overflow-y-auto pe-1 space-y-0.5">
                           {cityOptions
                             .filter(([k]) => k.toLowerCase().includes(citySearch.toLowerCase()))
                             .slice(0, 120)
                             .map(([k, cnt]) => (
-                              <label key={k} className="flex items-center justify-between gap-2 px-1.5 py-1 rounded hover:bg-muted text-xs cursor-pointer">
+                              <label key={k} className="flex items-center justify-between gap-3 px-2 py-1 rounded-md hover:bg-muted text-xs cursor-pointer">
                                 <span className="flex items-center gap-2 min-w-0">
                                   <Checkbox
                                     checked={cityFilter.includes(k)}
@@ -1068,7 +1068,7 @@ export function CustomersDataTable({
                                   />
                                   <span className="truncate">{k}</span>
                                 </span>
-                                <span className="text-[10px] text-muted-foreground tabular-nums">{cnt}</span>
+                                <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">{cnt}</span>
                               </label>
                             ))}
                         </div>
@@ -1111,7 +1111,7 @@ export function CustomersDataTable({
                           />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-48 p-2 space-y-2.5" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[12.5rem] p-2.5 space-y-2.5" dir={isRtl ? "rtl" : "ltr"}>
                         <div className="space-y-1">
                           <div className="text-[10px] font-semibold text-muted-foreground px-1">
                             {isRtl ? "وب‌سایت" : "Website"}
@@ -1226,7 +1226,7 @@ export function CustomersDataTable({
                           <Funnel className="size-3" weight={completenessFilter !== "all" ? "fill" : "regular"} />
                         </button>
                       </PopoverTrigger>
-                      <PopoverContent align="start" className="w-40 p-1.5" dir={isRtl ? "rtl" : "ltr"}>
+                      <PopoverContent align="start" className="w-max min-w-[11rem] p-1.5 gap-0.5" dir={isRtl ? "rtl" : "ltr"}>
                         {(
                           [
                             { id: "all", fa: "همه", en: "All" },
