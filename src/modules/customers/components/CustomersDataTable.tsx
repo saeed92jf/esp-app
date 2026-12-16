@@ -303,7 +303,6 @@ export function CustomersDataTable({
 
   // Quick toggle & per-column filters
   const [infoFilter, setInfoFilter] = useState<"all" | "complete" | "incomplete">("all");
-  const [onlyTarget, setOnlyTarget] = useState(false);
   const [onlyGov, setOnlyGov] = useState(false);
   const [tableSearch, setTableSearch] = useState("");
   const [industryFilter, setIndustryFilter] = useState<string[]>([]);
@@ -452,7 +451,6 @@ export function CustomersDataTable({
       // Combinable quick toggles
       if (infoFilter === "complete" && getCompleteness(c) < 95) return false;
       if (infoFilter === "incomplete" && getCompleteness(c) >= 95) return false;
-      if (onlyTarget && !(c.tags || []).some((t) => String(t).toLowerCase() === "target")) return false;
       if (onlyGov && !(c.tags || []).some((t) => String(t).toLowerCase() === "government")) return false;
 
       // Column filters
@@ -495,7 +493,6 @@ export function CustomersDataTable({
   }, [
     categoryRows,
     infoFilter,
-    onlyTarget,
     onlyGov,
     industryFilter,
     cityFilter,
@@ -547,7 +544,7 @@ export function CustomersDataTable({
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-  }, [activeCategory, infoFilter, onlyTarget, onlyGov, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, sortKey, sortDir]);
+  }, [activeCategory, infoFilter, onlyGov, tableSearch, globalSearch, industryFilter, cityFilter, tagFilter, logoFilter, websiteFilter, phoneFilter, emailFilter, completenessFilter, sortKey, sortDir]);
 
   useEffect(() => {
     const sentinel = loadMoreRef.current;
@@ -567,7 +564,6 @@ export function CustomersDataTable({
 
   const hasActiveFilters =
     infoFilter !== "all" ||
-    onlyTarget ||
     onlyGov ||
     Boolean(tableSearch.trim()) ||
     industryFilter.length > 0 ||
@@ -580,7 +576,6 @@ export function CustomersDataTable({
 
   const resetAllFilters = () => {
     setInfoFilter("all");
-    setOnlyTarget(false);
     setOnlyGov(false);
     setTableSearch("");
     setIndustryFilter([]);
@@ -765,13 +760,6 @@ export function CustomersDataTable({
                   en: "Email",
                   active: emailFilter === "yes",
                   onToggle: () => setEmailFilter((v) => (v === "yes" ? "all" : "yes")),
-                },
-                {
-                  id: "target",
-                  fa: "هدف (Target)",
-                  en: "Target",
-                  active: onlyTarget,
-                  onToggle: () => setOnlyTarget((v) => !v),
                 },
                 {
                   id: "government",
