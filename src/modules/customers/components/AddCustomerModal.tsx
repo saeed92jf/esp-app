@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { customersService } from "../services/customers.service";
-import { IRANIAN_HOLDINGS } from "../data/holdings.data";
+import { useSyncedHoldings, toHoldingComboboxOptions } from "../hooks/useSyncedHoldings";
 import { storeCustomPlant, customerToPlantFacility } from "../utils/petro-unifier";
 import type { Customer, CustomerCreateInput } from "../types/customers.types";
 import type { PlantProcessType } from "../types/plants.types";
@@ -105,7 +105,7 @@ export function AddCustomerModal({
   const [plantCode, setPlantCode] = useState("");
   const [unitTypeFa, setUnitTypeFa] = useState("");
   const [phaseFa, setPhaseFa] = useState("");
-  const [holdingId, setHoldingId] = useState("holding-pgpic");
+  const [holdingId, setHoldingId] = useState("");
   const [owner1Fa, setOwner1Fa] = useState("");
   const [nominalCapacityFa, setNominalCapacityFa] = useState("");
   const [capacityTonsPerYear, setCapacityTonsPerYear] = useState<number | "">("");
@@ -129,13 +129,10 @@ export function AddCustomerModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const { holdings } = useSyncedHoldings();
   const holdingOptions = useMemo(() => {
-    return [
-      ...IRANIAN_HOLDINGS.map((h) => ({ value: h.id, label: h.nameFa })),
-      { value: "private", label: isRtl ? "بخش خصوصی" : "Private" },
-      { value: "governmental", label: isRtl ? "بخش دولتی" : "Governmental" },
-    ];
-  }, [isRtl]);
+    return toHoldingComboboxOptions(holdings, isRtl, true);
+  }, [holdings, isRtl]);
 
   if (!isOpen) return null;
 
@@ -170,7 +167,10 @@ export function AddCustomerModal({
 
     setIsSubmitting(true);
     try {
-      const selectedHolding = IRANIAN_HOLDINGS.find((h) => h.id === holdingId);
+      const selectedHolding = holdings.find((h) => h.id === holdingId);
+      const resolvedHoldingNameFa =
+        selectedHolding?.nameFa ||
+        (holdingId === "private" ? "بخش خصوصی" : holdingId === "governmental" ? "بخش دولتی" : undefined);
 
       const licensors = licensorsText.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
       const engineeringCompanies = engineeringText.split(/[,،]+/).map((s) => s.trim()).filter(Boolean);
@@ -200,7 +200,7 @@ export function AddCustomerModal({
         unit_type_fa: unitTypeFa.trim() || undefined,
         phase_fa: phaseFa.trim() || undefined,
         holding_id: holdingId || undefined,
-        holding_name_fa: selectedHolding?.nameFa || undefined,
+        holding_name_fa: resolvedHoldingNameFa,
         owner1_fa: owner1Fa.trim() || undefined,
         nominal_capacity_fa: nominalCapacityFa.trim() || undefined,
         capacity_tons_per_year: typeof capacityTonsPerYear === "number" ? capacityTonsPerYear : undefined,
@@ -464,6 +464,8 @@ export function AddCustomerModal({
                     options={holdingOptions}
                     value={holdingId}
                     onChange={(v) => setHoldingId(v)}
+                    placeholder={isRtl ? "انتخاب هلدینگ (اختیاری)" : "Select holding (optional)"}
+                    searchPlaceholder={isRtl ? "جستجوی هلدینگ..." : "Search holding..."}
                     className="h-9 text-xs rounded-lg"
                   />
                 </div>

@@ -97,11 +97,33 @@ export function HoldingsDirectoryView({
     } catch {}
 
     const token = getAuthToken();
+    const headers: HeadersInit = {
+      Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    fetch("/api/customers/overrides/custom_holdings", {
+      headers,
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        setCustomHoldings((prev) => {
+          const byId = new Map<string, Holding>();
+          for (const item of rows) {
+            if (item?.id) byId.set(String(item.id), item as Holding);
+          }
+          for (const item of prev) {
+            if (item?.id && !byId.has(String(item.id))) byId.set(String(item.id), item);
+          }
+          return Array.from(byId.values());
+        });
+      })
+      .catch(() => {});
+
     fetch("/api/customers/overrides/holdings_overrides", {
-      headers: {
-        Accept: "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers,
       cache: "no-store",
     })
       .then((r) => (r.ok ? r.json() : []))

@@ -1,13 +1,16 @@
 // src/modules/customers/components/CreateHoldingView.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { Bank as Landmark, MapPin, ShieldCheck } from "@phosphor-icons/react";
+import { Bank as Landmark, MapPin, ShieldCheck, CloudArrowUp as UploadCloud, SpinnerGap as Loader2 } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { getAuthToken } from "@/lib/auth/token-storage";
+import { customersService } from "../services/customers.service";
 import { AtlasCreateWizardShell, type WizardStepDef } from "./AtlasCreateWizardShell";
 import type { Holding } from "../types/holdings.types";
 
@@ -27,6 +30,10 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
   const isRtl = locale === "fa";
 
   const [step, setStep] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const [nameFa, setNameFa] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [companyAbbrv, setCompanyAbbrv] = useState("");
@@ -46,8 +53,29 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
   const [registrationNumber, setRegistrationNumber] = useState("");
   const [tagsRaw, setTagsRaw] = useState("");
   const [descriptionFa, setDescriptionFa] = useState("");
+  const [descriptionEn, setDescriptionEn] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error(isRtl ? "لطفاً یک فایل تصویری انتخاب کنید." : "Please select an image file.");
+      return;
+    }
+    setIsUploadingLogo(true);
+    try {
+      const res = await customersService.uploadLogo(file);
+      setLogoUrl(res.url);
+      toast.success(isRtl ? "لوگو با موفقیت آپلود شد." : "Logo uploaded.");
+    } catch (err: any) {
+      toast.error(err?.message || (isRtl ? "خطا در آپلود لوگو" : "Failed to upload logo"));
+    } finally {
+      setIsUploadingLogo(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const fa = nameFa.trim();
     const en = nameEn.trim() || fa;
@@ -57,39 +85,62 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
       return;
     }
 
-    const parsedYear = Number(establishedYear);
-    const created: Holding = {
-      id: `custom-holding-${Date.now()}`,
-      nameFa: fa,
-      nameEn: en,
-      companyAbbrv: companyAbbrv.trim() || en.slice(0, 6).toUpperCase(),
-      tseSymbol: tseSymbol.trim() || undefined,
-      establishedYear: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : undefined,
-      logoUrl: logoUrl.trim() || undefined,
-      headquartersFa: headquartersFa.trim() || undefined,
-      officePhone: officePhone.trim() || undefined,
-      postalCode: postalCode.trim() || undefined,
-      website: website.trim() || undefined,
-      codalUrl: codalUrl.trim() || undefined,
-      officeAddressFa: officeAddressFa.trim() || undefined,
-      nationalIdNumber: nationalIdNumber.trim() || undefined,
-      economicCode: economicCode.trim() || undefined,
-      registrationNumber: registrationNumber.trim() || undefined,
-      descriptionFa: descriptionFa.trim() || fa,
-      subsidiaries: [],
-      tags: tagsRaw
-        .split(/[,،]+/)
-        .map((t) => t.trim())
-        .filter(Boolean),
-    };
-
+    setIsSubmitting(true);
     try {
-      const existing = JSON.parse(localStorage.getItem("esp_custom_holdings_v1") || "[]") as Holding[];
-      localStorage.setItem("esp_custom_holdings_v1", JSON.stringify([created, ...existing]));
-    } catch {}
+      const parsedYear = Number(establishedYear);
+      const created: Holding = {
+        id: `custom-holding-${Date.now()}`,
+        nameFa: fa,
+        nameEn: en,
+        companyAbbrv: companyAbbrv.trim() || en.slice(0, 6).toUpperCase(),
+        tseSymbol: tseSymbol.trim() || undefined,
+        establishedYear: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : undefined,
+        logoUrl: logoUrl.trim() || undefined,
+        headquartersFa: headquartersFa.trim() || undefined,
+        officePhone: officePhone.trim() || undefined,
+        postalCode: postalCode.trim() || undefined,
+        website: website.trim() || undefined,
+        codalUrl: codalUrl.trim() || undefined,
+        officeAddressFa: officeAddressFa.trim() || undefined,
+        nationalIdNumber: nationalIdNumber.trim() || undefined,
+        economicCode: economicCode.trim() || undefined,
+        registrationNumber: registrationNumber.trim() || undefined,
+        descriptionFa: descriptionFa.trim() || fa,
+        descriptionEn: descriptionEn.trim() || undefined,
+        subsidiaries: [],
+        tags: tagsRaw
+          .split(/[,،]+/)
+          .map((t) => t.trim())
+          .filter(Boolean),
+      };
 
-    toast.success(isRtl ? "هولدینگ جدید با موفقیت ثبت شد." : "New holding created successfully.");
-    onHoldingCreated(created);
+      const token = getAuthToken();
+      const res = await fetch(`/api/customers/overrides/custom_holdings/${encodeURIComponent(created.id)}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(created),
+      });
+
+      if (!res.ok) {
+        throw new Error(isRtl ? "خطا در ذخیره هولدینگ در سرور" : "Failed to save holding on server");
+      }
+
+      try {
+        const existing = JSON.parse(localStorage.getItem("esp_custom_holdings_v1") || "[]") as Holding[];
+        localStorage.setItem("esp_custom_holdings_v1", JSON.stringify([created, ...existing]));
+      } catch {}
+
+      toast.success(isRtl ? "هولدینگ جدید با موفقیت ثبت شد." : "New holding created successfully.");
+      onHoldingCreated(created);
+    } catch (err: any) {
+      toast.error(err?.message || (isRtl ? "خطا در ثبت هولدینگ" : "Failed to save holding"));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -107,6 +158,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
       onSubmit={handleSubmit}
       submitLabelFa="ثبت نهایی هولدینگ"
       submitLabelEn="Save Holding"
+      isSubmitting={isSubmitting}
     >
       {step === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -154,13 +206,34 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{isRtl ? "لینک لوگو (اختیاری)" : "Logo URL (Optional)"}</Label>
-            <Input
-              value={logoUrl}
-              onChange={(e) => setLogoUrl(e.target.value)}
-              placeholder="https://..."
-              dir="ltr"
-            />
+            <Label className="text-xs font-medium">{isRtl ? "لوگو (لینک یا آپلود)" : "Logo (URL or Upload)"}</Label>
+            <div className="flex items-center gap-1.5">
+              <Input
+                value={logoUrl}
+                onChange={(e) => setLogoUrl(e.target.value)}
+                placeholder="https://..."
+                dir="ltr"
+                className="flex-1"
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleLogoFileChange}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploadingLogo}
+                className="shrink-0"
+                title={isRtl ? "آپلود لوگو" : "Upload Logo"}
+              >
+                {isUploadingLogo ? <Loader2 className="size-4 animate-spin" /> : <UploadCloud className="size-4" />}
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -260,12 +333,23 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
             />
           </div>
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
-            <Label className="text-xs font-medium">{isRtl ? "معرفی و توضیحات هولدینگ" : "Holding Description"}</Label>
+            <Label className="text-xs font-medium">{isRtl ? "معرفی و توضیحات هولدینگ (فارسی)" : "Holding Description (FA)"}</Label>
             <Textarea
               value={descriptionFa}
               onChange={(e) => setDescriptionFa(e.target.value)}
               rows={2}
-              placeholder={isRtl ? "خلاصه حوزه فعالیت و شرکت‌های تابعه..." : "Short summary..."}
+              placeholder={isRtl ? "خلاصه حوزه فعالیت و شرکت‌های تابعه..." : "Persian summary..."}
+              className="resize-none"
+            />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
+            <Label className="text-xs font-medium">{isRtl ? "معرفی و توضیحات هولدینگ (انگلیسی)" : "Holding Description (EN)"}</Label>
+            <Textarea
+              value={descriptionEn}
+              onChange={(e) => setDescriptionEn(e.target.value)}
+              rows={2}
+              placeholder="Short English summary..."
+              dir="ltr"
               className="resize-none"
             />
           </div>
