@@ -185,7 +185,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "plantId": "utility-fajr",
-        "customerDirectoryId": "crm_2972"
+        "customerDirectoryId": "crm_2972",
+        "website": "https://fepco.ir",
+        "logoUrl": "/customers/logos/sub_fajr.svg"
       },
       {
         "id": "gachsaran",
@@ -401,7 +403,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "قیر امولسیون و محلول"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "869"
+        "customerDirectoryId": "869",
+        "website": "https://www.pasargadoil.com",
+        "logoUrl": "/customers/logos/sub_pasargad-oil.webp"
       },
       {
         "id": "iranol",
@@ -419,7 +423,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اسلاک واکس"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "crm_3630"
+        "customerDirectoryId": "crm_3630",
+        "website": "https://iranol.ir",
+        "logoUrl": "/customers/logos/sub_iranol.webp"
       }
     ],
     "tags": [
@@ -786,7 +792,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         ],
         "isCustomerOfEsp": true,
         "plantId": "pp-jppc",
-        "customerDirectoryId": "sub_jppc"
+        "customerDirectoryId": "sub_jppc",
+        "website": "https://www.jppc.ir",
+        "logoUrl": "/customers/logos/sub_jppc.webp"
       },
       {
         "id": "mis-petro",
@@ -880,7 +888,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "واحدهای یوتیلیتی"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_mapna-oil-gas"
+        "customerDirectoryId": "sub_mapna-oil-gas",
+        "website": "https://ogdc.mapnagroup.com",
+        "logoUrl": "/customers/logos/sub_mapna-oil-gas.webp"
       },
       {
         "id": "mapna-boiler",
@@ -1038,7 +1048,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "سکوهای دریایی و خطوط لوله",
         "logoUrl": "/customers/logos/ahdaf_sub_12.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-12"
+        "customerDirectoryId": "sub_ahdaf-sub-12",
+        "website": "https://www.ioec.com"
       },
       {
         "id": "ahdaf-sub-11",
@@ -1181,7 +1192,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "role": "هلدینگ ارشد انرژی شستا",
         "plantLocation": "سراسر کشور",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_tappico-ssic"
+        "customerDirectoryId": "sub_tappico-ssic",
+        "website": "https://www.tappico.com",
+        "logoUrl": "/customers/logos/207.webp"
       },
       {
         "id": "tipico-ssic",
@@ -1203,7 +1216,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "معادن، طلا، فولاد و فلزات اساسی",
         "role": "هلدینگ معدنی شستا",
         "plantLocation": "معادن و صنایع معدنی کشور",
-        "customerDirectoryId": "sub_tasico-ssic"
+        "customerDirectoryId": "sub_tasico-ssic",
+        "website": "https://tavanavar.com/fa",
+        "logoUrl": "/customers/logos/sub_tasico-ssic.webp"
       },
       {
         "id": "sita-ssic",
@@ -1214,7 +1229,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "سیمان، کلینکر و مصالح ساختمانی",
         "role": "بزرگترین تولیدکننده سیمان کشور",
         "plantLocation": "کارخانجات سیمان سراسر ایران",
-        "customerDirectoryId": "sub_sita-ssic"
+        "customerDirectoryId": "sub_sita-ssic",
+        "website": "https://sitaco.ir"
       },
       {
         "id": "saba-tamin-ssic",
@@ -1225,7 +1241,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "بانکداری، بیمه، تامین سرمایه و کارگزاری",
         "role": "بازوی مالی و خدمات بازار سرمایه شستا",
         "plantLocation": "تهران",
-        "customerDirectoryId": "sub_saba-tamin-ssic"
+        "customerDirectoryId": "sub_saba-tamin-ssic",
+        "website": "https://sabatamin.ir"
       }
     ],
     "tags": [
