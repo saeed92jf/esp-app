@@ -125,7 +125,7 @@ export function CustomersDirectoryView({
   const isRtl = locale === "fa";
 
   const cachedInitial = useMemo(() => {
-    return customersService.getCachedCustomers({ limit: PAGE_SIZE, offset: 0 });
+    return customersService.getCachedCustomers({ limit: PAGE_SIZE, offset: 0, has_logo: true });
   }, []);
 
   const [customers, setCustomers] = useState<Customer[]>(() => cachedInitial?.items || []);
@@ -142,21 +142,8 @@ export function CustomersDirectoryView({
   const [search, setSearch] = useState(() => urlSearch || "");
   const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
-  const [logoFilter, setLogoFilter] = useState<"all" | "yes" | "no">("all");
-  const [viewMode, setViewModeState] = useState<"grid" | "table">(() => {
-    if (typeof window !== "undefined") {
-      const saved = window.sessionStorage.getItem("esp_customers_view_mode");
-      if (saved === "table" || saved === "grid") return saved;
-    }
-    return "grid";
-  });
-
-  const setViewMode = useCallback((mode: "grid" | "table") => {
-    setViewModeState(mode);
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem("esp_customers_view_mode", mode);
-    }
-  }, []);
+  const [logoFilter, setLogoFilter] = useState<"all" | "yes" | "no">("yes");
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   useEffect(() => {
     setSelectedIndustry(initialIndustry || "ALL");
@@ -248,7 +235,7 @@ export function CustomersDirectoryView({
     loadMore = false,
     newOffset = 0
   ) => {
-    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && logoState === "all" && newOffset === 0;
+    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && logoState === "yes" && newOffset === 0;
     const hasCache = isUnfilteredInitial && Boolean(cachedInitial);
 
     if (loadMore) {
