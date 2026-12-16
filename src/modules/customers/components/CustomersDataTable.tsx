@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
@@ -979,8 +980,13 @@ export function CustomersDataTable({
         </div>
       </div>
 
-      {/* Scrollable Table Body (Infinite Scroll, No Page Scroll) */}
-      <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-auto overscroll-contain">
+      {/* Scrollable Table Body (Overlay Thin Scrollbar like AdminUsersTable, Infinite Scroll) */}
+      <ScrollArea
+        dir={isRtl ? "rtl" : "ltr"}
+        showHorizontal={true}
+        viewportRef={scrollContainerRef}
+        className="flex-1 min-h-0"
+      >
         <table className="w-full min-w-[760px] text-xs text-start border-collapse">
           <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur-sm border-b border-border text-muted-foreground font-semibold">
             <tr>
@@ -1608,7 +1614,7 @@ export function CustomersDataTable({
             </span>
           </div>
         )}
-      </div>
+      </ScrollArea>
 
       {/* Slim Pinned Status Footer */}
       <div className="shrink-0 px-3 py-2 border-t border-border/70 bg-muted/20 flex items-center justify-between gap-2 text-xs">
