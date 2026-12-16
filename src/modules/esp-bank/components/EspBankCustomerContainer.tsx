@@ -15,6 +15,7 @@ import {
   SquaresFour,
 } from "@phosphor-icons/react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import {
   ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
@@ -38,7 +39,7 @@ import { HoldingsDirectoryView } from "@/modules/customers/components/HoldingsDi
 import { CreateCustomerView } from "@/modules/customers/components/CreateCustomerView";
 import { CreateHoldingView } from "@/modules/customers/components/CreateHoldingView";
 import { customersService } from "@/modules/customers/services/customers.service";
-import { IRANIAN_HOLDINGS } from "@/modules/customers/data/holdings.data";
+import { useSyncedHoldings } from "@/modules/customers/hooks/useSyncedHoldings";
 
 type CustomerNavKey =
   | "all"
@@ -115,6 +116,8 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const actionQuery = searchParams.get("action");
+  const typeQuery = searchParams.get("type");
+  const { holdings: syncedHoldings } = useSyncedHoldings();
 
   const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", true);
 
@@ -151,7 +154,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
     if (backendCategoryCounts) {
       return {
         all: backendCategoryCounts.all ?? totalClients,
-        holding: IRANIAN_HOLDINGS.length,
+        holding: syncedHoldings.length,
         industry: backendCategoryCounts.industry ?? 0,
         "end-user": backendCategoryCounts.end_user ?? 0,
         contractor: backendCategoryCounts.contractor ?? 0,
@@ -169,7 +172,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
     };
     return {
       all: totalClients,
-      holding: IRANIAN_HOLDINGS.length,
+      holding: syncedHoldings.length,
       industry: sumMatching("Industry"),
       "end-user": sumMatching("Petrochemical"),
       contractor: sumMatching("Contracting"),
@@ -178,7 +181,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
       commercial: sumMatching("Trading"),
       others: sumMatching("سایر صنایع"),
     } as Partial<Record<CustomerNavKey, number>>;
-  }, [backendCategoryCounts, industriesList, totalClients]);
+  }, [backendCategoryCounts, industriesList, totalClients, syncedHoldings.length]);
 
   const resolvedNavKey = useMemo(
     () => resolveNavKey(route, actionQuery),
@@ -193,10 +196,37 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
 
   const isHoldingRoute = route.endsWith("/holding");
   const isCreateAction = actionQuery === "new";
+  const isCreateHolding =
+    isCreateAction && (typeQuery === "holding" || (isHoldingRoute && typeQuery !== "client"));
   const initialIndustry = useMemo(
     () => resolveInitialIndustry(resolvedNavKey),
     [resolvedNavKey]
   );
+
+  const createTypeSwitcher = isCreateAction ? (
+    <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/70 border border-border/70">
+      <Button
+        type="button"
+        variant={!isCreateHolding ? "default" : "ghost"}
+        size="sm"
+        onClick={() => router.replace("/esp-bank/customer?action=new&type=client")}
+        className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+      >
+        <Buildings className="size-3.5" />
+        <span>{isRtl ? "کلاینت / شرکت" : "Client"}</span>
+      </Button>
+      <Button
+        type="button"
+        variant={isCreateHolding ? "default" : "ghost"}
+        size="sm"
+        onClick={() => router.replace("/esp-bank/customer?action=new&type=holding")}
+        className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+      >
+        <Landmark className="size-3.5" />
+        <span>{isRtl ? "هلدینگ" : "Holding"}</span>
+      </Button>
+    </div>
+  ) : null;
 
   const activeNavMeta = CUSTOMER_NAV_ITEMS.find((i) => i.id === resolvedNavKey);
   const activeTitle = activeNavMeta
@@ -319,10 +349,11 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
         <main className="flex-1 min-w-0 bg-transparent w-full px-4 sm:px-6 pb-4 pt-0 max-w-[1440px] mx-auto">
           {isNavigating ? (
             <ModuleContentSkeleton />
-          ) : isHoldingRoute && isCreateAction ? (
+          ) : isCreateHolding ? (
             <CreateHoldingView
+              headerActions={createTypeSwitcher}
               onHoldingCreated={() => router.push("/esp-bank/customer/holding")}
-              onCancel={() => router.push("/esp-bank/customer/holding")}
+              onCancel={() => router.push(isHoldingRoute ? "/esp-bank/customer/holding" : "/esp-bank/customer/all")}
             />
           ) : isHoldingRoute ? (
             <HoldingsDirectoryView
@@ -332,8 +363,9 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
             />
           ) : isCreateAction ? (
             <CreateCustomerView
-              onCustomerCreated={() => router.push("/esp-bank/customer")}
-              onCancel={() => router.push("/esp-bank/customer")}
+              headerActions={createTypeSwitcher}
+              onCustomerCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : (
             <CustomersDirectoryView

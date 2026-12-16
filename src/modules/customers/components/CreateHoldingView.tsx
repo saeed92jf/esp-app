@@ -1,31 +1,36 @@
 // src/modules/customers/components/CreateHoldingView.tsx
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { Bank as Landmark, MapPin, ShieldCheck, CloudArrowUp as UploadCloud, SpinnerGap as Loader2 } from "@phosphor-icons/react";
+import { Bank as Landmark, Buildings, MapPin, Plus, ShieldCheck, Trash, CloudArrowUp as UploadCloud, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Combobox } from "@/components/ui/combobox";
+import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { getAuthToken } from "@/lib/auth/token-storage";
 import { customersService } from "../services/customers.service";
 import { AtlasCreateWizardShell, type WizardStepDef } from "./AtlasCreateWizardShell";
-import type { Holding } from "../types/holdings.types";
+import type { Customer } from "../types/customers.types";
+import type { Holding, HoldingSubsidiary } from "../types/holdings.types";
 
 interface CreateHoldingViewProps {
   onHoldingCreated: (holding: Holding) => void;
   onCancel: () => void;
+  headerActions?: React.ReactNode;
 }
 
 const STEPS: WizardStepDef[] = [
   { id: "identity", labelFa: "اطلاعات پایه و هویت", labelEn: "Basic Identity", icon: Landmark },
   { id: "contact", labelFa: "تماس، دفتر مرکزی و بورس", labelEn: "Location & Links", icon: MapPin },
   { id: "legal", labelFa: "شناسه‌های ثبتی و توضیحات", labelEn: "Legal & Summary", icon: ShieldCheck },
+  { id: "subsidiaries", labelFa: "شرکت‌های زیرمجموعه", labelEn: "Subsidiaries", icon: Buildings },
 ];
 
-export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingViewProps) {
+export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }: CreateHoldingViewProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
 
@@ -54,6 +59,89 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
   const [tagsRaw, setTagsRaw] = useState("");
   const [descriptionFa, setDescriptionFa] = useState("");
   const [descriptionEn, setDescriptionEn] = useState("");
+
+  // Step 4: Subsidiaries
+  const [subsidiaries, setSubsidiaries] = useState<HoldingSubsidiary[]>([]);
+  const [existingClients, setExistingClients] = useState<Customer[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState("");
+  const [subNameFa, setSubNameFa] = useState("");
+  const [subNameEn, setSubNameEn] = useState("");
+  const [subIndustry, setSubIndustry] = useState("");
+  const [subWebsite, setSubWebsite] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    customersService
+      .getCustomers({ limit: 500, offset: 0 })
+      .then((res) => {
+        if (active && Array.isArray(res.items)) {
+          setExistingClients(res.items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const clientOptions = useMemo(() => {
+    const addedIds = new Set(subsidiaries.map((s) => s.customerDirectoryId).filter(Boolean));
+    return existingClients
+      .filter((c) => !addedIds.has(String(c.id)))
+      .map((c) => ({
+        value: String(c.id),
+        label: isRtl
+          ? (c.persian_title_fa || c.company_name_en)
+          : (c.company_name_en || c.persian_title_fa),
+        hint: c.company_abbrv || c.city || undefined,
+        searchTerms: [c.persian_title_fa, c.company_name_en, c.company_abbrv, c.city, c.industry].filter(Boolean) as string[],
+      }));
+  }, [existingClients, subsidiaries, isRtl]);
+
+  const handleAddExistingSubsidiary = () => {
+    if (!selectedClientId) return;
+    const client = existingClients.find((c) => String(c.id) === selectedClientId);
+    if (!client) return;
+    const newSub: HoldingSubsidiary = {
+      id: `sub-${client.id}`,
+      nameFa: client.persian_title_fa || client.company_name_en,
+      nameEn: client.company_name_en || undefined,
+      companyAbbrv: client.company_abbrv || undefined,
+      industry: client.industry || (isRtl ? "صنعت" : "Industry"),
+      plantLocation: client.city || undefined,
+      logoUrl: client.logo_url || undefined,
+      website: client.website || undefined,
+      isCustomerOfEsp: true,
+      customerDirectoryId: String(client.id),
+    };
+    setSubsidiaries((prev) => [...prev, newSub]);
+    setSelectedClientId("");
+  };
+
+  const handleAddManualSubsidiary = () => {
+    const fa = subNameFa.trim();
+    const en = subNameEn.trim();
+    if (!fa && !en) {
+      toast.error(isRtl ? "نام فارسی یا انگلیسی زیرمجموعه الزامی است." : "Subsidiary name is required.");
+      return;
+    }
+    const newSub: HoldingSubsidiary = {
+      id: `custom-sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      nameFa: fa || en,
+      nameEn: en || undefined,
+      industry: subIndustry.trim() || (isRtl ? "صنعت" : "Industry"),
+      website: subWebsite.trim() || undefined,
+    };
+    setSubsidiaries((prev) => [...prev, newSub]);
+    setSubNameFa("");
+    setSubNameEn("");
+    setSubIndustry("");
+    setSubWebsite("");
+  };
+
+  const handleRemoveSubsidiary = (subId: string) => {
+    setSubsidiaries((prev) => prev.filter((s) => s.id !== subId));
+  };
 
   const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -107,7 +195,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
         registrationNumber: registrationNumber.trim() || undefined,
         descriptionFa: descriptionFa.trim() || fa,
         descriptionEn: descriptionEn.trim() || undefined,
-        subsidiaries: [],
+        subsidiaries,
         tags: tagsRaw
           .split(/[,،]+/)
           .map((t) => t.trim())
@@ -134,6 +222,20 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
         localStorage.setItem("esp_custom_holdings_v1", JSON.stringify([created, ...existing]));
       } catch {}
 
+      const linkedCustomerIds = subsidiaries
+        .map((s) => s.customerDirectoryId)
+        .filter((id): id is string => Boolean(id));
+      if (linkedCustomerIds.length > 0) {
+        await Promise.allSettled(
+          linkedCustomerIds.map((cid) =>
+            customersService.updateCustomer(cid, {
+              holding_id: created.id,
+              holding_name_fa: created.nameFa,
+            })
+          )
+        );
+      }
+
       toast.success(isRtl ? "هولدینگ جدید با موفقیت ثبت شد." : "New holding created successfully.");
       onHoldingCreated(created);
     } catch (err: any) {
@@ -159,6 +261,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
       submitLabelFa="ثبت نهایی هولدینگ"
       submitLabelEn="Save Holding"
       isSubmitting={isSubmitting}
+      headerActions={headerActions}
     >
       {step === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -352,6 +455,135 @@ export function CreateHoldingView({ onHoldingCreated, onCancel }: CreateHoldingV
               dir="ltr"
               className="resize-none"
             />
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Pick from existing clients */}
+            <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-2.5">
+              <Label className="text-xs font-semibold block">
+                {isRtl ? "افزودن از شرکت‌های موجود (All Clients)" : "Add from Existing Clients"}
+              </Label>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <Combobox
+                    value={selectedClientId}
+                    onChange={setSelectedClientId}
+                    options={clientOptions}
+                    placeholder={isRtl ? "جستجو و انتخاب شرکت..." : "Search & select client..."}
+                    searchPlaceholder={isRtl ? "نام شرکت، شهر یا اختصار..." : "Name, city or abbr..."}
+                    size="md"
+                  />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddExistingSubsidiary}
+                  disabled={!selectedClientId}
+                  className="h-9 px-3 rounded-lg gap-1.5 shrink-0"
+                >
+                  <Plus className="size-3.5" />
+                  <span>{isRtl ? "افزودن" : "Add"}</span>
+                </Button>
+              </div>
+            </div>
+
+            {/* Manual subsidiary entry */}
+            <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-2.5">
+              <Label className="text-xs font-semibold block">
+                {isRtl ? "افزودن دستی زیرمجموعه جدید" : "Add New Subsidiary Manually"}
+              </Label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Input
+                  value={subNameFa}
+                  onChange={(e) => setSubNameFa(e.target.value)}
+                  placeholder={isRtl ? "نام فارسی شرکت *" : "Persian name *"}
+                />
+                <Input
+                  value={subNameEn}
+                  onChange={(e) => setSubNameEn(e.target.value)}
+                  placeholder="English name"
+                  dir="ltr"
+                />
+                <Input
+                  value={subIndustry}
+                  onChange={(e) => setSubIndustry(e.target.value)}
+                  placeholder={isRtl ? "حوزه صنعت (مثلاً پتروشیمی)" : "Industry"}
+                />
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    value={subWebsite}
+                    onChange={(e) => setSubWebsite(e.target.value)}
+                    placeholder="https://..."
+                    dir="ltr"
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddManualSubsidiary}
+                    className="h-9 px-3 rounded-lg gap-1 shrink-0"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>{isRtl ? "ثبت" : "Add"}</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Added subsidiaries list */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold">
+                {isRtl ? "زیرمجموعه‌های انتخاب‌شده" : "Selected Subsidiaries"}
+              </Label>
+              <Badge variant="outline" className="text-[11px]">
+                {subsidiaries.length} {isRtl ? "شرکت" : "items"}
+              </Badge>
+            </div>
+            {subsidiaries.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                {isRtl
+                  ? "هنوز زیرمجموعه‌ای اضافه نشده است (اختیاری — می‌توانید از لیست بالا اضافه کنید)."
+                  : "No subsidiaries added yet (optional — add from existing clients or manually above)."}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pe-1">
+                {subsidiaries.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border border-border bg-card"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold text-foreground truncate">
+                        {isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa)}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {[sub.nameEn && isRtl ? sub.nameEn : null, sub.industry, sub.website]
+                          .filter(Boolean)
+                          .join(" • ")}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleRemoveSubsidiary(sub.id)}
+                      className="text-muted-foreground hover:text-destructive shrink-0"
+                      title={isRtl ? "حذف" : "Remove"}
+                    >
+                      <Trash className="size-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

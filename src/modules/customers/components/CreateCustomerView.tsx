@@ -19,6 +19,7 @@ import type { PlantProcessType } from "../types/plants.types";
 interface CreateCustomerViewProps {
   onCustomerCreated: (customer: Customer) => void;
   onCancel: () => void;
+  headerActions?: React.ReactNode;
 }
 
 const STEPS: WizardStepDef[] = [
@@ -41,6 +42,7 @@ const PROCESS_OPTIONS: { id: PlantProcessType; labelFa: string; labelEn: string 
 export function CreateCustomerView({
   onCustomerCreated,
   onCancel,
+  headerActions,
 }: CreateCustomerViewProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -207,6 +209,7 @@ export function CreateCustomerView({
       submitLabelFa="ثبت نهایی کلاینت"
       submitLabelEn="Save Client"
       isSubmitting={isSubmitting}
+      headerActions={headerActions}
     >
       {step === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
