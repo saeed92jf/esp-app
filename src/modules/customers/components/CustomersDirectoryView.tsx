@@ -74,6 +74,13 @@ function CustomerCardLogo({
       {logoUrl && !imgFailed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={(el) => {
+            if (el && el.complete && el.naturalWidth > 0 && bgMode !== "light" && bgMode !== "dark" && !autoDarkBg) {
+              if (detectImageNeedsDarkBg(el, logoUrl)) {
+                setAutoDarkBg(true);
+              }
+            }
+          }}
           src={logoUrl}
           alt={displayName}
           onLoad={handleLoad}

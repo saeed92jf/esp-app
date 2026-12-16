@@ -29,34 +29,43 @@ export type LogoBgMode = "auto" | "light" | "dark";
 
 export function detectImageNeedsDarkBg(img: HTMLImageElement, url: string): boolean {
   const low = (url || "").toLowerCase().split("?")[0];
-  if (!low.endsWith(".png") && !low.endsWith(".svg") && !low.endsWith(".webp")) return false;
+  if (!low.endsWith(".png") && !low.endsWith(".svg") && !low.endsWith(".webp") && !low.startsWith("data:image/")) {
+    return false;
+  }
+  if (!img.naturalWidth || !img.naturalHeight) return false;
   try {
     const canvas = document.createElement("canvas");
-    const size = 48;
+    const size = 64;
     canvas.width = size;
     canvas.height = size;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return false;
-    ctx.drawImage(img, 0, 0, size, size);
-    const data = ctx.getImageData(0, 0, size, size).data;
+    ctx.clearRect(0, 0, size, size);
+    const scale = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+    const dw = Math.max(1, Math.round(img.naturalWidth * scale));
+    const dh = Math.max(1, Math.round(img.naturalHeight * scale));
+    const dx = Math.floor((size - dw) / 2);
+    const dy = Math.floor((size - dh) / 2);
+    ctx.drawImage(img, dx, dy, dw, dh);
+    const data = ctx.getImageData(dx, dy, dw, dh).data;
     let visible = 0;
     let whitePx = 0;
     let lumSum = 0;
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
-      if (a > 40) {
+      if (a > 30) {
         visible++;
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
-        if (r > 215 && g > 215 && b > 215) whitePx++;
+        if (r > 200 && g > 200 && b > 200) whitePx++;
         lumSum += 0.299 * r + 0.587 * g + 0.114 * b;
       }
     }
-    const transparentRatio = 1 - visible / (size * size);
-    if (visible >= 15 && transparentRatio >= 0.15) {
+    const transparentRatio = 1 - visible / Math.max(1, dw * dh);
+    if (visible >= 10 && transparentRatio >= 0.1) {
       const avgLum = lumSum / visible;
-      return whitePx / visible >= 0.65 || avgLum >= 220;
+      return whitePx / visible >= 0.5 || avgLum >= 195;
     }
   } catch {
     // Ignore tainted canvas

@@ -568,6 +568,13 @@ export function HoldingsDirectoryView({
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               key={logoSrc}
+                              ref={(el) => {
+                                if (el && el.complete && el.naturalWidth > 0 && (!bgCfg || bgCfg.bgMode === "auto") && !autoDarkIds[holding.id]) {
+                                  if (detectImageNeedsDarkBg(el, logoSrc)) {
+                                    setAutoDarkIds((prev) => (prev[holding.id] ? prev : { ...prev, [holding.id]: true }));
+                                  }
+                                }
+                              }}
                               src={logoSrc}
                               alt={displayName}
                               onLoad={(e) => {
