@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const CORE_API_URL = process.env.CORE_API_URL || "http://127.0.0.1:8000";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const qs = searchParams.toString();
-    const targetUrl = `${CORE_API_URL}/api/v1/factory-machines${qs ? `?${qs}` : ""}`;
+    const targetUrl = `${BACKEND_API_URL}/factory-machines${qs ? `?${qs}` : ""}`;
 
     const headers: Record<string, string> = { Accept: "application/json" };
     const auth = req.headers.get("authorization");
