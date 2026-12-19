@@ -55,13 +55,28 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  if (!fs.existsSync(requestedPath) || !fs.statSync(requestedPath).isFile()) {
+  let targetPath = requestedPath;
+  if (!fs.existsSync(targetPath) || !fs.statSync(targetPath).isFile()) {
+    const reqExt = path.extname(requestedPath).toLowerCase();
+    if ([".png", ".jpg", ".jpeg", ".gif", ".ico", ".bmp"].includes(reqExt)) {
+      const stem = requestedPath.slice(0, -reqExt.length);
+      for (const fallbackExt of [".webp", ".svg"]) {
+        const candidate = `${stem}${fallbackExt}`;
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          targetPath = candidate;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!fs.existsSync(targetPath) || !fs.statSync(targetPath).isFile()) {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
 
-  const ext = path.extname(requestedPath).toLowerCase();
+  const ext = path.extname(targetPath).toLowerCase();
   const contentType = MIME_TYPES[ext] || "application/octet-stream";
-  const fileBuffer = fs.readFileSync(requestedPath);
+  const fileBuffer = fs.readFileSync(targetPath);
 
   return new NextResponse(fileBuffer, {
     status: 200,

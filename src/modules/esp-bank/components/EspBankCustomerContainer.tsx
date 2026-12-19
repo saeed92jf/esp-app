@@ -15,6 +15,7 @@ import {
   SquaresFour,
 } from "@phosphor-icons/react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 import {
   ModuleContentSkeleton,
   ModuleMobileSidebarTrigger,
@@ -38,7 +39,7 @@ import { HoldingsDirectoryView } from "@/modules/customers/components/HoldingsDi
 import { CreateCustomerView } from "@/modules/customers/components/CreateCustomerView";
 import { CreateHoldingView } from "@/modules/customers/components/CreateHoldingView";
 import { customersService } from "@/modules/customers/services/customers.service";
-import { IRANIAN_HOLDINGS } from "@/modules/customers/data/holdings.data";
+import { useSyncedHoldings } from "@/modules/customers/hooks/useSyncedHoldings";
 
 type CustomerNavKey =
   | "all"
@@ -89,19 +90,19 @@ function resolveNavKey(route: string, action: string | null): CustomerNavKey {
 function resolveInitialIndustry(navKey: CustomerNavKey): string | undefined {
   switch (navKey) {
     case "industry":
-      return "Industry";
+      return "cat:industry";
     case "end-user":
-      return "Petrochemical";
+      return "cat:end_user";
     case "contractor":
-      return "Contracting";
+      return "cat:contractor";
     case "manufacturer":
-      return "Manufacture";
+      return "cat:manufacturer";
     case "consultant":
-      return "Consultant";
+      return "cat:consultant";
     case "commercial":
-      return "Trading";
+      return "cat:commercial";
     case "others":
-      return "سایر صنایع";
+      return "cat:others";
     default:
       return undefined;
   }
@@ -115,8 +116,10 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const actionQuery = searchParams.get("action");
+  const typeQuery = searchParams.get("type");
+  const { holdings: syncedHoldings } = useSyncedHoldings();
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("esp-bank-customer", true);
 
   const cachedMeta = useMemo(
     () => customersService.getCachedCustomers({ limit: 48, offset: 0 }),
@@ -126,9 +129,12 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
   const [industriesList, setIndustriesList] = useState<{ name: string; count: number }[]>(
     () => cachedMeta?.industries ?? []
   );
+  const [backendCategoryCounts, setBackendCategoryCounts] = useState<
+    Record<string, number> | undefined
+  >(() => cachedMeta?.category_counts);
 
   useEffect(() => {
-    if (industriesList.length > 0 && totalClients > 0) return;
+    if (backendCategoryCounts && totalClients > 0) return;
     let active = true;
     customersService
       .getCustomers({ limit: 1, offset: 0 })
@@ -136,14 +142,28 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
         if (!active) return;
         setTotalClients(res.total || 0);
         if (res.industries?.length) setIndustriesList(res.industries);
+        if (res.category_counts) setBackendCategoryCounts(res.category_counts);
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [industriesList.length, totalClients]);
+  }, [backendCategoryCounts, totalClients]);
 
   const categoryCounts = useMemo(() => {
+    if (backendCategoryCounts) {
+      return {
+        all: backendCategoryCounts.all ?? totalClients,
+        holding: syncedHoldings.length,
+        industry: backendCategoryCounts.industry ?? 0,
+        "end-user": backendCategoryCounts.end_user ?? 0,
+        contractor: backendCategoryCounts.contractor ?? 0,
+        manufacturer: backendCategoryCounts.manufacturer ?? 0,
+        consultant: backendCategoryCounts.consultant ?? 0,
+        commercial: backendCategoryCounts.commercial ?? 0,
+        others: backendCategoryCounts.others ?? 0,
+      } as Partial<Record<CustomerNavKey, number>>;
+    }
     const sumMatching = (needle: string) => {
       const q = needle.toLowerCase();
       return industriesList
@@ -152,7 +172,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
     };
     return {
       all: totalClients,
-      holding: IRANIAN_HOLDINGS.length,
+      holding: syncedHoldings.length,
       industry: sumMatching("Industry"),
       "end-user": sumMatching("Petrochemical"),
       contractor: sumMatching("Contracting"),
@@ -161,7 +181,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
       commercial: sumMatching("Trading"),
       others: sumMatching("سایر صنایع"),
     } as Partial<Record<CustomerNavKey, number>>;
-  }, [industriesList, totalClients]);
+  }, [backendCategoryCounts, industriesList, totalClients, syncedHoldings.length]);
 
   const resolvedNavKey = useMemo(
     () => resolveNavKey(route, actionQuery),
@@ -176,10 +196,37 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
 
   const isHoldingRoute = route.endsWith("/holding");
   const isCreateAction = actionQuery === "new";
+  const isCreateHolding =
+    isCreateAction && (typeQuery === "holding" || (isHoldingRoute && typeQuery !== "client"));
   const initialIndustry = useMemo(
     () => resolveInitialIndustry(resolvedNavKey),
     [resolvedNavKey]
   );
+
+  const createTypeSwitcher = isCreateAction ? (
+    <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/70 border border-border/70">
+      <Button
+        type="button"
+        variant={!isCreateHolding ? "default" : "ghost"}
+        size="sm"
+        onClick={() => router.replace("/esp-bank/customer?action=new&type=client")}
+        className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+      >
+        <Buildings className="size-3.5" />
+        <span>{isRtl ? "کلاینت / شرکت" : "Client"}</span>
+      </Button>
+      <Button
+        type="button"
+        variant={isCreateHolding ? "default" : "ghost"}
+        size="sm"
+        onClick={() => router.replace("/esp-bank/customer?action=new&type=holding")}
+        className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+      >
+        <Landmark className="size-3.5" />
+        <span>{isRtl ? "هلدینگ" : "Holding"}</span>
+      </Button>
+    </div>
+  ) : null;
 
   const activeNavMeta = CUSTOMER_NAV_ITEMS.find((i) => i.id === resolvedNavKey);
   const activeTitle = activeNavMeta
@@ -299,13 +346,14 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
           </TooltipProvider>
         </aside>
 
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 pb-6 pt-0 max-w-7xl mx-auto">
+        <main className="flex-1 min-w-0 bg-transparent w-full px-4 sm:px-6 pb-4 pt-0 max-w-[1440px] mx-auto">
           {isNavigating ? (
             <ModuleContentSkeleton />
-          ) : isHoldingRoute && isCreateAction ? (
+          ) : isCreateHolding ? (
             <CreateHoldingView
+              headerActions={createTypeSwitcher}
               onHoldingCreated={() => router.push("/esp-bank/customer/holding")}
-              onCancel={() => router.push("/esp-bank/customer/holding")}
+              onCancel={() => router.push(isHoldingRoute ? "/esp-bank/customer/holding" : "/esp-bank/customer/all")}
             />
           ) : isHoldingRoute ? (
             <HoldingsDirectoryView
@@ -315,8 +363,9 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
             />
           ) : isCreateAction ? (
             <CreateCustomerView
-              onCustomerCreated={() => router.push("/esp-bank/customer")}
-              onCancel={() => router.push("/esp-bank/customer")}
+              headerActions={createTypeSwitcher}
+              onCustomerCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : (
             <CustomersDirectoryView
@@ -326,6 +375,19 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
               hideIndustryFilter={true}
               titleOverride={activeTitle}
               onNavigateToCreate={() => router.push("/esp-bank/customer?action=new")}
+              onCategoryChange={(catKey) => {
+                const routeMap: Record<string, string> = {
+                  all: "/esp-bank/customer/all",
+                  industry: "/esp-bank/customer/industry",
+                  end_user: "/esp-bank/customer/end-user",
+                  contractor: "/esp-bank/customer/contractor",
+                  manufacturer: "/esp-bank/customer/manufacturer",
+                  consultant: "/esp-bank/customer/consultant",
+                  commercial: "/esp-bank/customer/commercial",
+                  others: "/esp-bank/customer/others",
+                };
+                router.push(routeMap[catKey] || "/esp-bank/customer/all");
+              }}
             />
           )}
         </main>

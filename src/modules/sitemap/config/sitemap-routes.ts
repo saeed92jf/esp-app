@@ -232,7 +232,7 @@ const NAV_ITEM_METADATA: Record<
     descFa: "رهگیری چابک اسپرینت‌ها، اولویت‌بندی کارها و بردهای اسکرام.",
     renderType: "CSR",
   },
-  "/customers": {
+  "/esp-bank/customer/all": {
     titleEn: "ESP Customers",
     titleFa: "ESP Customers (بانک اطلاعات جامع مشتریان و هلدینگ‌ها)",
     descEn: "Comprehensive enterprise directory of petrochemical, refinery, gas, and steel clients.",

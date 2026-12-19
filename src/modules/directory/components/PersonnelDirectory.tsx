@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { PersonnelCard } from "./PersonnelCard";
 import { PersonnelDetailModal } from "./PersonnelDetailModal";
 import { DirectorySidebar } from "./DirectorySidebar";
+import { CompanyContactsView } from "./CompanyContactsView";
 import { useOrganizationStructure } from "@/lib/hooks/use-organization";
 import type { PersonnelItem } from "../types";
 import {
@@ -43,7 +44,7 @@ type StatusFilter = "active" | "inactive" | "all";
 
 let cachedPersonnelDirectory: PersonnelItem[] | null = null;
 
-export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | "settings" } = {}) {
+export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | "contacts" | "settings" } = {}) {
   const locale = useLocale();
   const isFa = locale === "fa";
   const t = useTranslations("Directory");
@@ -54,6 +55,7 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
   useOrganizationStructure();
 
   const isSettingsRoute = pathname.endsWith("/directory/settings") || pathname.endsWith("/settings");
+  const isContactsRoute = pathname.endsWith("/directory/contacts") || pathname.endsWith("/contacts");
 
   const [personnel, setPersonnel] = useState<PersonnelItem[]>(() => cachedPersonnelDirectory || []);
   const [loading, setLoading] = useState(() => !cachedPersonnelDirectory);
@@ -71,13 +73,14 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
     null
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const activeTab: "directory" | "settings" = initialTab || (isSettingsRoute ? "settings" : "directory");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const activeTab: "directory" | "contacts" | "settings" =
+    initialTab || (isSettingsRoute ? "settings" : isContactsRoute ? "contacts" : "directory");
   const {
     activeKey: displayTab,
     isNavigating,
     navigate,
-  } = useModuleRouteTransition<"directory" | "settings">(activeTab);
+  } = useModuleRouteTransition<"directory" | "contacts" | "settings">(activeTab);
 
   // Fetch personnel directory from API
   const fetchDirectory = async () => {
@@ -242,7 +245,13 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
           activeTab={displayTab ?? activeTab}
           onTabChange={(tab) =>
             navigate(tab, () =>
-              router.push(tab === "settings" ? "/directory/settings" : "/directory")
+              router.push(
+                tab === "settings"
+                  ? "/directory/settings"
+                  : tab === "contacts"
+                  ? "/directory/contacts"
+                  : "/directory"
+              )
             )
           }
         />
@@ -296,8 +305,10 @@ export function PersonnelDirectory({ initialTab }: { initialTab?: "directory" | 
               </div>
             </div>
 
-            {/* Main Tabs View: Settings Tab vs Directory Tab */}
-            {activeTab === "settings" ? (
+            {/* Main Tabs View: Contacts Tab vs Settings Tab vs Directory Tab */}
+            {activeTab === "contacts" ? (
+              <CompanyContactsView />
+            ) : activeTab === "settings" ? (
               <div className="flex flex-col items-center justify-center p-12 sm:p-16 text-center rounded-3xl border border-dashed border-border/70 bg-card/40 backdrop-blur-md">
                 <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-4 shadow-sm">
                   <Settings className="w-8 h-8" />

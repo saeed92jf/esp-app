@@ -11,6 +11,8 @@ export interface Customer {
   city?: string | null;
   tel_code1?: string | null;
   tel_code2?: string | null;
+  email?: string | null;
+  contacts_count?: number | null;
   plant_address_en?: string | null;
   plant_address_fa?: string | null;
   office_address_en?: string | null;
@@ -20,6 +22,9 @@ export interface Customer {
   national_id_number?: string | null;
   registration_number?: string | null;
   logo_url?: string | null;
+  logo_dark_bg?: boolean | null;
+  logo_bg_mode?: "auto" | "light" | "dark" | null;
+  tags?: string[] | null;
   created_at?: string;
   updated_at?: string;
   is_custom?: boolean;
@@ -121,5 +126,15 @@ export interface CustomersListResponse {
   limit: number;
   industries: { name: string; count: number }[];
   cities: string[];
+  category_counts?: {
+    all: number;
+    industry: number;
+    end_user: number;
+    contractor: number;
+    manufacturer: number;
+    consultant: number;
+    commercial: number;
+    others: number;
+  };
 }
 

@@ -36,8 +36,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const authMessages = await loadModuleMsg("auth");
   const homeMessages = await loadModuleMsg("home");
   const aparatMessages = await loadModuleMsg("aparat");
-  const heroFlowMessages = await loadModuleMsg("hero-flow");
-  const teamMessages = await loadModuleMsg("team");
   const profileMessages = await loadModuleMsg("profile");
   const adminMessages = await loadModuleMsg("admin");
   const tasksMessages = await loadModuleMsg("tasks");
@@ -53,8 +51,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
       authMessages,
       homeMessages,
       aparatMessages,
-      heroFlowMessages,
-      teamMessages,
       profileMessages,
       adminMessages,
       tasksMessages,

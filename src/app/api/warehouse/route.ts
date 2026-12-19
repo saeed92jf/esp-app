@@ -137,15 +137,13 @@ export async function POST(req: NextRequest) {
     allItems.unshift(newItem);
     cachedItems = allItems;
 
-    // Save to file
+    // Save strictly to external persistent data directory (Rule 32)
     const targetPath = path.join(resolveEspDataDir(), "warehouse_items.json");
-    const localMockPath = path.join(process.cwd(), "src", "data", "mock", "warehouse_items.json");
 
     try {
-      fs.writeFileSync(localMockPath, JSON.stringify(allItems, null, 2), "utf-8");
-      if (fs.existsSync(path.dirname(targetPath))) {
-        fs.writeFileSync(targetPath, JSON.stringify(allItems, null, 2), "utf-8");
-      }
+      const targetDir = path.dirname(targetPath);
+      if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
+      fs.writeFileSync(targetPath, JSON.stringify(allItems, null, 2), "utf-8");
     } catch (writeErr) {
       console.warn("Failed to write to persistent path", writeErr);
     }

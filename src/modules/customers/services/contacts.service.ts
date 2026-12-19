@@ -2,7 +2,9 @@
 
 import { INITIAL_COMPANY_CONTACTS } from "../data/contacts.data";
 import { normalizeTitle } from "../utils/petro-unifier";
-import type { CompanyContact, ContactCreateInput, ContactIndustry } from "../types/contacts.types";
+import { buildSearchVariants, smartMatch } from "../utils/smart-search";
+import { getAuthToken, getCookie, setAuthToken } from "@/lib/auth/token-storage";
+import type { CompanyContact, ContactCreateInput, ContactDepartment, ContactIndustry } from "../types/contacts.types";
 
 const CONTACTS_STORAGE_KEY = "esp_petro_company_contacts_v2";
 
@@ -59,9 +61,40 @@ export function inferContactIndustry(c: CompanyContact): ContactIndustry {
   return "other";
 }
 
+function inferDepartmentFromTitle(title: string): {
+  department: ContactDepartment;
+  departmentTitleFa: string;
+} {
+  const t = (title || "").toLowerCase();
+  if (t.includes("مدیرعامل") || t.includes("مدیر عامل") || t.includes("رئیس هیئت") || t.includes("ceo") || t.includes("director")) {
+    return { department: "management", departmentTitleFa: "مدیریت ارشد" };
+  }
+  if (t.includes("بازرگانی") || t.includes("فروش") || t.includes("قرارداد") || t.includes("commercial") || t.includes("sales")) {
+    return { department: "commercial", departmentTitleFa: "بازرگانی و قراردادها" };
+  }
+  if (t.includes("خرید") || t.includes("تدارکات") || t.includes("کالا") || t.includes("procurement") || t.includes("purchas")) {
+    return { department: "procurement", departmentTitleFa: "تدارکات و خرید کالا" };
+  }
+  if (t.includes("تعمیرات") || t.includes("نگهداری") || t.includes("اورهال") || t.includes("maintenance")) {
+    return { department: "maintenance", departmentTitleFa: "تعمیرات و اورهال" };
+  }
+  if (t.includes("بهره برداری") || t.includes("بهره‌برداری") || t.includes("تولید") || t.includes("operations") || t.includes("plant")) {
+    return { department: "operations", departmentTitleFa: "بهره‌برداری و تولید" };
+  }
+  if (t.includes("مهندسی") || t.includes("طراحی") || t.includes("engineering")) {
+    return { department: "engineering", departmentTitleFa: "مهندسی و توسعه" };
+  }
+  if (t.includes("فنی") || t.includes("بازرسی") || t.includes("technical") || t.includes("inspection")) {
+    return { department: "technical", departmentTitleFa: "فنی و مهندسی" };
+  }
+  return { department: "other", departmentTitleFa: "سایر واحدها" };
+}
+
 class ContactsService {
   private contacts: CompanyContact[] = [];
   private isLoaded = false;
+  private isBackendSynced = false;
+  private syncPromise: Promise<CompanyContact[]> | null = null;
 
   private load(): void {
     if (this.isLoaded) return;
@@ -132,19 +165,28 @@ class ContactsService {
     }
 
     if (filters?.search && filters.search.trim()) {
-      const q = filters.search.trim().toLowerCase();
-      list = list.filter(
-        (c) =>
-          c.fullNameFa.toLowerCase().includes(q) ||
-          (c.fullNameEn && c.fullNameEn.toLowerCase().includes(q)) ||
-          c.companyNameFa.toLowerCase().includes(q) ||
-          c.jobTitleFa.toLowerCase().includes(q) ||
-          (c.phoneDirect && c.phoneDirect.includes(q)) ||
-          (c.phoneExtension && c.phoneExtension.includes(q)) ||
-          (c.mobilePhone && c.mobilePhone.includes(q)) ||
-          (c.email && c.email.toLowerCase().includes(q)) ||
-          (c.locationFa && c.locationFa.toLowerCase().includes(q))
-      );
+      const variants = buildSearchVariants(filters.search);
+      list = list.filter((c) => {
+        const haystack = [
+          c.fullNameFa,
+          c.fullNameEn,
+          c.companyNameFa,
+          c.companyNameEn,
+          c.jobTitleFa,
+          c.jobTitleEn,
+          c.departmentTitleFa,
+          c.department,
+          c.phoneDirect,
+          c.phoneExtension,
+          c.mobilePhone,
+          c.email,
+          c.locationFa,
+          c.notesFa,
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return smartMatch(haystack, variants).matched;
+      });
     }
 
     return list;
@@ -225,6 +267,109 @@ class ContactsService {
       nameFa,
       count,
     }));
+  }
+
+  public async syncFromBackend(force = false): Promise<CompanyContact[]> {
+    if (typeof window === "undefined") return this.contacts;
+    if (this.isBackendSynced && !force) return this.contacts;
+    if (this.syncPromise && !force) return this.syncPromise;
+
+    this.syncPromise = (async () => {
+      try {
+        this.load();
+        const fetchContacts = async (tok: string | null) =>
+          fetch("/api/directory/contacts?limit=5000", {
+            headers: {
+              Accept: "application/json",
+              ...(tok ? { Authorization: `Bearer ${tok}` } : {}),
+            },
+            cache: "no-store",
+          });
+
+        let token = getAuthToken();
+        let res = await fetchContacts(token);
+
+        if (res.status === 401) {
+          const refreshToken =
+            localStorage.getItem("esp-refresh-token") || getCookie("esp-refresh-token");
+          if (refreshToken) {
+            const refRes = await fetch("/api/real/auth/refresh", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ refresh_token: refreshToken }),
+            });
+            if (refRes.ok) {
+              const refData = await refRes.json();
+              if (refData?.access_token) {
+                setAuthToken(refData.access_token, refData.refresh_token);
+                token = refData.access_token;
+                res = await fetchContacts(token);
+              }
+            }
+          }
+        }
+
+        if (!res.ok) return this.contacts;
+        const json = await res.json();
+        const rows = Array.isArray(json?.items) ? json.items : [];
+        if (rows.length === 0) return this.contacts;
+
+        const mapped: CompanyContact[] = rows.map((r: Record<string, unknown>) => {
+          const fullNameFa = String(r.full_name || `${r.first_name || ""} ${r.last_name || ""}`).trim();
+          const fullNameEn = r.full_name_en ? String(r.full_name_en).trim() : undefined;
+          const compFa = String(r.company_name_fa || r.company_name_en || "-").trim();
+          const compEn = r.company_name_en ? String(r.company_name_en).trim() : undefined;
+          const jobTitle = String(r.job_title || "").trim();
+          const jobTitleEn = r.job_title_en ? String(r.job_title_en).trim() : undefined;
+          const dept = inferDepartmentFromTitle(jobTitle);
+          const phone = r.phone ? String(r.phone).trim() : undefined;
+          const ext = r.extension ? String(r.extension).trim() : undefined;
+          const mobile = r.mobile ? String(r.mobile).trim() : undefined;
+          const email = r.email ? String(r.email).trim() : undefined;
+          const notes = r.notes ? String(r.notes).trim() : undefined;
+          const companyLogoUrl = r.company_logo_url ? String(r.company_logo_url).trim() : undefined;
+          const companyLogoDarkBg = Boolean(r.company_logo_dark_bg);
+
+          const item: CompanyContact = {
+            id: String(r.id),
+            fullNameFa: fullNameFa || "",
+            fullNameEn,
+            companyId: r.customer_id ? String(r.customer_id) : undefined,
+            companyNameFa: compFa,
+            companyNameEn: compEn,
+            companyLogoUrl,
+            companyLogoDarkBg,
+            department: dept.department,
+            departmentTitleFa: dept.departmentTitleFa,
+            jobTitleFa: jobTitle || "-",
+            jobTitleEn: jobTitleEn || undefined,
+            phoneDirect: phone,
+            phoneExtension: ext,
+            mobilePhone: mobile,
+            email,
+            notesFa: notes,
+          };
+          item.industry = inferContactIndustry(item);
+          return item;
+        });
+
+        const backendIds = new Set(mapped.map((m) => m.id));
+        const customLocal = this.contacts.filter(
+          (c) => !backendIds.has(c.id) && String(c.id).startsWith("cnt_")
+        );
+        this.contacts = [...mapped, ...customLocal];
+        this.isBackendSynced = true;
+        this.isLoaded = true;
+        return this.contacts;
+      } catch (err) {
+        console.error("Failed to sync contacts from backend:", err);
+        return this.contacts;
+      } finally {
+        this.syncPromise = null;
+      }
+    })();
+
+    return this.syncPromise;
   }
 
   public clearAll(): void {

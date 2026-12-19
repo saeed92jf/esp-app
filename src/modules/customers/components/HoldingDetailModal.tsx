@@ -3,8 +3,8 @@
 
 import React, { useState } from "react";
 import { useLocale } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { Buildings as Building2, Factory, MapPin, CalendarBlank as Calendar, ShieldCheck, Sparkle as Sparkles, ArrowSquareOut as ExternalLink, DownloadSimple as Download, Phone, ArrowUpRight, X, Stack as Layers, Info, Copy, Check, Camera, PencilSimple as Pencil } from "@phosphor-icons/react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Buildings as Building2, Factory, MapPin, CalendarBlank as Calendar, ShieldCheck, Sparkle as Sparkles, ArrowSquareOut as ExternalLink, DownloadSimple as Download, Globe, Phone, ArrowUpRight, X, Stack as Layers, Info, Copy, Check, Camera, PencilSimple as Pencil } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,11 @@ import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { downloadLogo } from "../utils/download-logo";
 import type { Holding, HoldingSubsidiary } from "../types/holdings.types";
+import { detectImageNeedsDarkBg } from "./EditLogoDialog";
 import { getAllUnifiedPlants } from "../utils/petro-unifier";
+import { customersService } from "../services/customers.service";
+import { CustomerDetailModal } from "./CustomerDetailModal";
+import type { Customer } from "../types/customers.types";
 
 interface HoldingDetailModalProps {
   holding: Holding | null;
@@ -63,11 +67,54 @@ export function HoldingDetailModal({
 }: HoldingDetailModalProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [selectedSubCustomer, setSelectedSubCustomer] = useState<Customer | null>(null);
+  const [loadingSubId, setLoadingSubId] = useState<string | null>(null);
 
   if (!isOpen || !holding) return null;
+
+  const handleOpenSubsidiary = async (sub: HoldingSubsidiary) => {
+    if (loadingSubId) return;
+    setLoadingSubId(sub.id);
+    try {
+      let customer: Customer | null = null;
+      if (sub.customerDirectoryId) {
+        try {
+          customer = await customersService.getCustomer(sub.customerDirectoryId);
+        } catch {
+          customer = null;
+        }
+      }
+      if (!customer) {
+        const res = await customersService.getCustomers({ search: sub.nameFa, limit: 5 });
+        customer = res.items?.[0] || null;
+      }
+      if (!customer) {
+        customer = {
+          id: sub.customerDirectoryId || `sub_${sub.id}`,
+          persian_title_fa: sub.nameFa,
+          company_name_en: sub.nameEn || sub.nameFa,
+          company_abbrv: sub.companyAbbrv,
+          industry: sub.industry,
+          city: sub.plantLocation,
+          logo_url: getSubsidiaryLogo(sub) || null,
+          holding_id: holding.id,
+          holding_name_fa: holding.nameFa,
+          tse_symbol: sub.tseSymbol,
+          main_products_fa: sub.products,
+          is_petrochemical: true,
+        };
+      }
+      setSelectedSubCustomer(customer);
+    } catch {
+      toast.error(isRtl ? "خطا در دریافت اطلاعات شرکت" : "Failed to load company details");
+    } finally {
+      setLoadingSubId(null);
+    }
+  };
 
   const handleCopy = (text: string, fieldId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -478,91 +525,78 @@ export function HoldingDetailModal({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {holding.subsidiaries.map((sub) => {
                     const subLogo = getSubsidiaryLogo(sub);
-                    const subName = isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa);
+                    const subNamePrimary = isRtl ? sub.nameFa : (sub.nameEn || sub.nameFa);
+                    const subNameSecondary = isRtl ? sub.nameEn : sub.nameFa;
+                    const subWebsite = (sub.website || "").trim();
 
                     return (
                       <div
                         key={sub.id}
-                        className="p-4 rounded-2xl border border-border/80 bg-card hover:border-primary/40 transition-all shadow-2xs space-y-3 flex flex-col justify-between"
+                        onClick={() => {
+                          onClose();
+                          router.push(`/esp-bank/customer/all?search=${encodeURIComponent(sub.nameFa)}`);
+                        }}
+                        className="group p-3 rounded-[20px] border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all shadow-2xs space-y-3 flex flex-col justify-between cursor-pointer"
                       >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start justify-between gap-2.5">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className="size-11 rounded-xl bg-white dark:bg-zinc-900 border border-border/80 p-1 flex items-center justify-center shrink-0 shadow-2xs overflow-hidden">
-                                {subLogo ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={subLogo}
-                                    alt={subName}
-                                    className="max-h-full max-w-full object-contain select-none"
-                                  />
-                                ) : (
-                                  <Building2 className="size-5 text-muted-foreground/50" />
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <h4 className="text-xs sm:text-sm font-bold text-foreground truncate">
-                                  {subName}
-                                </h4>
-                                <div className="text-[11px] text-muted-foreground truncate font-sans">
-                                  {sub.industry}
-                                </div>
-                              </div>
-                            </div>
-
-                            {sub.tseSymbol && (
-                              <Badge variant="outline" className="text-[10px] py-0 px-2 h-5 bg-primary/10 text-primary border-primary/20 font-bold shrink-0">
-                                {sub.tseSymbol}
-                              </Badge>
-                            )}
-                          </div>
-
-                          <div className="space-y-1 text-xs">
-                            {sub.plantLocation && (
-                              <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-                                <span>{isRtl ? "موقعیت مجتمع:" : "Location:"}</span>
-                                <span className="font-medium text-foreground">{sub.plantLocation}</span>
-                              </div>
-                            )}
-                            {sub.role && (
-                              <div className="flex items-center justify-between text-muted-foreground text-[11px]">
-                                <span>{isRtl ? "نقش صنعتی:" : "Role:"}</span>
-                                <span className="font-medium text-foreground">{sub.role}</span>
+                        <div className="space-y-3">
+                          {/* Logo */}
+                          <div className="w-full h-28 sm:h-32 rounded-lg bg-white dark:bg-zinc-900 border border-border/70 p-3 flex items-center justify-center overflow-hidden shadow-2xs">
+                            {subLogo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={subLogo}
+                                alt={subNamePrimary}
+                                onLoad={(e) => {
+                                  if (detectImageNeedsDarkBg(e.currentTarget, subLogo)) {
+                                    e.currentTarget.parentElement?.classList.remove("bg-white", "dark:bg-zinc-900");
+                                    e.currentTarget.parentElement?.classList.add("bg-slate-900", "dark:bg-zinc-950");
+                                  }
+                                }}
+                                className="max-h-20 sm:max-h-24 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
+                              />
+                            ) : (
+                              <div className="flex flex-col items-center justify-center gap-1 text-muted-foreground/60">
+                                <Building2 className="size-7 opacity-60" />
+                                <span className="text-[10px] font-semibold uppercase tracking-wider">No Image</span>
                               </div>
                             )}
                           </div>
 
-                          {sub.products && sub.products.length > 0 && (
-                            <div className="flex flex-wrap gap-1 pt-1">
-                              {sub.products.slice(0, 3).map((prod, pIdx) => (
-                                <span
-                                  key={pIdx}
-                                  className="text-[10px] px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground font-medium"
-                                >
-                                  {prod}
-                                </span>
-                              ))}
-                              {sub.products.length > 3 && (
-                                <span className="text-[10px] px-1 py-0.5 rounded-md bg-muted/40 text-muted-foreground/80 font-mono">
-                                  +{sub.products.length - 3}
-                                </span>
-                              )}
-                            </div>
-                          )}
+                          {/* Persian & English Name */}
+                          <div className="min-w-0 space-y-0.5 text-center">
+                            <h4
+                              className="text-xs sm:text-sm font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors"
+                              dir={isRtl ? "rtl" : "ltr"}
+                            >
+                              {subNamePrimary}
+                            </h4>
+                            {subNameSecondary && subNameSecondary !== subNamePrimary && (
+                              <p className="text-[11px] text-muted-foreground truncate font-sans" dir={isRtl ? "ltr" : "rtl"}>
+                                {subNameSecondary}
+                              </p>
+                            )}
+                          </div>
                         </div>
 
-                        {sub.plantId && (
+                        {/* Website */}
+                        {subWebsite && (
                           <div className="pt-2 border-t border-border/60">
-                            <Link
-                              href={`/customers/plants?q=${encodeURIComponent(sub.nameFa)}`}
-                              className="text-[11px] font-bold text-primary hover:underline flex items-center justify-between"
+                            <a
+                              href={subWebsite.startsWith("http") ? subWebsite : `https://${subWebsite}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              dir="ltr"
+                              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary hover:underline truncate max-w-full"
                             >
-                              <span>{isRtl ? "مشاهده پلنت در دایرکتوری" : "View Plant Details"}</span>
-                              <ArrowUpRight className="size-3" />
-                            </Link>
+                              <Globe className="size-3.5 shrink-0" />
+                              <span className="truncate">
+                                {subWebsite.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                              </span>
+                            </a>
                           </div>
                         )}
                       </div>
@@ -663,6 +697,12 @@ export function HoldingDetailModal({
           </Button>
         </div>
       </DialogContent>
+
+      <CustomerDetailModal
+        customer={selectedSubCustomer}
+        isOpen={!!selectedSubCustomer}
+        onClose={() => setSelectedSubCustomer(null)}
+      />
     </Dialog>
   );
 }

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import {
   Dialog,
@@ -19,12 +20,17 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { toast } from "sonner";
 import { formatLocaleNumber } from "@/lib/format-number";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { getAuthToken } from "@/lib/auth/token-storage";
 import { downloadLogo } from "../utils/download-logo";
 import { customersService } from "../services/customers.service";
 import { IRANIAN_HOLDINGS } from "../data/holdings.data";
 import { HoldingDetailModal } from "./HoldingDetailModal";
+import { EditHoldingModal } from "./EditHoldingModal";
+import { EditLogoDialog, detectImageNeedsDarkBg, type LogoBgMode } from "./EditLogoDialog";
 import {
   getHoldingDisplayName,
   getHoldingDisplayDescription,
@@ -44,6 +50,8 @@ export function HoldingsDirectoryView({
   titleOverride,
   onNavigateToCreate,
 }: HoldingsDirectoryViewProps = {}) {
+  const { user } = useAuth();
+  const isAdmin = Boolean(user && (user.role === "admin" || user.role === "superadmin"));
   const locale = useLocale();
   const isRtl = locale === "fa";
   const searchParams = useSearchParams();
@@ -54,101 +62,165 @@ export function HoldingsDirectoryView({
   const [detailHolding, setDetailHolding] = useState<Holding | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
-  // Custom Created Holdings (localStorage persistence)
+  // Custom Created & Edited Holdings (localStorage persistence)
   const [customHoldings, setCustomHoldings] = useState<Holding[]>([]);
+  const [holdingOverrides, setHoldingOverrides] = useState<Record<string, Partial<Holding>>>({});
+  const [editingHolding, setEditingHolding] = useState<Holding | null>(null);
+  const [editForm, setEditForm] = useState({
+    nameFa: "",
+    nameEn: "",
+    companyAbbrv: "",
+    establishedYear: "",
+    website: "",
+    descriptionFa: "",
+    descriptionEn: "",
+  });
 
   // Logo upload & editing states
   const [customLogos, setCustomLogos] = useState<Record<string, string>>({});
+  const [customLogoBg, setCustomLogoBg] = useState<Record<string, { bgMode: LogoBgMode; darkBg: boolean }>>({});
+  const [autoDarkIds, setAutoDarkIds] = useState<Record<string, boolean>>({});
+  const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [editingLogoHolding, setEditingLogoHolding] = useState<Holding | null>(null);
-  const [logoInputValue, setLogoInputValue] = useState("");
-  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load saved custom logos from localStorage
+  // Load saved custom logos & holding overrides from localStorage + PostgreSQL
   useEffect(() => {
     try {
       const storedLogos = localStorage.getItem("esp_holding_logos_override");
-      if (storedLogos) {
-        setCustomLogos(JSON.parse(storedLogos));
-      }
+      if (storedLogos) setCustomLogos(JSON.parse(storedLogos));
+      const storedBg = localStorage.getItem("esp_holding_logos_bg_v1");
+      if (storedBg) setCustomLogoBg(JSON.parse(storedBg));
       const storedHoldings = localStorage.getItem("esp_custom_holdings_v1");
-      if (storedHoldings) {
-        setCustomHoldings(JSON.parse(storedHoldings));
-      }
+      if (storedHoldings) setCustomHoldings(JSON.parse(storedHoldings));
+      const storedOverrides = localStorage.getItem("esp_holding_overrides_v1");
+      if (storedOverrides) setHoldingOverrides(JSON.parse(storedOverrides));
     } catch {}
+
+    const token = getAuthToken();
+    const headers: HeadersInit = {
+      Accept: "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    fetch("/api/customers/overrides/custom_holdings", {
+      headers,
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        setCustomHoldings((prev) => {
+          const byId = new Map<string, Holding>();
+          for (const item of rows) {
+            if (item?.id) byId.set(String(item.id), item as Holding);
+          }
+          for (const item of prev) {
+            if (item?.id && !byId.has(String(item.id))) byId.set(String(item.id), item);
+          }
+          return Array.from(byId.values());
+        });
+      })
+      .catch(() => {});
+
+    fetch("/api/customers/overrides/holdings_overrides", {
+      headers,
+      cache: "no-store",
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        const nextLogos: Record<string, string> = {};
+        const nextBg: Record<string, { bgMode: LogoBgMode; darkBg: boolean }> = {};
+        const nextOverrides: Record<string, Partial<Holding>> = {};
+        for (const row of rows) {
+          if (!row?.id) continue;
+          const id = String(row.id);
+          if (row.logoUrl !== undefined) nextLogos[id] = String(row.logoUrl || "");
+          if (row.logoBgMode !== undefined) {
+            nextBg[id] = { bgMode: row.logoBgMode as LogoBgMode, darkBg: Boolean(row.logoDarkBg) };
+          }
+          const meta: Partial<Holding> = {};
+          for (const k of ["nameFa", "nameEn", "companyAbbrv", "establishedYear", "website", "descriptionFa", "descriptionEn"] as const) {
+            if (row[k] !== undefined) (meta as any)[k] = row[k];
+          }
+          if (Object.keys(meta).length > 0) nextOverrides[id] = meta;
+        }
+        if (Object.keys(nextLogos).length > 0) setCustomLogos((prev) => ({ ...prev, ...nextLogos }));
+        if (Object.keys(nextBg).length > 0) setCustomLogoBg((prev) => ({ ...prev, ...nextBg }));
+        if (Object.keys(nextOverrides).length > 0) setHoldingOverrides((prev) => ({ ...prev, ...nextOverrides }));
+      })
+      .catch(() => {});
   }, []);
 
+  const persistHoldingOverride = async (holdingId: string, payload: Record<string, unknown>) => {
+    try {
+      const token = getAuthToken();
+      await fetch(`/api/customers/overrides/holdings_overrides/${encodeURIComponent(holdingId)}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+    } catch {}
+  };
+
   const allHoldings = useMemo(() => {
-    return [...customHoldings, ...IRANIAN_HOLDINGS];
-  }, [customHoldings]);
+    return [...customHoldings, ...IRANIAN_HOLDINGS].map((h) =>
+      holdingOverrides[h.id] ? { ...h, ...holdingOverrides[h.id] } : h
+    );
+  }, [customHoldings, holdingOverrides]);
 
   const getHoldingLogo = (holding: Holding): string => {
-    if (customLogos[holding.id] !== undefined) {
-      return customLogos[holding.id];
+    const custom = (customLogos[holding.id] || "").trim();
+    if (custom) {
+      // If localStorage has a legacy raster extension for the same stem, prefer the updated .webp/.svg URL
+      if (holding.logoUrl && /^\/customers\/logos\/.+\.(webp|svg)$/i.test(holding.logoUrl)) {
+        const baseCustom = custom.replace(/\.(png|jpe?g|gif|ico|bmp)$/i, "");
+        const baseDefault = holding.logoUrl.replace(/\.(webp|svg)$/i, "");
+        if (baseCustom === baseDefault) {
+          return holding.logoUrl;
+        }
+      }
+      return custom;
     }
     return holding.logoUrl || "";
   };
 
   const openEditLogo = (holding: Holding) => {
     setEditingLogoHolding(holding);
-    setLogoInputValue(getHoldingLogo(holding));
   };
 
-  const saveCustomLogo = (holdingId: string, url: string) => {
+  const openEditHolding = (holding: Holding) => {
+    setEditingHolding(holding);
+  };
+
+  const handleSaveHoldingPatch = async (holdingId: string, patch: Partial<Holding>) => {
+    const nextOverrides = { ...holdingOverrides, [holdingId]: patch };
+    setHoldingOverrides(nextOverrides);
+    try {
+      localStorage.setItem("esp_holding_overrides_v1", JSON.stringify(nextOverrides));
+    } catch {}
+    await persistHoldingOverride(holdingId, patch as Record<string, unknown>);
+    toast.success(isRtl ? "اطلاعات هولدینگ با موفقیت ذخیره شد." : "Holding updated successfully.");
+  };
+
+  const saveCustomLogo = (holdingId: string, url: string, bgMode: LogoBgMode = "auto", darkBg = false) => {
     const updated = { ...customLogos, [holdingId]: url };
     setCustomLogos(updated);
+    const updatedBg = { ...customLogoBg, [holdingId]: { bgMode, darkBg } };
+    setCustomLogoBg(updatedBg);
     try {
       localStorage.setItem("esp_holding_logos_override", JSON.stringify(updated));
+      localStorage.setItem("esp_holding_logos_bg_v1", JSON.stringify(updatedBg));
     } catch {}
-  };
-
-  const handleLogoFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingLogoHolding) return;
-
-    // Immediately convert to data URL for instantaneous client preview & local persistence
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      if (dataUrl) {
-        setLogoInputValue(dataUrl);
-        saveCustomLogo(editingLogoHolding.id, dataUrl);
-      }
-    };
-    reader.readAsDataURL(file);
-
-    // Also attempt uploading to backend storage if reachable
-    setIsUploadingLogo(true);
-    try {
-      const res = await customersService.uploadLogo(file);
-      if (res?.url) {
-        setLogoInputValue(res.url);
-        saveCustomLogo(editingLogoHolding.id, res.url);
-      }
-      toast.success(isRtl ? "لوگو با موفقیت بارگذاری شد." : "Logo uploaded successfully.");
-    } catch {
-      toast.success(isRtl ? "لوگو به صورت محلی ذخیره شد." : "Logo saved locally.");
-    } finally {
-      setIsUploadingLogo(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-    }
-  };
-
-  const handleSaveLogo = () => {
-    if (!editingLogoHolding) return;
-    saveCustomLogo(editingLogoHolding.id, logoInputValue.trim());
-    toast.success(isRtl ? "تغییرات لوگو ذخیره شد." : "Logo changes saved.");
-    setEditingLogoHolding(null);
-  };
-
-  const handleClearLogo = () => {
-    if (!editingLogoHolding) return;
-    saveCustomLogo(editingLogoHolding.id, "");
-    setLogoInputValue("");
-    toast.info(isRtl ? "لوگو خالی شد." : "Logo cleared.");
-    setEditingLogoHolding(null);
+    void persistHoldingOverride(holdingId, {
+      logoUrl: url,
+      logoBgMode: bgMode,
+      logoDarkBg: darkBg,
+    });
   };
 
   // Auto-open modal if URL has ?id=xxx
@@ -168,32 +240,25 @@ export function HoldingsDirectoryView({
   };
 
   const filteredHoldings = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const variants = buildSearchVariants(search);
     const list = allHoldings.filter((h) => {
-      if (!q) return true;
-
-      const matchName =
-        h.nameFa.toLowerCase().includes(q) ||
-        h.nameEn.toLowerCase().includes(q) ||
-        h.companyAbbrv.toLowerCase().includes(q) ||
-        (h.tseSymbol && h.tseSymbol.toLowerCase().includes(q)) ||
-        (h.headquartersFa && h.headquartersFa.toLowerCase().includes(q)) ||
-        (h.officeAddressFa && h.officeAddressFa.toLowerCase().includes(q)) ||
-        (h.officePhone && h.officePhone.toLowerCase().includes(q)) ||
-        (h.postalCode && h.postalCode.toLowerCase().includes(q)) ||
-        (h.nationalIdNumber && h.nationalIdNumber.toLowerCase().includes(q));
-
-      const matchSubs = h.subsidiaries.some(
-        (s) =>
-          s.nameFa.toLowerCase().includes(q) ||
-          (s.nameEn && s.nameEn.toLowerCase().includes(q)) ||
-          (s.tseSymbol && s.tseSymbol.toLowerCase().includes(q)) ||
-          s.products?.some((p) => p.toLowerCase().includes(q))
-      );
-
-      const matchTags = h.tags.some((t) => t.toLowerCase().includes(q));
-
-      return matchName || matchSubs || matchTags;
+      if (!variants.normalized) return true;
+      const haystack = [
+        h.nameFa,
+        h.nameEn,
+        h.companyAbbrv,
+        h.tseSymbol,
+        h.headquartersFa,
+        h.officeAddressFa,
+        h.officePhone,
+        h.postalCode,
+        h.nationalIdNumber,
+        ...h.tags,
+        ...h.subsidiaries.flatMap((s) => [s.nameFa, s.nameEn, s.tseSymbol, ...(s.products || [])]),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return smartMatch(haystack, variants).matched;
     });
 
     return [...list].sort((a, b) => {
@@ -499,45 +564,80 @@ export function HoldingsDirectoryView({
               <div
                 key={holding.id}
                 onClick={() => handleOpenDetail(holding)}
-                className="group rounded-2xl border border-border/80 hover:border-primary/50 bg-card p-4 sm:p-5 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
+                className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
               >
                 {/* Top Section: Logo & Core Info */}
                 <div className="space-y-4">
                   {/* 1. Large Crisp Logo Showcase */}
                   <div className="relative group/logo-thumb w-full">
-                    <div className="w-full h-36 sm:h-40 rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
-                      {getHoldingLogo(holding) ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={getHoldingLogo(holding)}
-                          alt={displayName}
-                          className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center text-center gap-1.5 text-primary/70 group-hover:text-primary transition-colors">
-                          <Building2 className="size-10" />
-                          <span className="text-sm font-bold font-mono tracking-wider">{holding.companyAbbrv}</span>
+                    {(() => {
+                      const logoSrc = getHoldingLogo(holding);
+                      const bgCfg = customLogoBg[holding.id];
+                      const isDarkBg =
+                        bgCfg?.bgMode === "dark"
+                          ? true
+                          : bgCfg?.bgMode === "light"
+                          ? false
+                          : Boolean(bgCfg?.darkBg || autoDarkIds[holding.id]);
+                      return (
+                        <div
+                          className={cn(
+                            "w-full h-36 sm:h-40 rounded-[12px] border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all",
+                            isDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
+                          )}
+                        >
+                          {logoSrc && !failedLogoIds[logoSrc] ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={logoSrc}
+                              ref={(el) => {
+                                if (el && el.complete && el.naturalWidth > 0 && (!bgCfg || bgCfg.bgMode === "auto") && !autoDarkIds[holding.id]) {
+                                  if (detectImageNeedsDarkBg(el, logoSrc)) {
+                                    setAutoDarkIds((prev) => (prev[holding.id] ? prev : { ...prev, [holding.id]: true }));
+                                  }
+                                }
+                              }}
+                              src={logoSrc}
+                              alt={displayName}
+                              onLoad={(e) => {
+                                if (!bgCfg || bgCfg.bgMode === "auto") {
+                                  if (detectImageNeedsDarkBg(e.currentTarget, logoSrc)) {
+                                    setAutoDarkIds((prev) => (prev[holding.id] ? prev : { ...prev, [holding.id]: true }));
+                                  }
+                                }
+                              }}
+                              className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
+                              onError={() => {
+                                setFailedLogoIds((prev) => (prev[logoSrc] ? prev : { ...prev, [logoSrc]: true }));
+                              }}
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-center gap-1.5 text-muted-foreground/70">
+                              <Camera className="size-8 opacity-60" />
+                              <span className="text-[11px] font-semibold uppercase tracking-wider">No Image</span>
+                              <span className="text-[10px] font-mono text-muted-foreground/50">{holding.companyAbbrv}</span>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
+                      );
+                    })()}
 
-                    {/* Quick In-Card Edit / Upload Logo Button */}
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon-xs"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openEditLogo(holding);
-                      }}
-                      className="size-7 rounded-lg absolute top-2.5 start-2.5 bg-background/90 backdrop-blur-xs border border-border shadow-xs opacity-0 group-hover:opacity-100 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer z-10"
-                      title={isRtl ? "ویرایش و آپلود لوگوی هلدینگ" : "Edit / Upload Holding Logo"}
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
+                    {/* Quick In-Card Edit / Upload Logo Button (Admin Only) */}
+                    {isAdmin && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditLogo(holding);
+                        }}
+                        className="size-7 rounded-lg absolute top-2.5 start-2.5 bg-background/90 backdrop-blur-xs border border-border shadow-xs opacity-0 group-hover:opacity-100 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer z-10"
+                        title={isRtl ? "ویرایش و آپلود لوگوی هلدینگ" : "Edit / Upload Holding Logo"}
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                    )}
 
                     {/* Quick Logo Download Button */}
                     {getHoldingLogo(holding) && (
@@ -628,11 +728,28 @@ export function HoldingsDirectoryView({
                     ) : null}
                   </div>
 
-                  {/* View Details Action Button */}
-                  <div className="w-full h-8.5 rounded-xl bg-muted/40 group-hover:bg-primary group-hover:text-primary-foreground border border-border/70 group-hover:border-primary flex items-center justify-center gap-1.5 text-xs font-semibold text-foreground transition-all shadow-2xs">
-                    <Info className="size-3.5" />
-                    <span>{isRtl ? "مشاهده جزئیات و شرکت‌های تابعه" : "View Details & Subsidiaries"}</span>
-                    <ArrowUpRight className="size-3.5 ms-0.5 opacity-70 group-hover:opacity-100 transition-opacity" />
+                  {/* View Details + Admin Edit Holding Action Buttons */}
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 h-8.5 rounded-xl bg-muted/40 group-hover:bg-primary group-hover:text-primary-foreground border border-border/70 group-hover:border-primary flex items-center justify-center gap-1.5 text-xs font-semibold text-foreground transition-all shadow-2xs">
+                      <Info className="size-3.5" />
+                      <span>{isRtl ? "مشاهده جزئیات و شرکت‌های تابعه" : "View Details & Subsidiaries"}</span>
+                      <ArrowUpRight className="size-3.5 ms-0.5 opacity-70 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                    {isAdmin && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditHolding(holding);
+                        }}
+                        className="h-8.5 w-8.5 rounded-xl shrink-0 cursor-pointer"
+                        title={isRtl ? "ویرایش اطلاعات هولدینگ (ادمین)" : "Edit Holding (Admin)"}
+                      >
+                        <Pencil className="size-3.5" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -656,135 +773,34 @@ export function HoldingsDirectoryView({
         onEditLogo={openEditLogo}
       />
 
-      {/* ── 5. Edit / Upload Holding Logo Dialog ── */}
-      {editingLogoHolding && (
-        <Dialog
-          open={!!editingLogoHolding}
-          onOpenChange={(open) => !open && setEditingLogoHolding(null)}
-        >
-          <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden bg-card border-border rounded-2xl shadow-2xl z-[120]">
-            <DialogHeader className="p-4 sm:p-5 border-b border-border/80 bg-muted/20 text-start">
-              <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                <Camera className="size-4.5 text-primary shrink-0" />
-                <span>
-                  {isRtl
-                    ? `تغییر و آپلود لوگوی ${editingLogoHolding.nameFa}`
-                    : `Edit Logo: ${editingLogoHolding.companyAbbrv}`}
-                </span>
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-1">
-                {isRtl
-                  ? "می‌توانید فایل لوگوی اختصاصی را از کامپیوتر آپلود کنید یا آدرس تصویر (URL) را وارد نمایید."
-                  : "Upload a logo image file from your system or enter a direct image URL."}
-              </DialogDescription>
-            </DialogHeader>
+      {/* ── 5. Edit / Upload Holding Logo Dialog (Auto/Light/Dark BG) ── */}
+      <EditLogoDialog
+        open={!!editingLogoHolding}
+        onOpenChange={(open) => !open && setEditingLogoHolding(null)}
+        title={
+          editingLogoHolding
+            ? getHoldingDisplayName(editingLogoHolding, isRtl)
+            : ""
+        }
+        initialLogoUrl={editingLogoHolding ? getHoldingLogo(editingLogoHolding) : ""}
+        initialBgMode={editingLogoHolding ? customLogoBg[editingLogoHolding.id]?.bgMode : "auto"}
+        initialDarkBg={editingLogoHolding ? customLogoBg[editingLogoHolding.id]?.darkBg : false}
+        isRtl={isRtl}
+        onSave={({ logoUrl, bgMode, darkBg }) => {
+          if (!editingLogoHolding) return;
+          saveCustomLogo(editingLogoHolding.id, logoUrl, bgMode, darkBg);
+          toast.success(isRtl ? "تغییرات لوگو ذخیره شد." : "Logo changes saved.");
+        }}
+      />
 
-            <div className="p-5 space-y-4">
-              {/* Live Preview Box */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "پیش‌نمایش لوگو:" : "Logo Preview:"}
-                </Label>
-                <div className="w-full h-32 rounded-xl bg-white dark:bg-zinc-900 border border-border flex items-center justify-center p-3 relative overflow-hidden">
-                  {logoInputValue ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoInputValue}
-                      alt="Preview"
-                      className="max-h-24 max-w-[85%] object-contain select-none"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="text-center text-xs text-muted-foreground flex flex-col items-center gap-1">
-                      <Camera className="size-6 text-muted-foreground/50" />
-                      <span>{isRtl ? "لوگویی برای نمایش وجود ندارد (خالی)" : "No logo set (Empty)"}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Upload File Button */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "بارگذاری فایل از سیستم:" : "Upload from Computer:"}
-                </Label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  className="hidden"
-                  onChange={handleLogoFileSelect}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingLogo}
-                  className="w-full h-9 rounded-xl text-xs gap-2 border-dashed border-primary/40 hover:border-primary hover:bg-primary/[0.04] cursor-pointer"
-                >
-                  {isUploadingLogo ? (
-                    <span className="inline-block size-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <UploadCloud className="size-4 text-primary" />
-                  )}
-                  <span>{isRtl ? "انتخاب و آپلود فایل عکس لوگو..." : "Choose & Upload Logo Image..."}</span>
-                </Button>
-              </div>
-
-              {/* URL Input */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "یا وارد کردن آدرس اینترنتی لوگو (URL):" : "Or Enter Logo URL:"}
-                </Label>
-                <Input
-                  value={logoInputValue}
-                  onChange={(e) => setLogoInputValue(e.target.value)}
-                  placeholder="https://example.com/logo.png"
-                  className="h-9 rounded-xl text-xs"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-
-            <DialogFooter className="p-4 border-t border-border/60 bg-muted/10 flex items-center justify-between sm:justify-between gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClearLogo}
-                className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 rounded-xl"
-              >
-                <Trash2 className="size-3.5 me-1" />
-                <span>{isRtl ? "خالی کردن لوگو" : "Remove Logo"}</span>
-              </Button>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setEditingLogoHolding(null)}
-                  className="text-xs rounded-xl"
-                >
-                  {isRtl ? "انصراف" : "Cancel"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={handleSaveLogo}
-                  className="text-xs rounded-xl"
-                >
-                  <Check className="size-3.5 me-1" />
-                  <span>{isRtl ? "ذخیره تغییرات" : "Save Changes"}</span>
-                </Button>
-              </div>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
+      {/* ── 6. Large Tabbed Edit Holding Details Modal (Admin Only) ── */}
+      <EditHoldingModal
+        holding={editingHolding}
+        isOpen={!!editingHolding}
+        onClose={() => setEditingHolding(null)}
+        isRtl={isRtl}
+        onSave={handleSaveHoldingPatch}
+      />
     </div>
   );
 }

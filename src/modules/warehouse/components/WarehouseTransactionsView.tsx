@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { ArrowDownLeft, ArrowUpRight, ArrowsLeftRight as ArrowLeftRight, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as Search, Funnel as Filter, CheckCircle as CheckCircle2, Clock, Pulse as Activity, Stack as Layers, FileText as FileCheck2, X, Eye } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { WarehouseTransaction, MovementType } from "../types/warehouse.types";
 import { MOCK_WAREHOUSE_TRANSACTIONS } from "../data/warehouse-data";
@@ -30,19 +31,22 @@ export function WarehouseTransactionsView() {
   const [selectedType, setSelectedType] = useState<MovementType | "all">("all");
 
   const filteredTransactions = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const variants = buildSearchVariants(search);
     return transactions.filter((tr) => {
       if (selectedType !== "all" && tr.type !== selectedType) return false;
-      if (!q) return true;
-      return (
-        tr.transId.toLowerCase().includes(q) ||
-        tr.sku.toLowerCase().includes(q) ||
-        tr.itemNameFa.toLowerCase().includes(q) ||
-        tr.itemNameEn.toLowerCase().includes(q) ||
-        tr.referenceDoc.toLowerCase().includes(q) ||
-        tr.fromLocation.toLowerCase().includes(q) ||
-        tr.toLocation.toLowerCase().includes(q)
-      );
+      if (!variants.normalized) return true;
+      const haystack = [
+        tr.transId,
+        tr.sku,
+        tr.itemNameFa,
+        tr.itemNameEn,
+        tr.referenceDoc,
+        tr.fromLocation,
+        tr.toLocation,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return smartMatch(haystack, variants).matched;
     });
   }, [transactions, search, selectedType]);
 

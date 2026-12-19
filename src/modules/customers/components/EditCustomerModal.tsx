@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { useLocale } from "next-intl";
 import { X, Buildings as Building2, CloudArrowUp as UploadCloud, CheckCircle as CheckCircle2, SpinnerGap as Loader2, Globe, Phone, MapPin, PencilSimple as Pencil, Image as ImageIcon, Factory, Flame, Cpu, Bank as Landmark, ShieldCheck } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -61,15 +62,22 @@ const COMMON_CITIES = [
   "قزوین",
 ];
 
-const PROCESS_TYPES: { id: PlantProcessType; labelFa: string; labelEn: string }[] = [
-  { id: "olefin", labelFa: "واحد الفین (اتیلن / پروپیلن)", labelEn: "Olefin" },
-  { id: "aromatic", labelFa: "واحد آروماتیک (بنزن / پارازایلین)", labelEn: "Aromatic" },
-  { id: "methanol", labelFa: "واحد متانول (مگامتانول)", labelEn: "Methanol" },
+const PROCESS_TYPES: { id: string; labelFa: string; labelEn: string }[] = [
+  { id: "olefin", labelFa: "واحد الفین (اتیلن / پروپیلن)", labelEn: "Olefin (Ethylene / Propylene)" },
+  { id: "aromatic", labelFa: "واحد آروماتیک (بنزن / پارازایلین)", labelEn: "Aromatic (Benzene / PX)" },
+  { id: "methanol", labelFa: "واحد متانول (مگامتانول)", labelEn: "Methanol / Mega-Methanol" },
   { id: "urea_ammonia", labelFa: "واحد اوره و آمونیاک", labelEn: "Urea & Ammonia" },
-  { id: "polymer", labelFa: "واحد پلیمر (HDPE/LDPE/PP)", labelEn: "Polymer" },
-  { id: "refinery", labelFa: "پالایشگاه و میعانات گازی", labelEn: "Refinery" },
-  { id: "utility", labelFa: "یوتیلیتی متمرکز", labelEn: "Utility" },
-  { id: "chemicals", labelFa: "صنایع شیمیایی و پایین‌دستی", labelEn: "Chemicals" },
+  { id: "polymer", labelFa: "واحد پلیمر (HDPE / LDPE / PP / PVC)", labelEn: "Polymer (HDPE / LDPE / PP / PVC)" },
+  { id: "refinery", labelFa: "پالایشگاه نفت و میعانات گازی", labelEn: "Oil & Condensate Refinery" },
+  { id: "gas_processing", labelFa: "پالایشگاه و فرآورش گاز (NGL / LNG)", labelEn: "Gas Processing / NGL / LNG" },
+  { id: "utility", labelFa: "یوتیلیتی متمرکز و نیروگاه", labelEn: "Central Utility & Power Plant" },
+  { id: "chemicals", labelFa: "صنایع شیمیایی و پایین‌دستی", labelEn: "Chemicals & Downstream" },
+  { id: "steel_metallurgy", labelFa: "فولاد، ذوب و متالورژی", labelEn: "Steel & Metallurgy" },
+  { id: "water_treatment", labelFa: "تصفیه آب و پساب صنعتی", labelEn: "Water & Wastewater Treatment" },
+  { id: "mining_cement", labelFa: "معدن، سیمان و آهک", labelEn: "Mining, Cement & Lime" },
+  { id: "epc_engineering", labelFa: "مهندسی مشاور و پیمانکاری (EPC)", labelEn: "Engineering & EPC" },
+  { id: "manufacturing", labelFa: "ساخت تجهیزات و ماشین‌سازی", labelEn: "Equipment Manufacturing" },
+  { id: "other", labelFa: "سایر (Other)", labelEn: "Other" },
 ];
 
 export function EditCustomerModal({
@@ -96,10 +104,11 @@ export function EditCustomerModal({
   const [plantAddress, setPlantAddress] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
 
   // Petrochemical
   const [isPetro, setIsPetro] = useState(true);
-  const [processType, setProcessType] = useState<PlantProcessType>("olefin");
+  const [processType, setProcessType] = useState<string>("olefin");
   const [complexNameFa, setComplexNameFa] = useState("");
   const [plantCode, setPlantCode] = useState("");
   const [unitTypeFa, setUnitTypeFa] = useState("");
@@ -175,12 +184,19 @@ export function EditCustomerModal({
 
   if (!isOpen || !customer) return null;
 
-  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const isSupportedImageFile = (file: File): boolean => {
+    if (file.type && file.type.startsWith("image/")) return true;
+    const ext = file.name.split(".").pop()?.toLowerCase() || "";
+    return ["png", "jpg", "jpeg", "webp", "svg", "gif", "avif", "ico"].includes(ext);
+  };
 
-    if (!file.type.startsWith("image/")) {
-      toast.error(isRtl ? "لطفاً یک فایل تصویری انتخاب کنید." : "Please select an image file.");
+  const uploadLogoFile = async (file: File) => {
+    if (!isSupportedImageFile(file)) {
+      toast.error(
+        isRtl
+          ? "فرمت فایل مجاز نیست. فرمت‌های مجاز: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO"
+          : "Unsupported image format. Allowed: SVG, PNG, JPG, WEBP, GIF, AVIF, ICO."
+      );
       return;
     }
 
@@ -200,6 +216,21 @@ export function EditCustomerModal({
       setIsUploadingLogo(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
+  };
+
+  const handleLogoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadLogoFile(file);
+  };
+
+  const handleLogoDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingLogo(false);
+    if (isUploadingLogo) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) await uploadLogoFile(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -271,7 +302,7 @@ export function EditCustomerModal({
     }
   };
 
-  return (
+  const modalContent = (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div
         className="relative w-full max-w-3xl bg-card border border-border/80 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
@@ -326,8 +357,26 @@ export function EditCustomerModal({
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           {activeTab === "general" && (
             <div className="space-y-4">
-              {/* Logo Preview */}
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-dashed border-border bg-muted/20">
+              {/* Logo Preview & Drag-and-Drop */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!isDraggingLogo) setIsDraggingLogo(true);
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsDraggingLogo(false);
+                }}
+                onDrop={handleLogoDrop}
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-xl border-2 border-dashed transition-colors",
+                  isDraggingLogo
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-muted/20"
+                )}
+              >
                 <div className="relative size-14 rounded-xl border border-border bg-background flex items-center justify-center overflow-hidden shrink-0">
                   {logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -338,13 +387,15 @@ export function EditCustomerModal({
                 </div>
                 <div className="flex-1">
                   <span className="text-xs font-bold text-foreground block">
-                    {isRtl ? "لوگوی شرکت" : "Logo"}
+                    {isDraggingLogo
+                      ? (isRtl ? "تصویر را اینجا رها کنید" : "Drop Image Here")
+                      : (isRtl ? "لوگوی شرکت (کشیدن و رها کردن یا انتخاب)" : "Logo (Drag & Drop or Select)")}
                   </span>
                   <input
                     type="file"
                     ref={fileInputRef}
                     onChange={handleLogoFileChange}
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif,image/avif,image/x-icon,.svg,.png,.jpg,.jpeg,.webp,.gif,.avif,.ico"
                     className="hidden"
                   />
                   <Button
@@ -455,25 +506,26 @@ export function EditCustomerModal({
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">{isRtl ? "نوع واحد فرآیندی تخصصی" : "Process Type"}</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {PROCESS_TYPES.map((pt) => (
-                    <Button
-                      key={pt.id}
-                      type="button"
-                      variant={processType === pt.id ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setProcessType(pt.id)}
-                      className={cn(
-                        "h-auto p-2 justify-start text-xs font-normal border transition-colors cursor-pointer",
-                        processType === pt.id ? "font-bold" : "border-border/70 hover:bg-muted/40"
-                      )}
-                    >
-                      <span className="truncate block">{pt.labelFa}</span>
-                    </Button>
-                  ))}
-                </div>
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold">{isRtl ? "نوع واحد فرآیندی تخصصی (Process Type)" : "Process Type"}</Label>
+                <Combobox
+                  options={PROCESS_TYPES.map((pt) => ({
+                    value: pt.id,
+                    label: isRtl ? pt.labelFa : pt.labelEn,
+                  }))}
+                  value={PROCESS_TYPES.some((pt) => pt.id === processType) ? processType : processType ? "other" : ""}
+                  onChange={(v) => setProcessType(v as PlantProcessType)}
+                  placeholder={isRtl ? "انتخاب نوع فرآیند یا صنعت..." : "Select process type..."}
+                  className="h-9 text-xs rounded-lg"
+                />
+                {(processType === "other" || (processType && !PROCESS_TYPES.some((pt) => pt.id === processType))) && (
+                  <Input
+                    value={processType === "other" ? "" : processType}
+                    onChange={(e) => setProcessType((e.target.value || "other") as PlantProcessType)}
+                    placeholder={isRtl ? "نوع فرآیند سفارشی را وارد کنید..." : "Enter custom process type..."}
+                    className="h-9 text-xs rounded-lg"
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -618,7 +670,7 @@ export function EditCustomerModal({
           </div>
 
           {/* Sticky Non-Cut Footer Actions */}
-          <div className="flex items-center justify-between p-4 sm:p-5 border-t border-border/80 bg-muted/20 shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-border/80 bg-muted/20 shrink-0 gap-3">
             <Button
               type="button"
               variant="outline"
@@ -650,4 +702,6 @@ export function EditCustomerModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }

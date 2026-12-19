@@ -43,7 +43,7 @@ const MODULE_REGISTRY: Record<string, ModuleConfig> = {
   "/ESP-Flow": { icon: TreeStructure, color: "violet", shortFa: "ESP Flow", shortEn: "ESP Flow" },
   "/projects": { icon: Kanban, color: "blue", shortFa: "پروژه‌ها", shortEn: "ESP Projects" },
   "/tasks": { icon: ListChecks, color: "sky", shortFa: "وظایف", shortEn: "ESP Tasks" },
-  "/customers": { icon: Buildings, color: "teal", shortFa: "اطلس صنایع", shortEn: "ESP Atlas" },
+  "/esp-bank/customer/all": { icon: Buildings, color: "teal", shortFa: "اطلس صنایع", shortEn: "ESP Atlas" },
   "/assets": { icon: Gauge, color: "cyan", shortFa: "تجهیزات", shortEn: "ESP Asset" },
   "/warehouse": { icon: Warehouse, color: "amber", shortFa: "انبار", shortEn: "ESP Warehouse" },
   "/engineering/esp-coding": { icon: TreeStructure, color: "emerald", shortFa: "کدینگ", shortEn: "ESP Coding" },

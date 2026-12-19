@@ -17,6 +17,7 @@ import {
   useModuleSidebarState,
 } from "@/components/layout/module-sidebar-toggle";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import type { Customer } from "../types/customers.types";
@@ -54,6 +55,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
   const searchParams = useSearchParams();
   const tabQuery = searchParams.get("tab");
   const actionQuery = searchParams.get("action");
+  const typeQuery = searchParams.get("type");
 
   const isNewRoute = pathname.endsWith("/customers/new") || pathname.endsWith("/new");
 
@@ -67,7 +69,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     return "directory";
   }, [initialTab, isNewRoute, tabQuery]);
 
-  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", false);
+  const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", true);
 
   const isCreateAction = activeTab === "create" || actionQuery === "new";
   const resolvedNavKey = isCreateAction ? "create" : activeTab;
@@ -117,7 +119,7 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
   }, [activeTab]);
 
   const handleCustomerCreated = (_newCustomer: Customer) => {
-    router.push("/customers");
+    router.push("/esp-bank/customer/all");
   };
 
   const prefetchedRef = useRef(false);
@@ -262,38 +264,88 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
         <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto">
           {isNavigating ? (
             <ModuleContentSkeleton />
-          ) : activeTab === "create" ? (
-            <CreateCustomerView
-              onCustomerCreated={handleCustomerCreated}
-              onCancel={() => router.push("/customers")}
-            />
-          ) : activeTab === "holdings" && actionQuery === "new" ? (
-            <CreateHoldingView
-              onHoldingCreated={() => router.push("/customers?tab=holdings")}
-              onCancel={() => router.push("/customers?tab=holdings")}
-            />
+          ) : activeTab === "create" || (activeTab === "holdings" && actionQuery === "new") ? (
+            (typeQuery === "holding" || (activeTab === "holdings" && typeQuery !== "client")) ? (
+              <CreateHoldingView
+                headerActions={
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/70 border border-border/70">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => router.replace("/esp-bank/customer?action=new&type=client")}
+                      className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+                    >
+                      <Building2 className="size-3.5" />
+                      <span>{isRtl ? "کلاینت / شرکت" : "Client"}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => router.replace("/esp-bank/customer?action=new&type=holding")}
+                      className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+                    >
+                      <Landmark className="size-3.5" />
+                      <span>{isRtl ? "هلدینگ" : "Holding"}</span>
+                    </Button>
+                  </div>
+                }
+                onHoldingCreated={() => router.push("/esp-bank/customer/holding")}
+                onCancel={() => router.push("/esp-bank/customer/holding")}
+              />
+            ) : (
+              <CreateCustomerView
+                headerActions={
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/70 border border-border/70">
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => router.replace("/esp-bank/customer?action=new&type=client")}
+                      className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+                    >
+                      <Building2 className="size-3.5" />
+                      <span>{isRtl ? "کلاینت / شرکت" : "Client"}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => router.replace("/esp-bank/customer?action=new&type=holding")}
+                      className="h-7 px-3 rounded-lg text-xs font-semibold gap-1.5"
+                    >
+                      <Landmark className="size-3.5" />
+                      <span>{isRtl ? "هلدینگ" : "Holding"}</span>
+                    </Button>
+                  </div>
+                }
+                onCustomerCreated={handleCustomerCreated}
+                onCancel={() => router.push("/esp-bank/customer/all")}
+              />
+            )
           ) : activeTab === "holdings" ? (
             <HoldingsDirectoryView />
           ) : activeTab === "plants" ? (
             <PlantsDirectoryView />
           ) : activeTab === "licensors" && actionQuery === "new" ? (
             <CreateLicensorView
-              onLicensorCreated={() => router.push("/customers?tab=licensors")}
-              onCancel={() => router.push("/customers?tab=licensors")}
+              onLicensorCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : activeTab === "licensors" ? (
             <LicensorsDirectoryView />
           ) : activeTab === "phonebook" && actionQuery === "new" ? (
             <CreateContactView
-              onContactCreated={() => router.push("/customers?tab=phonebook")}
-              onCancel={() => router.push("/customers?tab=phonebook")}
+              onContactCreated={() => router.push("/esp-bank/customer/all")}
+              onCancel={() => router.push("/esp-bank/customer/all")}
             />
           ) : activeTab === "phonebook" ? (
             <PhonebookDirectoryView isAdmin={isAdmin} />
           ) : (
             <CustomersDirectoryView
               isAdmin={isAdmin}
-              onNavigateToCreate={() => router.push("/customers/new")}
+              onNavigateToCreate={() => router.push("/esp-bank/customer/all?action=new")}
             />
           )}
         </main>

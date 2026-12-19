@@ -182,6 +182,8 @@ export const INDUSTRY_EN_TO_FA: Record<string, string> = {
   "Power Plant": "نیروگاه و انرژی",
   "Mining": "معدن و صنایع معدنی",
   "Cement": "صنایع سیمان",
+  "Other Industries": "سایر صنایع",
+  "Others": "سایر",
 };
 
 /**
@@ -224,6 +226,8 @@ export const INDUSTRY_FA_TO_EN: Record<string, string> = {
   "سیمان": "Cement",
   "دارویی": "Pharmaceuticals",
   "صنایع دارویی": "Pharmaceuticals",
+  "سایر صنایع": "Other Industries",
+  "سایر": "Others",
 };
 
 /**
@@ -259,22 +263,46 @@ export const UNIT_TYPE_FA_TO_EN: Record<string, string> = {
   "پالایشگاه": "Refinery Complex",
 };
 
+const PERSIAN_SCRIPT_RE = /[\u0600-\u06FF]/;
+const LATIN_SCRIPT_RE = /[A-Za-z]/;
+
+/**
+ * Resolves clean Persian and English company names even when swapped in the database.
+ */
+export function splitCustomerNames(customer: Customer): { fa: string; en: string } {
+  const rawFa = (customer.persian_title_fa || "").trim();
+  const rawEn = (customer.company_name_en || "").trim();
+
+  const faIsPersian = PERSIAN_SCRIPT_RE.test(rawFa);
+  const enIsPersian = PERSIAN_SCRIPT_RE.test(rawEn);
+  const faIsLatin = LATIN_SCRIPT_RE.test(rawFa) && !faIsPersian;
+  const enIsLatin = LATIN_SCRIPT_RE.test(rawEn) && !enIsPersian;
+
+  if (enIsPersian && faIsLatin) {
+    return { fa: rawEn, en: rawFa };
+  }
+
+  return {
+    fa: faIsPersian ? rawFa : enIsPersian ? rawEn : rawFa,
+    en: enIsLatin ? rawEn : faIsLatin ? rawFa : rawEn,
+  };
+}
+
 /**
  * Returns clean customer name depending on current locale.
  * In English mode, strictly returns the English name with ZERO Persian characters.
  */
 export function getCustomerDisplayName(customer: Customer, isRtl: boolean): string {
+  const { fa, en } = splitCustomerNames(customer);
   if (isRtl) {
-    return customer.persian_title_fa || customer.company_name_en;
+    return fa || en || customer.company_abbrv || "—";
   }
-  // English mode
-  if (customer.company_name_en && customer.company_name_en.trim()) {
-    return customer.company_name_en.trim();
+  if (en) {
+    return en;
   }
   if (customer.company_abbrv) {
     return customer.company_abbrv;
   }
-  // Fallback: clean romanized or fallback
   return "Industrial Client";
 }
 
@@ -284,9 +312,10 @@ export function getCustomerDisplayName(customer: Customer, isRtl: boolean): stri
  * In English: returns Abbreviation, or Process/Industry, NEVER Persian text.
  */
 export function getCustomerDisplaySubtitle(customer: Customer, isRtl: boolean): string | null {
+  const { fa, en } = splitCustomerNames(customer);
   if (isRtl) {
-    if (customer.company_name_en && customer.company_name_en !== customer.persian_title_fa) {
-      return customer.company_name_en;
+    if (en && en !== fa) {
+      return en;
     }
     return null;
   }
@@ -358,21 +387,38 @@ export function getCustomerDisplayIndustry(industry?: string | null, isRtl = fal
 }
 
 /**
- * Translates Iranian cities and multi-part location strings into English.
+ * Translates Iranian cities and multi-part location strings into English or Persian.
+ * Strictly prevents Persian script in English mode and translates common English cities in Persian mode.
  */
+const CITY_EN_TO_FA_LOWER: Record<string, string> = (() => {
+  const map: Record<string, string> = {};
+  for (const [fa, en] of Object.entries(CITY_FA_TO_EN)) {
+    const key = en.toLowerCase().trim();
+    if (!map[key]) map[key] = fa;
+  }
+  return map;
+})();
+
 export function getCustomerDisplayCity(city?: string | null, isRtl = false): string | null {
   if (!city || city.trim() === "" || city === "N/A" || city === "—") {
     return null;
   }
 
   const clean = city.trim();
+  const hasPersian = /[\u0600-\u06FF]/.test(clean);
 
   if (isRtl) {
+    if (hasPersian) return clean;
+    const directFa = CITY_EN_TO_FA_LOWER[clean.toLowerCase()];
+    if (directFa) return directFa;
+    for (const [enLow, fa] of Object.entries(CITY_EN_TO_FA_LOWER)) {
+      if (clean.toLowerCase().includes(enLow)) return fa;
+    }
     return clean;
   }
 
-  // If already pure English/Latin without Persian script
-  if (!/[\u0600-\u06FF]/.test(clean)) {
+  // English mode: strictly NO Persian characters
+  if (!hasPersian) {
     return clean;
   }
 
@@ -390,28 +436,26 @@ export function getCustomerDisplayCity(city?: string | null, isRtl = false): str
 
     const translatedParts = parts.map((p) => {
       if (CITY_FA_TO_EN[p]) return CITY_FA_TO_EN[p];
-      // strip province prefixes if any
       const stripped = p
         .replace(/استان\s*/g, "")
         .replace(/شهرستان\s*/g, "")
+        .replace(/شهرک\s*صنعتی\s*/g, "")
         .replace(/بندر\s*/g, "Bandar ")
         .trim();
       return CITY_FA_TO_EN[stripped] || p;
     });
 
-    // If reverse order like Province - City, let's format nicely as "City, Province"
-    if (translatedParts.length === 2) {
-      const [part1, part2] = translatedParts;
+    const cleanParts = translatedParts.filter((p) => !/[\u0600-\u06FF]/.test(p));
+    if (cleanParts.length === 2) {
+      const [part1, part2] = cleanParts;
       const provinceNames = ["Khuzestan", "Bushehr", "Fars", "Isfahan", "Markazi", "Mazandaran", "Gilan", "Hormozgan", "Kerman", "Kermanshah", "Alborz", "Golestan", "Sistan", "Tehran", "Qazvin"];
       if (provinceNames.includes(part1) && !provinceNames.includes(part2)) {
         return `${part2}, ${part1}`;
       }
       return `${part1} - ${part2}`;
     }
-
-    const filtered = translatedParts.filter((p) => !/[\u0600-\u06FF]/.test(p));
-    if (filtered.length > 0) {
-      return filtered.join(", ");
+    if (cleanParts.length > 0) {
+      return cleanParts.join(", ");
     }
   }
 

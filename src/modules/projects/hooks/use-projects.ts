@@ -9,6 +9,7 @@ import {
   ProjectStatus,
 } from "../types/projects.types";
 import { projectsService } from "../services";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 
 const DEFAULT_FILTERS: ProjectFilterState = {
   search: "",
@@ -194,21 +195,19 @@ export function useProjects(options?: {
       }
 
       if (q) {
-        const titleMatch = p.title.toLowerCase().includes(q);
-        const codeMatch = p.code.toLowerCase().includes(q);
-        const clientMatch = p.clientName.toLowerCase().includes(q);
-        const quoteMatch = p.quotationNumber.toLowerCase().includes(q);
-        const descMatch = p.description.toLowerCase().includes(q);
-        const orgMatch = p.organization.toLowerCase().includes(q);
+        const variants = buildSearchVariants(filters.search);
+        const haystack = [
+          p.title,
+          p.code,
+          p.clientName,
+          p.quotationNumber,
+          p.description,
+          p.organization,
+        ]
+          .filter(Boolean)
+          .join(" ");
 
-        if (
-          !titleMatch &&
-          !codeMatch &&
-          !clientMatch &&
-          !quoteMatch &&
-          !descMatch &&
-          !orgMatch
-        ) {
+        if (!smartMatch(haystack, variants).matched) {
           return false;
         }
       }

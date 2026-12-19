@@ -31,6 +31,7 @@ interface AtlasCreateWizardShellProps {
   submitLabelFa: string;
   submitLabelEn: string;
   isSubmitting?: boolean;
+  headerActions?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -55,6 +56,7 @@ export function AtlasCreateWizardShell({
   submitLabelFa,
   submitLabelEn,
   isSubmitting = false,
+  headerActions,
   children,
 }: AtlasCreateWizardShellProps) {
   const isFirst = activeStep === 0;
@@ -81,20 +83,28 @@ export function AtlasCreateWizardShell({
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onCancel}
-          className="rounded-xl h-9 px-3.5 text-xs font-semibold gap-1.5 shrink-0 self-start sm:self-center"
-        >
-          {isRtl ? <ArrowRight className="size-3.5" /> : <ArrowLeft className="size-3.5" />}
-          <span>{isRtl ? "بازگشت به فهرست" : "Back to List"}</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+          {headerActions}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onCancel}
+            className="rounded-xl h-9 px-3.5 text-xs font-semibold gap-1.5 shrink-0"
+          >
+            {isRtl ? <ArrowRight className="size-3.5" /> : <ArrowLeft className="size-3.5" />}
+            <span>{isRtl ? "بازگشت به فهرست" : "Back to List"}</span>
+          </Button>
+        </div>
       </div>
 
       {/* Step Indicator */}
-      <div className={cn("grid gap-2 p-1.5 bg-muted/60 rounded-xl", steps.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+      <div
+        className={cn(
+          "grid gap-2 p-1.5 bg-muted/60 rounded-xl",
+          steps.length === 4 ? "grid-cols-2 sm:grid-cols-4" : steps.length === 3 ? "grid-cols-3" : "grid-cols-2"
+        )}
+      >
         {steps.map((step, idx) => {
           const StepIcon = step.icon;
           const isActive = idx === activeStep;

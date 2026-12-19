@@ -44,7 +44,7 @@ function readDiskUsers(): User[] {
 function persistDiskUsers(users: User[]): void {
   const content = JSON.stringify(users, null, 2);
 
-  // 1. Live Production Path
+  // 1. Live Production Path (Rule 32: never write business data inside repo)
   try {
     const dir = path.dirname(LIVE_DATA_PATH);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -52,15 +52,6 @@ function persistDiskUsers(users: User[]): void {
   } catch (err) {
     console.warn("Failed to write to live data path:", err);
   }
-
-
-
-  // 3. Backend Data
-  try {
-    if (fs.existsSync(path.dirname(BACKEND_DATA_PATH))) {
-      fs.writeFileSync(BACKEND_DATA_PATH, content, "utf-8");
-    }
-  } catch {}
 
   // Update in-memory
   globalThis.__espServerAdminUsers = users;

@@ -1,16 +1,25 @@
 // src/modules/customers/components/CustomersDirectoryView.tsx
 "use client";
 
-import React, { useState, useEffect, useMemo, useTransition } from "react";
+import React, { useState, useEffect, useMemo, useTransition, useRef, useCallback } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Factory, AddressBook as BookUser, X, DownloadSimple } from "@phosphor-icons/react";
+import { Buildings as Building2, MagnifyingGlass as Search, Plus, Globe, Phone, MapPin, ArrowSquareOut as ExternalLink, GridFour as LayoutGrid, List, Briefcase, Image as ImageIcon, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, PencilSimple as Pencil, Trash, Factory, AddressBook as BookUser, X, DownloadSimple } from "@phosphor-icons/react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
+import { highlightText } from "@/lib/smart-search";
 import { toast } from "sonner";
 import { customersService } from "../services/customers.service";
 import {
@@ -24,10 +33,86 @@ import type { Customer, CustomersListResponse } from "../types/customers.types";
 import { AddCustomerModal } from "./AddCustomerModal";
 import { CustomerDetailModal } from "./CustomerDetailModal";
 import { EditCustomerModal } from "./EditCustomerModal";
+import { EditLogoDialog, detectImageNeedsDarkBg, type LogoBgMode } from "./EditLogoDialog";
+import { CustomersDataTable } from "./CustomersDataTable";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { formatLocaleNumber } from "@/lib/format-number";
+import { downloadLogo } from "../utils/download-logo";
 
 const PAGE_SIZE = 48;
+
+function CustomerCardLogo({
+  logoUrl,
+  initialDarkBg,
+  bgMode,
+  displayName,
+  abbrv,
+}: {
+  logoUrl?: string | null;
+  initialDarkBg?: boolean;
+  bgMode?: LogoBgMode | null;
+  displayName: string;
+  abbrv?: string | null;
+}) {
+  const [autoDarkBg, setAutoDarkBg] = useState(Boolean(initialDarkBg));
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setAutoDarkBg(Boolean(initialDarkBg));
+    setImgFailed(false);
+  }, [logoUrl, initialDarkBg]);
+
+  const effectiveDarkBg =
+    bgMode === "dark" ? true : bgMode === "light" ? false : autoDarkBg;
+
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    if (bgMode === "light" || bgMode === "dark" || autoDarkBg || !logoUrl) return;
+    if (detectImageNeedsDarkBg(e.currentTarget, logoUrl)) {
+      setAutoDarkBg(true);
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        "w-full h-36 sm:h-40 rounded-[12px] border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all",
+        effectiveDarkBg ? "bg-slate-900 dark:bg-zinc-950" : "bg-white dark:bg-zinc-900"
+      )}
+    >
+      {logoUrl && !imgFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          ref={(el) => {
+            if (el && el.complete && el.naturalWidth > 0 && bgMode !== "light" && bgMode !== "dark" && !autoDarkBg) {
+              if (detectImageNeedsDarkBg(el, logoUrl)) {
+                setAutoDarkBg(true);
+              }
+            }
+          }}
+          src={logoUrl}
+          alt={displayName}
+          onLoad={handleLoad}
+          onError={() => setImgFailed(true)}
+          className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
+          loading="lazy"
+        />
+      ) : logoUrl && imgFailed ? (
+        <div className="flex flex-col items-center justify-center text-center gap-1.5 text-destructive/80">
+          <ImageIcon className="size-8" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider">Load Error</span>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center text-center gap-1.5 text-muted-foreground/70">
+          <ImageIcon className="size-8 opacity-60" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider">No Image</span>
+          {abbrv && (
+            <span className="text-[10px] font-mono text-muted-foreground/50">{abbrv}</span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export interface CustomersDirectoryViewProps {
   isAdmin?: boolean;
@@ -37,6 +122,7 @@ export interface CustomersDirectoryViewProps {
   titleOverride?: string;
   onNavigateToCreate?: () => void;
   onCustomerUpdated?: (customer: Customer) => void;
+  onCategoryChange?: (categoryKey: string) => void;
 }
 
 export function CustomersDirectoryView({
@@ -47,12 +133,13 @@ export function CustomersDirectoryView({
   titleOverride,
   onNavigateToCreate,
   onCustomerUpdated,
+  onCategoryChange,
 }: CustomersDirectoryViewProps = {}) {
   const locale = useLocale();
   const isRtl = locale === "fa";
 
   const cachedInitial = useMemo(() => {
-    return customersService.getCachedCustomers({ limit: PAGE_SIZE, offset: 0 });
+    return customersService.getCachedCustomers({ limit: PAGE_SIZE, offset: 0, has_logo: true });
   }, []);
 
   const [customers, setCustomers] = useState<Customer[]>(() => cachedInitial?.items || []);
@@ -69,7 +156,7 @@ export function CustomersDirectoryView({
   const [search, setSearch] = useState(() => urlSearch || "");
   const [selectedIndustry, setSelectedIndustry] = useState<string>(() => initialIndustry || "ALL");
   const [selectedCity, setSelectedCity] = useState<string>("ALL");
-  const [onlyWithLogo, setOnlyWithLogo] = useState(true);
+  const [logoFilter, setLogoFilter] = useState<"all" | "yes" | "no">("yes");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   useEffect(() => {
@@ -86,6 +173,10 @@ export function CustomersDirectoryView({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [detailCustomer, setDetailCustomer] = useState<Customer | null>(null);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deletedCustomerId, setDeletedCustomerId] = useState<string | null>(null);
+  const [editingLogoCustomer, setEditingLogoCustomer] = useState<Customer | null>(null);
 
   const { user } = useAuth();
   const isAdmin = propIsAdmin ?? Boolean(user && (user.role === "admin" || user.role === "superadmin"));
@@ -112,7 +203,7 @@ export function CustomersDirectoryView({
         search: search.trim() || undefined,
         industry: selectedIndustry !== "ALL" ? selectedIndustry : undefined,
         city: selectedCity !== "ALL" ? selectedCity : undefined,
-        has_logo: onlyWithLogo ? true : undefined,
+        has_logo: logoFilter === "yes" ? true : logoFilter === "no" ? false : undefined,
         limit: 2500,
         offset: 0,
       });
@@ -157,11 +248,11 @@ export function CustomersDirectoryView({
     currentSearch: string,
     currentInd: string,
     currentCity: string,
-    withLogo: boolean,
+    logoState: "all" | "yes" | "no",
     loadMore = false,
     newOffset = 0
   ) => {
-    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && !withLogo && newOffset === 0;
+    const isUnfilteredInitial = !currentSearch.trim() && currentInd === "ALL" && currentCity === "ALL" && logoState === "yes" && newOffset === 0;
     const hasCache = isUnfilteredInitial && Boolean(cachedInitial);
 
     if (loadMore) {
@@ -175,7 +266,7 @@ export function CustomersDirectoryView({
         search: currentSearch.trim() || undefined,
         industry: currentInd !== "ALL" ? currentInd : undefined,
         city: currentCity !== "ALL" ? currentCity : undefined,
-        has_logo: withLogo ? true : undefined,
+        has_logo: logoState === "yes" ? true : logoState === "no" ? false : undefined,
         limit: PAGE_SIZE,
         offset: newOffset,
       });
@@ -205,27 +296,67 @@ export function CustomersDirectoryView({
   useEffect(() => {
     const handler = setTimeout(() => {
       startTransition(() => {
-        loadCustomers(search, selectedIndustry, selectedCity, onlyWithLogo, false, 0);
+        loadCustomers(search, selectedIndustry, selectedCity, logoFilter, false, 0);
       });
     }, 250);
 
     return () => clearTimeout(handler);
-  }, [search, selectedIndustry, selectedCity, onlyWithLogo]);
+  }, [search, selectedIndustry, selectedCity, logoFilter]);
 
   const handleCustomerAdded = (newCustomer: Customer) => {
     setCustomers((prev) => [newCustomer, ...prev]);
     setTotalCount((prev) => prev + 1);
   };
 
-  const handleLoadMore = () => {
-    if (isLoadingMore || !hasMore) return;
-    loadCustomers(search, selectedIndustry, selectedCity, onlyWithLogo, true, offset);
+  const handleConfirmDelete = async () => {
+    if (!deletingCustomer || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await customersService.deleteCustomer(deletingCustomer.id);
+      const removedId = deletingCustomer.id;
+      setCustomers((prev) => prev.filter((c) => c.id !== removedId));
+      setTotalCount((prev) => Math.max(0, prev - 1));
+      setDeletedCustomerId(removedId);
+      if (detailCustomer?.id === removedId) {
+        setDetailCustomer(null);
+      }
+      setDeletingCustomer(null);
+      toast.success(isRtl ? "شرکت با موفقیت حذف شد." : "Company deleted successfully.");
+    } catch (err: any) {
+      toast.error(err?.message || (isRtl ? "خطا در حذف شرکت" : "Failed to delete company"));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
+
+  const handleLoadMore = useCallback(() => {
+    if (isLoadingMore || !hasMore || isLoading) return;
+    loadCustomers(search, selectedIndustry, selectedCity, logoFilter, true, offset);
+  }, [isLoadingMore, hasMore, isLoading, search, selectedIndustry, selectedCity, logoFilter, offset]);
+
+  useEffect(() => {
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isLoadingMore && !isLoading) {
+          handleLoadMore();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, isLoadingMore, isLoading, handleLoadMore]);
+
   return (
-    <div className="space-y-5 w-full" dir={isRtl ? "rtl" : "ltr"}>
+    <div className={cn("w-full min-w-0", viewMode === "table" ? "space-y-3" : "space-y-5")} dir={isRtl ? "rtl" : "ltr"}>
       {compactStickyHeader ? (
-        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 pt-3 pb-3 bg-panel/95 dark:bg-background/95 backdrop-blur-md border-b border-border/50 space-y-2.5">
+        <div className="sticky top-[var(--header-height)] z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-3 pb-3 bg-panel/80 dark:bg-background/80 backdrop-blur-xl border-t-0 border-b border-border/35 space-y-2.5 [backface-visibility:hidden] will-change-[backdrop-filter]">
           {/* Compact Title + Actions */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -265,9 +396,9 @@ export function CustomersDirectoryView({
             </div>
           </div>
 
-          {/* Compact Search & Filters Row (uniform h-9 height) */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative flex-1 w-full">
+          {/* Compact Search & Filters Row (uniform h-9 height, wraps cleanly on narrow screens) */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
               <Input
                 value={search}
@@ -292,20 +423,30 @@ export function CustomersDirectoryView({
               )}
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOnlyWithLogo(!onlyWithLogo)}
-              className={cn(
-                "h-9 rounded-lg text-xs gap-1.5 px-3 shrink-0 w-full sm:w-auto cursor-pointer border-input",
-                onlyWithLogo
-                  ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15 dark:hover:bg-primary/20"
-                  : "bg-background text-muted-foreground hover:text-foreground"
-              )}
+            <div
+              className="flex items-center h-9 rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5"
+              role="group"
+              aria-label={isRtl ? "فیلتر لوگو" : "Logo filter"}
             >
-              <ImageIcon className="size-3.5" />
-              <span>{isRtl ? "دارای لوگو" : "With Logo"}</span>
-            </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "yes" ? "default" : "ghost"}
+                size="xs"
+                onClick={() => setLogoFilter((v) => (v === "yes" ? "all" : "yes"))}
+                className="h-full px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "با لوگو" : "With Logo"}
+              </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "no" ? "default" : "ghost"}
+                size="xs"
+                onClick={() => setLogoFilter((v) => (v === "no" ? "all" : "no"))}
+                className="h-full px-2.5 rounded-md text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "بدون لوگو" : "No Logo"}
+              </Button>
+            </div>
 
             <div className="flex items-center h-9 rounded-lg border border-border p-0.5 bg-muted/30 shrink-0 gap-0.5">
               <Button
@@ -456,16 +597,31 @@ export function CustomersDirectoryView({
               />
             </div>
 
-            {/* Logo Toggle */}
-            <Button
-              type="button"
-              variant={onlyWithLogo ? "default" : "outline"}
-              onClick={() => setOnlyWithLogo(!onlyWithLogo)}
-              className="h-11 rounded-xl text-xs gap-1.5 px-3.5 shrink-0 w-full sm:w-auto"
+            {/* Logo Filter */}
+            <div
+              className="flex items-center h-11 rounded-xl border border-border p-1 bg-muted/30 shrink-0 gap-1 w-full sm:w-auto"
+              role="group"
+              aria-label={isRtl ? "فیلتر لوگو" : "Logo filter"}
             >
-              <ImageIcon className="size-3.5" />
-              <span>{isRtl ? "فقط دارای لوگو" : "With Logo Only"}</span>
-            </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "yes" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setLogoFilter((v) => (v === "yes" ? "all" : "yes"))}
+                className="h-full flex-1 sm:flex-initial px-3 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "با لوگو" : "With Logo"}
+              </Button>
+              <Button
+                type="button"
+                variant={logoFilter === "no" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setLogoFilter((v) => (v === "no" ? "all" : "no"))}
+                className="h-full flex-1 sm:flex-initial px-3 rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap"
+              >
+                {isRtl ? "بدون لوگو" : "No Logo"}
+              </Button>
+            </div>
 
             {/* View Mode Toggle */}
             <div className="flex items-center rounded-xl border border-border p-1 bg-muted/30 shrink-0 gap-1">
@@ -522,7 +678,8 @@ export function CustomersDirectoryView({
         </>
       )}
 
-        {/* Results Header */}
+        {/* Results Header (Grid View Only) */}
+        {viewMode === "grid" && (
         <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
           <div>
             {isRtl ? (
@@ -542,9 +699,10 @@ export function CustomersDirectoryView({
             </div>
           )}
         </div>
+        )}
 
-        {/* Empty State */}
-        {!isLoading && customers.length === 0 && (
+        {/* Empty State (Grid View Only) */}
+        {viewMode === "grid" && !isLoading && customers.length === 0 && (
           <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card/50 space-y-4">
             <div className="size-14 rounded-2xl bg-muted flex items-center justify-center mx-auto text-muted-foreground">
               <Building2 className="size-7" />
@@ -567,7 +725,7 @@ export function CustomersDirectoryView({
                   setSearch("");
                   setSelectedIndustry("ALL");
                   setSelectedCity("ALL");
-                  setOnlyWithLogo(false);
+                  setLogoFilter("all");
                 }}
                 className="rounded-xl text-xs h-9"
               >
@@ -593,7 +751,7 @@ export function CustomersDirectoryView({
 
         {/* Grid View */}
         {viewMode === "grid" && customers.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
             {customers.map((c) => {
               const displayName = getCustomerDisplayName(c, isRtl);
               const displaySubtitle = getCustomerDisplaySubtitle(c, isRtl);
@@ -604,62 +762,110 @@ export function CustomersDirectoryView({
                 <div
                   key={c.id}
                   onClick={() => setDetailCustomer(c)}
-                  className="group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all duration-200 cursor-pointer overflow-hidden text-start"
+                  className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
                 >
-                  <div className="space-y-3.5">
-                    {/* Top Bar: Logo & Badges */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="relative size-16 rounded-xl border border-border/70 bg-white dark:bg-zinc-900 p-2 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
-                        {c.logo_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={c.logo_url}
-                            alt={displayName}
-                            className="object-contain size-full select-none"
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <div className="size-full rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold font-mono">
-                            {(displayName || "CL").slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                      </div>
+                  <div className="space-y-4">
+                    {/* 1. Holdings-Style Large Crisp Logo Showcase with Auto Dark BG & Hover Actions */}
+                    <div className="relative group/logo-thumb w-full">
+                      <CustomerCardLogo
+                        logoUrl={c.logo_url}
+                        initialDarkBg={Boolean(c.logo_dark_bg)}
+                        bgMode={c.logo_bg_mode}
+                        displayName={displayName}
+                        abbrv={c.company_abbrv}
+                      />
 
-                      <div className="flex flex-col items-end gap-1.5 min-w-0">
-                        {badge && (
-                          <Badge
-                            variant={badge.isPetro ? "outline" : "secondary"}
-                            className={cn(
-                              "text-[10px] sm:text-[10.5px] px-2.5 py-0.5 max-w-[160px] truncate font-medium",
-                              badge.isPetro && "bg-primary/10 text-primary border-primary/30 font-semibold gap-1"
-                            )}
-                            title={badge.label}
-                          >
-                            {badge.isPetro && <Factory className="size-3 shrink-0" />}
-                            <span className="truncate">{badge.label}</span>
-                          </Badge>
-                        )}
-                        {displayCity && (
-                          <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-medium">
-                            <MapPin className="size-3 text-muted-foreground/80 shrink-0" />
-                            <span className="truncate max-w-[150px]">{displayCity}</span>
-                          </span>
-                        )}
-                      </div>
+                      {/* Admin-Only Quick Edit Logo Button */}
+                      {isAdmin && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon-xs"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingLogoCustomer(c);
+                          }}
+                          className="size-7 rounded-lg absolute top-2.5 start-2.5 bg-background/90 backdrop-blur-xs border border-border shadow-xs opacity-0 group-hover:opacity-100 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer z-10"
+                          title={isRtl ? "ویرایش لوگو (ادمین)" : "Edit Logo (Admin)"}
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                      )}
+
+                      {/* Quick Logo Download Button */}
+                      {c.logo_url && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon-xs"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const ok = await downloadLogo(c.logo_url || "", displayName);
+                            if (ok) {
+                              toast.success(isRtl ? "لوگو با موفقیت دانلود شد." : "Logo downloaded successfully.");
+                            }
+                          }}
+                          className="size-7 rounded-lg absolute top-2.5 end-2.5 bg-background/90 backdrop-blur-xs border border-border shadow-xs opacity-0 group-hover:opacity-100 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer z-10"
+                          title={isRtl ? "دانلود فایل باکیفیت لوگو" : "Download Logo"}
+                        >
+                          <DownloadSimple className="size-3.5" />
+                        </Button>
+                      )}
                     </div>
 
-                    {/* Company Titles */}
-                    <div className="space-y-1 pt-1">
+                    {/* 2. Badges & City */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      {badge && (
+                        <Badge
+                          variant={badge.isPetro ? "outline" : "secondary"}
+                          className={cn(
+                            "text-[10px] sm:text-[10.5px] px-2.5 py-0.5 max-w-[180px] truncate font-medium",
+                            badge.isPetro && "bg-primary/10 text-primary border-primary/30 font-semibold gap-1"
+                          )}
+                          title={badge.label}
+                        >
+                          {badge.isPetro && <Factory className="size-3 shrink-0" />}
+                          <span className="truncate">{badge.label}</span>
+                        </Badge>
+                      )}
+                      {displayCity && (
+                        <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-medium ms-auto">
+                          <MapPin className="size-3 text-muted-foreground/80 shrink-0" />
+                          <span className="truncate max-w-[150px]">{highlightText(displayCity, search)}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 3. Company Titles & Multi-Category Tags */}
+                    <div className="space-y-1">
                       <h3 className="text-sm sm:text-base font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                        {displayName}
+                        {highlightText(displayName, search)}
                       </h3>
                       {displaySubtitle && (
                         <p className="text-xs text-muted-foreground font-sans line-clamp-1">
-                          {displaySubtitle}
+                          {highlightText(displaySubtitle, search)}
                         </p>
+                      )}
+                      {Array.isArray(c.tags) && c.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1.5">
+                          {c.tags.slice(0, 3).map((tag) => (
+                            <Badge
+                              key={tag}
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 h-5 font-normal bg-muted/40 border-border/60 text-muted-foreground"
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                          {c.tags.length > 3 && (
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 h-5 font-normal bg-muted/30 border-border/60 text-muted-foreground"
+                            >
+                              +{c.tags.length - 3}
+                            </Badge>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -690,7 +896,7 @@ export function CustomersDirectoryView({
                         </a>
                       )}
                       <Link
-                        href={`/customers?tab=phonebook&company=${encodeURIComponent(displayName)}`}
+                        href={`/esp-bank/customer/all?search=${encodeURIComponent(displayName)}`}
                         onClick={(e) => e.stopPropagation()}
                         className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                         title={isRtl ? "دفترچه تلفن و مخاطبین شرکت" : "Company Contacts in Phonebook"}
@@ -701,17 +907,30 @@ export function CustomersDirectoryView({
 
                     <div className="flex items-center gap-3">
                       {isAdmin && (
-                        <span
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingCustomer(c);
-                          }}
-                          className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
-                          title={isRtl ? "ویرایش مشخصات کارفرما (ادمین)" : "Edit Client Details (Admin)"}
-                        >
-                          <Pencil className="size-3" />
-                          <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                        </span>
+                        <>
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingCustomer(c);
+                            }}
+                            className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                            title={isRtl ? "ویرایش مشخصات کارفرما (ادمین)" : "Edit Client Details (Admin)"}
+                          >
+                            <Pencil className="size-3" />
+                            <span>{isRtl ? "ویرایش" : "Edit"}</span>
+                          </span>
+                          <span
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeletingCustomer(c);
+                            }}
+                            className="text-[11px] font-semibold text-destructive hover:underline flex items-center gap-1 cursor-pointer"
+                            title={isRtl ? "حذف شرکت (ادمین)" : "Delete Company (Admin)"}
+                          >
+                            <Trash className="size-3" />
+                            <span>{isRtl ? "حذف" : "Delete"}</span>
+                          </span>
+                        </>
                       )}
                       <span className="text-xs font-semibold text-primary group-hover:underline flex items-center gap-1">
                         <span>{isRtl ? "مشاهده جزئیات" : "View Details"}</span>
@@ -724,165 +943,49 @@ export function CustomersDirectoryView({
           </div>
         )}
 
-        {/* Table View */}
-        {viewMode === "table" && customers.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start">
-                <thead className="bg-muted/50 border-b border-border text-muted-foreground font-semibold">
-                  <tr>
-                    <th className="py-3 px-4 text-start">{isRtl ? "لوگو" : "Logo"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "نام شرکت" : "Company Name"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "نام تجاری / حوزه" : "Abbrv / Category"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "صنعت" : "Industry"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "شهر" : "City"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "وب‌سایت" : "Website"}</th>
-                    <th className="py-3 px-4 text-start">{isRtl ? "تماس" : "Phone"}</th>
-                    <th className="py-3 px-4 text-center">{isRtl ? "عملیات" : "Action"}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {customers.map((c) => {
-                    const displayName = getCustomerDisplayName(c, isRtl);
-                    const displayCity = getCustomerDisplayCity(c.city, isRtl);
-                    const badge = getCustomerDisplayProcessBadge(c, isRtl);
-                    const displaySubtitle = getCustomerDisplaySubtitle(c, isRtl);
-
-                    return (
-                      <tr
-                        key={c.id}
-                        onClick={() => setDetailCustomer(c)}
-                        className="hover:bg-muted/30 transition-colors cursor-pointer"
-                      >
-                        <td className="py-2.5 px-4">
-                          <div className="size-10 rounded-lg border border-border/80 bg-white dark:bg-zinc-900 p-1 flex items-center justify-center shrink-0 shadow-2xs">
-                            {c.logo_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={c.logo_url}
-                                alt={displayName}
-                                className="object-contain size-full"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <Building2 className="size-4 text-muted-foreground/60" />
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 font-bold text-foreground">
-                          {displayName}
-                        </td>
-                        <td className="py-2.5 px-4 font-sans text-muted-foreground">
-                          {displaySubtitle || "—"}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          {badge ? (
-                            <Badge
-                              variant={badge.isPetro ? "outline" : "secondary"}
-                              className={cn(
-                                "text-[10px]",
-                                badge.isPetro && "bg-primary/10 text-primary border-primary/30 font-semibold gap-1"
-                              )}
-                            >
-                              {badge.isPetro && <Factory className="size-3" />}
-                              <span>{badge.label}</span>
-                            </Badge>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="py-2.5 px-4 text-muted-foreground">{displayCity || "—"}</td>
-                        <td className="py-2.5 px-4 text-xs font-sans">
-                          {c.website ? (
-                            <a
-                              href={c.website.startsWith("http") ? c.website : `https://${c.website}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-primary hover:underline flex items-center gap-1"
-                            >
-                              <span className="truncate max-w-[120px] block">{c.website.replace("https://", "").replace("http://", "")}</span>
-                              <ExternalLink className="size-3 shrink-0" />
-                            </a>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                        <td className="py-2.5 px-4 text-xs tabular-nums" dir="ltr">
-                          {c.tel_code1 || "—"}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <Link
-                              href={`/customers?tab=phonebook&company=${encodeURIComponent(displayName)}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="size-7 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 flex items-center justify-center transition-colors"
-                              title={isRtl ? "مخاطبین شرکت در دفترچه تلفن" : "Company Contacts in Phonebook"}
-                            >
-                              <BookUser className="size-3.5" />
-                            </Link>
-                            {isAdmin && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setEditingCustomer(c);
-                                }}
-                                className="h-7 text-xs rounded-lg px-2 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400 gap-1"
-                                title={isRtl ? "ویرایش کارفرما (ادمین)" : "Edit Customer (Admin)"}
-                              >
-                                <Pencil className="size-3" />
-                                <span>{isRtl ? "ویرایش" : "Edit"}</span>
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDetailCustomer(c);
-                              }}
-                              className="h-7 text-xs rounded-lg px-2 text-primary"
-                            >
-                              {isRtl ? "جزئیات" : "View"}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* Table View (Admin Users Table Style — No Page Scroll, Column Filters, Quick Presets) */}
+        {viewMode === "table" && (
+          <CustomersDataTable
+            initialCustomers={customers}
+            globalSearch={search}
+            selectedIndustry={selectedIndustry}
+            selectedCity={selectedCity}
+            logoFilter={logoFilter}
+            isRtl={isRtl}
+            isAdmin={isAdmin}
+            title={titleOverride || (isRtl ? "فهرست مشتریان" : "Clients Directory")}
+            onSelectCustomer={(c) => setDetailCustomer(c)}
+            onEditCustomer={(c) => setEditingCustomer(c)}
+            onDeleteCustomer={(c) => setDeletingCustomer(c)}
+            deletedCustomerId={deletedCustomerId}
+            onEditLogo={(c) => setEditingLogoCustomer(c)}
+            onCategoryChange={onCategoryChange}
+            onSwitchToGrid={() => setViewMode("grid")}
+            onAddNew={() => {
+              if (onNavigateToCreate) onNavigateToCreate();
+              else setIsAddModalOpen(true);
+            }}
+          />
         )}
 
-        {/* Load More Button */}
-        {hasMore && (
-          <div className="pt-6 flex justify-center">
-            <Button
-              variant="outline"
-              disabled={isLoadingMore}
-              onClick={handleLoadMore}
-              className="rounded-xl h-11 px-8 text-xs font-semibold gap-2 border-border shadow-xs"
-            >
-              {isLoadingMore ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>{isRtl ? "در حال دریافت موارد بیشتر..." : "Loading more..."}</span>
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="size-3.5" />
-                  <span>
-                    {isRtl
-                      ? `بارگذاری موارد بیشتر (${totalCount - customers.length} مورد باقی‌مانده)`
-                      : `Load More (${totalCount - customers.length} remaining)`}
-                  </span>
-                </>
-              )}
-            </Button>
+        {/* Infinite Scroll Sentinel (Grid View Only) */}
+        {viewMode === "grid" && hasMore && (
+          <div
+            ref={loadMoreSentinelRef}
+            className="pt-6 pb-2 flex items-center justify-center min-h-[48px] text-xs text-muted-foreground gap-2"
+          >
+            {isLoadingMore ? (
+              <>
+                <Loader2 className="size-4 animate-spin text-primary" />
+                <span>{isRtl ? "در حال دریافت موارد بیشتر..." : "Loading more..."}</span>
+              </>
+            ) : (
+              <span className="opacity-70">
+                {isRtl
+                  ? `${totalCount - customers.length} مورد دیگر با اسکرول بارگذاری می‌شود`
+                  : `Scroll for ${totalCount - customers.length} more`}
+              </span>
+            )}
           </div>
         )}
 
@@ -903,6 +1006,7 @@ export function CustomersDirectoryView({
           setDetailCustomer(null);
           setEditingCustomer(c);
         }}
+        onDelete={(c) => setDeletingCustomer(c)}
       />
 
       {/* Edit Customer Modal (Admin Only) */}
@@ -911,6 +1015,83 @@ export function CustomersDirectoryView({
         isOpen={!!editingCustomer}
         onClose={() => setEditingCustomer(null)}
         onCustomerUpdated={handleCustomerUpdatedInternal}
+      />
+
+      {/* Delete Confirmation Dialog (Admin Only) */}
+      <Dialog open={!!deletingCustomer} onOpenChange={(open) => !open && !isDeleting && setDeletingCustomer(null)}>
+        <DialogContent className="sm:max-w-md" dir={isRtl ? "rtl" : "ltr"}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Trash className="size-4 shrink-0" />
+              <span>{isRtl ? "حذف شرکت" : "Delete Company"}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed pt-1">
+              {isRtl
+                ? `آیا از حذف «${deletingCustomer ? getCustomerDisplayName(deletingCustomer, true) : ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`
+                : `Are you sure you want to delete "${deletingCustomer ? getCustomerDisplayName(deletingCustomer, false) : ""}"? This action cannot be undone.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDeleting}
+              onClick={() => setDeletingCustomer(null)}
+              className="rounded-lg cursor-pointer"
+            >
+              {isRtl ? "انصراف" : "Cancel"}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isDeleting}
+              onClick={handleConfirmDelete}
+              className="rounded-lg gap-1.5 cursor-pointer"
+            >
+              {isDeleting && <Loader2 className="size-3.5 animate-spin" />}
+              <span>{isRtl ? "تایید و حذف" : "Delete"}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Logo Editor Popup (Admin Only) */}
+      <EditLogoDialog
+        open={!!editingLogoCustomer}
+        onOpenChange={(open) => !open && setEditingLogoCustomer(null)}
+        title={
+          editingLogoCustomer
+            ? getCustomerDisplayName(editingLogoCustomer, isRtl)
+            : ""
+        }
+        initialLogoUrl={editingLogoCustomer?.logo_url}
+        initialBgMode={editingLogoCustomer?.logo_bg_mode}
+        initialDarkBg={editingLogoCustomer?.logo_dark_bg}
+        isRtl={isRtl}
+        onSave={async ({ logoUrl, bgMode, darkBg }) => {
+          if (!editingLogoCustomer) return;
+          try {
+            const updated = await customersService.updateCustomer(
+              editingLogoCustomer.id,
+              {
+                logo_url: logoUrl || undefined,
+                logo_bg_mode: bgMode,
+                logo_dark_bg: darkBg,
+              } as any
+            );
+            handleCustomerUpdatedInternal({
+              ...updated,
+              logo_url: logoUrl || null,
+              logo_bg_mode: bgMode,
+              logo_dark_bg: darkBg,
+            });
+            toast.success(isRtl ? "لوگو با موفقیت ذخیره شد." : "Logo updated successfully.");
+          } catch (err: any) {
+            toast.error(err?.message || (isRtl ? "خطا در ذخیره لوگو" : "Failed to save logo"));
+          }
+        }}
       />
     </div>
   );

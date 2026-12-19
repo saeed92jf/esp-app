@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { EspBankBreadcrumbs } from "./EspBankBreadcrumbs";
+import { FactoryMachinesView } from "./FactoryMachinesView";
 
 interface EspBankPlaceholderPageProps {
   route: string;
@@ -222,6 +223,8 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
 
           {isNavigating ? (
             <ModuleContentSkeleton />
+          ) : route === "/esp-bank/equipment/factory-machine" ? (
+            <FactoryMachinesView titleOverride={title} />
           ) : (
             <>
               <div className="border-b border-border/60 pb-4">

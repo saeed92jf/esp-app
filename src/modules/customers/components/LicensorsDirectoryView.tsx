@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { customersService } from "../services/customers.service";
 import { IRANIAN_LICENSORS } from "../data/licensors.data";
@@ -310,7 +311,7 @@ export function LicensorsDirectoryView() {
   }, [initialLicensorId, allLicensors]);
 
   const filteredLicensors = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const variants = buildSearchVariants(search);
 
     return allLicensors.filter((licensor) => {
       // Category check
@@ -320,30 +321,30 @@ export function LicensorsDirectoryView() {
         }
       }
 
-      if (!q) return true;
+      if (!variants.normalized) return true;
 
-      const matchName =
-        licensor.nameFa.toLowerCase().includes(q) ||
-        licensor.nameEn.toLowerCase().includes(q) ||
-        licensor.countryFa.toLowerCase().includes(q) ||
-        licensor.countryEn.toLowerCase().includes(q) ||
-        licensor.headquartersFa.toLowerCase().includes(q) ||
-        (licensor.headquartersEn && licensor.headquartersEn.toLowerCase().includes(q)) ||
-        (licensor.addressEn && licensor.addressEn.toLowerCase().includes(q)) ||
-        (licensor.locationEn && licensor.locationEn.toLowerCase().includes(q)) ||
-        (licensor.licenseId && String(licensor.licenseId).includes(q));
+      const haystack = [
+        licensor.nameFa,
+        licensor.nameEn,
+        licensor.countryFa,
+        licensor.countryEn,
+        licensor.headquartersFa,
+        licensor.headquartersEn,
+        licensor.addressEn,
+        licensor.locationEn,
+        licensor.licenseId ? String(licensor.licenseId) : "",
+        ...licensor.keyTechnologies,
+        ...licensor.licensedPlants.flatMap((p) => [
+          p.plantNameFa,
+          p.complexNameFa,
+          p.unitTypeFa,
+          p.holdingNameFa,
+        ]),
+      ]
+        .filter(Boolean)
+        .join(" ");
 
-      const matchTech = licensor.keyTechnologies.some((t) => t.toLowerCase().includes(q));
-
-      const matchPlants = licensor.licensedPlants.some(
-        (p) =>
-          p.plantNameFa.toLowerCase().includes(q) ||
-          p.complexNameFa.toLowerCase().includes(q) ||
-          p.unitTypeFa.toLowerCase().includes(q) ||
-          (p.holdingNameFa && p.holdingNameFa.toLowerCase().includes(q))
-      );
-
-      return matchName || matchTech || matchPlants;
+      return smartMatch(haystack, variants).matched;
     });
   }, [allLicensors, search, selectedCategory]);
 
@@ -540,13 +541,13 @@ export function LicensorsDirectoryView() {
               <div
                 key={licensor.id}
                 onClick={() => handleOpenDetail(licensor)}
-                className="group rounded-2xl border border-border/80 hover:border-primary/50 bg-card p-4 sm:p-5 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
+                className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
               >
                 {/* Top Section: Logo & Core Info */}
                 <div className="space-y-4">
                   {/* 1. Large Crisp Logo Showcase */}
                   <div className="relative group/logo-thumb w-full">
-                    <div className="w-full h-36 sm:h-40 rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
+                    <div className="w-full h-36 sm:h-40 rounded-[12px] bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
                       {hasLogo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

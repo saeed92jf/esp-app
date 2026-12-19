@@ -1,7 +1,7 @@
 // src/modules/customers/components/CreateCustomerView.tsx
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { Buildings as Building2, Factory, ShieldCheck, CloudArrowUp as UploadCloud, SpinnerGap as Loader2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { customersService } from "../services/customers.service";
-import { IRANIAN_HOLDINGS } from "../data/holdings.data";
+import { useSyncedHoldings, toHoldingComboboxOptions } from "../hooks/useSyncedHoldings";
 import { storeCustomPlant, customerToPlantFacility } from "../utils/petro-unifier";
 import { AtlasCreateWizardShell, type WizardStepDef } from "./AtlasCreateWizardShell";
 import type { Customer, CustomerCreateInput } from "../types/customers.types";
@@ -19,6 +19,7 @@ import type { PlantProcessType } from "../types/plants.types";
 interface CreateCustomerViewProps {
   onCustomerCreated: (customer: Customer) => void;
   onCancel: () => void;
+  headerActions?: React.ReactNode;
 }
 
 const STEPS: WizardStepDef[] = [
@@ -41,6 +42,7 @@ const PROCESS_OPTIONS: { id: PlantProcessType; labelFa: string; labelEn: string 
 export function CreateCustomerView({
   onCustomerCreated,
   onCancel,
+  headerActions,
 }: CreateCustomerViewProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
@@ -50,6 +52,12 @@ export function CreateCustomerView({
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const { holdings } = useSyncedHoldings();
+  const holdingOptions = useMemo(
+    () => toHoldingComboboxOptions(holdings, isRtl, true),
+    [holdings, isRtl]
+  );
+
   // Step 1: General & Contact (no pre-filled defaults)
   const [persianTitle, setPersianTitle] = useState("");
   const [companyNameEn, setCompanyNameEn] = useState("");
@@ -57,15 +65,26 @@ export function CreateCustomerView({
   const [industry, setIndustry] = useState("");
   const [city, setCity] = useState("");
   const [tel1, setTel1] = useState("");
+  const [tel2, setTel2] = useState("");
   const [website, setWebsite] = useState("");
   const [officeAddress, setOfficeAddress] = useState("");
+  const [officeAddressEn, setOfficeAddressEn] = useState("");
+  const [plantAddress, setPlantAddress] = useState("");
+  const [plantAddressEn, setPlantAddressEn] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
 
   // Step 2: Technical & Holding (all empty, manual entry)
   const [holdingId, setHoldingId] = useState("");
   const [processType, setProcessType] = useState<string>("");
+  const [plantCode, setPlantCode] = useState("");
+  const [complexNameFa, setComplexNameFa] = useState("");
+  const [owner1Fa, setOwner1Fa] = useState("");
   const [unitTypeFa, setUnitTypeFa] = useState("");
   const [nominalCapacityFa, setNominalCapacityFa] = useState("");
+  const [capacityTonsPerYear, setCapacityTonsPerYear] = useState<number | "">("");
+  const [feedstockFa, setFeedstockFa] = useState("");
+  const [locationZone, setLocationZone] = useState<string>("");
+  const [status, setStatus] = useState<string>("operational");
   const [licensorsText, setLicensorsText] = useState("");
   const [engineeringText, setEngineeringText] = useState("");
   const [productsText, setProductsText] = useState("");
@@ -116,7 +135,10 @@ export function CreateCustomerView({
 
     setIsSubmitting(true);
     try {
-      const selectedHolding = IRANIAN_HOLDINGS.find((h) => h.id === holdingId);
+      const selectedHolding = holdings.find((h) => h.id === holdingId);
+      const resolvedHoldingNameFa =
+        selectedHolding?.nameFa ||
+        (holdingId === "private" ? "بخش خصوصی" : holdingId === "governmental" ? "بخش دولتی" : undefined);
       const hasProcess = Boolean(processType);
 
       const payload: CustomerCreateInput = {
@@ -127,14 +149,25 @@ export function CreateCustomerView({
         city: city.trim() || undefined,
         website: website.trim() || undefined,
         tel_code1: tel1.trim() || undefined,
+        tel_code2: tel2.trim() || undefined,
         office_address_fa: officeAddress.trim() || undefined,
+        office_address_en: officeAddressEn.trim() || undefined,
+        plant_address_fa: plantAddress.trim() || undefined,
+        plant_address_en: plantAddressEn.trim() || undefined,
         logo_url: logoUrl.trim() || undefined,
         is_petrochemical: hasProcess || industry.trim().toLowerCase().includes("petro"),
         process_type: hasProcess ? (processType as PlantProcessType) : undefined,
+        plant_code: plantCode.trim() || undefined,
+        complex_name_fa: complexNameFa.trim() || undefined,
+        owner1_fa: owner1Fa.trim() || undefined,
         unit_type_fa: unitTypeFa.trim() || undefined,
         holding_id: holdingId || undefined,
-        holding_name_fa: selectedHolding?.nameFa || undefined,
+        holding_name_fa: resolvedHoldingNameFa,
         nominal_capacity_fa: nominalCapacityFa.trim() || undefined,
+        capacity_tons_per_year: typeof capacityTonsPerYear === "number" ? capacityTonsPerYear : undefined,
+        feedstock_fa: feedstockFa.trim() || undefined,
+        location_zone: locationZone || undefined,
+        status: status || undefined,
         licensors: splitList(licensorsText),
         engineering_companies: splitList(engineeringText),
         main_products_fa: splitList(productsText),
@@ -176,6 +209,7 @@ export function CreateCustomerView({
       submitLabelFa="ثبت نهایی کلاینت"
       submitLabelEn="Save Client"
       isSubmitting={isSubmitting}
+      headerActions={headerActions}
     >
       {step === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -222,11 +256,20 @@ export function CreateCustomerView({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{isRtl ? "تلفن" : "Phone"}</Label>
+            <Label className="text-xs font-medium">{isRtl ? "تلفن دفتر" : "Office Phone"}</Label>
             <Input
               value={tel1}
               onChange={(e) => setTel1(e.target.value)}
               placeholder="021-..."
+              dir="ltr"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "تلفن کارخانه / فکس" : "Plant Phone / Fax"}</Label>
+            <Input
+              value={tel2}
+              onChange={(e) => setTel2(e.target.value)}
+              placeholder="077-..."
               dir="ltr"
             />
           </div>
@@ -270,11 +313,37 @@ export function CreateCustomerView({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{isRtl ? "نشانی" : "Address"}</Label>
+            <Label className="text-xs font-medium">{isRtl ? "نشانی دفتر (فارسی)" : "Office Address (FA)"}</Label>
             <Input
               value={officeAddress}
               onChange={(e) => setOfficeAddress(e.target.value)}
-              placeholder={isRtl ? "آدرس دفتر یا مجتمع..." : "Address..."}
+              placeholder={isRtl ? "آدرس دفتر مرکزی..." : "Office address (FA)..."}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "نشانی دفتر (انگلیسی)" : "Office Address (EN)"}</Label>
+            <Input
+              value={officeAddressEn}
+              onChange={(e) => setOfficeAddressEn(e.target.value)}
+              placeholder="Office address in English..."
+              dir="ltr"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "نشانی کارخانه / سایت (فارسی)" : "Plant Address (FA)"}</Label>
+            <Input
+              value={plantAddress}
+              onChange={(e) => setPlantAddress(e.target.value)}
+              placeholder={isRtl ? "آدرس مجتمع یا کارخانه..." : "Plant address (FA)..."}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "نشانی کارخانه / سایت (انگلیسی)" : "Plant Address (EN)"}</Label>
+            <Input
+              value={plantAddressEn}
+              onChange={(e) => setPlantAddressEn(e.target.value)}
+              placeholder="Plant address in English..."
+              dir="ltr"
             />
           </div>
         </div>
@@ -283,16 +352,48 @@ export function CreateCustomerView({
       {step === 1 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{isRtl ? "هلدینگ بالادستی" : "Parent Holding"}</Label>
+            <Label className="text-xs font-medium">{isRtl ? "هلدینگ بالادستی / مادر" : "Parent Holding"}</Label>
             <Combobox
               value={holdingId}
-              onChange={setHoldingId}
+              onChange={(val) => {
+                setHoldingId(val);
+                const selected = holdings.find((h) => h.id === val);
+                if (selected && !industry.trim()) {
+                  const text = `${selected.nameEn} ${(selected.tags || []).join(" ")}`.toLowerCase();
+                  if (text.includes("petro") || text.includes("پتروشیمی")) {
+                    setIndustry("Petrochemical");
+                  }
+                }
+              }}
               placeholder={isRtl ? "انتخاب هلدینگ (اختیاری)" : "Select holding (optional)"}
+              searchPlaceholder={isRtl ? "جستجوی هلدینگ..." : "Search holding..."}
               size="md"
-              options={IRANIAN_HOLDINGS.map((h) => ({
-                value: h.id,
-                label: h.nameFa,
-              }))}
+              options={holdingOptions}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "کد پلنت" : "Plant Code"}</Label>
+            <Input
+              value={plantCode}
+              onChange={(e) => setPlantCode(e.target.value.toUpperCase())}
+              placeholder="OLEFIN-10"
+              dir="ltr"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "نام مجتمع" : "Complex Name"}</Label>
+            <Input
+              value={complexNameFa}
+              onChange={(e) => setComplexNameFa(e.target.value)}
+              placeholder={isRtl ? "نام مجتمع صنعتی..." : "Complex name"}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "مالک / بهره‌بردار" : "Owner / Operator"}</Label>
+            <Input
+              value={owner1Fa}
+              onChange={(e) => setOwner1Fa(e.target.value)}
+              placeholder={isRtl ? "نام مالک یا سهامدار اصلی" : "Primary owner"}
             />
           </div>
           <div className="space-y-1.5">
@@ -306,6 +407,51 @@ export function CreateCustomerView({
                 value: p.id,
                 label: isRtl ? p.labelFa : p.labelEn,
               }))}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "منطقه جغرافیایی" : "Location Zone"}</Label>
+            <Combobox
+              value={locationZone}
+              onChange={setLocationZone}
+              placeholder={isRtl ? "انتخاب منطقه (اختیاری)" : "Select zone (optional)"}
+              size="md"
+              options={[
+                { value: "assaluyeh", label: isRtl ? "عسلویه (پارس جنوبی)" : "Assaluyeh" },
+                { value: "mahshahr", label: isRtl ? "ماهشهر (بندر امام)" : "Mahshahr" },
+                { value: "other_provinces", label: isRtl ? "سایر استان‌ها" : "Other Provinces" },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "وضعیت بهره‌برداری" : "Operational Status"}</Label>
+            <Combobox
+              value={status}
+              onChange={setStatus}
+              size="md"
+              options={[
+                { value: "operational", label: isRtl ? "در حال بهره‌برداری" : "Operational" },
+                { value: "expansion", label: isRtl ? "طرح توسعه" : "Expansion" },
+                { value: "under_construction", label: isRtl ? "در حال ساخت" : "Under Construction" },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "ظرفیت عددی (تن/سال)" : "Capacity (Tons/Yr)"}</Label>
+            <Input
+              type="number"
+              value={capacityTonsPerYear}
+              onChange={(e) => setCapacityTonsPerYear(e.target.value ? Number(e.target.value) : "")}
+              placeholder="1320000"
+              dir="ltr"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">{isRtl ? "خوراک اصلی" : "Feedstock"}</Label>
+            <Input
+              value={feedstockFa}
+              onChange={(e) => setFeedstockFa(e.target.value)}
+              placeholder={isRtl ? "گاز طبیعی، اتان، نفتا..." : "Natural gas, Ethane..."}
             />
           </div>
           <div className="space-y-1.5">

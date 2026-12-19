@@ -18,7 +18,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/dashboard/profile',
   '/tasks',
   '/projects',
-  '/customers',
+  '/esp-bank/customer',
   '/esp-bank/customer',
   '/esp-bank/product',
   '/esp-bank/equipment',

@@ -17,7 +17,6 @@ const HIDDEN_PREFIXES = [
   '/profile',
   '/projects',
   '/tasks',
-  '/customers',
   '/assets',
   '/warehouse',
   '/directory',

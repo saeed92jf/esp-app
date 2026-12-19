@@ -11,7 +11,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "فارس",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=فارس",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=65883838195688438",
-    "logoUrl": "/customers/logos/208.png",
+    "logoUrl": "/customers/logos/208.webp",
     "establishedYear": 1389,
     "headquartersFa": "تهران- خیابان کریم‌خان زند، پلاک ۳۸",
     "officeAddressFa": "تهران- خیابان کریم‌خان زند، پلاک ۳۸",
@@ -37,7 +37,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "پلی‌بوتادین"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "olefin-bipc"
+        "plantId": "olefin-bipc",
+        "customerDirectoryId": "12",
+        "logoUrl": "/customers/logos/12.webp",
+        "website": "https://bipc.org.ir/"
       },
       {
         "id": "nouri",
@@ -56,7 +59,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "آروماتیک سنگین"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "aromatic-nouri"
+        "plantId": "aromatic-nouri",
+        "customerDirectoryId": "15",
+        "logoUrl": "/customers/logos/15.webp",
+        "website": "www.nopc.co"
       },
       {
         "id": "bouali",
@@ -74,7 +80,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "برش‌های سنگین"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "aromatic-bouali"
+        "plantId": "aromatic-bouali",
+        "customerDirectoryId": "16",
+        "logoUrl": "/customers/logos/16.webp",
+        "website": "www.bspc.ir"
       },
       {
         "id": "pars",
@@ -91,7 +100,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "پروپان",
           "بوتان"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "64",
+        "logoUrl": "/customers/logos/64.webp",
+        "website": "www.pgpic.ir"
       },
       {
         "id": "shgoya",
@@ -107,7 +119,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اسید ترفتالیک خالص (PTA)"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pet-tondgooyan"
+        "plantId": "pet-tondgooyan",
+        "customerDirectoryId": "80",
+        "logoUrl": "/customers/logos/80.webp",
+        "website": "https://stpc.ir/"
       },
       {
         "id": "arvand",
@@ -125,7 +140,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اتیلن دی‌کلراید"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pvc-arvand"
+        "plantId": "pvc-arvand",
+        "customerDirectoryId": "9",
+        "logoUrl": "/customers/logos/09.webp",
+        "website": "www.arvandpvc.ir"
       },
       {
         "id": "mobin",
@@ -144,7 +162,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "نیتروژن و اکسیژن"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "utility-mobin"
+        "plantId": "utility-mobin",
+        "customerDirectoryId": "58",
+        "logoUrl": "/customers/logos/58.webp",
+        "website": "www.mobinec.ir"
       },
       {
         "id": "fajr",
@@ -163,7 +184,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "گازهای صنعتی"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "utility-fajr"
+        "plantId": "utility-fajr",
+        "customerDirectoryId": "crm_2972",
+        "website": "https://fepco.ir",
+        "logoUrl": "/customers/logos/sub_fajr.svg"
       },
       {
         "id": "gachsaran",
@@ -177,7 +201,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اتیلن (۱ میلیون تن)",
           "برش C3+"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "26",
+        "logoUrl": "/customers/logos/26.webp",
+        "website": "www.gpetroc.ir"
       },
       {
         "id": "karun",
@@ -192,7 +219,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "متیلن دی‌فنیل دی‌ایزوسیانات (MDI)",
           "آنیلین"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "37",
+        "logoUrl": "/customers/logos/37.webp",
+        "website": "https://krnpc.ir/"
       },
       {
         "id": "bidboland",
@@ -208,7 +238,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "بوتان",
           "میعانات گازی C5+"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "151",
+        "logoUrl": "/customers/logos/151.webp",
+        "website": "www.pgbidboland.ir"
       }
     ],
     "tags": [
@@ -229,7 +262,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "تاپیکو",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=تاپیکو",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=25482312678125432",
-    "logoUrl": "/customers/logos/207.png",
+    "logoUrl": "/customers/logos/207.webp",
     "establishedYear": 1381,
     "headquartersFa": "تهران، خیابان پاسداران، ابتدای خیابان اختیاریه جنوبی، نبش خیابان ارم چهارم",
     "officeAddressFa": "تهران، خیابان پاسداران، ابتدای خیابان اختیاریه جنوبی، نبش خیابان ارم چهارم، شرکت سرمایه‌گذاری نفت و گاز و پتروشیمی تأمین (تاپیکو)",
@@ -255,7 +288,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اتانول آمین‌ها"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "olefin-sharak"
+        "plantId": "olefin-sharak",
+        "customerDirectoryId": "73",
+        "logoUrl": "/customers/logos/73.webp",
+        "website": "https://www.arpc.ir/"
       },
       {
         "id": "fanavaran",
@@ -272,7 +308,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "مونواکسید کربن"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "methanol-fanavaran"
+        "plantId": "methanol-fanavaran",
+        "customerDirectoryId": "23",
+        "logoUrl": "/customers/logos/23.webp",
+        "website": "https://www.fnpetro.ir"
       },
       {
         "id": "ghadir",
@@ -288,7 +327,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "وینیل کلراید منومر (VCM)"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pvc-ghadir"
+        "plantId": "pvc-ghadir",
+        "customerDirectoryId": "86",
+        "logoUrl": "/customers/logos/86.webp",
+        "website": "www.gpc.ir"
       },
       {
         "id": "khorasan",
@@ -305,7 +347,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "کریستال ملامین"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "urea-khorasan"
+        "plantId": "urea-khorasan",
+        "customerDirectoryId": "42",
+        "logoUrl": "/customers/logos/42.webp",
+        "website": "https://www.khpc.ir/"
       },
       {
         "id": "abadan",
@@ -322,7 +367,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "سود سوزآور"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pvc-abadan"
+        "plantId": "pvc-abadan",
+        "customerDirectoryId": "1",
+        "logoUrl": "/customers/logos/01.webp",
+        "website": "https://www.abadan-petro.com/"
       },
       {
         "id": "pgr-star",
@@ -339,7 +387,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "گاز مایع LPG"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "refinery-star"
+        "plantId": "refinery-star",
+        "customerDirectoryId": "158",
+        "logoUrl": "/customers/logos/158.webp",
+        "website": "https://www.pgsoc.ir"
       },
       {
         "id": "pasargad-oil",
@@ -355,7 +406,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "قیر عملکردی PG",
           "قیر امولسیون و محلول"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "869",
+        "website": "https://www.pasargadoil.com",
+        "logoUrl": "/customers/logos/sub_pasargad-oil.webp"
       },
       {
         "id": "iranol",
@@ -372,7 +426,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "روانکار صنعتی",
           "اسلاک واکس"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "crm_3630",
+        "website": "https://iranol.ir",
+        "logoUrl": "/customers/logos/sub_iranol.webp"
       }
     ],
     "tags": [
@@ -393,7 +450,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "پارسان",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=پارسان",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=33994783789012456",
-    "logoUrl": "/customers/logos/210.png",
+    "logoUrl": "/customers/logos/210.webp",
     "establishedYear": 1386,
     "headquartersFa": "تهران، خیابان شریعتی، پل رومی ورودی الهیه، مقابل کوچه مبشر، پلاک ۴۱",
     "officeAddressFa": "تهران، خیابان شریعتی، پل رومی ورودی الهیه، مقابل کوچه مبشر، پلاک ۴۱",
@@ -416,7 +473,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "آمونیاک مایع صنعتی"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "urea-pardis"
+        "plantId": "urea-pardis",
+        "customerDirectoryId": "62",
+        "logoUrl": "/customers/logos/62.webp",
+        "website": "https://www.paupc.ir/"
       },
       {
         "id": "zagros",
@@ -431,7 +491,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "متانول گرید AA صنعتی"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "methanol-zagros"
+        "plantId": "methanol-zagros",
+        "customerDirectoryId": "82",
+        "logoUrl": "/customers/logos/82.webp",
+        "website": "https://www.zpcir.com/"
       },
       {
         "id": "shiraz-petro",
@@ -449,7 +512,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "متانول"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "urea-shiraz"
+        "plantId": "urea-shiraz",
+        "customerDirectoryId": "75",
+        "logoUrl": "/customers/logos/75.webp",
+        "website": "https://www.spc.co.ir/"
       },
       {
         "id": "kermanshah-petro",
@@ -465,7 +531,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "آمونیاک"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "urea-kermanshah"
+        "plantId": "urea-kermanshah",
+        "customerDirectoryId": "39",
+        "logoUrl": "/customers/logos/39.webp",
+        "website": "https://www.kpic.ir/"
       },
       {
         "id": "tabriz-petro",
@@ -482,7 +551,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "ABS"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "olefin-tabriz"
+        "plantId": "olefin-tabriz",
+        "customerDirectoryId": "78",
+        "logoUrl": "/customers/logos/78.webp",
+        "website": "www.tpco.ir"
       },
       {
         "id": "tabriz-refinery",
@@ -501,7 +573,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "گوگرد"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "refinery-tabriz"
+        "plantId": "refinery-tabriz",
+        "customerDirectoryId": "135",
+        "logoUrl": "/customers/logos/135.webp",
+        "website": "https://www.tbzrefinery.co.ir/"
       },
       {
         "id": "shiraz-refinery",
@@ -518,7 +593,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "قیر پالایشگاهی",
           "حلال‌های صنعتی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "134",
+        "logoUrl": "/customers/logos/134.webp",
+        "website": "https://sorc.ir/"
       }
     ],
     "tags": [
@@ -538,7 +616,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameEn": "Bakhtar Group Co.",
     "companyAbbrv": "BGPC",
     "tseSymbol": "باختر",
-    "logoUrl": "/customers/logos/209.png",
+    "logoUrl": "/customers/logos/209.webp",
     "establishedYear": 1383,
     "headquartersFa": "تهران - بزرگراه اشرفی اصفهانی - چهار راه پونک - بلوار فلاح زاده پلاک 40 طبقه 5",
     "officeAddressFa": "تهران - بزرگراه اشرفی اصفهانی - چهار راه پونک - بلوار فلاح زاده پلاک 40 طبقه 5 ، کدپستی 1469643841",
@@ -560,7 +638,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اتیلن پلیمری گرید خلوص بالا"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "olefin-kavian"
+        "plantId": "olefin-kavian",
+        "customerDirectoryId": "38",
+        "logoUrl": "/customers/logos/38.webp",
+        "website": "www.petrokavian.com"
       },
       {
         "id": "lorestan",
@@ -576,7 +657,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "پروپیلن و ۱-بوتن"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pe-lorestan"
+        "plantId": "pe-lorestan",
+        "customerDirectoryId": "48",
+        "logoUrl": "/customers/logos/48.webp",
+        "website": "www.lpc.co.ir"
       },
       {
         "id": "mahabad",
@@ -592,7 +676,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "بوتن-۱"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pe-mahabad"
+        "plantId": "pe-mahabad",
+        "customerDirectoryId": "49",
+        "logoUrl": "/customers/logos/49.webp",
+        "website": "www.mapc.ir"
       },
       {
         "id": "kordestan",
@@ -606,7 +693,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "LDPE گرید فیلم سنگین و سبک"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pe-kordestan"
+        "plantId": "pe-kordestan",
+        "customerDirectoryId": "119",
+        "logoUrl": "/customers/logos/119.webp"
       },
       {
         "id": "polymer-kermanshah",
@@ -620,7 +709,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "HDPE پایپ و تزریقی"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pe-kermanshah"
+        "plantId": "pe-kermanshah",
+        "customerDirectoryId": "40",
+        "logoUrl": "/customers/logos/40.webp",
+        "website": "www.krpc.ir"
       },
       {
         "id": "miandoab",
@@ -634,7 +726,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "HDPE گرید بادی و لوله"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pe-miandoab"
+        "plantId": "pe-miandoab",
+        "customerDirectoryId": "56",
+        "logoUrl": "/customers/logos/56.webp"
       }
     ],
     "tags": [
@@ -654,12 +748,12 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "وصبا",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=وصبا",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=56983212879541235",
-    "logoUrl": "/customers/logos/saba.png",
+    "logoUrl": "/customers/logos/saba.webp",
     "establishedYear": 1367,
-    "headquartersFa": "تهران، میدان ونک، خیابان گاندی جنوبی، پلاک ۷۲",
-    "officeAddressFa": "تهران، میدان ونک، خیابان گاندی جنوبی، پلاک ۷۲",
-    "officePhone": "+98-21-88775533",
-    "website": "https://saba-energy.ir",
+    "headquartersFa": "تهران، طرشت، تقاطع بلوار صالحی و بلوار اکبری، برج فناوری شریف، واحد ۳۰۱",
+    "officeAddressFa": "تهران، طرشت، تقاطع بلوار صالحی و بلوار اکبری، برج فناوری شریف، واحد ۳۰۱",
+    "officePhone": "+98-21-91071092",
+    "website": "https://www.sabaenergy.ir",
     "descriptionFa": "هلدینگ صبا انرژی بازوی تخصصی سرمایه‌گذاری صندوق بازنشستگی کشوری در حوزه انرژی، پتروشیمی، پالایش و فولاد است و مالکیت سهام عمده پتروشیمی جم و فولاد اکسین را داراست.",
     "descriptionEn": "Saba Energy is the specialized energy and industrial holding of the Civil Servants Pension Fund, with strategic controlling assets in Jam Petrochemical, JPPC, and heavy industry.",
     "subsidiaries": [
@@ -681,7 +775,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "۱-بوتن"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "olefin-jam"
+        "plantId": "olefin-jam",
+        "customerDirectoryId": "34",
+        "logoUrl": "/customers/logos/34.webp",
+        "website": "https://www.jpcomplex.ir/"
       },
       {
         "id": "jppc",
@@ -698,7 +795,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "کوپلیمر رندوم"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "pp-jppc"
+        "plantId": "pp-jppc",
+        "customerDirectoryId": "sub_jppc",
+        "website": "https://www.jppc.ir",
+        "logoUrl": "/customers/logos/sub_jppc.webp"
       },
       {
         "id": "mis-petro",
@@ -713,7 +813,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "آمونیاک بدون آب"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "urea-mis"
+        "plantId": "urea-mis",
+        "customerDirectoryId": "53",
+        "logoUrl": "/customers/logos/53.webp",
+        "website": "www.misipcc.com"
       },
       {
         "id": "oxin-steel",
@@ -727,7 +830,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "ورق‌های آلیاژی API",
           "ورق‌های مخازن تحت فشار"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "1766",
+        "logoUrl": "/customers/logos/1766.webp",
+        "website": "www.oxinsteel.ir"
       }
     ],
     "tags": [
@@ -736,7 +842,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
       "جم",
       "پلی‌پروپیلن",
       "بورس"
-    ]
+    ],
+    "postalCode": "1459965136"
   },
   {
     "id": "mapna",
@@ -746,7 +853,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "رمپنا",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=رمپنا",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=65883838195688499",
-    "logoUrl": "/customers/logos/mapna.png",
+    "logoUrl": "/customers/logos/mapna.webp",
     "establishedYear": 1372,
     "headquartersFa": "تهران، بلوار میرداماد، پلاک ۲۳۱",
     "officeAddressFa": "تهران، بلوار میرداماد، پلاک ۲۳۱",
@@ -768,7 +875,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "توربین بخار نیروگاهی",
           "کمپرسورهای سانتریفیوژ نفت و گاز"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_tuga"
       },
       {
         "id": "mapna-oil-gas",
@@ -783,7 +891,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "توسعه میادین گازی",
           "واحدهای یوتیلیتی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_mapna-oil-gas",
+        "website": "https://ogdc.mapnagroup.com",
+        "logoUrl": "/customers/logos/sub_mapna-oil-gas.webp"
       },
       {
         "id": "mapna-boiler",
@@ -797,7 +908,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "بویلر بازیاب حرارتی HRSG",
           "بویلر فایرتیوب و واترتیوب فرآیندی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "352",
+        "logoUrl": "/customers/logos/352_hq.webp",
+        "website": "https://mapnabe.com/"
       }
     ],
     "tags": [
@@ -815,23 +929,212 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameFa": "شرکت سرمایه‌گذاری اهداف",
     "nameEn": "Ahdaf Investment Co.",
     "companyAbbrv": "AHDAF",
-    "logoUrl": "/customers/logos/211.png",
-    "establishedYear": 1386,
-    "headquartersFa": "تهران- میدان ونک- خیابان ملاصدرا- خیابان شیراز شمالی- خیابان دانشور شرقی – پلاک 51",
-    "officeAddressFa": "تهران- میدان ونک- خیابان ملاصدرا- خیابان شیراز شمالی- خیابان دانشور شرقی – پلاک 51",
-    "officePhone": "+98-21-88614324",
-    "website": "https://www.ahdafinco.com",
+    "logoUrl": "/customers/logos/211.webp",
+    "establishedYear": 1379,
+    "headquartersFa": "تهران، میدان ونک، خیابان ملاصدرا، خیابان شهید شیرازی شمالی، خیابان دانشور شرقی، پلاک ۵۱",
+    "officeAddressFa": "تهران، میدان ونک، خیابان ملاصدرا، خیابان شهید شیرازی شمالی، خیابان دانشور شرقی، پلاک ۵۱",
+    "officePhone": "+98-21-88614324-5",
+    "website": "https://ahdafco.ir",
     "descriptionFa": "شرکت سرمایه‌گذاری اهداف بازوی اقتصادی و سرمایه‌گذاری صندوق‌های بازنشستگی، پس‌انداز و رفاه کارکنان صنعت نفت در پروژه‌های بالادستی، پتروپالایشگاهی و روانکارهای کشور است.",
     "descriptionEn": "Ahdaf Investment Co. operates as the primary strategic investment vehicle of the Oil Personnel Pension Fund, backing key petrochemical, refining, and EPC infrastructure.",
     "subsidiaries": [
       {
+        "id": "ahdaf-sub-26",
+        "nameFa": "پتروشیمی تابان فردا",
+        "nameEn": "Taban Farda Petrochemical Co.",
+        "industry": "پتروشیمی",
+        "logoUrl": "/customers/logos/ahdaf_sub_26.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-26"
+      },
+      {
+        "id": "ahdaf-sub-25",
+        "nameFa": "شرکت پتروشیمی آلای مهستان",
+        "nameEn": "Alay Mahestan Petrochemical Co.",
+        "industry": "پتروشیمی",
+        "logoUrl": "/customers/logos/ahdaf_sub_25.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "2",
+        "website": "www.ampc-co.com"
+      },
+      {
+        "id": "ahdaf-sub-24",
+        "nameFa": "صنایع روغن‌سازی اهداف",
+        "nameEn": "Ahdaf Oil Refining Industries",
+        "industry": "روانکار و روغن صنعتی",
+        "logoUrl": "/customers/logos/ahdaf_sub_24.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-24"
+      },
+      {
+        "id": "ahdaf-sub-23",
+        "nameFa": "توسعه خدمات شایستگان اهداف",
+        "nameEn": "Shayestegan Ahdaf Services Dev.",
+        "industry": "خدمات فنی و بازرگانی",
+        "logoUrl": "/customers/logos/ahdaf_sub_23.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-23"
+      },
+      {
+        "id": "ahdaf-sub-22",
+        "nameFa": "شرکت نگین مهستان کنگان",
+        "nameEn": "Negin Mahestan Kangan Co.",
+        "industry": "پتروشیمی و انرژی",
+        "logoUrl": "/customers/logos/ahdaf_sub_22.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "60"
+      },
+      {
+        "id": "ahdaf-sub-21",
+        "nameFa": "شرکت سروش مهستان عسلویه",
+        "nameEn": "Soroush Mahestan Assaluyeh Co.",
+        "industry": "پتروشیمی و انرژی",
+        "logoUrl": "/customers/logos/ahdaf_sub_21.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "crm_2837"
+      },
+      {
+        "id": "ahdaf-sub-20",
+        "nameFa": "شرکت توسعه خدمات شایستگان آینده",
+        "nameEn": "Shayestegan Ayandeh Services Dev.",
+        "industry": "خدمات تخصصی",
+        "logoUrl": "/customers/logos/ahdaf_sub_20.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-20"
+      },
+      {
+        "id": "ahdaf-sub-19",
+        "nameFa": "شرکت تجارت بین الملل اهداف",
+        "nameEn": "Ahdaf International Trading Co.",
+        "industry": "بازرگانی بین‌الملل",
+        "logoUrl": "/customers/logos/ahdaf_sub_19.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-19"
+      },
+      {
+        "id": "ahdaf-sub-18",
+        "nameFa": "شرکت توسعه صنعتی و معدنی کانی نوید پارس",
+        "nameEn": "Kani Navid Pars Mining & Industrial Dev.",
+        "industry": "صنعت و معدن",
+        "logoUrl": "/customers/logos/ahdaf_sub_18.svg",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-18"
+      },
+      {
+        "id": "ahdaf-sub-14",
+        "nameFa": "شرکت توسعه صنایع انرژی اهداف",
+        "nameEn": "Ahdaf Energy Industries Dev.",
+        "industry": "انرژی و نیروگاه",
+        "logoUrl": "/customers/logos/ahdaf_sub_14.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-14"
+      },
+      {
+        "id": "kangan-petro",
+        "nameFa": "پتروپالایش کنگان",
+        "nameEn": "Kangan Petrorefining Co.",
+        "industry": "جداسازی اتان و الفین اتان کراکر (الفین ۱۴)",
+        "logoUrl": "/customers/logos/ahdaf_sub_13.webp",
+        "isCustomerOfEsp": true,
+        "plantLocation": "کنگان، بوشهر",
+        "products": [
+          "اتان بازیافتی",
+          "اتیلن پلیمری",
+          "پروپان و بوتان"
+        ],
+        "plantId": "olefin-kangan",
+        "customerDirectoryId": "sub_kangan-petro"
+      },
+      {
+        "id": "ahdaf-sub-12",
+        "nameFa": "مهندسی و ساخت تأسیسات دریایی ایران",
+        "nameEn": "Iranian Offshore Engineering & Construction (IOEC)",
+        "industry": "سکوهای دریایی و خطوط لوله",
+        "logoUrl": "/customers/logos/ahdaf_sub_12.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-12",
+        "website": "https://www.ioec.com"
+      },
+      {
+        "id": "ahdaf-sub-11",
+        "nameFa": "توربو کمپرسور نفت",
+        "nameEn": "Oil Turbo Compressor Co. (OTC)",
+        "industry": "توربین و کمپرسور صنعتی",
+        "logoUrl": "/customers/logos/ahdaf_sub_11.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "377",
+        "website": "otcc.ir/"
+      },
+      {
+        "id": "ahdaf-sub-10",
+        "nameFa": "پالایش نفت جی",
+        "nameEn": "Jey Oil Refining Co.",
+        "industry": "قیر و فرآورده‌های نفتی",
+        "logoUrl": "/customers/logos/ahdaf_sub_10.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "172",
+        "website": "https://www.jeyoil.com/"
+      },
+      {
+        "id": "ahdaf-sub-9",
+        "nameFa": "پتروشیمی نخل آسماری",
+        "nameEn": "Nakhl Asmari Petrochemical Co.",
+        "industry": "پتروشیمی",
+        "logoUrl": "/customers/logos/ahdaf_sub_9.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "72",
+        "website": "www.napc.ir"
+      },
+      {
+        "id": "ahdaf-sub-8",
+        "nameFa": "گروه توسعه مالی مهرآیندگان",
+        "nameEn": "Mehr Ayandegan Financial Group",
+        "industry": "سرمایه‌گذاری و مالی",
+        "logoUrl": "/customers/logos/ahdaf_sub_8.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-8"
+      },
+      {
+        "id": "ahdaf-sub-7",
+        "nameFa": "فراسکو عسلویه",
+        "nameEn": "Farasco Assaluyeh Co.",
+        "industry": "لجستیک و خدمات بندری",
+        "logoUrl": "/customers/logos/ahdaf_sub_7.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_ahdaf-sub-7"
+      },
+      {
+        "id": "oiec-corp",
+        "nameFa": "مهندسی و ساختمان صنایع نفت",
+        "nameEn": "Oil Industries Engineering & Construction (OIEC)",
+        "industry": "پیمانکاری عمومی EPC مگاپروژه‌های نفت و گاز",
+        "logoUrl": "/customers/logos/ahdaf_sub_6.webp",
+        "isCustomerOfEsp": true,
+        "plantLocation": "تهران و مناطق عملیاتی جنوب",
+        "products": [
+          "طراحی و احداث پالایشگاه‌های گاز",
+          "توسعه میادین نفتی"
+        ],
+        "customerDirectoryId": "461",
+        "website": "www.oiecgroup.com"
+      },
+      {
+        "id": "ahdaf-sub-5",
+        "nameFa": "سرمایه گذاری صنعت نفت",
+        "nameEn": "Oil Industry Investment Co. (OIIC)",
+        "industry": "سرمایه‌گذاری انرژی",
+        "logoUrl": "/customers/logos/ahdaf_sub_5.webp",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "438",
+        "website": "https://www.ripi.ir/"
+      },
+      {
         "id": "sepahan-oil",
         "nameFa": "نفت سپاهان",
         "nameEn": "Sepahan Oil Co.",
-        "companyAbbrv": "SOC",
-        "tseSymbol": "شسپا",
         "industry": "روانکارها و روغن موتور",
-        "role": "بزرگترین تولیدکننده روغن پایه خاورمیانه",
+        "logoUrl": "/customers/logos/ahdaf_sub_2.webp",
+        "isCustomerOfEsp": true,
         "plantLocation": "اصفهان، مجاورت پالایشگاه اصفهان",
         "products": [
           "روغن پایه SN",
@@ -839,51 +1142,18 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اکستراکت",
           "پارافین و واکس"
         ],
-        "isCustomerOfEsp": true
+        "customerDirectoryId": "749",
+        "website": "https://sepahanoil.com/"
       },
       {
-        "id": "kangan-petro",
-        "nameFa": "پتروپالایش کنگان",
-        "nameEn": "Kangan Petrorefining Co.",
-        "companyAbbrv": "KPRC",
-        "industry": "جداسازی اتان و الفین اتان کراکر (الفین ۱۴)",
-        "role": "تامین‌کننده الفین و خوراک فازهای جنوبی",
-        "plantLocation": "کنگان، بوشهر",
-        "products": [
-          "اتان بازیافتی",
-          "اتیلن پلیمری",
-          "پروپان و بوتان"
-        ],
+        "id": "ahdaf-sub-1",
+        "nameFa": "صنایع تجهیزات نفت",
+        "nameEn": "Oil Equipment Industries Co.",
+        "industry": "تجهیزات نفت و گاز",
+        "logoUrl": "/customers/logos/ahdaf_sub_1.webp",
         "isCustomerOfEsp": true,
-        "plantId": "olefin-kangan"
-      },
-      {
-        "id": "oiec-corp",
-        "nameFa": "شرکت مهندسی و ساختمان صنایع نفت (اویک)",
-        "nameEn": "Oil Industries Engineering & Construction (OIEC)",
-        "companyAbbrv": "OIEC",
-        "industry": "پیمانکاری عمومی EPC مگاپروژه‌های نفت و گاز",
-        "role": "پیمانکار عمومی توسعه مگاپروژه‌های پارس جنوبی",
-        "plantLocation": "تهران و مناطق عملیاتی جنوب",
-        "products": [
-          "طراحی و احداث پالایشگاه‌های گاز",
-          "توسعه میادین نفتی"
-        ],
-        "isCustomerOfEsp": true
-      },
-      {
-        "id": "soroush-mehran-petro",
-        "nameFa": "صنایع پتروشیمی سروش مههران",
-        "nameEn": "Soroush Mehran Petrochemical",
-        "companyAbbrv": "SMPC",
-        "industry": "توسعه صنایع پایین‌دستی پتروشیمی",
-        "role": "تولید رزین‌ها و مواد شیمیایی تکمیلی",
-        "plantLocation": "ماهشهر و عسلویه",
-        "products": [
-          "رزین‌های مهندسی",
-          "کاتالیست‌های مصرفی"
-        ],
-        "isCustomerOfEsp": true
+        "customerDirectoryId": "1158",
+        "website": "https://www.peic.co"
       }
     ],
     "tags": [
@@ -893,7 +1163,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
       "اویک",
       "کنگان",
       "سرمایه‌گذاری"
-    ]
+    ],
+    "postalCode": "1991815161",
+    "nationalIdNumber": "10103808813",
+    "registrationNumber": "263475"
   },
   {
     "id": "shasta",
@@ -904,7 +1177,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "شستا",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=شستا",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=45678912345678901",
-    "logoUrl": "/customers/logos/960.png",
+    "logoUrl": "/customers/logos/960.webp",
     "establishedYear": 1365,
     "headquartersFa": "تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۲۴۸۴",
     "officeAddressFa": "تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۲۴۸۴",
@@ -922,7 +1195,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "نفت، گاز، پتروشیمی و پالایشگاه",
         "role": "هلدینگ ارشد انرژی شستا",
         "plantLocation": "سراسر کشور",
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_tappico-ssic",
+        "website": "https://www.tappico.com",
+        "logoUrl": "/customers/logos/207.webp"
       },
       {
         "id": "tipico-ssic",
@@ -932,7 +1208,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "تیپیکو",
         "industry": "داروسازی و مواد اولیه دارویی",
         "role": "بزرگترین هلدینگ دارویی کشور",
-        "plantLocation": "تهران، البرز، تبریز و اصفهان"
+        "plantLocation": "تهران، البرز، تبریز و اصفهان",
+        "customerDirectoryId": "sub_tipico-ssic"
       },
       {
         "id": "tasico-ssic",
@@ -942,7 +1219,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "تاصیکو",
         "industry": "معادن، طلا، فولاد و فلزات اساسی",
         "role": "هلدینگ معدنی شستا",
-        "plantLocation": "معادن و صنایع معدنی کشور"
+        "plantLocation": "معادن و صنایع معدنی کشور",
+        "customerDirectoryId": "sub_tasico-ssic",
+        "website": "https://tavanavar.com/fa",
+        "logoUrl": "/customers/logos/sub_tasico-ssic.webp"
       },
       {
         "id": "sita-ssic",
@@ -952,7 +1232,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "سیتا",
         "industry": "سیمان، کلینکر و مصالح ساختمانی",
         "role": "بزرگترین تولیدکننده سیمان کشور",
-        "plantLocation": "کارخانجات سیمان سراسر ایران"
+        "plantLocation": "کارخانجات سیمان سراسر ایران",
+        "customerDirectoryId": "sub_sita-ssic",
+        "website": "https://sitaco.ir"
       },
       {
         "id": "saba-tamin-ssic",
@@ -962,7 +1244,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "tseSymbol": "صبا",
         "industry": "بانکداری، بیمه، تامین سرمایه و کارگزاری",
         "role": "بازوی مالی و خدمات بازار سرمایه شستا",
-        "plantLocation": "تهران"
+        "plantLocation": "تهران",
+        "customerDirectoryId": "sub_saba-tamin-ssic",
+        "website": "https://sabatamin.ir"
       }
     ],
     "tags": [
@@ -982,7 +1266,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "tseSymbol": "شِران",
     "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=شیران",
     "tsetmcUrl": "http://tsetmc.com/Loader.aspx?ParTree=151311&i=56891234567890123",
-    "logoUrl": "/customers/logos/959.png",
+    "logoUrl": "/customers/logos/959.webp",
     "establishedYear": 1363,
     "headquartersFa": "تهران، میدان آرژانتین، خیابان شهید احمد قصیر (بخارست)، خیابان دوازدهم، پلاک ۱۲",
     "officeAddressFa": "تهران، میدان آرژانتین، خیابان شهید احمد قصیر (بخارست)، خیابان دوازدهم، پلاک ۱۲",
@@ -1004,7 +1288,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "نرمال پارافین",
           "آلکیلات سنگین (HAB)"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "170",
+        "logoUrl": "/customers/logos/170.webp",
+        "website": "www.ecicig.ir/"
       },
       {
         "id": "shiran-bushehr-terminal",
@@ -1017,7 +1304,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "صادرات دریایی LAB و مشتقات هیدروکربوری"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_shiran-bushehr-terminal"
       }
     ],
     "tags": [
@@ -1034,16 +1322,16 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameFa": "شرکت هلدینگ انرژی سپهر",
     "nameEn": "Sepehr Energy Co.",
     "companyAbbrv": "SEC",
-    "logoUrl": "/customers/logos/987.png",
+    "logoUrl": "/customers/logos/987.webp",
     "establishedYear": 1389,
     "headquartersFa": "سعادت آباد،خیابان دوم شهید عبقری،خیابان دوم شمالی،پلاک ۱۵",
     "officeAddressFa": "سعادت آباد،خیابان دوم شهید عبقری،خیابان دوم شمالی،پلاک ۱۵",
-    "officePhone": "+98-21-72871000",
-    "postalCode": "1998665855",
+    "officePhone": "+98-21-72871000 / +98-21-22082902",
+    "postalCode": "1998665847",
     "nationalIdNumber": "10320227890",
     "registrationNumber": "373450",
     "economicCode": "411369456593",
-    "website": "https://sepehroil.com",
+    "website": "https://www.sepehrenergy.com",
     "descriptionFa": "شرکت هلدینگ انرژی سپهر وابسته به گروه مالی سپهر صادرات (بانک صادرات ایران) مجری مگاپروژه‌های متانول و پتروشیمی از جمله پتروشیمی سبلان، دنا و سیراف انرژی در عسلویه است.",
     "descriptionEn": "Sepehr Energy Holding, backed by Bank Saderat's Sepehr Financial Group, executes mega-scale petrochemical and methanol developments including Sabalan, Dena, and Siraf Energy complexes in Assaluyeh.",
     "subsidiaries": [
@@ -1059,7 +1347,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "متانول گرید AA (۱.۶۵ میلیون تن)"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "methanol-sabalan"
+        "plantId": "methanol-sabalan",
+        "customerDirectoryId": "69",
+        "logoUrl": "/customers/logos/69_hq.webp",
+        "website": "www.sabalanpico.com"
       },
       {
         "id": "dena-petro",
@@ -1072,7 +1363,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "متانول گرید AA"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "20",
+        "logoUrl": "/customers/logos/20.webp",
+        "website": "http://denapico.com/"
       },
       {
         "id": "siraf-energy",
@@ -1085,7 +1379,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "متانول گرید صادراتی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "76",
+        "logoUrl": "/customers/logos/76.webp",
+        "website": "http://sirafco.com/"
       },
       {
         "id": "lavan-petro",
@@ -1098,7 +1395,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "products": [
           "اوره و آمونیاک"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "854"
       }
     ],
     "tags": [
@@ -1117,7 +1415,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameEn": "GÜBRETAŞ (Gübre Fabrikaları T.A.Ş.)",
     "companyAbbrv": "GUBRETAS",
     "tseSymbol": "GUBRF",
-    "logoUrl": "/customers/logos/212.png",
+    "logoUrl": "/customers/logos/212.webp",
     "headquartersFa": "استانبول، ترکیه / مجتمع پتروشیمی رازی ماهشهر",
     "website": "https://www.gubretas.com.tr",
     "descriptionFa": "شرکت گوبرتاش ترکیه بزرگ‌ترین تولیدکننده کود شیمیایی در ترکیه و مالک سهام مدیریتی پتروشیمی رازی ماهشهر است.",
@@ -1141,7 +1439,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "گوگرد گرانول"
         ],
         "isCustomerOfEsp": true,
-        "plantId": "fertilizer-razi"
+        "plantId": "fertilizer-razi",
+        "customerDirectoryId": "67",
+        "logoUrl": "/customers/logos/67.webp",
+        "website": "http://www.razip.com/"
       },
       {
         "id": "gubretas-logistics",
@@ -1155,7 +1456,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "انبارش گوگرد",
           "بارگیری کشتی‌های مخزن‌دار آمونیاک"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "sub_gubretas-logistics"
       }
     ],
     "tags": [
@@ -1172,11 +1474,11 @@ export const IRANIAN_HOLDINGS: Holding[] = [
     "nameFa": "شرکت پترو تکنا",
     "nameEn": "Petro Techna Co.",
     "companyAbbrv": "PTC",
-    "logoUrl": "/customers/logos/787.png",
+    "logoUrl": "/customers/logos/787.svg",
+    "website": "https://petro-techna.com",
     "postalCode": "1937743911",
     "nationalIdNumber": "10861205693",
     "registrationNumber": "2814",
-    "economicCode": "0",
     "descriptionFa": "شرکت پترو تکنا در زمینه مهندسی، مشاوره، تدارکات و احداث تجهیزات فرآیندی سطح‌الارضی نفت و گاز و تفکیک‌کننده‌ها فعالیت می‌نماید.",
     "descriptionEn": "Petro Techna provides specialized engineering, procurement, and process package solutions for surface oil, gas, and separation systems.",
     "subsidiaries": [
@@ -1193,7 +1495,10 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "سیستم‌های فیلتراسیون",
           "اسکیدهای تزریق مواد شیمیایی"
         ],
-        "isCustomerOfEsp": true
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "787",
+        "logoUrl": "/customers/logos/787.svg",
+        "website": "https://petro-techna.com"
       }
     ],
     "tags": [

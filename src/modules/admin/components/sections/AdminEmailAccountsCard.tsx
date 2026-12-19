@@ -53,6 +53,8 @@ interface EmailAccount {
   smtp_use_ssl: boolean;
   smtp_username: string;
   has_smtp_password: boolean;
+  smtp_password_encrypted?: boolean;
+  smtp_password_key_version?: number | null;
   from_name: string;
   incoming_protocol: IncomingProtocol;
   imap_host: string;
@@ -60,6 +62,8 @@ interface EmailAccount {
   imap_use_ssl: boolean;
   imap_username: string;
   has_imap_password: boolean;
+  imap_password_encrypted?: boolean;
+  imap_password_key_version?: number | null;
   imap_folder: string;
   notes: string;
   last_test_at: string | null;
@@ -778,25 +782,49 @@ export function AdminEmailAccountsCard() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">
-                        {isRtl ? "رمز عبور SMTP" : "SMTP Password"}
-                      </label>
-                      <Input
-                        dir="ltr"
-                        type="password"
-                        autoComplete="new-password"
-                        value={form.smtp_password}
-                        onChange={(e) => setForm((f) => ({ ...f, smtp_password: e.target.value }))}
-                        placeholder={
-                          editing?.has_smtp_password
-                            ? isRtl
-                              ? "•••••••• (بدون تغییر)"
-                              : "•••••••• (saved)"
-                            : isRtl
-                              ? "رمز عبور را وارد کنید"
-                              : "Enter password"
-                        }
-                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-medium text-foreground">
+                          {isRtl ? "رمز عبور SMTP" : "SMTP Password"}
+                        </label>
+                        {editing?.has_smtp_password && (
+                          <Badge
+                            variant="outline"
+                            className="h-5 px-1.5 text-[10px] font-semibold gap-1 border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-full shrink-0"
+                          >
+                            <CheckCircle className="size-3" weight="fill" />
+                            <span>
+                              {isRtl ? "ذخیره شده" : "Saved"}
+                              {editing.smtp_password_key_version ? ` (v${editing.smtp_password_key_version})` : ""}
+                            </span>
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Input
+                          dir="ltr"
+                          type="password"
+                          autoComplete="new-password"
+                          value={form.smtp_password}
+                          onChange={(e) => setForm((f) => ({ ...f, smtp_password: e.target.value }))}
+                          className={editing?.has_smtp_password ? "pe-9" : undefined}
+                          placeholder={
+                            editing?.has_smtp_password
+                              ? isRtl
+                                ? "•••••••• (برای تغییر، رمز جدید وارد کنید)"
+                                : "•••••••• (enter new password to replace)"
+                              : isRtl
+                                ? "رمز عبور را وارد کنید"
+                                : "Enter password"
+                          }
+                        />
+                        {editing?.has_smtp_password && (
+                          <CheckCircle
+                            weight="fill"
+                            className="size-4 text-emerald-600 dark:text-emerald-400 pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2"
+                            aria-label={isRtl ? "رمز ذخیره شده است" : "Password saved"}
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-6">
@@ -897,25 +925,49 @@ export function AdminEmailAccountsCard() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground">
-                        {isRtl ? "رمز عبور" : "Password"}
-                      </label>
-                      <Input
-                        dir="ltr"
-                        type="password"
-                        autoComplete="new-password"
-                        value={form.imap_password}
-                        onChange={(e) => setForm((f) => ({ ...f, imap_password: e.target.value }))}
-                        placeholder={
-                          editing?.has_imap_password
-                            ? isRtl
-                              ? "•••••••• (بدون تغییر)"
-                              : "•••••••• (saved)"
-                            : isRtl
-                              ? "رمز عبور را وارد کنید"
-                              : "Enter password"
-                        }
-                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-medium text-foreground">
+                          {isRtl ? "رمز عبور" : "Password"}
+                        </label>
+                        {editing?.has_imap_password && (
+                          <Badge
+                            variant="outline"
+                            className="h-5 px-1.5 text-[10px] font-semibold gap-1 border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-full shrink-0"
+                          >
+                            <CheckCircle className="size-3" weight="fill" />
+                            <span>
+                              {isRtl ? "ذخیره شده" : "Saved"}
+                              {editing.imap_password_key_version ? ` (v${editing.imap_password_key_version})` : ""}
+                            </span>
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Input
+                          dir="ltr"
+                          type="password"
+                          autoComplete="new-password"
+                          value={form.imap_password}
+                          onChange={(e) => setForm((f) => ({ ...f, imap_password: e.target.value }))}
+                          className={editing?.has_imap_password ? "pe-9" : undefined}
+                          placeholder={
+                            editing?.has_imap_password
+                              ? isRtl
+                                ? "•••••••• (برای تغییر، رمز جدید وارد کنید)"
+                                : "•••••••• (enter new password to replace)"
+                              : isRtl
+                                ? "رمز عبور را وارد کنید"
+                                : "Enter password"
+                          }
+                        />
+                        {editing?.has_imap_password && (
+                          <CheckCircle
+                            weight="fill"
+                            className="size-4 text-emerald-600 dark:text-emerald-400 pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2"
+                            aria-label={isRtl ? "رمز ذخیره شده است" : "Password saved"}
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                   <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">

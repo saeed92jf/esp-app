@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
+import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { toast } from "sonner";
 import { getAllUnifiedPlants } from "../utils/petro-unifier";
 import { formatLocaleNumber } from "@/lib/format-number";
@@ -128,23 +129,25 @@ export function PlantsDirectoryView() {
         return false;
       }
 
-      // Search query
+      // Search query (smart bilingual, keyboard fix, typo tolerance)
       if (search.trim()) {
-        const q = search.trim().toLowerCase();
-        const matchName =
-          plant.nameFa.toLowerCase().includes(q) ||
-          plant.nameEn.toLowerCase().includes(q) ||
-          plant.complexNameFa.toLowerCase().includes(q) ||
-          plant.code.toLowerCase().includes(q) ||
-          plant.cityFa.toLowerCase().includes(q) ||
-          plant.provinceFa.toLowerCase().includes(q) ||
-          plant.feedstockFa.toLowerCase().includes(q) ||
-          (plant.holdingNameFa && plant.holdingNameFa.toLowerCase().includes(q));
+        const variants = buildSearchVariants(search);
+        const haystack = [
+          plant.nameFa,
+          plant.nameEn,
+          plant.complexNameFa,
+          plant.code,
+          plant.cityFa,
+          plant.provinceFa,
+          plant.feedstockFa,
+          plant.holdingNameFa,
+          ...(plant.licensors || []),
+          ...(plant.mainProductsFa || []),
+        ]
+          .filter(Boolean)
+          .join(" ");
 
-        const matchLicensor = plant.licensors?.some((l) => l.toLowerCase().includes(q));
-        const matchProducts = plant.mainProductsFa?.some((p) => p.toLowerCase().includes(q));
-
-        return matchName || matchLicensor || matchProducts;
+        return smartMatch(haystack, variants).matched;
       }
 
       return true;
@@ -478,13 +481,13 @@ export function PlantsDirectoryView() {
               <div
                 key={plant.id}
                 onClick={() => handleOpenDetail(plant)}
-                className="group rounded-2xl border border-border/80 hover:border-primary/50 bg-card p-4 sm:p-5 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
+                className="group rounded-[24px] border border-border/80 hover:border-primary/50 bg-card p-3 flex flex-col justify-between transition-all duration-150 shadow-xs hover:shadow-md cursor-pointer text-start relative overflow-hidden"
               >
                 {/* Top Section: Logo & Core Specs */}
                 <div className="space-y-4">
                   {/* 1. Large Crisp Logo Showcase */}
                   <div className="relative group/logo-thumb w-full">
-                    <div className="w-full h-36 sm:h-40 rounded-xl sm:rounded-2xl bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
+                    <div className="w-full h-36 sm:h-40 rounded-[12px] bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
                       {plant.logoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

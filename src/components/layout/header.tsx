@@ -139,7 +139,7 @@ export function Header() {
   );
 
   const isSitemapPage = pathname === "/sitemap" || pathname.startsWith("/sitemap/");
-  const isCustomersPage = pathname === "/customers" || pathname.startsWith("/customers/");
+  const isCustomersPage = pathname === "/esp-bank/customer" || pathname.startsWith("/esp-bank/customer/");
   const isDirectoryPage = pathname === "/directory" || pathname.startsWith("/directory/");
   const isWarehousePage = pathname === "/warehouse" || pathname.startsWith("/warehouse/");
 
