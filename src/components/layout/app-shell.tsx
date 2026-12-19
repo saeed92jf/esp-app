@@ -12,6 +12,8 @@ import { DesktopNotificationManager } from '@/modules/notifications/components/d
 import { ModuleAccessGuard } from '@/components/auth/module-access-guard';
 import { GlobalQuickActions } from '@/components/global-quick-actions/global-quick-actions';
 import { GlobalSearchProvider, GlobalSearchOverlay } from '@/components/search';
+import { GoogleSearchBox } from '@/components/features/search/GoogleSearchBox';
+import { useAuth } from '@/modules/auth/hooks/use-auth';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -26,6 +28,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const isPanelBg = isPanelBackgroundRoute(pathname);
+  const { user } = useAuth();
 
   return (
     <div
@@ -34,7 +37,7 @@ export function AppShell({ children }: AppShellProps) {
         isPanelBg ? 'bg-panel dark:bg-background' : 'bg-background'
       )}
     >
-      <GlobalSearchProvider>
+      <GlobalSearchProvider isAuthenticated={Boolean(user)}>
       <ConditionalHeader />
       <main
         className={cn(
@@ -45,7 +48,20 @@ export function AppShell({ children }: AppShellProps) {
         {children}
       </main>
       <GlobalConfirmModal />
-      <GlobalSearchOverlay />
+      <GlobalSearchOverlay
+        userId={user?.id || user?.email}
+        renderSearchBox={({ value, onQueryChange, onSubmitSearch }) => (
+          <GoogleSearchBox
+            value={value}
+            className="w-full max-w-none"
+            onQueryChange={onQueryChange}
+            onSubmitSearch={onSubmitSearch}
+            compact
+            showClearButton
+            showAiModeButton={false}
+          />
+        )}
+      />
       <PresenceTracker />
       <DesktopNotificationManager />
       <ModuleAccessGuard />

@@ -186,12 +186,7 @@ export function GoogleSearchBox({
       compact={compact}
       value={value}
       initialQuery={initialQuery}
-      placeholder={
-        placeholder ||
-        (isRtl
-          ? "جستجو در ماژول‌ها، پروژه‌ها، کارفرمایان، تجهیزات، انبار..."
-          : "Search modules, projects, clients, assets, warehouse...")
-      }
+      placeholder={placeholder || (isRtl ? "جستجو" : "Search")}
     />
   );
 }
