@@ -3,8 +3,7 @@
 // User-Scoped Search Memory: Recent Searches & Saved Searches
 
 import { SEARCH_CONFIG } from "./search-config";
-import type { RecentSearchEntry, SavedSearchEntry, SearchFilterChip, SearchScope } from "./search-types";
-import type { SearchCategory } from "@/modules/search/types/search.types";
+import type { RecentSearchEntry, SavedSearchEntry, SearchCategory, SearchFilterChip, SearchScope } from "./search-types";
 
 function getUserScopeSuffix(userId?: string): string {
   const clean = (userId || "guest").trim().toLowerCase().replace(/[^a-z0-9@._-]/g, "_");

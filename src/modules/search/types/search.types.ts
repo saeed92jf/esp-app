@@ -2,21 +2,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Universal Search Types & Interfaces
 
-export type SearchCategory =
-  | "all"
-  | "modules"
-  | "projects"
-  | "tasks"
-  | "customers"
-  | "assets"
-  | "warehouse"
-  | "coding"
-  | "personnel"
-  | "community"
-  | "gallery"
-  | "videos"
-  | "dictionary"
-  | "didYouKnow";
+export type { SearchCategory } from "@/core/search/search-types";
+import type { SearchCategory } from "@/core/search/search-types";
 
 export interface SearchItem {
   id: string;
