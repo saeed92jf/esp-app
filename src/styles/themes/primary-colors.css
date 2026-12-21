@@ -48,9 +48,9 @@
    ============================================ */
 @layer base {
   :root {
-    --primary-h: 213;
+    --primary-h: 201;
     --primary-s: 100%;
-    --primary-l: 61%;
+    --primary-l: 36%;
   }
 
   .primary-color-red {
@@ -78,9 +78,9 @@
   }
 
   .primary-color-blue {
-    --primary-h: 213;
+    --primary-h: 201;
     --primary-s: 100%;
-    --primary-l: 61%;
+    --primary-l: 36%;
   }
 
   .primary-color-orange {
@@ -140,7 +140,7 @@
   }
 
   .dark.primary-color-blue {
-    --primary-l: 65%;
+    --primary-l: 45%;
   }
 
   .dark.primary-color-orange {
