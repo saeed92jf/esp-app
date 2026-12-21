@@ -25,6 +25,7 @@ const HIDDEN_PREFIXES = [
   // Modules with their own AppHeader in layout — adding here prevents double header
   '/engineering',
   '/docs',
+  '/esp-bank/phonebook',
 ];
 
 /**

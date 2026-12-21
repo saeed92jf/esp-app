@@ -264,7 +264,7 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionFa: "لایسنسورهای فرآیندی و دارندگان دانش فنی مهندسی",
     iconName: "Factory",
   },
-  "/customers?tab=phonebook": {
+  "/esp-bank/phonebook": {
     en: ["esp phonebook", "phonebook", "client contacts", "managers contacts"],
     fa: ["دفترچه تلفن", "تماس کارفرمایان", "مدیران صنعتی", "شماره تماس"],
     descriptionEn: "Direct Contacts & Industrial Managers Phonebook",

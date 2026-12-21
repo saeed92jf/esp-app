@@ -98,7 +98,16 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
       inputMode === "numeric" ||
       inputMode === "decimal" ||
       inputMode === "tel";
-    const hasFullWidth = typeof className === "string" && /\bw-full\b/.test(className);
+    const isLtrInput =
+      isNumericInput ||
+      type === "email" ||
+      type === "password" ||
+      type === "url" ||
+      inputMode === "email" ||
+      inputMode === "url";
+    const hasExplicitWidth =
+      typeof className === "string" &&
+      /\bw-(?!full\b)(?:\[[^\]]+\]|\d+|fit|auto|min|max|screen|px|\d+\/\d+)\b/.test(className);
 
     const inputElement = (
       <input
@@ -110,10 +119,11 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         data-slot="input"
         {...props}
         inputMode={inputMode}
-        dir={isNumericInput ? "ltr" : dir}
+        dir={isLtrInput ? (dir ?? "ltr") : dir}
         className={cn(
           "border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:bg-black dark:disabled:bg-muted/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-10 w-full min-w-0 rounded-lg border bg-white text-foreground px-2.5 py-1 text-sm font-medium transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-          isNumericInput && "ltr text-left tabular-nums",
+          isLtrInput && "ltr text-left",
+          isNumericInput && "tabular-nums",
           isNumber &&
             "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none pr-7 min-w-[4.5rem]",
           className
@@ -136,7 +146,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         dir="ltr"
         className={cn(
           "relative items-center min-w-[4.5rem]",
-          hasFullWidth ? "flex w-full" : "inline-flex w-fit"
+          hasExplicitWidth ? "inline-flex w-fit" : "flex w-full"
         )}
       >
         {inputElement}

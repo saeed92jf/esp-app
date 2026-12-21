@@ -182,7 +182,7 @@ function ScrollBar({
       orientation={orientation}
       style={computedStyle}
       className={cn(
-        "group/scrollbar z-20 flex touch-none p-0.5 rounded-full transition-[width,height,background-color] duration-150 ease-out select-none hover:bg-muted/35",
+        "group/scrollbar z-40 flex touch-none p-0.5 rounded-full transition-[width,height,background-color] duration-150 ease-out select-none cursor-pointer hover:bg-muted/45",
         "data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:hover:h-4 data-[orientation=horizontal]:flex-col",
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:hover:w-4",
         edgeInset > 0 && "data-[orientation=vertical]:end-1 data-[orientation=horizontal]:bottom-1",
@@ -192,7 +192,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border/90 transition-colors duration-150 group-hover/scrollbar:bg-muted-foreground/65 active:bg-muted-foreground/85"
+        className="relative flex-1 rounded-full bg-muted-foreground/35 transition-[background-color,transform] duration-150 group-hover/scrollbar:bg-muted-foreground/75 active:bg-muted-foreground/90"
       />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   )
