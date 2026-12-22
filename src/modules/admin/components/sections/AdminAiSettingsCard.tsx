@@ -12,6 +12,7 @@ import {
   Plug,
   ArrowsClockwise,
   ListMagnifyingGlass,
+  Pulse,
 } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -22,6 +23,10 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import {
+  AdminAiUsageLogsDialog,
+  type AiReviewStats,
+} from "@/modules/admin/components/sections/AdminAiReviewLogsCard";
 
 interface AiModelOption {
   value: string;
@@ -86,6 +91,30 @@ export function AdminAiSettingsCard() {
   const [testing, setTesting] = useState(false);
   const [liveModels, setLiveModels] = useState<AiModelOption[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
+  const [logsDialogOpen, setLogsDialogOpen] = useState(false);
+  const [usageSummary, setUsageSummary] = useState<{
+    stats: AiReviewStats;
+    modelCount: number;
+  } | null>(null);
+
+  const fetchUsageSummary = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/ai-settings/logs?limit=1&offset=0", {
+        headers: authHeaders(),
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const json = await res.json().catch(() => ({}));
+      if (json?.stats) {
+        setUsageSummary({
+          stats: json.stats,
+          modelCount: Array.isArray(json?.by_model) ? json.by_model.length : 0,
+        });
+      }
+    } catch {
+      // Non-blocking summary fetch
+    }
+  }, []);
 
   const activeModelList = useMemo<AiModelOption[]>(() => {
     if (liveModels.length > 0) return liveModels;
@@ -168,7 +197,8 @@ export function AdminAiSettingsCard() {
 
   useEffect(() => {
     fetchSettings();
-  }, [fetchSettings]);
+    void fetchUsageSummary();
+  }, [fetchSettings, fetchUsageSummary]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,6 +259,10 @@ export function AdminAiSettingsCard() {
     }
   };
 
+  const handleStatsUpdated = useCallback((stats: AiReviewStats, modelCount: number) => {
+    setUsageSummary({ stats, modelCount });
+  }, []);
+
   const handleTest = async () => {
     setTesting(true);
     try {
@@ -243,6 +277,7 @@ export function AdminAiSettingsCard() {
         toast.error(json?.message || json?.detail || "Google AI connection failed.");
       }
       await fetchSettings();
+      await fetchUsageSummary();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Google AI test failed.");
     } finally {
@@ -273,7 +308,10 @@ export function AdminAiSettingsCard() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={fetchSettings}
+              onClick={() => {
+                fetchSettings();
+                void fetchUsageSummary();
+              }}
               disabled={loading}
               className="rounded-xl text-xs gap-1.5"
             >
@@ -399,6 +437,54 @@ export function AdminAiSettingsCard() {
               </div>
             )}
 
+            <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs tabular-nums">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <Pulse className="size-4 text-primary" weight="duotone" />
+                  {isRtl ? "گزارش آنلاین مصرف:" : "Live Usage:"}
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "اجراها:" : "Calls:"}{" "}
+                  <strong className="text-foreground">
+                    {formatTokenCount(usageSummary?.stats.total_calls ?? 0)}
+                  </strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "توکن:" : "Tokens:"}{" "}
+                  <strong className="text-foreground">
+                    {formatTokenCount(usageSummary?.stats.total_tokens ?? 0)}
+                  </strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "مدل‌ها:" : "Models:"}{" "}
+                  <strong className="text-foreground">{usageSummary?.modelCount ?? 0}</strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "خطا:" : "Errors:"}{" "}
+                  <strong
+                    className={
+                      (usageSummary?.stats.error_count ?? 0) > 0
+                        ? "text-destructive"
+                        : "text-foreground"
+                    }
+                  >
+                    {formatTokenCount(usageSummary?.stats.error_count ?? 0)}
+                  </strong>
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setLogsDialogOpen(true)}
+                className="rounded-xl text-xs gap-1.5 shrink-0 w-fit"
+              >
+                <Pulse className="size-3.5 text-primary" weight="duotone" />
+                <span>{isRtl ? "مشاهده گزارش و لاگ‌ها" : "Usage & Trace Logs"}</span>
+              </Button>
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border/40">
               <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
                 <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
@@ -444,6 +530,14 @@ export function AdminAiSettingsCard() {
           </form>
         )}
       </CardContent>
+
+      <AdminAiUsageLogsDialog
+        open={logsDialogOpen}
+        onOpenChange={setLogsDialogOpen}
+        activeModel={modelName}
+        hasApiKey={Boolean(data?.has_api_key)}
+        onStatsUpdated={handleStatsUpdated}
+      />
     </Card>
   );
 }

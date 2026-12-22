@@ -9,7 +9,8 @@ async function proxy(
 ) {
   const { path = [] } = await ctx.params;
   const suffix = path.length ? `/${path.join("/")}` : "";
-  const url = `${BACKEND_API_URL}/tenders/ai-review${suffix}`;
+  const search = req.nextUrl.search || "";
+  const url = `${BACKEND_API_URL}/tenders/ai-review${suffix}${search}`;
 
   const headers: Record<string, string> = { Accept: "application/json" };
   const auth = req.headers.get("authorization");
@@ -42,4 +43,7 @@ async function proxy(
   }
 }
 
+export const GET = proxy;
 export const POST = proxy;
+export const PATCH = proxy;
+export const DELETE = proxy;
