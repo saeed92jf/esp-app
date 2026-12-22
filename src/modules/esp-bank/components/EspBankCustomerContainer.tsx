@@ -10,6 +10,7 @@ import {
   Wrench,
   Briefcase,
   UserCheck,
+  ShieldCheck,
   DotsThreeCircle,
   PlusCircle,
   SquaresFour,
@@ -50,6 +51,7 @@ type CustomerNavKey =
   | "manufacturer"
   | "consultant"
   | "commercial"
+  | "gov-finance"
   | "others"
   | "create";
 
@@ -70,6 +72,7 @@ const CUSTOMER_NAV_ITEMS: CustomerNavItem[] = [
   { id: "manufacturer", labelFa: "سازنده", labelEn: "Manufacturer", icon: Wrench, href: "/esp-bank/customer/manufacturer" },
   { id: "consultant", labelFa: "مشاور", labelEn: "Consultant", icon: Briefcase, href: "/esp-bank/customer/consultant" },
   { id: "commercial", labelFa: "بازرگانی", labelEn: "Commercial", icon: Briefcase, href: "/esp-bank/customer/commercial" },
+  { id: "gov-finance", labelFa: "ادارات، بانک و بیمه", labelEn: "Gov., Banks & Insurance", icon: ShieldCheck, href: "/esp-bank/customer/gov-finance" },
   { id: "others", labelFa: "سایر", labelEn: "Others", icon: DotsThreeCircle, href: "/esp-bank/customer/others" },
   { id: "create", labelFa: "ساخت مورد جدید", labelEn: "Create New", icon: PlusCircle, href: "/esp-bank/customer?action=new" },
 ];
@@ -83,6 +86,7 @@ function resolveNavKey(route: string, action: string | null): CustomerNavKey {
   if (route.endsWith("/manufacturer")) return "manufacturer";
   if (route.endsWith("/consultant")) return "consultant";
   if (route.endsWith("/commercial")) return "commercial";
+  if (route.endsWith("/gov-finance")) return "gov-finance";
   if (route.endsWith("/others")) return "others";
   return "all";
 }
@@ -101,6 +105,8 @@ function resolveInitialIndustry(navKey: CustomerNavKey): string | undefined {
       return "cat:consultant";
     case "commercial":
       return "cat:commercial";
+    case "gov-finance":
+      return "cat:gov_finance";
     case "others":
       return "cat:others";
     default:
@@ -161,6 +167,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
         manufacturer: backendCategoryCounts.manufacturer ?? 0,
         consultant: backendCategoryCounts.consultant ?? 0,
         commercial: backendCategoryCounts.commercial ?? 0,
+        "gov-finance": backendCategoryCounts.gov_finance ?? 0,
         others: backendCategoryCounts.others ?? 0,
       } as Partial<Record<CustomerNavKey, number>>;
     }
@@ -179,6 +186,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
       manufacturer: sumMatching("Manufacture"),
       consultant: sumMatching("Consultant"),
       commercial: sumMatching("Trading"),
+      "gov-finance": sumMatching("Financial"),
       others: sumMatching("سایر صنایع"),
     } as Partial<Record<CustomerNavKey, number>>;
   }, [backendCategoryCounts, industriesList, totalClients, syncedHoldings.length]);
@@ -384,6 +392,7 @@ export function EspBankCustomerContainer({ route }: { route: string }) {
                   manufacturer: "/esp-bank/customer/manufacturer",
                   consultant: "/esp-bank/customer/consultant",
                   commercial: "/esp-bank/customer/commercial",
+                  gov_finance: "/esp-bank/customer/gov-finance",
                   others: "/esp-bank/customer/others",
                 };
                 router.push(routeMap[catKey] || "/esp-bank/customer/all");

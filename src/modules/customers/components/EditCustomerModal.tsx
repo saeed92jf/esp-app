@@ -262,7 +262,7 @@ export function EditCustomerModal({
         national_id_number: nationalId.trim() || undefined,
         registration_number: regNumber.trim() || undefined,
         postal_code: postalCode.trim() || undefined,
-        logo_url: logoUrl.trim() || undefined,
+        logo_url: logoUrl.trim() || null,
 
         is_petrochemical: isPetro,
         process_type: isPetro ? processType : undefined,

@@ -695,7 +695,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "isCustomerOfEsp": true,
         "plantId": "pe-kordestan",
         "customerDirectoryId": "119",
-        "logoUrl": "/customers/logos/119.webp"
+        "logoUrl": "/customers/logos/119.webp",
+        "website": "https://www.kordestanpc.com"
       },
       {
         "id": "polymer-kermanshah",
@@ -876,7 +877,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "کمپرسورهای سانتریفیوژ نفت و گاز"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_tuga"
+        "customerDirectoryId": "sub_tuga",
+        "website": "http://www.mapnaturbine.com"
       },
       {
         "id": "mapna-oil-gas",
@@ -973,7 +975,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "خدمات فنی و بازرگانی",
         "logoUrl": "/customers/logos/ahdaf_sub_23.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-23"
+        "customerDirectoryId": "sub_ahdaf-sub-23",
+        "website": "https://ahdafcvc.com"
       },
       {
         "id": "ahdaf-sub-22",
@@ -1018,7 +1021,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "صنعت و معدن",
         "logoUrl": "/customers/logos/ahdaf_sub_18.svg",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-18"
+        "customerDirectoryId": "sub_ahdaf-sub-18",
+        "website": "https://kanico.co"
       },
       {
         "id": "ahdaf-sub-14",
@@ -1027,7 +1031,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "انرژی و نیروگاه",
         "logoUrl": "/customers/logos/ahdaf_sub_14.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-14"
+        "customerDirectoryId": "sub_ahdaf-sub-14",
+        "website": "https://ahdafenergy.com"
       },
       {
         "id": "kangan-petro",
@@ -1043,7 +1048,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "پروپان و بوتان"
         ],
         "plantId": "olefin-kangan",
-        "customerDirectoryId": "sub_kangan-petro"
+        "customerDirectoryId": "36",
+        "website": "https://www.kpr-co.com"
       },
       {
         "id": "ahdaf-sub-12",
@@ -1092,7 +1098,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "سرمایه‌گذاری و مالی",
         "logoUrl": "/customers/logos/ahdaf_sub_8.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-8"
+        "customerDirectoryId": "sub_ahdaf-sub-8",
+        "website": "https://mehanfdg.ir"
       },
       {
         "id": "ahdaf-sub-7",
@@ -1101,7 +1108,8 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "لجستیک و خدمات بندری",
         "logoUrl": "/customers/logos/ahdaf_sub_7.webp",
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "sub_ahdaf-sub-7"
+        "customerDirectoryId": "sub_ahdaf-sub-7",
+        "website": "https://apc.co.ir"
       },
       {
         "id": "oiec-corp",
@@ -1209,7 +1217,9 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "industry": "داروسازی و مواد اولیه دارویی",
         "role": "بزرگترین هلدینگ دارویی کشور",
         "plantLocation": "تهران، البرز، تبریز و اصفهان",
-        "customerDirectoryId": "sub_tipico-ssic"
+        "customerDirectoryId": "sub_tipico-ssic",
+        "website": "https://www.tpicoholding.com",
+        "logoUrl": "/customers/logos/sub_tipico-ssic.webp"
       },
       {
         "id": "tasico-ssic",
@@ -1396,7 +1406,7 @@ export const IRANIAN_HOLDINGS: Holding[] = [
           "اوره و آمونیاک"
         ],
         "isCustomerOfEsp": true,
-        "customerDirectoryId": "854"
+        "customerDirectoryId": "sub_lavan-petro"
       }
     ],
     "tags": [
@@ -1505,6 +1515,451 @@ export const IRANIAN_HOLDINGS: Holding[] = [
       "پترو تکنا",
       "مهندسی نفت",
       "تجهیزات فرآیندی"
+    ]
+  },
+  {
+    "id": "entekhab-oil-gas",
+    "nameFa": "هلدینگ نفت، گاز و پتروشیمی انتخاب",
+    "nameEn": "Entekhab Oil, Gas & Petrochemical Holding",
+    "companyAbbrv": "ENOGP",
+    "logoUrl": "/customers/logos/1053.webp",
+    "establishedYear": 1384,
+    "headquartersFa": "تهران، خیابان مطهری، تقاطع سهروردی شمالی، پلاک ۱۰۰",
+    "officeAddressFa": "تهران، خیابان مطهری، تقاطع سهروردی شمالی، پلاک ۱۰۰",
+    "officePhone": "+98-21-91080007",
+    "website": "https://enogp.ir",
+    "descriptionFa": "هلدینگ نفت، گاز و پتروشیمی انتخاب (زیرمجموعه گروه صنعتی انتخاب) زنجیره تولید و بازرگانی پلیمرهای استایرنی (EPS، GPPS و HIPS) و طرح‌های پتروشیمی را در عسلویه و اصفهان مدیریت می‌کند.",
+    "descriptionEn": "Entekhab Oil, Gas & Petrochemical Holding manages styrenic polymer (EPS, GPPS, HIPS) production, trading, and downstream petrochemical developments in Assaluyeh and Isfahan.",
+    "subsidiaries": [
+      {
+        "id": "entekhab-polystyrene",
+        "nameFa": "شرکت توسعه صنایع پتروشیمی پلی‌استایرن انتخاب",
+        "nameEn": "Entekhab Polystyrene Petrochemical Industries Dev. Co.",
+        "industry": "الفین، پلیمرهای استایرنی و لاستیک",
+        "plantLocation": "منطقه ویژه اقتصادی انرژی پارس - عسلویه",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "1053",
+        "logoUrl": "/customers/logos/1053.webp",
+        "website": "https://enogp.ir"
+      },
+      {
+        "id": "paydar-entekhab-trading",
+        "nameFa": "بازرگانی نفت، گاز و پتروشیمی پایدار انتخاب",
+        "nameEn": "Paydar Entekhab Oil, Gas & Petrochemical Trading Co.",
+        "industry": "بازرگانی بین‌الملل",
+        "role": "بازوی بازرگانی و صادرات محصولات پتروشیمی هلدینگ انتخاب"
+      },
+      {
+        "id": "kimia-petro-entekhab",
+        "nameFa": "شرکت کیمیا صنایع پترو انتخاب اصفهان",
+        "nameEn": "Kimia Petro Entekhab Isfahan Co.",
+        "industry": "توسعه صنایع پایین‌دستی پتروشیمی",
+        "plantLocation": "اصفهان"
+      },
+      {
+        "id": "entekhab-sepehr-asia",
+        "nameFa": "شرکت شیمیایی انتخاب سپهر آسیا",
+        "nameEn": "Entekhab Sepehr Asia Chemical Co.",
+        "industry": "توسعه صنایع پایین‌دستی پتروشیمی"
+      },
+      {
+        "id": "entekhab-kangan-pp",
+        "nameFa": "پروپیلن و پلی‌پروپیلن انتخاب کنگان",
+        "nameEn": "Entekhab Kangan Propylene & Polypropylene Co.",
+        "industry": "پلی‌پروپیلن و هموپلیمر/کوپلیمر",
+        "plantLocation": "کنگان، بوشهر"
+      }
+    ],
+    "tags": [
+      "انتخاب",
+      "پلی‌استایرن",
+      "پتروشیمی",
+      "عسلویه"
+    ]
+  },
+  {
+    "id": "sadid",
+    "excelId": 1080,
+    "nameFa": "گروه صنعتی سدید",
+    "nameEn": "Sadid Industrial Group",
+    "companyAbbrv": "SADID",
+    "tseSymbol": "وسدید",
+    "codalUrl": "https://codal.ir/CompanyReports.aspx?symbol=وسدید",
+    "logoUrl": "/customers/logos/1080.webp",
+    "establishedYear": 1342,
+    "headquartersFa": "تهران، بلوار میرداماد، بین خیابان شمس تبریزی شمالی و پمپ بنزین، پلاک ۱۸۵",
+    "officeAddressFa": "تهران، بلوار میرداماد، بین خیابان شمس تبریزی شمالی و پمپ بنزین، پلاک ۱۸۵",
+    "officePhone": "+98-21-22269993-6",
+    "postalCode": "1919913888",
+    "website": "https://www.sadid.ir",
+    "descriptionFa": "گروه صنعتی سدید (با نماد بورسی وسدید) از باسابقه‌ترین هلدینگ‌های صنعتی و انرژی کشور در زمینه تولید لوله‌های انتقال نفت و گاز، سازه‌های دریایی، توربین و پمپ‌های بزرگ، نیروگاه‌های تجدیدپذیر و تجهیزات سنگین است.",
+    "descriptionEn": "Sadid Industrial Group (TSE: وسدید) is one of Iran's longest-standing industrial and energy conglomerates active in line pipe manufacturing, offshore structures, large pumps and turbines, and renewable power projects.",
+    "subsidiaries": [
+      {
+        "id": "tasdid",
+        "nameFa": "شرکت توسعه سازه‌های دریایی تسدید",
+        "nameEn": "Tasdid Offshore Structures Dev. Co.",
+        "companyAbbrv": "TASDID",
+        "industry": "سکوهای دریایی و خطوط لوله",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "1015",
+        "logoUrl": "/customers/logos/auto2_1015.png",
+        "website": "https://www.tasdid.com"
+      },
+      {
+        "id": "sadid-tiv-energy",
+        "nameFa": "شرکت سدید جهان صنعت (تیو انرژی)",
+        "nameEn": "Sadid Jahan Sanat (TIV Energy)",
+        "industry": "انرژی و نیروگاه",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "808",
+        "logoUrl": "/customers/logos/808.webp",
+        "website": "https://tivenergy.com/"
+      },
+      {
+        "id": "sadid-namad-sanat",
+        "nameFa": "شرکت نماد صنعت سدید",
+        "nameEn": "Namad Sanat Sadid Co.",
+        "industry": "ساخت تجهیزات صنعتی و لوله‌سازی",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "711",
+        "logoUrl": "/customers/logos/711.webp",
+        "website": "http://sadidis.ir/"
+      },
+      {
+        "id": "sadid-omran-mohaseb",
+        "nameFa": "شرکت عمران محاسب سدید",
+        "nameEn": "Omran Mohaseb Sadid Co.",
+        "industry": "مهندسی و اجرای پروژه‌های صنعتی و عمرانی",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "717",
+        "logoUrl": "/customers/logos/717.webp",
+        "website": "https://www.omransadid.com"
+      },
+      {
+        "id": "sadid-pipe-eq",
+        "nameFa": "شرکت لوله و تجهیزات سدید",
+        "nameEn": "Sadid Pipe & Equipment Co.",
+        "tseSymbol": "فسدید",
+        "industry": "ساخت تجهیزات صنعتی و لوله‌سازی",
+        "role": "تولیدکننده لوله‌های فولادی اسپیرال و درزجوش"
+      },
+      {
+        "id": "sadid-mahshahr-pipe",
+        "nameFa": "شرکت لوله‌سازی ماهشهر",
+        "nameEn": "Mahshahr Pipe Mill Co.",
+        "industry": "ساخت تجهیزات صنعتی و لوله‌سازی",
+        "plantLocation": "ماهشهر، خوزستان"
+      },
+      {
+        "id": "sadid-petco",
+        "nameFa": "شرکت تولید پمپ‌های بزرگ و توربین آبی (پتکو)",
+        "nameEn": "Pump & Hydro Turbine Co. (PETCO)",
+        "companyAbbrv": "PETCO",
+        "industry": "توربین و کمپرسور صنعتی"
+      },
+      {
+        "id": "sadid-saba-niroo",
+        "nameFa": "شرکت صبا نیرو",
+        "nameEn": "Saba Niroo Co.",
+        "industry": "انرژی‌های تجدیدپذیر و نیروگاه",
+        "role": "ساخت توربین‌های بادی و توسعه نیروگاه‌های تجدیدپذیر"
+      }
+    ],
+    "tags": [
+      "سدید",
+      "وسدید",
+      "لوله‌سازی",
+      "تسدید",
+      "انرژی"
+    ]
+  },
+  {
+    "id": "packman",
+    "excelId": 378,
+    "nameFa": "گروه صنعتی پاکمن",
+    "nameEn": "Packman Industrial Group",
+    "companyAbbrv": "PACKMAN",
+    "logoUrl": "/customers/logos/378.webp",
+    "establishedYear": 1354,
+    "headquartersFa": "تهران، میدان آرژانتین، خیابان بیهقی، بین کوچه هشتم و دهم شرقی، پلاک ۱۴",
+    "officeAddressFa": "تهران، میدان آرژانتین، خیابان بیهقی، بین کوچه هشتم و دهم شرقی، پلاک ۱۴",
+    "officePhone": "+98-21-42362",
+    "website": "https://www.packmangroup.com",
+    "descriptionFa": "گروه صنعتی پاکمن از پیشگامان طراحی و تولید بویلرهای بخار، آبگرم و روغن داغ، مشعل‌های صنعتی، سیستم‌های سرمایش و تهویه مطبوع و تجهیزات تصفیه آب در ایران است.",
+    "descriptionEn": "Packman Industrial Group is a leading Iranian manufacturer of steam, hot water, and thermal oil boilers, industrial burners, HVAC chillers, and water treatment systems.",
+    "subsidiaries": [
+      {
+        "id": "packman-boilers",
+        "nameFa": "پاکمن (تجهیزات گرمایشی و بویلر)",
+        "nameEn": "Packman Boilers & Heating Systems",
+        "industry": "بویلرهای بازیاب حرارتی HRSG و صنعتی",
+        "plantLocation": "تهران (پرند) و اصفهان",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "378",
+        "logoUrl": "/customers/logos/378.webp",
+        "website": "https://www.packmangroup.com"
+      },
+      {
+        "id": "raadman-burners",
+        "nameFa": "رادمن (مشعل‌های صنعتی و نیروگاهی)",
+        "nameEn": "Raadman Industrial Burners",
+        "industry": "سیستم‌های احتراق و مشعل صنعتی",
+        "role": "طراحی و ساخت مشعل‌های صنعتی، نیروگاهی و پتروشیمی"
+      },
+      {
+        "id": "chillman-hvac",
+        "nameFa": "چیلمن (سرمایش و تهویه مطبوع)",
+        "nameEn": "Chillman Cooling & HVAC",
+        "industry": "سرمایش، چیلر و تهویه صنعتی"
+      },
+      {
+        "id": "roman-water",
+        "nameFa": "رومن (آب شیرین‌کن و تصفیه آب)",
+        "nameEn": "Roman Water Treatment Systems",
+        "industry": "تصفیه آب و فاضلاب صنعتی"
+      },
+      {
+        "id": "greenman-greenhouse",
+        "nameFa": "گرین‌من (تجهیزات گلخانه‌ای صنعتی)",
+        "nameEn": "Greenman Greenhouse Systems",
+        "industry": "تجهیزات گلخانه‌ای صنعتی"
+      }
+    ],
+    "tags": [
+      "پاکمن",
+      "بویلر",
+      "رادمن",
+      "مشعل",
+      "تصفیه آب"
+    ]
+  },
+  {
+    "id": "hydro-pars",
+    "excelId": 382,
+    "nameFa": "گروه صنعتی هیدرو پارس",
+    "nameEn": "Hydro Pars Industrial Group",
+    "companyAbbrv": "HYDROPARS",
+    "logoUrl": "/customers/logos/382.webp",
+    "establishedYear": 1387,
+    "headquartersFa": "تهران، خیابان کریمخان، خیابان ایرانشهر، خیابان آذرشهر، پلاک ۱۲",
+    "officeAddressFa": "تهران، خیابان کریمخان، خیابان ایرانشهر، خیابان آذرشهر، پلاک ۱۲",
+    "officePhone": "+98-21-42827",
+    "website": "https://www.hydropars.com",
+    "descriptionFa": "گروه صنعتی هیدرو پارس در زمینه طراحی و ساخت پکیج‌های تزریق مواد شیمیایی، پمپ‌های دوزینگ، سیستم‌های تصفیه آب و فاضلاب و فیلتراسیون سیالات صنایع نفت، گاز و پتروشیمی فعالیت دارد.",
+    "descriptionEn": "Hydro Pars Industrial Group specializes in chemical injection packages, dosing pumps, industrial water and wastewater treatment systems, and fluid filtration solutions for oil, gas, and petrochemical plants.",
+    "subsidiaries": [
+      {
+        "id": "hydro-pars-petro-sayal",
+        "nameFa": "شرکت هیدرو پارس پترو سیال",
+        "nameEn": "Hydro Pars Petro Sayal Co.",
+        "industry": "تصفیه آب و فاضلاب صنعتی",
+        "isCustomerOfEsp": true,
+        "customerDirectoryId": "382",
+        "logoUrl": "/customers/logos/382.webp",
+        "website": "https://www.hydropars.com"
+      },
+      {
+        "id": "hydro-pars-kimia",
+        "nameFa": "شرکت هیدرو پارس کیمیا",
+        "nameEn": "Hydro Pars Kimia Co.",
+        "industry": "پکیج‌های تزریق مواد شیمیایی و فیلتراسیون"
+      }
+    ],
+    "tags": [
+      "هیدرو پارس",
+      "تصفیه آب",
+      "پمپ تزریق",
+      "پتروشیمی"
+    ]
+  },
+  {
+    "id": "bonda-group",
+    "excelId": 581,
+    "nameFa": "گروه توسعه بن دا",
+    "nameEn": "Bonda Development Group",
+    "companyAbbrv": "BONDA",
+    "logoUrl": "/customers/logos/581.webp",
+    "establishedYear": 1387,
+    "headquartersFa": "تهران، محله آرارات، بزرگراه هاشمی رفسنجانی (نیایش)، مجتمع شهرک فجر",
+    "officeAddressFa": "تهران، محله آرارات، بزرگراه هاشمی رفسنجانی (نیایش)، مجتمع شهرک فجر",
+    "website": "https://www.bondagroup.com",
+    "descriptionFa": "گروه توسعه بن دا یک هلدینگ چندرشته‌ای فعال در حوزه‌های انرژی و نیروگاه (EPC نفت و گاز)، زیست‌فناوری صنعتی، ساختمان پایدار، بازرگانی ماشین‌آلات صنعتی و تشخیص پزشکی است.",
+    "descriptionEn": "Bonda Development Group is a diversified Iranian holding active in energy and EPC oil & gas projects, industrial biotechnology, sustainable construction, industrial machinery trading, and medical diagnostics.",
+    "subsidiaries": [
+      {
+        "id": "hirbodan-bonda",
+        "nameFa": "شرکت هیربدان",
+        "nameEn": "Hirbodan Co.",
+        "industry": "پیمانکاری عمومی EPC مگاپروژه‌های نفت، گاز و پتروشیمی",
+        "role": "بازوی انرژی، نیروگاه و EPC گروه بن‌دا"
+      },
+      {
+        "id": "bonda-faravar",
+        "nameFa": "توسعه بن‌دا فرآور (بایولوئنس)",
+        "nameEn": "Bonda Faravar Dev. (Bioluence)",
+        "industry": "زیست‌فناوری و تولید آنزیم‌های صنعتی",
+        "plantLocation": "شهرک صنعتی صفادشت، تهران"
+      },
+      {
+        "id": "bonda-nirooye-shams",
+        "nameFa": "شرکت نیروی شمس قشم",
+        "nameEn": "Nirooye Shams Qeshm Co.",
+        "industry": "توربین و کمپرسور صنعتی",
+        "role": "مهندسی، بازرگانی و بازسازی ماشین‌آلات صنعتی نفت و گاز و نیروگاهی"
+      },
+      {
+        "id": "bonda-sakhteman",
+        "nameFa": "شرکت بن‌دا ساختمان",
+        "nameEn": "Bonda Construction Co.",
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+      },
+      {
+        "id": "bonda-sanjeh",
+        "nameFa": "شرکت سنجه",
+        "nameEn": "Sanjeh Co.",
+        "industry": "فناوری پزشکی و کیت‌های تشخیصی"
+      },
+      {
+        "id": "bonda-viracell",
+        "nameFa": "شرکت ویراسلول",
+        "nameEn": "Viracell Co.",
+        "industry": "داروسازی و مواد اولیه دارویی"
+      }
+    ],
+    "tags": [
+      "بن دا",
+      "هیربدان",
+      "انرژی",
+      "زیست‌فناوری"
+    ]
+  },
+  {
+    "id": "atieh-pardazan-sharif",
+    "excelId": 771,
+    "nameFa": "هلدینگ آتیه پردازان شریف",
+    "nameEn": "Atieh Pardazan Sharif Holding",
+    "companyAbbrv": "APZ SHARIF",
+    "logoUrl": "/customers/logos/771.webp",
+    "establishedYear": 1390,
+    "headquartersFa": "تهران، بزرگراه شهید همت، خیابان عدل شمالی، میدان غفاری، خیابان شهید مخبری، پلاک ۲۹",
+    "officeAddressFa": "تهران، بزرگراه شهید همت، خیابان عدل شمالی، میدان غفاری، خیابان شهید مخبری، پلاک ۲۹",
+    "officePhone": "+98-21-46132295",
+    "website": "https://www.apzsharif.com",
+    "descriptionFa": "هلدینگ آتیه پردازان ظهور شریف یک مجموعه دانش‌بنیان در حوزه فناوری‌های صنعتی نفت، گاز، پتروشیمی، آب و فولاد است که در تولید سامانه‌های الکتروکلریناسیون، آندهای MMO، راپچر دیسک و بازیابی پسماند فولادی فعالیت دارد.",
+    "descriptionEn": "Atieh Pardazan Sharif is a knowledge-based industrial holding supplying electrochlorination units, MMO electrochemical anodes, rupture discs, and steel slag recovery solutions.",
+    "subsidiaries": [
+      {
+        "id": "apclor",
+        "nameFa": "اپ کلر (APCLOR)",
+        "nameEn": "APCLOR Electrochlorination Systems",
+        "companyAbbrv": "APCLOR",
+        "industry": "تصفیه آب و فاضلاب صنعتی",
+        "role": "تولیدکننده سامانه‌های گندزدایی آب و واحدهای الکتروکلریناسیون"
+      },
+      {
+        "id": "danesh-pardazan-atieh-foulad",
+        "nameFa": "شرکت دانش پردازان آتیه فولاد (XENODE)",
+        "nameEn": "Danesh Pardazan Atieh Foulad (XENODE)",
+        "companyAbbrv": "XENODE",
+        "industry": "صنایع فولاد و بازیابی سرباره"
+      },
+      {
+        "id": "atieh-sazan-electrode-sharif",
+        "nameFa": "شرکت آتیه سازان الکترود شریف",
+        "nameEn": "Atieh Sazan Electrode Sharif Co.",
+        "industry": "الکتروشیمی و تولید آندهای صنعتی"
+      }
+    ],
+    "tags": [
+      "آتیه پردازان شریف",
+      "دانش‌بنیان",
+      "الکتروکلریناسیون",
+      "راپچر دیسک"
+    ]
+  },
+  {
+    "id": "tadbir-construction",
+    "nameFa": "گروه توسعه ساختمان تدبیر",
+    "nameEn": "Tadbir Construction Development Group",
+    "companyAbbrv": "TCD",
+    "logoUrl": "/customers/logos/crm_2803.webp",
+    "establishedYear": 1387,
+    "headquartersFa": "تهران، محله آرژانتین-ساعی، خیابان زاگرس، خیابان سی و سوم، پلاک ۱۴، طبقه اول",
+    "officeAddressFa": "تهران، محله آرژانتین-ساعی، خیابان زاگرس، خیابان سی و سوم، پلاک ۱۴، طبقه اول",
+    "postalCode": "1516664111",
+    "website": "http://tcdgroup.ir/",
+    "descriptionFa": "گروه توسعه ساختمان تدبیر (وابسته به گروه توسعه اقتصادی تدبیر) هلدینگ تخصصی سرمایه‌گذاری و اجرای پروژه‌های بزرگ ساختمانی و عمرانی کشور است.",
+    "descriptionEn": "Tadbir Construction Development Group is the specialized real estate and large-scale civil construction holding of Tadbir Economic Development Group.",
+    "subsidiaries": [
+      {
+        "id": "omid-construction-dev",
+        "nameFa": "شرکت توسعه و عمران امید",
+        "nameEn": "Omid Construction Development Co.",
+        "tseSymbol": "ثامید",
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+      },
+      {
+        "id": "behsaz-kashaneh-tehran",
+        "nameFa": "شرکت بهساز کاشانه تهران",
+        "nameEn": "Behsaz Kashaneh Tehran Co.",
+        "tseSymbol": "ثبهساز",
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+      },
+      {
+        "id": "roya-sakhteman-aria",
+        "nameFa": "شرکت رویا ساختمان آریا",
+        "nameEn": "Roya Sakhteman Aria Co.",
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+      },
+      {
+        "id": "toseeh-garan-omran-tadbir",
+        "nameFa": "شرکت توسعه گران عمران ساختمان تدبیر",
+        "nameEn": "Toseeh Garan Omran Sakhteman Tadbir Co.",
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+      }
+    ],
+    "tags": [
+      "تدبیر",
+      "ساختمان",
+      "عمرانی",
+      "ثامید",
+      "ثبهساز"
+    ]
+  },
+  {
+    "id": "vista-energy",
+    "excelId": 1037,
+    "nameFa": "گروه توسعه انرژی ویستا",
+    "nameEn": "Vista Energy Development Group",
+    "companyAbbrv": "VISTA",
+    "logoUrl": "/customers/logos/auto2_1037.png",
+    "establishedYear": 1381,
+    "headquartersFa": "تهران، محله داوودیه، میدان نجم‌آباد، خیابان شمس تبریزی شمالی، پلاک ۱۴، طبقه ۴، واحد ۱۴",
+    "officeAddressFa": "تهران، محله داوودیه، میدان نجم‌آباد، خیابان شمس تبریزی شمالی، پلاک ۱۴، طبقه ۴، واحد ۱۴",
+    "officePhone": "+98-21-22723953",
+    "website": "https://vista-energy.ir",
+    "descriptionFa": "گروه توسعه انرژی ویستا در زمینه طراحی، تامین تجهیزات و احداث نیروگاه‌های تجدیدپذیر (به‌ویژه خورشیدی)، سامانه‌های برق هیبریدی و ذخیره‌سازی انرژی فعالیت می‌کند.",
+    "descriptionEn": "Vista Energy Development Group specializes in renewable and solar power plants, hybrid power systems, energy storage, and related electrical equipment supply.",
+    "subsidiaries": [
+      {
+        "id": "vista-energy-diana",
+        "nameFa": "ویستا انرژی دیانا",
+        "nameEn": "Vista Energy Diana",
+        "industry": "انرژی‌های تجدیدپذیر و نیروگاه"
+      },
+      {
+        "id": "vista-tejarat-diana",
+        "nameFa": "ویستا تجارت دیانا",
+        "nameEn": "Vista Tejarat Diana",
+        "industry": "بازرگانی بین‌الملل"
+      }
+    ],
+    "tags": [
+      "ویستا",
+      "انرژی خورشیدی",
+      "تجدیدپذیر",
+      "نیروگاه"
     ]
   }
 ];
