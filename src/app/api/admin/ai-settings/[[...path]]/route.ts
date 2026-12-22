@@ -9,7 +9,8 @@ async function proxy(
 ) {
   const { path = [] } = await ctx.params;
   const suffix = path.length ? `/${path.join("/")}` : "";
-  const url = `${BACKEND_API_URL}/admin/ai-settings${suffix}`;
+  const search = req.nextUrl.search || "";
+  const url = `${BACKEND_API_URL}/admin/ai-settings${suffix}${search}`;
 
   const headers: Record<string, string> = { Accept: "application/json" };
   const auth = req.headers.get("authorization");

@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -224,6 +225,12 @@ export function NewQuotationView() {
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const [aiDialogTitle, setAiDialogTitle] = useState("");
   const [aiDialogPayload, setAiDialogPayload] = useState<AiReviewPayload | null>(null);
+  const [outputLanguage, setOutputLanguage] = useState<"en" | "fa">("en");
+
+  const outputLangOptions: ComboboxOption[] = [
+    { value: "en", label: isFa ? "انگلیسی (پیش‌فرض)" : "English (Default)" },
+    { value: "fa", label: isFa ? "فارسی" : "Persian (فارسی)" },
+  ];
 
   const handleAiReviewPlaceholder = (email: MarketingEmail, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -234,6 +241,7 @@ export function NewQuotationView() {
     );
     setAiDialogPayload({
       source: "email",
+      output_language: outputLanguage,
       rfq_code: email.rfqCode,
       company: email.company,
       subject: isFa ? email.subjectFa : email.subject,
@@ -356,6 +364,7 @@ export function NewQuotationView() {
     );
     setAiDialogPayload({
       source: "manual",
+      output_language: outputLanguage,
       rfq_code: manualRefCode.trim() || undefined,
       company: manualClient.trim() || undefined,
       subject: manualTitle.trim() || undefined,
@@ -377,20 +386,35 @@ export function NewQuotationView() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            {isFa ? "کوتیشن جدید" : "New Quotation"}
+            {isFa ? "ایندنت جدید" : "New Indent"}
           </h1>
           <p className="text-sm text-muted-foreground">
             {isFa
-              ? "ایجاد درخواست کوتیشن جدید از ایمیل‌های مارکتینگ شرکت یا ثبت دستی مدارک"
-              : "Create a new quotation from marketing inbox inquiries or manual document uploads"}
+              ? "بررسی هوشمند پروژه و ثبت شماره Indent از ایمیل‌های مارکتینگ یا آپلود دستی مدارک"
+              : "Review new project inquiries and issue an Indent Number from marketing emails or manual uploads"}
           </p>
         </div>
-        <Badge variant="outline" className="w-fit gap-1.5 text-xs font-medium">
-          <EnvelopeSimple className="size-3.5 text-primary" />
-          {isFa
-            ? `${unreadCount} ایمیل خوانده‌نشده`
-            : `${unreadCount} Unread Inquiries`}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+              {isFa ? "زبان خروجی AI:" : "AI Output Language:"}
+            </span>
+            <div className="w-44">
+              <Combobox
+                options={outputLangOptions}
+                value={outputLanguage}
+                onChange={(v) => setOutputLanguage(v === "fa" ? "fa" : "en")}
+                allowClear={false}
+              />
+            </div>
+          </div>
+          <Badge variant="outline" className="w-fit gap-1.5 text-xs font-medium h-9 px-3">
+            <EnvelopeSimple className="size-3.5 text-primary" />
+            {isFa
+              ? `${unreadCount} ایمیل خوانده‌نشده`
+              : `${unreadCount} Unread Inquiries`}
+          </Badge>
+        </div>
       </div>
 
       {/* Mode Switcher Tabs */}
@@ -692,18 +716,18 @@ export function NewQuotationView() {
             <form onSubmit={handleManualSubmit} className="flex flex-col gap-5">
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold text-foreground">
-                  {isFa ? "ثبت دستی کوتیشن و مدارک" : "Manual Quotation & Documents"}
+                  {isFa ? "ثبت دستی مدارک" : "Manual Entry"}
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {isFa
-                    ? "مشخصات استعلام، متن نامه درخواست و پوشه کامل مدارک فنی را وارد کنید."
-                    : "Enter inquiry details, paste the request letter, and attach a full document folder."}
+                    ? "یادداشت یا متن پیام و فایل‌های مدارک را اضافه کنید؛ هوش مصنوعی بقیه اطلاعات را خودکار استخراج می‌کند."
+                    : "Add a note or message and upload your documents — AI extracts all project and customer details automatically."}
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-foreground">
-                  {isFa ? "متن نامه یا درخواست" : "Request Letter / Message"}
+                  {isFa ? "یادداشت / پیام" : "Note / Message"}
                 </label>
                 <Textarea
                   value={manualLetterText}
@@ -711,48 +735,8 @@ export function NewQuotationView() {
                   rows={6}
                   placeholder={
                     isFa
-                      ? "متن کامل درخواست، شرح تجهیزات یا توضیحات فنی و بازرگانی را اینجا وارد کنید..."
-                      : "Paste the full inquiry letter, equipment scope, and commercial notes here..."
-                  }
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-sm font-medium text-foreground">
-                    {isFa ? "عنوان کوتیشن" : "Quotation Title"}
-                  </label>
-                  <Input
-                    value={manualTitle}
-                    onChange={(e) => setManualTitle(e.target.value)}
-                    placeholder={
-                      isFa
-                        ? "مثال: تامین اینترنال برج تقطیر C-201"
-                        : "e.g. Tower Internals Supply for Column C-201"
-                    }
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-foreground">
-                    {isFa ? "شماره مرجع / RFQ" : "Reference / RFQ No."}
-                  </label>
-                  <Input
-                    value={manualRefCode}
-                    onChange={(e) => setManualRefCode(e.target.value)}
-                    placeholder="RFQ-2026-1050"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground">
-                  {isFa ? "نام کارفرما / شرکت" : "Client / Company Name"}
-                </label>
-                <Input
-                  value={manualClient}
-                  onChange={(e) => setManualClient(e.target.value)}
-                  placeholder={
-                    isFa ? "مثال: پتروشیمی مارون" : "e.g. Marun Petrochemical Co."
+                      ? "یادداشت یا متن پیام مربوط به پروژه را اینجا بنویسید..."
+                      : "Write a note or paste the message here..."
                   }
                 />
               </div>

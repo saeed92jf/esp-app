@@ -11,6 +11,8 @@ import {
   Trash,
   Plug,
   ArrowsClockwise,
+  ListMagnifyingGlass,
+  Pulse,
 } from "@phosphor-icons/react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -21,10 +23,19 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import {
+  AdminAiUsageLogsDialog,
+  type AiReviewStats,
+} from "@/modules/admin/components/sections/AdminAiReviewLogsCard";
 
 interface AiModelOption {
   value: string;
   label: string;
+  display_name?: string;
+  input_token_limit?: number | null;
+  output_token_limit?: number | null;
+  token_hint?: string;
+  description?: string;
 }
 
 interface GoogleAiSettings {
@@ -43,12 +54,17 @@ interface GoogleAiSettings {
 }
 
 const DEFAULT_MODELS: AiModelOption[] = [
-  { value: "gemini-3-flash-live", label: "Gemini 3 Flash Live" },
-  { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Recommended)" },
-  { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro (High Reasoning)" },
-  { value: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite (Fast & Low Cost)" },
-  { value: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+  { value: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite" },
+  { value: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+  { value: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+  { value: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro Preview" },
+  { value: "gemini-flash-latest", label: "Gemini Flash Latest" },
 ];
+
+function formatTokenCount(n?: number | null): string {
+  if (!n) return "—";
+  return n.toLocaleString("en-US");
+}
 
 function authHeaders(): Record<string, string> {
   const token = getAuthToken();
@@ -73,11 +89,85 @@ export function AdminAiSettingsCard() {
   const [isEnabled, setIsEnabled] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [liveModels, setLiveModels] = useState<AiModelOption[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [logsDialogOpen, setLogsDialogOpen] = useState(false);
+  const [usageSummary, setUsageSummary] = useState<{
+    stats: AiReviewStats;
+    modelCount: number;
+  } | null>(null);
+
+  const fetchUsageSummary = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/ai-settings/logs?limit=1&offset=0", {
+        headers: authHeaders(),
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const json = await res.json().catch(() => ({}));
+      if (json?.stats) {
+        setUsageSummary({
+          stats: json.stats,
+          modelCount: Array.isArray(json?.by_model) ? json.by_model.length : 0,
+        });
+      }
+    } catch {
+      // Non-blocking summary fetch
+    }
+  }, []);
+
+  const activeModelList = useMemo<AiModelOption[]>(() => {
+    if (liveModels.length > 0) return liveModels;
+    if (data?.available_models?.length) return data.available_models;
+    return DEFAULT_MODELS;
+  }, [liveModels, data?.available_models]);
 
   const modelOptions = useMemo<ComboboxOption[]>(() => {
-    const src = data?.available_models?.length ? data.available_models : DEFAULT_MODELS;
-    return src.map((m) => ({ value: m.value, label: m.label }));
-  }, [data?.available_models]);
+    return activeModelList.map((m) => ({
+      value: m.value,
+      label: m.label,
+      hint: m.token_hint,
+      searchTerms: [m.value, m.display_name || "", m.label],
+    }));
+  }, [activeModelList]);
+
+  const selectedModelMeta = useMemo(
+    () => activeModelList.find((m) => m.value === modelName),
+    [activeModelList, modelName]
+  );
+
+  const fetchAvailableModels = useCallback(
+    async (explicitKey?: string, silent = false) => {
+      setLoadingModels(true);
+      try {
+        const res = await fetch("/api/admin/ai-settings/google/models", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ api_key: explicitKey?.trim() || null }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json?.detail || `HTTP ${res.status}`);
+        }
+        const list: AiModelOption[] = Array.isArray(json?.models) ? json.models : [];
+        setLiveModels(list);
+        if (!silent) {
+          toast.success(
+            isRtl
+              ? `${list.length} مدل فعال (پشتیبان generateContent) دریافت شد.`
+              : `Loaded ${list.length} active models from Google ListModels.`
+          );
+        }
+      } catch (err: unknown) {
+        if (!silent) {
+          toast.error(err instanceof Error ? err.message : "Failed to fetch models.");
+        }
+      } finally {
+        setLoadingModels(false);
+      }
+    },
+    [isRtl]
+  );
 
   const fetchSettings = useCallback(async () => {
     setLoading(true);
@@ -93,18 +183,22 @@ export function AdminAiSettingsCard() {
       }
       const json: GoogleAiSettings = await res.json();
       setData(json);
-      setModelName(json.model_name || "gemini-2.5-flash");
+      setModelName(json.model_name || "gemini-3.5-flash-lite");
       setIsEnabled(Boolean(json.is_enabled));
+      if (json.has_api_key) {
+        void fetchAvailableModels(undefined, true);
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load AI settings.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchAvailableModels]);
 
   useEffect(() => {
     fetchSettings();
-  }, [fetchSettings]);
+    void fetchUsageSummary();
+  }, [fetchSettings, fetchUsageSummary]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,6 +259,10 @@ export function AdminAiSettingsCard() {
     }
   };
 
+  const handleStatsUpdated = useCallback((stats: AiReviewStats, modelCount: number) => {
+    setUsageSummary({ stats, modelCount });
+  }, []);
+
   const handleTest = async () => {
     setTesting(true);
     try {
@@ -179,6 +277,7 @@ export function AdminAiSettingsCard() {
         toast.error(json?.message || json?.detail || "Google AI connection failed.");
       }
       await fetchSettings();
+      await fetchUsageSummary();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Google AI test failed.");
     } finally {
@@ -209,7 +308,10 @@ export function AdminAiSettingsCard() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={fetchSettings}
+              onClick={() => {
+                fetchSettings();
+                void fetchUsageSummary();
+              }}
               disabled={loading}
               className="rounded-xl text-xs gap-1.5"
             >
@@ -263,18 +365,56 @@ export function AdminAiSettingsCard() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                <label className="text-xs font-medium text-foreground flex items-center justify-between gap-2">
                   <span>{isRtl ? "مدل گوگل (Model Type)" : "Model Type"}</span>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    onClick={() => fetchAvailableModels(apiKeyInput || undefined, false)}
+                    disabled={loadingModels || (!data?.has_api_key && !apiKeyInput.trim())}
+                    className="h-auto p-0 text-[11px] font-medium gap-1"
+                  >
+                    {loadingModels ? (
+                      <SpinnerGap className="size-3 animate-spin" />
+                    ) : (
+                      <ListMagnifyingGlass className="size-3" />
+                    )}
+                    <span>
+                      {isRtl
+                        ? liveModels.length > 0
+                          ? `${liveModels.length} مدل فعال`
+                          : "دریافت مدل‌های فعال"
+                        : liveModels.length > 0
+                          ? `Refresh (${liveModels.length} live)`
+                          : "Fetch Live Models"}
+                    </span>
+                  </Button>
                 </label>
                 <Combobox
                   options={modelOptions}
                   value={modelName}
-                  onChange={(val) => setModelName(val || "gemini-2.5-flash")}
-                  showSearch={false}
+                  onChange={(val) => setModelName(val || "gemini-3.5-flash-lite")}
+                  showSearch
                   allowClear={false}
                   creatable
                   placeholder={isRtl ? "انتخاب مدل..." : "Select model..."}
+                  searchPlaceholder={isRtl ? "جستجوی مدل..." : "Search model..."}
                 />
+                {selectedModelMeta && (selectedModelMeta.input_token_limit || selectedModelMeta.output_token_limit) && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
+                    <Badge variant="outline" className="text-[10px] font-mono px-2 py-0">
+                      {isRtl
+                        ? `ورودی: ${formatTokenCount(selectedModelMeta.input_token_limit)} توکن`
+                        : `Input: ${formatTokenCount(selectedModelMeta.input_token_limit)} tokens`}
+                    </Badge>
+                    <Badge variant="outline" className="text-[10px] font-mono px-2 py-0">
+                      {isRtl
+                        ? `خروجی: ${formatTokenCount(selectedModelMeta.output_token_limit)} توکن`
+                        : `Output: ${formatTokenCount(selectedModelMeta.output_token_limit)} tokens`}
+                    </Badge>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -296,6 +436,54 @@ export function AdminAiSettingsCard() {
                 </span>
               </div>
             )}
+
+            <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs tabular-nums">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <Pulse className="size-4 text-primary" weight="duotone" />
+                  {isRtl ? "گزارش آنلاین مصرف:" : "Live Usage:"}
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "اجراها:" : "Calls:"}{" "}
+                  <strong className="text-foreground">
+                    {formatTokenCount(usageSummary?.stats.total_calls ?? 0)}
+                  </strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "توکن:" : "Tokens:"}{" "}
+                  <strong className="text-foreground">
+                    {formatTokenCount(usageSummary?.stats.total_tokens ?? 0)}
+                  </strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "مدل‌ها:" : "Models:"}{" "}
+                  <strong className="text-foreground">{usageSummary?.modelCount ?? 0}</strong>
+                </span>
+                <span className="text-muted-foreground">
+                  {isRtl ? "خطا:" : "Errors:"}{" "}
+                  <strong
+                    className={
+                      (usageSummary?.stats.error_count ?? 0) > 0
+                        ? "text-destructive"
+                        : "text-foreground"
+                    }
+                  >
+                    {formatTokenCount(usageSummary?.stats.error_count ?? 0)}
+                  </strong>
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setLogsDialogOpen(true)}
+                className="rounded-xl text-xs gap-1.5 shrink-0 w-fit"
+              >
+                <Pulse className="size-3.5 text-primary" weight="duotone" />
+                <span>{isRtl ? "مشاهده گزارش و لاگ‌ها" : "Usage & Trace Logs"}</span>
+              </Button>
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border/40">
               <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
@@ -342,6 +530,14 @@ export function AdminAiSettingsCard() {
           </form>
         )}
       </CardContent>
+
+      <AdminAiUsageLogsDialog
+        open={logsDialogOpen}
+        onOpenChange={setLogsDialogOpen}
+        activeModel={modelName}
+        hasApiKey={Boolean(data?.has_api_key)}
+        onStatsUpdated={handleStatsUpdated}
+      />
     </Card>
   );
 }

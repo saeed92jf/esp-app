@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
+import { toast } from "sonner";
 import {
-  Sparkle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle,
-  WarningCircle,
-  SpinnerGap,
-  TerminalWindow,
-  FolderOpen,
   Cpu,
+  FolderOpen,
+  Sparkle,
+  SpinnerGap,
+  WarningCircle,
+  XCircle,
 } from "@phosphor-icons/react";
+import { useRouter } from "@/i18n/navigation";
 import {
   Dialog,
   DialogContent,
@@ -20,12 +25,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { getAuthToken } from "@/lib/auth/token-storage";
 import { cn } from "@/lib/utils";
+import {
+  TenderRegistrationPanel,
+  type TenderRegistrationData,
+} from "./TenderRegistrationPanel";
 
 export interface AiReviewPayload {
   source: "email" | "manual";
+  output_language?: "en" | "fa";
   rfq_code?: string;
   company?: string;
   subject?: string;
@@ -46,13 +58,6 @@ interface OrganizedResult {
   skipped_junk?: string[];
 }
 
-interface LogEntry {
-  ts: string;
-  level: "info" | "ok" | "warn" | "error";
-  stage: string;
-  message: string;
-}
-
 interface ClassificationItem {
   file: string;
   folder: string;
@@ -67,11 +72,31 @@ interface AiSummary {
   questions?: string[];
 }
 
+interface ExpertStepItem {
+  key: string;
+  status: "done" | "info" | "warn";
+  title_en: string;
+  title_fa: string;
+  detail_en?: string;
+  detail_fa?: string;
+}
+
+export interface AiReviewResumeData {
+  indent_number: string;
+  initial_step: 0 | 1 | 2 | 3;
+  registration: TenderRegistrationData;
+  ai_summary?: AiSummary | null;
+  organized?: OrganizedResult | null;
+  model_name?: string | null;
+}
+
 interface AiReviewProcessingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
   payload: AiReviewPayload | null;
+  resumeData?: AiReviewResumeData | null;
+  onSaved?: () => void;
 }
 
 function authHeaders(): Record<string, string> {
@@ -84,56 +109,160 @@ function authHeaders(): Record<string, string> {
   return headers;
 }
 
-function nowTs(): string {
-  const d = new Date();
-  return d.toISOString().slice(11, 23);
+function todayFormatted(): string {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  return `${dd}/${mm}/${now.getFullYear()}`;
 }
+
+const SLIDES = [
+  { id: 0, en: "Customer & Consultants", fa: "کارفرما و مشاورین" },
+  { id: 1, en: "Plant & Project", fa: "پلنت و پروژه" },
+  { id: 2, en: "Contacts", fa: "رابطین" },
+  { id: 3, en: "Analyze Files", fa: "تحلیل فایل‌ها" },
+] as const;
 
 export function AiReviewProcessingDialog({
   open,
   onOpenChange,
   title,
   payload,
+  resumeData,
+  onSaved,
 }: AiReviewProcessingDialogProps) {
   const locale = useLocale();
   const isFa = locale === "fa";
+  const router = useRouter();
 
-  const [phase, setPhase] = useState<"checking" | "connected" | "running" | "done" | "error">("checking");
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [maxUnlockedStep, setMaxUnlockedStep] = useState<0 | 1 | 2 | 3>(0);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [skippedSteps, setSkippedSteps] = useState<number[]>([]);
+  const [phase, setPhase] = useState<"checking" | "resolving" | "ready" | "running" | "done" | "error">("checking");
   const [modelName, setModelName] = useState<string>("");
   const [storagePath, setStoragePath] = useState<string>("");
-  const [progress, setProgress] = useState<number>(10);
-  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [progress, setProgress] = useState<number>(0);
+  const [statusText, setStatusText] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [summary, setSummary] = useState<AiSummary | null>(null);
   const [organized, setOrganized] = useState<OrganizedResult | null>(null);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
+  const [savingDecision, setSavingDecision] = useState(false);
+  const [showDeclineInput, setShowDeclineInput] = useState(false);
+  const [declineReason, setDeclineReason] = useState("");
+  const [draftSavedNo, setDraftSavedNo] = useState<string>("");
+  const [dirtyStep, setDirtyStep] = useState<number | null>(null);
+  const [expertSteps, setExpertSteps] = useState<ExpertStepItem[]>([]);
+  const [showExpertReport, setShowExpertReport] = useState(false);
+  const [registration, setRegistration] = useState<TenderRegistrationData>(() => ({
+    calendar_mode: "christian",
+    christian_date: todayFormatted(),
+    esp_production: "Tower Internal",
+    rev: "00",
+    is_new: true,
+    contacts: [],
+  }));
 
-  useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [logs]);
+  const saveDraftSilently = async (opts: {
+    stepToSave: number;
+    regToSave: TenderRegistrationData;
+    summaryToSave?: AiSummary | null;
+    organizedToSave?: OrganizedResult | null;
+    modelToSave?: string;
+    completedToSave?: number[];
+    skippedToSave?: number[];
+  }) => {
+    if (!payload) return;
+    try {
+      const regWithMeta = {
+        ...opts.regToSave,
+        _current_step: Math.max(0, Math.min(3, opts.stepToSave)),
+        _completed_steps: opts.completedToSave ?? completedSteps,
+        _skipped_steps: opts.skippedToSave ?? skippedSteps,
+      };
+      const res = await fetch("/api/tenders/ai-review/indents", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          status: "draft",
+          source: payload.source,
+          indent_number: opts.regToSave.indent_number || draftSavedNo || undefined,
+          quotation_number: opts.regToSave.quotation_number || payload.rfq_code || undefined,
+          registration: regWithMeta,
+          ai_summary: opts.summaryToSave ?? summary,
+          organized_folder: (opts.organizedToSave ?? organized)?.package_folder || null,
+          excel_file: (opts.organizedToSave ?? organized)?.excel_file || null,
+          file_count: payload.files.length,
+          model_name: opts.modelToSave ?? (modelName || null),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      const savedNo = json?.item?.indent_number;
+      if (savedNo && typeof savedNo === "string") {
+        setDraftSavedNo(savedNo);
+        setRegistration((prev) =>
+          prev.indent_number === savedNo ? prev : { ...prev, indent_number: savedNo }
+        );
+      }
+    } catch {
+      // Fail-safe: never interrupt user flow if background draft save fails
+    }
+  };
 
   useEffect(() => {
     if (!open || !payload) return;
 
+    // If resuming from "In Progress", hydrate directly without re-running AI extraction!
+    if (resumeData) {
+      const regMeta = resumeData.registration as TenderRegistrationData & {
+        _completed_steps?: number[];
+        _skipped_steps?: number[];
+      };
+      setStep(resumeData.initial_step);
+      setMaxUnlockedStep(resumeData.initial_step);
+      setCompletedSteps(Array.isArray(regMeta._completed_steps) ? regMeta._completed_steps : []);
+      setSkippedSteps(Array.isArray(regMeta._skipped_steps) ? regMeta._skipped_steps : []);
+      setModelName(resumeData.model_name || "");
+      setDraftSavedNo(resumeData.indent_number || "");
+      setRegistration({
+        ...resumeData.registration,
+        indent_number: resumeData.indent_number || resumeData.registration.indent_number,
+      });
+      setSummary(resumeData.ai_summary || null);
+      setOrganized(resumeData.organized || null);
+      setErrorMsg(null);
+      setPhase(resumeData.organized ? "done" : "ready");
+      setProgress(resumeData.organized ? 100 : 65);
+      setStatusText(
+        isFa
+          ? `ادامه بررسی ${resumeData.indent_number} از مرحله ${resumeData.initial_step + 1}`
+          : `Resuming ${resumeData.indent_number} from step ${resumeData.initial_step + 1}`
+      );
+      return;
+    }
+
     let cancelled = false;
+    setStep(0);
+    setMaxUnlockedStep(0);
+    setCompletedSteps([]);
+    setSkippedSteps([]);
+    setDraftSavedNo("");
+    setExpertSteps([]);
+    setShowExpertReport(false);
     setPhase("checking");
     setModelName("");
     setStoragePath("");
-    setProgress(20);
+    setProgress(12);
     setErrorMsg(null);
     setSummary(null);
     setOrganized(null);
-    setLogs([
-      {
-        ts: nowTs(),
-        level: "info",
-        stage: "init",
-        message: "Reading active AI model & API key from Admin Settings...",
-      },
-    ]);
+    setStatusText(
+      isFa ? "در حال بررسی اتصال به هوش مصنوعی..." : "Checking live AI connection..."
+    );
 
-    const runPreflight = async () => {
+    const runInitialFlow = async () => {
       try {
+        // 1. Live AI preflight
         const preRes = await fetch("/api/tenders/ai-review/preflight", {
           method: "POST",
           headers: authHeaders(),
@@ -143,69 +272,210 @@ export function AiReviewProcessingDialog({
 
         if (preJson.model_name) setModelName(preJson.model_name);
         if (preJson.storage_path) setStoragePath(preJson.storage_path);
-        if (Array.isArray(preJson.logs) && preJson.logs.length > 0) {
-          setLogs(preJson.logs);
-        }
 
         if (!preRes.ok || !preJson.ok) {
           setPhase("error");
           setProgress(100);
+          if (preRes.status === 401) {
+            setStatusText(
+              isFa ? "ابتدا وارد حساب کاربری خود شوید." : "Please sign in first."
+            );
+            setErrorMsg(
+              isFa
+                ? "برای اجرای بررسی هوشمند (AI Review)، لطفاً ابتدا وارد سامانه شوید."
+                : "Authentication required. Please log in first to run AI Review."
+            );
+            return;
+          }
+          setStatusText(isFa ? "اتصال به هوش مصنوعی برقرار نشد." : "AI connection failed.");
           setErrorMsg(
-            preJson.error ||
-              preJson.detail ||
-              "Could not connect to the configured Google AI model."
+            preJson.error || preJson.detail || "Could not connect to the configured Google AI model."
           );
+          void saveDraftSilently({
+            stepToSave: 0,
+            regToSave: {
+              christian_date: todayFormatted(),
+              esp_production: "Tower Internal",
+              rev: "00",
+              is_new: true,
+              customer: payload.company || "",
+              project_title: payload.subject || "",
+              quotation_number: payload.rfq_code || "",
+              contacts: [],
+            },
+            modelToSave: preJson.model_name || "",
+          });
           return;
         }
 
-        setPhase("connected");
-        setProgress(45);
-        setLogs((prev) => [
-          ...prev,
-          {
-            ts: nowTs(),
-            level: "ok",
-            stage: "ready",
-            message:
-              "Ready. Click 'Analyze Data' to run full Rule 37 classification, risk & emphasis extraction.",
-          },
-        ]);
+        // 2. Resolve Customer, Project, Plant, Contact(s) & Consultants using CUSTORERAI.md
+        // When real files (PDF/Excel/Word/DXF/ZIP) are attached, upload them so their REAL text is read first!
+        setPhase("resolving");
+        setProgress(40);
+        setStatusText(
+          isFa
+            ? payload.rawFiles && payload.rawFiles.length > 0
+              ? `در حال خواندن ${payload.rawFiles.length} فایل (PDF/Excel/Word) و استخراج اطلاعات...`
+              : "در حال استخراج اطلاعات کارفرما، پروژه و رابطین..."
+            : payload.rawFiles && payload.rawFiles.length > 0
+              ? `Reading ${payload.rawFiles.length} file(s) and extracting details...`
+              : "Extracting customer, project, and contact details..."
+        );
+
+        let regRes: Response;
+        if (payload.rawFiles && payload.rawFiles.length > 0) {
+          const fd = new FormData();
+          const relativePaths = payload.rawFiles.map(
+            (f) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name
+          );
+          fd.append(
+            "metadata_json",
+            JSON.stringify({
+              source: payload.source,
+              output_language: payload.output_language || "en",
+              rfq_code: payload.rfq_code,
+              company: payload.company,
+              subject: payload.subject,
+              body_text: payload.body_text,
+              relative_paths: relativePaths,
+            })
+          );
+          for (const file of payload.rawFiles) {
+            fd.append("files", file, file.name);
+          }
+          const token = getAuthToken();
+          const headers: Record<string, string> = { Accept: "application/json" };
+          if (token) headers.Authorization = `Bearer ${token}`;
+          regRes = await fetch("/api/tenders/ai-review/resolve-registration-files", {
+            method: "POST",
+            headers,
+            body: fd,
+          });
+        } else {
+          regRes = await fetch("/api/tenders/ai-review/resolve-registration", {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+              source: payload.source,
+              output_language: payload.output_language || "en",
+              rfq_code: payload.rfq_code,
+              company: payload.company,
+              subject: payload.subject,
+              body_text: payload.body_text,
+              files: payload.files,
+            }),
+          });
+        }
+        const regJson = await regRes.json().catch(() => ({}));
+        if (cancelled) return;
+        if (Array.isArray(regJson.expert_steps)) {
+          setExpertSteps(regJson.expert_steps);
+        }
+        if (regJson.organized) {
+          setOrganized(regJson.organized);
+        }
+
+        let nextReg: TenderRegistrationData;
+        if (regRes.ok && regJson.registration) {
+          nextReg = {
+            calendar_mode: "christian",
+            christian_date: todayFormatted(),
+            esp_production: "Tower Internal",
+            rev: "00",
+            is_new: true,
+            ...regJson.registration,
+            customer: regJson.registration.customer || payload.company || "",
+            quotation_number: payload.rfq_code || "",
+          };
+          setRegistration((prev) => ({ ...prev, ...nextReg }));
+          setProgress(65);
+          setStatusText(
+            isFa
+              ? "اطلاعات استخراج و در «در حال بررسی» ذخیره شد. مراحل را تأیید کنید."
+              : "Data extracted and saved to In Progress. Review and confirm each step."
+          );
+        } else {
+          nextReg = {
+            calendar_mode: "christian",
+            christian_date: todayFormatted(),
+            esp_production: "Tower Internal",
+            rev: "00",
+            is_new: true,
+            customer: payload.company || "",
+            project_title: payload.subject || "",
+            quotation_number: payload.rfq_code || "",
+            contacts: [],
+          };
+          setRegistration((prev) => ({ ...prev, ...nextReg }));
+          setProgress(55);
+          setStatusText(
+            isFa
+              ? "ذخیره در «در حال بررسی» انجام شد — لطفاً فیلدهای خالی را تکمیل کنید."
+              : "Saved to In Progress — please complete any missing fields."
+          );
+          if (regJson.error) {
+            setErrorMsg(regJson.error);
+          }
+        }
+        setPhase("ready");
+        void saveDraftSilently({
+          stepToSave: 0,
+          regToSave: nextReg,
+          modelToSave: regJson.model_name || preJson.model_name || "",
+        });
       } catch (err: unknown) {
         if (cancelled) return;
-        const msg = err instanceof Error ? err.message : "Network error during AI connection check.";
-        setLogs((prev) => [...prev, { ts: nowTs(), level: "error", stage: "network", message: msg }]);
+        const msg = err instanceof Error ? err.message : "Network error during AI review.";
         setErrorMsg(msg);
         setPhase("error");
         setProgress(100);
+        setStatusText(isFa ? "خطا در ارتباط با سرور" : "Connection error");
+        void saveDraftSilently({
+          stepToSave: 0,
+          regToSave: {
+            christian_date: todayFormatted(),
+            esp_production: "Tower Internal",
+            rev: "00",
+            is_new: true,
+            customer: payload.company || "",
+            project_title: payload.subject || "",
+            quotation_number: payload.rfq_code || "",
+            contacts: [],
+          },
+        });
       }
     };
 
-    runPreflight();
+    void runInitialFlow();
     return () => {
       cancelled = true;
     };
-  }, [open, payload]);
+  }, [open, payload, resumeData, isFa]);
 
-  const handleAnalyzeData = async () => {
+  const handleAnalyzeFiles = async () => {
     if (!payload) return;
     setPhase("running");
-    setProgress(68);
+    setProgress(75);
     setErrorMsg(null);
     setSummary(null);
     setOrganized(null);
-    setLogs((prev) => [
-      ...prev,
-      {
-        ts: nowTs(),
-        level: "info",
-        stage: "analyze",
-        message: `Starting Rule 37 analysis with '${modelName}' (${payload.files.length} file(s))...`,
-      },
-    ]);
+    setStatusText(
+      isFa
+        ? `در حال تحلیل و دسته‌بندی ${payload.files.length} فایل...`
+        : `Analyzing and organizing ${payload.files.length} file(s)...`
+    );
 
     try {
       let runRes: Response;
-      if (payload.rawFiles && payload.rawFiles.length > 0) {
+      // If Stage 1 already saved the package folder & AI_Quotation_Summary.xlsx on disk,
+      // organize straight from that Excel — zero re-reading of PDFs and zero extra tokens!
+      if (organized?.package_folder) {
+        runRes = await fetch("/api/tenders/ai-review/organize-from-excel", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ package_folder: organized.package_folder }),
+        });
+      } else if (payload.rawFiles && payload.rawFiles.length > 0) {
         const fd = new FormData();
         const relativePaths = payload.rawFiles.map(
           (f) => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name
@@ -214,9 +484,10 @@ export function AiReviewProcessingDialog({
           "metadata_json",
           JSON.stringify({
             source: payload.source,
-            rfq_code: payload.rfq_code,
-            company: payload.company,
-            subject: payload.subject,
+            output_language: payload.output_language || "en",
+            rfq_code: registration.quotation_number || payload.rfq_code,
+            company: registration.customer || payload.company,
+            subject: registration.project_title || payload.subject,
             body_text: payload.body_text,
             relative_paths: relativePaths,
           })
@@ -238,285 +509,775 @@ export function AiReviewProcessingDialog({
           headers: authHeaders(),
           body: JSON.stringify({
             source: payload.source,
-            rfq_code: payload.rfq_code,
-            company: payload.company,
-            subject: payload.subject,
+            rfq_code: registration.quotation_number || payload.rfq_code,
+            company: registration.customer || payload.company,
+            subject: registration.project_title || payload.subject,
             body_text: payload.body_text,
             files: payload.files,
           }),
         });
       }
-      const runJson = await runRes.json().catch(() => ({}));
 
+      const runJson = await runRes.json().catch(() => ({}));
       if (runJson.model_name) setModelName(runJson.model_name);
       if (runJson.storage_path) setStoragePath(runJson.storage_path);
-      if (Array.isArray(runJson.logs) && runJson.logs.length > 0) {
-        setLogs(runJson.logs);
-      }
 
       if (!runRes.ok || !runJson.ok) {
         setPhase("error");
         setProgress(100);
-        setErrorMsg(runJson.error || runJson.detail || "AI analysis failed.");
+        setStatusText(isFa ? "خطا در تحلیل فایل‌ها" : "File analysis failed");
+        setErrorMsg(runJson.error || runJson.detail || "AI file analysis failed.");
         return;
       }
 
-      setSummary(runJson.summary || null);
-      setOrganized(runJson.organized || null);
-      setProgress(100);
+      if (runJson.summary) setSummary(runJson.summary);
+      if (runJson.organized) setOrganized(runJson.organized);
       setPhase("done");
+      setProgress(100);
+      setStatusText(
+        isFa ? "تحلیل و دسته‌بندی با موفقیت کامل شد." : "Analysis and organization completed."
+      );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Network error during AI analysis.";
-      setLogs((prev) => [...prev, { ts: nowTs(), level: "error", stage: "network", message: msg }]);
-      setErrorMsg(msg);
       setPhase("error");
       setProgress(100);
+      setStatusText(isFa ? "خطا در تحلیل فایل‌ها" : "File analysis failed");
+      setErrorMsg(err instanceof Error ? err.message : "Network error during analysis.");
     }
   };
 
-  const isBusy = phase === "checking" || phase === "running";
+  const handleSaveDecision = async (decision: "quoted" | "declined") => {
+    if (!payload) return;
+    setSavingDecision(true);
+    try {
+      const res = await fetch("/api/tenders/ai-review/indents", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          status: decision,
+          decline_reason: decision === "declined" ? declineReason.trim() || null : null,
+          source: payload.source,
+          indent_number: registration.indent_number || undefined,
+          quotation_number: registration.quotation_number || payload.rfq_code || undefined,
+          registration,
+          ai_summary: summary,
+          organized_folder: organized?.package_folder || null,
+          excel_file: organized?.excel_file || null,
+          file_count: payload.files.length,
+          model_name: modelName || null,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.detail || `HTTP ${res.status}`);
+      }
+      const savedNo = json?.item?.indent_number || "";
+      toast.success(
+        decision === "quoted"
+          ? isFa
+            ? `پروژه با شماره ${savedNo} در بخش کوتیشن‌ها ثبت شد.`
+            : `Saved ${savedNo} to Quotations.`
+          : isFa
+            ? `پروژه با شماره ${savedNo} در بخش دکلاین‌ها ثبت شد.`
+            : `Saved ${savedNo} to Declines.`
+      );
+      setShowDeclineInput(false);
+      setDeclineReason("");
+      onOpenChange(false);
+      onSaved?.();
+      router.push(decision === "quoted" ? "/tenders/quotations" : "/tenders/declines");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save indent.");
+    } finally {
+      setSavingDecision(false);
+    }
+  };
+
+  const isBusy = phase === "checking" || phase === "resolving" || phase === "running" || savingDecision;
+  const contactCount = Array.isArray(registration.contacts) ? registration.contacts.length : 0;
+
+  // Live file inventory for the Expert Briefing while AI is reading
+  const fileInventory = (() => {
+    const files = payload?.files || [];
+    let pdf = 0, xls = 0, doc = 0, zip = 0, cad = 0, img = 0;
+    for (const f of files) {
+      const name = (f.relative_path || f.name || "").toLowerCase();
+      const ext = name.includes(".") ? name.split(".").pop() || "" : "";
+      if (ext === "pdf") pdf++;
+      else if (ext === "xlsx" || ext === "xls") xls++;
+      else if (ext === "docx" || ext === "doc") doc++;
+      else if (ext === "zip" || ext === "rar") zip++;
+      else if (ext === "dwg" || ext === "dxf") cad++;
+      else if (["png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp"].includes(ext)) img++;
+    }
+    const labels: string[] = [];
+    if (pdf) labels.push(`${pdf} PDF`);
+    if (xls) labels.push(`${xls} Excel`);
+    if (doc) labels.push(`${doc} Word`);
+    if (zip) labels.push(`${zip} ZIP/RAR`);
+    if (cad) labels.push(`${cad} CAD`);
+    if (img) labels.push(`${img} Image`);
+    return { total: files.length, pdf, zip, cad, img, labels };
+  })();
+
+  const handleRegistrationChange = (next: TenderRegistrationData) => {
+    setRegistration(next);
+    // Editing any step invalidates its Confirm/Skip state and locks subsequent steps
+    // until the user explicitly confirms or skips this step again.
+    if (step < 3) {
+      setCompletedSteps((prev) => prev.filter((x) => x !== step));
+      setSkippedSteps((prev) => prev.filter((x) => x !== step));
+      setMaxUnlockedStep((prev) => (prev > step ? step : prev));
+      setDirtyStep(step);
+    }
+  };
+
+  // True only when steps 0, 1, 2 are each explicitly confirmed or skipped
+  const allPriorStepsResolved = [0, 1, 2].every(
+    (s) => completedSteps.includes(s) || skippedSteps.includes(s)
+  );
+  // 1) AI Data Extraction (checking -> resolving -> ready/done)
+  const extractPct =
+    phase === "checking"
+      ? 35
+      : phase === "resolving"
+        ? 72
+        : phase === "error"
+          ? Math.min(100, Math.round(progress))
+          : 100;
+  const extractDone = phase === "ready" || phase === "running" || phase === "done";
+
+  // 2) User Review & Confirmation (slides 0..3 + final file analysis)
+  const confirmPct =
+    phase === "checking" || phase === "resolving"
+      ? 0
+      : phase === "done"
+        ? 100
+        : phase === "running"
+          ? 92
+          : Math.round((step / 3) * 85);
+  const overallPct = Math.round((extractPct + confirmPct) / 2);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl p-0 overflow-hidden gap-0">
-        {/* Animated Nano-Banana / Gemini Hero Surface */}
-        <div
-          className={cn(
-            "relative h-36 w-full overflow-hidden flex flex-col items-center justify-center border-b border-border/60 transition-colors duration-300",
-            phase === "error"
-              ? "bg-gradient-to-br from-rose-500/15 via-orange-500/10 to-background"
-              : phase === "done"
-                ? "bg-gradient-to-br from-emerald-500/15 via-cyan-500/10 to-background"
-                : "bg-gradient-to-br from-primary/15 via-violet-500/15 to-cyan-500/15"
-          )}
-        >
-          {isBusy && (
-            <>
-              <div className="absolute -top-12 -start-10 size-44 rounded-full bg-primary/30 blur-3xl animate-pulse" />
-              <div
-                className="absolute -bottom-14 -end-10 size-48 rounded-full bg-violet-500/25 blur-3xl animate-pulse"
-                style={{ animationDelay: "500ms" }}
-              />
-            </>
-          )}
-
-          <div className="relative flex items-center justify-center">
-            {isBusy && (
-              <>
-                <div className="absolute size-16 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
-                <div
-                  className="absolute size-20 rounded-full border border-violet-500/30 border-b-cyan-400/70 animate-spin"
-                  style={{ animationDirection: "reverse", animationDuration: "3s" }}
-                />
-              </>
-            )}
-            <div className="relative size-12 rounded-2xl bg-background/90 backdrop-blur-md border border-border shadow-md flex items-center justify-center">
+      <DialogContent className="sm:max-w-4xl w-[calc(100%-2rem)] max-h-[88vh] p-0 overflow-hidden flex flex-col gap-0 rounded-2xl">
+        {/* Clean Header + Percentage Progress (No Console) */}
+        <DialogHeader className="px-6 pt-5 pb-4 pe-14 border-b border-border/60 shrink-0 text-start space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DialogTitle className="text-base font-semibold flex items-center gap-2">
               {phase === "error" ? (
-                <WarningCircle className="size-6 text-destructive" weight="fill" />
-              ) : phase === "done" || phase === "connected" ? (
-                <CheckCircle className="size-6 text-emerald-600 dark:text-emerald-400" weight="fill" />
+                <WarningCircle className="size-5 text-destructive shrink-0" weight="fill" />
+              ) : phase === "done" ? (
+                <CheckCircle className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0" weight="fill" />
               ) : (
-                <Sparkle className="size-6 text-primary animate-pulse" weight="duotone" />
+                <Sparkle className="size-5 text-primary shrink-0" weight="duotone" />
               )}
+              <span>{title || (isFa ? "بررسی هوشمند مناقصه" : "AI Tender Review")}</span>
+            </DialogTitle>
+
+            <div className="flex items-center gap-2">
+              {modelName && (
+                <Badge variant="secondary" className="text-[11px] font-mono gap-1">
+                  <Cpu className="size-3 text-primary" />
+                  {modelName}
+                </Badge>
+              )}
+              <Badge
+                variant="outline"
+                className={cn(
+                  "text-[11px] font-semibold tabular-nums",
+                  phase === "done" && "border-emerald-500/40 text-emerald-700 dark:text-emerald-400",
+                  phase === "error" && "border-destructive/40 text-destructive"
+                )}
+              >
+                {overallPct}%
+              </Badge>
             </div>
           </div>
 
-          <div className="relative mt-3 flex flex-wrap items-center justify-center gap-2 px-4">
-            <Badge variant="secondary" className="text-[11px] font-mono gap-1.5 bg-background/85 backdrop-blur-sm">
-              <Cpu className="size-3.5 text-primary" />
-              <span>{modelName ? `Model: ${modelName}` : isFa ? "در حال خواندن مدل..." : "Loading model..."}</span>
-            </Badge>
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-[11px] gap-1 bg-background/85 backdrop-blur-sm",
-                phase === "error" && "border-destructive/40 text-destructive",
-                (phase === "done" || phase === "connected") &&
-                  "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
-              )}
-            >
-              {isBusy && <SpinnerGap className="size-3 animate-spin" />}
-              <span>
-                {phase === "checking"
-                  ? isFa
-                    ? "بررسی اتصال..."
-                    : "Checking Connection..."
-                  : phase === "connected"
-                    ? isFa
-                      ? "متصل و آماده تحلیل"
-                      : "Connected — Ready"
-                    : phase === "running"
-                      ? isFa
-                        ? "در حال تحلیل مدارک..."
-                        : "Analyzing Package..."
-                      : phase === "done"
-                        ? isFa
-                          ? "اتصال و تحلیل موفق"
-                          : "Connected & Completed"
-                        : isFa
-                          ? "خطای اتصال"
-                          : "Connection Failed"}
-              </span>
-            </Badge>
-          </div>
-        </div>
-
-        <DialogHeader className="px-5 pt-4 pb-2 text-start">
-          <DialogTitle className="text-base font-bold text-foreground truncate">
-            {title || (isFa ? "تحلیل و دسته‌بندی هوشمند کوتیشن" : "AI Quotation Review")}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
-            {storagePath ? (
-              <>
-                <FolderOpen className="size-3.5 shrink-0" />
-                <span className="font-mono truncate" dir="ltr">
-                  {storagePath}
-                </span>
-              </>
-            ) : isFa ? (
-              "دریافت زنده مدل و کلید API از تنظیمات ادمین"
-            ) : (
-              "Loading live model & encrypted API key from Admin Settings"
-            )}
+          <DialogDescription className="sr-only">
+            {isFa ? "فرآیند مرحله‌به‌مرحله بررسی هوشمند مناقصه" : "Step-by-step AI tender review wizard"}
           </DialogDescription>
-        </DialogHeader>
 
-        {/* Progress Bar */}
-        <div className="px-5 pb-3">
-          <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all duration-300 ease-out",
-                phase === "error"
-                  ? "bg-destructive"
-                  : phase === "done"
-                    ? "bg-emerald-500"
-                    : "bg-gradient-to-r from-primary via-violet-500 to-cyan-500"
-              )}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Live Log Console + Summary */}
-        <div className="px-5 pb-4 space-y-3 max-h-[50vh] overflow-y-auto">
-          <div className="rounded-xl border border-border bg-zinc-950 text-zinc-100 p-3 space-y-1.5 font-mono text-[11px]" dir="ltr">
-            <div className="flex items-center gap-1.5 text-zinc-400 border-b border-zinc-800 pb-1.5 mb-1.5">
-              <TerminalWindow className="size-3.5" />
-              <span>AI Execution Logs</span>
-            </div>
-            {logs.map((entry, idx) => (
-              <div key={idx} className="flex items-start gap-2 leading-relaxed">
-                <span className="text-zinc-500 shrink-0">{entry.ts}</span>
-                <span
+          {/* Dual Continuous Progress Bars: Extraction (Blue->Green) + Confirmation (Violet->Green) */}
+          <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-1.5 w-full">
+              {/* Bar 1: AI Data Extraction */}
+              <div className="h-2.5 w-full rounded-s-full rounded-e-sm bg-muted overflow-hidden">
+                <div
                   className={cn(
-                    "uppercase font-bold shrink-0 w-12",
-                    entry.level === "ok" && "text-emerald-400",
-                    entry.level === "error" && "text-rose-400",
-                    entry.level === "warn" && "text-amber-400",
-                    entry.level === "info" && "text-sky-400"
+                    "h-full transition-all duration-500 ease-out",
+                    phase === "error"
+                      ? "bg-destructive"
+                      : extractDone
+                        ? "bg-emerald-500"
+                        : "bg-sky-500"
+                  )}
+                  style={{ width: `${extractPct}%` }}
+                />
+              </div>
+              {/* Bar 2: User Review & Confirmation */}
+              <div className="h-2.5 w-full rounded-s-sm rounded-e-full bg-muted overflow-hidden">
+                <div
+                  className={cn(
+                    "h-full transition-all duration-500 ease-out",
+                    phase === "done"
+                      ? "bg-emerald-500"
+                      : "bg-violet-500"
+                  )}
+                  style={{ width: `${confirmPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div className="flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 truncate text-muted-foreground">
+                  <span
+                    className={cn(
+                      "size-2 rounded-full shrink-0",
+                      phase === "error"
+                        ? "bg-destructive"
+                        : extractDone
+                          ? "bg-emerald-500"
+                          : "bg-sky-500 animate-pulse"
+                    )}
+                  />
+                  <span className={cn("truncate", extractDone && "text-emerald-700 dark:text-emerald-400 font-medium")}>
+                    {extractDone
+                      ? isFa ? "۱. استخراج داده‌ها (تکمیل شد)" : "1. Data Extraction (Done)"
+                      : isFa ? "۱. در حال استخراج داده‌ها..." : "1. Extracting Data..."}
+                  </span>
+                </span>
+                <span className="tabular-nums font-semibold shrink-0 text-foreground">{extractPct}%</span>
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 truncate text-muted-foreground">
+                  <span
+                    className={cn(
+                      "size-2 rounded-full shrink-0",
+                      phase === "done"
+                        ? "bg-emerald-500"
+                        : confirmPct > 0
+                          ? "bg-violet-500"
+                          : "bg-muted-foreground/30"
+                    )}
+                  />
+                  <span className={cn("truncate", phase === "done" && "text-emerald-700 dark:text-emerald-400 font-medium")}>
+                    {phase === "done"
+                      ? isFa ? "۲. بررسی و تأیید (تکمیل شد)" : "2. Review & Confirm (Done)"
+                      : isFa ? "۲. بررسی و تأیید کاربر" : "2. Review & Confirm"}
+                  </span>
+                </span>
+                <span className="tabular-nums font-semibold shrink-0 text-foreground">{confirmPct}%</span>
+              </div>
+            </div>
+
+            {statusText && (
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-0.5">
+                {isBusy && <SpinnerGap className="size-3 animate-spin text-primary shrink-0" />}
+                <span>{statusText}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Sleek Stepper */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5">
+            {SLIDES.map((s, idx) => {
+              const isCurrent = step === s.id;
+              const isSkipped = skippedSteps.includes(s.id) && !completedSteps.includes(s.id);
+              const isDone = completedSteps.includes(s.id) || (s.id === 3 && phase === "done");
+              const isLocked = s.id > maxUnlockedStep;
+              return (
+                <Button
+                  key={s.id}
+                  type="button"
+                  variant={isCurrent ? "default" : "outline"}
+                  size="sm"
+                  disabled={isLocked}
+                  onClick={() => {
+                    if (!isLocked) setStep(s.id);
+                  }}
+                  title={
+                    isLocked
+                      ? isFa
+                        ? "ابتدا مرحله فعلی را تأیید یا رد (Skip) کنید"
+                        : "Confirm or skip the current step first"
+                      : undefined
+                  }
+                  className={cn(
+                    "h-7 gap-1.5 px-2.5 rounded-lg text-[11px] font-medium whitespace-nowrap",
+                    isDone &&
+                      !isCurrent &&
+                      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15",
+                    isSkipped &&
+                      !isCurrent &&
+                      "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 border-dashed hover:bg-amber-500/15",
+                    isLocked && "opacity-45 cursor-not-allowed"
                   )}
                 >
-                  [{entry.level}]
-                </span>
-                <span className="text-zinc-200 break-words min-w-0">{entry.message}</span>
-              </div>
-            ))}
-            <div ref={logEndRef} />
+                  <span className="size-4 rounded-full bg-background/20 flex items-center justify-center text-[10px] font-bold">
+                    {isDone && !isCurrent ? (
+                      <Check className="size-2.5" weight="bold" />
+                    ) : isSkipped && !isCurrent ? (
+                      "—"
+                    ) : (
+                      idx + 1
+                    )}
+                  </span>
+                  <span>
+                    {isFa ? s.fa : s.en}
+                    {isSkipped && !isCurrent ? (isFa ? " (رد شده)" : " (Skipped)") : ""}
+                  </span>
+                </Button>
+              );
+            })}
           </div>
+        </DialogHeader>
 
-          {errorMsg && (
-            <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
-              {errorMsg}
-            </div>
-          )}
+        {/* Slide Body */}
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="px-6 py-5 space-y-4">
+            {errorMsg && (
+              <div className="rounded-xl border border-destructive/35 bg-destructive/5 px-4 py-3 text-xs text-destructive flex items-center gap-2">
+                <WarningCircle className="size-4 shrink-0" weight="fill" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
-          {organized && (
-            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs space-y-1">
-              <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle className="size-4 shrink-0" weight="fill" />
-                <span>
-                  {isFa
-                    ? `${organized.saved_count} فایل در ساختار ۱۳ پوشه‌ای دسته‌بندی و ذخیره شد`
-                    : `Organized ${organized.saved_count} file(s) into the 13-folder structure`}
-                </span>
-              </div>
-              <div className="font-mono text-[11px] text-foreground break-all" dir="ltr">
-                {organized.package_folder}
-              </div>
-              <div className="text-[11px] text-muted-foreground">
-                {isFa ? `فایل اکسل خلاصه: ${organized.excel_file}` : `Excel summary: ${organized.excel_file}`}
-              </div>
-            </div>
-          )}
-
-          {summary && (
-            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-3 text-xs">
-              {Array.isArray(summary.classifications) && summary.classifications.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="font-bold text-foreground">
-                    {isFa ? "دسته‌بندی پیشنهادی مدارک" : "Suggested Classifications"}
+            {phase === "checking" || phase === "resolving" ? (
+              <div className="py-6 space-y-4">
+                <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+                  <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <SpinnerGap className="size-6 text-primary animate-spin" />
                   </div>
-                  <div className="divide-y divide-border rounded-lg border border-border bg-background">
-                    {summary.classifications.map((item, i) => (
-                      <div key={i} className="p-2.5 space-y-0.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-foreground truncate">{item.file}</span>
-                          <Badge variant="outline" className="text-[10px] shrink-0">
-                            {item.confidence}
-                          </Badge>
+                  <div className="text-sm font-semibold text-foreground">{statusText}</div>
+                  {fileInventory.labels.length > 0 && (
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      {fileInventory.labels.map((lbl) => (
+                        <Badge key={lbl} variant="secondary" className="text-[11px] font-medium tabular-nums">
+                          {lbl}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Live AI Expert Briefing Checklist */}
+                <div className="max-w-xl mx-auto rounded-2xl border border-border/80 bg-card p-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/60">
+                    <span className="font-semibold text-foreground inline-flex items-center gap-1.5">
+                      <Sparkle className="size-4 text-primary" weight="duotone" />
+                      {isFa ? "گزارش زنده کارشناس هوشمند" : "AI Expert Briefing"}
+                    </span>
+                    <Badge variant="outline" className="text-[10px]">
+                      CUSTORERAI.md
+                    </Badge>
+                  </div>
+                  <ul className="space-y-2">
+                    {[
+                      {
+                        done: phase === "resolving",
+                        active: phase === "checking",
+                        text: isFa ? "اتصال زنده به مدل هوش مصنوعی" : "Connecting to active AI model",
+                      },
+                      {
+                        done: phase === "resolving",
+                        active: false,
+                        text: fileInventory.total > 0
+                          ? isFa
+                            ? `دریافت ${fileInventory.total} فایل (${fileInventory.labels.join("، ") || "سند"})`
+                            : `Received ${fileInventory.total} file(s) (${fileInventory.labels.join(", ") || "docs"})`
+                          : isFa ? "دریافت متن نامه درخواست" : "Received request letter text",
+                      },
+                      ...(fileInventory.zip > 0
+                        ? [
+                            {
+                              done: false,
+                              active: phase === "resolving",
+                              text: isFa
+                                ? `بازکردن ${fileInventory.zip} فایل فشرده (ZIP/RAR) و بررسی مدارک داخلی`
+                                : `Opening ${fileInventory.zip} archive(s) and scanning inner files`,
+                            },
+                          ]
+                        : []),
+                      {
+                        done: false,
+                        active: phase === "resolving",
+                        text: isFa
+                          ? "خواندن متن و تایتل‌بلاک PDFها (استخراج کارفرما، بهره‌بردار، مشاورین و رابطین)"
+                          : "Reading PDFs & title blocks (customer, end user, consultants & contacts)",
+                      },
+                      {
+                        done: false,
+                        active: phase === "resolving",
+                        text: isFa
+                          ? "تطبیق با دیتابیس داخلی ESP و بررسی ظرفیت و لایسنسور در منابع رسمی"
+                          : "Matching ESP CRM & verifying capacity and licensor from official sources",
+                      },
+                    ].map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 shrink-0">
+                          {item.done ? (
+                            <CheckCircle className="size-4 text-emerald-600 dark:text-emerald-400" weight="fill" />
+                          ) : item.active ? (
+                            <SpinnerGap className="size-4 text-sky-500 animate-spin" />
+                          ) : (
+                            <span className="block size-2 m-1 rounded-full bg-muted-foreground/35" />
+                          )}
+                        </span>
+                        <span className={cn(item.done ? "text-foreground" : item.active ? "text-foreground font-medium" : "text-muted-foreground")}>
+                          {item.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : step < 3 ? (
+              <div className="space-y-3">
+                {expertSteps.length > 0 && (
+                  <div className="rounded-xl border border-border/70 bg-muted/20 overflow-hidden">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowExpertReport((v) => !v)}
+                      className="w-full h-9 px-3.5 rounded-none flex items-center justify-between text-xs font-medium hover:bg-muted/40"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Sparkle className="size-3.5 text-primary" weight="duotone" />
+                        <span>
+                          {isFa
+                            ? `گزارش کارشناس هوشمند (${expertSteps.length} گام انجام شد)`
+                            : `AI Expert Briefing (${expertSteps.length} steps completed)`}
+                        </span>
+                      </span>
+                      <span className="text-[11px] text-primary">
+                        {showExpertReport
+                          ? isFa ? "بستن" : "Hide"
+                          : isFa ? "مشاهده" : "Show"}
+                      </span>
+                    </Button>
+                    {showExpertReport && (
+                      <ul className="px-4 py-3 border-t border-border/60 space-y-2 text-[11px] bg-card">
+                        {expertSteps.map((st, idx) => (
+                          <li key={`${st.key}-${idx}`} className="flex items-start gap-2">
+                            <CheckCircle
+                              className={cn(
+                                "size-3.5 mt-0.5 shrink-0",
+                                st.status === "warn" ? "text-amber-500" : "text-emerald-600 dark:text-emerald-400"
+                              )}
+                              weight="fill"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-medium text-foreground">
+                                {isFa ? st.title_fa : st.title_en}
+                              </div>
+                              {(st.detail_fa || st.detail_en) && (
+                                <div className="text-muted-foreground">
+                                  {isFa ? st.detail_fa : st.detail_en}
+                                </div>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+                {dirtyStep === step && (
+                  <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                    <WarningCircle className="size-4 shrink-0" weight="fill" />
+                    <span>
+                      {isFa
+                        ? "این مرحله ویرایش شد. برای ادامه به مراحل بعدی، باید دوباره آن را «تأیید» یا «رد (Skip)» کنید."
+                        : "This step was modified. You must Confirm or Skip it again before continuing."}
+                    </span>
+                  </div>
+                )}
+                <TenderRegistrationPanel
+                  step={step as 0 | 1 | 2}
+                  value={registration}
+                  onChange={handleRegistrationChange}
+                  rawFiles={payload?.rawFiles}
+                />
+              </div>
+            ) : (
+              /* SLIDE 4: Analyze & Organize Files Summary */
+              <div className="space-y-4 text-xs animate-in fade-in duration-150">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <FolderOpen className="size-4 text-primary" weight="duotone" />
+                    {isFa ? "مرحله ۴: تحلیل و دسته‌بندی فایل‌ها" : "Step 4: Analyze & Organize Files"}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    {isFa
+                      ? "خلاصه اطلاعات تأییدشده را ببینید و دکمه شروع تحلیل فایل‌ها را بزنید."
+                      : "Review your confirmed summary and start file classification and extraction."}
+                  </p>
+                </div>
+
+                {/* Confirmed Summary Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                    <div className="text-[10px] text-muted-foreground">{isFa ? "کارفرما" : "Customer"}</div>
+                    <div className="font-semibold text-foreground truncate mt-0.5">
+                      {registration.customer || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                    <div className="text-[10px] text-muted-foreground">{isFa ? "بهره‌بردار" : "End User"}</div>
+                    <div className="font-semibold text-foreground truncate mt-0.5">
+                      {registration.end_user || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                    <div className="text-[10px] text-muted-foreground">{isFa ? "تعداد رابطین" : "Contacts"}</div>
+                    <div className="font-semibold text-foreground tabular-nums mt-0.5">
+                      {contactCount}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                    <div className="text-[10px] text-muted-foreground">{isFa ? "تعداد فایل‌ها" : "Files"}</div>
+                    <div className="font-semibold text-foreground tabular-nums mt-0.5">
+                      {payload?.files.length ?? 0}
+                    </div>
+                  </div>
+                </div>
+
+                {storagePath && (
+                  <div className="rounded-xl border border-border/70 bg-card px-4 py-2.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <FolderOpen className="size-4 text-primary shrink-0" />
+                    <span className="truncate font-mono" dir="ltr">
+                      {storagePath}
+                    </span>
+                  </div>
+                )}
+
+                {organized && (
+                  <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 space-y-1.5">
+                    <div className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle className="size-4 shrink-0" weight="fill" />
+                      <span>
+                        {isFa
+                          ? `${organized.saved_count} فایل در ساختار ۱۳ پوشه‌ای دسته‌بندی و ذخیره شد`
+                          : `Organized ${organized.saved_count} file(s) into the 13-folder structure`}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[11px] text-foreground break-all" dir="ltr">
+                      {organized.package_folder}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {isFa ? `فایل اکسل خلاصه: ${organized.excel_file}` : `Excel Summary: ${organized.excel_file}`}
+                    </div>
+                  </div>
+                )}
+
+                {summary && (
+                  <div className="space-y-3">
+                    {Array.isArray(summary.classifications) && summary.classifications.length > 0 && (
+                      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+                        <div className="px-4 py-2.5 bg-muted/30 border-b border-border font-semibold">
+                          {isFa ? "دسته‌بندی مدارک" : "Document Classifications"}
                         </div>
-                        <div className="font-mono text-[11px] text-primary break-all" dir="ltr">
-                          {item.folder}
+                        <div className="divide-y divide-border/70">
+                          {summary.classifications.map((item, i) => (
+                            <div key={i} className="px-4 py-2.5 flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="font-medium text-foreground truncate">{item.file}</div>
+                                <div className="font-mono text-[11px] text-primary break-all" dir="ltr">
+                                  {item.folder}
+                                </div>
+                              </div>
+                              <Badge variant="outline" className="text-[10px] shrink-0">
+                                {item.confidence}
+                              </Badge>
+                            </div>
+                          ))}
                         </div>
-                        {item.reason && (
-                          <div className="text-[11px] text-muted-foreground">{item.reason}</div>
-                        )}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    )}
 
-              {Array.isArray(summary.questions) && summary.questions.length > 0 && (
-                <div className="space-y-1">
-                  <div className="font-bold text-foreground">
-                    {isFa ? "سوالات هوش مصنوعی درباره مدارک" : "Open Questions"}
-                  </div>
-                  <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
-                    {summary.questions.map((q, i) => (
-                      <li key={i}>{q}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+                    {Array.isArray(summary.questions) && summary.questions.length > 0 && (
+                      <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
+                        <div className="font-semibold text-foreground">
+                          {isFa ? "سوالات فنی و ابهامات" : "Open Questions"}
+                        </div>
+                        <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
+                          {summary.questions.map((q, i) => (
+                            <li key={i}>{q}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-              {Array.isArray(summary.risks) && summary.risks.length > 0 && (
-                <div className="space-y-1">
-                  <div className="font-bold text-foreground">
-                    {isFa ? "ریسک‌های شناسایی‌شده" : "Identified Risks"}
+                    {Array.isArray(summary.risks) && summary.risks.length > 0 && (
+                      <div className="rounded-2xl border border-border bg-card p-4 space-y-1.5">
+                        <div className="font-semibold text-foreground">
+                          {isFa ? "ریسک‌های شناسایی‌شده" : "Identified Risks"}
+                        </div>
+                        <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
+                          {summary.risks.map((r, i) => (
+                            <li key={i}>{r}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <ul className="list-disc ps-5 space-y-1 text-muted-foreground">
-                    {summary.risks.map((r, i) => (
-                      <li key={i}>{r}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+                {showDeclineInput && (
+                  <div className="rounded-2xl border border-destructive/35 bg-destructive/5 p-4 space-y-2.5">
+                    <div className="text-xs font-semibold text-destructive">
+                      {isFa ? "دلیل دکلاین پروژه (اختیاری)" : "Decline Reason (Optional)"}
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Input
+                        value={declineReason}
+                        onChange={(e) => setDeclineReason(e.target.value)}
+                        placeholder={
+                          isFa
+                            ? "مثلاً خارج از اسکوپ تولید، زمان‌بندی نامناسب..."
+                            : "e.g. Out of scope, tight delivery schedule..."
+                        }
+                        className="h-9 text-xs bg-background"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        disabled={savingDecision}
+                        onClick={() => void handleSaveDecision("declined")}
+                        className="h-9 px-4 shrink-0 gap-1.5"
+                      >
+                        {savingDecision && <SpinnerGap className="size-3.5 animate-spin" />}
+                        <span>{isFa ? "ثبت در دکلاین‌ها" : "Confirm Decline"}</span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </ScrollArea>
 
-        <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20 gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-            {isFa ? "بستن" : "Close"}
+        {/* Clean Slide Navigation Footer */}
+        <DialogFooter className="mx-0 mb-0 px-6 py-3.5 border-t border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2 shrink-0 sm:justify-between">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => (step > 0 ? setStep((step - 1) as 0 | 1 | 2 | 3) : onOpenChange(false))}
+            disabled={isBusy}
+            className="gap-1.5 rounded-xl"
+          >
+            {step > 0 && <ArrowLeft className="size-3.5" />}
+            <span>{step > 0 ? (isFa ? "مرحله قبل" : "Back") : (isFa ? "بستن" : "Close")}</span>
           </Button>
-          {phase === "connected" && (
-            <Button type="button" size="sm" onClick={handleAnalyzeData} className="gap-1.5 font-semibold">
-              <Sparkle className="size-4" weight="duotone" />
-              {isFa ? "تحلیل داده‌ها" : "Analyze Data"}
-            </Button>
-          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {step < 3 ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    const nextStep = (step + 1) as 0 | 1 | 2 | 3;
+                    const nextSkipped = Array.from(new Set([...skippedSteps, step]));
+                    const nextCompleted = completedSteps.filter((x) => x !== step);
+                    setSkippedSteps(nextSkipped);
+                    setCompletedSteps(nextCompleted);
+                    setDirtyStep(null);
+                    setMaxUnlockedStep((prev) => (nextStep > prev ? nextStep : prev));
+                    setStep(nextStep);
+                    void saveDraftSilently({
+                      stepToSave: nextStep,
+                      regToSave: registration,
+                      completedToSave: nextCompleted,
+                      skippedToSave: nextSkipped,
+                    });
+                  }}
+                  disabled={isBusy}
+                  className="gap-1.5 rounded-xl text-muted-foreground hover:text-foreground"
+                >
+                  <span>{isFa ? "رد کردن این مرحله" : "Skip Step"}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const nextStep = (step + 1) as 0 | 1 | 2 | 3;
+                    const nextCompleted = Array.from(new Set([...completedSteps, step]));
+                    const nextSkipped = skippedSteps.filter((x) => x !== step);
+                    setCompletedSteps(nextCompleted);
+                    setSkippedSteps(nextSkipped);
+                    setDirtyStep(null);
+                    setMaxUnlockedStep((prev) => (nextStep > prev ? nextStep : prev));
+                    setStep(nextStep);
+                    void saveDraftSilently({
+                      stepToSave: nextStep,
+                      regToSave: registration,
+                      completedToSave: nextCompleted,
+                      skippedToSave: nextSkipped,
+                    });
+                  }}
+                  disabled={isBusy}
+                  className="gap-1.5 rounded-xl px-5 font-semibold"
+                >
+                  <span>{isFa ? "تأیید و ادامه" : "Confirm & Next"}</span>
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy || !allPriorStepsResolved}
+                  onClick={() => setShowDeclineInput((v) => !v)}
+                  className="gap-1.5 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <XCircle className="size-4" />
+                  <span>{isFa ? "دکلاین" : "Decline"}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy || !allPriorStepsResolved}
+                  onClick={() => void handleSaveDecision("quoted")}
+                  className="gap-1.5 rounded-xl border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
+                >
+                  <CheckCircle className="size-4" weight="duotone" />
+                  <span>{isFa ? "تبدیل به کوتیشن" : "Convert to Quotation"}</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void handleAnalyzeFiles()}
+                  disabled={isBusy || phase === "error" || !allPriorStepsResolved}
+                  className="gap-1.5 rounded-xl px-4 font-semibold"
+                >
+                  {phase === "running" ? (
+                    <SpinnerGap className="size-4 animate-spin" />
+                  ) : (
+                    <Sparkle className="size-4" weight="duotone" />
+                  )}
+                  <span>
+                    {phase === "done"
+                      ? isFa
+                        ? "تحلیل مجدد فایل‌ها"
+                        : "Re-Analyze Files"
+                      : isFa
+                        ? "تحلیل فایل‌ها"
+                        : "Analyze Files"}
+                  </span>
+                </Button>
+              </>
+            )}
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

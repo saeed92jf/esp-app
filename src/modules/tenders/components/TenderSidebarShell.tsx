@@ -2,7 +2,7 @@
 
 import React, { type ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { FilePlus, FileText } from "@phosphor-icons/react";
+import { ClockCountdown, FilePlus, FileText, XCircle } from "@phosphor-icons/react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
   ModuleMobileSidebarTrigger,
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-type TenderSubRoute = "new-quotation" | "esp-quotation";
+type TenderSubRoute = "new-indent" | "in-progress" | "quotations" | "declines";
 
 const TENDER_SIDEBAR_ITEMS: {
   id: TenderSubRoute;
@@ -30,18 +30,32 @@ const TENDER_SIDEBAR_ITEMS: {
   icon: React.ComponentType<{ className?: string; weight?: "duotone" | "bold" | "regular" }>;
 }[] = [
   {
-    id: "new-quotation",
-    labelEn: "New Quotation",
-    labelFa: "کوتیشن جدید",
-    href: "/tenders/new-quotation",
+    id: "new-indent",
+    labelEn: "New Indent",
+    labelFa: "ایندنت جدید",
+    href: "/tenders/new-indent",
     icon: FilePlus,
   },
   {
-    id: "esp-quotation",
-    labelEn: "ESP Quotation",
+    id: "in-progress",
+    labelEn: "In Progress",
+    labelFa: "در حال بررسی",
+    href: "/tenders/in-progress",
+    icon: ClockCountdown,
+  },
+  {
+    id: "quotations",
+    labelEn: "Quotations",
     labelFa: "کوتیشن‌ها",
-    href: "/tenders/esp-quotation",
+    href: "/tenders/quotations",
     icon: FileText,
+  },
+  {
+    id: "declines",
+    labelEn: "Declines",
+    labelFa: "دکلاین‌ها",
+    href: "/tenders/declines",
+    icon: XCircle,
   },
 ];
 
@@ -56,9 +70,13 @@ export function TenderSidebarShell({ children }: TenderSidebarShellProps) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("tenders", true);
 
-  const activeRoute: TenderSubRoute = pathname.includes("/esp-quotation")
-    ? "esp-quotation"
-    : "new-quotation";
+  const activeRoute: TenderSubRoute = pathname.includes("/declines")
+    ? "declines"
+    : pathname.includes("/in-progress")
+      ? "in-progress"
+      : pathname.includes("/quotations") || pathname.includes("/esp-quotation")
+        ? "quotations"
+        : "new-indent";
 
   const { activeKey: displayNavKey, handleLinkClick } =
     useModuleRouteTransition<TenderSubRoute>(activeRoute);
