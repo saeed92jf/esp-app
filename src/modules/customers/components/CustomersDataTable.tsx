@@ -298,6 +298,7 @@ export interface CustomersDataTableProps {
   onEditCustomer: (c: Customer) => void;
   onDeleteCustomer?: (c: Customer) => void;
   deletedCustomerId?: string | null;
+  updatedCustomer?: Customer | null;
   onEditLogo: (c: Customer) => void;
   onCategoryChange?: (categoryKey: string) => void;
   onSwitchToGrid?: () => void;
@@ -317,6 +318,7 @@ export function CustomersDataTable({
   onEditCustomer,
   onDeleteCustomer,
   deletedCustomerId,
+  updatedCustomer,
   onEditLogo,
   onCategoryChange,
   onSwitchToGrid,
@@ -437,6 +439,21 @@ export function CustomersDataTable({
     if (!deletedCustomerId) return;
     setAllRows((prev) => prev.filter((row) => row.id !== deletedCustomerId));
   }, [deletedCustomerId]);
+
+  useEffect(() => {
+    if (!updatedCustomer) return;
+    setAllRows((prev) => {
+      let changed = false;
+      const next = prev.map((row) => {
+        if (row.id === updatedCustomer.id && row !== updatedCustomer) {
+          changed = true;
+          return updatedCustomer;
+        }
+        return row;
+      });
+      return changed ? next : prev;
+    });
+  }, [updatedCustomer]);
 
   // Facets derived from dataset
   const industryOptions = useMemo(() => {

@@ -413,7 +413,7 @@ export const NAVIGATION: NavGroup[] = [
         labelKey: "phonebook",
         title: "ESP Phonebook",
         titleFa: "دفترچه تلفن",
-        href: "/esp-bank/customer/all",
+        href: "/esp-bank/phonebook",
         icon: AddressBook,
         color: "sky",
         public: true,

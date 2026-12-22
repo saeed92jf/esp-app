@@ -651,21 +651,29 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
 
   useEffect(() => {
     let active = true;
+    const loadCustomers = (forceRefresh = false) => {
+      customersService
+        .getCustomers({ limit: 3000, offset: 0 }, forceRefresh)
+        .then((res) => {
+          if (active && Array.isArray(res?.items)) {
+            setAllCustomers(res.items);
+          }
+        })
+        .catch(() => {});
+    };
+
     contactsService.syncFromBackend(Boolean(user?.id)).then(() => {
       if (active) {
         refreshContacts();
       }
     });
-    customersService
-      .getCustomers({ limit: 3000, offset: 0 })
-      .then((res) => {
-        if (active && Array.isArray(res?.items)) {
-          setAllCustomers(res.items);
-        }
-      })
-      .catch(() => {});
+    loadCustomers(false);
+
+    const handleCustomersUpdated = () => loadCustomers(true);
+    window.addEventListener("esp_customers_updated", handleCustomersUpdated);
     return () => {
       active = false;
+      window.removeEventListener("esp_customers_updated", handleCustomersUpdated);
     };
   }, [user?.id]);
 
@@ -1057,7 +1065,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
   };
 
   const goToCreateContact = () => {
-    router.push("/customers?tab=phonebook&action=new");
+    router.push("/esp-bank/phonebook?action=new");
   };
 
   const handleStartCreateNew = () => {
@@ -1203,7 +1211,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
       setIsMobileModalOpen(false);
       refreshContacts();
       if (actionQuery === "new") {
-        router.replace("/customers?tab=phonebook");
+        router.replace("/esp-bank/phonebook");
       }
     } catch {
       toast.error(isRtl ? "خطا در ذخیره مخاطب" : "Failed to save contact");
@@ -1267,7 +1275,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                     setSelectedContactId(contacts[0].id);
                   }
                   if (actionQuery === "new") {
-                    router.replace("/customers?tab=phonebook");
+                    router.replace("/esp-bank/phonebook");
                   }
                 }}
                 className="text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
@@ -1617,7 +1625,7 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                   setSelectedContactId(contacts[0].id);
                 }
                 if (actionQuery === "new") {
-                  router.replace("/customers?tab=phonebook");
+                  router.replace("/esp-bank/phonebook");
                 }
               }}
               className="rounded-xl text-xs cursor-pointer px-4"

@@ -90,7 +90,7 @@ export interface CustomerCreateInput {
   economic_code?: string;
   national_id_number?: string;
   registration_number?: string;
-  logo_url?: string;
+  logo_url?: string | null;
 
   // Petrochemical & Industrial Plant extensions
   is_petrochemical?: boolean;

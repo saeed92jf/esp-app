@@ -2,8 +2,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Centralized Extensible Search Registry for ESP CORE Modules
 
-import type { SearchCategory } from "@/modules/search/types/search.types";
-import type { SearchRegistryEntry } from "./search-types";
+import type { SearchCategory, SearchRegistryEntry } from "./search-types";
 
 const DEFAULT_REGISTRY: SearchRegistryEntry[] = [
   {

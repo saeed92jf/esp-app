@@ -176,13 +176,28 @@ export function CustomersDirectoryView({
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deletedCustomerId, setDeletedCustomerId] = useState<string | null>(null);
+  const [lastUpdatedCustomer, setLastUpdatedCustomer] = useState<Customer | null>(null);
   const [editingLogoCustomer, setEditingLogoCustomer] = useState<Customer | null>(null);
 
   const { user } = useAuth();
   const isAdmin = propIsAdmin ?? Boolean(user && (user.role === "admin" || user.role === "superadmin"));
 
   const handleCustomerUpdatedInternal = (updated: Customer) => {
-    setCustomers((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    const hasLogo = Boolean(updated.logo_url && String(updated.logo_url).trim());
+    const matchesLogoFilter =
+      logoFilter === "all" ||
+      (logoFilter === "yes" && hasLogo) ||
+      (logoFilter === "no" && !hasLogo);
+
+    const existed = customers.some((c) => c.id === updated.id);
+    if (!matchesLogoFilter && existed) {
+      setCustomers((prev) => prev.filter((c) => c.id !== updated.id));
+      setTotalCount((count) => Math.max(0, count - 1));
+    } else if (matchesLogoFilter && existed) {
+      setCustomers((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    }
+
+    setLastUpdatedCustomer(updated);
     if (detailCustomer?.id === updated.id) {
       setDetailCustomer(updated);
     }
@@ -958,6 +973,7 @@ export function CustomersDirectoryView({
             onEditCustomer={(c) => setEditingCustomer(c)}
             onDeleteCustomer={(c) => setDeletingCustomer(c)}
             deletedCustomerId={deletedCustomerId}
+            updatedCustomer={lastUpdatedCustomer}
             onEditLogo={(c) => setEditingLogoCustomer(c)}
             onCategoryChange={onCategoryChange}
             onSwitchToGrid={() => setViewMode("grid")}
@@ -1076,7 +1092,7 @@ export function CustomersDirectoryView({
             const updated = await customersService.updateCustomer(
               editingLogoCustomer.id,
               {
-                logo_url: logoUrl || undefined,
+                logo_url: logoUrl ? logoUrl : null,
                 logo_bg_mode: bgMode,
                 logo_dark_bg: darkBg,
               } as any

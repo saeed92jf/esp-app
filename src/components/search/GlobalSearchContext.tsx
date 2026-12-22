@@ -1,11 +1,10 @@
-// src/components/search/GlobalSearchContext.tsx
-"use client";
+'use client';
 
-import * as React from "react";
-import { useAuth } from "@/modules/auth/hooks/use-auth";
+import * as React from 'react';
 
 interface GlobalSearchContextValue {
   isOpen: boolean;
+  isAuthenticated: boolean;
   initialQuery: string;
   openGlobalSearch: (initialQuery?: string) => void;
   closeGlobalSearch: () => void;
@@ -14,75 +13,82 @@ interface GlobalSearchContextValue {
 
 const GlobalSearchContext = React.createContext<GlobalSearchContextValue | null>(null);
 
-export function GlobalSearchProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+export function GlobalSearchProvider({
+  children,
+  isAuthenticated = true,
+}: {
+  children: React.ReactNode;
+  isAuthenticated?: boolean;
+}) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [initialQuery, setInitialQuery] = React.useState("");
+  const [initialQuery, setInitialQuery] = React.useState('');
   const lastFocusedRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
-    if (!user && isOpen) {
+    if (!isAuthenticated && isOpen) {
       setIsOpen(false);
     }
-  }, [user, isOpen]);
+  }, [isAuthenticated, isOpen]);
 
-  const openGlobalSearch = React.useCallback((q?: string) => {
-    if (!user) return;
-    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
-      lastFocusedRef.current = document.activeElement;
-    }
-    if (typeof q === "string") setInitialQuery(q);
-    setIsOpen(true);
-  }, [user]);
+  const openGlobalSearch = React.useCallback(
+    (q?: string) => {
+      if (!isAuthenticated) return;
+      if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+        lastFocusedRef.current = document.activeElement;
+      }
+      if (typeof q === 'string') setInitialQuery(q);
+      setIsOpen(true);
+    },
+    [isAuthenticated]
+  );
 
   const closeGlobalSearch = React.useCallback(() => {
     setIsOpen(false);
-    // Restore previous focus on next frame so page state & form context stay intact
     requestAnimationFrame(() => {
-      if (lastFocusedRef.current && typeof lastFocusedRef.current.focus === "function") {
+      if (lastFocusedRef.current && typeof lastFocusedRef.current.focus === 'function') {
         lastFocusedRef.current.focus();
       }
     });
   }, []);
 
   const toggleGlobalSearch = React.useCallback(() => {
-    if (!user) return;
+    if (!isAuthenticated) return;
     setIsOpen((prev) => {
-      if (!prev && typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+      if (!prev && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
         lastFocusedRef.current = document.activeElement;
       }
       return !prev;
     });
-  }, [user]);
+  }, [isAuthenticated]);
 
   // Global Ctrl+K / Cmd+K keyboard shortcut (capture phase + e.code for FA/EN layouts)
   React.useEffect(() => {
-    if (!user) return;
+    if (!isAuthenticated) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const isK = e.code === "KeyK" || e.key.toLowerCase() === "k";
+      const isK = e.code === 'KeyK' || e.key.toLowerCase() === 'k';
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && isK) {
         const target = e.target as HTMLElement | null;
-        // Do not hijack Ctrl+K inside rich-text contenteditable editors
         if (target?.isContentEditable) return;
         e.preventDefault();
         e.stopPropagation();
         toggleGlobalSearch();
       }
     };
-    document.addEventListener("keydown", handleKeyDown, { capture: true });
-    return () => document.removeEventListener("keydown", handleKeyDown, { capture: true });
-  }, [user, toggleGlobalSearch]);
+    document.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => document.removeEventListener('keydown', handleKeyDown, { capture: true });
+  }, [isAuthenticated, toggleGlobalSearch]);
 
   const value = React.useMemo(
     () => ({
       isOpen,
+      isAuthenticated,
       initialQuery,
       openGlobalSearch,
       closeGlobalSearch,
       toggleGlobalSearch,
     }),
-    [isOpen, initialQuery, openGlobalSearch, closeGlobalSearch, toggleGlobalSearch]
+    [isOpen, isAuthenticated, initialQuery, openGlobalSearch, closeGlobalSearch, toggleGlobalSearch]
   );
 
   return (
@@ -92,12 +98,13 @@ export function GlobalSearchProvider({ children }: { children: React.ReactNode }
   );
 }
 
-export function useGlobalSearch() {
+export function useGlobalSearch(): GlobalSearchContextValue {
   const ctx = React.useContext(GlobalSearchContext);
   if (!ctx) {
     return {
       isOpen: false,
-      initialQuery: "",
+      isAuthenticated: false,
+      initialQuery: '',
       openGlobalSearch: () => {},
       closeGlobalSearch: () => {},
       toggleGlobalSearch: () => {},

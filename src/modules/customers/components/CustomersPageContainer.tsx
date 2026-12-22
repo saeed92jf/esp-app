@@ -3,7 +3,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { useSearchParams } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Buildings as Building2, Bank as Landmark, Factory, PlusCircle, AddressBook as BookUser, Medal as Award } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
@@ -65,9 +65,12 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     if (tabQuery === "holdings") return "holdings";
     if (tabQuery === "plants") return "plants";
     if (tabQuery === "licensors") return "licensors";
-    if (tabQuery === "phonebook" || tabQuery === "contacts") return "phonebook";
     return "directory";
   }, [initialTab, isNewRoute, tabQuery]);
+
+  if (!initialTab && (tabQuery === "phonebook" || tabQuery === "contacts")) {
+    notFound();
+  }
 
   const [sidebarOpen, setSidebarOpen] = useModuleSidebarState("customers", true);
 
@@ -102,8 +105,8 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
     }
     if (activeTab === "phonebook") {
       return [
-        { id: "phonebook", labelFa: "دفترچه تلفن", labelEn: "Phonebook", icon: BookUser, href: "/customers?tab=phonebook" },
-        { id: "create", labelFa: "ساخت مخاطب جدید", labelEn: "New Contact", icon: PlusCircle, href: "/customers?tab=phonebook&action=new" },
+        { id: "phonebook", labelFa: "دفترچه تلفن", labelEn: "Phonebook", icon: BookUser, href: "/esp-bank/phonebook" },
+        { id: "create", labelFa: "ساخت مخاطب جدید", labelEn: "New Contact", icon: PlusCircle, href: "/esp-bank/phonebook?action=new" },
       ];
     }
     if (activeTab === "plants") {
@@ -337,8 +340,8 @@ export function CustomersPageContainer({ initialTab }: { initialTab?: CustomerTa
             <LicensorsDirectoryView />
           ) : activeTab === "phonebook" && actionQuery === "new" ? (
             <CreateContactView
-              onContactCreated={() => router.push("/esp-bank/customer/all")}
-              onCancel={() => router.push("/esp-bank/customer/all")}
+              onContactCreated={() => router.push("/esp-bank/phonebook")}
+              onCancel={() => router.push("/esp-bank/phonebook")}
             />
           ) : activeTab === "phonebook" ? (
             <PhonebookDirectoryView isAdmin={isAdmin} />

@@ -29,13 +29,20 @@ export type LogoBgMode = "auto" | "light" | "dark";
 
 export function detectImageNeedsDarkBg(img: HTMLImageElement, url: string): boolean {
   const low = (url || "").toLowerCase().split("?")[0];
-  if (!low.endsWith(".png") && !low.endsWith(".svg") && !low.endsWith(".webp") && !low.startsWith("data:image/")) {
+  if (
+    !low.endsWith(".png") &&
+    !low.endsWith(".svg") &&
+    !low.endsWith(".webp") &&
+    !low.endsWith(".avif") &&
+    !low.startsWith("data:image/") &&
+    !low.startsWith("blob:")
+  ) {
     return false;
   }
   if (!img.naturalWidth || !img.naturalHeight) return false;
   try {
     const canvas = document.createElement("canvas");
-    const size = 64;
+    const size = 128;
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -50,22 +57,35 @@ export function detectImageNeedsDarkBg(img: HTMLImageElement, url: string): bool
     const data = ctx.getImageData(dx, dy, dw, dh).data;
     let visible = 0;
     let whitePx = 0;
+    let darkPx = 0;
     let lumSum = 0;
     for (let i = 0; i < data.length; i += 4) {
       const a = data[i + 3];
-      if (a > 30) {
+      if (a > 24) {
         visible++;
         const r = data[i];
         const g = data[i + 1];
         const b = data[i + 2];
-        if (r > 200 && g > 200 && b > 200) whitePx++;
-        lumSum += 0.299 * r + 0.587 * g + 0.114 * b;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const chroma = maxC - minC;
+        if (lum >= 205 && chroma < 40) whitePx++;
+        if (lum < 110) darkPx++;
+        lumSum += lum;
       }
     }
     const transparentRatio = 1 - visible / Math.max(1, dw * dh);
-    if (visible >= 10 && transparentRatio >= 0.1) {
+    if (visible >= 10 && transparentRatio >= 0.08) {
       const avgLum = lumSum / visible;
-      return whitePx / visible >= 0.5 || avgLum >= 195;
+      const whiteRatio = whitePx / visible;
+      const darkRatio = darkPx / visible;
+      // Pure white/light logo OR colored emblem with white text (few dark pixels)
+      return (
+        whiteRatio >= 0.45 ||
+        avgLum >= 190 ||
+        (whiteRatio >= 0.22 && darkRatio <= 0.2)
+      );
     }
   } catch {
     // Ignore tainted canvas

@@ -470,6 +470,22 @@ export function AdminActivities({ selectedUser }: AdminActivitiesProps) {
         axisTick: { show: false },
         axisLabel: { color: t.textMuted, fontSize: 9, interval: 0 },
       },
+      visualMap: {
+        show: false,
+        min: 0,
+        max: 4,
+        dimension: 2,
+        seriesIndex: 0,
+        inRange: {
+          color: [
+            isDark ? "rgba(30, 41, 59, 0.55)" : "rgba(241, 245, 249, 0.9)",
+            "rgba(37, 99, 235, 0.28)",
+            "rgba(37, 99, 235, 0.52)",
+            "rgba(37, 99, 235, 0.78)",
+            ESP_CHART_PALETTE.brandBlue,
+          ],
+        },
+      },
       series: [
         {
           name: isRtl ? "ساعات آنلاین" : "Online Hours",

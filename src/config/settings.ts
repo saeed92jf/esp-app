@@ -16,7 +16,7 @@ export const PRIMARY_COLORS: readonly PrimaryColorPreset[] = [
   { id: 'red', labelKey: 'red', hsl: '1 79% 48%', hex: '#dd1c1a' },
   { id: 'pink', labelKey: 'pink', hsl: '334 100% 50%', hex: '#ff006e' },
   { id: 'purple', labelKey: 'purple', hsl: '265 83% 57%', hex: '#8338ec' },
-  { id: 'blue', labelKey: 'blue', hsl: '213 100% 61%', hex: '#3a86ff' },
+  { id: 'blue', labelKey: 'blue', hsl: '229 83% 60%', hex: '#4361ee' },
   { id: 'green', labelKey: 'green', hsl: '164 95% 43%', hex: '#06d6a0' },
   { id: 'orange', labelKey: 'orange', hsl: '19 97% 51%', hex: '#fb5607' },
 ] as const;

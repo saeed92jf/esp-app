@@ -2,7 +2,21 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Core types for ESP CORE Universal Smart Search (Global & Local)
 
-import type { SearchCategory } from "@/modules/search/types/search.types";
+export type SearchCategory =
+  | "all"
+  | "modules"
+  | "projects"
+  | "tasks"
+  | "customers"
+  | "assets"
+  | "warehouse"
+  | "coding"
+  | "personnel"
+  | "community"
+  | "gallery"
+  | "videos"
+  | "dictionary"
+  | "didYouKnow";
 
 export type SearchScope = "global" | "local";
 

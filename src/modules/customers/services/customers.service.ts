@@ -45,6 +45,9 @@ class CustomersService {
 
   clearCache(): void {
     this.cache.clear();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("esp_customers_updated"));
+    }
   }
 
   async getCustomers(params?: CustomersQueryParams, forceRefresh = false): Promise<CustomersListResponse> {

@@ -411,12 +411,65 @@ export function AdminOrgChart() {
           roles: [],
         });
       } else {
+        const oldDept = liveDepartments.find((d) => d.id === editingDeptId);
+        const nextNameFa = deptFormData.nameFa.trim();
+        const nextNameEn = (deptFormData.nameEn || deptFormData.nameFa).trim();
         await updateDepartment(editingDeptId, {
           code: finalCode,
-          nameFa: deptFormData.nameFa.trim(),
-          nameEn: (deptFormData.nameEn || deptFormData.nameFa).trim(),
+          nameFa: nextNameFa,
+          nameEn: nextNameEn,
           badgeClass: deptFormData.badgeClass,
         });
+
+        // Cascade renamed department to all users (primary & extra positions)
+        if (
+          oldDept &&
+          (oldDept.nameFa !== nextNameFa || oldDept.nameEn !== nextNameEn || oldDept.code !== finalCode)
+        ) {
+          const oldKeys = new Set(
+            [oldDept.id, oldDept.code, oldDept.nameFa, oldDept.nameEn]
+              .map((v) => (v || "").trim().toLowerCase())
+              .filter(Boolean)
+          );
+          const matchesOldDept = (raw?: string) =>
+            Boolean(raw && oldKeys.has(raw.trim().toLowerCase()));
+
+          const userBatch: Array<{ id: string; updates: Partial<User> }> = [];
+          for (const u of users) {
+            const primaryMatches = matchesOldDept(u.department);
+            const extraMatches = (u.extraPositions || []).some((ep) =>
+              matchesOldDept(ep?.department)
+            );
+            if (!primaryMatches && !extraMatches) continue;
+            userBatch.push({
+              id: u.id,
+              updates: {
+                department: primaryMatches ? nextNameFa : u.department,
+                ...(extraMatches
+                  ? {
+                      extraPositions: (u.extraPositions || []).map((ep) =>
+                        matchesOldDept(ep?.department) ? { ...ep, department: nextNameFa } : ep
+                      ),
+                    }
+                  : {}),
+              },
+            });
+          }
+
+          if (userBatch.length > 0) {
+            const batchMap = new Map(userBatch.map((b) => [b.id, b.updates]));
+            setUsers((prev) =>
+              prev.map((u) => (batchMap.has(u.id) ? { ...u, ...batchMap.get(u.id)! } : u))
+            );
+            if (api.admin.batchUpdateUsers) {
+              await api.admin.batchUpdateUsers(userBatch);
+            } else {
+              await Promise.allSettled(
+                userBatch.map((b) => api.admin.updateUser(b.id, b.updates))
+              );
+            }
+          }
+        }
       }
       setIsDeptModalOpen(false);
     } catch (err: any) {

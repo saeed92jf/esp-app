@@ -44,7 +44,6 @@ export function DirectorySidebar({
     const timer = window.setTimeout(() => {
       try {
         router.prefetch("/directory");
-        router.prefetch("/directory/contacts");
         router.prefetch("/directory/settings");
       } catch {}
     }, 200);
@@ -58,13 +57,6 @@ export function DirectorySidebar({
       icon: Users,
       href: "/directory",
       isActive: activeTab === "directory",
-    },
-    {
-      id: "contacts" as const,
-      label: t("sidebar.contacts"),
-      icon: Buildings,
-      href: "/directory/contacts",
-      isActive: activeTab === "contacts",
     },
     {
       id: "settings" as const,

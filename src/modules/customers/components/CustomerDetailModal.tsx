@@ -434,7 +434,7 @@ export function CustomerDetailModal({
 
                   {/* Direct Link to Phonebook Directory */}
                   <Link
-                    href={`/esp-bank/customer/all?search=${encodeURIComponent(customer.persian_title_fa || customer.company_name_en)}`}
+                    href={`/esp-bank/phonebook?company=${encodeURIComponent(customer.persian_title_fa || customer.company_name_en)}`}
                     onClick={onClose}
                     className="p-3.5 rounded-2xl border border-border/80 bg-card hover:border-primary/50 hover:bg-primary/[0.03] transition-all shadow-2xs space-y-1.5 flex flex-col justify-between group"
                   >
