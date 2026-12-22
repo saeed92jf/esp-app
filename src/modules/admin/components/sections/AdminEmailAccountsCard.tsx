@@ -677,7 +677,7 @@ export function AdminEmailAccountsCard() {
                       dir="ltr"
                       value={form.email}
                       onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="marketing@euroslotpars.com"
+                      placeholder="info@company.com"
                       required
                     />
                   </div>
@@ -744,7 +744,7 @@ export function AdminEmailAccountsCard() {
                         dir="ltr"
                         value={form.smtp_host}
                         onChange={(e) => setForm((f) => ({ ...f, smtp_host: e.target.value }))}
-                        placeholder="mail.euroslotpars.com"
+                        placeholder="mail.company.com"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -767,7 +767,7 @@ export function AdminEmailAccountsCard() {
                       <Input
                         value={form.from_name}
                         onChange={(e) => setForm((f) => ({ ...f, from_name: e.target.value }))}
-                        placeholder="ESP Technical Support"
+                        placeholder="Technical Support"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -778,7 +778,7 @@ export function AdminEmailAccountsCard() {
                         dir="ltr"
                         value={form.smtp_username}
                         onChange={(e) => setForm((f) => ({ ...f, smtp_username: e.target.value }))}
-                        placeholder="ESP.Technical.Support@euroslotpars.com"
+                        placeholder="support@company.com"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -885,7 +885,7 @@ export function AdminEmailAccountsCard() {
                         dir="ltr"
                         value={form.imap_host}
                         onChange={(e) => setForm((f) => ({ ...f, imap_host: e.target.value }))}
-                        placeholder="mail.euroslotpars.com"
+                        placeholder="mail.company.com"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -921,7 +921,7 @@ export function AdminEmailAccountsCard() {
                         dir="ltr"
                         value={form.imap_username}
                         onChange={(e) => setForm((f) => ({ ...f, imap_username: e.target.value }))}
-                        placeholder="marketing@euroslotpars.com"
+                        placeholder="info@company.com"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1035,7 +1035,7 @@ export function AdminEmailAccountsCard() {
               dir="ltr"
               value={smtpTestRecipient}
               onChange={(e) => setSmtpTestRecipient(e.target.value)}
-              placeholder="name@euroslotpars.com"
+              placeholder="name@company.com"
             />
           </div>
           <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/50 bg-muted/20">
