@@ -239,7 +239,7 @@ export function AdminStoragePathsCard() {
                         setDrafts((prev) => ({ ...prev, [item.path_key]: e.target.value }))
                       }
                       className="font-mono text-xs flex-1"
-                      placeholder="D:\ESP_DATA\live\..."
+                      placeholder="D:\DATA\live\..."
                     />
                     <Button
                       type="button"
