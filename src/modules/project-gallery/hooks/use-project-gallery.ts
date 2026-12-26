@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { emitSyncEvent, subscribeSyncEvent } from "@/lib/realtime-sync";
 import { projectGalleryService } from "../services/gallery.service";
 import type {
   GalleryCategory,
@@ -201,6 +202,10 @@ export function useProjectGallery({
         setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
       }
       refreshTaxonomies();
+      emitSyncEvent("gallery", { entityId: photoId, action: "update" });
+      if (updated.scope === "product" || scope === "product") {
+        emitSyncEvent("product-media", { entityId: updated.product_slug || photoId, action: "update" });
+      }
       return updated;
     },
     [refreshTaxonomies, scope]
@@ -213,9 +218,13 @@ export function useProjectGallery({
       categoriesCache.clear();
       setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
       refreshTaxonomies();
+      emitSyncEvent("gallery", { entityId: photoId, action: "replace" });
+      if (updated.scope === "product" || scope === "product") {
+        emitSyncEvent("product-media", { entityId: updated.product_slug || photoId, action: "replace" });
+      }
       return updated;
     },
-    [refreshTaxonomies]
+    [refreshTaxonomies, scope]
   );
 
   const deletePhoto = useCallback(
@@ -226,9 +235,22 @@ export function useProjectGallery({
       setPhotos((prev) => prev.filter((p) => p.id !== photoId));
       setTotal((prev) => Math.max(0, prev - 1));
       refreshTaxonomies();
+      emitSyncEvent("gallery", { entityId: photoId, action: "delete" });
+      if (scope === "product") {
+        emitSyncEvent("product-media", { entityId: photoId, action: "delete" });
+      }
     },
-    [refreshTaxonomies]
+    [refreshTaxonomies, scope]
   );
+
+  useEffect(() => {
+    return subscribeSyncEvent("gallery", () => {
+      photosCache.clear();
+      categoriesCache.clear();
+      fetchPhotos(1, false, true);
+      refreshTaxonomies();
+    });
+  }, [fetchPhotos, refreshTaxonomies]);
 
   return {
     projectId,

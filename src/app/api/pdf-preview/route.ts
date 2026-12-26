@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveEspUploadsDir } from '@/lib/server/esp-data-dir';
-import { ESP_DOCUMENTS } from '@/modules/products/data/catalog';
+import { loadEspDocuments } from '@/lib/server/product-catalog-store';
 
 /**
  * Serves PDF bytes as JSON base64 so browser download managers (e.g. IDM)
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Missing document id' }, { status: 400 });
   }
 
-  const doc = ESP_DOCUMENTS.find((d) => d.id === docId);
+  const doc = loadEspDocuments().find((d) => d.id === docId);
   if (!doc || !doc.localUrl) {
     return NextResponse.json({ error: 'Document not found' }, { status: 404 });
   }
