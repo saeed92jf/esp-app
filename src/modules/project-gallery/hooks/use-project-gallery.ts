@@ -194,6 +194,23 @@ export function useProjectGallery({
       const updated = await projectGalleryService.updatePhoto(photoId, input);
       photosCache.clear();
       categoriesCache.clear();
+      if (updated.scope !== scope) {
+        setPhotos((prev) => prev.filter((p) => p.id !== photoId));
+        setTotal((prev) => Math.max(0, prev - 1));
+      } else {
+        setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
+      }
+      refreshTaxonomies();
+      return updated;
+    },
+    [refreshTaxonomies, scope]
+  );
+
+  const replacePhoto = useCallback(
+    async (photoId: string, file: File): Promise<GalleryPhoto> => {
+      const updated = await projectGalleryService.replacePhoto(photoId, file);
+      photosCache.clear();
+      categoriesCache.clear();
       setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
       refreshTaxonomies();
       return updated;
@@ -238,6 +255,7 @@ export function useProjectGallery({
     loadMore,
     reloadAll,
     updatePhoto,
+    replacePhoto,
     deletePhoto,
     refreshTaxonomies,
   };

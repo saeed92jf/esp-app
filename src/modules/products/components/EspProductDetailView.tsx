@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -69,14 +69,40 @@ export function EspProductDetailView({
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const relatedScrollRef = useRef<HTMLDivElement>(null);
+  const relatedPausedRef = useRef(false);
 
   const slideRelated = (dir: 'prev' | 'next') => {
     const el = relatedScrollRef.current;
     if (!el) return;
     const step = Math.max(el.clientWidth * 0.75, 280);
-    const delta = isFa ? (dir === 'next' ? -step : step) : (dir === 'next' ? step : -step);
-    el.scrollBy({ left: delta, behavior: 'smooth' });
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (dir === 'next') {
+      if (isFa) {
+        if (Math.abs(el.scrollLeft) >= maxScroll - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      } else {
+        if (el.scrollLeft >= maxScroll - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else {
+      el.scrollBy({ left: isFa ? step : -step, behavior: 'smooth' });
+    }
   };
+
+  useEffect(() => {
+    if (relatedProducts.length <= 1) return;
+    const timer = window.setInterval(() => {
+      if (!relatedPausedRef.current) slideRelated('next');
+    }, 3800);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [relatedProducts.length, isFa]);
 
   const override = initialMediaOverride;
 
@@ -490,6 +516,8 @@ export function EspProductDetailView({
               </div>
               <div
                 ref={relatedScrollRef}
+                onMouseEnter={() => { relatedPausedRef.current = true; }}
+                onMouseLeave={() => { relatedPausedRef.current = false; }}
                 className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {relatedProducts.map((rel) => {

@@ -477,6 +477,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
         categories={gallery.categories}
         onClose={() => setEditingPhoto(null)}
         onSave={gallery.updatePhoto}
+        onReplacePhoto={gallery.replacePhoto}
       />
 
       {/* Admin Category Manager */}

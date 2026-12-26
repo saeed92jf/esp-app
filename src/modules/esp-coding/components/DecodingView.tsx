@@ -21,6 +21,7 @@ import {
   isVesselBodyCategory,
   resolveVesselMtoConsolidation,
 } from "@/modules/esp-coding/utils/vessel-specs";
+import productsRaw from "@/modules/products/data/products.json";
 import type {
   CodingDataset,
   FormMtoRow,
@@ -112,6 +113,17 @@ export function DecodingView() {
       active = false;
     };
   }, [isRtl]);
+
+  // Map 7-char product base codes (E010101) to live Product Gallery card image
+  const productImageByCode = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of productsRaw as Array<{ code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>) {
+      if (!p.cardImage) continue;
+      if (p.code) map.set(p.code.toUpperCase(), p.cardImage);
+      if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), p.cardImage);
+    }
+    return map;
+  }, []);
 
   // Pre-compute MTO lookup by Full_Product_Code
   const mtoByFullCode = useMemo(() => {
@@ -621,70 +633,79 @@ export function DecodingView() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {decodedResults.products.map((res, idx) => (
-            <Card key={`p-${idx}`} className="p-4 rounded-2xl border-border/60 space-y-3">
-              <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
-                  <span className="text-xs font-bold text-foreground">
-                    {isRtl ? "محصول شناسایی‌شده (Product)" : "Decoded Product"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5" dir="ltr">
-                  <Badge variant="outline" className="font-mono text-[10px]">{res.formatLabel}</Badge>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => copyText(res.compactBase62)}
-                    className="h-6 px-2 font-mono text-xs text-primary gap-1"
-                  >
-                    <span>{res.compactBase62}</span>
-                    <Copy className="size-3" />
-                  </Button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                {[
-                  { k: "Production Category", v: res.row.productionCategory },
-                  { k: "Internal Product", v: res.row.internalProduct },
-                  { k: "Product Type", v: res.row.productType },
-                  { k: res.row.p1 && res.row.p1 !== "--" ? res.row.p1 : "Shape", v: res.row.shape },
-                  { k: res.row.p2 && res.row.p2 !== "--" ? res.row.p2 : "Type", v: res.row.type },
-                  { k: res.row.p3 && res.row.p3 !== "--" ? res.row.p3 : "Lift / Hole", v: res.row.liftHoleSize },
-                  {
-                    k: res.row.p4 && res.row.p4 !== "--" ? res.row.p4 : "Tech Spec / MTO",
-                    v: res.mtoDim ? `${res.mtoDim.allowedValue} (${res.mtoDim.parameterName})` : res.row.thk,
-                  },
-                  { k: "Legacy ERP Code", v: res.consolidatedFullCode },
-                ].map((item) => (
-                  <div key={item.k} className="p-2 rounded-xl bg-muted/25 border border-border/40 flex flex-col gap-0.5">
-                    <span className="text-[10px] text-muted-foreground">{item.k}</span>
-                    <span className="font-semibold text-foreground font-mono text-[11.5px] truncate" dir="ltr">
-                      {item.v || "--"}
+          {decodedResults.products.map((res, idx) => {
+            const baseKey = `${res.row.espCode || "E"}${String(nInt(res.row.productionCode)).padStart(2, "0")}${String(nInt(res.row.internalProductCode)).padStart(2, "0")}${String(nInt(res.row.productTypeCode)).padStart(2, "0")}`.toUpperCase();
+            const displayImg =
+              productImageByCode.get(res.rawToken.toUpperCase()) ||
+              productImageByCode.get(baseKey) ||
+              res.row.pic ||
+              "";
+            return (
+              <Card key={`p-${idx}`} className="lg:col-span-2 p-4 rounded-2xl border-border/60 space-y-3">
+                <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                    <span className="text-xs font-bold text-foreground">
+                      {isRtl ? "محصول شناسایی‌شده (Product)" : "Decoded Product"}
                     </span>
                   </div>
-                ))}
-              </div>
+                  <div className="flex items-center gap-1.5" dir="ltr">
+                    <Badge variant="outline" className="font-mono text-[10px]">{res.formatLabel}</Badge>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyText(res.compactBase62)}
+                      className="h-6 px-2 font-mono text-xs text-primary gap-1"
+                    >
+                      <span>{res.compactBase62}</span>
+                      <Copy className="size-3" />
+                    </Button>
+                  </div>
+                </div>
 
-              {res.row.pic && (
-                <div className="rounded-xl border border-border/50 bg-muted/20 p-2.5 flex items-center justify-center max-h-44 overflow-hidden">
-                  <img
-                    src={res.row.pic}
-                    alt={res.row.internalProduct}
-                    className="max-h-36 w-auto object-contain rounded"
-                  />
+                <div className="flex flex-col md:flex-row items-stretch gap-4">
+                  <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    {[
+                      { k: "Production Category", v: res.row.productionCategory },
+                      { k: "Internal Product", v: res.row.internalProduct },
+                      { k: "Product Type", v: res.row.productType },
+                      { k: res.row.p1 && res.row.p1 !== "--" ? res.row.p1 : "Shape", v: res.row.shape },
+                      { k: res.row.p2 && res.row.p2 !== "--" ? res.row.p2 : "Type", v: res.row.type },
+                      { k: res.row.p3 && res.row.p3 !== "--" ? res.row.p3 : "Lift / Hole", v: res.row.liftHoleSize },
+                      {
+                        k: res.row.p4 && res.row.p4 !== "--" ? res.row.p4 : "Tech Spec / MTO",
+                        v: res.mtoDim ? `${res.mtoDim.allowedValue} (${res.mtoDim.parameterName})` : res.row.thk,
+                      },
+                      { k: "Legacy ERP Code", v: res.consolidatedFullCode },
+                    ].map((item) => (
+                      <div key={item.k} className="p-2 rounded-xl bg-muted/25 border border-border/40 flex flex-col gap-0.5">
+                        <span className="text-[10px] text-muted-foreground">{item.k}</span>
+                        <span className="font-semibold text-foreground font-mono text-[11.5px] truncate" dir="ltr">
+                          {item.v || "--"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="w-full md:w-72 shrink-0 rounded-xl border border-border/60 bg-white dark:bg-zinc-900 p-3 flex items-center justify-center min-h-[180px] overflow-hidden">
+                    {displayImg ? (
+                      <img
+                        src={displayImg}
+                        alt={res.row.productType || res.row.internalProduct}
+                        className="max-h-56 w-full object-contain rounded"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <ImageIcon className="size-6 opacity-50" />
+                        <span>{isRtl ? "تصویر محصول ثبت نشده" : "No preview image attached"}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-              {!res.row.pic && (
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <ImageIcon className="size-3.5 opacity-60" />
-                  <span>{isRtl ? "تصویر مهندسی ثبت نشده" : "No preview image attached"}</span>
-                </div>
-              )}
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
 
           {decodedResults.forms.map((res, idx) => (
             <Card key={`f-${idx}`} className="p-4 rounded-2xl border-border/60 space-y-3">
