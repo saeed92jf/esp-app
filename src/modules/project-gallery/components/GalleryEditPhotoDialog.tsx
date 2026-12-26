@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
+import { showSuccessModal } from "@/components/ui/save-success-dialog";
 import { cn } from "@/lib/utils";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { BG_TONE_OPTIONS, buildCategoryTreeOptions } from "../utils/photo-metadata";
@@ -209,19 +210,23 @@ export function GalleryEditPhotoDialog({
         await onReplacePhoto(photo.id, replacementFile);
       }
       const movedScope = selectedScope !== photo.scope;
-      toast.success(
-        replacementFile
+      const successTitle = replacementFile
+        ? isRtl
+          ? "اطلاعات ذخیره و تصویر جایگزین شد"
+          : "Changes Saved & Image Replaced"
+        : movedScope
           ? isRtl
-            ? "اطلاعات ذخیره و تصویر با موفقیت جایگزین شد"
-            : "Changes saved and image replaced"
-          : movedScope
-            ? isRtl
-              ? "تصویر به بخش جدید منتقل شد"
-              : "Photo moved to the selected section"
-            : t("edit.success")
-      );
+            ? "تصویر به بخش جدید منتقل شد"
+            : "Photo Moved Successfully"
+          : isRtl
+            ? "تغییرات با موفقیت ذخیره شد"
+            : "Changes Saved Successfully";
+      const successDesc = isRtl
+        ? "تغییرات بلافاصله در گالری، محصولات و تمام تب‌های باز اعمال شد."
+        : "Updates are now live across the Gallery, Products, and all open tabs.";
       setReplacementFile(null);
       onClose();
+      showSuccessModal({ title: successTitle, description: successDesc });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t("edit.failed"));
     } finally {

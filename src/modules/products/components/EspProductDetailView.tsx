@@ -133,15 +133,15 @@ export function EspProductDetailView({
   );
 
   const carouselItems = useMemo(() => {
-    if (override?.carouselImages) {
+    if (override?.carouselImages && override.carouselImages.length > 0) {
       return override.carouselImages;
     }
     return defaultImages.map((im) => ({ ...im, source: 'product' as const }));
   }, [override, defaultImages]);
 
   const heroUrl =
-    override?.heroImageUrl ||
     carouselItems[activeIdx]?.url ||
+    override?.heroImageUrl ||
     carouselItems[0]?.url ||
     override?.cardImageUrl ||
     null;

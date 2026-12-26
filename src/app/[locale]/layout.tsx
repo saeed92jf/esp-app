@@ -12,6 +12,7 @@ import { ScrollToTop } from '@/components/layout/scroll-to-top';
 import { routing } from '@/i18n/routing';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
+import { SaveSuccessDialogHost } from '@/components/ui/save-success-dialog';
 
 // Locale-aware metadata stays here, since this layout receives `locale`.
 export { generateMetadata, viewport } from '@/app/[locale]/metadata';
@@ -47,6 +48,7 @@ export default async function LocaleLayout({
           position={locale === 'fa' ? 'bottom-left' : 'bottom-right'}
           duration={3500}
         />
+        <SaveSuccessDialogHost />
       </TooltipProvider>
     </NextIntlClientProvider>
   );

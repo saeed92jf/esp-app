@@ -3,6 +3,7 @@ import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import { loadEspProducts } from "@/lib/server/product-catalog-store";
+import { loadProductGalleryMediaMap } from "@/lib/server/product-gallery-media";
 
 const OVERRIDES_FILE = "esp_coding_media_overrides.json";
 
@@ -90,6 +91,7 @@ function scanImages(dir: string, urlPrefix: string, maxItems = 120): Array<{ nam
 export async function GET() {
   try {
     const overrides = readOverrides();
+    const galleryMediaMap = await loadProductGalleryMediaMap();
     const uploadsDir = resolveUploadsDir();
 
     const products = (loadEspProducts() as unknown as Array<{
@@ -107,7 +109,12 @@ export async function GET() {
       };
     }>).map((p) => {
       const ov = overrides[p.code];
-      const defaultGalleryUrl = p.cardImage || `/api/media/products/${p.slug}/main.webp`;
+      const liveMedia = galleryMediaMap[p.slug];
+      const defaultGalleryUrl =
+        liveMedia?.cardImageUrl ||
+        liveMedia?.heroImageUrl ||
+        p.cardImage ||
+        `/api/media/products/${p.slug}/main.webp`;
       return {
         id: p.id,
         slug: p.slug,
