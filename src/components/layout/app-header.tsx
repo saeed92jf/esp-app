@@ -174,7 +174,7 @@ export function AppHeader({
     } else if (pathname === "/esp-bank/product" || pathname.startsWith("/esp-bank/product/")) {
       displayTag = isFa ? "محصولات" : "ESP Product";
     } else if (pathname === "/esp-bank/equipment" || pathname.startsWith("/esp-bank/equipment/")) {
-      displayTag = isFa ? "تجهیزات" : "ESP Equipment";
+      displayTag = isFa ? "ماشین‌آلات و ابزارآلات" : "ESP Machine & Tools";
     } else if (pathname === "/esp-bank/warehouse" || pathname.startsWith("/esp-bank/warehouse/")) {
       displayTag = isFa ? "انبار" : "ESP Warehouse";
     } else if (pathname === "/esp-bank/cooperative" || pathname.startsWith("/esp-bank/cooperative/")) {

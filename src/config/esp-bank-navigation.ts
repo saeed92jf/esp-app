@@ -180,14 +180,14 @@ export const ESP_BANK_TREE: EspBankNode = {
       ],
     },
 
-    // B. ESP EQUIPMENT
+    // B. ESP MACHINE & TOOLS
     {
       id: "equipment",
       code: "ESP_EQUIPMENT",
-      title: "ESP Equipment",
+      title: "ESP Machine & Tools",
       titleKey: "equipment",
       parentId: "esp-bank",
-      route: "/esp-bank/equipment",
+      route: null,
       type: "primary",
       order: 2,
       enabled: true,
@@ -195,21 +195,6 @@ export const ESP_BANK_TREE: EspBankNode = {
       permissions: ["esp_bank.equipment.view"],
       metadata: { color: "cyan" },
       children: [
-        {
-          id: "equipment-all",
-          code: "ESP_EQUIPMENT_ALL",
-          title: "All",
-          titleKey: "all",
-          parentId: "equipment",
-          route: "/esp-bank/equipment/all",
-          type: "secondary",
-          order: 1,
-          enabled: true,
-          visible: true,
-          permissions: ["esp_bank.equipment.view"],
-          metadata: { color: "cyan" },
-          children: [],
-        },
         {
           id: "equipment-factory-machine",
           code: "ESP_EQUIPMENT_FACTORY_MACHINE",

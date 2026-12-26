@@ -261,8 +261,8 @@ function CardMenuPopover({
         </div>
 
         {/* Menu Footer */}
-        <div className="border-t border-border/60 bg-muted/25 px-2.5 py-2">
-          {node.route ? (
+        {node.route && node.id !== "equipment" ? (
+          <div className="border-t border-border/60 bg-muted/25 px-2.5 py-2">
             <Link
               href={node.route}
               onClick={() => onOpenChange(false)}
@@ -276,12 +276,14 @@ function CardMenuPopover({
                 style={{ color }}
               />
             </Link>
-          ) : (
+          </div>
+        ) : !node.route && node.id !== "equipment" ? (
+          <div className="border-t border-border/60 bg-muted/25 px-2.5 py-2">
             <div className="px-2 py-0.5 text-[11px] text-muted-foreground">
               {t("nodes.root")}
             </div>
-          )}
-        </div>
+          </div>
+        ) : null}
       </PopoverContent>
     </Popover>
   );
@@ -367,7 +369,8 @@ export function EspBankDiagram() {
           onActiveChange={setHoveredIndex}
           onSelect={(index) => {
             const target = primaryNodes[index];
-            if (target?.route) {
+            if (!target || target.id === "equipment") return;
+            if (target.route) {
               router.push(target.id === "form" ? "/forms" : target.route);
             }
           }}
