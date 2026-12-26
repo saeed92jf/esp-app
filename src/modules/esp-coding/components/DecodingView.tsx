@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodingGuideDialog } from "./CodingGuideDialog";
 import { cn } from "@/lib/utils";
+import { subscribeSyncEvent } from "@/lib/realtime-sync";
 import {
   fromBase62Char,
   toBase62OneChar,
@@ -114,32 +115,46 @@ export function DecodingView() {
   }, [isRtl]);
 
   // Map 7-char product base codes (E010101) to live Product Gallery card image
-  const [liveProducts, setLiveProducts] = useState<Array<{ code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
+  const [liveProducts, setLiveProducts] = useState<Array<{ slug?: string; code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
+  const [liveMediaMap, setLiveMediaMap] = useState<Record<string, { cardImageUrl?: string | null; heroImageUrl?: string | null }>>({});
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/products/catalog", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && Array.isArray(data?.products)) {
-          setLiveProducts(data.products);
-        }
-      })
-      .catch(() => {});
+    const loadSources = () => {
+      Promise.all([
+        fetch("/api/products/catalog", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+        fetch("/api/projects/gallery/product-media", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+      ])
+        .then(([catData, mediaData]) => {
+          if (cancelled) return;
+          if (Array.isArray(catData?.products)) {
+            setLiveProducts(catData.products);
+          }
+          if (mediaData && typeof mediaData === "object") {
+            setLiveMediaMap(mediaData);
+          }
+        })
+        .catch(() => {});
+    };
+    loadSources();
+    const unsub = subscribeSyncEvent(["product-media", "catalog"], loadSources);
     return () => {
       cancelled = true;
+      unsub();
     };
   }, []);
 
   const productImageByCode = useMemo(() => {
     const map = new Map<string, string>();
     for (const p of liveProducts) {
-      if (!p.cardImage) continue;
-      if (p.code) map.set(p.code.toUpperCase(), p.cardImage);
-      if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), p.cardImage);
+      const override = p.slug ? liveMediaMap[p.slug] : undefined;
+      const imgUrl = override?.cardImageUrl || override?.heroImageUrl || p.cardImage;
+      if (!imgUrl) continue;
+      if (p.code) map.set(p.code.toUpperCase(), imgUrl);
+      if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), imgUrl);
     }
     return map;
-  }, []);
+  }, [liveProducts, liveMediaMap]);
 
   // Pre-compute MTO lookup by Full_Product_Code
   const mtoByFullCode = useMemo(() => {

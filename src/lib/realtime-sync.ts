@@ -26,7 +26,7 @@ const CHANNEL_NAME = "core-realtime-sync";
 const STORAGE_KEY = "core-realtime-sync-event";
 const LOCAL_EVENT_NAME = "core:realtime-sync";
 
-const TAB_ID =
+export const TAB_ID =
   typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
     : `tab-${Math.random().toString(36).slice(2)}`;
@@ -88,7 +88,8 @@ export function emitSyncEvent(
  */
 export function subscribeSyncEvent(
   domains: SyncDomain | SyncDomain[],
-  handler: (event: SyncEventPayload) => void
+  handler: (event: SyncEventPayload) => void,
+  options?: { ignoreSelf?: boolean }
 ): () => void {
   if (typeof window === "undefined") return () => {};
 
@@ -97,6 +98,7 @@ export function subscribeSyncEvent(
 
   const deliver = (payload: SyncEventPayload | null | undefined) => {
     if (!payload || !allowed.has(payload.domain)) return;
+    if (options?.ignoreSelf && payload.sourceId === TAB_ID) return;
     const dedupeKey = `${payload.sourceId}:${payload.domain}:${payload.entityId || ""}:${payload.ts}`;
     if (seenKeys.has(dedupeKey)) return;
     seenKeys.add(dedupeKey);

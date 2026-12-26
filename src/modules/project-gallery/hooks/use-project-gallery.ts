@@ -244,12 +244,16 @@ export function useProjectGallery({
   );
 
   useEffect(() => {
-    return subscribeSyncEvent("gallery", () => {
-      photosCache.clear();
-      categoriesCache.clear();
-      fetchPhotos(1, false, true);
-      refreshTaxonomies();
-    });
+    return subscribeSyncEvent(
+      "gallery",
+      () => {
+        photosCache.clear();
+        categoriesCache.clear();
+        fetchPhotos(1, false, true);
+        refreshTaxonomies();
+      },
+      { ignoreSelf: true }
+    );
   }, [fetchPhotos, refreshTaxonomies]);
 
   return {
