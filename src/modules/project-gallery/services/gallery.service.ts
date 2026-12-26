@@ -184,6 +184,18 @@ class ProjectGalleryService {
     return res.json();
   }
 
+  async replacePhoto(photoId: string, file: File): Promise<GalleryPhoto> {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(`${BASE_URL}/photos/${encodeURIComponent(photoId)}/replace`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: form,
+    });
+    if (!res.ok) await parseError(res);
+    return res.json();
+  }
+
   async deletePhoto(photoId: string): Promise<void> {
     const res = await fetch(`${BASE_URL}/photos/${encodeURIComponent(photoId)}`, {
       method: "DELETE",

@@ -128,7 +128,6 @@ export async function GET() {
 
     const codingDocsImages = [
       ...scanImages(path.join(uploadsDir, "coding-docs", "Production Form"), "/coding-docs/Production Form", 80),
-      ...scanImages(path.join(uploadsDir, "coding-docs", "Production Tree"), "/coding-docs/Production Tree", 80),
     ];
 
     const galleryImages = products.map((p) => ({

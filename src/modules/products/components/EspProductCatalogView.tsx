@@ -174,11 +174,11 @@ export function EspProductCatalogView({
   return (
     <div
       dir={isFa ? 'rtl' : 'ltr'}
-      className={`mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
+      className={`mx-auto w-full max-w-[1440px] space-y-4 px-4 py-4 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
     >
-      {/* Compact Simple Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
-        <div className="flex items-center gap-2.5">
+      {/* Compact Header with Inline Search */}
+      <header className="flex flex-wrap items-center gap-3 border-b border-border/70 pb-3">
+        <div className="flex shrink-0 items-center gap-2">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {isFa ? 'محصولات' : 'ESP Product'}
           </h1>
@@ -186,7 +186,20 @@ export function EspProductCatalogView({
             {products.length}
           </Badge>
         </div>
-        <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs">
+        <div className="relative min-w-[200px] flex-1 max-w-md">
+          <Icon
+            name="Search"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            id="esp-prod-search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
+            className="h-9 ps-9 text-sm"
+          />
+        </div>
+        <Button asChild variant="outline" size="sm" className="ms-auto h-9 rounded-lg text-xs">
           <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-1.5">
             <Images className="h-3.5 w-3.5 text-primary" />
             <span>{t('actions.productGallery')}</span>
@@ -194,28 +207,9 @@ export function EspProductCatalogView({
         </Button>
       </header>
 
-      {/* Search + 4 Cascading Gallery Combobox Filters (Exact Reference Layout) */}
-      <section className="space-y-4 rounded-xl border border-border/70 bg-card p-5 shadow-2xs">
-        <div className="space-y-1.5">
-          <Label htmlFor="esp-prod-search" className="text-xs font-semibold text-foreground">
-            {isFa ? 'جستجو' : 'Search'}
-          </Label>
-          <div className="relative">
-            <Icon
-              name="Search"
-              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              id="esp-prod-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
-              className="h-10 ps-9 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4 Cascading Gallery Combobox Filters */}
+      <section className="space-y-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground">
               {isFa ? 'حوزه' : 'Field'}

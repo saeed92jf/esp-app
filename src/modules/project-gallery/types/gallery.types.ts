@@ -92,6 +92,7 @@ export interface GalleryPhotoListResponse {
 export interface GalleryPhotoUpdateInput {
   title?: string;
   description?: string;
+  scope?: GalleryScope;
   category_id?: string;
   tags?: string[];
   capture_date?: string | null;
