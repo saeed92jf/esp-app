@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale } from "next-intl";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Tabs as TabsPrimitive } from "radix-ui";
 
@@ -9,12 +10,17 @@ import { cn } from "@/lib/utils";
 function Tabs({
   className,
   orientation = "horizontal",
+  dir,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  const locale = useLocale();
+  const resolvedDir = dir ?? (locale === "fa" ? "rtl" : "ltr");
+
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
+      dir={resolvedDir}
       className={cn(
         "group/tabs flex gap-2 data-horizontal:flex-col",
         className,
@@ -44,10 +50,13 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "line",
+  dir,
   children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
+  const locale = useLocale();
+  const resolvedDir = dir ?? (locale === "fa" ? "rtl" : "ltr");
   const listRef = React.useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = React.useState<{
     left: number;
@@ -105,11 +114,12 @@ function TabsList({
       mutationObserver.disconnect();
       resizeObserver.disconnect();
     };
-  }, [isLineMode, updateIndicator, children]);
+  }, [isLineMode, updateIndicator, resolvedDir, children]);
 
   return (
     <TabsPrimitive.List
       ref={listRef}
+      dir={resolvedDir}
       data-slot="tabs-list"
       data-variant={isLineMode ? "line" : "pill"}
       className={cn(tabsListVariants({ variant }), className)}
@@ -162,7 +172,7 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("flex-1 text-start text-sm outline-none", className)}
       {...props}
     />
   );

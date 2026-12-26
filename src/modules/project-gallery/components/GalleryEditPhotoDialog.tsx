@@ -1,7 +1,7 @@
 // src/modules/project-gallery/components/GalleryEditPhotoDialog.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, SpinnerGap as Loader2, PencilSimple as Pencil } from "@phosphor-icons/react";
 import {
@@ -14,10 +14,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { ESP_PRODUCTS } from "@/modules/products/data/catalog";
 import { BG_TONE_OPTIONS, buildCategoryTreeOptions } from "../utils/photo-metadata";
 import type { GalleryCategory, GalleryPhoto, GalleryPhotoUpdateInput } from "../types/gallery.types";
 
@@ -45,7 +47,22 @@ export function GalleryEditPhotoDialog({
   const [captureDate, setCaptureDate] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
   const [bgTone, setBgTone] = useState("auto");
+  const [productSlug, setProductSlug] = useState("");
+  const [showOnCard, setShowOnCard] = useState(false);
+  const [showInCarousel, setShowInCarousel] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const isProductScope = photo?.scope === "product";
+
+  const productOptions = useMemo(
+    () =>
+      ESP_PRODUCTS.map((p) => ({
+        value: p.slug,
+        label: isRtl && p.name.fa ? `${p.name.fa} (${p.code})` : `${p.name.en} (${p.code})`,
+        searchTerms: [p.name.en, p.name.fa || "", p.code, p.slug],
+      })),
+    [isRtl]
+  );
 
   useEffect(() => {
     if (photo) {
@@ -56,6 +73,9 @@ export function GalleryEditPhotoDialog({
       setCaptureDate(photo.capture_date ? photo.capture_date.slice(0, 10) : "");
       setSortOrder(String(photo.sort_order ?? 0));
       setBgTone(photo.bg_tone || "auto");
+      setProductSlug(photo.product_slug || "");
+      setShowOnCard(Boolean(photo.show_on_card));
+      setShowInCarousel(Boolean(photo.show_in_carousel));
     }
   }, [photo]);
 
@@ -77,6 +97,13 @@ export function GalleryEditPhotoDialog({
         capture_date: captureDate ? `${captureDate}T00:00:00Z` : null,
         sort_order: Number(sortOrder) || 0,
         bg_tone: bgTone === "auto" ? "" : bgTone,
+        ...(isProductScope
+          ? {
+              product_slug: productSlug || null,
+              show_on_card: Boolean(productSlug) && showOnCard,
+              show_in_carousel: Boolean(productSlug) && showInCarousel,
+            }
+          : {}),
       });
       toast.success(t("edit.success"));
       onClose();
@@ -172,6 +199,76 @@ export function GalleryEditPhotoDialog({
                 })}
               </div>
             </div>
+
+            {isProductScope && (
+              <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">
+                    {isRtl ? "محصول مرتبط" : "Linked Product"}
+                  </Label>
+                  <Combobox
+                    value={productSlug}
+                    onChange={(val) => {
+                      setProductSlug(val);
+                      if (!val) {
+                        setShowOnCard(false);
+                        setShowInCarousel(false);
+                      }
+                    }}
+                    placeholder={
+                      isRtl ? "انتخاب محصول..." : "Select a product..."
+                    }
+                    searchPlaceholder={
+                      isRtl ? "جستجو در نام یا کد محصول..." : "Search product name or code..."
+                    }
+                    triggerClassName="h-9 text-xs"
+                    options={productOptions}
+                  />
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label
+                      htmlFor="gallery-show-on-card"
+                      className="cursor-pointer text-xs font-medium text-foreground"
+                    >
+                      {isRtl
+                        ? "استفاده به عنوان تصویر کارت محصول"
+                        : "Use as Product Card Image"}
+                    </Label>
+                    <Switch
+                      id="gallery-show-on-card"
+                      checked={showOnCard}
+                      disabled={!productSlug}
+                      onCheckedChange={setShowOnCard}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <Label
+                      htmlFor="gallery-show-in-carousel"
+                      className="cursor-pointer text-xs font-medium text-foreground"
+                    >
+                      {isRtl
+                        ? "نمایش در کاروسل صفحه‌ی محصول"
+                        : "Show in Product Carousel"}
+                    </Label>
+                    <Switch
+                      id="gallery-show-in-carousel"
+                      checked={showInCarousel}
+                      disabled={!productSlug}
+                      onCheckedChange={setShowInCarousel}
+                    />
+                  </div>
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {isRtl
+                    ? "اگر هر دو گزینه غیرفعال باشند، این تصویر فقط در گالری قابل مشاهده خواهد بود."
+                    : "If both options are off, this image is only visible in the Gallery."}
+                </p>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">{t("fields.description")}</Label>

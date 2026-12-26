@@ -2092,7 +2092,6 @@ export function AdminUserConfig({
                                     : "Search manager or type title..."
                                 }
                                 emptyText={t("noResults")}
-                                creatable={true}
                                 showSearch={true}
                                 className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
                               />

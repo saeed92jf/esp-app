@@ -76,6 +76,10 @@ transpilePackages: ['three', '@react-three/drei', '@react-three/fiber', 'troika-
         destination: "/api/media/docs/:path*",
       },
       {
+        source: "/coding-docs/:path*",
+        destination: "/api/media/coding-docs/:path*",
+      },
+      {
         source: "/images/:path*",
         destination: "/api/media/images/:path*",
       },

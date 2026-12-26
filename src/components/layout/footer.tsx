@@ -162,11 +162,6 @@ export function Footer({
             <div className={cn('hidden sm:block', effectiveStartOffset)} aria-hidden="true" />
           )}
           <div className="flex items-center gap-1.5 font-semibold text-[11px] sm:text-xs text-foreground/85 truncate">
-            <span className="relative flex items-center justify-center size-5 shrink-0 p-1 overflow-visible" aria-hidden="true">
-              <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-emerald-400/80" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
-            </span>
-
             <TooltipProvider delayDuration={0} skipDelayDuration={0} disableHoverableContent>
               <Tooltip open={activeLocTooltip === 'hq'}>
                 <TooltipTrigger asChild>
@@ -293,7 +288,7 @@ export function Footer({
               <>
                 <span>© <bdi>{year}</bdi> </span>
                 <span className="font-semibold text-primary">ESP CORE</span>
-                <span className="hidden sm:inline"> | Powered by Euroslot Pars. All rights reserved.</span>
+                <span className="hidden sm:inline"> | All rights reserved.</span>
               </>
             )}
           </p>

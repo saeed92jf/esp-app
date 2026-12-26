@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Lifebuoy as HelpCircle, BookOpen, Chat as MessageSquare, Headphones as HeadphonesIcon, VideoCamera as Video, Users, Bug, CaretDown as ChevronDown, X } from "@phosphor-icons/react";
+import { Lifebuoy as HelpCircle, Chat as MessageSquare, Headphones as HeadphonesIcon, VideoCamera as Video, CaretDown as ChevronDown, X } from "@phosphor-icons/react";
 import { Popover, PopoverContent, PopoverTrigger, PopoverAnchor } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -30,31 +30,26 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
 
   const menuItems = [
     {
-      title: t("documentation"),
-      icon: BookOpen,
-      href: "/dashboard/help/docs",
-    },
-    {
       title: t("tutorials"),
       icon: Video,
-      href: "/dashboard/help/tutorials",
+      href: "/help/tutorials",
     },
     {
       title: t("faq"),
       icon: HelpCircle,
-      href: "/dashboard/help/faq",
+      href: "/help/faq",
     },
     {
       title: t("support"),
       icon: HeadphonesIcon,
-      href: "/dashboard/help/support",
+      href: "/help/support",
     }
   ];
 
   const contactItem = {
     title: t("contact"),
     icon: MessageSquare,
-    href: "/dashboard/help/contact",
+    href: "/help/contact",
   };
 
   return (
@@ -238,8 +233,6 @@ export function HelpPopover({ triggerClassName, iconClassName }: { triggerClassN
             {/* Footer */}
             <div className="flex items-center justify-center gap-3 text-[11px] text-muted-foreground mt-4 mb-2">
                <Link href="/community" onClick={() => setOpen(false)} className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">{t("community")}</Link>
-               <span>•</span>
-               <Link href="/dashboard/help/bug" onClick={() => setOpen(false)} className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">{t("bugReport")}</Link>
             </div>
           </div>
         </ScrollArea>
