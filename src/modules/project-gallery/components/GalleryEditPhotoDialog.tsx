@@ -25,10 +25,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { ESP_PRODUCTS } from "@/modules/products/data/catalog";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { BG_TONE_OPTIONS, buildCategoryTreeOptions } from "../utils/photo-metadata";
 import type { GalleryCategory, GalleryPhoto, GalleryPhotoUpdateInput, GalleryScope } from "../types/gallery.types";
+
+interface LiveProductRef {
+  slug: string;
+  code: string;
+  name: { en: string; fa?: string };
+}
 
 interface GalleryEditPhotoDialogProps {
   photo: GalleryPhoto | null;
@@ -67,7 +72,24 @@ export function GalleryEditPhotoDialog({
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [liveProducts, setLiveProducts] = useState<LiveProductRef[]>([]);
   const isProductScope = selectedScope === "product";
+
+  useEffect(() => {
+    if (!photo) return;
+    let cancelled = false;
+    fetch("/api/products/catalog", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.products)) {
+          setLiveProducts(data.products as LiveProductRef[]);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [photo]);
 
   const scopeOptions = useMemo(
     () => [
@@ -82,12 +104,12 @@ export function GalleryEditPhotoDialog({
 
   const productOptions = useMemo(
     () =>
-      ESP_PRODUCTS.map((p) => ({
+      liveProducts.map((p) => ({
         value: p.slug,
         label: isRtl && p.name.fa ? `${p.name.fa} (${p.code})` : `${p.name.en} (${p.code})`,
         searchTerms: [p.name.en, p.name.fa || "", p.code, p.slug],
       })),
-    [isRtl]
+    [liveProducts, isRtl]
   );
 
   useEffect(() => {
@@ -447,9 +469,15 @@ export function GalleryEditPhotoDialog({
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
               {t("actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSaving} className="rounded-xl text-xs gap-1.5">
-              {isSaving ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-              <span>{t("actions.save")}</span>
+            <Button type="submit" size="sm" disabled={isSaving} className="rounded-xl text-xs gap-1.5 min-w-[96px]">
+              {isSaving ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Check className="size-3.5" />
+              )}
+              <span>
+                {isSaving ? (isRtl ? "در حال ذخیره..." : "Saving...") : t("actions.save")}
+              </span>
             </Button>
           </DialogFooter>
         </form>

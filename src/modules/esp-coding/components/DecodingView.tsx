@@ -21,7 +21,6 @@ import {
   isVesselBodyCategory,
   resolveVesselMtoConsolidation,
 } from "@/modules/esp-coding/utils/vessel-specs";
-import productsRaw from "@/modules/products/data/products.json";
 import type {
   CodingDataset,
   FormMtoRow,
@@ -115,9 +114,26 @@ export function DecodingView() {
   }, [isRtl]);
 
   // Map 7-char product base codes (E010101) to live Product Gallery card image
+  const [liveProducts, setLiveProducts] = useState<Array<{ code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/products/catalog", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.products)) {
+          setLiveProducts(data.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const productImageByCode = useMemo(() => {
     const map = new Map<string, string>();
-    for (const p of productsRaw as Array<{ code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>) {
+    for (const p of liveProducts) {
       if (!p.cardImage) continue;
       if (p.code) map.set(p.code.toUpperCase(), p.cardImage);
       if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), p.cardImage);

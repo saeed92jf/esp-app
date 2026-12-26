@@ -17,6 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
 import {
   getLifecycleSectionItemKeys,
@@ -104,7 +105,22 @@ export function EspProductDetailView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relatedProducts.length, isFa]);
 
-  const override = initialMediaOverride;
+  const [override, setOverride] = useState<ESPProductMediaOverride | null>(initialMediaOverride);
+
+  useEffect(() => {
+    return subscribeSyncEvent(['product-media', 'catalog'], () => {
+      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data === 'object') {
+            const next = (data as Record<string, ESPProductMediaOverride>)[product.slug] ?? null;
+            setOverride(next);
+            setActiveIdx(0);
+          }
+        })
+        .catch(() => {});
+    });
+  }, [product.slug]);
 
   const defaultImages = useMemo(
     () =>

@@ -1,5 +1,6 @@
 // src/modules/project-gallery/services/gallery.service.ts
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type {
   GalleryCategory,
   GalleryCategoryCreateInput,
@@ -175,11 +176,15 @@ class ProjectGalleryService {
   }
 
   async updatePhoto(photoId: string, input: GalleryPhotoUpdateInput): Promise<GalleryPhoto> {
-    const res = await fetch(`${BASE_URL}/photos/${encodeURIComponent(photoId)}`, {
-      method: "PATCH",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(input),
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/photos/${encodeURIComponent(photoId)}`,
+      {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      },
+      20000
+    );
     if (!res.ok) await parseError(res);
     return res.json();
   }
@@ -187,20 +192,28 @@ class ProjectGalleryService {
   async replacePhoto(photoId: string, file: File): Promise<GalleryPhoto> {
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${BASE_URL}/photos/${encodeURIComponent(photoId)}/replace`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/photos/${encodeURIComponent(photoId)}/replace`,
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: form,
+      },
+      45000
+    );
     if (!res.ok) await parseError(res);
     return res.json();
   }
 
   async deletePhoto(photoId: string): Promise<void> {
-    const res = await fetch(`${BASE_URL}/photos/${encodeURIComponent(photoId)}`, {
-      method: "DELETE",
-      headers: authHeaders(),
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/photos/${encodeURIComponent(photoId)}`,
+      {
+        method: "DELETE",
+        headers: authHeaders(),
+      },
+      20000
+    );
     if (!res.ok) await parseError(res);
   }
 

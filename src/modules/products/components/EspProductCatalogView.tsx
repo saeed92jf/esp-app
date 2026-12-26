@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { useLocale, useTranslations } from 'next-intl';
 import { Images } from '@phosphor-icons/react';
 import { Link } from '@/i18n/navigation';
@@ -11,7 +12,6 @@ import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
-import { ESP_GALLERY_TREE } from '../data/catalog';
 import { IndustryBadgeList } from './IndustryBadgeList';
 import type {
   ESPDocument,
@@ -40,7 +40,7 @@ export function EspProductCatalogView({
   documents,
   initialCategory = 'all',
   initialMediaMap = {},
-  productTree = ESP_GALLERY_TREE,
+  productTree = [],
 }: EspProductCatalogViewProps) {
   const locale = useLocale();
   const isFa = locale === 'fa';
@@ -54,7 +54,20 @@ export function EspProductCatalogView({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSubType, setSelectedSubType] = useState<string>('all');
-  const [mediaMap] = useState(initialMediaMap);
+  const [mediaMap, setMediaMap] = useState(initialMediaMap);
+
+  useEffect(() => {
+    return subscribeSyncEvent(['product-media', 'catalog'], () => {
+      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data === 'object') {
+            setMediaMap(data as Record<string, ESPProductMediaOverride>);
+          }
+        })
+        .catch(() => {});
+    });
+  }, []);
 
   const treeBySlug = useMemo(() => {
     const m = new Map<string, GalleryTreeNode>();

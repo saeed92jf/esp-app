@@ -36,7 +36,9 @@ import { CheckCircle as CircleCheckIcon, Info as InfoIcon, Warning as TriangleAl
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast:
+            "cn-toast rounded-xl border border-border/80 shadow-lg backdrop-blur-sm text-sm font-medium",
+          description: "text-xs opacity-90",
         },
       }}
       {...props}

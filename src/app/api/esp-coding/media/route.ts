@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
-import productsRaw from "@/modules/products/data/products.json";
+import { loadEspProducts } from "@/lib/server/product-catalog-store";
 
 const OVERRIDES_FILE = "esp_coding_media_overrides.json";
 
@@ -46,7 +46,6 @@ function resolveUploadsDir(): string {
     "/data/uploads",
     "D:\\ESP_DATA\\live\\uploads",
     "\\\\S-jalilipc\\ESP_DATA\\live\\uploads",
-    "\\\\S-jalilipc\\esp_data2\\live\\uploads",
   ].filter(Boolean) as string[];
   for (const dir of candidates) {
     try {
@@ -93,7 +92,7 @@ export async function GET() {
     const overrides = readOverrides();
     const uploadsDir = resolveUploadsDir();
 
-    const products = (productsRaw as Array<{
+    const products = (loadEspProducts() as unknown as Array<{
       id: string;
       slug: string;
       code: string;
