@@ -5,7 +5,15 @@ import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-ta
 import { useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
-import { Buildings as Building2, CheckSquare, CaretDown as ChevronDown, ClipboardText as ClipboardList, Copy, Database, DownloadSimple as Download, FileXls as FileSpreadsheet, FileText, Funnel as Filter, Folder as FolderKanban, Stack as Layers, ChatText as MessageSquareText, Ruler, PaperPlaneRight as Send, SlidersHorizontal, Wrench } from "@phosphor-icons/react";
+import { ArrowSquareOut, Buildings as Building2, CaretLeft, CaretRight, CheckSquare, CaretDown as ChevronDown, ClipboardText as ClipboardList, Copy, Database, DownloadSimple as Download, FilePdf, FileXls as FileSpreadsheet, FileText, Funnel as Filter, Folder as FolderKanban, Stack as Layers, MagnifyingGlass, ChatText as MessageSquareText, Ruler, PaperPlaneRight as Send, SlidersHorizontal, Tag, Truck, Wrench, X } from "@phosphor-icons/react";
+import {
+  ProjectDossierPanel,
+  TagDocumentsPanel,
+  matchesDocumentToTag,
+  type DossierDocumentItem,
+  type ProjectDossierData,
+  type ProjectDossierSummaryItem,
+} from "./ProjectDossierPanel";
 import { AppHeader } from "@/components/layout/app-header";
 import { smartMatchesStrings } from "@/core/search";
 import {
@@ -78,7 +86,17 @@ export interface EspFieldDef {
   columnNos: number[];
 }
 
-export type EspProjectRecord = Record<string, string | number>;
+export type EspProjectRecord = Record<string, string | number> & {
+  _jobKey?: string;
+  _tagCount?: number;
+  _rowCount?: number;
+  _productions?: string[];
+  _orientations?: string[];
+  _tags?: Array<Record<string, string | number>>;
+  _matchedInHeader?: boolean;
+  _matchedTagCount?: number;
+  _matchedInTagsOnly?: boolean;
+};
 
 interface ExperienceApiResponse {
   fields?: EspFieldDef[];
@@ -86,7 +104,9 @@ interface ExperienceApiResponse {
   fieldCounts?: Record<string, number>;
   uniqueOrientations?: string[];
   uniqueProductions?: string[];
+  groupBy?: string;
   totalCount: number;
+  totalRows?: number;
   filteredCount: number;
   hasMore: boolean;
   projects: EspProjectRecord[];
@@ -249,11 +269,11 @@ const COLUMN_WIDTH_MAP: Record<string, number> = {
 };
 
 const DOC_REF_KEYS = [
-  { labelEn: "Quotation", labelFa: "پیشنهاد فنی/مالی", nameKey: "Quotation_Ref_Name", pathKey: "Quotation_Ref" },
-  { labelEn: "General Drawing", labelFa: "نقشه عمومی", nameKey: "General_Drawing_Ref_Name", pathKey: "General_Drawing_Ref" },
-  { labelEn: "Main Drawing", labelFa: "نقشه اصلی", nameKey: "Main_Drawing_Ref_Name", pathKey: "Main_Drawing_Ref" },
-  { labelEn: "Hydraulic Calc", labelFa: "محاسبات هیدرولیک", nameKey: "Hydraulic_Calc_Ref_Name", pathKey: "Hydraulic_Calc_Ref" },
-  { labelEn: "Mechanical Calc", labelFa: "محاسبات مکانیکی", nameKey: "Mechanical_Cal_Ref_Name", pathKey: "Mechanical_Cal_Ref" },
+  { labelEn: "Quotation", labelFa: "پیشنهاد فنی/مالی", nameKey: "Quotation_Ref_Name", pathKey: "Quotation_Ref", urlKey: "Quotation_Ref_Url" },
+  { labelEn: "General Drawing", labelFa: "نقشه عمومی", nameKey: "General_Drawing_Ref_Name", pathKey: "General_Drawing_Ref", urlKey: "General_Drawing_Ref_Url" },
+  { labelEn: "Main Drawing", labelFa: "نقشه اصلی", nameKey: "Main_Drawing_Ref_Name", pathKey: "Main_Drawing_Ref", urlKey: "Main_Drawing_Ref_Url" },
+  { labelEn: "Hydraulic Calc", labelFa: "محاسبات هیدرولیک", nameKey: "Hydraulic_Calc_Ref_Name", pathKey: "Hydraulic_Calc_Ref", urlKey: "Hydraulic_Calc_Ref_Url" },
+  { labelEn: "Mechanical Calc", labelFa: "محاسبات مکانیکی", nameKey: "Mechanical_Cal_Ref_Name", pathKey: "Mechanical_Cal_Ref", urlKey: "Mechanical_Cal_Ref_Url" },
 ];
 
 function HighlightText({ text, query }: { text: string; query: string }) {
@@ -328,6 +348,15 @@ export function EspExperienceView() {
   const [diameterTarget, setDiameterTarget] = useState("");
   const [diameterTolerance, setDiameterTolerance] = useState("");
 
+  // View mode: "projects" (1 row per project, expandable tag sub-rows) vs "tags" (flat DataGrid)
+  const [viewMode, setViewMode] = useState<"projects" | "tags">("projects");
+  const [searchInTags, setSearchInTags] = useState(true);
+  const [expandedJobs, setExpandedJobs] = useState<Set<string>>(() => new Set());
+  const [dossierCache, setDossierCache] = useState<Record<string, ProjectDossierData | null>>({});
+  const [dossierLoadingJobs, setDossierLoadingJobs] = useState<Set<string>>(() => new Set());
+  const [parentProjectForTag, setParentProjectForTag] = useState<EspProjectRecord | null>(null);
+  const [totalRows, setTotalRows] = useState(() => initialCache?.totalRows ?? initialCache?.totalCount ?? 0);
+
   // Column view mode: "essential" avoids horizontal scroll; "field" uses TBL_ESP_Fields Column_No
   const [columnMode, setColumnMode] = useState<"essential" | "field">("essential");
 
@@ -338,10 +367,98 @@ export function EspExperienceView() {
   const [endUserLogoUrl, setEndUserLogoUrl] = useState<string | null>(null);
   const [logoLoadError, setLogoLoadError] = useState(false);
   const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [dossierSummary, setDossierSummary] = useState<Record<string, ProjectDossierSummaryItem>>({});
+
+  const ensureDossierLoaded = useCallback(
+    (jobNo: string) => {
+      const key = String(jobNo || "").trim().toUpperCase().replace(/[\s-]+/g, "");
+      if (!key) return;
+      if (key in dossierCache || dossierLoadingJobs.has(key)) return;
+      setDossierLoadingJobs((prev) => {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      });
+      fetch(`/api/projects/dossiers/${encodeURIComponent(key)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          setDossierCache((prev) => ({ ...prev, [key]: res?.dossier ?? null }));
+        })
+        .catch(() => {
+          setDossierCache((prev) => ({ ...prev, [key]: null }));
+        })
+        .finally(() => {
+          setDossierLoadingJobs((prev) => {
+            const next = new Set(prev);
+            next.delete(key);
+            return next;
+          });
+        });
+    },
+    [dossierCache, dossierLoadingJobs]
+  );
+
+  const toggleExpandJob = useCallback(
+    (jobKey: string) => {
+      setExpandedJobs((prev) => {
+        const next = new Set(prev);
+        if (next.has(jobKey)) {
+          next.delete(jobKey);
+        } else {
+          next.add(jobKey);
+          ensureDossierLoaded(jobKey);
+        }
+        return next;
+      });
+    },
+    [ensureDossierLoaded]
+  );
+
+  const openProjectModal = useCallback(
+    (proj: EspProjectRecord, initialTab: "tags" | "vdis" | "order" = "tags") => {
+      setParentProjectForTag(null);
+      setDetailRow(proj);
+      setDetailTab(initialTab);
+      const jobKey = String(proj._jobKey || proj.ESP_Job_No || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "");
+      if (jobKey) ensureDossierLoaded(jobKey);
+    },
+    [ensureDossierLoaded]
+  );
+
+  const openTagModal = useCallback(
+    (tagRow: Record<string, string | number>, parentProj: EspProjectRecord | null) => {
+      setParentProjectForTag(parentProj);
+      setDetailRow(tagRow as EspProjectRecord);
+      setDetailTab("tag_docs");
+      const jobKey = String(tagRow.ESP_Job_No || parentProj?._jobKey || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[\s-]+/g, "");
+      if (jobKey) ensureDossierLoaded(jobKey);
+    },
+    [ensureDossierLoaded]
+  );
 
   useEffect(() => {
     let active = true;
-    setDetailTab("overview");
+    fetch("/api/projects/dossiers/summary")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && data?.summary) {
+          setDossierSummary(data.summary);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     setEndUserLogoUrl(null);
     setLogoLoadError(false);
     if (!detailRow) return;
@@ -435,6 +552,8 @@ export function EspExperienceView() {
 
   const filterKey = useMemo(() => {
     const params = new URLSearchParams();
+    if (viewMode === "projects") params.set("groupBy", "project");
+    params.set("searchInTags", searchInTags ? "1" : "0");
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
     if (selectedFields.size > 0 && !isAllFieldsChecked) {
       params.set("fields", Array.from(selectedFields).join(","));
@@ -443,7 +562,7 @@ export function EspExperienceView() {
     if (diameterTolerance.trim()) params.set("tol", diameterTolerance.trim());
     if (columnFilters.length > 0) params.set("colFilters", JSON.stringify(columnFilters));
     return params.toString();
-  }, [searchQuery, selectedFields, isAllFieldsChecked, diameterTarget, diameterTolerance, columnFilters]);
+  }, [viewMode, searchInTags, searchQuery, selectedFields, isAllFieldsChecked, diameterTarget, diameterTolerance, columnFilters]);
 
   const buildQueryParams = useCallback(
     (offset: number, limit: number, includeMeta: boolean) => {
@@ -463,8 +582,9 @@ export function EspExperienceView() {
     prevFilterKeyRef.current = filterKey;
 
     if (
-      filterKey === "" &&
+      filterKey === "groupBy=project&searchInTags=1" &&
       cachedDefaultExperience &&
+      cachedDefaultExperience.data.groupBy === "project" &&
       Date.now() - cachedDefaultExperience.timestamp < EXP_CACHE_TTL_MS &&
       hasLoadedMetaRef.current
     ) {
@@ -474,6 +594,7 @@ export function EspExperienceView() {
       const d = cachedDefaultExperience.data;
       setProjects(d.projects || []);
       setTotalCount(d.totalCount ?? 0);
+      setTotalRows(d.totalRows ?? d.totalCount ?? 0);
       setFilteredCount(d.filteredCount ?? 0);
       setHasMore(Boolean(d.hasMore));
       setLoading(false);
@@ -482,7 +603,7 @@ export function EspExperienceView() {
 
     const controller = new AbortController();
     const needMeta = !hasLoadedMetaRef.current;
-    if (!isInitialRun || !cachedDefaultExperience) {
+    if (!isInitialRun || !cachedDefaultExperience || cachedDefaultExperience.data.groupBy !== (viewMode === "projects" ? "project" : undefined)) {
       setLoading(true);
     }
 
@@ -508,9 +629,10 @@ export function EspExperienceView() {
           if (d.uniqueProductions) setUniqueProductions(d.uniqueProductions);
           setProjects(d.projects || []);
           setTotalCount(d.totalCount ?? 0);
+          setTotalRows(d.totalRows ?? d.totalCount ?? 0);
           setFilteredCount(d.filteredCount ?? 0);
           setHasMore(Boolean(d.hasMore));
-          if (filterKey === "" && (d.fields || cachedDefaultExperience?.data.fields)) {
+          if (filterKey === "groupBy=project&searchInTags=1" && (d.fields || cachedDefaultExperience?.data.fields)) {
             cachedDefaultExperience = {
               data: {
                 ...d,
@@ -673,11 +795,26 @@ export function EspExperienceView() {
                 );
               }
             }
+            const jobKey = String(val).replace(/\s+/g, "").toUpperCase();
+            const dSummary = dossierSummary[jobKey];
             return (
               <div className="flex items-center gap-1 min-w-0">
                 <span className="font-mono font-bold text-primary shrink-0">
                   <HighlightText text={String(val)} query={q} />
                 </span>
+                {dSummary && dSummary.files_count > 0 && (
+                  <span
+                    title={
+                      isRtl
+                        ? `${dSummary.files_count} فایل PDF متصل (VDIS: ${dSummary.vdis_files_count}, پیوست: ${dSummary.attachments_count})`
+                        : `${dSummary.files_count} linked PDFs (VDIS: ${dSummary.vdis_files_count}, Attachments: ${dSummary.attachments_count})`
+                    }
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[9.5px] font-semibold font-mono whitespace-nowrap shrink-0"
+                  >
+                    <FilePdf className="size-2.5" />
+                    {dSummary.files_count}
+                  </span>
+                )}
                 {hiddenBadge}
               </div>
             );
@@ -718,7 +855,7 @@ export function EspExperienceView() {
         },
       };
     });
-  }, [activeColumnKeys, uniqueOrientations, uniqueProductions, searchQuery, isRtl]);
+  }, [activeColumnKeys, uniqueOrientations, uniqueProductions, searchQuery, isRtl, dossierSummary]);
 
   const handleExportCsv = useCallback(async () => {
     let target = selectedRows;
@@ -792,36 +929,65 @@ export function EspExperienceView() {
                 {isRtl ? "همه پروژه‌های شرکت" : "ESP All Projects"}
               </h1>
               <Badge variant="outline" className="text-[10px] h-5 px-2 font-semibold tabular-nums">
-                {isRtl
-                  ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} پروژه`
-                  : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Projects`}
+                {viewMode === "projects"
+                  ? isRtl
+                    ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} پروژه (${totalRows.toLocaleString("fa-IR")} تگ)`
+                    : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Projects (${totalRows.toLocaleString()} rows)`
+                  : isRtl
+                  ? `${filteredCount.toLocaleString("fa-IR")} از ${totalCount.toLocaleString("fa-IR")} ردیف`
+                  : `${filteredCount.toLocaleString()} / ${totalCount.toLocaleString()} Rows`}
               </Badge>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Mode Switch: Essential (No Horizontal Scroll) vs Field Columns */}
+          {/* View Switch: Grouped Projects (1 row/project) vs Flat All Tags */}
           <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
             <Button
               type="button"
               size="xs"
-              variant={columnMode === "essential" ? "default" : "ghost"}
-              onClick={() => setColumnMode("essential")}
-              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+              variant={viewMode === "projects" ? "default" : "ghost"}
+              onClick={() => setViewMode("projects")}
+              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer gap-1"
             >
-              {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
+              <FolderKanban className="size-3.5" />
+              <span>{isRtl ? "نمای پروژه‌ای (تجمیعی)" : "Projects View"}</span>
             </Button>
             <Button
               type="button"
               size="xs"
-              variant={columnMode === "field" ? "default" : "ghost"}
-              onClick={() => setColumnMode("field")}
-              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+              variant={viewMode === "tags" ? "default" : "ghost"}
+              onClick={() => setViewMode("tags")}
+              className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer gap-1"
             >
-              {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
+              <Tag className="size-3.5" />
+              <span>{isRtl ? "همه تگ‌ها" : "All Tags"}</span>
             </Button>
           </div>
+
+          {viewMode === "tags" && (
+            <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-muted/60 border border-border/50">
+              <Button
+                type="button"
+                size="xs"
+                variant={columnMode === "essential" ? "default" : "ghost"}
+                onClick={() => setColumnMode("essential")}
+                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+              >
+                {isRtl ? "نمای بدون اسکرول افقی" : "No-Scroll View"}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant={columnMode === "field" ? "default" : "ghost"}
+                onClick={() => setColumnMode("field")}
+                className="h-7 px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer"
+              >
+                {isRtl ? "ستون‌های تخصصی فعالیت" : "Field Columns"}
+              </Button>
+            </div>
+          )}
 
           <Button
             type="button"
@@ -1010,87 +1176,580 @@ export function EspExperienceView() {
             </div>
           </aside>
 
-          {/* Right Pane: Project List DataGrid */}
+          {/* Right Pane: Grouped Projects Table OR Flat Tag DataGrid */}
           <section className="lg:col-span-9 xl:col-span-10 min-w-0 min-h-0 h-full flex flex-col">
-            <DataGrid
-              data={filteredProjects}
-              columns={columns}
-              height="100%"
-              fitWidth={columnMode === "essential"}
-              className="flex-1 min-h-[420px] lg:min-h-0"
-              dir={isRtl ? "rtl" : "ltr"}
-              loading={loading}
-              globalFilterFn={allFieldsGlobalFilterFn}
-              onGlobalFilterChange={setSearchQuery}
-              onColumnFiltersChange={setColumnFilters}
-              onEndReached={handleLoadMore}
-              onRowClick={(row) => setDetailRow(row)}
-              onSelectionChange={setSelectedRows}
-              getRowId={(row, idx) => String(row.ID ?? idx)}
-              toolbarProps={{
-                searchPlaceholder: isRtl
-                  ? "جستجو در شماره پروژه، تگ، مشتری، سرویس..."
-                  : "Search Job No, Tag No, Service, Client...",
-                alwaysShowReset: true,
-                hasExternalActiveFilters: Boolean(
-                  diameterTarget.trim() ||
-                    diameterTolerance.trim() ||
-                    (!isAllFieldsChecked && allSelectableFieldNames.length > 0)
-                ),
-                onResetFilters: () => {
-                  setDiameterTarget("");
-                  setDiameterTolerance("");
-                  setSelectedFields(new Set(allSelectableFieldNames));
-                },
-                bulkActions: (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={handleExportCsv}
-                      className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
-                    >
-                      <Download className="size-3 text-primary" />
-                      <span>{isRtl ? "خروجی اکسل" : "Export"}</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      onClick={handleCopySummary}
-                      className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
-                    >
-                      <Copy className="size-3" />
-                      <span>{isRtl ? "کپی" : "Copy"}</span>
-                    </Button>
+            {viewMode === "projects" ? (
+              <div className="flex-1 min-h-[420px] lg:min-h-0 rounded-2xl border border-border/60 bg-card/85 shadow-2xs flex flex-col overflow-hidden">
+                {/* Clean Grouped Search Toolbar */}
+                <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 border-b border-border/50 bg-muted/20 shrink-0">
+                  <div className="relative flex-1 min-w-[210px] max-w-md">
+                    <MagnifyingGlass className="size-3.5 text-muted-foreground absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Input
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={
+                        searchInTags
+                          ? isRtl
+                            ? "جستجو در پروژه و تگ‌ها..."
+                            : "Search projects & tags..."
+                          : isRtl
+                          ? "جستجو فقط در مشخصات پروژه..."
+                          : "Search project header only..."
+                      }
+                      className="h-8 ps-8 pe-8 text-xs rounded-lg bg-background"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                        aria-label={isRtl ? "پاک کردن جستجو" : "Clear search"}
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    )}
                   </div>
-                ),
-                extraFilters: (
+
+                  {/* Explicit Search in Tags Toggle */}
+                  <label
+                    className={cn(
+                      "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer select-none transition-colors shrink-0",
+                      searchInTags
+                        ? "bg-primary/10 border-primary/40 text-primary"
+                        : "bg-background border-border/60 text-muted-foreground hover:text-foreground"
+                    )}
+                    title={
+                      isRtl
+                        ? "در صورت فعال بودن، جستجو داخل شماره تگ‌ها و مشخصات تجهیزات هر پروژه نیز انجام می‌شود."
+                        : "When enabled, searches inside each project's tags and equipment specs too."
+                    }
+                  >
+                    <Checkbox
+                      checked={searchInTags}
+                      onCheckedChange={(v) => setSearchInTags(Boolean(v))}
+                      className="cursor-pointer"
+                    />
+                    <Tag className="size-3.5" />
+                    <span>{isRtl ? "جستجو در تگ‌ها" : "Search in Tags"}</span>
+                  </label>
+
+                  {/* Diameter ± Tolerance */}
                   <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
                     <span className="text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 shrink-0">
                       <SlidersHorizontal className="size-3" />
-                      {isRtl ? "قطر مخزن ± تلورانس (mm):" : "Vessel Diameter ± Tol (mm):"}
+                      {isRtl ? "قطر ± تلورانس (mm):" : "Dia ± Tol (mm):"}
                     </span>
                     <Input
                       type="number"
                       value={diameterTarget}
                       onChange={(e) => setDiameterTarget(e.target.value)}
                       placeholder="5000"
-                      className="h-8 w-24 text-xs rounded-lg bg-background"
+                      className="h-8 w-20 text-xs rounded-lg bg-background"
                     />
                     <span className="text-xs text-muted-foreground shrink-0">±</span>
                     <Input
                       type="number"
                       value={diameterTolerance}
                       onChange={(e) => setDiameterTolerance(e.target.value)}
-                      placeholder="5000"
-                      className="h-8 w-24 text-xs rounded-lg bg-background"
+                      placeholder="500"
+                      className="h-8 w-20 text-xs rounded-lg bg-background"
                     />
                   </div>
-                ),
-              }}
-            />
+
+                  {(searchQuery.trim() ||
+                    diameterTarget.trim() ||
+                    diameterTolerance.trim() ||
+                    (!isAllFieldsChecked && allSelectableFieldNames.length > 0)) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setDiameterTarget("");
+                        setDiameterTolerance("");
+                        setSelectedFields(new Set(allSelectableFieldNames));
+                      }}
+                      className="h-8 px-2.5 text-[11px] text-muted-foreground hover:text-foreground rounded-lg cursor-pointer"
+                    >
+                      {isRtl ? "بازنشانی" : "Reset"}
+                    </Button>
+                  )}
+                </div>
+
+                {/* Expandable 1-Row-Per-Project Table */}
+                <div
+                  className="flex-1 overflow-auto custom-scrollbar"
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    if (hasMore && !loadingMore && el.scrollHeight - el.scrollTop - el.clientHeight < 240) {
+                      handleLoadMore();
+                    }
+                  }}
+                >
+                  <table className="w-full text-xs border-collapse">
+                    <thead className="sticky top-0 z-10 bg-muted/60 backdrop-blur-xs border-b border-border/60 text-muted-foreground">
+                      <tr>
+                        <th className="py-2.5 px-3 text-start font-semibold whitespace-nowrap w-[210px]">
+                          {isRtl ? "شماره پروژه / تگ‌ها" : "Project / Tags"}
+                        </th>
+                        <th className="py-2.5 px-2.5 text-start font-semibold whitespace-nowrap">
+                          {isRtl ? "شماره پیشنهاد" : "Quotation No"}
+                        </th>
+                        <th className="py-2.5 px-2.5 text-start font-semibold whitespace-nowrap">
+                          {isRtl ? "کارفرما / بهره‌بردار" : "Client / End User"}
+                        </th>
+                        <th className="py-2.5 px-2.5 text-start font-semibold whitespace-nowrap">
+                          {isRtl ? "پلنت / واحد" : "Plant"}
+                        </th>
+                        <th className="py-2.5 px-2.5 text-start font-semibold whitespace-nowrap">
+                          {isRtl ? "محصولات / تجهیزات" : "Equipment"}
+                        </th>
+                        <th className="py-2.5 px-3 text-end font-semibold whitespace-nowrap w-[130px]">
+                          {isRtl ? "VDIS / پرونده" : "VDIS / Files"}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/40">
+                      {loading ? (
+                        Array.from({ length: 8 }).map((_, i) => (
+                          <tr key={i} className="animate-pulse">
+                            <td colSpan={6} className="py-3 px-3">
+                              <div className="h-5 rounded-lg bg-muted/50 w-full" />
+                            </td>
+                          </tr>
+                        ))
+                      ) : filteredProjects.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-16 text-center text-muted-foreground">
+                            {isRtl
+                              ? "هیچ پروژه‌ای مطابق فیلتر یا جستجو یافت نشد."
+                              : "No projects match the current search or filters."}
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredProjects.map((proj) => {
+                          const jobKey = String(proj._jobKey || proj.ESP_Job_No || "")
+                            .trim()
+                            .toUpperCase()
+                            .replace(/[\s-]+/g, "");
+                          const isExpanded = expandedJobs.has(jobKey);
+                          const childTags = proj._tags || [];
+                          const tagCount = proj._tagCount ?? childTags.filter((t) => t.Tag_No && t.Tag_No !== "--").length;
+                          const prods = proj._productions || [];
+                          const dSummary = dossierSummary[jobKey];
+                          const cachedDossier = dossierCache[jobKey];
+                          const isDossierLoading = dossierLoadingJobs.has(jobKey);
+                          const qLower = searchQuery.trim().toLowerCase();
+
+                          return (
+                            <React.Fragment key={jobKey}>
+                              {/* Parent Project Row */}
+                              <tr
+                                onClick={() => openProjectModal(proj, "tags")}
+                                className={cn(
+                                  "group cursor-pointer transition-colors hover:bg-muted/35",
+                                  isExpanded && "bg-primary/[0.03]"
+                                )}
+                              >
+                                <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleExpandJob(jobKey);
+                                      }}
+                                      disabled={childTags.length === 0}
+                                      className={cn(
+                                        "size-6 rounded-md flex items-center justify-center border border-transparent transition-colors shrink-0",
+                                        childTags.length > 0
+                                          ? "hover:bg-muted hover:border-border/60 text-muted-foreground hover:text-foreground cursor-pointer"
+                                          : "opacity-25 cursor-default"
+                                      )}
+                                      title={isRtl ? "نمایش / مخفی کردن تگ‌ها" : "Expand / collapse tags"}
+                                    >
+                                      {isExpanded ? (
+                                        <ChevronDown className="size-3.5" />
+                                      ) : isRtl ? (
+                                        <CaretLeft className="size-3.5" />
+                                      ) : (
+                                        <CaretRight className="size-3.5" />
+                                      )}
+                                    </button>
+                                    <span className="font-mono font-bold text-primary text-xs">
+                                      <HighlightText text={String(proj.ESP_Job_No || jobKey)} query={searchQuery} />
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleExpandJob(jobKey);
+                                      }}
+                                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-muted/70 hover:bg-primary/15 text-foreground/80 hover:text-primary border border-border/50 text-[10px] font-semibold tabular-nums cursor-pointer"
+                                      title={isRtl ? "تعداد تگ‌های زیرمجموعه" : "Number of tags under this project"}
+                                    >
+                                      <Tag className="size-2.5" />
+                                      {tagCount > 0 ? tagCount : childTags.length}
+                                    </button>
+                                    {proj._matchedInTagsOnly && (
+                                      <span
+                                        className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[9.5px] font-semibold whitespace-nowrap"
+                                        title={isRtl ? "در زیرمجموعه تگ‌ها یافت شد" : "Matched inside child tags"}
+                                      >
+                                        {isRtl
+                                          ? `${proj._matchedTagCount} تگ مطابق`
+                                          : `${proj._matchedTagCount} tag match`}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="py-2.5 px-2.5 align-middle font-mono text-[11px] text-foreground/85 whitespace-nowrap">
+                                  {proj.Quotation_No ? (
+                                    <HighlightText text={String(proj.Quotation_No)} query={searchQuery} />
+                                  ) : (
+                                    <span className="text-muted-foreground/40">—</span>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-2.5 align-middle max-w-[230px]">
+                                  <div className="font-medium text-foreground truncate">
+                                    {proj.End_User ? (
+                                      <HighlightText text={String(proj.End_User)} query={searchQuery} />
+                                    ) : proj.Client ? (
+                                      <HighlightText text={String(proj.Client)} query={searchQuery} />
+                                    ) : (
+                                      <span className="text-muted-foreground/40">—</span>
+                                    )}
+                                  </div>
+                                  {proj.Client && proj.End_User && String(proj.Client) !== String(proj.End_User) && (
+                                    <div className="text-[10.5px] text-muted-foreground truncate">
+                                      <HighlightText text={String(proj.Client)} query={searchQuery} />
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-2.5 align-middle max-w-[190px]">
+                                  <div className="truncate text-foreground/85">
+                                    {proj.Plant ? (
+                                      <HighlightText text={String(proj.Plant)} query={searchQuery} />
+                                    ) : (
+                                      <span className="text-muted-foreground/40">—</span>
+                                    )}
+                                  </div>
+                                  {proj.Activity_Field && (
+                                    <div className="text-[10px] text-muted-foreground truncate">
+                                      {String(proj.Activity_Field)}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-2.5 align-middle max-w-[210px]">
+                                  {prods.length === 0 ? (
+                                    <span className="text-muted-foreground/40">—</span>
+                                  ) : (
+                                    <div className="flex flex-wrap items-center gap-1">
+                                      {prods.slice(0, 2).map((pr) => (
+                                        <span
+                                          key={pr}
+                                          className={cn(
+                                            "inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-semibold whitespace-nowrap",
+                                            getProductionBadgeClass(pr)
+                                          )}
+                                        >
+                                          {pr}
+                                        </span>
+                                      ))}
+                                      {prods.length > 2 && (
+                                        <Badge variant="secondary" className="text-[9.5px] h-4 px-1.5">
+                                          +{prods.length - 2}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2.5 px-3 align-middle text-end whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1">
+                                    {dSummary && (dSummary.files_count > 0 || dSummary.vdis_items_count > 0) && (
+                                      <Button
+                                        type="button"
+                                        size="xs"
+                                        variant="outline"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          openProjectModal(proj, "vdis");
+                                        }}
+                                        className="h-6 px-2 rounded-md text-[10.5px] font-semibold gap-1 border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                                        title={isRtl ? "باز کردن VDIS و مدارک پروژه" : "Open project VDIS & documents"}
+                                      >
+                                        <FilePdf className="size-3" />
+                                        <span>VDIS</span>
+                                        <span className="font-mono">
+                                          {dSummary.files_count > 0 ? dSummary.files_count : dSummary.vdis_items_count}
+                                        </span>
+                                      </Button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+
+                              {/* Nested Tag Sub-Rows */}
+                              {isExpanded && (
+                                <tr className="bg-muted/15">
+                                  <td colSpan={6} className="p-0">
+                                    <div className="ps-9 pe-3 py-2 border-s-2 border-primary/40 ms-5 space-y-1">
+                                      <div className="flex items-center justify-between text-[10.5px] text-muted-foreground px-2 pb-1">
+                                        <span className="font-semibold flex items-center gap-1.5">
+                                          <Tag className="size-3 text-primary" />
+                                          {isRtl
+                                            ? `تگ‌ها و تجهیزات زیرمجموعه ${proj.ESP_Job_No} (${childTags.length} ردیف)`
+                                            : `Child Tags & Equipment for ${proj.ESP_Job_No} (${childTags.length} rows)`}
+                                        </span>
+                                        <span className="text-[10px]">
+                                          {isRtl
+                                            ? "برای مشاهده مشخصات و مدارک اختصاصی هر تگ، روی آن کلیک کنید"
+                                            : "Click any tag to view its specs & tag-only documents"}
+                                        </span>
+                                      </div>
+
+                                      <div className="rounded-xl border border-border/60 bg-background overflow-hidden">
+                                        <table className="w-full text-[11px]">
+                                          <thead className="bg-muted/35 text-muted-foreground border-b border-border/50">
+                                            <tr>
+                                              <th className="py-1.5 px-2.5 text-start font-medium">{isRtl ? "تگ (Tag No)" : "Tag No"}</th>
+                                              <th className="py-1.5 px-2 text-start font-medium">{isRtl ? "تجهیز" : "Equipment"}</th>
+                                              <th className="py-1.5 px-2 text-center font-medium">{isRtl ? "جهت" : "Orient."}</th>
+                                              <th className="py-1.5 px-2 text-start font-medium">{isRtl ? "سرویس" : "Service"}</th>
+                                              <th className="py-1.5 px-2 text-center font-medium">{isRtl ? "قطر (mm)" : "Dia (mm)"}</th>
+                                              <th className="py-1.5 px-2.5 text-end font-medium">{isRtl ? "مدارک تگ" : "Tag Docs"}</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody className="divide-y divide-border/35">
+                                            {childTags.map((tagRow, tIdx) => {
+                                              const tagLabel = String(tagRow.Tag_No || "").trim();
+                                              const tagDocsCount =
+                                                cachedDossier && tagLabel && tagLabel !== "--"
+                                                  ? (cachedDossier.documents || []).filter((d) =>
+                                                      matchesDocumentToTag(d, tagLabel)
+                                                    ).length
+                                                  : null;
+                                              const isTagMatched =
+                                                Boolean(qLower) &&
+                                                searchInTags &&
+                                                Object.values(tagRow).some(
+                                                  (v) => v !== null && v !== undefined && String(v).toLowerCase().includes(qLower)
+                                                );
+
+                                              return (
+                                                <tr
+                                                  key={String(tagRow.ID ?? `${jobKey}-${tIdx}`)}
+                                                  onClick={() => openTagModal(tagRow, proj)}
+                                                  className={cn(
+                                                    "cursor-pointer hover:bg-primary/[0.06] transition-colors",
+                                                    isTagMatched && "bg-amber-500/[0.08]"
+                                                  )}
+                                                >
+                                                  <td className="py-1.5 px-2.5 font-mono font-semibold text-foreground whitespace-nowrap">
+                                                    {tagLabel && tagLabel !== "--" ? (
+                                                      <HighlightText text={tagLabel} query={searchQuery} />
+                                                    ) : (
+                                                      <span className="text-muted-foreground/50 italic font-sans font-normal">
+                                                        {isRtl ? "(بدون تگ)" : "(No Tag)"}
+                                                      </span>
+                                                    )}
+                                                  </td>
+                                                  <td className="py-1.5 px-2 whitespace-nowrap">
+                                                    {tagRow.Production && String(tagRow.Production) !== "--" ? (
+                                                      <span
+                                                        className={cn(
+                                                          "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold",
+                                                          getProductionBadgeClass(String(tagRow.Production))
+                                                        )}
+                                                      >
+                                                        {String(tagRow.Production)}
+                                                      </span>
+                                                    ) : (
+                                                      <span className="text-muted-foreground/40">—</span>
+                                                    )}
+                                                  </td>
+                                                  <td className="py-1.5 px-2 text-center whitespace-nowrap">
+                                                    {tagRow.Orientation && String(tagRow.Orientation) !== "--" ? (
+                                                      <span
+                                                        className={cn(
+                                                          "inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold",
+                                                          getOrientationBadgeClass(String(tagRow.Orientation))
+                                                        )}
+                                                      >
+                                                        {String(tagRow.Orientation)}
+                                                      </span>
+                                                    ) : (
+                                                      <span className="text-muted-foreground/40">—</span>
+                                                    )}
+                                                  </td>
+                                                  <td className="py-1.5 px-2 max-w-[240px] truncate text-foreground/85">
+                                                    {tagRow.Service ? (
+                                                      <HighlightText text={String(tagRow.Service)} query={searchQuery} />
+                                                    ) : (
+                                                      <span className="text-muted-foreground/40">—</span>
+                                                    )}
+                                                  </td>
+                                                  <td className="py-1.5 px-2 text-center font-mono text-muted-foreground whitespace-nowrap">
+                                                    {tagRow.Vessel_Diameter || "—"}
+                                                  </td>
+                                                  <td className="py-1.5 px-2.5 text-end whitespace-nowrap">
+                                                    {isDossierLoading ? (
+                                                      <span className="text-[10px] text-muted-foreground">...</span>
+                                                    ) : tagDocsCount !== null && tagDocsCount > 0 ? (
+                                                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold font-mono">
+                                                        <FilePdf className="size-2.5" />
+                                                        {tagDocsCount}
+                                                      </span>
+                                                    ) : (
+                                                      <span className="text-[10px] text-muted-foreground/50">0</span>
+                                                    )}
+                                                  </td>
+                                                </tr>
+                                              );
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </React.Fragment>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+
+                  {hasMore && !loading && (
+                    <div className="py-3 flex justify-center border-t border-border/40">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={handleLoadMore}
+                        disabled={loadingMore}
+                        className="h-7 px-4 rounded-lg text-[11px] cursor-pointer"
+                      >
+                        {loadingMore
+                          ? isRtl
+                            ? "در حال بارگذاری..."
+                            : "Loading..."
+                          : isRtl
+                          ? `نمایش پروژه‌های بیشتر (${filteredProjects.length} از ${filteredCount})`
+                          : `Load More Projects (${filteredProjects.length} of ${filteredCount})`}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <DataGrid
+                data={filteredProjects}
+                columns={columns}
+                height="100%"
+                fitWidth={columnMode === "essential"}
+                className="flex-1 min-h-[420px] lg:min-h-0"
+                dir={isRtl ? "rtl" : "ltr"}
+                loading={loading}
+                globalFilterFn={allFieldsGlobalFilterFn}
+                onGlobalFilterChange={setSearchQuery}
+                onColumnFiltersChange={setColumnFilters}
+                onEndReached={handleLoadMore}
+                onRowClick={(row) => {
+                  setParentProjectForTag(null);
+                  setDetailRow(row);
+                  setDetailTab("tag_docs");
+                  const jk = String(row.ESP_Job_No || "").trim().toUpperCase().replace(/[\s-]+/g, "");
+                  if (jk) ensureDossierLoaded(jk);
+                }}
+                onSelectionChange={setSelectedRows}
+                getRowId={(row, idx) => String(row.ID ?? idx)}
+                toolbarProps={{
+                  searchPlaceholder: searchInTags
+                    ? isRtl
+                      ? "جستجو در شماره پروژه، تگ، مشتری، سرویس..."
+                      : "Search Job No, Tag No, Service, Client..."
+                    : isRtl
+                    ? "جستجو فقط در مشخصات پروژه..."
+                    : "Search project fields only...",
+                  alwaysShowReset: true,
+                  hasExternalActiveFilters: Boolean(
+                    diameterTarget.trim() ||
+                      diameterTolerance.trim() ||
+                      (!isAllFieldsChecked && allSelectableFieldNames.length > 0)
+                  ),
+                  onResetFilters: () => {
+                    setDiameterTarget("");
+                    setDiameterTolerance("");
+                    setSelectedFields(new Set(allSelectableFieldNames));
+                  },
+                  bulkActions: (
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={handleExportCsv}
+                        className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
+                      >
+                        <Download className="size-3 text-primary" />
+                        <span>{isRtl ? "خروجی اکسل" : "Export"}</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={handleCopySummary}
+                        className="h-7 px-2 rounded-lg text-[11px] font-semibold gap-1 cursor-pointer"
+                      >
+                        <Copy className="size-3" />
+                        <span>{isRtl ? "کپی" : "Copy"}</span>
+                      </Button>
+                    </div>
+                  ),
+                  extraFilters: (
+                    <div className="flex items-center gap-2 flex-nowrap whitespace-nowrap shrink-0">
+                      <label
+                        className={cn(
+                          "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer select-none shrink-0",
+                          searchInTags
+                            ? "bg-primary/10 border-primary/40 text-primary"
+                            : "bg-background border-border/60 text-muted-foreground"
+                        )}
+                      >
+                        <Checkbox
+                          checked={searchInTags}
+                          onCheckedChange={(v) => setSearchInTags(Boolean(v))}
+                          className="cursor-pointer"
+                        />
+                        <span>{isRtl ? "جستجو در تگ‌ها" : "Search in Tags"}</span>
+                      </label>
+                      <span className="text-[11px] font-medium text-muted-foreground inline-flex items-center gap-1 shrink-0">
+                        <SlidersHorizontal className="size-3" />
+                        {isRtl ? "قطر مخزن ± تلورانس (mm):" : "Vessel Diameter ± Tol (mm):"}
+                      </span>
+                      <Input
+                        type="number"
+                        value={diameterTarget}
+                        onChange={(e) => setDiameterTarget(e.target.value)}
+                        placeholder="5000"
+                        className="h-8 w-24 text-xs rounded-lg bg-background"
+                      />
+                      <span className="text-xs text-muted-foreground shrink-0">±</span>
+                      <Input
+                        type="number"
+                        value={diameterTolerance}
+                        onChange={(e) => setDiameterTolerance(e.target.value)}
+                        placeholder="5000"
+                        className="h-8 w-24 text-xs rounded-lg bg-background"
+                      />
+                    </div>
+                  ),
+                }}
+              />
+            )}
           </section>
       </div>
     </div>
@@ -1141,6 +1800,29 @@ export function EspExperienceView() {
 
             const remarkText = isValidVal(detailRow.Remark) ? String(detailRow.Remark).trim() : "";
             const remarkBlocks = remarkText ? parseRemarkBlocks(remarkText) : [];
+            const detailJobNo = String(detailRow.ESP_Job_No || "").trim();
+            const detailJobKey = detailJobNo.toUpperCase().replace(/[\s-]+/g, "");
+            const detailSummary = dossierSummary[detailJobKey];
+            const isProjectModal = Array.isArray(detailRow._tags);
+            const modalChildTags = isProjectModal ? detailRow._tags! : [];
+            const modalKnownTagLabels = modalChildTags
+              .map((t) => String(t.Tag_No || "").trim())
+              .filter((t) => t && t !== "--");
+            const cachedProjectDossier = dossierCache[detailJobKey] ?? null;
+            const isModalDossierLoading = dossierLoadingJobs.has(detailJobKey);
+            const currentTagLabel = String(detailRow.Tag_No || "").trim();
+            const currentTagDocsCount =
+              !isProjectModal && cachedProjectDossier && currentTagLabel && currentTagLabel !== "--"
+                ? (cachedProjectDossier.documents || []).filter((d) =>
+                    matchesDocumentToTag(d, currentTagLabel)
+                  ).length
+                : 0;
+            const linkedOrderCount = detailSummary
+              ? detailSummary.cbs_count +
+                detailSummary.shipments_count +
+                detailSummary.warranties_count +
+                detailSummary.guarantees_count
+              : 0;
 
             const quickHighlights = [
               isValidVal(detailRow.Client) && {
@@ -1188,11 +1870,41 @@ export function EspExperienceView() {
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
+                      {!isProjectModal && parentProjectForTag && (
+                        <div className="mb-1.5">
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            onClick={() => openProjectModal(parentProjectForTag, "tags")}
+                            className="h-6 px-2 text-[11px] gap-1 text-primary hover:bg-primary/10 rounded-md -ms-1.5 cursor-pointer"
+                          >
+                            {isRtl ? <CaretRight className="size-3" /> : <CaretLeft className="size-3" />}
+                            <span>
+                              {isRtl
+                                ? `بازگشت به پروژه ${parentProjectForTag.ESP_Job_No}`
+                                : `Back to Project ${parentProjectForTag.ESP_Job_No}`}
+                            </span>
+                          </Button>
+                        </div>
+                      )}
                       <div className="flex items-center gap-2 flex-wrap">
                         <DialogTitle className="text-base sm:text-lg font-bold text-foreground font-mono">
                           {String(detailRow.ESP_Job_No || "ESP Project")}
                         </DialogTitle>
-                        {detailRow.Production && String(detailRow.Production).trim() !== "--" && (
+                        {!isProjectModal && currentTagLabel && currentTagLabel !== "--" && (
+                          <Badge variant="default" className="text-[11px] font-mono gap-1">
+                            <Tag className="size-3" />
+                            {currentTagLabel}
+                          </Badge>
+                        )}
+                        {isProjectModal && (
+                          <Badge variant="secondary" className="text-[11px] font-semibold gap-1">
+                            <Tag className="size-3" />
+                            {modalChildTags.length} {isRtl ? "تگ / ردیف" : "Tags"}
+                          </Badge>
+                        )}
+                        {!isProjectModal && detailRow.Production && String(detailRow.Production).trim() !== "--" && (
                           <Badge
                             variant="outline"
                             className={cn("text-[11px] font-semibold", getProductionBadgeClass(String(detailRow.Production)))}
@@ -1200,17 +1912,12 @@ export function EspExperienceView() {
                             {String(detailRow.Production)}
                           </Badge>
                         )}
-                        {detailRow.Orientation && String(detailRow.Orientation).trim() !== "--" && (
+                        {!isProjectModal && detailRow.Orientation && String(detailRow.Orientation).trim() !== "--" && (
                           <Badge
                             variant="outline"
                             className={cn("text-[11px] font-semibold", getOrientationBadgeClass(String(detailRow.Orientation)))}
                           >
                             {String(detailRow.Orientation)}
-                          </Badge>
-                        )}
-                        {detailRow.Tag_No && (
-                          <Badge variant="outline" className="text-[11px] font-mono">
-                            {String(detailRow.Tag_No)}
                           </Badge>
                         )}
                       </div>
@@ -1249,36 +1956,196 @@ export function EspExperienceView() {
 
                 <Tabs value={detailTab} onValueChange={setDetailTab} className="w-full min-w-0 gap-0">
                   <div className="px-5 pt-2 bg-muted/10">
-                    <TabsList>
-                      <TabsTrigger value="overview">
-                        <FolderKanban />
-                        <span>{isRtl ? "اطلاعات کلی" : "Overview"}</span>
-                      </TabsTrigger>
-                      <TabsTrigger value="specs">
-                        <Wrench />
-                        <span>{isRtl ? "مشخصات فنی" : "Technical Specs"}</span>
-                        <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
-                          {techSpecEntries.length}
-                        </Badge>
-                      </TabsTrigger>
-                      <TabsTrigger value="doc">
-                        <FileText />
-                        <span>{isRtl ? "مستندات (Doc)" : "Doc"}</span>
-                        {docEntries.length > 0 && (
+                    {isProjectModal ? (
+                      <TabsList>
+                        <TabsTrigger value="tags">
+                          <Tag />
+                          <span>{isRtl ? "تگ‌ها و تجهیزات" : "Tags & Equipment"}</span>
                           <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
-                            {docEntries.length}
+                            {modalChildTags.length}
                           </Badge>
-                        )}
-                      </TabsTrigger>
-                      <TabsTrigger value="remark">
-                        <MessageSquareText />
-                        <span>{isRtl ? "توضیحات (Remark)" : "Remark"}</span>
-                        {remarkText && <span className="size-1.5 rounded-full bg-primary" />}
-                      </TabsTrigger>
-                    </TabsList>
+                        </TabsTrigger>
+                        <TabsTrigger value="vdis">
+                          <FilePdf />
+                          <span>{isRtl ? "VDIS و مدارک پروژه" : "Project VDIS"}</span>
+                          {detailSummary && (detailSummary.files_count > 0 || detailSummary.vdis_items_count > 0) && (
+                            <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", isRtl && "fa-num")}>
+                              {detailSummary.files_count > 0 ? detailSummary.files_count : detailSummary.vdis_items_count}
+                            </Badge>
+                          )}
+                        </TabsTrigger>
+                        <TabsTrigger value="order">
+                          <Truck />
+                          <span>{isRtl ? "سفارش و ارسال" : "Order & Shipment"}</span>
+                          {(linkedOrderCount > 0 || detailSummary?.has_order) && (
+                            <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
+                              {linkedOrderCount > 0 ? linkedOrderCount : "✓"}
+                            </Badge>
+                          )}
+                        </TabsTrigger>
+                      </TabsList>
+                    ) : (
+                      <TabsList>
+                        <TabsTrigger value="tag_docs">
+                          <FilePdf />
+                          <span>{isRtl ? "مدارک این تگ" : "Tag Documents"}</span>
+                          {currentTagDocsCount > 0 && (
+                            <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", isRtl && "fa-num")}>
+                              {currentTagDocsCount}
+                            </Badge>
+                          )}
+                        </TabsTrigger>
+                        <TabsTrigger value="specs">
+                          <Wrench />
+                          <span>{isRtl ? "مشخصات فنی" : "Technical Specs"}</span>
+                          <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
+                            {techSpecEntries.length}
+                          </Badge>
+                        </TabsTrigger>
+                        <TabsTrigger value="overview">
+                          <FolderKanban />
+                          <span>{isRtl ? "اطلاعات کلی" : "Overview"}</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="doc">
+                          <FileText />
+                          <span>{isRtl ? "مستندات (Ref)" : "Doc Refs"}</span>
+                          {docEntries.length > 0 && (
+                            <Badge variant="secondary" className={cn("text-[10px] px-1.5 py-0 h-4", isRtl && "fa-num")}>
+                              {docEntries.length}
+                            </Badge>
+                          )}
+                        </TabsTrigger>
+                        <TabsTrigger value="remark">
+                          <MessageSquareText />
+                          <span>{isRtl ? "توضیحات" : "Remark"}</span>
+                          {remarkText && <span className="size-1.5 rounded-full bg-primary" />}
+                        </TabsTrigger>
+                      </TabsList>
+                    )}
                   </div>
 
                   <div className="p-5 h-[430px] max-h-[56vh] overflow-y-auto overflow-x-hidden custom-scrollbar min-w-0">
+                    {/* Project Mode: Tags & Equipment Tab */}
+                    {isProjectModal && (
+                      <TabsContent value="tags" className="mt-0 animate-in fade-in duration-150">
+                        {modalChildTags.length === 0 ? (
+                          <div className="py-12 text-center text-xs text-muted-foreground rounded-2xl border border-dashed border-border/70 bg-muted/15">
+                            {isRtl ? "هیچ تگی برای این پروژه ثبت نشده است." : "No tags recorded for this project."}
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <p className="text-[11px] text-muted-foreground">
+                              {isRtl
+                                ? "روی هر تگ کلیک کنید تا مشخصات فنی و فقط مدارک مربوط به همان تگ نمایش داده شود."
+                                : "Click any tag to view its technical specs and only the documents belonging to that tag."}
+                            </p>
+                            <div className="rounded-2xl border border-border/60 bg-background overflow-hidden">
+                              <table className="w-full text-xs">
+                                <thead className="bg-muted/40 border-b border-border/60 text-muted-foreground">
+                                  <tr>
+                                    <th className="py-2 px-3 text-start font-medium">{isRtl ? "تگ (Tag No)" : "Tag No"}</th>
+                                    <th className="py-2 px-2.5 text-start font-medium">{isRtl ? "تجهیز" : "Equipment"}</th>
+                                    <th className="py-2 px-2.5 text-center font-medium">{isRtl ? "جهت" : "Orient."}</th>
+                                    <th className="py-2 px-2.5 text-start font-medium">{isRtl ? "سرویس" : "Service"}</th>
+                                    <th className="py-2 px-2.5 text-center font-medium">{isRtl ? "قطر (mm)" : "Dia (mm)"}</th>
+                                    <th className="py-2 px-3 text-end font-medium">{isRtl ? "مدارک تگ" : "Tag Docs"}</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/40">
+                                  {modalChildTags.map((tagRow, idx) => {
+                                    const tLabel = String(tagRow.Tag_No || "").trim();
+                                    const tDocsCount =
+                                      cachedProjectDossier && tLabel && tLabel !== "--"
+                                        ? (cachedProjectDossier.documents || []).filter((d) =>
+                                            matchesDocumentToTag(d, tLabel)
+                                          ).length
+                                        : 0;
+                                    return (
+                                      <tr
+                                        key={String(tagRow.ID ?? idx)}
+                                        onClick={() => openTagModal(tagRow, detailRow)}
+                                        className="cursor-pointer hover:bg-primary/[0.06] transition-colors"
+                                      >
+                                        <td className="py-2 px-3 font-mono font-semibold text-primary whitespace-nowrap">
+                                          {tLabel && tLabel !== "--" ? tLabel : isRtl ? "(بدون تگ)" : "(No Tag)"}
+                                        </td>
+                                        <td className="py-2 px-2.5 whitespace-nowrap">
+                                          {tagRow.Production && String(tagRow.Production) !== "--" ? (
+                                            <Badge variant="outline" className={cn("text-[10px]", getProductionBadgeClass(String(tagRow.Production)))}>
+                                              {String(tagRow.Production)}
+                                            </Badge>
+                                          ) : "—"}
+                                        </td>
+                                        <td className="py-2 px-2.5 text-center whitespace-nowrap">
+                                          {tagRow.Orientation && String(tagRow.Orientation) !== "--" ? String(tagRow.Orientation) : "—"}
+                                        </td>
+                                        <td className="py-2 px-2.5 max-w-[220px] truncate text-foreground/85">
+                                          {tagRow.Service ? String(tagRow.Service) : "—"}
+                                        </td>
+                                        <td className="py-2 px-2.5 text-center font-mono text-muted-foreground whitespace-nowrap">
+                                          {tagRow.Vessel_Diameter || "—"}
+                                        </td>
+                                        <td className="py-2 px-3 text-end whitespace-nowrap">
+                                          {isModalDossierLoading ? (
+                                            <span className="text-[10px] text-muted-foreground">...</span>
+                                          ) : tDocsCount > 0 ? (
+                                            <Badge variant="outline" className="text-[10px] gap-1 font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                                              <FilePdf className="size-3" />
+                                              {tDocsCount}
+                                            </Badge>
+                                          ) : (
+                                            <span className="text-[10px] text-muted-foreground/60">0</span>
+                                          )}
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        )}
+                      </TabsContent>
+                    )}
+
+                    {/* Tag Mode: Strict Tag-Only Documents Tab */}
+                    {!isProjectModal && (
+                      <TabsContent value="tag_docs" className="mt-0 animate-in fade-in duration-150 space-y-3">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="text-xs text-muted-foreground">
+                            {isRtl ? (
+                              <>فقط مدارکی که مستقیماً به تگ <span className="font-mono font-semibold text-foreground">{currentTagLabel || "—"}</span> مربوط هستند.</>
+                            ) : (
+                              <>Showing only documents directly linked to tag <span className="font-mono font-semibold text-foreground">{currentTagLabel || "—"}</span>.</>
+                            )}
+                          </div>
+                          {parentProjectForTag && (
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              onClick={() => openProjectModal(parentProjectForTag, "vdis")}
+                              className="h-7 px-2.5 text-[11px] rounded-lg gap-1 cursor-pointer"
+                            >
+                              <FolderKanban className="size-3.5 text-primary" />
+                              <span>{isRtl ? "مشاهده VDIS کل پروژه" : "Open Project VDIS"}</span>
+                            </Button>
+                          )}
+                        </div>
+                        <TagDocumentsPanel
+                          docs={cachedProjectDossier?.documents || []}
+                          tagNo={currentTagLabel}
+                          isRtl={isRtl}
+                          loading={isModalDossierLoading}
+                          onOpenProjectVdis={
+                            parentProjectForTag
+                              ? () => openProjectModal(parentProjectForTag, "vdis")
+                              : undefined
+                          }
+                        />
+                      </TabsContent>
+                    )}
+
                     {/* Overview Tab */}
                     <TabsContent value="overview" className="mt-0 animate-in fade-in duration-150">
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1367,6 +2234,7 @@ export function EspExperienceView() {
                           {docEntries.map((doc) => {
                             const fileName = detailRow[doc.nameKey];
                             const filePath = detailRow[doc.pathKey];
+                            const fileUrl = String(detailRow[doc.urlKey] || "").trim();
                             const displayName = String(fileName || filePath || "");
                             const extMatch = displayName.match(/\.([a-zA-Z0-9]+)$/);
                             const ext = extMatch ? extMatch[1].toUpperCase() : "DOC";
@@ -1374,11 +2242,25 @@ export function EspExperienceView() {
                             return (
                               <div
                                 key={doc.nameKey}
-                                className="group rounded-2xl border border-border/60 bg-background hover:border-primary/40 hover:shadow-xs transition-all overflow-hidden flex flex-col"
+                                onClick={
+                                  fileUrl
+                                    ? () => window.open(fileUrl, "_blank", "noopener,noreferrer")
+                                    : undefined
+                                }
+                                className={cn(
+                                  "group rounded-2xl border bg-background transition-all overflow-hidden flex flex-col",
+                                  fileUrl
+                                    ? "border-emerald-500/35 hover:border-emerald-500/70 hover:shadow-sm cursor-pointer"
+                                    : "border-border/60"
+                                )}
                               >
                                 <div className="px-3.5 py-2 bg-muted/25 border-b border-border/50 flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <FileText className="size-3.5 text-primary shrink-0" />
+                                    {fileUrl ? (
+                                      <FilePdf className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                    ) : (
+                                      <FileText className="size-3.5 text-muted-foreground shrink-0" />
+                                    )}
                                     <span className="text-xs font-medium text-foreground truncate">
                                       {isRtl ? doc.labelFa : doc.labelEn}
                                     </span>
@@ -1386,7 +2268,12 @@ export function EspExperienceView() {
                                   <div className="flex items-center gap-1.5 shrink-0">
                                     <Badge
                                       variant="secondary"
-                                      className="text-[10px] font-medium px-2 py-0 h-5 rounded-md bg-primary/10 text-primary border-0"
+                                      className={cn(
+                                        "text-[10px] font-medium px-2 py-0 h-5 rounded-md border-0",
+                                        fileUrl
+                                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                          : "bg-muted text-muted-foreground"
+                                      )}
                                     >
                                       {ext}
                                     </Badge>
@@ -1394,27 +2281,61 @@ export function EspExperienceView() {
                                       type="button"
                                       variant="ghost"
                                       size="icon-xs"
-                                      onClick={() => {
-                                        navigator.clipboard?.writeText(String(filePath || fileName || ""));
-                                        toast.success(isRtl ? "مسیر فایل کپی شد" : "Document reference copied");
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        const toCopy = fileUrl
+                                          ? `${window.location.origin}${fileUrl}`
+                                          : String(filePath || fileName || "");
+                                        navigator.clipboard?.writeText(toCopy);
+                                        toast.success(
+                                          fileUrl
+                                            ? isRtl
+                                              ? "لینک فایل کپی شد"
+                                              : "File URL copied"
+                                            : isRtl
+                                            ? "مسیر فایل کپی شد"
+                                            : "Document reference copied"
+                                        );
                                       }}
                                       className="size-6 rounded-md text-muted-foreground hover:text-primary"
-                                      title={isRtl ? "کپی مرجع فایل" : "Copy reference"}
+                                      title={isRtl ? "کپی لینک فایل" : "Copy link"}
                                     >
                                       <Copy className="size-3" />
                                     </Button>
                                   </div>
                                 </div>
-                                <div className="px-3.5 py-3 space-y-1 min-w-0 flex-1" dir="ltr">
+                                <div className="px-3.5 py-3 space-y-2 min-w-0 flex-1 flex flex-col justify-between" dir="ltr">
                                   <p className="text-xs sm:text-[13px] font-medium text-foreground break-words [overflow-wrap:anywhere] leading-relaxed">
                                     {displayName}
                                   </p>
-                                  {filePath && fileName && String(filePath) !== String(fileName) && (
+                                  {fileUrl ? (
+                                    <div className="flex items-center justify-between gap-2 pt-1">
+                                      <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                                        {isRtl ? "موجود روی سرور مرجع" : "Available on server"}
+                                      </span>
+                                      <Button
+                                        type="button"
+                                        size="xs"
+                                        variant="outline"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          window.open(fileUrl, "_blank", "noopener,noreferrer");
+                                        }}
+                                        className="h-6 px-2.5 rounded-lg text-[11px] gap-1 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                                      >
+                                        <FilePdf className="size-3" />
+                                        <span>{isRtl ? "باز کردن" : "Open"}</span>
+                                        <ArrowSquareOut className="size-3" />
+                                      </Button>
+                                    </div>
+                                  ) : (
                                     <p
                                       className="text-[11px] font-normal text-muted-foreground truncate"
-                                      title={String(filePath)}
+                                      title={String(filePath || "")}
                                     >
-                                      {String(filePath)}
+                                      {isRtl
+                                        ? "فایل روی سرور مرجع بارگذاری نشده است"
+                                        : String(filePath || "Not yet on master server")}
                                     </p>
                                   )}
                                 </div>
@@ -1423,6 +2344,21 @@ export function EspExperienceView() {
                           })}
                         </div>
                       )}
+                    </TabsContent>
+
+                    {/* VDIS & Linked Files Tab */}
+                    <TabsContent value="vdis" className="mt-0 animate-in fade-in duration-150">
+                      <ProjectDossierPanel
+                        jobNo={detailJobNo}
+                        mode="vdis"
+                        isRtl={isRtl}
+                        knownTags={modalKnownTagLabels}
+                      />
+                    </TabsContent>
+
+                    {/* Order, CBS, Shipments, Warranties & Guarantees Tab */}
+                    <TabsContent value="order" className="mt-0 animate-in fade-in duration-150">
+                      <ProjectDossierPanel jobNo={detailJobNo} mode="order" isRtl={isRtl} />
                     </TabsContent>
 
                     {/* Remark Tab */}
