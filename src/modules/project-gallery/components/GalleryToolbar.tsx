@@ -285,7 +285,9 @@ export function GalleryToolbar({
           >
             {t("categories.all")}
           </Button>
-          {rootCategories.map((cat) => {
+          {rootCategories
+            .filter((cat) => scope !== "product" || cat.photo_count > 0 || activeSet.has(cat.id))
+            .map((cat) => {
             const active = categoryId === cat.id || activeSet.has(cat.id);
             return (
               <Button
@@ -308,8 +310,10 @@ export function GalleryToolbar({
         </div>
 
         {activePathIds.map((ancestorId) => {
-          const children = childrenByParent.get(ancestorId);
-          if (!children || children.length === 0) return null;
+          const children = (childrenByParent.get(ancestorId) || []).filter(
+            (child) => scope !== "product" || child.photo_count > 0 || activeSet.has(child.id)
+          );
+          if (children.length === 0) return null;
           return (
             <div
               key={`sub-${ancestorId}`}

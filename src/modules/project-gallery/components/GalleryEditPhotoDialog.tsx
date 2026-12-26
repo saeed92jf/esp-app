@@ -474,9 +474,18 @@ export function GalleryEditPhotoDialog({
             <Button type="button" variant="outline" size="sm" onClick={onClose} className="rounded-xl text-xs">
               {t("actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSaving} className="rounded-xl text-xs gap-1.5 min-w-[96px]">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSaving}
+              className="rounded-xl text-xs gap-2 min-w-[116px] disabled:opacity-90 disabled:cursor-wait"
+            >
               {isSaving ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-3.5 shrink-0 rounded-full border-2 border-current border-t-transparent animate-spin"
+                  style={{ animation: "spin 0.7s linear infinite" }}
+                />
               ) : (
                 <Check className="size-3.5" />
               )}

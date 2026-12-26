@@ -12,6 +12,7 @@ import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
+import { CopyCodeButton } from '@/components/ui/copy-code-button';
 import { IndustryBadgeList } from './IndustryBadgeList';
 import type {
   ESPDocument,
@@ -360,13 +361,16 @@ export function EspProductCatalogView({
 
                   <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <Badge
-                        dir="ltr"
-                        variant="secondary"
-                        className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
-                      >
-                        {product.code}
-                      </Badge>
+                      <div className="inline-flex items-center gap-0.5">
+                        <Badge
+                          dir="ltr"
+                          variant="secondary"
+                          className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
+                        >
+                          {product.code}
+                        </Badge>
+                        <CopyCodeButton code={product.code} />
+                      </div>
                       {docCount > 0 && (
                         <Badge
                           dir="ltr"
