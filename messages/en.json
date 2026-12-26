@@ -3788,6 +3788,8 @@
       "hardware": "Hardware",
       "factoryMachine": "Factory Machine",
       "factoryTools": "Factory Tools",
+      "punchLaserLogs": "Punch & Laser Logs",
+      "toolHandovers": "Tool Handovers",
       "rawMaterialForm": "Raw Material Form",
       "rawMaterialGrade": "Raw Material Grade",
       "rawMaterialCode": "Raw Material Code",

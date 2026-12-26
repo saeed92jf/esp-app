@@ -32,6 +32,9 @@ import {
 import { cn } from "@/lib/utils";
 import { EspBankBreadcrumbs } from "./EspBankBreadcrumbs";
 import { FactoryMachinesView } from "./FactoryMachinesView";
+import { FactoryToolsView } from "./FactoryToolsView";
+import { PunchLaserLogsView } from "./PunchLaserLogsView";
+import { ToolHandoversView } from "./ToolHandoversView";
 
 interface EspBankPlaceholderPageProps {
   route: string;
@@ -225,6 +228,12 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
             <ModuleContentSkeleton />
           ) : route === "/esp-bank/equipment/factory-machine" ? (
             <FactoryMachinesView titleOverride={title} />
+          ) : route === "/esp-bank/equipment/factory-tools" ? (
+            <FactoryToolsView titleOverride={title} />
+          ) : route === "/esp-bank/equipment/punch-laser-logs" ? (
+            <PunchLaserLogsView titleOverride={title} />
+          ) : route === "/esp-bank/equipment/tool-handovers" ? (
+            <ToolHandoversView titleOverride={title} />
           ) : (
             <>
               <div className="border-b border-border/60 pb-4">
