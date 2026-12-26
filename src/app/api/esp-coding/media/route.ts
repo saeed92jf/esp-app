@@ -2,7 +2,8 @@ import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
-import productsRaw from "@/modules/products/data/products.json";
+import { loadEspProducts } from "@/lib/server/product-catalog-store";
+import { loadProductGalleryMediaMap } from "@/lib/server/product-gallery-media";
 
 const OVERRIDES_FILE = "esp_coding_media_overrides.json";
 
@@ -46,7 +47,6 @@ function resolveUploadsDir(): string {
     "/data/uploads",
     "D:\\ESP_DATA\\live\\uploads",
     "\\\\S-jalilipc\\ESP_DATA\\live\\uploads",
-    "\\\\S-jalilipc\\esp_data2\\live\\uploads",
   ].filter(Boolean) as string[];
   for (const dir of candidates) {
     try {
@@ -91,9 +91,10 @@ function scanImages(dir: string, urlPrefix: string, maxItems = 120): Array<{ nam
 export async function GET() {
   try {
     const overrides = readOverrides();
+    const galleryMediaMap = await loadProductGalleryMediaMap();
     const uploadsDir = resolveUploadsDir();
 
-    const products = (productsRaw as Array<{
+    const products = (loadEspProducts() as unknown as Array<{
       id: string;
       slug: string;
       code: string;
@@ -108,7 +109,12 @@ export async function GET() {
       };
     }>).map((p) => {
       const ov = overrides[p.code];
-      const defaultGalleryUrl = p.cardImage || `/api/media/products/${p.slug}/main.webp`;
+      const liveMedia = galleryMediaMap[p.slug];
+      const defaultGalleryUrl =
+        liveMedia?.cardImageUrl ||
+        liveMedia?.heroImageUrl ||
+        p.cardImage ||
+        `/api/media/products/${p.slug}/main.webp`;
       return {
         id: p.id,
         slug: p.slug,
@@ -128,7 +134,6 @@ export async function GET() {
 
     const codingDocsImages = [
       ...scanImages(path.join(uploadsDir, "coding-docs", "Production Form"), "/coding-docs/Production Form", 80),
-      ...scanImages(path.join(uploadsDir, "coding-docs", "Production Tree"), "/coding-docs/Production Tree", 80),
     ];
 
     const galleryImages = products.map((p) => ({

@@ -109,9 +109,9 @@ export function CodingGuideDialog({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" dir="ltr">
                   {[
                     { code: "E", title: "ESP Code (1)", desc: "Fixed prefix (EPT..EPP)", color: "bg-primary/10 text-primary border-primary/25" },
-                    { code: "01", title: "Production Category (2d)", desc: "01:Tower .. 08:Vessel .. 09:Package", color: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
-                    { code: "01", title: "Internal Product (2d)", desc: "01..99 (Vessel Body 01..10)", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25" },
-                    { code: "01", title: "Product Type (2d)", desc: "01..99 unified & zero-padded", color: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25" },
+                    { code: "01", title: "Production Category (2d)", desc: "01..10 (incl. 05 Well Screen, 10 Special Eq.)", color: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
+                    { code: "01", title: "Internal Product (2d)", desc: "01..99 unique per category (0 conflicts)", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25" },
+                    { code: "01", title: "Product Type (2d)", desc: "01..99 unique leaf code (no -01 suffix)", color: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25" },
                     { code: "01", title: "Shape (2d)", desc: "00..99 ('00' if N/A)", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25" },
                     { code: "01", title: "Type (2d)", desc: "00..99 (Unique in Package/Support)", color: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
                     { code: "01", title: "Lift / Hole Size (2d)", desc: "00..99 zero-padded", color: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25" },
@@ -176,6 +176,47 @@ export function CodingGuideDialog({
                       : "Flags marked -1 indicate active engineering forms: Geometry, Arrangement, Technical, Weight, Connection, MTO, Mechanical, and Hydraulic."}
                   </li>
                 </ul>
+              </div>
+              {/* Updated Canonical Categories 01..10 + 7-Char Base Code Rule */}
+              <div className="p-4 rounded-2xl bg-card border border-border/60 space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-xs font-bold text-foreground">
+                    {isRtl
+                      ? "دسته‌های رسمی تولید (01 تا 10) و کد پایه ۷ کاراکتری محصول (بدون پسوند)"
+                      : "Canonical Production Categories (01–10) & 7-Char Product Base Code"}
+                  </span>
+                  <Badge variant="secondary" className="font-mono text-[11px]" dir="ltr">
+                    E + PP + II + TT (e.g. E010101, E050101, E100101)
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                  {[
+                    { c: "01", en: "Tower Internals", fa: "اینترنال برج" },
+                    { c: "02", en: "Separator Internals", fa: "اینترنال سپراتور" },
+                    { c: "03", en: "Reactor Internals", fa: "اینترنال راکتور" },
+                    { c: "04", en: "Filtration", fa: "فیلتراسیون" },
+                    { c: "05", en: "Well Screen", fa: "اسکرین چاه" },
+                    { c: "06", en: "Miscellaneous", fa: "متفرقه" },
+                    { c: "07", en: "Hardware", fa: "سخت‌افزار و اتصالات" },
+                    { c: "08", en: "Vessel Body", fa: "بدنه مخزن" },
+                    { c: "09", en: "Package", fa: "پکیج فرآیندی" },
+                    { c: "10", en: "Special Equipment", fa: "تجهیزات ویژه" },
+                  ].map((cat) => (
+                    <div key={cat.c} className="rounded-xl border border-border/50 bg-muted/20 p-2 flex flex-col gap-0.5">
+                      <span dir="ltr" className="font-mono text-[11px] font-bold text-primary">
+                        {cat.c}
+                      </span>
+                      <span className="text-[11px] font-medium text-foreground truncate">
+                        {isRtl ? cat.fa : cat.en}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                  {isRtl
+                    ? "هر ۱۶۳ محصول کاتالوگ دارای کد پایه ۷ کاراکتری کاملاً یکتا بدون پسوند (-01/-02) است، در هر سه منبع (products.json، esp_coding_products.json و Coding.xlsx) همگام شده، و منبع واحد تصویر آن عکس کارت محصول در گالری مرکزی (show_on_card=true) است."
+                    : "All 163 catalog products carry a unique 7-character base code (no -01/-02 suffix), synchronized 1:1 across products.json, esp_coding_products.json, and Coding.xlsx. Product coding images are sourced solely from the central Gallery card image (show_on_card=true)."}
+                </p>
               </div>
             </TabsContent>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +16,9 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icons';
+import { CopyCodeButton } from '@/components/ui/copy-code-button';
 import { cn } from '@/lib/utils';
+import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
 import {
   getLifecycleSectionItemKeys,
@@ -69,16 +71,57 @@ export function EspProductDetailView({
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const relatedScrollRef = useRef<HTMLDivElement>(null);
+  const relatedPausedRef = useRef(false);
 
   const slideRelated = (dir: 'prev' | 'next') => {
     const el = relatedScrollRef.current;
     if (!el) return;
     const step = Math.max(el.clientWidth * 0.75, 280);
-    const delta = isFa ? (dir === 'next' ? -step : step) : (dir === 'next' ? step : -step);
-    el.scrollBy({ left: delta, behavior: 'smooth' });
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    if (dir === 'next') {
+      if (isFa) {
+        if (Math.abs(el.scrollLeft) >= maxScroll - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      } else {
+        if (el.scrollLeft >= maxScroll - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else {
+      el.scrollBy({ left: isFa ? step : -step, behavior: 'smooth' });
+    }
   };
 
-  const override = initialMediaOverride;
+  useEffect(() => {
+    if (relatedProducts.length <= 1) return;
+    const timer = window.setInterval(() => {
+      if (!relatedPausedRef.current) slideRelated('next');
+    }, 3800);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [relatedProducts.length, isFa]);
+
+  const [override, setOverride] = useState<ESPProductMediaOverride | null>(initialMediaOverride);
+
+  useEffect(() => {
+    return subscribeSyncEvent(['product-media', 'catalog'], () => {
+      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data === 'object') {
+            const next = (data as Record<string, ESPProductMediaOverride>)[product.slug] ?? null;
+            setOverride(next);
+            setActiveIdx(0);
+          }
+        })
+        .catch(() => {});
+    });
+  }, [product.slug]);
 
   const defaultImages = useMemo(
     () =>
@@ -91,15 +134,15 @@ export function EspProductDetailView({
   );
 
   const carouselItems = useMemo(() => {
-    if (override?.carouselImages) {
+    if (override?.carouselImages && override.carouselImages.length > 0) {
       return override.carouselImages;
     }
     return defaultImages.map((im) => ({ ...im, source: 'product' as const }));
   }, [override, defaultImages]);
 
   const heroUrl =
-    override?.heroImageUrl ||
     carouselItems[activeIdx]?.url ||
+    override?.heroImageUrl ||
     carouselItems[0]?.url ||
     override?.cardImageUrl ||
     null;
@@ -153,13 +196,35 @@ export function EspProductDetailView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Carousel + Gallery Manager */}
         <div className="space-y-3 lg:col-span-5">
-          <div className="relative flex h-80 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-white p-4 dark:bg-zinc-900 sm:h-96">
-            {heroUrl ? (
-              <img
-                src={heroUrl}
-                alt={localizedName}
-                className="h-full w-full object-contain"
-              />
+          <div className="relative h-80 overflow-hidden rounded-lg border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
+            {carouselItems.length > 0 ? (
+              <div
+                className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
+                style={{
+                  transform: `translateX(${isFa ? activeIdx * 100 : -activeIdx * 100}%)`,
+                }}
+              >
+                {carouselItems.map((item, idx) => (
+                  <div
+                    key={`${item.id || item.url}-${idx}`}
+                    className="flex h-full w-full shrink-0 items-center justify-center p-4"
+                  >
+                    <img
+                      src={item.url}
+                      alt={item.alt || localizedName}
+                      className="h-full w-full object-contain select-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : heroUrl ? (
+              <div className="flex h-full w-full items-center justify-center p-4">
+                <img
+                  src={heroUrl}
+                  alt={localizedName}
+                  className="h-full w-full object-contain"
+                />
+              </div>
             ) : (
               <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
                 <Icon name="Inventory" className="h-12 w-12" />
@@ -198,17 +263,20 @@ export function EspProductDetailView({
         <div className="space-y-5 lg:col-span-7">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/engineering/esp-coding/decoding?code=${encodeURIComponent(product.code)}`}
-                title={isFa ? 'رمزگشایی در سیستم کدگذاری ESP' : 'Decode in ESP Coding'}
-              >
-                <Badge
-                  dir="ltr"
-                  className="cursor-pointer rounded-sm font-mono text-xs transition-opacity hover:opacity-85"
+              <div className="inline-flex items-center gap-1">
+                <Link
+                  href={`/engineering/esp-coding/decoding?code=${encodeURIComponent(product.code)}`}
+                  title={isFa ? 'رمزگشایی در سیستم کدگذاری ESP' : 'Decode in ESP Coding'}
                 >
-                  {product.code}
-                </Badge>
-              </Link>
+                  <Badge
+                    dir="ltr"
+                    className="cursor-pointer rounded-sm font-mono text-xs transition-opacity hover:opacity-85"
+                  >
+                    {product.code}
+                  </Badge>
+                </Link>
+                <CopyCodeButton code={product.code} className="h-6 w-6" />
+              </div>
               {category && (
                 <Badge variant="outline" className="rounded-sm text-xs">
                   {isFa ? category.nameFa : category.nameEn}
@@ -490,7 +558,9 @@ export function EspProductDetailView({
               </div>
               <div
                 ref={relatedScrollRef}
-                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                onMouseEnter={() => { relatedPausedRef.current = true; }}
+                onMouseLeave={() => { relatedPausedRef.current = false; }}
+                className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-1.5 py-3 -mx-1.5 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {relatedProducts.map((rel) => {
                   const relName = isFa && rel.name.fa ? rel.name.fa : rel.name.en;
@@ -522,13 +592,16 @@ export function EspProductDetailView({
                         </div>
                         <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <Badge
-                              dir="ltr"
-                              variant="secondary"
-                              className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
-                            >
-                              {rel.code}
-                            </Badge>
+                            <div className="inline-flex items-center gap-0.5">
+                              <Badge
+                                dir="ltr"
+                                variant="secondary"
+                                className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
+                              >
+                                {rel.code}
+                              </Badge>
+                              <CopyCodeButton code={rel.code} />
+                            </div>
                             {relDocCount > 0 && (
                               <Badge
                                 dir="ltr"

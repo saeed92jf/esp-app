@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { useLocale, useTranslations } from 'next-intl';
 import { Images } from '@phosphor-icons/react';
 import { Link } from '@/i18n/navigation';
@@ -11,7 +12,7 @@ import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
-import { ESP_GALLERY_TREE } from '../data/catalog';
+import { CopyCodeButton } from '@/components/ui/copy-code-button';
 import { IndustryBadgeList } from './IndustryBadgeList';
 import type {
   ESPDocument,
@@ -40,7 +41,7 @@ export function EspProductCatalogView({
   documents,
   initialCategory = 'all',
   initialMediaMap = {},
-  productTree = ESP_GALLERY_TREE,
+  productTree = [],
 }: EspProductCatalogViewProps) {
   const locale = useLocale();
   const isFa = locale === 'fa';
@@ -54,7 +55,20 @@ export function EspProductCatalogView({
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSubType, setSelectedSubType] = useState<string>('all');
-  const [mediaMap] = useState(initialMediaMap);
+  const [mediaMap, setMediaMap] = useState(initialMediaMap);
+
+  useEffect(() => {
+    return subscribeSyncEvent(['product-media', 'catalog'], () => {
+      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data === 'object') {
+            setMediaMap(data as Record<string, ESPProductMediaOverride>);
+          }
+        })
+        .catch(() => {});
+    });
+  }, []);
 
   const treeBySlug = useMemo(() => {
     const m = new Map<string, GalleryTreeNode>();
@@ -174,11 +188,11 @@ export function EspProductCatalogView({
   return (
     <div
       dir={isFa ? 'rtl' : 'ltr'}
-      className={`mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
+      className={`mx-auto w-full max-w-[1440px] space-y-4 px-4 py-4 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
     >
-      {/* Compact Simple Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
-        <div className="flex items-center gap-2.5">
+      {/* Compact Header with Inline Search */}
+      <header className="flex flex-wrap items-center gap-3 border-b border-border/70 pb-3">
+        <div className="flex shrink-0 items-center gap-2">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {isFa ? 'محصولات' : 'ESP Product'}
           </h1>
@@ -186,7 +200,20 @@ export function EspProductCatalogView({
             {products.length}
           </Badge>
         </div>
-        <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs">
+        <div className="relative min-w-[200px] flex-1 max-w-md">
+          <Icon
+            name="Search"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            id="esp-prod-search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
+            className="h-9 ps-9 text-sm"
+          />
+        </div>
+        <Button asChild variant="outline" size="sm" className="ms-auto h-9 rounded-lg text-xs">
           <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-1.5">
             <Images className="h-3.5 w-3.5 text-primary" />
             <span>{t('actions.productGallery')}</span>
@@ -194,28 +221,9 @@ export function EspProductCatalogView({
         </Button>
       </header>
 
-      {/* Search + 4 Cascading Gallery Combobox Filters (Exact Reference Layout) */}
-      <section className="space-y-4 rounded-xl border border-border/70 bg-card p-5 shadow-2xs">
-        <div className="space-y-1.5">
-          <Label htmlFor="esp-prod-search" className="text-xs font-semibold text-foreground">
-            {isFa ? 'جستجو' : 'Search'}
-          </Label>
-          <div className="relative">
-            <Icon
-              name="Search"
-              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              id="esp-prod-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
-              className="h-10 ps-9 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4 Cascading Gallery Combobox Filters */}
+      <section className="space-y-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground">
               {isFa ? 'حوزه' : 'Field'}
@@ -353,13 +361,16 @@ export function EspProductCatalogView({
 
                   <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <Badge
-                        dir="ltr"
-                        variant="secondary"
-                        className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
-                      >
-                        {product.code}
-                      </Badge>
+                      <div className="inline-flex items-center gap-0.5">
+                        <Badge
+                          dir="ltr"
+                          variant="secondary"
+                          className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
+                        >
+                          {product.code}
+                        </Badge>
+                        <CopyCodeButton code={product.code} />
+                      </div>
                       {docCount > 0 && (
                         <Badge
                           dir="ltr"

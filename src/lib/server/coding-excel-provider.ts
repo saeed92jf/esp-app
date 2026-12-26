@@ -2,20 +2,19 @@
 import fs from "fs";
 import path from "path";
 import * as xlsx from "xlsx";
+import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import { ProductionTreeSourceRecord, MaterialMasterRecord, MaterialFormRecord, ProductTreeCombination, MaterialCodingCombination } from "@/modules/esp-coding/types";
 
 /**
- * RULE: The authoritative Coding.xlsx is bundled inside the project at:
- *   src/lib/server/data/Coding.xlsx
- * This prevents dependency on a local Desktop path that breaks on other machines.
- * To update the data, replace the file at that path.
+ * Single Source of Truth: Coding.xlsx lives in the external live data bank:
+ *   D:\ESP_DATA\live\data\Coding.xlsx (/app/data_store/Coding.xlsx in Docker).
  */
 const getExcelPath = (): string => {
-  const p1 = path.join(process.cwd(), "src", "lib", "server", "data", "Coding.xlsx");
-  if (fs.existsSync(p1)) return p1;
-  const p2 = path.join(process.cwd(), "esp-app", "src", "lib", "server", "data", "Coding.xlsx");
-  if (fs.existsSync(p2)) return p2;
-  return p1;
+  const livePath = path.join(resolveEspDataDir(), "Coding.xlsx");
+  if (fs.existsSync(livePath)) return livePath;
+  const legacyPath = path.join(process.cwd(), "src", "lib", "server", "data", "Coding.xlsx");
+  if (fs.existsSync(legacyPath)) return legacyPath;
+  return livePath;
 };
 
 const EXCEL_PATH = getExcelPath();

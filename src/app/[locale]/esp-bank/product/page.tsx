@@ -3,10 +3,10 @@ import { setRequestLocale } from 'next-intl/server';
 import { loadProductGalleryMediaMap } from '@/lib/server/product-gallery-media';
 import { loadCanonicalProductTree } from '@/lib/server/product-tree';
 import {
-  ESP_CATEGORIES,
-  ESP_DOCUMENTS,
-  ESP_PRODUCTS,
-} from '@/modules/products/data/catalog';
+  loadEspCategories,
+  loadEspDocuments,
+  loadEspProducts,
+} from '@/lib/server/product-catalog-store';
 import { EspProductCatalogView } from '@/modules/products/components/EspProductCatalogView';
 
 export const dynamic = 'force-dynamic';
@@ -28,16 +28,19 @@ export default async function EspBankProductPage({
   const sp = await searchParams;
   setRequestLocale(locale);
 
-  const [mediaMap, productTree] = await Promise.all([
+  const [mediaMap, productTree, categories, products, documents] = await Promise.all([
     loadProductGalleryMediaMap(),
     Promise.resolve(loadCanonicalProductTree()),
+    Promise.resolve(loadEspCategories()),
+    Promise.resolve(loadEspProducts()),
+    Promise.resolve(loadEspDocuments()),
   ]);
 
   return (
     <EspProductCatalogView
-      categories={ESP_CATEGORIES}
-      products={ESP_PRODUCTS}
-      documents={ESP_DOCUMENTS}
+      categories={categories}
+      products={products}
+      documents={documents}
       initialCategory={sp?.category || 'all'}
       initialField={sp?.field || 'all'}
       initialType={sp?.type || 'all'}

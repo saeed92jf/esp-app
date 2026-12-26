@@ -6,23 +6,16 @@ import { setRequestLocale } from 'next-intl/server';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
 import { loadProductGalleryMedia } from '@/lib/server/product-gallery-media';
 import {
-  ESP_PRODUCTS,
-  getEspCategoryBySlug,
-  getEspDocumentsForProduct,
-  getEspProductBySlug,
-  getEspRelatedProducts,
-} from '@/modules/products/data/catalog';
+  getLiveEspCategoryBySlug,
+  getLiveEspDocumentsForProduct,
+  getLiveEspProductBySlug,
+  getLiveEspRelatedProducts,
+  loadEspCatalogSnapshot,
+} from '@/lib/server/product-catalog-store';
 import { EspProductDetailView } from '@/modules/products/components/EspProductDetailView';
 import type { ProductLifecycleData } from '@/modules/products/types';
 
 export const dynamic = 'force-dynamic';
-
-export function generateStaticParams() {
-  return ESP_PRODUCTS.map((p) => ({
-    category: p.categoryId,
-    slug: p.slug,
-  }));
-}
 
 export async function generateMetadata({
   params,
@@ -30,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; category: string; slug: string }>;
 }): Promise<Metadata> {
   const { category, slug } = await params;
-  const product = getEspProductBySlug(category, slug);
+  const product = getLiveEspProductBySlug(category, slug);
   if (!product) return { title: 'Product Not Found | ESP' };
   return {
     title: `${product.name.en} (${product.code}) | ESP Products`,
@@ -59,7 +52,8 @@ export default async function EspBankProductDetailPage({
 }) {
   const { locale, category, slug } = await params;
   setRequestLocale(locale);
-  const product = getEspProductBySlug(category, slug);
+  const { categories, products, documents } = loadEspCatalogSnapshot();
+  const product = getLiveEspProductBySlug(category, slug, products);
   if (!product) notFound();
 
   const mediaOverride = await loadProductGalleryMedia(product.slug);
@@ -67,9 +61,9 @@ export default async function EspBankProductDetailPage({
   return (
     <EspProductDetailView
       product={product}
-      category={getEspCategoryBySlug(product.categoryId)}
-      documents={getEspDocumentsForProduct(product)}
-      relatedProducts={getEspRelatedProducts(product)}
+      category={getLiveEspCategoryBySlug(product.categoryId, categories)}
+      documents={getLiveEspDocumentsForProduct(product, documents)}
+      relatedProducts={getLiveEspRelatedProducts(product, products)}
       initialMediaOverride={mediaOverride}
       initialLifecycleData={loadLifecycle(product.slug)}
     />
