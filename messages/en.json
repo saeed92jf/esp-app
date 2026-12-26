@@ -3824,8 +3824,7 @@
       "clearFilters": "Clear Filters",
       "showAll": "Show All Products",
       "viewDetails": "View Details",
-      "backToCatalog": "Back to Catalog",
-      "viewSource": "View Original Source",
+      "backToCatalog": "Back to Product",
       "download": "Download"
     },
     "filters": {

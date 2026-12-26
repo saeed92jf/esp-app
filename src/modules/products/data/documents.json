@@ -85,8 +85,7 @@
     "slug": "cat-ci-tray-disc-donuts-ser07",
     "type": "catalogue",
     "productIds": [
-      "disc-donut-tray",
-      "hi-fi-tray"
+      "disc-donut-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Disc-Donuts-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Disc-Donuts-Ser07.pdf",
@@ -180,8 +179,7 @@
     "slug": "cat-ci-tray-sieve-ser07",
     "type": "catalogue",
     "productIds": [
-      "sieve-tray",
-      "hi-fi-tray"
+      "sieve-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Sieve-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Sieve-Ser07.pdf",
@@ -213,8 +211,7 @@
     "slug": "cat-f-strainer-permanent-y-type-ser07",
     "type": "catalogue",
     "productIds": [
-      "y-type-strainer",
-      "t-type-strainer"
+      "y-type-strainer"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-F-Strainer-Permanent-Y-Type-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-F-Strainer-Permanent-Y-Type-Ser07.pdf",
@@ -387,9 +384,7 @@
     "title": "Cat Ci Random Packing Bed Limiter Ser07",
     "slug": "cat-ci-random-packing-bed-limiter-ser07",
     "type": "catalogue",
-    "productIds": [
-      "bed-limiter"
-    ],
+    "productIds": [],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Random-Packing-Bed-Limiter-Ser07-1.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Random-Packing-Bed-Limiter-Ser07-1.pdf",
     "mimeType": "application/pdf",
@@ -403,9 +398,7 @@
     "title": "Cat Ci Random Packing Support Ser07",
     "slug": "cat-ci-random-packing-support-ser07",
     "type": "catalogue",
-    "productIds": [
-      "bed-support"
-    ],
+    "productIds": [],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Random-Packing-Support-Ser07-2.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Random-Packing-Support-Ser07-2.pdf",
     "mimeType": "application/pdf",
@@ -578,8 +571,7 @@
     "slug": "cat-ci-tray-with-out-d-c-ripple-tray-ser07",
     "type": "catalogue",
     "productIds": [
-      "ripple-tray",
-      "hi-fi-tray"
+      "ripple-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-With-out-D.C-Ripple-Tray-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-With-out-D.C-Ripple-Tray-Ser07.pdf",
@@ -594,9 +586,7 @@
     "title": "Cat Si Metal Wire Mesh Mist Eliminator Ser07",
     "slug": "cat-si-metal-wire-mesh-mist-eliminator-ser07",
     "type": "catalogue",
-    "productIds": [
-      "metal-wire"
-    ],
+    "productIds": [],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-SI-Metal-Wire-Mesh-Mist-Eliminator-Ser07-1.pdf",
     "localUrl": "/docs/esp-products/CAT-SI-Metal-Wire-Mesh-Mist-Eliminator-Ser07-1.pdf",
     "mimeType": "application/pdf",
@@ -675,7 +665,6 @@
     "slug": "metal-filter-element-cartridge-pleated-sinter-mesh-ser07",
     "type": "datasheet",
     "productIds": [
-      "pleated-filter-cartridge",
       "sintered-pleated-mesh"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/Metal-Filter-Element-Cartridge-Pleated-Sinter-Mesh-Ser07.pdf",
@@ -707,9 +696,7 @@
     "title": "Cat Si Non Metal Wire Mesh Mist Eliminator Ser07",
     "slug": "cat-si-non-metal-wire-mesh-mist-eliminator-ser07",
     "type": "catalogue",
-    "productIds": [
-      "metal-wire"
-    ],
+    "productIds": [],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-SI-Non-Metal-Wire-Mesh-Mist-Eliminator-Ser07-1.pdf",
     "localUrl": "/docs/esp-products/CAT-SI-Non-Metal-Wire-Mesh-Mist-Eliminator-Ser07-1.pdf",
     "mimeType": "application/pdf",
@@ -724,7 +711,6 @@
     "slug": "cat-si-calming-baffle-ser06",
     "type": "catalogue",
     "productIds": [
-      "v-baffle",
       "calming-baffle-single-baffle",
       "calming-baffle-double-baffle"
     ],
@@ -838,7 +824,6 @@
     "slug": "cat-ri-radial-flow-scs-basket-ser06",
     "type": "catalogue",
     "productIds": [
-      "basket",
       "scs-spent-catalyst-screen-basket"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Radial-Flow-SCS-Basket-Ser06.pdf",
@@ -855,7 +840,6 @@
     "slug": "cat-ri-grating-and-mesh-support-grid-ser07",
     "type": "catalogue",
     "productIds": [
-      "bed-support",
       "grating-and-mesh-support-grid"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Grating-and-Mesh-Support-Grid-Ser07.pdf",
@@ -969,9 +953,7 @@
     "slug": "cat-ci-tray-valve-moving-valve-with-cage-ser07",
     "type": "catalogue",
     "productIds": [
-      "moving-valve-tray-without-cage",
-      "moving-valve-tray-with-cage",
-      "hi-fi-tray"
+      "moving-valve-tray-with-cage"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Valve-Moving-Valve-With-Cage-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Valve-Moving-Valve-With-Cage-Ser07.pdf",
@@ -1115,8 +1097,7 @@
     "slug": "cat-ci-tray-cartridge-ser07",
     "type": "catalogue",
     "productIds": [
-      "cartridge-tray",
-      "hi-fi-tray"
+      "cartridge-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Cartridge-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Cartridge-Ser07.pdf",
@@ -1148,7 +1129,6 @@
     "slug": "cat-ci-tray-with-out-d-c-dual-flow-tray-ser07",
     "type": "catalogue",
     "productIds": [
-      "hi-fi-tray",
       "flat-dual-flow-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-With-out-D.C-Dual-Flow-Tray-Ser07.pdf",
@@ -1293,7 +1273,6 @@
     "slug": "cat-si-secondary-reformer-burner-ser07",
     "type": "catalogue",
     "productIds": [
-      "cts-burner",
       "secondary-reformer-burner"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-SI-Secondary-Reformer-Burner-Ser07.pdf",
@@ -1358,8 +1337,7 @@
     "slug": "cat-ci-tray-bubble-cap-ser07",
     "type": "catalogue",
     "productIds": [
-      "bubble-cap-tray",
-      "hi-fi-tray"
+      "bubble-cap-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Bubble-Cap-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Bubble-Cap-Ser07.pdf",
@@ -1406,9 +1384,7 @@
     "title": "Cat Ci Random Packing Support Ser07",
     "slug": "cat-ci-random-packing-support-ser07",
     "type": "catalogue",
-    "productIds": [
-      "bed-support"
-    ],
+    "productIds": [],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Random-Packing-Support-Ser07-1.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Random-Packing-Support-Ser07-1.pdf",
     "mimeType": "application/pdf",
@@ -1519,7 +1495,6 @@
     "slug": "cat-si-non-metal-wire-mesh-mist-eliminator-ser07",
     "type": "catalogue",
     "productIds": [
-      "metal-wire",
       "non-metal-knitted-wire-mesh",
       "non-metal-knitted-wire-mesh-coalescer"
     ],
@@ -1553,8 +1528,7 @@
     "slug": "cat-ci-hold-down-grid-ser07",
     "type": "catalogue",
     "productIds": [
-      "hold-down-grid-packing",
-      "hold-down-grid"
+      "hold-down-grid-packing"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Hold-Down-Grid-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Hold-Down-Grid-Ser07.pdf",
@@ -1618,8 +1592,7 @@
     "slug": "cat-ci-r-packing-p-super-intalox-saddle-ser07",
     "type": "catalogue",
     "productIds": [
-      "sp-super-intalox-saddle",
-      "im-intalox"
+      "sp-super-intalox-saddle"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-R-Packing-P-Super-Intalox-Saddle-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-R-Packing-P-Super-Intalox-Saddle-Ser07.pdf",
@@ -1651,8 +1624,7 @@
     "slug": "cat-ci-tray-shed-ser07",
     "type": "catalogue",
     "productIds": [
-      "shed-tray",
-      "hi-fi-tray"
+      "shed-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Shed-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Shed-Ser07.pdf",
@@ -1750,7 +1722,6 @@
     "slug": "cat-ri-wedge-wire-support-grid-ser07",
     "type": "catalogue",
     "productIds": [
-      "bed-support",
       "wedge-wire-support-grid"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Wedge-Wire-Support-Grid-Ser07.pdf",
@@ -1815,7 +1786,6 @@
     "slug": "metal-filter-element-basket-equipment-ser07",
     "type": "datasheet",
     "productIds": [
-      "basket",
       "basket-filter-type"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/Metal-Filter-Element-Basket-Equipment-Ser07.pdf",
@@ -1832,7 +1802,6 @@
     "slug": "cat-si-metal-wire-mesh-mist-eliminator-ser07",
     "type": "catalogue",
     "productIds": [
-      "metal-wire",
       "metal-knitted-wire-mesh",
       "metal-knitted-wire-mesh-coalescer"
     ],
@@ -1946,8 +1915,7 @@
     "slug": "cat-ci-tray-with-out-d-c-side-by-side-tray-ser07",
     "type": "catalogue",
     "productIds": [
-      "side-by-side-tray",
-      "hi-fi-tray"
+      "side-by-side-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-With-out-D.C-Side-by-Side-Tray-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-With-out-D.C-Side-by-Side-Tray-Ser07.pdf",
@@ -1963,7 +1931,6 @@
     "slug": "cat-ri-radial-flow-floating-hold-down-grid-ser07",
     "type": "catalogue",
     "productIds": [
-      "hold-down-grid-packing",
       "hold-down-grid"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Radial-Flow-Floating-Hold-Down-Grid-Ser07.pdf",
@@ -2044,7 +2011,6 @@
     "slug": "cat-ri-radial-flow-coniacal-cover-plate-ser07",
     "type": "catalogue",
     "productIds": [
-      "cover-plate",
       "conical-cover-plate"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Radial-Flow-Coniacal-Cover-Plate-Ser07.pdf",
@@ -2077,7 +2043,6 @@
     "slug": "cat-f-strainer-permanent-tee-type-ser07",
     "type": "catalogue",
     "productIds": [
-      "y-type-strainer",
       "t-type-strainer"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-F-Strainer-Permanent-Tee-Type-Ser07.pdf",
@@ -2126,7 +2091,6 @@
     "slug": "cat-f-sand-media-filter-ser07",
     "type": "catalogue",
     "productIds": [
-      "sand-jet",
       "sand-media-filter"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-F-Sand-Media-Filter-Ser07.pdf",
@@ -2143,8 +2107,7 @@
     "slug": "cat-ci-tray-shower-ser07",
     "type": "catalogue",
     "productIds": [
-      "shower-tray",
-      "hi-fi-tray"
+      "shower-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Shower-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Shower-Ser07.pdf",
@@ -2192,7 +2155,6 @@
     "slug": "metal-filter-element-cartridge-v-wire-screen-ser07",
     "type": "datasheet",
     "productIds": [
-      "metal-wire",
       "v-wire-screen-cartridge-filter"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/Metal-Filter-Element-Cartridge-V-Wire-Screen-Ser07.pdf",
@@ -2209,7 +2171,6 @@
     "slug": "cat-ci-random-packing-bed-limiter-ser07",
     "type": "catalogue",
     "productIds": [
-      "bed-limiter",
       "bed-limiter-with-woven-mesh",
       "bed-limiter-with-expanded-metal"
     ],
@@ -2451,9 +2412,7 @@
     "slug": "cat-ci-tray-valve-moving-valve-with-out-cage-ser07",
     "type": "catalogue",
     "productIds": [
-      "moving-valve-tray-without-cage",
-      "moving-valve-tray-with-cage",
-      "hi-fi-tray"
+      "moving-valve-tray-without-cage"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Valve-Moving-Valve-With-Out-Cage-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Valve-Moving-Valve-With-Out-Cage-Ser07.pdf",
@@ -2469,8 +2428,7 @@
     "slug": "cat-ri-axial-flow-equiflow-liquid-redistributor-ser07",
     "type": "catalogue",
     "productIds": [
-      "equiflow-redistributor",
-      "equiflow-distributor"
+      "equiflow-redistributor"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Axial-Flow-EquiFlow-Liquid-Redistributor-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-RI-Axial-Flow-EquiFlow-Liquid-Redistributor-Ser07.pdf",
@@ -2486,7 +2444,6 @@
     "slug": "cat-ci-random-packing-support-ser07",
     "type": "catalogue",
     "productIds": [
-      "bed-support",
       "bed-support-type-c",
       "bed-support-type-b",
       "bed-support-type-a"
@@ -2505,8 +2462,7 @@
     "slug": "cat-ms-static-mixer-ser07",
     "type": "catalogue",
     "productIds": [
-      "static-mixer",
-      "jet-mixer"
+      "static-mixer"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-MS-Static-Mixer-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-MS-Static-Mixer-Ser07.pdf",
@@ -2554,8 +2510,7 @@
     "slug": "cat-ci-tray-valve-fixed-valve-ser07",
     "type": "catalogue",
     "productIds": [
-      "fixed-valve-tray",
-      "hi-fi-tray"
+      "fixed-valve-tray"
     ],
     "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Valve-Fixed-Valve-Ser07.pdf",
     "localUrl": "/docs/esp-products/CAT-CI-Tray-Valve-Fixed-Valve-Ser07.pdf",
