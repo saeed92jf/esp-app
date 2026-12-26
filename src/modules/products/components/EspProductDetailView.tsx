@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import {
   PRODUCT_LIFECYCLE_SECTIONS,
 } from '../data/lifecycle-schema';
 import { EspPdfPreviewDialog } from './EspPdfPreviewDialog';
+import { IndustryBadgeList } from './IndustryBadgeList';
 import { ProductLifecycleSectionPanel } from './ProductLifecycleSectionPanel';
 import type {
   ESPDocument,
@@ -67,6 +68,15 @@ export function EspProductDetailView({
   );
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const relatedScrollRef = useRef<HTMLDivElement>(null);
+
+  const slideRelated = (dir: 'prev' | 'next') => {
+    const el = relatedScrollRef.current;
+    if (!el) return;
+    const step = Math.max(el.clientWidth * 0.75, 280);
+    const delta = isFa ? (dir === 'next' ? -step : step) : (dir === 'next' ? step : -step);
+    el.scrollBy({ left: delta, behavior: 'smooth' });
+  };
 
   const override = initialMediaOverride;
 
@@ -232,6 +242,13 @@ export function EspProductDetailView({
             <p className="whitespace-pre-line text-start text-sm leading-relaxed text-muted-foreground sm:text-base">
               {localizedDescription}
             </p>
+            {localizedApplications.length > 0 && (
+              <IndustryBadgeList
+                maxItems={99}
+                items={localizedApplications}
+                className="pt-1"
+              />
+            )}
           </div>
 
           {(product.materials.length > 0 || product.standards.length > 0) && (
@@ -441,40 +458,98 @@ export function EspProductDetailView({
             </div>
           )}
 
-          {/* Related Products */}
+          {/* Related Products Carousel */}
           {relatedProducts.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-start text-lg font-semibold text-foreground">
-                {t('detail.relatedTitle')}
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-start text-lg font-bold text-foreground">
+                  {t('detail.relatedTitle')}
+                </h2>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 rounded-full"
+                    onClick={() => slideRelated('prev')}
+                    aria-label={isFa ? 'قبلی' : 'Previous'}
+                  >
+                    <Icon name={isFa ? 'ChevronRight' : 'ChevronLeft'} className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 rounded-full"
+                    onClick={() => slideRelated('next')}
+                    aria-label={isFa ? 'بعدی' : 'Next'}
+                  >
+                    <Icon name={isFa ? 'ChevronLeft' : 'ChevronRight'} className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <div
+                ref={relatedScrollRef}
+                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 {relatedProducts.map((rel) => {
                   const relName = isFa && rel.name.fa ? rel.name.fa : rel.name.en;
+                  const relDocCount = rel.documentIds?.length || 0;
+                  const relIndustries =
+                    isFa && rel.applicationsFa?.length
+                      ? rel.applicationsFa
+                      : rel.applications?.length
+                        ? rel.applications
+                        : (rel.fieldIds || []).map((f) => f.replace(/-/g, ' '));
                   return (
                     <Link
                       key={rel.id}
                       href={`${BASE_ROUTE}/${rel.categoryId}/${rel.slug}`}
-                      className="group block"
+                      className="group block w-[270px] shrink-0 snap-start sm:w-[290px]"
                     >
-                      <Card className="h-full overflow-hidden rounded-lg border-border/70 transition-all hover:border-primary/50">
-                        <div className="flex h-32 items-center justify-center bg-white p-3 dark:bg-zinc-900">
+                      <Card className="flex h-full flex-col overflow-hidden rounded-lg border-border/70 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+                        <div className="flex h-40 items-center justify-center overflow-hidden border-b border-border/60 bg-white p-3 dark:bg-zinc-900">
                           {rel.cardImage ? (
                             <img
                               src={rel.cardImage}
                               alt={relName}
                               loading="lazy"
-                              className="h-full w-full object-contain"
+                              className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                             />
                           ) : (
                             <Icon name="Inventory" className="h-8 w-8 text-muted-foreground/30" />
                           )}
                         </div>
-                        <CardContent className="p-3 text-start">
-                          <div dir="ltr" className="inline-block font-mono text-[10px] text-primary">
-                            {rel.code}
+                        <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <Badge
+                              dir="ltr"
+                              variant="secondary"
+                              className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
+                            >
+                              {rel.code}
+                            </Badge>
+                            {relDocCount > 0 && (
+                              <Badge
+                                dir="ltr"
+                                variant="outline"
+                                className="rounded-sm border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-700 dark:text-emerald-300"
+                              >
+                                {relDocCount} PDF
+                              </Badge>
+                            )}
                           </div>
-                          <div className="line-clamp-1 text-xs font-semibold text-foreground group-hover:text-primary">
+                          {rel.espCoding && (
+                            <div className="truncate text-[11px] font-medium text-primary">
+                              {rel.espCoding.productionCategory} / {rel.espCoding.internalProduct}
+                            </div>
+                          )}
+                          <div className="line-clamp-2 text-base font-semibold leading-snug text-foreground group-hover:text-primary">
                             {relName}
+                          </div>
+                          <IndustryBadgeList className="flex-1 content-start" maxItems={1} items={relIndustries} />
+                          <div className="flex items-center border-t border-border/50 pt-2.5 text-xs font-medium text-primary">
+                            <span>{t('actions.viewDetails')}</span>
                           </div>
                         </CardContent>
                       </Card>
