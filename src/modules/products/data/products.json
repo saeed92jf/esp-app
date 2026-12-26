@@ -21,7 +21,9 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/c4761a73-55db-46bb-88a5-a44c9dc25ceb/preview",
     "heroImage": "/api/projects/gallery/media/c4761a73-55db-46bb-88a5-a44c9dc25ceb/preview",
     "cardImageId": "wp-media-27727",
@@ -68,7 +70,10 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "sand-control-wrapped-screen",
@@ -92,7 +97,9 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields"
+    ],
     "cardImage": "/api/projects/gallery/media/2f6514ba-8b63-4e96-bc2f-896c25affbc6/preview",
     "heroImage": "/api/projects/gallery/media/2f6514ba-8b63-4e96-bc2f-896c25affbc6/preview",
     "cardImageId": "wp-media-27478",
@@ -139,7 +146,10 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز"
+    ]
   },
   {
     "id": "sand-control-prepack-screen",
@@ -163,7 +173,9 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields"
+    ],
     "cardImage": "/api/projects/gallery/media/32fe1ac0-b06b-4e6d-81c3-74959a394206/preview",
     "heroImage": "/api/projects/gallery/media/32fe1ac0-b06b-4e6d-81c3-74959a394206/preview",
     "cardImageId": "wp-media-27657",
@@ -210,7 +222,10 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز"
+    ]
   },
   {
     "id": "slotted-pipe-well-screen",
@@ -234,7 +249,9 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields"
+    ],
     "cardImage": "/api/projects/gallery/media/dd73a080-2bb5-483e-852c-baeb2722949f/preview",
     "heroImage": "/api/projects/gallery/media/dd73a080-2bb5-483e-852c-baeb2722949f/preview",
     "cardImageId": "wp-media-27475",
@@ -281,7 +298,10 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز"
+    ]
   },
   {
     "id": "perforated-pipe-well-screen",
@@ -305,7 +325,9 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields"
+    ],
     "cardImage": "/api/projects/gallery/media/9dd93425-1ee9-4c0e-b735-d2711ff5b5c1/preview",
     "heroImage": "/api/projects/gallery/media/9dd93425-1ee9-4c0e-b735-d2711ff5b5c1/preview",
     "cardImageId": "wp-media-27538",
@@ -352,7 +374,10 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز"
+    ]
   },
   {
     "id": "ripple-tray",
@@ -1307,7 +1332,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27829",
       "esp-doc-27738"
     ],
     "relatedProductIds": [
@@ -1964,17 +1988,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27884",
-      "esp-doc-27878",
-      "esp-doc-27853",
-      "esp-doc-27829",
-      "esp-doc-27820",
-      "esp-doc-27818",
-      "esp-doc-27807",
-      "esp-doc-27805",
-      "esp-doc-27787",
-      "esp-doc-27769",
-      "esp-doc-27757"
+      "esp-doc-27807"
     ],
     "relatedProductIds": [
       "ripple-tray",
@@ -2611,11 +2625,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27864",
-      "esp-doc-27836",
-      "esp-doc-27802",
-      "esp-doc-27794",
-      "esp-doc-27781"
+      "esp-doc-27794"
     ],
     "relatedProductIds": [
       "bed-limiter",
@@ -2719,9 +2729,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27865",
-      "esp-doc-27854",
-      "esp-doc-27753"
+      "esp-doc-27854"
     ],
     "relatedProductIds": [
       "bed-support",
@@ -2832,11 +2840,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27852",
-      "esp-doc-27845",
-      "esp-doc-27795",
-      "esp-doc-27776",
-      "esp-doc-27754",
       "esp-doc-27759"
     ],
     "relatedProductIds": [
@@ -3349,8 +3352,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27793",
-      "esp-doc-27768"
+      "esp-doc-27793"
     ],
     "relatedProductIds": [
       "bed-support",
@@ -3997,7 +3999,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/15166f66-2218-4e29-9f6e-e15c1b222f6f/preview",
     "heroImage": "/api/projects/gallery/media/15166f66-2218-4e29-9f6e-e15c1b222f6f/preview",
     "cardImageId": "wp-media-27635",
@@ -4044,7 +4050,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "sp-super-intalox-saddle",
@@ -5226,7 +5237,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27789",
       "esp-doc-27755"
     ],
     "relatedProductIds": [
@@ -5797,7 +5807,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/7ad8ffc2-a3b6-4129-8877-54e4b9d7113a/preview",
     "heroImage": "/api/projects/gallery/media/7ad8ffc2-a3b6-4129-8877-54e4b9d7113a/preview",
     "cardImageId": "wp-media-27554",
@@ -5844,7 +5858,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "spray-nozzle",
@@ -6530,7 +6549,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27844",
       "esp-doc-27778"
     ],
     "relatedProductIds": [
@@ -6703,7 +6721,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Power Generation",
+      "Oil & Gas Refinery"
+    ],
     "cardImage": "/api/projects/gallery/media/f1f4a9dd-0c00-44e0-9a31-6d3278bde2a7/preview",
     "heroImage": "/api/projects/gallery/media/f1f4a9dd-0c00-44e0-9a31-6d3278bde2a7/preview",
     "cardImageId": "wp-media-27590",
@@ -6750,7 +6771,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "نیروگاه",
+      "پالایشگاه نفت و گاز"
+    ]
   },
   {
     "id": "dust-scrubber",
@@ -6774,7 +6799,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/ac110709-e99d-461d-a988-8b684b585e9d/preview",
     "heroImage": "/api/projects/gallery/media/ac110709-e99d-461d-a988-8b684b585e9d/preview",
     "cardImageId": "wp-media-27572",
@@ -6821,7 +6850,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "loop-reactor",
@@ -6845,7 +6879,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/b18f612a-5136-4019-a798-1ddf3a33dcf0/preview",
     "heroImage": "/api/projects/gallery/media/b18f612a-5136-4019-a798-1ddf3a33dcf0/preview",
     "cardImageId": "wp-media-27463",
@@ -6892,7 +6930,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "gas-phase-reactor",
@@ -6916,7 +6959,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/4d8f1361-1a08-4497-93ea-fc876081e98e/preview",
     "heroImage": "/api/projects/gallery/media/4d8f1361-1a08-4497-93ea-fc876081e98e/preview",
     "cardImageId": "wp-media-27438",
@@ -6963,7 +7010,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "cts-burner",
@@ -6987,7 +7039,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/c036895b-d47a-4ff7-9050-45416faffa60/preview",
     "heroImage": "/api/projects/gallery/media/c036895b-d47a-4ff7-9050-45416faffa60/preview",
     "cardImageId": "wp-media-27690",
@@ -7004,7 +7060,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27809",
       "esp-doc-27760"
     ],
     "relatedProductIds": [
@@ -7035,7 +7090,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "ammonia-synthesis-converter-basket-cartridge",
@@ -7059,7 +7119,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/22bba647-b7f6-417f-8757-cade692f71c3/preview",
     "heroImage": "/api/projects/gallery/media/22bba647-b7f6-417f-8757-cade692f71c3/preview",
     "cardImageId": "wp-media-27723",
@@ -7106,7 +7170,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "single-pocket-hooked-vane",
@@ -7982,8 +8051,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27860",
-      "esp-doc-27758"
+      "esp-doc-27860"
     ],
     "relatedProductIds": [
       "wave-breaker",
@@ -9030,7 +9098,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/7a5e731b-79ce-4695-bd67-d82f0beda30a/preview",
     "heroImage": "/api/projects/gallery/media/7a5e731b-79ce-4695-bd67-d82f0beda30a/preview",
     "cardImageId": "wp-media-27392",
@@ -9077,7 +9149,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "metal-knitted-wire-mesh-coalescer",
@@ -9101,7 +9178,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/6d762323-5493-4e25-9d08-ae7aaee3cef9/preview",
     "heroImage": "/api/projects/gallery/media/6d762323-5493-4e25-9d08-ae7aaee3cef9/preview",
     "cardImageId": "wp-media-27567",
@@ -9148,7 +9229,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "co-knitted-wire-mesh",
@@ -9405,7 +9491,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/3cc68d70-569b-40d3-a2f9-f958b9a4411b/preview",
     "heroImage": "/api/projects/gallery/media/3cc68d70-569b-40d3-a2f9-f958b9a4411b/preview",
     "cardImageId": "wp-media-27418",
@@ -9452,7 +9541,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "sampling-valve",
@@ -9476,7 +9569,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/ff2bf0bd-bc31-4c7a-94cb-268a96e1ec1c/preview",
     "heroImage": "/api/projects/gallery/media/ff2bf0bd-bc31-4c7a-94cb-268a96e1ec1c/preview",
     "cardImageId": "wp-media-27587",
@@ -9523,7 +9619,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "drip-ring",
@@ -9547,7 +9647,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/66144d14-49ba-4b55-9629-194898b6a1f4/preview",
     "heroImage": "/api/projects/gallery/media/66144d14-49ba-4b55-9629-194898b6a1f4/preview",
     "cardImageId": "wp-media-27465",
@@ -9594,7 +9697,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "ccr-continuous-catalyst-regeneration-reactor",
@@ -9618,7 +9725,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/5df409f3-2c56-438e-a531-5f615472c6c6/preview",
     "heroImage": "/api/projects/gallery/media/5df409f3-2c56-438e-a531-5f615472c6c6/preview",
     "cardImageId": "wp-media-27648",
@@ -9665,7 +9775,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "oleflex-reactor",
@@ -9689,7 +9803,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/55471df2-c103-4593-b667-a7f3aa47de01/preview",
     "heroImage": "/api/projects/gallery/media/55471df2-c103-4593-b667-a7f3aa47de01/preview",
     "cardImageId": "wp-media-27642",
@@ -9736,7 +9853,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "catalyst-transfer-pipe",
@@ -9760,7 +9881,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/25bc9c52-2040-478d-a3be-a07ced4908e2/preview",
     "heroImage": "/api/projects/gallery/media/25bc9c52-2040-478d-a3be-a07ced4908e2/preview",
     "cardImageId": "wp-media-27404",
@@ -9807,7 +9931,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "scallops",
@@ -9831,7 +9959,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/bd878aeb-821a-4a1a-9537-a79e2a297578/preview",
     "heroImage": "/api/projects/gallery/media/bd878aeb-821a-4a1a-9537-a79e2a297578/preview",
     "cardImageId": "wp-media-27439",
@@ -9878,7 +10009,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "scs-spent-catalyst-screen-basket",
@@ -9902,7 +10037,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/208806db-02a5-45c8-887c-e6e60f6497b9/preview",
     "heroImage": "/api/projects/gallery/media/208806db-02a5-45c8-887c-e6e60f6497b9/preview",
     "cardImageId": "wp-media-27667",
@@ -9949,7 +10087,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "expander-ring",
@@ -9973,7 +10115,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/e64d2ddb-ca04-46e6-a640-1a99b1393a82/preview",
     "heroImage": "/api/projects/gallery/media/e64d2ddb-ca04-46e6-a640-1a99b1393a82/preview",
     "cardImageId": "wp-media-27562",
@@ -10020,7 +10165,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "cover-plate",
@@ -10044,7 +10193,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/a8a27f08-0d68-434a-b235-e5274c67a486/preview",
     "heroImage": "/api/projects/gallery/media/a8a27f08-0d68-434a-b235-e5274c67a486/preview",
     "cardImageId": "wp-media-27468",
@@ -10061,8 +10213,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27868",
-      "esp-doc-27763"
+      "esp-doc-27868"
     ],
     "relatedProductIds": [
       "oleflex-reactor",
@@ -10092,7 +10243,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "conical-cover-plate",
@@ -10116,7 +10271,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/154dee73-45a3-4c7b-be0e-4d635a543d6a/preview",
     "heroImage": "/api/projects/gallery/media/154dee73-45a3-4c7b-be0e-4d635a543d6a/preview",
     "cardImageId": "wp-media-27400",
@@ -10163,7 +10321,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "center-pipe",
@@ -10187,7 +10349,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/b9cf05d7-070e-42e1-b400-2711a65b25a2/preview",
     "heroImage": "/api/projects/gallery/media/b9cf05d7-070e-42e1-b400-2711a65b25a2/preview",
     "cardImageId": "wp-media-27481",
@@ -10234,7 +10399,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "scale-trap",
@@ -10258,7 +10427,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/702dc1ab-3468-4515-a9a8-9b6040bff6eb/preview",
     "heroImage": "/api/projects/gallery/media/702dc1ab-3468-4515-a9a8-9b6040bff6eb/preview",
     "cardImageId": "wp-media-27488",
@@ -10305,7 +10477,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "quench-pipe",
@@ -10329,7 +10505,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/3a22c52b-e132-41d7-9b75-0aa4f3093fbf/preview",
     "heroImage": "/api/projects/gallery/media/3a22c52b-e132-41d7-9b75-0aa4f3093fbf/preview",
     "cardImageId": "wp-media-27603",
@@ -10376,7 +10555,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "quench-mixing-tray",
@@ -10400,7 +10583,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/5187a2b8-2ddb-4c1d-92a4-5472094e1f80/preview",
     "heroImage": "/api/projects/gallery/media/5187a2b8-2ddb-4c1d-92a4-5472094e1f80/preview",
     "cardImageId": "wp-media-27603",
@@ -10447,7 +10633,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "feed-diffuser",
@@ -10471,7 +10661,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/c846f20e-9bb6-424e-ac6f-204fccb182ae/preview",
     "heroImage": "/api/projects/gallery/media/c846f20e-9bb6-424e-ac6f-204fccb182ae/preview",
     "cardImageId": "wp-media-27433",
@@ -10518,7 +10711,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "equiflow-redistributor",
@@ -10542,7 +10739,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/2cac666e-bb60-4b91-b13a-18c6fdc5f22e/preview",
     "heroImage": "/api/projects/gallery/media/2cac666e-bb60-4b91-b13a-18c6fdc5f22e/preview",
     "cardImageId": "wp-media-27402",
@@ -10589,7 +10789,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "equiflow-distributor",
@@ -10613,7 +10817,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/47e26ea0-2ff6-41ba-87ef-1daeb080b7b6/preview",
     "heroImage": "/api/projects/gallery/media/47e26ea0-2ff6-41ba-87ef-1daeb080b7b6/preview",
     "cardImageId": "wp-media-27499",
@@ -10660,7 +10867,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "catalyst-unloading-nozzle",
@@ -10684,7 +10895,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/5cbf8e28-e380-451a-b37e-17f50fdd7aa4/preview",
     "heroImage": "/api/projects/gallery/media/5cbf8e28-e380-451a-b37e-17f50fdd7aa4/preview",
     "cardImageId": "wp-media-27445",
@@ -10731,7 +10945,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "wedge-wire-support-grid",
@@ -10755,7 +10973,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/bcf2960a-f8e7-4e87-be77-7e0fa9639d95/preview",
     "heroImage": "/api/projects/gallery/media/bcf2960a-f8e7-4e87-be77-7e0fa9639d95/preview",
     "cardImageId": "wp-media-27683",
@@ -10802,7 +11023,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "outlet-collector",
@@ -10826,7 +11051,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/bf64ab3a-b913-417f-acc1-b568e79d0396/preview",
     "heroImage": "/api/projects/gallery/media/bf64ab3a-b913-417f-acc1-b568e79d0396/preview",
     "cardImageId": "wp-media-27503",
@@ -10873,7 +11101,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "hold-down-grid",
@@ -10897,7 +11129,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/e343bf3c-55ff-4aa1-9a8a-9d571e7b0bdb/preview",
     "heroImage": "/api/projects/gallery/media/e343bf3c-55ff-4aa1-9a8a-9d571e7b0bdb/preview",
     "cardImageId": "wp-media-27494",
@@ -10914,7 +11149,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27793",
       "esp-doc-27768"
     ],
     "relatedProductIds": [
@@ -10945,7 +11179,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "grating-and-mesh-support-grid",
@@ -10969,7 +11207,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/789cb3eb-2905-46f4-a306-c162361b038d/preview",
     "heroImage": "/api/projects/gallery/media/789cb3eb-2905-46f4-a306-c162361b038d/preview",
     "cardImageId": "wp-media-27442",
@@ -11016,7 +11257,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "dust-scrubber-unit",
@@ -11040,7 +11285,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/faf9dcfc-7aac-465e-bf4b-0969b91c3a4b/preview",
     "heroImage": "/api/projects/gallery/media/faf9dcfc-7aac-465e-bf4b-0969b91c3a4b/preview",
     "cardImageId": "wp-media-27528",
@@ -11087,7 +11336,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "spent-caustic-unit",
@@ -11111,7 +11365,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/7f246aa7-5be6-46ef-8d1a-7be8ea307b2e/preview",
     "heroImage": "/api/projects/gallery/media/7f246aa7-5be6-46ef-8d1a-7be8ea307b2e/preview",
     "cardImageId": "wp-media-27426",
@@ -11158,7 +11416,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "mercury-removal-unit",
@@ -11182,7 +11445,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/cf9cf57e-c0c9-415f-9efd-854ee40609f0/preview",
     "heroImage": "/api/projects/gallery/media/cf9cf57e-c0c9-415f-9efd-854ee40609f0/preview",
     "cardImageId": "wp-media-27552",
@@ -11229,7 +11496,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "contactor",
@@ -11253,7 +11525,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/b2890e3f-6b72-4954-8777-fc5e7f03902a/preview",
     "heroImage": "/api/projects/gallery/media/b2890e3f-6b72-4954-8777-fc5e7f03902a/preview",
     "cardImageId": "wp-media-27534",
@@ -11300,7 +11576,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "desalter-unit",
@@ -11324,7 +11605,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/57c894da-3124-427d-9c6d-7b59888fa5bb/preview",
     "heroImage": "/api/projects/gallery/media/57c894da-3124-427d-9c6d-7b59888fa5bb/preview",
     "cardImageId": "wp-media-27543",
@@ -11371,7 +11656,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "adsorber-tower",
@@ -11395,7 +11685,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/e3879e96-edb5-4de7-a956-96eb26b57c85/preview",
     "heroImage": "/api/projects/gallery/media/e3879e96-edb5-4de7-a956-96eb26b57c85/preview",
     "cardImageId": "wp-media-27722",
@@ -11442,7 +11736,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "cold-box",
@@ -11466,7 +11765,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Fields",
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical"
+    ],
     "cardImage": "/api/projects/gallery/media/35a9d443-4ea8-4985-b551-dac810d8f03c/preview",
     "heroImage": "/api/projects/gallery/media/35a9d443-4ea8-4985-b551-dac810d8f03c/preview",
     "cardImageId": "wp-media-27629",
@@ -11513,7 +11816,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "میادین نفت و گاز",
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی"
+    ]
   },
   {
     "id": "silo-hopper",
@@ -11537,7 +11845,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/6277ddda-d060-411f-9dc7-eb91dfc494bf/preview",
     "heroImage": "/api/projects/gallery/media/6277ddda-d060-411f-9dc7-eb91dfc494bf/preview",
     "cardImageId": "wp-media-27681",
@@ -11584,7 +11896,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "ejector",
@@ -11608,7 +11925,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/64f405f0-83bc-4443-a74d-8014bdc9e8f9/preview",
     "heroImage": "/api/projects/gallery/media/64f405f0-83bc-4443-a74d-8014bdc9e8f9/preview",
     "cardImageId": "wp-media-27728",
@@ -11655,7 +11976,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "silencer",
@@ -11679,7 +12005,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/7e7e562d-3ec3-45c1-81a6-a85988d709d1/preview",
     "heroImage": "/api/projects/gallery/media/7e7e562d-3ec3-45c1-81a6-a85988d709d1/preview",
     "cardImageId": "wp-media-27416",
@@ -11726,7 +12056,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "flame-arrestor",
@@ -11750,7 +12085,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/54e2980a-4df2-4f4a-89cc-8731017fc983/preview",
     "heroImage": "/api/projects/gallery/media/54e2980a-4df2-4f4a-89cc-8731017fc983/preview",
     "cardImageId": "wp-media-27452",
@@ -11797,7 +12136,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "static-mixer",
@@ -11821,7 +12165,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/67d89bcd-79f9-4bee-b07f-bd99727f6f18/preview",
     "heroImage": "/api/projects/gallery/media/67d89bcd-79f9-4bee-b07f-bd99727f6f18/preview",
     "cardImageId": "wp-media-27669",
@@ -11868,7 +12216,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "sparger",
@@ -11892,7 +12245,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/df9cd5a1-96bc-44fe-ad61-17dca7f43d81/preview",
     "heroImage": "/api/projects/gallery/media/df9cd5a1-96bc-44fe-ad61-17dca7f43d81/preview",
     "cardImageId": "wp-media-27588",
@@ -11939,7 +12296,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "jet-mixer",
@@ -11963,7 +12325,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/f840e398-5bb0-4da9-8cc1-d1a7966a1575/preview",
     "heroImage": "/api/projects/gallery/media/f840e398-5bb0-4da9-8cc1-d1a7966a1575/preview",
     "cardImageId": "wp-media-27598",
@@ -12010,7 +12376,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "injection-nozzle",
@@ -12034,7 +12405,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/21d3fd66-155b-4dc0-9785-00c12efe6422/preview",
     "heroImage": "/api/projects/gallery/media/21d3fd66-155b-4dc0-9785-00c12efe6422/preview",
     "cardImageId": "wp-media-27713",
@@ -12081,7 +12456,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "agitator",
@@ -12105,7 +12485,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/49aade32-8a5d-4d83-9c0a-6800b0043987/preview",
     "heroImage": "/api/projects/gallery/media/49aade32-8a5d-4d83-9c0a-6800b0043987/preview",
     "cardImageId": "wp-media-27409",
@@ -12152,7 +12536,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "spiral-exchanger",
@@ -12176,7 +12565,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/f2f465fb-7909-4fd2-9394-0d192296ac9b/preview",
     "heroImage": "/api/projects/gallery/media/f2f465fb-7909-4fd2-9394-0d192296ac9b/preview",
     "cardImageId": "wp-media-27577",
@@ -12223,7 +12616,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "shell-tube-heat-exchanger",
@@ -12247,7 +12645,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/f868079e-4013-4093-bfab-c8a8c51bcd9d/preview",
     "heroImage": "/api/projects/gallery/media/f868079e-4013-4093-bfab-c8a8c51bcd9d/preview",
     "cardImageId": "wp-media-27539",
@@ -12294,7 +12696,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "sample-cooler",
@@ -12318,7 +12725,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/994d75d6-1496-4561-80c0-57ab80dc1f6c/preview",
     "heroImage": "/api/projects/gallery/media/994d75d6-1496-4561-80c0-57ab80dc1f6c/preview",
     "cardImageId": "wp-media-27504",
@@ -12365,7 +12776,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "pillow-plate-heat-exchanger",
@@ -12389,7 +12805,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/c36d1b88-1861-401a-97c7-d3c33b7f63f4/preview",
     "heroImage": "/api/projects/gallery/media/c36d1b88-1861-401a-97c7-d3c33b7f63f4/preview",
     "cardImageId": "wp-media-27390",
@@ -12436,7 +12856,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "jacketed-vessel",
@@ -12460,7 +12885,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/69cfdc31-ae6a-4795-999e-5536afcbf768/preview",
     "heroImage": "/api/projects/gallery/media/69cfdc31-ae6a-4795-999e-5536afcbf768/preview",
     "cardImageId": "wp-media-27551",
@@ -12507,7 +12936,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "heat-tracing-vessel",
@@ -12531,7 +12965,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/d7618a14-123e-4262-b05f-278af3110a26/preview",
     "heroImage": "/api/projects/gallery/media/d7618a14-123e-4262-b05f-278af3110a26/preview",
     "cardImageId": "wp-media-27707",
@@ -12578,7 +13016,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "double-pipe-heat-exchanger",
@@ -12602,7 +13045,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/a3444260-167e-4143-a855-076d0449016d/preview",
     "heroImage": "/api/projects/gallery/media/a3444260-167e-4143-a855-076d0449016d/preview",
     "cardImageId": "wp-media-27674",
@@ -12649,7 +13096,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "boiler",
@@ -12673,7 +13125,10 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Power Generation",
+      "Oil & Gas Refinery"
+    ],
     "cardImage": "/api/projects/gallery/media/0064ba1e-e937-46a8-a5ac-bcb7321b11ed/preview",
     "heroImage": "/api/projects/gallery/media/0064ba1e-e937-46a8-a5ac-bcb7321b11ed/preview",
     "cardImageId": "wp-media-27626",
@@ -12720,7 +13175,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "نیروگاه",
+      "پالایشگاه نفت و گاز"
+    ]
   },
   {
     "id": "secondary-reformer-burner",
@@ -12744,7 +13203,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Power Generation"
+    ],
     "cardImage": "/api/projects/gallery/media/3c9a3d04-a09c-4663-9d7b-ec7dd714d6a4/preview",
     "heroImage": "/api/projects/gallery/media/3c9a3d04-a09c-4663-9d7b-ec7dd714d6a4/preview",
     "cardImageId": "wp-media-27422",
@@ -12791,7 +13254,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "نیروگاه"
+    ]
   },
   {
     "id": "stone-trap",
@@ -12815,7 +13283,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/f8fba9cf-5ee2-411f-b269-8ef2cd9f6165/preview",
     "heroImage": "/api/projects/gallery/media/f8fba9cf-5ee2-411f-b269-8ef2cd9f6165/preview",
     "cardImageId": "wp-media-27502",
@@ -12862,7 +13334,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "vibrating-and-sieve-bend",
@@ -12886,7 +13363,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/f3d877b8-c31a-4bf0-b260-38c1dfd700b2/preview",
     "heroImage": "/api/projects/gallery/media/f3d877b8-c31a-4bf0-b260-38c1dfd700b2/preview",
     "cardImageId": "wp-media-27570",
@@ -12933,7 +13414,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "rotary-drum",
@@ -12957,7 +13443,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/7ab7eab2-2142-4c2b-a3ee-70d075c92206/preview",
     "heroImage": "/api/projects/gallery/media/7ab7eab2-2142-4c2b-a3ee-70d075c92206/preview",
     "cardImageId": "wp-media-27679",
@@ -13004,7 +13494,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "centrifugal-screen",
@@ -13028,7 +13523,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/718aa2d3-05a5-4fb7-b053-ee096eb7276d/preview",
     "heroImage": "/api/projects/gallery/media/718aa2d3-05a5-4fb7-b053-ee096eb7276d/preview",
     "cardImageId": "wp-media-27612",
@@ -13075,7 +13574,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "resin-trap",
@@ -13099,7 +13603,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/c739f28f-8919-4950-b575-2574efaf9073/preview",
     "heroImage": "/api/projects/gallery/media/c739f28f-8919-4950-b575-2574efaf9073/preview",
     "cardImageId": "wp-media-27547",
@@ -13146,7 +13654,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "flat-type-strainer",
@@ -13170,7 +13683,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/f09edc6a-94e1-4e12-86ec-ce847c2e14ca/preview",
     "heroImage": "/api/projects/gallery/media/f09edc6a-94e1-4e12-86ec-ce847c2e14ca/preview",
     "cardImageId": "wp-media-27689",
@@ -13217,7 +13734,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "conical-type",
@@ -13241,7 +13763,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/36878584-72e9-49e6-b9f3-77dc71f42c12/preview",
     "heroImage": "/api/projects/gallery/media/36878584-72e9-49e6-b9f3-77dc71f42c12/preview",
     "cardImageId": "wp-media-27677",
@@ -13288,7 +13814,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "y-type-strainer",
@@ -13312,7 +13843,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/98ffcc4b-dc00-4038-b1f9-98550be00730/preview",
     "heroImage": "/api/projects/gallery/media/98ffcc4b-dc00-4038-b1f9-98550be00730/preview",
     "cardImageId": "wp-media-27550",
@@ -13329,8 +13864,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27876",
-      "esp-doc-27761"
+      "esp-doc-27876"
     ],
     "relatedProductIds": [
       "resin-trap",
@@ -13360,7 +13894,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "t-type-strainer",
@@ -13384,7 +13923,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/b0cc5fc4-70e6-4f1e-a584-f70dca76ea38/preview",
     "heroImage": "/api/projects/gallery/media/b0cc5fc4-70e6-4f1e-a584-f70dca76ea38/preview",
     "cardImageId": "wp-media-27720",
@@ -13401,7 +13944,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27876",
       "esp-doc-27761"
     ],
     "relatedProductIds": [
@@ -13432,7 +13974,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "self-cleaning-filter",
@@ -13456,7 +14003,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/fa74ba04-490f-4aa8-9b06-da56c39b101b/preview",
     "heroImage": "/api/projects/gallery/media/fa74ba04-490f-4aa8-9b06-da56c39b101b/preview",
     "cardImageId": "wp-media-27721",
@@ -13503,7 +14054,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "duplex-filter",
@@ -13527,7 +14083,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/5b976e74-87a7-43db-a9f9-f78a2b00e63c/preview",
     "heroImage": "/api/projects/gallery/media/5b976e74-87a7-43db-a9f9-f78a2b00e63c/preview",
     "cardImageId": "wp-media-27532",
@@ -13574,7 +14134,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "basket",
@@ -13598,7 +14163,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/632efe89-01c3-42b9-b403-0f77bd62631f/preview",
     "heroImage": "/api/projects/gallery/media/632efe89-01c3-42b9-b403-0f77bd62631f/preview",
     "cardImageId": "wp-media-27457",
@@ -13615,9 +14184,7 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27837",
-      "esp-doc-27782",
-      "esp-doc-27777"
+      "esp-doc-27782"
     ],
     "relatedProductIds": [
       "resin-trap",
@@ -13647,7 +14214,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "mixed-bed-exchange",
@@ -13671,7 +14243,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/80c9f8db-6331-4834-9fc3-535767f2152d/preview",
     "heroImage": "/api/projects/gallery/media/80c9f8db-6331-4834-9fc3-535767f2152d/preview",
     "cardImageId": "wp-media-27591",
@@ -13718,7 +14294,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "cation-exchange",
@@ -13742,7 +14323,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/c63c85fa-a5e5-43b0-9fb0-47999f931e45/preview",
     "heroImage": "/api/projects/gallery/media/c63c85fa-a5e5-43b0-9fb0-47999f931e45/preview",
     "cardImageId": "wp-media-27424",
@@ -13789,7 +14374,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "anion-exchange",
@@ -13813,7 +14403,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/f93b6597-34dc-43f4-8ae7-06633ed59c99/preview",
     "heroImage": "/api/projects/gallery/media/f93b6597-34dc-43f4-8ae7-06633ed59c99/preview",
     "cardImageId": "wp-media-27447",
@@ -13860,7 +14454,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "sand-media-filter",
@@ -13884,7 +14483,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/d71d1afd-8a88-4e6a-8de6-d848ce36096b/preview",
     "heroImage": "/api/projects/gallery/media/d71d1afd-8a88-4e6a-8de6-d848ce36096b/preview",
     "cardImageId": "wp-media-27415",
@@ -13931,7 +14534,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "quartz",
@@ -13955,7 +14563,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/4b1c1580-d83b-4c8f-b0e3-142dd8903314/preview",
     "heroImage": "/api/projects/gallery/media/4b1c1580-d83b-4c8f-b0e3-142dd8903314/preview",
     "cardImageId": "wp-media-27497",
@@ -14002,7 +14614,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "garnet",
@@ -14026,7 +14643,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/c393f159-864a-41bd-bc36-2e727ec9b016/preview",
     "heroImage": "/api/projects/gallery/media/c393f159-864a-41bd-bc36-2e727ec9b016/preview",
     "cardImageId": "wp-media-27447",
@@ -14073,7 +14694,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "anthracite",
@@ -14097,7 +14723,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/6e30312c-e03e-4f3f-ab71-8a712fcbf824/preview",
     "heroImage": "/api/projects/gallery/media/6e30312c-e03e-4f3f-ab71-8a712fcbf824/preview",
     "cardImageId": "wp-media-27461",
@@ -14144,7 +14774,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "activated-carbon-media-filter",
@@ -14168,7 +14803,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/ef8aa123-ae5c-45b8-95a8-d4d3f0093954/preview",
     "heroImage": "/api/projects/gallery/media/ef8aa123-ae5c-45b8-95a8-d4d3f0093954/preview",
     "cardImageId": "wp-media-27719",
@@ -14215,7 +14854,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "string-wound-filter-cartridge",
@@ -14239,7 +14883,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/0fa4f305-6961-4f46-9074-db12b35b3091/preview",
     "heroImage": "/api/projects/gallery/media/0fa4f305-6961-4f46-9074-db12b35b3091/preview",
     "cardImageId": "wp-media-27693",
@@ -14286,7 +14934,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "pleated-filter-cartridge",
@@ -14310,7 +14963,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/fd6b0e2e-7a29-4d45-8753-5460411cffa5/preview",
     "heroImage": "/api/projects/gallery/media/fd6b0e2e-7a29-4d45-8753-5460411cffa5/preview",
     "cardImageId": "wp-media-27531",
@@ -14327,7 +14984,6 @@
       }
     ],
     "documentIds": [
-      "esp-doc-27847",
       "esp-doc-27779"
     ],
     "relatedProductIds": [
@@ -14358,7 +15014,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "plastic-nozzle-filter",
@@ -14382,7 +15043,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/ae549108-7214-4c18-b982-2e3037e44d84/preview",
     "heroImage": "/api/projects/gallery/media/ae549108-7214-4c18-b982-2e3037e44d84/preview",
     "cardImageId": "wp-media-27619",
@@ -14429,7 +15094,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "melt-blown",
@@ -14453,7 +15123,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/cd8ad8a2-02c4-4459-ac21-957adf1c44cd/preview",
     "heroImage": "/api/projects/gallery/media/cd8ad8a2-02c4-4459-ac21-957adf1c44cd/preview",
     "cardImageId": "wp-media-27589",
@@ -14500,7 +15174,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "bag-filter-type",
@@ -14524,7 +15203,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/1edc79ca-a1df-4933-95c7-daff1f434430/preview",
     "heroImage": "/api/projects/gallery/media/1edc79ca-a1df-4933-95c7-daff1f434430/preview",
     "cardImageId": "wp-media-27659",
@@ -14571,7 +15254,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "v-wire-screen-cartridge-filter",
@@ -14595,7 +15283,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/771a4ff1-0654-450f-9e43-8554ff96fc3a/preview",
     "heroImage": "/api/projects/gallery/media/771a4ff1-0654-450f-9e43-8554ff96fc3a/preview",
     "cardImageId": "wp-media-27566",
@@ -14642,7 +15334,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "sintered-powder",
@@ -14666,7 +15363,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/cd924d89-527f-45cc-98eb-1389ed702251/preview",
     "heroImage": "/api/projects/gallery/media/cd924d89-527f-45cc-98eb-1389ed702251/preview",
     "cardImageId": "wp-media-27686",
@@ -14713,7 +15414,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "sintered-pleated-mesh",
@@ -14737,7 +15443,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/59ecec97-d947-483b-bbd0-9bea345a2db0/preview",
     "heroImage": "/api/projects/gallery/media/59ecec97-d947-483b-bbd0-9bea345a2db0/preview",
     "cardImageId": "wp-media-27394",
@@ -14784,7 +15494,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "metal-nozzle-filter",
@@ -14808,7 +15523,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/e3cc4969-afcf-4245-93e4-86e38d1197f4/preview",
     "heroImage": "/api/projects/gallery/media/e3cc4969-afcf-4245-93e4-86e38d1197f4/preview",
     "cardImageId": "wp-media-27656",
@@ -14855,7 +15574,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "screen-lateral-system",
@@ -14879,7 +15603,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/23c9b88d-17eb-435a-aa15-8ff671919ad6/preview",
     "heroImage": "/api/projects/gallery/media/23c9b88d-17eb-435a-aa15-8ff671919ad6/preview",
     "cardImageId": "wp-media-27688",
@@ -14926,7 +15654,12 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   },
   {
     "id": "basket-filter-type",
@@ -14950,7 +15683,11 @@
     "specifications": [],
     "materials": [],
     "standards": [],
-    "applications": [],
+    "applications": [
+      "Oil & Gas Refinery",
+      "Chemical & Petrochemical",
+      "Water & Wastewater"
+    ],
     "cardImage": "/api/projects/gallery/media/e323fc96-eff3-47d0-8264-100090e9b5e4/preview",
     "heroImage": "/api/projects/gallery/media/e323fc96-eff3-47d0-8264-100090e9b5e4/preview",
     "cardImageId": "wp-media-27714",
@@ -14997,6 +15734,11 @@
       "profileId": "prof_general_production",
       "versionId": "ver_prod_1_0",
       "formulaVersionNumber": "1.0"
-    }
+    },
+    "applicationsFa": [
+      "پالایشگاه نفت و گاز",
+      "صنایع شیمیایی و پتروشیمی",
+      "آب و فاضلاب"
+    ]
   }
 ]

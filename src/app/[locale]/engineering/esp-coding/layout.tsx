@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Binary, Stack as Layers, Database, SquaresFour as LayoutDashboard, MagnifyingGlass as ScanSearch, Atom, Shapes, Images } from "@phosphor-icons/react";
+import { Binary, Stack as Layers, Database, SquaresFour as LayoutDashboard, MagnifyingGlass as ScanSearch, Atom, Shapes } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,
@@ -42,13 +42,6 @@ export default function EspCodingLayout({ children }: LayoutProps) {
       href: "/engineering/esp-coding/decoding",
       icon: ScanSearch,
       isActive: pathname.startsWith("/engineering/esp-coding/decoding"),
-    },
-    {
-      id: "media",
-      label: isRtl ? "گالری و تصاویر کدینگ" : "Coding Media",
-      href: "/engineering/esp-coding/media",
-      icon: Images,
-      isActive: pathname.startsWith("/engineering/esp-coding/media"),
     },
   ];
   const resolvedTab = navItems.find((i) => i.isActive)?.id ?? null;

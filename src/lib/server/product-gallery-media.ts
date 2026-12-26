@@ -3,10 +3,15 @@ import path from 'path';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
 import type { ESPProductMediaOverride } from '@/modules/products/types';
 
-const BACKEND_BASE =
-  process.env.ESP_CORE_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  'http://127.0.0.1:8000';
+function resolveBackendBase(): string {
+  const raw =
+    process.env.BACKEND_API_URL ||
+    process.env.ESP_CORE_API_URL ||
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://127.0.0.1:8000';
+  return raw.replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
+}
 
 function readLegacyMediaMap(): Record<string, ESPProductMediaOverride> {
   try {
@@ -35,7 +40,7 @@ export async function loadProductGalleryMediaMap(): Promise<
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2000);
-    const url = `${BACKEND_BASE.replace(/\/+$/, '')}/api/v1/projects/gallery/product-media`;
+    const url = `${resolveBackendBase()}/api/v1/projects/gallery/product-media`;
     const res = await fetch(url, {
       cache: 'no-store',
       signal: controller.signal,

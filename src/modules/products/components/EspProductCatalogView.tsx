@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
 import { ESP_GALLERY_TREE } from '../data/catalog';
+import { IndustryBadgeList } from './IndustryBadgeList';
 import type {
   ESPDocument,
   ESPProduct,
@@ -175,41 +176,23 @@ export function EspProductCatalogView({
       dir={isFa ? 'rtl' : 'ltr'}
       className={`mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
     >
-      {/* Header */}
-      <section className="relative overflow-hidden rounded-xl border border-border/70 bg-card p-6 shadow-xs sm:p-7">
-        <div className="absolute inset-y-0 start-0 w-1.5 bg-primary" />
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl space-y-1.5 ps-3">
-            <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
-              {t('badge')}
-            </Badge>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {t('heroTitle')}
-            </h1>
-            <p className="text-sm text-muted-foreground">{t('heroDescription')}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-2 text-center">
-              <div className="text-lg font-bold tabular-nums text-primary">{products.length}</div>
-              <div className="text-[11px] text-muted-foreground">{t('stats.products')}</div>
-            </div>
-            <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-2 text-center">
-              <div className="text-lg font-bold tabular-nums text-foreground">{categories.length}</div>
-              <div className="text-[11px] text-muted-foreground">{t('stats.categories')}</div>
-            </div>
-            <div className="rounded-lg border border-border/70 bg-muted/30 px-4 py-2 text-center">
-              <div className="text-lg font-bold tabular-nums text-foreground">{documents.length}</div>
-              <div className="text-[11px] text-muted-foreground">{t('stats.documents')}</div>
-            </div>
-            <Button asChild variant="outline" className="h-10 rounded-lg">
-              <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-2">
-                <Images className="h-4 w-4 text-primary" />
-                <span>{t('actions.productGallery')}</span>
-              </Link>
-            </Button>
-          </div>
+      {/* Compact Simple Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
+        <div className="flex items-center gap-2.5">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            {isFa ? 'محصولات' : 'ESP Product'}
+          </h1>
+          <Badge variant="outline" className="rounded-sm font-mono text-[11px] tabular-nums">
+            {products.length}
+          </Badge>
         </div>
-      </section>
+        <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs">
+          <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-1.5">
+            <Images className="h-3.5 w-3.5 text-primary" />
+            <span>{t('actions.productGallery')}</span>
+          </Link>
+        </Button>
+      </header>
 
       {/* Search + 4 Cascading Gallery Combobox Filters (Exact Reference Layout) */}
       <section className="space-y-4 rounded-xl border border-border/70 bg-card p-5 shadow-2xs">
@@ -366,40 +349,47 @@ export function EspProductCatalogView({
                         <span dir="ltr" className="font-mono text-[10px]">{product.code}</span>
                       </div>
                     )}
-                    <Badge
-                      dir="ltr"
-                      variant="secondary"
-                      className="absolute start-2.5 top-2.5 rounded-sm border border-border/60 bg-background/95 font-mono text-[10px] text-primary"
-                    >
-                      {product.code}
-                    </Badge>
-                    {docCount > 0 && (
-                      <Badge
-                        dir="ltr"
-                        variant="outline"
-                        className="absolute end-2.5 top-2.5 rounded-sm border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-700 dark:text-emerald-300"
-                      >
-                        {docCount} PDF
-                      </Badge>
-                    )}
                   </div>
 
                   <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <Badge
+                        dir="ltr"
+                        variant="secondary"
+                        className="rounded-sm border border-border/60 bg-muted/60 font-mono text-[10px] text-primary"
+                      >
+                        {product.code}
+                      </Badge>
+                      {docCount > 0 && (
+                        <Badge
+                          dir="ltr"
+                          variant="outline"
+                          className="rounded-sm border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-700 dark:text-emerald-300"
+                        >
+                          {docCount} PDF
+                        </Badge>
+                      )}
+                    </div>
                     <div className="truncate text-[11px] font-medium text-primary">
                       {node ? (isFa ? node.nameFa : node.nameEn) : product.categoryId}
                       {subNode ? ` / ${isFa ? subNode.nameFa : subNode.nameEn}` : ''}
                     </div>
-                    <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
+                    <h2 className="line-clamp-2 text-base font-black leading-snug text-foreground group-hover:text-primary">
                       {isFa && product.name.fa ? product.name.fa : product.name.en}
                     </h2>
-                    <p className="line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
-                      {isFa && product.shortDescription.fa
-                        ? product.shortDescription.fa
-                        : product.shortDescription.en}
-                    </p>
-                    <div className="flex items-center justify-between border-t border-border/50 pt-2.5 text-xs font-medium text-primary">
+                    <IndustryBadgeList
+                      className="flex-1 content-start"
+                      maxItems={1}
+                      items={
+                        isFa && product.applicationsFa?.length
+                          ? product.applicationsFa
+                          : product.applications?.length
+                            ? product.applications
+                            : (product.fieldIds || []).map((f) => f.replace(/-/g, ' '))
+                      }
+                    />
+                    <div className="flex items-center border-t border-border/50 pt-2.5 text-xs font-medium text-primary">
                       <span>{t('actions.viewDetails')}</span>
-                      <Icon name={isFa ? 'ChevronLeft' : 'ChevronRight'} className="h-4 w-4" />
                     </div>
                   </CardContent>
                 </Card>
