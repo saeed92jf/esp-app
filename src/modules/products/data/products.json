@@ -22,8 +22,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/water-well-screen/main.webp",
-    "heroImage": "/api/media/products/water-well-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/c4761a73-55db-46bb-88a5-a44c9dc25ceb/preview",
+    "heroImage": "/api/projects/gallery/media/c4761a73-55db-46bb-88a5-a44c9dc25ceb/preview",
     "cardImageId": "wp-media-27727",
     "heroImageId": "wp-media-27727",
     "carouselImageIds": [
@@ -32,7 +32,7 @@
     "images": [
       {
         "id": "wp-media-27727",
-        "src": "/api/media/products/water-well-screen/main.webp",
+        "src": "/api/projects/gallery/media/c4761a73-55db-46bb-88a5-a44c9dc25ceb/preview",
         "alt": "water well screen component for water extraction water well well screen system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-30-2025-03_46_54-pm-large.webp"
       }
@@ -93,8 +93,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sand-control-wrapped-screen/main.webp",
-    "heroImage": "/api/media/products/sand-control-wrapped-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/2f6514ba-8b63-4e96-bc2f-896c25affbc6/preview",
+    "heroImage": "/api/projects/gallery/media/2f6514ba-8b63-4e96-bc2f-896c25affbc6/preview",
     "cardImageId": "wp-media-27478",
     "heroImageId": "wp-media-27478",
     "carouselImageIds": [
@@ -103,7 +103,7 @@
     "images": [
       {
         "id": "wp-media-27478",
-        "src": "/api/media/products/sand-control-wrapped-screen/main.webp",
+        "src": "/api/projects/gallery/media/2f6514ba-8b63-4e96-bc2f-896c25affbc6/preview",
         "alt": "sand control wrapped screen component for oil & gas well screen base well screen system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-30-2025-02_09_40-pm-large.webp"
       }
@@ -164,8 +164,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sand-control-prepack-screen/main.webp",
-    "heroImage": "/api/media/products/sand-control-prepack-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/32fe1ac0-b06b-4e6d-81c3-74959a394206/preview",
+    "heroImage": "/api/projects/gallery/media/32fe1ac0-b06b-4e6d-81c3-74959a394206/preview",
     "cardImageId": "wp-media-27657",
     "heroImageId": "wp-media-27657",
     "carouselImageIds": [
@@ -174,7 +174,7 @@
     "images": [
       {
         "id": "wp-media-27657",
-        "src": "/api/media/products/sand-control-prepack-screen/main.webp",
+        "src": "/api/projects/gallery/media/32fe1ac0-b06b-4e6d-81c3-74959a394206/preview",
         "alt": "sand control prepack screen component for oil & gas well screen base well screen system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/nf_180-large.webp"
       }
@@ -235,8 +235,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/slotted-pipe-well-screen/main.webp",
-    "heroImage": "/api/media/products/slotted-pipe-well-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/dd73a080-2bb5-483e-852c-baeb2722949f/preview",
+    "heroImage": "/api/projects/gallery/media/dd73a080-2bb5-483e-852c-baeb2722949f/preview",
     "cardImageId": "wp-media-27475",
     "heroImageId": "wp-media-27475",
     "carouselImageIds": [
@@ -245,7 +245,7 @@
     "images": [
       {
         "id": "wp-media-27475",
-        "src": "/api/media/products/slotted-pipe-well-screen/main.webp",
+        "src": "/api/projects/gallery/media/dd73a080-2bb5-483e-852c-baeb2722949f/preview",
         "alt": "slotted pipe well screen component for oil & gas well pipe base well screen system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/jan-1-2026-04_41_31-pm-large.webp"
       }
@@ -306,8 +306,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/perforated-pipe-well-screen/main.webp",
-    "heroImage": "/api/media/products/perforated-pipe-well-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/9dd93425-1ee9-4c0e-b735-d2711ff5b5c1/preview",
+    "heroImage": "/api/projects/gallery/media/9dd93425-1ee9-4c0e-b735-d2711ff5b5c1/preview",
     "cardImageId": "wp-media-27538",
     "heroImageId": "wp-media-27538",
     "carouselImageIds": [
@@ -316,7 +316,7 @@
     "images": [
       {
         "id": "wp-media-27538",
-        "src": "/api/media/products/perforated-pipe-well-screen/main.webp",
+        "src": "/api/projects/gallery/media/9dd93425-1ee9-4c0e-b735-d2711ff5b5c1/preview",
         "alt": "perforated pipe well screen component for oil & gas well pipe base well screen system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-1-2026-03_55_06-pm-large.webp"
       }
@@ -395,8 +395,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/ripple-tray/main.webp",
-    "heroImage": "/api/media/products/ripple-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/8ab187f2-80ee-426c-af9f-ce5460ff324c/preview",
+    "heroImage": "/api/projects/gallery/media/8ab187f2-80ee-426c-af9f-ce5460ff324c/preview",
     "cardImageId": "wp-media-27501",
     "heroImageId": "wp-media-27501",
     "carouselImageIds": [
@@ -405,7 +405,7 @@
     "images": [
       {
         "id": "wp-media-27501",
-        "src": "/api/media/products/ripple-tray/main.webp",
+        "src": "/api/projects/gallery/media/8ab187f2-80ee-426c-af9f-ce5460ff324c/preview",
         "alt": "ripple tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/ripple-tray-01-large.webp"
       }
@@ -496,8 +496,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/flat-dual-flow-tray/main.webp",
-    "heroImage": "/api/media/products/flat-dual-flow-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/97fbd488-6a51-4ea9-a1e2-adc61c4af5e8/preview",
+    "heroImage": "/api/projects/gallery/media/97fbd488-6a51-4ea9-a1e2-adc61c4af5e8/preview",
     "cardImageId": "wp-media-27601",
     "heroImageId": "wp-media-27601",
     "carouselImageIds": [
@@ -506,7 +506,7 @@
     "images": [
       {
         "id": "wp-media-27601",
-        "src": "/api/media/products/flat-dual-flow-tray/main.webp",
+        "src": "/api/projects/gallery/media/97fbd488-6a51-4ea9-a1e2-adc61c4af5e8/preview",
         "alt": "flat dual flow tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/sivt_01-large.webp"
       }
@@ -597,8 +597,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/side-by-side-tray/main.webp",
-    "heroImage": "/api/media/products/side-by-side-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/2fdbba93-8545-4e88-83f8-ebbe95e3b380/preview",
+    "heroImage": "/api/projects/gallery/media/2fdbba93-8545-4e88-83f8-ebbe95e3b380/preview",
     "cardImageId": "wp-media-27700",
     "heroImageId": "wp-media-27700",
     "carouselImageIds": [
@@ -607,7 +607,7 @@
     "images": [
       {
         "id": "wp-media-27700",
-        "src": "/api/media/products/side-by-side-tray/main.webp",
+        "src": "/api/projects/gallery/media/2fdbba93-8545-4e88-83f8-ebbe95e3b380/preview",
         "alt": "side by side tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/side-to-side-tray-1-large.webp"
       }
@@ -702,8 +702,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/shower-tray/main.webp",
-    "heroImage": "/api/media/products/shower-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/472cdfaa-b40f-4ca5-b72b-99f30c98b900/preview",
+    "heroImage": "/api/projects/gallery/media/472cdfaa-b40f-4ca5-b72b-99f30c98b900/preview",
     "cardImageId": "wp-media-27395",
     "heroImageId": "wp-media-27395",
     "carouselImageIds": [
@@ -712,7 +712,7 @@
     "images": [
       {
         "id": "wp-media-27395",
-        "src": "/api/media/products/shower-tray/main.webp",
+        "src": "/api/projects/gallery/media/472cdfaa-b40f-4ca5-b72b-99f30c98b900/preview",
         "alt": "shower tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/shower-tray-4-large.webp"
       }
@@ -811,8 +811,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/shed-tray/main.webp",
-    "heroImage": "/api/media/products/shed-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/19b1dff8-86d0-4e5e-9b43-dd1d78788c6a/preview",
+    "heroImage": "/api/projects/gallery/media/19b1dff8-86d0-4e5e-9b43-dd1d78788c6a/preview",
     "cardImageId": "wp-media-27456",
     "heroImageId": "wp-media-27456",
     "carouselImageIds": [
@@ -821,7 +821,7 @@
     "images": [
       {
         "id": "wp-media-27456",
-        "src": "/api/media/products/shed-tray/main.webp",
+        "src": "/api/projects/gallery/media/19b1dff8-86d0-4e5e-9b43-dd1d78788c6a/preview",
         "alt": "shed tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/shed-tray-1-large.webp"
       }
@@ -952,8 +952,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/disc-donut-tray/main.webp",
-    "heroImage": "/api/media/products/disc-donut-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/3f317bf6-fade-4c8b-a4a0-78133a1a1433/preview",
+    "heroImage": "/api/projects/gallery/media/3f317bf6-fade-4c8b-a4a0-78133a1a1433/preview",
     "cardImageId": "wp-media-27703",
     "heroImageId": "wp-media-27703",
     "carouselImageIds": [
@@ -962,7 +962,7 @@
     "images": [
       {
         "id": "wp-media-27703",
-        "src": "/api/media/products/disc-donut-tray/main.webp",
+        "src": "/api/projects/gallery/media/3f317bf6-fade-4c8b-a4a0-78133a1a1433/preview",
         "alt": "disc & donut tray component for tray tower tray without downcomer (counter cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/disc-donut-06-large.webp"
       }
@@ -1125,8 +1125,8 @@
       "Chemical & Petrochemical",
       "Power Generation"
     ],
-    "cardImage": "/api/media/products/sieve-tray/main.webp",
-    "heroImage": "/api/media/products/sieve-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/1c517f23-bbd8-4afa-9b63-1bcaf730bb7f/preview",
+    "heroImage": "/api/projects/gallery/media/1c517f23-bbd8-4afa-9b63-1bcaf730bb7f/preview",
     "cardImageId": "wp-media-27544",
     "heroImageId": "wp-media-27544",
     "carouselImageIds": [
@@ -1135,7 +1135,7 @@
     "images": [
       {
         "id": "wp-media-27544",
-        "src": "/api/media/products/sieve-tray/main.webp",
+        "src": "/api/projects/gallery/media/1c517f23-bbd8-4afa-9b63-1bcaf730bb7f/preview",
         "alt": "sieve tray component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/sieve-02-large.webp"
       }
@@ -1291,8 +1291,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/moving-valve-tray-without-cage/main.webp",
-    "heroImage": "/api/media/products/moving-valve-tray-without-cage/main.webp",
+    "cardImage": "/api/projects/gallery/media/74250830-4554-436e-94c6-57575f900c70/preview",
+    "heroImage": "/api/projects/gallery/media/74250830-4554-436e-94c6-57575f900c70/preview",
     "cardImageId": "wp-media-27389",
     "heroImageId": "wp-media-27389",
     "carouselImageIds": [
@@ -1301,7 +1301,7 @@
     "images": [
       {
         "id": "wp-media-27389",
-        "src": "/api/media/products/moving-valve-tray-without-cage/main.webp",
+        "src": "/api/projects/gallery/media/74250830-4554-436e-94c6-57575f900c70/preview",
         "alt": "moving valve tray without cage component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/162-large.webp"
       }
@@ -1395,8 +1395,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/moving-valve-tray-with-cage/main.webp",
-    "heroImage": "/api/media/products/moving-valve-tray-with-cage/main.webp",
+    "cardImage": "/api/projects/gallery/media/91413eea-8094-4a73-9e6b-b17f2d8636cf/preview",
+    "heroImage": "/api/projects/gallery/media/91413eea-8094-4a73-9e6b-b17f2d8636cf/preview",
     "cardImageId": "wp-media-27399",
     "heroImageId": "wp-media-27399",
     "carouselImageIds": [
@@ -1405,7 +1405,7 @@
     "images": [
       {
         "id": "wp-media-27399",
-        "src": "/api/media/products/moving-valve-tray-with-cage/main.webp",
+        "src": "/api/projects/gallery/media/91413eea-8094-4a73-9e6b-b17f2d8636cf/preview",
         "alt": "moving valve tray with cage component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/photo_2025-11-15_11-12-39-removebg-preview-large.webp"
       }
@@ -1569,8 +1569,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/fixed-valve-tray/main.webp",
-    "heroImage": "/api/media/products/fixed-valve-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/d7abaee9-97b8-4b2e-ad1b-23825af1f5b9/preview",
+    "heroImage": "/api/projects/gallery/media/d7abaee9-97b8-4b2e-ad1b-23825af1f5b9/preview",
     "cardImageId": "wp-media-27487",
     "heroImageId": "wp-media-27487",
     "carouselImageIds": [
@@ -1579,7 +1579,7 @@
     "images": [
       {
         "id": "wp-media-27487",
-        "src": "/api/media/products/fixed-valve-tray/main.webp",
+        "src": "/api/projects/gallery/media/d7abaee9-97b8-4b2e-ad1b-23825af1f5b9/preview",
         "alt": "fixed valve tray component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cfv-02-large.webp"
       }
@@ -1671,8 +1671,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/cartridge-tray/main.webp",
-    "heroImage": "/api/media/products/cartridge-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/ccdeb444-eead-4dcc-a714-e40fa5b8fc20/preview",
+    "heroImage": "/api/projects/gallery/media/ccdeb444-eead-4dcc-a714-e40fa5b8fc20/preview",
     "cardImageId": "wp-media-27498",
     "heroImageId": "wp-media-27498",
     "carouselImageIds": [
@@ -1681,7 +1681,7 @@
     "images": [
       {
         "id": "wp-media-27498",
-        "src": "/api/media/products/cartridge-tray/main.webp",
+        "src": "/api/projects/gallery/media/ccdeb444-eead-4dcc-a714-e40fa5b8fc20/preview",
         "alt": "cartridge tray component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/ct_01-large.webp"
       }
@@ -1851,8 +1851,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bubble-cap-tray/main.webp",
-    "heroImage": "/api/media/products/bubble-cap-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/d9f5c172-d321-498e-84a9-370c003e9b42/preview",
+    "heroImage": "/api/projects/gallery/media/d9f5c172-d321-498e-84a9-370c003e9b42/preview",
     "cardImageId": "wp-media-27430",
     "heroImageId": "wp-media-27430",
     "carouselImageIds": [
@@ -1861,7 +1861,7 @@
     "images": [
       {
         "id": "wp-media-27430",
-        "src": "/api/media/products/bubble-cap-tray/main.webp",
+        "src": "/api/projects/gallery/media/d9f5c172-d321-498e-84a9-370c003e9b42/preview",
         "alt": "bubble cap tray component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/149-large.webp"
       }
@@ -1948,8 +1948,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/hi-fi-tray/main.webp",
-    "heroImage": "/api/media/products/hi-fi-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/fb3e2c45-c1f5-49bd-b325-832958cc063e/preview",
+    "heroImage": "/api/projects/gallery/media/fb3e2c45-c1f5-49bd-b325-832958cc063e/preview",
     "cardImageId": "wp-media-27492",
     "heroImageId": "wp-media-27492",
     "carouselImageIds": [
@@ -1958,7 +1958,7 @@
     "images": [
       {
         "id": "wp-media-27492",
-        "src": "/api/media/products/hi-fi-tray/main.webp",
+        "src": "/api/projects/gallery/media/fb3e2c45-c1f5-49bd-b325-832958cc063e/preview",
         "alt": "hi-fi tray component for tray tower tray with downcomer (cross flow) tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/hifi-tray-0001-large.webp"
       }
@@ -2065,8 +2065,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/reflux-nozzle-distributor/main.webp",
-    "heroImage": "/api/media/products/reflux-nozzle-distributor/main.webp",
+    "cardImage": "/api/projects/gallery/media/cddf1dfd-f537-411a-aaeb-1c5f6f1869df/preview",
+    "heroImage": "/api/projects/gallery/media/cddf1dfd-f537-411a-aaeb-1c5f6f1869df/preview",
     "cardImageId": "wp-media-27704",
     "heroImageId": "wp-media-27704",
     "carouselImageIds": [
@@ -2075,7 +2075,7 @@
     "images": [
       {
         "id": "wp-media-27704",
-        "src": "/api/media/products/reflux-nozzle-distributor/main.webp",
+        "src": "/api/projects/gallery/media/cddf1dfd-f537-411a-aaeb-1c5f6f1869df/preview",
         "alt": "reflux nozzle distributor component for tray tower liquid distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/reflux-nozzle-2-large.webp"
       }
@@ -2171,8 +2171,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/total-rectangular-chimney/main.webp",
-    "heroImage": "/api/media/products/total-rectangular-chimney/main.webp",
+    "cardImage": "/api/projects/gallery/media/1f979def-8120-4836-a993-8e7eff0bddda/preview",
+    "heroImage": "/api/projects/gallery/media/1f979def-8120-4836-a993-8e7eff0bddda/preview",
     "cardImageId": "wp-media-27471",
     "heroImageId": "wp-media-27471",
     "carouselImageIds": [
@@ -2181,7 +2181,7 @@
     "images": [
       {
         "id": "wp-media-27471",
-        "src": "/api/media/products/total-rectangular-chimney/main.webp",
+        "src": "/api/projects/gallery/media/1f979def-8120-4836-a993-8e7eff0bddda/preview",
         "alt": "chimney type component for pack tower liquid distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/23-large.webp"
       }
@@ -2276,8 +2276,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/total-circular-chimney/main.webp",
-    "heroImage": "/api/media/products/total-circular-chimney/main.webp",
+    "cardImage": "/api/projects/gallery/media/7779f318-e620-4445-8e88-0ddf6b20464c/preview",
+    "heroImage": "/api/projects/gallery/media/7779f318-e620-4445-8e88-0ddf6b20464c/preview",
     "cardImageId": "wp-media-27519",
     "heroImageId": "wp-media-27519",
     "carouselImageIds": [
@@ -2286,7 +2286,7 @@
     "images": [
       {
         "id": "wp-media-27519",
-        "src": "/api/media/products/total-circular-chimney/main.webp",
+        "src": "/api/projects/gallery/media/7779f318-e620-4445-8e88-0ddf6b20464c/preview",
         "alt": "chimney tray component for pack tower gas distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/10-large.webp"
       }
@@ -2377,8 +2377,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/partial-rectangular-chimney/main.webp",
-    "heroImage": "/api/media/products/partial-rectangular-chimney/main.webp",
+    "cardImage": "/api/projects/gallery/media/d5e7151d-3539-420d-9f1e-bd20bd8f4762/preview",
+    "heroImage": "/api/projects/gallery/media/d5e7151d-3539-420d-9f1e-bd20bd8f4762/preview",
     "cardImageId": "wp-media-27569",
     "heroImageId": "wp-media-27569",
     "carouselImageIds": [
@@ -2387,7 +2387,7 @@
     "images": [
       {
         "id": "wp-media-27569",
-        "src": "/api/media/products/partial-rectangular-chimney/main.webp",
+        "src": "/api/projects/gallery/media/d5e7151d-3539-420d-9f1e-bd20bd8f4762/preview",
         "alt": "partial-rectangular chimney component for tray tower liquid collector tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/partial-draw-off-chimeny-tray-05-large.webp"
       }
@@ -2474,8 +2474,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/partial-circular-chimney/main.webp",
-    "heroImage": "/api/media/products/partial-circular-chimney/main.webp",
+    "cardImage": "/api/projects/gallery/media/1dc1de6b-054d-4e69-93d4-4d539ee85a96/preview",
+    "heroImage": "/api/projects/gallery/media/1dc1de6b-054d-4e69-93d4-4d539ee85a96/preview",
     "cardImageId": "wp-media-27569",
     "heroImageId": "wp-media-27569",
     "carouselImageIds": [
@@ -2484,7 +2484,7 @@
     "images": [
       {
         "id": "wp-media-27569",
-        "src": "/api/media/products/partial-circular-chimney/main.webp",
+        "src": "/api/projects/gallery/media/1dc1de6b-054d-4e69-93d4-4d539ee85a96/preview",
         "alt": "partial-rectangular chimney component for tray tower liquid collector tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/partial-draw-off-chimeny-tray-05-large.webp"
       }
@@ -2595,8 +2595,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-support/main.webp",
-    "heroImage": "/api/media/products/bed-support/main.webp",
+    "cardImage": "/api/projects/gallery/media/08e1c610-07e5-48d6-8327-42a18e7daf0c/preview",
+    "heroImage": "/api/projects/gallery/media/08e1c610-07e5-48d6-8327-42a18e7daf0c/preview",
     "cardImageId": "wp-media-27542",
     "heroImageId": "wp-media-27542",
     "carouselImageIds": [
@@ -2605,7 +2605,7 @@
     "images": [
       {
         "id": "wp-media-27542",
-        "src": "/api/media/products/bed-support/main.webp",
+        "src": "/api/projects/gallery/media/08e1c610-07e5-48d6-8327-42a18e7daf0c/preview",
         "alt": "bed support component for pack tower structured packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/support-large.webp"
       }
@@ -2703,8 +2703,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-limiter/main.webp",
-    "heroImage": "/api/media/products/bed-limiter/main.webp",
+    "cardImage": "/api/projects/gallery/media/eca31a5a-66c7-42db-87d4-dcff6a1c1db9/preview",
+    "heroImage": "/api/projects/gallery/media/eca31a5a-66c7-42db-87d4-dcff6a1c1db9/preview",
     "cardImageId": "wp-media-27450",
     "heroImageId": "wp-media-27450",
     "carouselImageIds": [
@@ -2713,7 +2713,7 @@
     "images": [
       {
         "id": "wp-media-27450",
-        "src": "/api/media/products/bed-limiter/main.webp",
+        "src": "/api/projects/gallery/media/eca31a5a-66c7-42db-87d4-dcff6a1c1db9/preview",
         "alt": "bed limiter component for pack tower structured packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/sps_08-large.webp"
       }
@@ -2816,8 +2816,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/metal-wire/main.webp",
-    "heroImage": "/api/media/products/metal-wire/main.webp",
+    "cardImage": "/api/projects/gallery/media/da059d2b-2fe0-4bbc-8266-6d6af52c8e87/preview",
+    "heroImage": "/api/projects/gallery/media/da059d2b-2fe0-4bbc-8266-6d6af52c8e87/preview",
     "cardImageId": "wp-media-27699",
     "heroImageId": "wp-media-27699",
     "carouselImageIds": [
@@ -2826,7 +2826,7 @@
     "images": [
       {
         "id": "wp-media-27699",
-        "src": "/api/media/products/metal-wire/main.webp",
+        "src": "/api/projects/gallery/media/da059d2b-2fe0-4bbc-8266-6d6af52c8e87/preview",
         "alt": "metal wire component for pack tower structured packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/wire-gauze-packing-05-large.webp"
       }
@@ -2945,8 +2945,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/metal-sheet-plus/main.webp",
-    "heroImage": "/api/media/products/metal-sheet-plus/main.webp",
+    "cardImage": "/api/projects/gallery/media/3155c12a-7524-4747-b4d8-953dc3eb7067/preview",
+    "heroImage": "/api/projects/gallery/media/3155c12a-7524-4747-b4d8-953dc3eb7067/preview",
     "cardImageId": "wp-media-27579",
     "heroImageId": "wp-media-27579",
     "carouselImageIds": [
@@ -2955,7 +2955,7 @@
     "images": [
       {
         "id": "wp-media-27579",
-        "src": "/api/media/products/metal-sheet-plus/main.webp",
+        "src": "/api/projects/gallery/media/3155c12a-7524-4747-b4d8-953dc3eb7067/preview",
         "alt": "metal sheet plus component for pack tower structured packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dsc_1062-large.webp"
       }
@@ -3104,8 +3104,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/metal-sheet/main.webp",
-    "heroImage": "/api/media/products/metal-sheet/main.webp",
+    "cardImage": "/api/projects/gallery/media/febf4b25-3d18-4175-bb1e-52cacd7f6a3d/preview",
+    "heroImage": "/api/projects/gallery/media/febf4b25-3d18-4175-bb1e-52cacd7f6a3d/preview",
     "cardImageId": "wp-media-27655",
     "heroImageId": "wp-media-27655",
     "carouselImageIds": [
@@ -3114,7 +3114,7 @@
     "images": [
       {
         "id": "wp-media-27655",
-        "src": "/api/media/products/metal-sheet/main.webp",
+        "src": "/api/projects/gallery/media/febf4b25-3d18-4175-bb1e-52cacd7f6a3d/preview",
         "alt": "metal sheet component for pack tower structured packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/1111-large.webp"
       }
@@ -3230,8 +3230,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/metal-grid/main.webp",
-    "heroImage": "/api/media/products/metal-grid/main.webp",
+    "cardImage": "/api/projects/gallery/media/67373e63-4f11-460a-90da-a9f0d18ec58e/preview",
+    "heroImage": "/api/projects/gallery/media/67373e63-4f11-460a-90da-a9f0d18ec58e/preview",
     "cardImageId": "wp-media-27706",
     "heroImageId": "wp-media-27706",
     "carouselImageIds": [
@@ -3240,7 +3240,7 @@
     "images": [
       {
         "id": "wp-media-27706",
-        "src": "/api/media/products/metal-grid/main.webp",
+        "src": "/api/projects/gallery/media/67373e63-4f11-460a-90da-a9f0d18ec58e/preview",
         "alt": "metal grid component for pack tower structured packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/img_8218-large.webp"
       }
@@ -3333,8 +3333,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/hold-down-grid-packing/main.webp",
-    "heroImage": "/api/media/products/hold-down-grid-packing/main.webp",
+    "cardImage": "/api/projects/gallery/media/a9326c1f-caad-4b7d-9432-071ce8120eba/preview",
+    "heroImage": "/api/projects/gallery/media/a9326c1f-caad-4b7d-9432-071ce8120eba/preview",
     "cardImageId": "wp-media-27494",
     "heroImageId": "wp-media-27494",
     "carouselImageIds": [
@@ -3343,7 +3343,7 @@
     "images": [
       {
         "id": "wp-media-27494",
-        "src": "/api/media/products/hold-down-grid-packing/main.webp",
+        "src": "/api/projects/gallery/media/a9326c1f-caad-4b7d-9432-071ce8120eba/preview",
         "alt": "hold down grid component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/holddown-grid-1-large.webp"
       }
@@ -3456,8 +3456,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-support-type-c/main.webp",
-    "heroImage": "/api/media/products/bed-support-type-c/main.webp",
+    "cardImage": "/api/projects/gallery/media/ba233f9d-95a9-4f89-8792-dcd59e2122ec/preview",
+    "heroImage": "/api/projects/gallery/media/ba233f9d-95a9-4f89-8792-dcd59e2122ec/preview",
     "cardImageId": "wp-media-27636",
     "heroImageId": "wp-media-27636",
     "carouselImageIds": [
@@ -3466,7 +3466,7 @@
     "images": [
       {
         "id": "wp-media-27636",
-        "src": "/api/media/products/bed-support-type-c/main.webp",
+        "src": "/api/projects/gallery/media/ba233f9d-95a9-4f89-8792-dcd59e2122ec/preview",
         "alt": "bed support (type c) component for pack tower random packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/rps-01-large.webp"
       }
@@ -3580,8 +3580,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-support-type-b/main.webp",
-    "heroImage": "/api/media/products/bed-support-type-b/main.webp",
+    "cardImage": "/api/projects/gallery/media/187d5df3-4f46-4d2f-a7c9-2789c65d79e6/preview",
+    "heroImage": "/api/projects/gallery/media/187d5df3-4f46-4d2f-a7c9-2789c65d79e6/preview",
     "cardImageId": "wp-media-27664",
     "heroImageId": "wp-media-27664",
     "carouselImageIds": [
@@ -3590,7 +3590,7 @@
     "images": [
       {
         "id": "wp-media-27664",
-        "src": "/api/media/products/bed-support-type-b/main.webp",
+        "src": "/api/projects/gallery/media/187d5df3-4f46-4d2f-a7c9-2789c65d79e6/preview",
         "alt": "bed support (type b) component for pack tower random packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/random-packing-support-large.webp"
       }
@@ -3704,8 +3704,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-support-type-a/main.webp",
-    "heroImage": "/api/media/products/bed-support-type-a/main.webp",
+    "cardImage": "/api/projects/gallery/media/bb63d66f-61d2-44fd-8081-66ac79a072fe/preview",
+    "heroImage": "/api/projects/gallery/media/bb63d66f-61d2-44fd-8081-66ac79a072fe/preview",
     "cardImageId": "wp-media-27592",
     "heroImageId": "wp-media-27592",
     "carouselImageIds": [
@@ -3714,7 +3714,7 @@
     "images": [
       {
         "id": "wp-media-27592",
-        "src": "/api/media/products/bed-support-type-a/main.webp",
+        "src": "/api/projects/gallery/media/bb63d66f-61d2-44fd-8081-66ac79a072fe/preview",
         "alt": "bed support (type a) component for pack tower random packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/image-wweqwem-large.webp"
       }
@@ -3808,8 +3808,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-limiter-with-woven-mesh/main.webp",
-    "heroImage": "/api/media/products/bed-limiter-with-woven-mesh/main.webp",
+    "cardImage": "/api/projects/gallery/media/19e1105c-fb67-4c52-aa5b-cf8c62e3b5c5/preview",
+    "heroImage": "/api/projects/gallery/media/19e1105c-fb67-4c52-aa5b-cf8c62e3b5c5/preview",
     "cardImageId": "wp-media-27578",
     "heroImageId": "wp-media-27578",
     "carouselImageIds": [
@@ -3818,7 +3818,7 @@
     "images": [
       {
         "id": "wp-media-27578",
-        "src": "/api/media/products/bed-limiter-with-woven-mesh/main.webp",
+        "src": "/api/projects/gallery/media/19e1105c-fb67-4c52-aa5b-cf8c62e3b5c5/preview",
         "alt": "bed limiter with woven mesh component for pack tower random packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/bl_01-large.webp"
       }
@@ -3913,8 +3913,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/bed-limiter-with-expanded-metal/main.webp",
-    "heroImage": "/api/media/products/bed-limiter-with-expanded-metal/main.webp",
+    "cardImage": "/api/projects/gallery/media/9fb4e6db-5dde-4948-911d-209a39aba2a4/preview",
+    "heroImage": "/api/projects/gallery/media/9fb4e6db-5dde-4948-911d-209a39aba2a4/preview",
     "cardImageId": "wp-media-27578",
     "heroImageId": "wp-media-27578",
     "carouselImageIds": [
@@ -3923,7 +3923,7 @@
     "images": [
       {
         "id": "wp-media-27578",
-        "src": "/api/media/products/bed-limiter-with-expanded-metal/main.webp",
+        "src": "/api/projects/gallery/media/9fb4e6db-5dde-4948-911d-209a39aba2a4/preview",
         "alt": "bed limiter with woven mesh component for pack tower random packing holder tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/bl_01-large.webp"
       }
@@ -3998,8 +3998,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/tp-super-torus-saddle/main.webp",
-    "heroImage": "/api/media/products/tp-super-torus-saddle/main.webp",
+    "cardImage": "/api/projects/gallery/media/15166f66-2218-4e29-9f6e-e15c1b222f6f/preview",
+    "heroImage": "/api/projects/gallery/media/15166f66-2218-4e29-9f6e-e15c1b222f6f/preview",
     "cardImageId": "wp-media-27635",
     "heroImageId": "wp-media-27635",
     "carouselImageIds": [
@@ -4008,7 +4008,7 @@
     "images": [
       {
         "id": "wp-media-27635",
-        "src": "/api/media/products/tp-super-torus-saddle/main.webp",
+        "src": "/api/projects/gallery/media/15166f66-2218-4e29-9f6e-e15c1b222f6f/preview",
         "alt": "tp (super torus saddle) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/super-torus-saddle-plastic-02-large.webp"
       }
@@ -4120,8 +4120,8 @@
       "Chemical & Petrochemical",
       "Steel Production"
     ],
-    "cardImage": "/api/media/products/sp-super-intalox-saddle/main.webp",
-    "heroImage": "/api/media/products/sp-super-intalox-saddle/main.webp",
+    "cardImage": "/api/projects/gallery/media/8c4f20ed-122c-4746-88c7-5779a0edcdb0/preview",
+    "heroImage": "/api/projects/gallery/media/8c4f20ed-122c-4746-88c7-5779a0edcdb0/preview",
     "cardImageId": "wp-media-27507",
     "heroImageId": "wp-media-27507",
     "carouselImageIds": [
@@ -4130,7 +4130,7 @@
     "images": [
       {
         "id": "wp-media-27507",
-        "src": "/api/media/products/sp-super-intalox-saddle/main.webp",
+        "src": "/api/projects/gallery/media/8c4f20ed-122c-4746-88c7-5779a0edcdb0/preview",
         "alt": "sp (super intalox saddle) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/intalox-saddle-plastic-02-large.webp"
       }
@@ -4269,8 +4269,8 @@
       "Chemical & Petrochemical",
       "Steel Production"
     ],
-    "cardImage": "/api/media/products/pp-pall-ring/main.webp",
-    "heroImage": "/api/media/products/pp-pall-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/7a26881d-de61-4280-9cb1-ae7e5fadd695/preview",
+    "heroImage": "/api/projects/gallery/media/7a26881d-de61-4280-9cb1-ae7e5fadd695/preview",
     "cardImageId": "wp-media-27575",
     "heroImageId": "wp-media-27575",
     "carouselImageIds": [
@@ -4279,7 +4279,7 @@
     "images": [
       {
         "id": "wp-media-27575",
-        "src": "/api/media/products/pp-pall-ring/main.webp",
+        "src": "/api/projects/gallery/media/7a26881d-de61-4280-9cb1-ae7e5fadd695/preview",
         "alt": "pp (pall ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/pall-ring-plastic-02-large.webp"
       }
@@ -4401,8 +4401,8 @@
       "Chemical & Petrochemical",
       "Steel Production"
     ],
-    "cardImage": "/api/media/products/hp-heilex-type/main.webp",
-    "heroImage": "/api/media/products/hp-heilex-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/3cc6d670-0ffa-4018-aedc-d33976a04974/preview",
+    "heroImage": "/api/projects/gallery/media/3cc6d670-0ffa-4018-aedc-d33976a04974/preview",
     "cardImageId": "wp-media-27540",
     "heroImageId": "wp-media-27540",
     "carouselImageIds": [
@@ -4411,7 +4411,7 @@
     "images": [
       {
         "id": "wp-media-27540",
-        "src": "/api/media/products/hp-heilex-type/main.webp",
+        "src": "/api/projects/gallery/media/3cc6d670-0ffa-4018-aedc-d33976a04974/preview",
         "alt": "hp (heilex type) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/img_7803-large.webp"
       }
@@ -4514,8 +4514,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/um-ultra-intalox/main.webp",
-    "heroImage": "/api/media/products/um-ultra-intalox/main.webp",
+    "cardImage": "/api/projects/gallery/media/5f212eb3-9186-421e-a8a7-bebdd97130f1/preview",
+    "heroImage": "/api/projects/gallery/media/5f212eb3-9186-421e-a8a7-bebdd97130f1/preview",
     "cardImageId": "wp-media-27427",
     "heroImageId": "wp-media-27427",
     "carouselImageIds": [
@@ -4524,7 +4524,7 @@
     "images": [
       {
         "id": "wp-media-27427",
-        "src": "/api/media/products/um-ultra-intalox/main.webp",
+        "src": "/api/projects/gallery/media/5f212eb3-9186-421e-a8a7-bebdd97130f1/preview",
         "alt": "um (ultra intalox) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/1443009042-046141_2-large.webp"
       }
@@ -4689,8 +4689,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/sm-super-raschig-ring/main.webp",
-    "heroImage": "/api/media/products/sm-super-raschig-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/6f3a3ace-02e7-4141-b3c9-ccf7ca9e4a63/preview",
+    "heroImage": "/api/projects/gallery/media/6f3a3ace-02e7-4141-b3c9-ccf7ca9e4a63/preview",
     "cardImageId": "wp-media-27555",
     "heroImageId": "wp-media-27555",
     "carouselImageIds": [
@@ -4699,7 +4699,7 @@
     "images": [
       {
         "id": "wp-media-27555",
-        "src": "/api/media/products/sm-super-raschig-ring/main.webp",
+        "src": "/api/projects/gallery/media/6f3a3ace-02e7-4141-b3c9-ccf7ca9e4a63/preview",
         "alt": "sm (super raschig ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/srr_01-large.webp"
       }
@@ -4891,8 +4891,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/rm-raschig-ring/main.webp",
-    "heroImage": "/api/media/products/rm-raschig-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/db34871e-36ef-4d7c-918a-aa32005f7f3a/preview",
+    "heroImage": "/api/projects/gallery/media/db34871e-36ef-4d7c-918a-aa32005f7f3a/preview",
     "cardImageId": "wp-media-27388",
     "heroImageId": "wp-media-27388",
     "carouselImageIds": [
@@ -4901,7 +4901,7 @@
     "images": [
       {
         "id": "wp-media-27388",
-        "src": "/api/media/products/rm-raschig-ring/main.webp",
+        "src": "/api/projects/gallery/media/db34871e-36ef-4d7c-918a-aa32005f7f3a/preview",
         "alt": "rm (raschig ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/img_7899-large.webp"
       }
@@ -5057,8 +5057,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/pm-pall-ring/main.webp",
-    "heroImage": "/api/media/products/pm-pall-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/5564fb5f-8985-424e-940d-160eb452c813/preview",
+    "heroImage": "/api/projects/gallery/media/5564fb5f-8985-424e-940d-160eb452c813/preview",
     "cardImageId": "wp-media-27602",
     "heroImageId": "wp-media-27602",
     "carouselImageIds": [
@@ -5067,7 +5067,7 @@
     "images": [
       {
         "id": "wp-media-27602",
-        "src": "/api/media/products/pm-pall-ring/main.webp",
+        "src": "/api/projects/gallery/media/5564fb5f-8985-424e-940d-160eb452c813/preview",
         "alt": "pm (pall ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/pall-ring-metal-05-large.webp"
       }
@@ -5210,8 +5210,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/im-intalox/main.webp",
-    "heroImage": "/api/media/products/im-intalox/main.webp",
+    "cardImage": "/api/projects/gallery/media/c7671dcd-ad58-4ff6-a2c5-c43aedb8ada2/preview",
+    "heroImage": "/api/projects/gallery/media/c7671dcd-ad58-4ff6-a2c5-c43aedb8ada2/preview",
     "cardImageId": "wp-media-27712",
     "heroImageId": "wp-media-27712",
     "carouselImageIds": [
@@ -5220,7 +5220,7 @@
     "images": [
       {
         "id": "wp-media-27712",
-        "src": "/api/media/products/im-intalox/main.webp",
+        "src": "/api/projects/gallery/media/c7671dcd-ad58-4ff6-a2c5-c43aedb8ada2/preview",
         "alt": "im (intalox) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/imtp-large.webp"
       }
@@ -5370,8 +5370,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/cm-cascade-ring/main.webp",
-    "heroImage": "/api/media/products/cm-cascade-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/692d8034-f423-4ad7-9937-d01cd974e265/preview",
+    "heroImage": "/api/projects/gallery/media/692d8034-f423-4ad7-9937-d01cd974e265/preview",
     "cardImageId": "wp-media-27662",
     "heroImageId": "wp-media-27662",
     "carouselImageIds": [
@@ -5380,7 +5380,7 @@
     "images": [
       {
         "id": "wp-media-27662",
-        "src": "/api/media/products/cm-cascade-ring/main.webp",
+        "src": "/api/projects/gallery/media/692d8034-f423-4ad7-9937-d01cd974e265/preview",
         "alt": "cm (cascade ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cmr-1-large.webp"
       }
@@ -5505,8 +5505,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/rc-rashig-ring/main.webp",
-    "heroImage": "/api/media/products/rc-rashig-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/4c58c1d1-a990-467c-ac0f-9950150b455f/preview",
+    "heroImage": "/api/projects/gallery/media/4c58c1d1-a990-467c-ac0f-9950150b455f/preview",
     "cardImageId": "wp-media-27553",
     "heroImageId": "wp-media-27553",
     "carouselImageIds": [
@@ -5515,7 +5515,7 @@
     "images": [
       {
         "id": "wp-media-27553",
-        "src": "/api/media/products/rc-rashig-ring/main.webp",
+        "src": "/api/projects/gallery/media/4c58c1d1-a990-467c-ac0f-9950150b455f/preview",
         "alt": "rc (rashig ring) component for pack tower random packing tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/raschig-ring-carbon-01-large.webp"
       }
@@ -5608,8 +5608,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/flash-gallery/main.webp",
-    "heroImage": "/api/media/products/flash-gallery/main.webp",
+    "cardImage": "/api/projects/gallery/media/8dc7c61f-f4e7-4299-9def-3707e2c6d6cd/preview",
+    "heroImage": "/api/projects/gallery/media/8dc7c61f-f4e7-4299-9def-3707e2c6d6cd/preview",
     "cardImageId": "wp-media-27518",
     "heroImageId": "wp-media-27518",
     "carouselImageIds": [
@@ -5618,7 +5618,7 @@
     "images": [
       {
         "id": "wp-media-27518",
-        "src": "/api/media/products/flash-gallery/main.webp",
+        "src": "/api/projects/gallery/media/8dc7c61f-f4e7-4299-9def-3707e2c6d6cd/preview",
         "alt": "flash gallery component for pack tower mixed phase distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/flash-gallery-4-large.webp"
       }
@@ -5713,8 +5713,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/flash-feed-pipe/main.webp",
-    "heroImage": "/api/media/products/flash-feed-pipe/main.webp",
+    "cardImage": "/api/projects/gallery/media/80a3df0a-6698-469d-8401-f5fba6c45777/preview",
+    "heroImage": "/api/projects/gallery/media/80a3df0a-6698-469d-8401-f5fba6c45777/preview",
     "cardImageId": "wp-media-27560",
     "heroImageId": "wp-media-27560",
     "carouselImageIds": [
@@ -5723,7 +5723,7 @@
     "images": [
       {
         "id": "wp-media-27560",
-        "src": "/api/media/products/flash-feed-pipe/main.webp",
+        "src": "/api/projects/gallery/media/80a3df0a-6698-469d-8401-f5fba6c45777/preview",
         "alt": "flash feed pipe component for pack tower mixed phase distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/flash-pipe-02-large.webp"
       }
@@ -5798,8 +5798,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/flash-chamber/main.webp",
-    "heroImage": "/api/media/products/flash-chamber/main.webp",
+    "cardImage": "/api/projects/gallery/media/7ad8ffc2-a3b6-4129-8877-54e4b9d7113a/preview",
+    "heroImage": "/api/projects/gallery/media/7ad8ffc2-a3b6-4129-8877-54e4b9d7113a/preview",
     "cardImageId": "wp-media-27554",
     "heroImageId": "wp-media-27554",
     "carouselImageIds": [
@@ -5808,7 +5808,7 @@
     "images": [
       {
         "id": "wp-media-27554",
-        "src": "/api/media/products/flash-chamber/main.webp",
+        "src": "/api/projects/gallery/media/7ad8ffc2-a3b6-4129-8877-54e4b9d7113a/preview",
         "alt": "flash chamber component for pack tower mixed phase distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/flash-chamber-01-large.webp"
       }
@@ -5891,8 +5891,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/spray-nozzle/main.webp",
-    "heroImage": "/api/media/products/spray-nozzle/main.webp",
+    "cardImage": "/api/projects/gallery/media/eea01b95-1550-4bb8-b448-28d8312d4787/preview",
+    "heroImage": "/api/projects/gallery/media/eea01b95-1550-4bb8-b448-28d8312d4787/preview",
     "cardImageId": "wp-media-27453",
     "heroImageId": "wp-media-27453",
     "carouselImageIds": [
@@ -5901,7 +5901,7 @@
     "images": [
       {
         "id": "wp-media-27453",
-        "src": "/api/media/products/spray-nozzle/main.webp",
+        "src": "/api/projects/gallery/media/eea01b95-1550-4bb8-b448-28d8312d4787/preview",
         "alt": "spray nozzle component for pack tower liquid distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/spraytech.bd35.130.m2l.zg-06-large.webp"
       }
@@ -5990,8 +5990,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/ladder-pipe-distributor/main.webp",
-    "heroImage": "/api/media/products/ladder-pipe-distributor/main.webp",
+    "cardImage": "/api/projects/gallery/media/d5988cbf-47d1-4679-9aa9-8ebdd9b5e0b9/preview",
+    "heroImage": "/api/projects/gallery/media/d5988cbf-47d1-4679-9aa9-8ebdd9b5e0b9/preview",
     "cardImageId": "wp-media-27406",
     "heroImageId": "wp-media-27406",
     "carouselImageIds": [
@@ -6000,7 +6000,7 @@
     "images": [
       {
         "id": "wp-media-27406",
-        "src": "/api/media/products/ladder-pipe-distributor/main.webp",
+        "src": "/api/projects/gallery/media/d5988cbf-47d1-4679-9aa9-8ebdd9b5e0b9/preview",
         "alt": "ladder pipe distributor component for pack tower liquid distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/distirbutor-collector-pipe-large.webp"
       }
@@ -6097,8 +6097,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/drip-angle-through-distributor/main.webp",
-    "heroImage": "/api/media/products/drip-angle-through-distributor/main.webp",
+    "cardImage": "/api/projects/gallery/media/c9475ef5-680b-4cfe-8386-5083c93a91a8/preview",
+    "heroImage": "/api/projects/gallery/media/c9475ef5-680b-4cfe-8386-5083c93a91a8/preview",
     "cardImageId": "wp-media-27431",
     "heroImageId": "wp-media-27431",
     "carouselImageIds": [
@@ -6107,7 +6107,7 @@
     "images": [
       {
         "id": "wp-media-27431",
-        "src": "/api/media/products/drip-angle-through-distributor/main.webp",
+        "src": "/api/projects/gallery/media/c9475ef5-680b-4cfe-8386-5083c93a91a8/preview",
         "alt": "drip angle through distributor component for pack tower liquid distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/2132113-large.webp"
       }
@@ -6198,8 +6198,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/chimney-type/main.webp",
-    "heroImage": "/api/media/products/chimney-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/59af764c-7aeb-4a61-8d78-6ad4361bcab3/preview",
+    "heroImage": "/api/projects/gallery/media/59af764c-7aeb-4a61-8d78-6ad4361bcab3/preview",
     "cardImageId": "wp-media-27519",
     "heroImageId": "wp-media-27519",
     "carouselImageIds": [
@@ -6208,7 +6208,7 @@
     "images": [
       {
         "id": "wp-media-27519",
-        "src": "/api/media/products/chimney-type/main.webp",
+        "src": "/api/projects/gallery/media/59af764c-7aeb-4a61-8d78-6ad4361bcab3/preview",
         "alt": "chimney tray component for pack tower gas distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/10-large.webp"
       }
@@ -6302,8 +6302,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/lamella-type/main.webp",
-    "heroImage": "/api/media/products/lamella-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/4459e686-9c91-4bd2-9f95-a507d46fc062/preview",
+    "heroImage": "/api/projects/gallery/media/4459e686-9c91-4bd2-9f95-a507d46fc062/preview",
     "cardImageId": "wp-media-27697",
     "heroImageId": "wp-media-27697",
     "carouselImageIds": [
@@ -6312,7 +6312,7 @@
     "images": [
       {
         "id": "wp-media-27697",
-        "src": "/api/media/products/lamella-type/main.webp",
+        "src": "/api/projects/gallery/media/4459e686-9c91-4bd2-9f95-a507d46fc062/preview",
         "alt": "lamella type component for pack tower liquid collector tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/lamellar-vane-type-01-s-large.webp"
       }
@@ -6408,8 +6408,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/tangential-inlet/main.webp",
-    "heroImage": "/api/media/products/tangential-inlet/main.webp",
+    "cardImage": "/api/projects/gallery/media/f975f71f-1ea2-4f8d-93cc-fe5f097e7383/preview",
+    "heroImage": "/api/projects/gallery/media/f975f71f-1ea2-4f8d-93cc-fe5f097e7383/preview",
     "cardImageId": "wp-media-27423",
     "heroImageId": "wp-media-27423",
     "carouselImageIds": [
@@ -6418,7 +6418,7 @@
     "images": [
       {
         "id": "wp-media-27423",
-        "src": "/api/media/products/tangential-inlet/main.webp",
+        "src": "/api/projects/gallery/media/f975f71f-1ea2-4f8d-93cc-fe5f097e7383/preview",
         "alt": "tangential inlet component for pack tower gas distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/tangential-inlet-dist-1-large.webp"
       }
@@ -6514,8 +6514,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/v-baffle/main.webp",
-    "heroImage": "/api/media/products/v-baffle/main.webp",
+    "cardImage": "/api/projects/gallery/media/a7684460-4a0a-419b-b85b-0d9ed5d3d36c/preview",
+    "heroImage": "/api/projects/gallery/media/a7684460-4a0a-419b-b85b-0d9ed5d3d36c/preview",
     "cardImageId": "wp-media-27647",
     "heroImageId": "wp-media-27647",
     "carouselImageIds": [
@@ -6524,7 +6524,7 @@
     "images": [
       {
         "id": "wp-media-27647",
-        "src": "/api/media/products/v-baffle/main.webp",
+        "src": "/api/projects/gallery/media/a7684460-4a0a-419b-b85b-0d9ed5d3d36c/preview",
         "alt": "v-baffle component for pack tower gas distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/v-baffle-01-large.webp"
       }
@@ -6619,8 +6619,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/chimney-tray/main.webp",
-    "heroImage": "/api/media/products/chimney-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/3b7a6fa4-38e8-43b2-ae80-4dca0ca927b1/preview",
+    "heroImage": "/api/projects/gallery/media/3b7a6fa4-38e8-43b2-ae80-4dca0ca927b1/preview",
     "cardImageId": "wp-media-27519",
     "heroImageId": "wp-media-27519",
     "carouselImageIds": [
@@ -6629,7 +6629,7 @@
     "images": [
       {
         "id": "wp-media-27519",
-        "src": "/api/media/products/chimney-tray/main.webp",
+        "src": "/api/projects/gallery/media/3b7a6fa4-38e8-43b2-ae80-4dca0ca927b1/preview",
         "alt": "chimney tray component for pack tower gas distributor tower internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/10-large.webp"
       }
@@ -6704,8 +6704,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/deaerator/main.webp",
-    "heroImage": "/api/media/products/deaerator/main.webp",
+    "cardImage": "/api/projects/gallery/media/f1f4a9dd-0c00-44e0-9a31-6d3278bde2a7/preview",
+    "heroImage": "/api/projects/gallery/media/f1f4a9dd-0c00-44e0-9a31-6d3278bde2a7/preview",
     "cardImageId": "wp-media-27590",
     "heroImageId": "wp-media-27590",
     "carouselImageIds": [
@@ -6714,7 +6714,7 @@
     "images": [
       {
         "id": "wp-media-27590",
-        "src": "/api/media/products/deaerator/main.webp",
+        "src": "/api/projects/gallery/media/f1f4a9dd-0c00-44e0-9a31-6d3278bde2a7/preview",
         "alt": "deaerator component for utility unit gas reduction of feed water special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/rendering_deaerator_ad_back-1024x1024-large.webp"
       }
@@ -6775,8 +6775,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/dust-scrubber/main.webp",
-    "heroImage": "/api/media/products/dust-scrubber/main.webp",
+    "cardImage": "/api/projects/gallery/media/ac110709-e99d-461d-a988-8b684b585e9d/preview",
+    "heroImage": "/api/projects/gallery/media/ac110709-e99d-461d-a988-8b684b585e9d/preview",
     "cardImageId": "wp-media-27572",
     "heroImageId": "wp-media-27572",
     "carouselImageIds": [
@@ -6785,7 +6785,7 @@
     "images": [
       {
         "id": "wp-media-27572",
-        "src": "/api/media/products/dust-scrubber/main.webp",
+        "src": "/api/projects/gallery/media/ac110709-e99d-461d-a988-8b684b585e9d/preview",
         "alt": "dust scrubber component for urea plant scrubber special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dust-scrubber-package-img03-large.webp"
       }
@@ -6846,8 +6846,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/loop-reactor/main.webp",
-    "heroImage": "/api/media/products/loop-reactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/b18f612a-5136-4019-a798-1ddf3a33dcf0/preview",
+    "heroImage": "/api/projects/gallery/media/b18f612a-5136-4019-a798-1ddf3a33dcf0/preview",
     "cardImageId": "wp-media-27463",
     "heroImageId": "wp-media-27463",
     "carouselImageIds": [
@@ -6856,7 +6856,7 @@
     "images": [
       {
         "id": "wp-media-27463",
-        "src": "/api/media/products/loop-reactor/main.webp",
+        "src": "/api/projects/gallery/media/b18f612a-5136-4019-a798-1ddf3a33dcf0/preview",
         "alt": "loop reactor component for polypropylene plant loop reactor special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/loop-reactor-large.webp"
       }
@@ -6917,8 +6917,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/gas-phase-reactor/main.webp",
-    "heroImage": "/api/media/products/gas-phase-reactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/4d8f1361-1a08-4497-93ea-fc876081e98e/preview",
+    "heroImage": "/api/projects/gallery/media/4d8f1361-1a08-4497-93ea-fc876081e98e/preview",
     "cardImageId": "wp-media-27438",
     "heroImageId": "wp-media-27438",
     "carouselImageIds": [
@@ -6927,7 +6927,7 @@
     "images": [
       {
         "id": "wp-media-27438",
-        "src": "/api/media/products/gas-phase-reactor/main.webp",
+        "src": "/api/projects/gallery/media/4d8f1361-1a08-4497-93ea-fc876081e98e/preview",
         "alt": "gas phase reactor component for polypropylene plant gas phase reactor special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/19ff441e-5b38-4d73-b1b0-048fecb12549-large.webp"
       }
@@ -6988,8 +6988,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/cts-burner/main.webp",
-    "heroImage": "/api/media/products/cts-burner/main.webp",
+    "cardImage": "/api/projects/gallery/media/c036895b-d47a-4ff7-9050-45416faffa60/preview",
+    "heroImage": "/api/projects/gallery/media/c036895b-d47a-4ff7-9050-45416faffa60/preview",
     "cardImageId": "wp-media-27690",
     "heroImageId": "wp-media-27690",
     "carouselImageIds": [
@@ -6998,7 +6998,7 @@
     "images": [
       {
         "id": "wp-media-27690",
-        "src": "/api/media/products/cts-burner/main.webp",
+        "src": "/api/projects/gallery/media/c036895b-d47a-4ff7-9050-45416faffa60/preview",
         "alt": "cts burner component for methanol plant reformer special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-4-2026-12_30_00-pm-large.webp"
       }
@@ -7060,8 +7060,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/ammonia-synthesis-converter-basket-cartridge/main.webp",
-    "heroImage": "/api/media/products/ammonia-synthesis-converter-basket-cartridge/main.webp",
+    "cardImage": "/api/projects/gallery/media/22bba647-b7f6-417f-8757-cade692f71c3/preview",
+    "heroImage": "/api/projects/gallery/media/22bba647-b7f6-417f-8757-cade692f71c3/preview",
     "cardImageId": "wp-media-27723",
     "heroImageId": "wp-media-27723",
     "carouselImageIds": [
@@ -7070,7 +7070,7 @@
     "images": [
       {
         "id": "wp-media-27723",
-        "src": "/api/media/products/ammonia-synthesis-converter-basket-cartridge/main.webp",
+        "src": "/api/projects/gallery/media/22bba647-b7f6-417f-8757-cade692f71c3/preview",
         "alt": "ammonia synthesis converter basket cartridge component for ammonia plant ammonia converter special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/ammonia-2-large.webp"
       }
@@ -7157,8 +7157,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/single-pocket-hooked-vane/main.webp",
-    "heroImage": "/api/media/products/single-pocket-hooked-vane/main.webp",
+    "cardImage": "/api/projects/gallery/media/0271cc45-7dbe-4f0f-b771-fde9e123d2e9/preview",
+    "heroImage": "/api/projects/gallery/media/0271cc45-7dbe-4f0f-b771-fde9e123d2e9/preview",
     "cardImageId": "wp-media-27574",
     "heroImageId": "wp-media-27574",
     "carouselImageIds": [
@@ -7167,7 +7167,7 @@
     "images": [
       {
         "id": "wp-media-27574",
-        "src": "/api/media/products/single-pocket-hooked-vane/main.webp",
+        "src": "/api/projects/gallery/media/0271cc45-7dbe-4f0f-b771-fde9e123d2e9/preview",
         "alt": "single pocket (hooked) vane component for mist eliminator vane pack separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/mist-eliminator-vane-pack-single-pockethooked-03-large.webp"
       }
@@ -7275,8 +7275,8 @@
       "Chemical & Petrochemical",
       "Power Generation"
     ],
-    "cardImage": "/api/media/products/plain-vane-pack/main.webp",
-    "heroImage": "/api/media/products/plain-vane-pack/main.webp",
+    "cardImage": "/api/projects/gallery/media/6698ce03-461d-46f3-9cb3-7c9690518c4c/preview",
+    "heroImage": "/api/projects/gallery/media/6698ce03-461d-46f3-9cb3-7c9690518c4c/preview",
     "cardImageId": "wp-media-27611",
     "heroImageId": "wp-media-27611",
     "carouselImageIds": [
@@ -7285,7 +7285,7 @@
     "images": [
       {
         "id": "wp-media-27611",
-        "src": "/api/media/products/plain-vane-pack/main.webp",
+        "src": "/api/projects/gallery/media/6698ce03-461d-46f3-9cb3-7c9690518c4c/preview",
         "alt": "plain vane pack component for mist eliminator vane pack separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/mist-eliminator-vane-pack-plain-pack-01-large.webp"
       }
@@ -7393,8 +7393,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/double-pocket-hooked-vane/main.webp",
-    "heroImage": "/api/media/products/double-pocket-hooked-vane/main.webp",
+    "cardImage": "/api/projects/gallery/media/870e1231-4cad-4981-8444-87c5eac653cf/preview",
+    "heroImage": "/api/projects/gallery/media/870e1231-4cad-4981-8444-87c5eac653cf/preview",
     "cardImageId": "wp-media-27535",
     "heroImageId": "wp-media-27535",
     "carouselImageIds": [
@@ -7403,7 +7403,7 @@
     "images": [
       {
         "id": "wp-media-27535",
-        "src": "/api/media/products/double-pocket-hooked-vane/main.webp",
+        "src": "/api/projects/gallery/media/870e1231-4cad-4981-8444-87c5eac653cf/preview",
         "alt": "double pocket (hooked) vane component for mist eliminator vane pack separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dpv-vane-photo-removebg-preview-1-large.webp"
       }
@@ -7514,8 +7514,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/non-metal-knitted-wire-mesh/main.webp",
-    "heroImage": "/api/media/products/non-metal-knitted-wire-mesh/main.webp",
+    "cardImage": "/api/projects/gallery/media/bf2f6009-ab72-46e8-9872-7719b0d537eb/preview",
+    "heroImage": "/api/projects/gallery/media/bf2f6009-ab72-46e8-9872-7719b0d537eb/preview",
     "cardImageId": "wp-media-27392",
     "heroImageId": "wp-media-27392",
     "carouselImageIds": [
@@ -7524,7 +7524,7 @@
     "images": [
       {
         "id": "wp-media-27392",
-        "src": "/api/media/products/non-metal-knitted-wire-mesh/main.webp",
+        "src": "/api/projects/gallery/media/bf2f6009-ab72-46e8-9872-7719b0d537eb/preview",
         "alt": "non-metal knitted wire mesh component for mist eliminator knitted wire mesh separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dsc_1064-large.webp"
       }
@@ -7633,8 +7633,8 @@
       "Power Generation",
       "Steel Production"
     ],
-    "cardImage": "/api/media/products/metal-knitted-wire-mesh/main.webp",
-    "heroImage": "/api/media/products/metal-knitted-wire-mesh/main.webp",
+    "cardImage": "/api/projects/gallery/media/4b3c6685-a66f-459e-b4bb-a6727751085c/preview",
+    "heroImage": "/api/projects/gallery/media/4b3c6685-a66f-459e-b4bb-a6727751085c/preview",
     "cardImageId": "wp-media-27663",
     "heroImageId": "wp-media-27663",
     "carouselImageIds": [
@@ -7643,7 +7643,7 @@
     "images": [
       {
         "id": "wp-media-27663",
-        "src": "/api/media/products/metal-knitted-wire-mesh/main.webp",
+        "src": "/api/projects/gallery/media/4b3c6685-a66f-459e-b4bb-a6727751085c/preview",
         "alt": "metal knitted wire mesh component for mist eliminator knitted wire mesh separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/28-large.webp"
       }
@@ -7742,8 +7742,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/multi-cyclone/main.webp",
-    "heroImage": "/api/media/products/multi-cyclone/main.webp",
+    "cardImage": "/api/projects/gallery/media/b216e3a9-a1cd-4db1-8ef6-b95227dda689/preview",
+    "heroImage": "/api/projects/gallery/media/b216e3a9-a1cd-4db1-8ef6-b95227dda689/preview",
     "cardImageId": "wp-media-27483",
     "heroImageId": "wp-media-27483",
     "carouselImageIds": [
@@ -7752,7 +7752,7 @@
     "images": [
       {
         "id": "wp-media-27483",
-        "src": "/api/media/products/multi-cyclone/main.webp",
+        "src": "/api/projects/gallery/media/b216e3a9-a1cd-4db1-8ef6-b95227dda689/preview",
         "alt": "multi cyclone component for mist eliminator cyclone separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/multi-cyclone-4-large.webp"
       }
@@ -7853,8 +7853,8 @@
       "Power Generation",
       "Steel Production"
     ],
-    "cardImage": "/api/media/products/axial-cyclone/main.webp",
-    "heroImage": "/api/media/products/axial-cyclone/main.webp",
+    "cardImage": "/api/projects/gallery/media/77ddb96b-3c0f-441c-ae2b-6cb81d755992/preview",
+    "heroImage": "/api/projects/gallery/media/77ddb96b-3c0f-441c-ae2b-6cb81d755992/preview",
     "cardImageId": "wp-media-27526",
     "heroImageId": "wp-media-27526",
     "carouselImageIds": [
@@ -7863,7 +7863,7 @@
     "images": [
       {
         "id": "wp-media-27526",
-        "src": "/api/media/products/axial-cyclone/main.webp",
+        "src": "/api/projects/gallery/media/77ddb96b-3c0f-441c-ae2b-6cb81d755992/preview",
         "alt": "axial cyclone component for mist eliminator cyclone separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/axial-cyclone-1-1-large.webp"
       }
@@ -7966,8 +7966,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/sand-jet/main.webp",
-    "heroImage": "/api/media/products/sand-jet/main.webp",
+    "cardImage": "/api/projects/gallery/media/6f967eba-de2a-4bd9-8b33-ceeb806f8a95/preview",
+    "heroImage": "/api/projects/gallery/media/6f967eba-de2a-4bd9-8b33-ceeb806f8a95/preview",
     "cardImageId": "wp-media-27672",
     "heroImageId": "wp-media-27672",
     "carouselImageIds": [
@@ -7976,7 +7976,7 @@
     "images": [
       {
         "id": "wp-media-27672",
-        "src": "/api/media/products/sand-jet/main.webp",
+        "src": "/api/projects/gallery/media/6f967eba-de2a-4bd9-8b33-ceeb806f8a95/preview",
         "alt": "sand jet component for miscellaneous item washing system separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/sand-jet-02_upscayl_3x_upscayl-standard-4x-large.webp"
       }
@@ -8076,8 +8076,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/wave-breaker/main.webp",
-    "heroImage": "/api/media/products/wave-breaker/main.webp",
+    "cardImage": "/api/projects/gallery/media/ee072f52-39ee-4327-9e2d-3858e66ca6f2/preview",
+    "heroImage": "/api/projects/gallery/media/ee072f52-39ee-4327-9e2d-3858e66ca6f2/preview",
     "cardImageId": "wp-media-27627",
     "heroImageId": "wp-media-27627",
     "carouselImageIds": [
@@ -8086,7 +8086,7 @@
     "images": [
       {
         "id": "wp-media-27627",
-        "src": "/api/media/products/wave-breaker/main.webp",
+        "src": "/api/projects/gallery/media/ee072f52-39ee-4327-9e2d-3858e66ca6f2/preview",
         "alt": "wave breaker component for miscellaneous item breaking system separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/weave-breaker-01-large.webp"
       }
@@ -8185,8 +8185,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/foam-breaker/main.webp",
-    "heroImage": "/api/media/products/foam-breaker/main.webp",
+    "cardImage": "/api/projects/gallery/media/bde88b6f-f7c3-4f74-84c0-9c7e8699ee2d/preview",
+    "heroImage": "/api/projects/gallery/media/bde88b6f-f7c3-4f74-84c0-9c7e8699ee2d/preview",
     "cardImageId": "wp-media-27676",
     "heroImageId": "wp-media-27676",
     "carouselImageIds": [
@@ -8195,7 +8195,7 @@
     "images": [
       {
         "id": "wp-media-27676",
-        "src": "/api/media/products/foam-breaker/main.webp",
+        "src": "/api/projects/gallery/media/bde88b6f-f7c3-4f74-84c0-9c7e8699ee2d/preview",
         "alt": "foam breaker component for miscellaneous item breaking system separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/foam-breaker-01-large.webp"
       }
@@ -8292,8 +8292,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/calming-baffle-single-baffle/main.webp",
-    "heroImage": "/api/media/products/calming-baffle-single-baffle/main.webp",
+    "cardImage": "/api/projects/gallery/media/8312c8b2-9281-4da9-9aae-53875e443384/preview",
+    "heroImage": "/api/projects/gallery/media/8312c8b2-9281-4da9-9aae-53875e443384/preview",
     "cardImageId": "wp-media-27490",
     "heroImageId": "wp-media-27490",
     "carouselImageIds": [
@@ -8302,7 +8302,7 @@
     "images": [
       {
         "id": "wp-media-27490",
-        "src": "/api/media/products/calming-baffle-single-baffle/main.webp",
+        "src": "/api/projects/gallery/media/8312c8b2-9281-4da9-9aae-53875e443384/preview",
         "alt": "calming baffle- double baffle component for miscellaneous item anti turbulence system separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/calming-baffle-01-large.webp"
       }
@@ -8397,8 +8397,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/calming-baffle-double-baffle/main.webp",
-    "heroImage": "/api/media/products/calming-baffle-double-baffle/main.webp",
+    "cardImage": "/api/projects/gallery/media/747824ad-32b6-4f5c-9d09-2a21e32115d5/preview",
+    "heroImage": "/api/projects/gallery/media/747824ad-32b6-4f5c-9d09-2a21e32115d5/preview",
     "cardImageId": "wp-media-27490",
     "heroImageId": "wp-media-27490",
     "carouselImageIds": [
@@ -8407,7 +8407,7 @@
     "images": [
       {
         "id": "wp-media-27490",
-        "src": "/api/media/products/calming-baffle-double-baffle/main.webp",
+        "src": "/api/projects/gallery/media/747824ad-32b6-4f5c-9d09-2a21e32115d5/preview",
         "alt": "calming baffle- double baffle component for miscellaneous item anti turbulence system separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/calming-baffle-01-large.webp"
       }
@@ -8506,8 +8506,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/multi-vane-inlet-schoepentoeter/main.webp",
-    "heroImage": "/api/media/products/multi-vane-inlet-schoepentoeter/main.webp",
+    "cardImage": "/api/projects/gallery/media/8452aa6b-2d52-46f0-bfd8-8e6376cefd20/preview",
+    "heroImage": "/api/projects/gallery/media/8452aa6b-2d52-46f0-bfd8-8e6376cefd20/preview",
     "cardImageId": "wp-media-27459",
     "heroImageId": "wp-media-27459",
     "carouselImageIds": [
@@ -8516,7 +8516,7 @@
     "images": [
       {
         "id": "wp-media-27459",
-        "src": "/api/media/products/multi-vane-inlet-schoepentoeter/main.webp",
+        "src": "/api/projects/gallery/media/8452aa6b-2d52-46f0-bfd8-8e6376cefd20/preview",
         "alt": "multi vane inlet ( schoepentoeter) component for feed distributor mixed phase separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/24-1-large.webp"
       }
@@ -8617,8 +8617,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/half-open-pipe/main.webp",
-    "heroImage": "/api/media/products/half-open-pipe/main.webp",
+    "cardImage": "/api/projects/gallery/media/f9a1575a-c079-4d00-9973-1402d6806bf8/preview",
+    "heroImage": "/api/projects/gallery/media/f9a1575a-c079-4d00-9973-1402d6806bf8/preview",
     "cardImageId": "wp-media-27646",
     "heroImageId": "wp-media-27646",
     "carouselImageIds": [
@@ -8627,7 +8627,7 @@
     "images": [
       {
         "id": "wp-media-27646",
-        "src": "/api/media/products/half-open-pipe/main.webp",
+        "src": "/api/projects/gallery/media/f9a1575a-c079-4d00-9973-1402d6806bf8/preview",
         "alt": "half open pipe component for feed distributor mixed phase separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/half-pipe-4-large.webp"
       }
@@ -8725,8 +8725,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/cyclone-feed-inlet/main.webp",
-    "heroImage": "/api/media/products/cyclone-feed-inlet/main.webp",
+    "cardImage": "/api/projects/gallery/media/ccdc6a35-230f-4c4f-861d-76b6925c8c5d/preview",
+    "heroImage": "/api/projects/gallery/media/ccdc6a35-230f-4c4f-861d-76b6925c8c5d/preview",
     "cardImageId": "wp-media-27437",
     "heroImageId": "wp-media-27437",
     "carouselImageIds": [
@@ -8735,7 +8735,7 @@
     "images": [
       {
         "id": "wp-media-27437",
-        "src": "/api/media/products/cyclone-feed-inlet/main.webp",
+        "src": "/api/projects/gallery/media/ccdc6a35-230f-4c4f-861d-76b6925c8c5d/preview",
         "alt": "cyclone feed inlet component for feed distributor mixed phase separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cyclone-feed-inlet-02-large.webp"
       }
@@ -8841,8 +8841,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/matrix-plate-pack/main.webp",
-    "heroImage": "/api/media/products/matrix-plate-pack/main.webp",
+    "cardImage": "/api/projects/gallery/media/b23ca1ed-c551-4323-8fed-46f45accb257/preview",
+    "heroImage": "/api/projects/gallery/media/b23ca1ed-c551-4323-8fed-46f45accb257/preview",
     "cardImageId": "wp-media-27695",
     "heroImageId": "wp-media-27695",
     "carouselImageIds": [
@@ -8851,7 +8851,7 @@
     "images": [
       {
         "id": "wp-media-27695",
-        "src": "/api/media/products/matrix-plate-pack/main.webp",
+        "src": "/api/projects/gallery/media/b23ca1ed-c551-4323-8fed-46f45accb257/preview",
         "alt": "matrix plate pack component for coalescer plate pack separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/matrix-plate-pack-01-large.webp"
       }
@@ -8951,8 +8951,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/flat-plate-pack/main.webp",
-    "heroImage": "/api/media/products/flat-plate-pack/main.webp",
+    "cardImage": "/api/projects/gallery/media/b392ed9f-c195-4161-8527-303e7f360ece/preview",
+    "heroImage": "/api/projects/gallery/media/b392ed9f-c195-4161-8527-303e7f360ece/preview",
     "cardImageId": "wp-media-27480",
     "heroImageId": "wp-media-27480",
     "carouselImageIds": [
@@ -8961,7 +8961,7 @@
     "images": [
       {
         "id": "wp-media-27480",
-        "src": "/api/media/products/flat-plate-pack/main.webp",
+        "src": "/api/projects/gallery/media/b392ed9f-c195-4161-8527-303e7f360ece/preview",
         "alt": "flat plate pack component for coalescer plate pack separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/plate-pack-coalescer-01-large.webp"
       }
@@ -9031,8 +9031,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/non-metal-knitted-wire-mesh-coalescer/main.webp",
-    "heroImage": "/api/media/products/non-metal-knitted-wire-mesh-coalescer/main.webp",
+    "cardImage": "/api/projects/gallery/media/7a5e731b-79ce-4695-bd67-d82f0beda30a/preview",
+    "heroImage": "/api/projects/gallery/media/7a5e731b-79ce-4695-bd67-d82f0beda30a/preview",
     "cardImageId": "wp-media-27392",
     "heroImageId": "wp-media-27392",
     "carouselImageIds": [
@@ -9041,7 +9041,7 @@
     "images": [
       {
         "id": "wp-media-27392",
-        "src": "/api/media/products/non-metal-knitted-wire-mesh-coalescer/main.webp",
+        "src": "/api/projects/gallery/media/7a5e731b-79ce-4695-bd67-d82f0beda30a/preview",
         "alt": "non-metal knitted wire mesh component for mist eliminator knitted wire mesh separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dsc_1064-large.webp"
       }
@@ -9102,8 +9102,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/metal-knitted-wire-mesh-coalescer/main.webp",
-    "heroImage": "/api/media/products/metal-knitted-wire-mesh-coalescer/main.webp",
+    "cardImage": "/api/projects/gallery/media/6d762323-5493-4e25-9d08-ae7aaee3cef9/preview",
+    "heroImage": "/api/projects/gallery/media/6d762323-5493-4e25-9d08-ae7aaee3cef9/preview",
     "cardImageId": "wp-media-27567",
     "heroImageId": "wp-media-27567",
     "carouselImageIds": [
@@ -9112,7 +9112,7 @@
     "images": [
       {
         "id": "wp-media-27567",
-        "src": "/api/media/products/metal-knitted-wire-mesh-coalescer/main.webp",
+        "src": "/api/projects/gallery/media/6d762323-5493-4e25-9d08-ae7aaee3cef9/preview",
         "alt": "metal knitted wire mesh coalescer component for coalescer knitted wire mesh separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/demister-01-large.webp"
       }
@@ -9205,8 +9205,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/co-knitted-wire-mesh/main.webp",
-    "heroImage": "/api/media/products/co-knitted-wire-mesh/main.webp",
+    "cardImage": "/api/projects/gallery/media/74bdc7f1-0155-453d-a583-b56c5406a865/preview",
+    "heroImage": "/api/projects/gallery/media/74bdc7f1-0155-453d-a583-b56c5406a865/preview",
     "cardImageId": "wp-media-27436",
     "heroImageId": "wp-media-27436",
     "carouselImageIds": [
@@ -9215,7 +9215,7 @@
     "images": [
       {
         "id": "wp-media-27436",
-        "src": "/api/media/products/co-knitted-wire-mesh/main.webp",
+        "src": "/api/projects/gallery/media/74bdc7f1-0155-453d-a583-b56c5406a865/preview",
         "alt": "co knitted wire mesh component for coalescer knitted wire mesh separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-27-2025-11_08_48-am-large.webp"
       }
@@ -9318,8 +9318,8 @@
       "Oil & Gas Refinery",
       "Chemical & Petrochemical"
     ],
-    "cardImage": "/api/media/products/cartridge-coalescer/main.webp",
-    "heroImage": "/api/media/products/cartridge-coalescer/main.webp",
+    "cardImage": "/api/projects/gallery/media/6e3693fe-6f09-4382-a6df-f371e801076d/preview",
+    "heroImage": "/api/projects/gallery/media/6e3693fe-6f09-4382-a6df-f371e801076d/preview",
     "cardImageId": "wp-media-27631",
     "heroImageId": "wp-media-27631",
     "carouselImageIds": [
@@ -9328,7 +9328,7 @@
     "images": [
       {
         "id": "wp-media-27631",
-        "src": "/api/media/products/cartridge-coalescer/main.webp",
+        "src": "/api/projects/gallery/media/6e3693fe-6f09-4382-a6df-f371e801076d/preview",
         "alt": "cartridge coalescer component for coalescer cartridge element separator internals system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/coalescer-cartridge-01-large.webp"
       }
@@ -9406,8 +9406,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/fcc-fluidized-cracking-catalyst-reactor/main.webp",
-    "heroImage": "/api/media/products/fcc-fluidized-cracking-catalyst-reactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/3cc68d70-569b-40d3-a2f9-f958b9a4411b/preview",
+    "heroImage": "/api/projects/gallery/media/3cc68d70-569b-40d3-a2f9-f958b9a4411b/preview",
     "cardImageId": "wp-media-27418",
     "heroImageId": "wp-media-27418",
     "carouselImageIds": [
@@ -9416,7 +9416,7 @@
     "images": [
       {
         "id": "wp-media-27418",
-        "src": "/api/media/products/fcc-fluidized-cracking-catalyst-reactor/main.webp",
+        "src": "/api/projects/gallery/media/3cc68d70-569b-40d3-a2f9-f958b9a4411b/preview",
         "alt": "fcc (fluidized cracking catalyst) reactor component for moving bed fcc (fluidized cracking catalyst) reactor reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/fcc-reactor-4-large.webp"
       }
@@ -9477,8 +9477,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sampling-valve/main.webp",
-    "heroImage": "/api/media/products/sampling-valve/main.webp",
+    "cardImage": "/api/projects/gallery/media/ff2bf0bd-bc31-4c7a-94cb-268a96e1ec1c/preview",
+    "heroImage": "/api/projects/gallery/media/ff2bf0bd-bc31-4c7a-94cb-268a96e1ec1c/preview",
     "cardImageId": "wp-media-27587",
     "heroImageId": "wp-media-27587",
     "carouselImageIds": [
@@ -9487,7 +9487,7 @@
     "images": [
       {
         "id": "wp-media-27587",
-        "src": "/api/media/products/sampling-valve/main.webp",
+        "src": "/api/projects/gallery/media/ff2bf0bd-bc31-4c7a-94cb-268a96e1ec1c/preview",
         "alt": "sampling valve component for moving bed ccr (continuous catalyst regeneration) reactor reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dscsss-large.webp"
       }
@@ -9548,8 +9548,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/drip-ring/main.webp",
-    "heroImage": "/api/media/products/drip-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/66144d14-49ba-4b55-9629-194898b6a1f4/preview",
+    "heroImage": "/api/projects/gallery/media/66144d14-49ba-4b55-9629-194898b6a1f4/preview",
     "cardImageId": "wp-media-27465",
     "heroImageId": "wp-media-27465",
     "carouselImageIds": [
@@ -9558,7 +9558,7 @@
     "images": [
       {
         "id": "wp-media-27465",
-        "src": "/api/media/products/drip-ring/main.webp",
+        "src": "/api/projects/gallery/media/66144d14-49ba-4b55-9629-194898b6a1f4/preview",
         "alt": "drip ring component for moving bed ccr (continuous catalyst regeneration) reactor reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-24-2025-11_07_43-am-large.webp"
       }
@@ -9619,8 +9619,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/ccr-continuous-catalyst-regeneration-reactor/main.webp",
-    "heroImage": "/api/media/products/ccr-continuous-catalyst-regeneration-reactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/5df409f3-2c56-438e-a531-5f615472c6c6/preview",
+    "heroImage": "/api/projects/gallery/media/5df409f3-2c56-438e-a531-5f615472c6c6/preview",
     "cardImageId": "wp-media-27648",
     "heroImageId": "wp-media-27648",
     "carouselImageIds": [
@@ -9629,7 +9629,7 @@
     "images": [
       {
         "id": "wp-media-27648",
-        "src": "/api/media/products/ccr-continuous-catalyst-regeneration-reactor/main.webp",
+        "src": "/api/projects/gallery/media/5df409f3-2c56-438e-a531-5f615472c6c6/preview",
         "alt": "ccr (continuous catalyst regeneration) reactor component for moving bed ccr (continuous catalyst regeneration) reactor reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/image64-large.webp"
       }
@@ -9690,8 +9690,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/oleflex-reactor/main.webp",
-    "heroImage": "/api/media/products/oleflex-reactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/55471df2-c103-4593-b667-a7f3aa47de01/preview",
+    "heroImage": "/api/projects/gallery/media/55471df2-c103-4593-b667-a7f3aa47de01/preview",
     "cardImageId": "wp-media-27642",
     "heroImageId": "wp-media-27642",
     "carouselImageIds": [
@@ -9700,7 +9700,7 @@
     "images": [
       {
         "id": "wp-media-27642",
-        "src": "/api/media/products/oleflex-reactor/main.webp",
+        "src": "/api/projects/gallery/media/55471df2-c103-4593-b667-a7f3aa47de01/preview",
         "alt": "oleflex reactor component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-feb-12-2026-01_05_36-pm-large.webp"
       }
@@ -9761,8 +9761,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/catalyst-transfer-pipe/main.webp",
-    "heroImage": "/api/media/products/catalyst-transfer-pipe/main.webp",
+    "cardImage": "/api/projects/gallery/media/25bc9c52-2040-478d-a3be-a07ced4908e2/preview",
+    "heroImage": "/api/projects/gallery/media/25bc9c52-2040-478d-a3be-a07ced4908e2/preview",
     "cardImageId": "wp-media-27404",
     "heroImageId": "wp-media-27404",
     "carouselImageIds": [
@@ -9771,7 +9771,7 @@
     "images": [
       {
         "id": "wp-media-27404",
-        "src": "/api/media/products/catalyst-transfer-pipe/main.webp",
+        "src": "/api/projects/gallery/media/25bc9c52-2040-478d-a3be-a07ced4908e2/preview",
         "alt": "catalyst transfer pipe component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/asset-1-large.webp"
       }
@@ -9832,8 +9832,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/scallops/main.webp",
-    "heroImage": "/api/media/products/scallops/main.webp",
+    "cardImage": "/api/projects/gallery/media/bd878aeb-821a-4a1a-9537-a79e2a297578/preview",
+    "heroImage": "/api/projects/gallery/media/bd878aeb-821a-4a1a-9537-a79e2a297578/preview",
     "cardImageId": "wp-media-27439",
     "heroImageId": "wp-media-27439",
     "carouselImageIds": [
@@ -9842,7 +9842,7 @@
     "images": [
       {
         "id": "wp-media-27439",
-        "src": "/api/media/products/scallops/main.webp",
+        "src": "/api/projects/gallery/media/bd878aeb-821a-4a1a-9537-a79e2a297578/preview",
         "alt": "scallops component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/196-large.webp"
       }
@@ -9903,8 +9903,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/scs-spent-catalyst-screen-basket/main.webp",
-    "heroImage": "/api/media/products/scs-spent-catalyst-screen-basket/main.webp",
+    "cardImage": "/api/projects/gallery/media/208806db-02a5-45c8-887c-e6e60f6497b9/preview",
+    "heroImage": "/api/projects/gallery/media/208806db-02a5-45c8-887c-e6e60f6497b9/preview",
     "cardImageId": "wp-media-27667",
     "heroImageId": "wp-media-27667",
     "carouselImageIds": [
@@ -9913,7 +9913,7 @@
     "images": [
       {
         "id": "wp-media-27667",
-        "src": "/api/media/products/scs-spent-catalyst-screen-basket/main.webp",
+        "src": "/api/projects/gallery/media/208806db-02a5-45c8-887c-e6e60f6497b9/preview",
         "alt": "scs (spent catalyst screen) basket component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/pic-85-large.webp"
       }
@@ -9974,8 +9974,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/expander-ring/main.webp",
-    "heroImage": "/api/media/products/expander-ring/main.webp",
+    "cardImage": "/api/projects/gallery/media/e64d2ddb-ca04-46e6-a640-1a99b1393a82/preview",
+    "heroImage": "/api/projects/gallery/media/e64d2ddb-ca04-46e6-a640-1a99b1393a82/preview",
     "cardImageId": "wp-media-27562",
     "heroImageId": "wp-media-27562",
     "carouselImageIds": [
@@ -9984,7 +9984,7 @@
     "images": [
       {
         "id": "wp-media-27562",
-        "src": "/api/media/products/expander-ring/main.webp",
+        "src": "/api/projects/gallery/media/e64d2ddb-ca04-46e6-a640-1a99b1393a82/preview",
         "alt": "expander ring component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/a-large.webp"
       }
@@ -10045,8 +10045,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/cover-plate/main.webp",
-    "heroImage": "/api/media/products/cover-plate/main.webp",
+    "cardImage": "/api/projects/gallery/media/a8a27f08-0d68-434a-b235-e5274c67a486/preview",
+    "heroImage": "/api/projects/gallery/media/a8a27f08-0d68-434a-b235-e5274c67a486/preview",
     "cardImageId": "wp-media-27468",
     "heroImageId": "wp-media-27468",
     "carouselImageIds": [
@@ -10055,7 +10055,7 @@
     "images": [
       {
         "id": "wp-media-27468",
-        "src": "/api/media/products/cover-plate/main.webp",
+        "src": "/api/projects/gallery/media/a8a27f08-0d68-434a-b235-e5274c67a486/preview",
         "alt": "cover plate component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cover-plate-large.webp"
       }
@@ -10117,8 +10117,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/conical-cover-plate/main.webp",
-    "heroImage": "/api/media/products/conical-cover-plate/main.webp",
+    "cardImage": "/api/projects/gallery/media/154dee73-45a3-4c7b-be0e-4d635a543d6a/preview",
+    "heroImage": "/api/projects/gallery/media/154dee73-45a3-4c7b-be0e-4d635a543d6a/preview",
     "cardImageId": "wp-media-27400",
     "heroImageId": "wp-media-27400",
     "carouselImageIds": [
@@ -10127,7 +10127,7 @@
     "images": [
       {
         "id": "wp-media-27400",
-        "src": "/api/media/products/conical-cover-plate/main.webp",
+        "src": "/api/projects/gallery/media/154dee73-45a3-4c7b-be0e-4d635a543d6a/preview",
         "alt": "conical cover plate component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-feb-15-2026-11_05_47-am-large.webp"
       }
@@ -10188,8 +10188,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/center-pipe/main.webp",
-    "heroImage": "/api/media/products/center-pipe/main.webp",
+    "cardImage": "/api/projects/gallery/media/b9cf05d7-070e-42e1-b400-2711a65b25a2/preview",
+    "heroImage": "/api/projects/gallery/media/b9cf05d7-070e-42e1-b400-2711a65b25a2/preview",
     "cardImageId": "wp-media-27481",
     "heroImageId": "wp-media-27481",
     "carouselImageIds": [
@@ -10198,7 +10198,7 @@
     "images": [
       {
         "id": "wp-media-27481",
-        "src": "/api/media/products/center-pipe/main.webp",
+        "src": "/api/projects/gallery/media/b9cf05d7-070e-42e1-b400-2711a65b25a2/preview",
         "alt": "center pipe component for fixed bed radial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/194-large.webp"
       }
@@ -10259,8 +10259,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/scale-trap/main.webp",
-    "heroImage": "/api/media/products/scale-trap/main.webp",
+    "cardImage": "/api/projects/gallery/media/702dc1ab-3468-4515-a9a8-9b6040bff6eb/preview",
+    "heroImage": "/api/projects/gallery/media/702dc1ab-3468-4515-a9a8-9b6040bff6eb/preview",
     "cardImageId": "wp-media-27488",
     "heroImageId": "wp-media-27488",
     "carouselImageIds": [
@@ -10269,7 +10269,7 @@
     "images": [
       {
         "id": "wp-media-27488",
-        "src": "/api/media/products/scale-trap/main.webp",
+        "src": "/api/projects/gallery/media/702dc1ab-3468-4515-a9a8-9b6040bff6eb/preview",
         "alt": "scale trap component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/192-large.webp"
       }
@@ -10330,8 +10330,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/quench-pipe/main.webp",
-    "heroImage": "/api/media/products/quench-pipe/main.webp",
+    "cardImage": "/api/projects/gallery/media/3a22c52b-e132-41d7-9b75-0aa4f3093fbf/preview",
+    "heroImage": "/api/projects/gallery/media/3a22c52b-e132-41d7-9b75-0aa4f3093fbf/preview",
     "cardImageId": "wp-media-27603",
     "heroImageId": "wp-media-27603",
     "carouselImageIds": [
@@ -10340,7 +10340,7 @@
     "images": [
       {
         "id": "wp-media-27603",
-        "src": "/api/media/products/quench-pipe/main.webp",
+        "src": "/api/projects/gallery/media/3a22c52b-e132-41d7-9b75-0aa4f3093fbf/preview",
         "alt": "quench mixing tray component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/190-large.webp"
       }
@@ -10401,8 +10401,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/quench-mixing-tray/main.webp",
-    "heroImage": "/api/media/products/quench-mixing-tray/main.webp",
+    "cardImage": "/api/projects/gallery/media/5187a2b8-2ddb-4c1d-92a4-5472094e1f80/preview",
+    "heroImage": "/api/projects/gallery/media/5187a2b8-2ddb-4c1d-92a4-5472094e1f80/preview",
     "cardImageId": "wp-media-27603",
     "heroImageId": "wp-media-27603",
     "carouselImageIds": [
@@ -10411,7 +10411,7 @@
     "images": [
       {
         "id": "wp-media-27603",
-        "src": "/api/media/products/quench-mixing-tray/main.webp",
+        "src": "/api/projects/gallery/media/5187a2b8-2ddb-4c1d-92a4-5472094e1f80/preview",
         "alt": "quench mixing tray component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/190-large.webp"
       }
@@ -10472,8 +10472,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/feed-diffuser/main.webp",
-    "heroImage": "/api/media/products/feed-diffuser/main.webp",
+    "cardImage": "/api/projects/gallery/media/c846f20e-9bb6-424e-ac6f-204fccb182ae/preview",
+    "heroImage": "/api/projects/gallery/media/c846f20e-9bb6-424e-ac6f-204fccb182ae/preview",
     "cardImageId": "wp-media-27433",
     "heroImageId": "wp-media-27433",
     "carouselImageIds": [
@@ -10482,7 +10482,7 @@
     "images": [
       {
         "id": "wp-media-27433",
-        "src": "/api/media/products/feed-diffuser/main.webp",
+        "src": "/api/projects/gallery/media/c846f20e-9bb6-424e-ac6f-204fccb182ae/preview",
         "alt": "feed diffuser component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/axial-flow-feed-diffuser-05-large.webp"
       }
@@ -10543,8 +10543,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/equiflow-redistributor/main.webp",
-    "heroImage": "/api/media/products/equiflow-redistributor/main.webp",
+    "cardImage": "/api/projects/gallery/media/2cac666e-bb60-4b91-b13a-18c6fdc5f22e/preview",
+    "heroImage": "/api/projects/gallery/media/2cac666e-bb60-4b91-b13a-18c6fdc5f22e/preview",
     "cardImageId": "wp-media-27402",
     "heroImageId": "wp-media-27402",
     "carouselImageIds": [
@@ -10553,7 +10553,7 @@
     "images": [
       {
         "id": "wp-media-27402",
-        "src": "/api/media/products/equiflow-redistributor/main.webp",
+        "src": "/api/projects/gallery/media/2cac666e-bb60-4b91-b13a-18c6fdc5f22e/preview",
         "alt": "equiflow redistributor component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/61-large.webp"
       }
@@ -10614,8 +10614,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/equiflow-distributor/main.webp",
-    "heroImage": "/api/media/products/equiflow-distributor/main.webp",
+    "cardImage": "/api/projects/gallery/media/47e26ea0-2ff6-41ba-87ef-1daeb080b7b6/preview",
+    "heroImage": "/api/projects/gallery/media/47e26ea0-2ff6-41ba-87ef-1daeb080b7b6/preview",
     "cardImageId": "wp-media-27499",
     "heroImageId": "wp-media-27499",
     "carouselImageIds": [
@@ -10624,7 +10624,7 @@
     "images": [
       {
         "id": "wp-media-27499",
-        "src": "/api/media/products/equiflow-distributor/main.webp",
+        "src": "/api/projects/gallery/media/47e26ea0-2ff6-41ba-87ef-1daeb080b7b6/preview",
         "alt": "equiflow distributor component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/distributor-tray-equi-flow-01-s-large.webp"
       }
@@ -10685,8 +10685,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/catalyst-unloading-nozzle/main.webp",
-    "heroImage": "/api/media/products/catalyst-unloading-nozzle/main.webp",
+    "cardImage": "/api/projects/gallery/media/5cbf8e28-e380-451a-b37e-17f50fdd7aa4/preview",
+    "heroImage": "/api/projects/gallery/media/5cbf8e28-e380-451a-b37e-17f50fdd7aa4/preview",
     "cardImageId": "wp-media-27445",
     "heroImageId": "wp-media-27445",
     "carouselImageIds": [
@@ -10695,7 +10695,7 @@
     "images": [
       {
         "id": "wp-media-27445",
-        "src": "/api/media/products/catalyst-unloading-nozzle/main.webp",
+        "src": "/api/projects/gallery/media/5cbf8e28-e380-451a-b37e-17f50fdd7aa4/preview",
         "alt": "catalyst unloading nozzle component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/catalyst-unloading-2-large.webp"
       }
@@ -10756,8 +10756,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/wedge-wire-support-grid/main.webp",
-    "heroImage": "/api/media/products/wedge-wire-support-grid/main.webp",
+    "cardImage": "/api/projects/gallery/media/bcf2960a-f8e7-4e87-be77-7e0fa9639d95/preview",
+    "heroImage": "/api/projects/gallery/media/bcf2960a-f8e7-4e87-be77-7e0fa9639d95/preview",
     "cardImageId": "wp-media-27683",
     "heroImageId": "wp-media-27683",
     "carouselImageIds": [
@@ -10766,7 +10766,7 @@
     "images": [
       {
         "id": "wp-media-27683",
-        "src": "/api/media/products/wedge-wire-support-grid/main.webp",
+        "src": "/api/projects/gallery/media/bcf2960a-f8e7-4e87-be77-7e0fa9639d95/preview",
         "alt": "wedge wire support grid component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/axial-flow-support-grid-04-large.webp"
       }
@@ -10827,8 +10827,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/outlet-collector/main.webp",
-    "heroImage": "/api/media/products/outlet-collector/main.webp",
+    "cardImage": "/api/projects/gallery/media/bf64ab3a-b913-417f-acc1-b568e79d0396/preview",
+    "heroImage": "/api/projects/gallery/media/bf64ab3a-b913-417f-acc1-b568e79d0396/preview",
     "cardImageId": "wp-media-27503",
     "heroImageId": "wp-media-27503",
     "carouselImageIds": [
@@ -10837,7 +10837,7 @@
     "images": [
       {
         "id": "wp-media-27503",
-        "src": "/api/media/products/outlet-collector/main.webp",
+        "src": "/api/projects/gallery/media/bf64ab3a-b913-417f-acc1-b568e79d0396/preview",
         "alt": "outlet collector component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/189-large.webp"
       }
@@ -10898,8 +10898,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/hold-down-grid/main.webp",
-    "heroImage": "/api/media/products/hold-down-grid/main.webp",
+    "cardImage": "/api/projects/gallery/media/e343bf3c-55ff-4aa1-9a8a-9d571e7b0bdb/preview",
+    "heroImage": "/api/projects/gallery/media/e343bf3c-55ff-4aa1-9a8a-9d571e7b0bdb/preview",
     "cardImageId": "wp-media-27494",
     "heroImageId": "wp-media-27494",
     "carouselImageIds": [
@@ -10908,7 +10908,7 @@
     "images": [
       {
         "id": "wp-media-27494",
-        "src": "/api/media/products/hold-down-grid/main.webp",
+        "src": "/api/projects/gallery/media/e343bf3c-55ff-4aa1-9a8a-9d571e7b0bdb/preview",
         "alt": "hold down grid component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/holddown-grid-1-large.webp"
       }
@@ -10970,8 +10970,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/grating-and-mesh-support-grid/main.webp",
-    "heroImage": "/api/media/products/grating-and-mesh-support-grid/main.webp",
+    "cardImage": "/api/projects/gallery/media/789cb3eb-2905-46f4-a306-c162361b038d/preview",
+    "heroImage": "/api/projects/gallery/media/789cb3eb-2905-46f4-a306-c162361b038d/preview",
     "cardImageId": "wp-media-27442",
     "heroImageId": "wp-media-27442",
     "carouselImageIds": [
@@ -10980,7 +10980,7 @@
     "images": [
       {
         "id": "wp-media-27442",
-        "src": "/api/media/products/grating-and-mesh-support-grid/main.webp",
+        "src": "/api/projects/gallery/media/789cb3eb-2905-46f4-a306-c162361b038d/preview",
         "alt": "grating and mesh support grid component for fixed bed axial flow reactor internal system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/axial-flow-support-grid-09-large.webp"
       }
@@ -11041,8 +11041,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/dust-scrubber-unit/main.webp",
-    "heroImage": "/api/media/products/dust-scrubber-unit/main.webp",
+    "cardImage": "/api/projects/gallery/media/faf9dcfc-7aac-465e-bf4b-0969b91c3a4b/preview",
+    "heroImage": "/api/projects/gallery/media/faf9dcfc-7aac-465e-bf4b-0969b91c3a4b/preview",
     "cardImageId": "wp-media-27528",
     "heroImageId": "wp-media-27528",
     "carouselImageIds": [
@@ -11051,7 +11051,7 @@
     "images": [
       {
         "id": "wp-media-27528",
-        "src": "/api/media/products/dust-scrubber-unit/main.webp",
+        "src": "/api/projects/gallery/media/faf9dcfc-7aac-465e-bf4b-0969b91c3a4b/preview",
         "alt": "dust scrubber unit component for process package urea plant package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dust-scrubber-package-img02-large.webp"
       }
@@ -11112,8 +11112,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/spent-caustic-unit/main.webp",
-    "heroImage": "/api/media/products/spent-caustic-unit/main.webp",
+    "cardImage": "/api/projects/gallery/media/7f246aa7-5be6-46ef-8d1a-7be8ea307b2e/preview",
+    "heroImage": "/api/projects/gallery/media/7f246aa7-5be6-46ef-8d1a-7be8ea307b2e/preview",
     "cardImageId": "wp-media-27426",
     "heroImageId": "wp-media-27426",
     "carouselImageIds": [
@@ -11122,7 +11122,7 @@
     "images": [
       {
         "id": "wp-media-27426",
-        "src": "/api/media/products/spent-caustic-unit/main.webp",
+        "src": "/api/projects/gallery/media/7f246aa7-5be6-46ef-8d1a-7be8ea307b2e/preview",
         "alt": "secondary reformer burner component for ammonia plant reformer special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/picture3-large.webp"
       }
@@ -11183,8 +11183,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/mercury-removal-unit/main.webp",
-    "heroImage": "/api/media/products/mercury-removal-unit/main.webp",
+    "cardImage": "/api/projects/gallery/media/cf9cf57e-c0c9-415f-9efd-854ee40609f0/preview",
+    "heroImage": "/api/projects/gallery/media/cf9cf57e-c0c9-415f-9efd-854ee40609f0/preview",
     "cardImageId": "wp-media-27552",
     "heroImageId": "wp-media-27552",
     "carouselImageIds": [
@@ -11193,7 +11193,7 @@
     "images": [
       {
         "id": "wp-media-27552",
-        "src": "/api/media/products/mercury-removal-unit/main.webp",
+        "src": "/api/projects/gallery/media/cf9cf57e-c0c9-415f-9efd-854ee40609f0/preview",
         "alt": "mercury removal unit component for process package natural gas processing package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-5-2026-01_29_09-pm-large.webp"
       }
@@ -11254,8 +11254,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/contactor/main.webp",
-    "heroImage": "/api/media/products/contactor/main.webp",
+    "cardImage": "/api/projects/gallery/media/b2890e3f-6b72-4954-8777-fc5e7f03902a/preview",
+    "heroImage": "/api/projects/gallery/media/b2890e3f-6b72-4954-8777-fc5e7f03902a/preview",
     "cardImageId": "wp-media-27534",
     "heroImageId": "wp-media-27534",
     "carouselImageIds": [
@@ -11264,7 +11264,7 @@
     "images": [
       {
         "id": "wp-media-27534",
-        "src": "/api/media/products/contactor/main.webp",
+        "src": "/api/projects/gallery/media/b2890e3f-6b72-4954-8777-fc5e7f03902a/preview",
         "alt": "contactor component for process package hdpe plant package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/contactor-large.webp"
       }
@@ -11325,8 +11325,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/desalter-unit/main.webp",
-    "heroImage": "/api/media/products/desalter-unit/main.webp",
+    "cardImage": "/api/projects/gallery/media/57c894da-3124-427d-9c6d-7b59888fa5bb/preview",
+    "heroImage": "/api/projects/gallery/media/57c894da-3124-427d-9c6d-7b59888fa5bb/preview",
     "cardImageId": "wp-media-27543",
     "heroImageId": "wp-media-27543",
     "carouselImageIds": [
@@ -11335,7 +11335,7 @@
     "images": [
       {
         "id": "wp-media-27543",
-        "src": "/api/media/products/desalter-unit/main.webp",
+        "src": "/api/projects/gallery/media/57c894da-3124-427d-9c6d-7b59888fa5bb/preview",
         "alt": "desalter unit component for process package crude oil processing package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/crude_oil_desalting-large.webp"
       }
@@ -11396,8 +11396,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/adsorber-tower/main.webp",
-    "heroImage": "/api/media/products/adsorber-tower/main.webp",
+    "cardImage": "/api/projects/gallery/media/e3879e96-edb5-4de7-a956-96eb26b57c85/preview",
+    "heroImage": "/api/projects/gallery/media/e3879e96-edb5-4de7-a956-96eb26b57c85/preview",
     "cardImageId": "wp-media-27722",
     "heroImageId": "wp-media-27722",
     "carouselImageIds": [
@@ -11406,7 +11406,7 @@
     "images": [
       {
         "id": "wp-media-27722",
-        "src": "/api/media/products/adsorber-tower/main.webp",
+        "src": "/api/projects/gallery/media/e3879e96-edb5-4de7-a956-96eb26b57c85/preview",
         "alt": "adsorber tower component for process package aromatic plant package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/2d-large.webp"
       }
@@ -11467,8 +11467,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/cold-box/main.webp",
-    "heroImage": "/api/media/products/cold-box/main.webp",
+    "cardImage": "/api/projects/gallery/media/35a9d443-4ea8-4985-b551-dac810d8f03c/preview",
+    "heroImage": "/api/projects/gallery/media/35a9d443-4ea8-4985-b551-dac810d8f03c/preview",
     "cardImageId": "wp-media-27629",
     "heroImageId": "wp-media-27629",
     "carouselImageIds": [
@@ -11477,7 +11477,7 @@
     "images": [
       {
         "id": "wp-media-27629",
-        "src": "/api/media/products/cold-box/main.webp",
+        "src": "/api/projects/gallery/media/35a9d443-4ea8-4985-b551-dac810d8f03c/preview",
         "alt": "cold box component for process package asu (air separation unit) package system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/download-2-large.webp"
       }
@@ -11538,8 +11538,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/silo-hopper/main.webp",
-    "heroImage": "/api/media/products/silo-hopper/main.webp",
+    "cardImage": "/api/projects/gallery/media/6277ddda-d060-411f-9dc7-eb91dfc494bf/preview",
+    "heroImage": "/api/projects/gallery/media/6277ddda-d060-411f-9dc7-eb91dfc494bf/preview",
     "cardImageId": "wp-media-27681",
     "heroImageId": "wp-media-27681",
     "carouselImageIds": [
@@ -11548,7 +11548,7 @@
     "images": [
       {
         "id": "wp-media-27681",
-        "src": "/api/media/products/silo-hopper/main.webp",
+        "src": "/api/projects/gallery/media/6277ddda-d060-411f-9dc7-eb91dfc494bf/preview",
         "alt": "silo & hopper component for storage equipment silo, storage tank, hopper miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-28-2025-12_35_50-pm-large.webp"
       }
@@ -11609,8 +11609,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/ejector/main.webp",
-    "heroImage": "/api/media/products/ejector/main.webp",
+    "cardImage": "/api/projects/gallery/media/64f405f0-83bc-4443-a74d-8014bdc9e8f9/preview",
+    "heroImage": "/api/projects/gallery/media/64f405f0-83bc-4443-a74d-8014bdc9e8f9/preview",
     "cardImageId": "wp-media-27728",
     "heroImageId": "wp-media-27728",
     "carouselImageIds": [
@@ -11619,7 +11619,7 @@
     "images": [
       {
         "id": "wp-media-27728",
-        "src": "/api/media/products/ejector/main.webp",
+        "src": "/api/projects/gallery/media/64f405f0-83bc-4443-a74d-8014bdc9e8f9/preview",
         "alt": "ejector component for utility unit vacuum maker special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/ejector04-large.webp"
       }
@@ -11680,8 +11680,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/silencer/main.webp",
-    "heroImage": "/api/media/products/silencer/main.webp",
+    "cardImage": "/api/projects/gallery/media/7e7e562d-3ec3-45c1-81a6-a85988d709d1/preview",
+    "heroImage": "/api/projects/gallery/media/7e7e562d-3ec3-45c1-81a6-a85988d709d1/preview",
     "cardImageId": "wp-media-27416",
     "heroImageId": "wp-media-27416",
     "carouselImageIds": [
@@ -11690,7 +11690,7 @@
     "images": [
       {
         "id": "wp-media-27416",
-        "src": "/api/media/products/silencer/main.webp",
+        "src": "/api/projects/gallery/media/7e7e562d-3ec3-45c1-81a6-a85988d709d1/preview",
         "alt": "silencer component for utility unit noise reduction special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-30-2025-10_25_16-am-large.webp"
       }
@@ -11751,8 +11751,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/flame-arrestor/main.webp",
-    "heroImage": "/api/media/products/flame-arrestor/main.webp",
+    "cardImage": "/api/projects/gallery/media/54e2980a-4df2-4f4a-89cc-8731017fc983/preview",
+    "heroImage": "/api/projects/gallery/media/54e2980a-4df2-4f4a-89cc-8731017fc983/preview",
     "cardImageId": "wp-media-27452",
     "heroImageId": "wp-media-27452",
     "carouselImageIds": [
@@ -11761,7 +11761,7 @@
     "images": [
       {
         "id": "wp-media-27452",
-        "src": "/api/media/products/flame-arrestor/main.webp",
+        "src": "/api/projects/gallery/media/54e2980a-4df2-4f4a-89cc-8731017fc983/preview",
         "alt": "flame arrestor component for utility unit flame eliminate special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/1e-large.webp"
       }
@@ -11822,8 +11822,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/static-mixer/main.webp",
-    "heroImage": "/api/media/products/static-mixer/main.webp",
+    "cardImage": "/api/projects/gallery/media/67d89bcd-79f9-4bee-b07f-bd99727f6f18/preview",
+    "heroImage": "/api/projects/gallery/media/67d89bcd-79f9-4bee-b07f-bd99727f6f18/preview",
     "cardImageId": "wp-media-27669",
     "heroImageId": "wp-media-27669",
     "carouselImageIds": [
@@ -11832,7 +11832,7 @@
     "images": [
       {
         "id": "wp-media-27669",
-        "src": "/api/media/products/static-mixer/main.webp",
+        "src": "/api/projects/gallery/media/67d89bcd-79f9-4bee-b07f-bd99727f6f18/preview",
         "alt": "static mixer component for mixing items in-line miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/smx-large.webp"
       }
@@ -11893,8 +11893,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sparger/main.webp",
-    "heroImage": "/api/media/products/sparger/main.webp",
+    "cardImage": "/api/projects/gallery/media/df9cd5a1-96bc-44fe-ad61-17dca7f43d81/preview",
+    "heroImage": "/api/projects/gallery/media/df9cd5a1-96bc-44fe-ad61-17dca7f43d81/preview",
     "cardImageId": "wp-media-27588",
     "heroImageId": "wp-media-27588",
     "carouselImageIds": [
@@ -11903,7 +11903,7 @@
     "images": [
       {
         "id": "wp-media-27588",
-        "src": "/api/media/products/sparger/main.webp",
+        "src": "/api/projects/gallery/media/df9cd5a1-96bc-44fe-ad61-17dca7f43d81/preview",
         "alt": "sparger component for mixing items in-line miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-7-2026-09_14_11-am-large.webp"
       }
@@ -11964,8 +11964,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/jet-mixer/main.webp",
-    "heroImage": "/api/media/products/jet-mixer/main.webp",
+    "cardImage": "/api/projects/gallery/media/f840e398-5bb0-4da9-8cc1-d1a7966a1575/preview",
+    "heroImage": "/api/projects/gallery/media/f840e398-5bb0-4da9-8cc1-d1a7966a1575/preview",
     "cardImageId": "wp-media-27598",
     "heroImageId": "wp-media-27598",
     "carouselImageIds": [
@@ -11974,7 +11974,7 @@
     "images": [
       {
         "id": "wp-media-27598",
-        "src": "/api/media/products/jet-mixer/main.webp",
+        "src": "/api/projects/gallery/media/f840e398-5bb0-4da9-8cc1-d1a7966a1575/preview",
         "alt": "jet mixer component for mixing items in-line miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/example-of-jet-mixers-2-scaled-large.webp"
       }
@@ -12035,8 +12035,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/injection-nozzle/main.webp",
-    "heroImage": "/api/media/products/injection-nozzle/main.webp",
+    "cardImage": "/api/projects/gallery/media/21d3fd66-155b-4dc0-9785-00c12efe6422/preview",
+    "heroImage": "/api/projects/gallery/media/21d3fd66-155b-4dc0-9785-00c12efe6422/preview",
     "cardImageId": "wp-media-27713",
     "heroImageId": "wp-media-27713",
     "carouselImageIds": [
@@ -12045,7 +12045,7 @@
     "images": [
       {
         "id": "wp-media-27713",
-        "src": "/api/media/products/injection-nozzle/main.webp",
+        "src": "/api/projects/gallery/media/21d3fd66-155b-4dc0-9785-00c12efe6422/preview",
         "alt": "injection nozzle component for mixing items in-line miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/injection-nozzle-2-large.webp"
       }
@@ -12106,8 +12106,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/agitator/main.webp",
-    "heroImage": "/api/media/products/agitator/main.webp",
+    "cardImage": "/api/projects/gallery/media/49aade32-8a5d-4d83-9c0a-6800b0043987/preview",
+    "heroImage": "/api/projects/gallery/media/49aade32-8a5d-4d83-9c0a-6800b0043987/preview",
     "cardImageId": "wp-media-27409",
     "heroImageId": "wp-media-27409",
     "carouselImageIds": [
@@ -12116,7 +12116,7 @@
     "images": [
       {
         "id": "wp-media-27409",
-        "src": "/api/media/products/agitator/main.webp",
+        "src": "/api/projects/gallery/media/49aade32-8a5d-4d83-9c0a-6800b0043987/preview",
         "alt": "agitator component for mixing items equipment miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/flat-blade-paddlettimpeller-large.webp"
       }
@@ -12177,8 +12177,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/spiral-exchanger/main.webp",
-    "heroImage": "/api/media/products/spiral-exchanger/main.webp",
+    "cardImage": "/api/projects/gallery/media/f2f465fb-7909-4fd2-9394-0d192296ac9b/preview",
+    "heroImage": "/api/projects/gallery/media/f2f465fb-7909-4fd2-9394-0d192296ac9b/preview",
     "cardImageId": "wp-media-27577",
     "heroImageId": "wp-media-27577",
     "carouselImageIds": [
@@ -12187,7 +12187,7 @@
     "images": [
       {
         "id": "wp-media-27577",
-        "src": "/api/media/products/spiral-exchanger/main.webp",
+        "src": "/api/projects/gallery/media/f2f465fb-7909-4fd2-9394-0d192296ac9b/preview",
         "alt": "spiral exchanger component for heat transfer items in-indirect heat transfer miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-5-2026-04_24_02-pm-large.webp"
       }
@@ -12248,8 +12248,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/shell-tube-heat-exchanger/main.webp",
-    "heroImage": "/api/media/products/shell-tube-heat-exchanger/main.webp",
+    "cardImage": "/api/projects/gallery/media/f868079e-4013-4093-bfab-c8a8c51bcd9d/preview",
+    "heroImage": "/api/projects/gallery/media/f868079e-4013-4093-bfab-c8a8c51bcd9d/preview",
     "cardImageId": "wp-media-27539",
     "heroImageId": "wp-media-27539",
     "carouselImageIds": [
@@ -12258,7 +12258,7 @@
     "images": [
       {
         "id": "wp-media-27539",
-        "src": "/api/media/products/shell-tube-heat-exchanger/main.webp",
+        "src": "/api/projects/gallery/media/f868079e-4013-4093-bfab-c8a8c51bcd9d/preview",
         "alt": "shell & tube heat exchanger component for methanol plant methanol reactor special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/img_3956-large.webp"
       }
@@ -12319,8 +12319,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sample-cooler/main.webp",
-    "heroImage": "/api/media/products/sample-cooler/main.webp",
+    "cardImage": "/api/projects/gallery/media/994d75d6-1496-4561-80c0-57ab80dc1f6c/preview",
+    "heroImage": "/api/projects/gallery/media/994d75d6-1496-4561-80c0-57ab80dc1f6c/preview",
     "cardImageId": "wp-media-27504",
     "heroImageId": "wp-media-27504",
     "carouselImageIds": [
@@ -12329,7 +12329,7 @@
     "images": [
       {
         "id": "wp-media-27504",
-        "src": "/api/media/products/sample-cooler/main.webp",
+        "src": "/api/projects/gallery/media/994d75d6-1496-4561-80c0-57ab80dc1f6c/preview",
         "alt": "sample cooler component for heat transfer items in-indirect heat transfer miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/generated_image_0a508759-6a4e-437a-a96b-efa10f128c75-large.webp"
       }
@@ -12390,8 +12390,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/pillow-plate-heat-exchanger/main.webp",
-    "heroImage": "/api/media/products/pillow-plate-heat-exchanger/main.webp",
+    "cardImage": "/api/projects/gallery/media/c36d1b88-1861-401a-97c7-d3c33b7f63f4/preview",
+    "heroImage": "/api/projects/gallery/media/c36d1b88-1861-401a-97c7-d3c33b7f63f4/preview",
     "cardImageId": "wp-media-27390",
     "heroImageId": "wp-media-27390",
     "carouselImageIds": [
@@ -12400,7 +12400,7 @@
     "images": [
       {
         "id": "wp-media-27390",
-        "src": "/api/media/products/pillow-plate-heat-exchanger/main.webp",
+        "src": "/api/projects/gallery/media/c36d1b88-1861-401a-97c7-d3c33b7f63f4/preview",
         "alt": "pillow plate heat exchanger component for methanol plant methanol reactor special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/6518f297-4952-42ea-a7fe-7505e8afc691-large.webp"
       }
@@ -12461,8 +12461,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/jacketed-vessel/main.webp",
-    "heroImage": "/api/media/products/jacketed-vessel/main.webp",
+    "cardImage": "/api/projects/gallery/media/69cfdc31-ae6a-4795-999e-5536afcbf768/preview",
+    "heroImage": "/api/projects/gallery/media/69cfdc31-ae6a-4795-999e-5536afcbf768/preview",
     "cardImageId": "wp-media-27551",
     "heroImageId": "wp-media-27551",
     "carouselImageIds": [
@@ -12471,7 +12471,7 @@
     "images": [
       {
         "id": "wp-media-27551",
-        "src": "/api/media/products/jacketed-vessel/main.webp",
+        "src": "/api/projects/gallery/media/69cfdc31-ae6a-4795-999e-5536afcbf768/preview",
         "alt": "jacketed vessel component for heat transfer items in-indirect heat transfer miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-5-2026-05_45_15-pm-large.webp"
       }
@@ -12532,8 +12532,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/heat-tracing-vessel/main.webp",
-    "heroImage": "/api/media/products/heat-tracing-vessel/main.webp",
+    "cardImage": "/api/projects/gallery/media/d7618a14-123e-4262-b05f-278af3110a26/preview",
+    "heroImage": "/api/projects/gallery/media/d7618a14-123e-4262-b05f-278af3110a26/preview",
     "cardImageId": "wp-media-27707",
     "heroImageId": "wp-media-27707",
     "carouselImageIds": [
@@ -12542,7 +12542,7 @@
     "images": [
       {
         "id": "wp-media-27707",
-        "src": "/api/media/products/heat-tracing-vessel/main.webp",
+        "src": "/api/projects/gallery/media/d7618a14-123e-4262-b05f-278af3110a26/preview",
         "alt": "heat tracing vessel component for heat transfer items in-indirect heat transfer miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-jan-6-2026-01_33_19-pm-large.webp"
       }
@@ -12603,8 +12603,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/double-pipe-heat-exchanger/main.webp",
-    "heroImage": "/api/media/products/double-pipe-heat-exchanger/main.webp",
+    "cardImage": "/api/projects/gallery/media/a3444260-167e-4143-a855-076d0449016d/preview",
+    "heroImage": "/api/projects/gallery/media/a3444260-167e-4143-a855-076d0449016d/preview",
     "cardImageId": "wp-media-27674",
     "heroImageId": "wp-media-27674",
     "carouselImageIds": [
@@ -12613,7 +12613,7 @@
     "images": [
       {
         "id": "wp-media-27674",
-        "src": "/api/media/products/double-pipe-heat-exchanger/main.webp",
+        "src": "/api/projects/gallery/media/a3444260-167e-4143-a855-076d0449016d/preview",
         "alt": "double pipe heat exchanger component for heat transfer items in-indirect heat transfer miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-28-2025-10_56_52-am-large.webp"
       }
@@ -12674,8 +12674,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/boiler/main.webp",
-    "heroImage": "/api/media/products/boiler/main.webp",
+    "cardImage": "/api/projects/gallery/media/0064ba1e-e937-46a8-a5ac-bcb7321b11ed/preview",
+    "heroImage": "/api/projects/gallery/media/0064ba1e-e937-46a8-a5ac-bcb7321b11ed/preview",
     "cardImageId": "wp-media-27626",
     "heroImageId": "wp-media-27626",
     "carouselImageIds": [
@@ -12684,7 +12684,7 @@
     "images": [
       {
         "id": "wp-media-27626",
-        "src": "/api/media/products/boiler/main.webp",
+        "src": "/api/projects/gallery/media/0064ba1e-e937-46a8-a5ac-bcb7321b11ed/preview",
         "alt": "boiler component for combustion in-direct fired combustion miscelliniouse system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/boiler-surge-tank-large.webp"
       }
@@ -12745,8 +12745,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/secondary-reformer-burner/main.webp",
-    "heroImage": "/api/media/products/secondary-reformer-burner/main.webp",
+    "cardImage": "/api/projects/gallery/media/3c9a3d04-a09c-4663-9d7b-ec7dd714d6a4/preview",
+    "heroImage": "/api/projects/gallery/media/3c9a3d04-a09c-4663-9d7b-ec7dd714d6a4/preview",
     "cardImageId": "wp-media-27422",
     "heroImageId": "wp-media-27422",
     "carouselImageIds": [
@@ -12755,7 +12755,7 @@
     "images": [
       {
         "id": "wp-media-27422",
-        "src": "/api/media/products/secondary-reformer-burner/main.webp",
+        "src": "/api/projects/gallery/media/3c9a3d04-a09c-4663-9d7b-ec7dd714d6a4/preview",
         "alt": "secondary reformer burner component for ammonia plant reformer special equipment system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/ammonia-plant-casale-large.webp"
       }
@@ -12816,8 +12816,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/stone-trap/main.webp",
-    "heroImage": "/api/media/products/stone-trap/main.webp",
+    "cardImage": "/api/projects/gallery/media/f8fba9cf-5ee2-411f-b269-8ef2cd9f6165/preview",
+    "heroImage": "/api/projects/gallery/media/f8fba9cf-5ee2-411f-b269-8ef2cd9f6165/preview",
     "cardImageId": "wp-media-27502",
     "heroImageId": "wp-media-27502",
     "carouselImageIds": [
@@ -12826,7 +12826,7 @@
     "images": [
       {
         "id": "wp-media-27502",
-        "src": "/api/media/products/stone-trap/main.webp",
+        "src": "/api/projects/gallery/media/f8fba9cf-5ee2-411f-b269-8ef2cd9f6165/preview",
         "alt": "stone trap component for wedge wire static items filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/stone-trap-10-large.webp"
       }
@@ -12887,8 +12887,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/vibrating-and-sieve-bend/main.webp",
-    "heroImage": "/api/media/products/vibrating-and-sieve-bend/main.webp",
+    "cardImage": "/api/projects/gallery/media/f3d877b8-c31a-4bf0-b260-38c1dfd700b2/preview",
+    "heroImage": "/api/projects/gallery/media/f3d877b8-c31a-4bf0-b260-38c1dfd700b2/preview",
     "cardImageId": "wp-media-27570",
     "heroImageId": "wp-media-27570",
     "carouselImageIds": [
@@ -12897,7 +12897,7 @@
     "images": [
       {
         "id": "wp-media-27570",
-        "src": "/api/media/products/vibrating-and-sieve-bend/main.webp",
+        "src": "/api/projects/gallery/media/f3d877b8-c31a-4bf0-b260-38c1dfd700b2/preview",
         "alt": "vibrating and sieve bend component for wedge wire non-static items filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/176-large.webp"
       }
@@ -12958,8 +12958,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/rotary-drum/main.webp",
-    "heroImage": "/api/media/products/rotary-drum/main.webp",
+    "cardImage": "/api/projects/gallery/media/7ab7eab2-2142-4c2b-a3ee-70d075c92206/preview",
+    "heroImage": "/api/projects/gallery/media/7ab7eab2-2142-4c2b-a3ee-70d075c92206/preview",
     "cardImageId": "wp-media-27679",
     "heroImageId": "wp-media-27679",
     "carouselImageIds": [
@@ -12968,7 +12968,7 @@
     "images": [
       {
         "id": "wp-media-27679",
-        "src": "/api/media/products/rotary-drum/main.webp",
+        "src": "/api/projects/gallery/media/7ab7eab2-2142-4c2b-a3ee-70d075c92206/preview",
         "alt": "rotary drum component for wedge wire non-static items filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/177-large.webp"
       }
@@ -13029,8 +13029,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/centrifugal-screen/main.webp",
-    "heroImage": "/api/media/products/centrifugal-screen/main.webp",
+    "cardImage": "/api/projects/gallery/media/718aa2d3-05a5-4fb7-b053-ee096eb7276d/preview",
+    "heroImage": "/api/projects/gallery/media/718aa2d3-05a5-4fb7-b053-ee096eb7276d/preview",
     "cardImageId": "wp-media-27612",
     "heroImageId": "wp-media-27612",
     "carouselImageIds": [
@@ -13039,7 +13039,7 @@
     "images": [
       {
         "id": "wp-media-27612",
-        "src": "/api/media/products/centrifugal-screen/main.webp",
+        "src": "/api/projects/gallery/media/718aa2d3-05a5-4fb7-b053-ee096eb7276d/preview",
         "alt": "centrifugal screen component for wedge wire non-static items filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/178-large.webp"
       }
@@ -13100,8 +13100,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/resin-trap/main.webp",
-    "heroImage": "/api/media/products/resin-trap/main.webp",
+    "cardImage": "/api/projects/gallery/media/c739f28f-8919-4950-b575-2574efaf9073/preview",
+    "heroImage": "/api/projects/gallery/media/c739f28f-8919-4950-b575-2574efaf9073/preview",
     "cardImageId": "wp-media-27547",
     "heroImageId": "wp-media-27547",
     "carouselImageIds": [
@@ -13110,7 +13110,7 @@
     "images": [
       {
         "id": "wp-media-27547",
-        "src": "/api/media/products/resin-trap/main.webp",
+        "src": "/api/projects/gallery/media/c739f28f-8919-4950-b575-2574efaf9073/preview",
         "alt": "resin trap component for inline trap inline filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/resin-trap-img01-large.webp"
       }
@@ -13171,8 +13171,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/flat-type-strainer/main.webp",
-    "heroImage": "/api/media/products/flat-type-strainer/main.webp",
+    "cardImage": "/api/projects/gallery/media/f09edc6a-94e1-4e12-86ec-ce847c2e14ca/preview",
+    "heroImage": "/api/projects/gallery/media/f09edc6a-94e1-4e12-86ec-ce847c2e14ca/preview",
     "cardImageId": "wp-media-27689",
     "heroImageId": "wp-media-27689",
     "carouselImageIds": [
@@ -13181,7 +13181,7 @@
     "images": [
       {
         "id": "wp-media-27689",
-        "src": "/api/media/products/flat-type-strainer/main.webp",
+        "src": "/api/projects/gallery/media/f09edc6a-94e1-4e12-86ec-ce847c2e14ca/preview",
         "alt": "flat type strainer component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/plain-weave-large.webp"
       }
@@ -13242,8 +13242,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/conical-type/main.webp",
-    "heroImage": "/api/media/products/conical-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/36878584-72e9-49e6-b9f3-77dc71f42c12/preview",
+    "heroImage": "/api/projects/gallery/media/36878584-72e9-49e6-b9f3-77dc71f42c12/preview",
     "cardImageId": "wp-media-27677",
     "heroImageId": "wp-media-27677",
     "carouselImageIds": [
@@ -13252,7 +13252,7 @@
     "images": [
       {
         "id": "wp-media-27677",
-        "src": "/api/media/products/conical-type/main.webp",
+        "src": "/api/projects/gallery/media/36878584-72e9-49e6-b9f3-77dc71f42c12/preview",
         "alt": "conical type component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/temporary-strainers-img01-large.webp"
       }
@@ -13313,8 +13313,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/y-type-strainer/main.webp",
-    "heroImage": "/api/media/products/y-type-strainer/main.webp",
+    "cardImage": "/api/projects/gallery/media/98ffcc4b-dc00-4038-b1f9-98550be00730/preview",
+    "heroImage": "/api/projects/gallery/media/98ffcc4b-dc00-4038-b1f9-98550be00730/preview",
     "cardImageId": "wp-media-27550",
     "heroImageId": "wp-media-27550",
     "carouselImageIds": [
@@ -13323,7 +13323,7 @@
     "images": [
       {
         "id": "wp-media-27550",
-        "src": "/api/media/products/y-type-strainer/main.webp",
+        "src": "/api/projects/gallery/media/98ffcc4b-dc00-4038-b1f9-98550be00730/preview",
         "alt": "y-type strainer component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/yst_02-large.webp"
       }
@@ -13385,8 +13385,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/t-type-strainer/main.webp",
-    "heroImage": "/api/media/products/t-type-strainer/main.webp",
+    "cardImage": "/api/projects/gallery/media/b0cc5fc4-70e6-4f1e-a584-f70dca76ea38/preview",
+    "heroImage": "/api/projects/gallery/media/b0cc5fc4-70e6-4f1e-a584-f70dca76ea38/preview",
     "cardImageId": "wp-media-27720",
     "heroImageId": "wp-media-27720",
     "carouselImageIds": [
@@ -13395,7 +13395,7 @@
     "images": [
       {
         "id": "wp-media-27720",
-        "src": "/api/media/products/t-type-strainer/main.webp",
+        "src": "/api/projects/gallery/media/b0cc5fc4-70e6-4f1e-a584-f70dca76ea38/preview",
         "alt": "t-type strainer component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/tst_109-large.webp"
       }
@@ -13457,8 +13457,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/self-cleaning-filter/main.webp",
-    "heroImage": "/api/media/products/self-cleaning-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/fa74ba04-490f-4aa8-9b06-da56c39b101b/preview",
+    "heroImage": "/api/projects/gallery/media/fa74ba04-490f-4aa8-9b06-da56c39b101b/preview",
     "cardImageId": "wp-media-27721",
     "heroImageId": "wp-media-27721",
     "carouselImageIds": [
@@ -13467,7 +13467,7 @@
     "images": [
       {
         "id": "wp-media-27721",
-        "src": "/api/media/products/self-cleaning-filter/main.webp",
+        "src": "/api/projects/gallery/media/fa74ba04-490f-4aa8-9b06-da56c39b101b/preview",
         "alt": "self-cleaning filter component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/135-large.webp"
       }
@@ -13528,8 +13528,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/duplex-filter/main.webp",
-    "heroImage": "/api/media/products/duplex-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/5b976e74-87a7-43db-a9f9-f78a2b00e63c/preview",
+    "heroImage": "/api/projects/gallery/media/5b976e74-87a7-43db-a9f9-f78a2b00e63c/preview",
     "cardImageId": "wp-media-27532",
     "heroImageId": "wp-media-27532",
     "carouselImageIds": [
@@ -13538,7 +13538,7 @@
     "images": [
       {
         "id": "wp-media-27532",
-        "src": "/api/media/products/duplex-filter/main.webp",
+        "src": "/api/projects/gallery/media/5b976e74-87a7-43db-a9f9-f78a2b00e63c/preview",
         "alt": "duplex filter component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/dus_117-large.webp"
       }
@@ -13599,8 +13599,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/basket/main.webp",
-    "heroImage": "/api/media/products/basket/main.webp",
+    "cardImage": "/api/projects/gallery/media/632efe89-01c3-42b9-b403-0f77bd62631f/preview",
+    "heroImage": "/api/projects/gallery/media/632efe89-01c3-42b9-b403-0f77bd62631f/preview",
     "cardImageId": "wp-media-27457",
     "heroImageId": "wp-media-27457",
     "carouselImageIds": [
@@ -13609,7 +13609,7 @@
     "images": [
       {
         "id": "wp-media-27457",
-        "src": "/api/media/products/basket/main.webp",
+        "src": "/api/projects/gallery/media/632efe89-01c3-42b9-b403-0f77bd62631f/preview",
         "alt": "basket component for inline strainer filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/permanent-basket-img01-large.webp"
       }
@@ -13672,8 +13672,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/mixed-bed-exchange/main.webp",
-    "heroImage": "/api/media/products/mixed-bed-exchange/main.webp",
+    "cardImage": "/api/projects/gallery/media/80c9f8db-6331-4834-9fc3-535767f2152d/preview",
+    "heroImage": "/api/projects/gallery/media/80c9f8db-6331-4834-9fc3-535767f2152d/preview",
     "cardImageId": "wp-media-27591",
     "heroImageId": "wp-media-27591",
     "carouselImageIds": [
@@ -13682,7 +13682,7 @@
     "images": [
       {
         "id": "wp-media-27591",
-        "src": "/api/media/products/mixed-bed-exchange/main.webp",
+        "src": "/api/projects/gallery/media/80c9f8db-6331-4834-9fc3-535767f2152d/preview",
         "alt": "mixed bed exchange component for filter equipment media filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/image-erewm-large.webp"
       }
@@ -13743,8 +13743,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/cation-exchange/main.webp",
-    "heroImage": "/api/media/products/cation-exchange/main.webp",
+    "cardImage": "/api/projects/gallery/media/c63c85fa-a5e5-43b0-9fb0-47999f931e45/preview",
+    "heroImage": "/api/projects/gallery/media/c63c85fa-a5e5-43b0-9fb0-47999f931e45/preview",
     "cardImageId": "wp-media-27424",
     "heroImageId": "wp-media-27424",
     "carouselImageIds": [
@@ -13753,7 +13753,7 @@
     "images": [
       {
         "id": "wp-media-27424",
-        "src": "/api/media/products/cation-exchange/main.webp",
+        "src": "/api/projects/gallery/media/c63c85fa-a5e5-43b0-9fb0-47999f931e45/preview",
         "alt": "cation exchange component for filter equipment media filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/resin-2-large.webp"
       }
@@ -13814,8 +13814,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/anion-exchange/main.webp",
-    "heroImage": "/api/media/products/anion-exchange/main.webp",
+    "cardImage": "/api/projects/gallery/media/f93b6597-34dc-43f4-8ae7-06633ed59c99/preview",
+    "heroImage": "/api/projects/gallery/media/f93b6597-34dc-43f4-8ae7-06633ed59c99/preview",
     "cardImageId": "wp-media-27447",
     "heroImageId": "wp-media-27447",
     "carouselImageIds": [
@@ -13824,7 +13824,7 @@
     "images": [
       {
         "id": "wp-media-27447",
-        "src": "/api/media/products/anion-exchange/main.webp",
+        "src": "/api/projects/gallery/media/f93b6597-34dc-43f4-8ae7-06633ed59c99/preview",
         "alt": "garnet component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/images-large.webp"
       }
@@ -13885,8 +13885,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sand-media-filter/main.webp",
-    "heroImage": "/api/media/products/sand-media-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/d71d1afd-8a88-4e6a-8de6-d848ce36096b/preview",
+    "heroImage": "/api/projects/gallery/media/d71d1afd-8a88-4e6a-8de6-d848ce36096b/preview",
     "cardImageId": "wp-media-27415",
     "heroImageId": "wp-media-27415",
     "carouselImageIds": [
@@ -13895,7 +13895,7 @@
     "images": [
       {
         "id": "wp-media-27415",
-        "src": "/api/media/products/sand-media-filter/main.webp",
+        "src": "/api/projects/gallery/media/d71d1afd-8a88-4e6a-8de6-d848ce36096b/preview",
         "alt": "sand media filter component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/clack-filter-sand-filtration-media__03194-large.webp"
       }
@@ -13956,8 +13956,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/quartz/main.webp",
-    "heroImage": "/api/media/products/quartz/main.webp",
+    "cardImage": "/api/projects/gallery/media/4b1c1580-d83b-4c8f-b0e3-142dd8903314/preview",
+    "heroImage": "/api/projects/gallery/media/4b1c1580-d83b-4c8f-b0e3-142dd8903314/preview",
     "cardImageId": "wp-media-27497",
     "heroImageId": "wp-media-27497",
     "carouselImageIds": [
@@ -13966,7 +13966,7 @@
     "images": [
       {
         "id": "wp-media-27497",
-        "src": "/api/media/products/quartz/main.webp",
+        "src": "/api/projects/gallery/media/4b1c1580-d83b-4c8f-b0e3-142dd8903314/preview",
         "alt": "quartz component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/quarts-2-large.webp"
       }
@@ -14027,8 +14027,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/garnet/main.webp",
-    "heroImage": "/api/media/products/garnet/main.webp",
+    "cardImage": "/api/projects/gallery/media/c393f159-864a-41bd-bc36-2e727ec9b016/preview",
+    "heroImage": "/api/projects/gallery/media/c393f159-864a-41bd-bc36-2e727ec9b016/preview",
     "cardImageId": "wp-media-27447",
     "heroImageId": "wp-media-27447",
     "carouselImageIds": [
@@ -14037,7 +14037,7 @@
     "images": [
       {
         "id": "wp-media-27447",
-        "src": "/api/media/products/garnet/main.webp",
+        "src": "/api/projects/gallery/media/c393f159-864a-41bd-bc36-2e727ec9b016/preview",
         "alt": "garnet component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/images-large.webp"
       }
@@ -14098,8 +14098,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/anthracite/main.webp",
-    "heroImage": "/api/media/products/anthracite/main.webp",
+    "cardImage": "/api/projects/gallery/media/6e30312c-e03e-4f3f-ab71-8a712fcbf824/preview",
+    "heroImage": "/api/projects/gallery/media/6e30312c-e03e-4f3f-ab71-8a712fcbf824/preview",
     "cardImageId": "wp-media-27461",
     "heroImageId": "wp-media-27461",
     "carouselImageIds": [
@@ -14108,7 +14108,7 @@
     "images": [
       {
         "id": "wp-media-27461",
-        "src": "/api/media/products/anthracite/main.webp",
+        "src": "/api/projects/gallery/media/6e30312c-e03e-4f3f-ab71-8a712fcbf824/preview",
         "alt": "anthracite component for filter equipment media filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/antrasit-2-large.webp"
       }
@@ -14169,8 +14169,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/activated-carbon-media-filter/main.webp",
-    "heroImage": "/api/media/products/activated-carbon-media-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/ef8aa123-ae5c-45b8-95a8-d4d3f0093954/preview",
+    "heroImage": "/api/projects/gallery/media/ef8aa123-ae5c-45b8-95a8-d4d3f0093954/preview",
     "cardImageId": "wp-media-27719",
     "heroImageId": "wp-media-27719",
     "carouselImageIds": [
@@ -14179,7 +14179,7 @@
     "images": [
       {
         "id": "wp-media-27719",
-        "src": "/api/media/products/activated-carbon-media-filter/main.webp",
+        "src": "/api/projects/gallery/media/ef8aa123-ae5c-45b8-95a8-d4d3f0093954/preview",
         "alt": "activated carbon media filter component for filter equipment media filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/activated-carbon-large.webp"
       }
@@ -14240,8 +14240,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/string-wound-filter-cartridge/main.webp",
-    "heroImage": "/api/media/products/string-wound-filter-cartridge/main.webp",
+    "cardImage": "/api/projects/gallery/media/0fa4f305-6961-4f46-9074-db12b35b3091/preview",
+    "heroImage": "/api/projects/gallery/media/0fa4f305-6961-4f46-9074-db12b35b3091/preview",
     "cardImageId": "wp-media-27693",
     "heroImageId": "wp-media-27693",
     "carouselImageIds": [
@@ -14250,7 +14250,7 @@
     "images": [
       {
         "id": "wp-media-27693",
-        "src": "/api/media/products/string-wound-filter-cartridge/main.webp",
+        "src": "/api/projects/gallery/media/0fa4f305-6961-4f46-9074-db12b35b3091/preview",
         "alt": "string wound filter cartridge component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cartridge-filter-07-large.webp"
       }
@@ -14311,8 +14311,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/pleated-filter-cartridge/main.webp",
-    "heroImage": "/api/media/products/pleated-filter-cartridge/main.webp",
+    "cardImage": "/api/projects/gallery/media/fd6b0e2e-7a29-4d45-8753-5460411cffa5/preview",
+    "heroImage": "/api/projects/gallery/media/fd6b0e2e-7a29-4d45-8753-5460411cffa5/preview",
     "cardImageId": "wp-media-27531",
     "heroImageId": "wp-media-27531",
     "carouselImageIds": [
@@ -14321,7 +14321,7 @@
     "images": [
       {
         "id": "wp-media-27531",
-        "src": "/api/media/products/pleated-filter-cartridge/main.webp",
+        "src": "/api/projects/gallery/media/fd6b0e2e-7a29-4d45-8753-5460411cffa5/preview",
         "alt": "pleated filter cartridge component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/photo_5947113646112574467_y-large.webp"
       }
@@ -14383,8 +14383,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/plastic-nozzle-filter/main.webp",
-    "heroImage": "/api/media/products/plastic-nozzle-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/ae549108-7214-4c18-b982-2e3037e44d84/preview",
+    "heroImage": "/api/projects/gallery/media/ae549108-7214-4c18-b982-2e3037e44d84/preview",
     "cardImageId": "wp-media-27619",
     "heroImageId": "wp-media-27619",
     "carouselImageIds": [
@@ -14393,7 +14393,7 @@
     "images": [
       {
         "id": "wp-media-27619",
-        "src": "/api/media/products/plastic-nozzle-filter/main.webp",
+        "src": "/api/projects/gallery/media/ae549108-7214-4c18-b982-2e3037e44d84/preview",
         "alt": "plastic nozzle filter component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/1-r02-removebg-preview-large.webp"
       }
@@ -14454,8 +14454,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/melt-blown/main.webp",
-    "heroImage": "/api/media/products/melt-blown/main.webp",
+    "cardImage": "/api/projects/gallery/media/cd8ad8a2-02c4-4459-ac21-957adf1c44cd/preview",
+    "heroImage": "/api/projects/gallery/media/cd8ad8a2-02c4-4459-ac21-957adf1c44cd/preview",
     "cardImageId": "wp-media-27589",
     "heroImageId": "wp-media-27589",
     "carouselImageIds": [
@@ -14464,7 +14464,7 @@
     "images": [
       {
         "id": "wp-media-27589",
-        "src": "/api/media/products/melt-blown/main.webp",
+        "src": "/api/projects/gallery/media/cd8ad8a2-02c4-4459-ac21-957adf1c44cd/preview",
         "alt": "melt blown component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/chatgpt-image-dec-28-2025-02_27_59-pm-large.webp"
       }
@@ -14525,8 +14525,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/bag-filter-type/main.webp",
-    "heroImage": "/api/media/products/bag-filter-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/1edc79ca-a1df-4933-95c7-daff1f434430/preview",
+    "heroImage": "/api/projects/gallery/media/1edc79ca-a1df-4933-95c7-daff1f434430/preview",
     "cardImageId": "wp-media-27659",
     "heroImageId": "wp-media-27659",
     "carouselImageIds": [
@@ -14535,7 +14535,7 @@
     "images": [
       {
         "id": "wp-media-27659",
-        "src": "/api/media/products/bag-filter-type/main.webp",
+        "src": "/api/projects/gallery/media/1edc79ca-a1df-4933-95c7-daff1f434430/preview",
         "alt": "bag filter type component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/950_pic_1674815316_1-large.webp"
       }
@@ -14596,8 +14596,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/v-wire-screen-cartridge-filter/main.webp",
-    "heroImage": "/api/media/products/v-wire-screen-cartridge-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/771a4ff1-0654-450f-9e43-8554ff96fc3a/preview",
+    "heroImage": "/api/projects/gallery/media/771a4ff1-0654-450f-9e43-8554ff96fc3a/preview",
     "cardImageId": "wp-media-27566",
     "heroImageId": "wp-media-27566",
     "carouselImageIds": [
@@ -14606,7 +14606,7 @@
     "images": [
       {
         "id": "wp-media-27566",
-        "src": "/api/media/products/v-wire-screen-cartridge-filter/main.webp",
+        "src": "/api/projects/gallery/media/771a4ff1-0654-450f-9e43-8554ff96fc3a/preview",
         "alt": "v-wire screen cartridge filter component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/93-large.webp"
       }
@@ -14667,8 +14667,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sintered-powder/main.webp",
-    "heroImage": "/api/media/products/sintered-powder/main.webp",
+    "cardImage": "/api/projects/gallery/media/cd924d89-527f-45cc-98eb-1389ed702251/preview",
+    "heroImage": "/api/projects/gallery/media/cd924d89-527f-45cc-98eb-1389ed702251/preview",
     "cardImageId": "wp-media-27686",
     "heroImageId": "wp-media-27686",
     "carouselImageIds": [
@@ -14677,7 +14677,7 @@
     "images": [
       {
         "id": "wp-media-27686",
-        "src": "/api/media/products/sintered-powder/main.webp",
+        "src": "/api/projects/gallery/media/cd924d89-527f-45cc-98eb-1389ed702251/preview",
         "alt": "sintered powder component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/sintered_metal_filter_cartridge-large.webp"
       }
@@ -14738,8 +14738,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/sintered-pleated-mesh/main.webp",
-    "heroImage": "/api/media/products/sintered-pleated-mesh/main.webp",
+    "cardImage": "/api/projects/gallery/media/59ecec97-d947-483b-bbd0-9bea345a2db0/preview",
+    "heroImage": "/api/projects/gallery/media/59ecec97-d947-483b-bbd0-9bea345a2db0/preview",
     "cardImageId": "wp-media-27394",
     "heroImageId": "wp-media-27394",
     "carouselImageIds": [
@@ -14748,7 +14748,7 @@
     "images": [
       {
         "id": "wp-media-27394",
-        "src": "/api/media/products/sintered-pleated-mesh/main.webp",
+        "src": "/api/projects/gallery/media/59ecec97-d947-483b-bbd0-9bea345a2db0/preview",
         "alt": "sintered pleated mesh component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/cartridge-filter-10-large.webp"
       }
@@ -14809,8 +14809,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/metal-nozzle-filter/main.webp",
-    "heroImage": "/api/media/products/metal-nozzle-filter/main.webp",
+    "cardImage": "/api/projects/gallery/media/e3cc4969-afcf-4245-93e4-86e38d1197f4/preview",
+    "heroImage": "/api/projects/gallery/media/e3cc4969-afcf-4245-93e4-86e38d1197f4/preview",
     "cardImageId": "wp-media-27656",
     "heroImageId": "wp-media-27656",
     "carouselImageIds": [
@@ -14819,7 +14819,7 @@
     "images": [
       {
         "id": "wp-media-27656",
-        "src": "/api/media/products/metal-nozzle-filter/main.webp",
+        "src": "/api/projects/gallery/media/e3cc4969-afcf-4245-93e4-86e38d1197f4/preview",
         "alt": "metal nozzle filter component for filter equipment cartridge filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/metal-nozzle-filter-media-filter-4-large.webp"
       }
@@ -14880,8 +14880,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/screen-lateral-system/main.webp",
-    "heroImage": "/api/media/products/screen-lateral-system/main.webp",
+    "cardImage": "/api/projects/gallery/media/23c9b88d-17eb-435a-aa15-8ff671919ad6/preview",
+    "heroImage": "/api/projects/gallery/media/23c9b88d-17eb-435a-aa15-8ff671919ad6/preview",
     "cardImageId": "wp-media-27688",
     "heroImageId": "wp-media-27688",
     "carouselImageIds": [
@@ -14890,7 +14890,7 @@
     "images": [
       {
         "id": "wp-media-27688",
-        "src": "/api/media/products/screen-lateral-system/main.webp",
+        "src": "/api/projects/gallery/media/23c9b88d-17eb-435a-aa15-8ff671919ad6/preview",
         "alt": "screen lateral system component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/203-large.webp"
       }
@@ -14951,8 +14951,8 @@
     "materials": [],
     "standards": [],
     "applications": [],
-    "cardImage": "/api/media/products/basket-filter-type/main.webp",
-    "heroImage": "/api/media/products/basket-filter-type/main.webp",
+    "cardImage": "/api/projects/gallery/media/e323fc96-eff3-47d0-8264-100090e9b5e4/preview",
+    "heroImage": "/api/projects/gallery/media/e323fc96-eff3-47d0-8264-100090e9b5e4/preview",
     "cardImageId": "wp-media-27714",
     "heroImageId": "wp-media-27714",
     "carouselImageIds": [
@@ -14961,7 +14961,7 @@
     "images": [
       {
         "id": "wp-media-27714",
-        "src": "/api/media/products/basket-filter-type/main.webp",
+        "src": "/api/projects/gallery/media/e323fc96-eff3-47d0-8264-100090e9b5e4/preview",
         "alt": "basket filter type component for filter equipment basket filter filtration system",
         "originalUrl": "https://euroslotpars.com/wp-content/uploads/2026/06/basket-filter-10-large.webp"
       }

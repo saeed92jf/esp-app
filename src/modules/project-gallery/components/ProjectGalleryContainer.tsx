@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { WarningCircle as AlertCircle, Binary, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2 } from "@phosphor-icons/react";
+import { WarningCircle as AlertCircle, Binary, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2, Wrench } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,
@@ -52,14 +52,16 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const rawScope = searchParams.get("scope");
   const initialQuery = searchParams.get("q") || "";
   const targetPhotoId = searchParams.get("photo") || "";
-  const scope: "projects" | "products" | "assets" | "coding" =
+  const scope: "projects" | "products" | "assets" | "coding" | "equipment" =
     rawScope === "products"
       ? "products"
       : rawScope === "assets"
         ? "assets"
         : rawScope === "coding"
           ? "coding"
-          : "projects";
+          : rawScope === "equipment"
+            ? "equipment"
+            : "projects";
   const { user } = useAuth();
 
   const isAdmin = user?.role === "superadmin" || user?.role === "admin";
@@ -84,7 +86,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
         ? "asset"
         : scope === "coding"
           ? "coding"
-          : "project";
+          : scope === "equipment"
+            ? "equipment"
+            : "project";
   const gallery = useProjectGallery({
     scope: galleryScope,
     initialProjectId: lockedProjectId || "",
@@ -182,12 +186,18 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       href: "/projects/gallery?scope=coding",
       icon: Binary,
     },
+    {
+      id: "equipment",
+      label: t("nav.equipment"),
+      href: "/projects/gallery?scope=equipment",
+      icon: Wrench,
+    },
   ];
   const {
     activeKey: displayScope,
     isNavigating,
     handleLinkClick,
-  } = useModuleRouteTransition<"projects" | "products" | "assets" | "coding">(scope);
+  } = useModuleRouteTransition<"projects" | "products" | "assets" | "coding" | "equipment">(scope);
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -237,7 +247,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     onClick={(e) =>
                       handleLinkClick(
                         e,
-                        item.id as "projects" | "products" | "assets" | "coding",
+                        item.id as "projects" | "products" | "assets" | "coding" | "equipment",
                         () => router.push(item.href, { scroll: false }),
                         () => {
                           if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -297,7 +307,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                       ? t("assetsTitle")
                       : scope === "coding"
                         ? t("codingTitle")
-                        : t("pageTitle")}
+                        : scope === "equipment"
+                          ? t("equipmentTitle")
+                          : t("pageTitle")}
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {scope === "products"
@@ -306,7 +318,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     ? t("assetsSubtitle")
                     : scope === "coding"
                       ? t("codingSubtitle")
-                      : t("pageSubtitle")}
+                      : scope === "equipment"
+                        ? t("equipmentSubtitle")
+                        : t("pageSubtitle")}
               </p>
             </div>
             {lockedProjectId && (

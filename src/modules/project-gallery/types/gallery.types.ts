@@ -2,7 +2,7 @@
 
 export type GalleryLayoutMode = "masonry" | "grid" | "columns" | "list";
 export type GallerySortBy = "newest" | "oldest" | "sort_order";
-export type GalleryScope = "project" | "product" | "asset" | "coding";
+export type GalleryScope = "project" | "product" | "asset" | "coding" | "equipment";
 
 export interface GalleryCategory {
   id: string;
