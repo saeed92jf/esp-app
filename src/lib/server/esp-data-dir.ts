@@ -6,15 +6,11 @@ import path from "path";
  * (`D:\ESP_DATA\live\data`) and Linux Docker (`/app/data_store` or `ESP_DATA_DIR`).
  */
 export function resolveEspDataDir(): string {
-  const isProd = process.env.NODE_ENV === "production";
-  const preferredWin = isProd ? "D:\\ESP_DATA\\live\\data" : "D:\\ESP_DATA\\dev\\data";
   const candidates = [
     process.env.ESP_DATA_DIR,
-    preferredWin,
+    "D:\\ESP_DATA\\live\\data",
     "/app/data_store",
-    ...(isProd
-      ? ["\\\\S-jalilipc\\ESP_DATA\\live\\data", "\\\\S-jalilipc\\esp_data2\\live\\data"]
-      : ["\\\\S-jalilipc\\ESP_DATA\\live\\data"]),
+    "\\\\S-jalilipc\\ESP_DATA\\live\\data",
   ].filter(Boolean) as string[];
 
   for (const dir of candidates) {
@@ -25,7 +21,7 @@ export function resolveEspDataDir(): string {
 
   return (
     process.env.ESP_DATA_DIR ||
-    (process.platform === "win32" ? preferredWin : "/app/data_store")
+    (process.platform === "win32" ? "D:\\ESP_DATA\\live\\data" : "/app/data_store")
   );
 }
 
@@ -34,14 +30,11 @@ export function resolveEspDataDir(): string {
  * (`D:\ESP_DATA\live\uploads`) and Linux Docker (`/data/uploads` or `ESP_UPLOADS_DIR`).
  */
 export function resolveEspUploadsDir(): string {
-  const isProd = process.env.NODE_ENV === "production";
-  const preferredWin = isProd ? "D:\\ESP_DATA\\live\\uploads" : "D:\\ESP_DATA\\dev\\uploads";
   const candidates = [
     process.env.ESP_UPLOADS_DIR,
     "/data/uploads",
-    preferredWin,
+    "D:\\ESP_DATA\\live\\uploads",
     "\\\\S-jalilipc\\ESP_DATA\\live\\uploads",
-    ...(isProd ? ["\\\\S-jalilipc\\esp_data2\\live\\uploads"] : []),
   ].filter(Boolean) as string[];
 
   for (const dir of candidates) {
@@ -52,6 +45,6 @@ export function resolveEspUploadsDir(): string {
 
   return (
     process.env.ESP_UPLOADS_DIR ||
-    (process.platform === "win32" ? preferredWin : "/data/uploads")
+    (process.platform === "win32" ? "D:\\ESP_DATA\\live\\uploads" : "/data/uploads")
   );
 }

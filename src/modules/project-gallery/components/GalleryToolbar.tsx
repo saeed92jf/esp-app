@@ -286,7 +286,11 @@ export function GalleryToolbar({
             {t("categories.all")}
           </Button>
           {rootCategories
-            .filter((cat) => scope !== "product" || cat.photo_count > 0 || activeSet.has(cat.id))
+            .filter((cat) =>
+              scope === "product"
+                ? cat.id.startsWith("esp-dir-") && (cat.photo_count > 0 || activeSet.has(cat.id))
+                : true
+            )
             .map((cat) => {
             const active = categoryId === cat.id || activeSet.has(cat.id);
             return (
