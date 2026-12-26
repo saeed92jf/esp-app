@@ -1,0 +1,1658 @@
+[
+  {
+    "id": "esp-dir-filtration",
+    "slug": "filtration",
+    "nameEn": "Filtration",
+    "nameFa": "فیلتراسیون",
+    "parentId": null,
+    "sortOrder": 1
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment",
+    "slug": "filter-equipment",
+    "nameEn": "Filter Equipment",
+    "nameFa": "تجهیزات فیلتراسیون",
+    "parentId": "esp-dir-filtration",
+    "sortOrder": 2
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-basket-filter",
+    "slug": "basket-filter",
+    "nameEn": "Basket Filter",
+    "nameFa": "بسکت فیلتر",
+    "parentId": "esp-dir-filtration-filter-equipment",
+    "sortOrder": 3
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-basket-filter-basket-type",
+    "slug": "basket-type",
+    "nameEn": "Basket Type",
+    "nameFa": "نوع سبدی",
+    "parentId": "esp-dir-filtration-filter-equipment-basket-filter",
+    "sortOrder": 4
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-basket-filter-screen-lateral-system",
+    "slug": "screen-lateral-system",
+    "nameEn": "Screen Lateral System",
+    "nameFa": "سیستم اسکرین لترال",
+    "parentId": "esp-dir-filtration-filter-equipment-basket-filter",
+    "sortOrder": 5
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-cartridge-filter",
+    "slug": "cartridge-filter",
+    "nameEn": "Cartridge Filter",
+    "nameFa": "کارتریج فیلتر",
+    "parentId": "esp-dir-filtration-filter-equipment",
+    "sortOrder": 6
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-cartridge-filter-metal",
+    "slug": "metal",
+    "nameEn": "Metal",
+    "nameFa": "فلزی",
+    "parentId": "esp-dir-filtration-filter-equipment-cartridge-filter",
+    "sortOrder": 7
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-cartridge-filter-non-metal",
+    "slug": "non-metal",
+    "nameEn": "Non-Metal",
+    "nameFa": "غیرفلزی",
+    "parentId": "esp-dir-filtration-filter-equipment-cartridge-filter",
+    "sortOrder": 8
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-media-filter",
+    "slug": "media-filter",
+    "nameEn": "Media Filter",
+    "nameFa": "فیلتر مدیا",
+    "parentId": "esp-dir-filtration-filter-equipment",
+    "sortOrder": 9
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-media-filter-adsorbent",
+    "slug": "adsorbent",
+    "nameEn": "Adsorbent",
+    "nameFa": "جاذب",
+    "parentId": "esp-dir-filtration-filter-equipment-media-filter",
+    "sortOrder": 10
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-media-filter-granular-type",
+    "slug": "granular-type",
+    "nameEn": "Granular Type",
+    "nameFa": "دانه‌ای",
+    "parentId": "esp-dir-filtration-filter-equipment-media-filter",
+    "sortOrder": 11
+  },
+  {
+    "id": "esp-dir-filtration-filter-equipment-media-filter-resin",
+    "slug": "resin",
+    "nameEn": "Resin",
+    "nameFa": "رزین",
+    "parentId": "esp-dir-filtration-filter-equipment-media-filter",
+    "sortOrder": 12
+  },
+  {
+    "id": "esp-dir-filtration-inline",
+    "slug": "inline",
+    "nameEn": "Inline",
+    "nameFa": "فیلتراسیون خطی (Inline)",
+    "parentId": "esp-dir-filtration",
+    "sortOrder": 13
+  },
+  {
+    "id": "esp-dir-filtration-inline-strainer",
+    "slug": "strainer",
+    "nameEn": "Strainer",
+    "nameFa": "استرینر",
+    "parentId": "esp-dir-filtration-inline",
+    "sortOrder": 14
+  },
+  {
+    "id": "esp-dir-filtration-inline-strainer-permanent",
+    "slug": "permanent",
+    "nameEn": "Permanent",
+    "nameFa": "دائمی",
+    "parentId": "esp-dir-filtration-inline-strainer",
+    "sortOrder": 15
+  },
+  {
+    "id": "esp-dir-filtration-inline-strainer-temporary",
+    "slug": "temporary",
+    "nameEn": "Temporary",
+    "nameFa": "موقت",
+    "parentId": "esp-dir-filtration-inline-strainer",
+    "sortOrder": 16
+  },
+  {
+    "id": "esp-dir-filtration-inline-trap-inline",
+    "slug": "trap-inline",
+    "nameEn": "Trap Inline",
+    "nameFa": "تله خطی",
+    "parentId": "esp-dir-filtration-inline",
+    "sortOrder": 17
+  },
+  {
+    "id": "esp-dir-filtration-inline-trap-inline-resin-trap",
+    "slug": "resin-trap",
+    "nameEn": "Resin Trap",
+    "nameFa": "رزین ترپ",
+    "parentId": "esp-dir-filtration-inline-trap-inline",
+    "sortOrder": 18
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire",
+    "slug": "wedge-wire",
+    "nameEn": "Wedge Wire",
+    "nameFa": "وج وایر",
+    "parentId": "esp-dir-filtration",
+    "sortOrder": 19
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-non-static-items",
+    "slug": "non-static-items",
+    "nameEn": "Non-Static Items",
+    "nameFa": "تجهیزات غیرثابت",
+    "parentId": "esp-dir-filtration-wedge-wire",
+    "sortOrder": 20
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-non-static-items-centrifugal-screen",
+    "slug": "centrifugal-screen",
+    "nameEn": "Centrifugal Screen",
+    "nameFa": "اسکرین سانتریفیوژ",
+    "parentId": "esp-dir-filtration-wedge-wire-non-static-items",
+    "sortOrder": 21
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-non-static-items-rotary-drum",
+    "slug": "rotary-drum",
+    "nameEn": "Rotary Drum",
+    "nameFa": "درام دوار",
+    "parentId": "esp-dir-filtration-wedge-wire-non-static-items",
+    "sortOrder": 22
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-non-static-items-vibrating-and-sieve-bend",
+    "slug": "vibrating-and-sieve-bend",
+    "nameEn": "Vibrating and Sieve Bend",
+    "nameFa": "الک ویبره و خمیده (Sieve Bend)",
+    "parentId": "esp-dir-filtration-wedge-wire-non-static-items",
+    "sortOrder": 23
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-static-items",
+    "slug": "static-items",
+    "nameEn": "Static Items",
+    "nameFa": "تجهیزات ثابت",
+    "parentId": "esp-dir-filtration-wedge-wire",
+    "sortOrder": 24
+  },
+  {
+    "id": "esp-dir-filtration-wedge-wire-static-items-stone-trap",
+    "slug": "stone-trap",
+    "nameEn": "Stone Trap",
+    "nameFa": "تله سنگ",
+    "parentId": "esp-dir-filtration-wedge-wire-static-items",
+    "sortOrder": 25
+  },
+  {
+    "id": "esp-dir-miscellaneous",
+    "slug": "miscellaneous",
+    "nameEn": "Miscellaneous",
+    "nameFa": "متفرقه",
+    "parentId": null,
+    "sortOrder": 26
+  },
+  {
+    "id": "esp-dir-miscellaneous-combustion",
+    "slug": "combustion",
+    "nameEn": "Combustion",
+    "nameFa": "احتراق",
+    "parentId": "esp-dir-miscellaneous",
+    "sortOrder": 27
+  },
+  {
+    "id": "esp-dir-miscellaneous-combustion-direct-fired-combustion",
+    "slug": "direct-fired-combustion",
+    "nameEn": "Direct Fired Combustion",
+    "nameFa": "احتراق مستقیم",
+    "parentId": "esp-dir-miscellaneous-combustion",
+    "sortOrder": 28
+  },
+  {
+    "id": "esp-dir-miscellaneous-combustion-direct-fired-combustion-burner",
+    "slug": "burner",
+    "nameEn": "Burner",
+    "nameFa": "مشعل صنعتی",
+    "parentId": "esp-dir-miscellaneous-combustion-direct-fired-combustion",
+    "sortOrder": 29
+  },
+  {
+    "id": "esp-dir-miscellaneous-combustion-indirect-fired-combustion",
+    "slug": "indirect-fired-combustion",
+    "nameEn": "Indirect Fired Combustion",
+    "nameFa": "احتراق غیرمستقیم",
+    "parentId": "esp-dir-miscellaneous-combustion",
+    "sortOrder": 30
+  },
+  {
+    "id": "esp-dir-miscellaneous-combustion-indirect-fired-combustion-boiler",
+    "slug": "boiler",
+    "nameEn": "Boiler",
+    "nameFa": "بویلر (دیگ بخار)",
+    "parentId": "esp-dir-miscellaneous-combustion-indirect-fired-combustion",
+    "sortOrder": 31
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items",
+    "slug": "heat-transfer-items",
+    "nameEn": "Heat Transfer Items",
+    "nameFa": "تجهیزات انتقال حرارت",
+    "parentId": "esp-dir-miscellaneous",
+    "sortOrder": 32
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "slug": "indirect-heat-transfer",
+    "nameEn": "Indirect Heat Transfer",
+    "nameFa": "انتقال حرارت غیرمستقیم",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items",
+    "sortOrder": 33
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-double-pipe-heat-exchanger",
+    "slug": "double-pipe-heat-exchanger",
+    "nameEn": "Double Pipe Heat Exchanger",
+    "nameFa": "مبدل حرارتی دولوله",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 34
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-heat-tracing-vessel",
+    "slug": "heat-tracing-vessel",
+    "nameEn": "Heat Tracing Vessel",
+    "nameFa": "مخزن مجهز به هیت‌تریسینگ",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 35
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-jacketed-vessel",
+    "slug": "jacketed-vessel",
+    "nameEn": "Jacketed Vessel",
+    "nameFa": "مخزن ژاکت‌دار",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 36
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-pillow-plate-heat-exchanger",
+    "slug": "pillow-plate-heat-exchanger",
+    "nameEn": "Pillow Plate Heat Exchanger",
+    "nameFa": "مبدل حرارتی پیلو پلیت",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 37
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-sample-cooler",
+    "slug": "sample-cooler",
+    "nameEn": "Sample Cooler",
+    "nameFa": "کولر نمونه‌گیری",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 38
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-shell-tube-heat-exchanger",
+    "slug": "shell-tube-heat-exchanger",
+    "nameEn": "Shell & Tube Heat Exchanger",
+    "nameFa": "مبدل حرارتی پوسته و لوله",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 39
+  },
+  {
+    "id": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer-spiral-exchanger",
+    "slug": "spiral-exchanger",
+    "nameEn": "Spiral Exchanger",
+    "nameFa": "مبدل حرارتی مارپیچی",
+    "parentId": "esp-dir-miscellaneous-heat-transfer-items-indirect-heat-transfer",
+    "sortOrder": 40
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items",
+    "slug": "mixing-items",
+    "nameEn": "Mixing Items",
+    "nameFa": "تجهیزات اختلاط",
+    "parentId": "esp-dir-miscellaneous",
+    "sortOrder": 41
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-equipment",
+    "slug": "equipment",
+    "nameEn": "Equipment",
+    "nameFa": "تجهیزات",
+    "parentId": "esp-dir-miscellaneous-mixing-items",
+    "sortOrder": 42
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-equipment-agitator",
+    "slug": "agitator",
+    "nameEn": "Agitator",
+    "nameFa": "هم‌زن صنعتی",
+    "parentId": "esp-dir-miscellaneous-mixing-items-equipment",
+    "sortOrder": 43
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-inline",
+    "slug": "mixing-items-inline",
+    "nameEn": "Inline",
+    "nameFa": "خطی (Inline)",
+    "parentId": "esp-dir-miscellaneous-mixing-items",
+    "sortOrder": 44
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-inline-injection-nozzle",
+    "slug": "injection-nozzle",
+    "nameEn": "Injection Nozzle",
+    "nameFa": "نازل تزریق",
+    "parentId": "esp-dir-miscellaneous-mixing-items-inline",
+    "sortOrder": 45
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-inline-jet-mixer",
+    "slug": "jet-mixer",
+    "nameEn": "Jet Mixer",
+    "nameFa": "جت میکسر",
+    "parentId": "esp-dir-miscellaneous-mixing-items-inline",
+    "sortOrder": 46
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-inline-sparger",
+    "slug": "sparger",
+    "nameEn": "Sparger",
+    "nameFa": "اسپارگر (توزیع‌کننده گاز)",
+    "parentId": "esp-dir-miscellaneous-mixing-items-inline",
+    "sortOrder": 47
+  },
+  {
+    "id": "esp-dir-miscellaneous-mixing-items-inline-static-mixer",
+    "slug": "static-mixer",
+    "nameEn": "Static Mixer",
+    "nameFa": "میکسر استاتیک",
+    "parentId": "esp-dir-miscellaneous-mixing-items-inline",
+    "sortOrder": 48
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items",
+    "slug": "reduction-items",
+    "nameEn": "Reduction Items",
+    "nameFa": "تجهیزات ایمنی و کاهش",
+    "parentId": "esp-dir-miscellaneous",
+    "sortOrder": 49
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-flame-elimination",
+    "slug": "flame-elimination",
+    "nameEn": "Flame Elimination",
+    "nameFa": "مهار شعله",
+    "parentId": "esp-dir-miscellaneous-reduction-items",
+    "sortOrder": 50
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-flame-elimination-flame-arrestor",
+    "slug": "flame-arrestor",
+    "nameEn": "Flame Arrestor",
+    "nameFa": "شعله‌گیر",
+    "parentId": "esp-dir-miscellaneous-reduction-items-flame-elimination",
+    "sortOrder": 51
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-noise-reduction",
+    "slug": "noise-reduction",
+    "nameEn": "Noise Reduction",
+    "nameFa": "کاهش صدا",
+    "parentId": "esp-dir-miscellaneous-reduction-items",
+    "sortOrder": 52
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-noise-reduction-silencer",
+    "slug": "silencer",
+    "nameEn": "Silencer",
+    "nameFa": "صداخفه‌کن (سایلنسر)",
+    "parentId": "esp-dir-miscellaneous-reduction-items-noise-reduction",
+    "sortOrder": 53
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-vacuum-generation",
+    "slug": "vacuum-generation",
+    "nameEn": "Vacuum Generation",
+    "nameFa": "ایجاد خلأ",
+    "parentId": "esp-dir-miscellaneous-reduction-items",
+    "sortOrder": 54
+  },
+  {
+    "id": "esp-dir-miscellaneous-reduction-items-vacuum-generation-ejector",
+    "slug": "ejector",
+    "nameEn": "Ejector",
+    "nameFa": "اجکتور",
+    "parentId": "esp-dir-miscellaneous-reduction-items-vacuum-generation",
+    "sortOrder": 55
+  },
+  {
+    "id": "esp-dir-miscellaneous-storage-equipment",
+    "slug": "storage-equipment",
+    "nameEn": "Storage Equipment",
+    "nameFa": "تجهیزات ذخیره‌سازی",
+    "parentId": "esp-dir-miscellaneous",
+    "sortOrder": 56
+  },
+  {
+    "id": "esp-dir-miscellaneous-storage-equipment-silo-storage-tank-hopper",
+    "slug": "silo-storage-tank-hopper",
+    "nameEn": "Silo, Storage Tank, Hopper",
+    "nameFa": "سیلو، مخزن ذخیره و هاپر",
+    "parentId": "esp-dir-miscellaneous-storage-equipment",
+    "sortOrder": 57
+  },
+  {
+    "id": "esp-dir-miscellaneous-storage-equipment-silo-storage-tank-hopper-silo-hopper",
+    "slug": "silo-hopper",
+    "nameEn": "Silo & Hopper",
+    "nameFa": "سیلو و هاپر",
+    "parentId": "esp-dir-miscellaneous-storage-equipment-silo-storage-tank-hopper",
+    "sortOrder": 58
+  },
+  {
+    "id": "esp-dir-package",
+    "slug": "package",
+    "nameEn": "Package",
+    "nameFa": "پکیج‌های فرآیندی",
+    "parentId": null,
+    "sortOrder": 59
+  },
+  {
+    "id": "esp-dir-package-process-package",
+    "slug": "process-package",
+    "nameEn": "Process Package",
+    "nameFa": "پکیج فرآیندی",
+    "parentId": "esp-dir-package",
+    "sortOrder": 60
+  },
+  {
+    "id": "esp-dir-package-process-package-asu-air-separation-unit",
+    "slug": "asu-air-separation-unit",
+    "nameEn": "ASU (Air Separation Unit)",
+    "nameFa": "واحد جداسازی هوا (ASU)",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 61
+  },
+  {
+    "id": "esp-dir-package-process-package-asu-air-separation-unit-cold-box",
+    "slug": "cold-box",
+    "nameEn": "Cold Box",
+    "nameFa": "کلد باکس (جعبه سرد)",
+    "parentId": "esp-dir-package-process-package-asu-air-separation-unit",
+    "sortOrder": 62
+  },
+  {
+    "id": "esp-dir-package-process-package-aromatic-plant",
+    "slug": "aromatic-plant",
+    "nameEn": "Aromatic Plant",
+    "nameFa": "واحد آروماتیک",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 63
+  },
+  {
+    "id": "esp-dir-package-process-package-aromatic-plant-adsorber-tower",
+    "slug": "adsorber-tower",
+    "nameEn": "Adsorber Tower",
+    "nameFa": "برج جذب سطحی",
+    "parentId": "esp-dir-package-process-package-aromatic-plant",
+    "sortOrder": 64
+  },
+  {
+    "id": "esp-dir-package-process-package-crude-oil-processing",
+    "slug": "crude-oil-processing",
+    "nameEn": "Crude Oil Processing",
+    "nameFa": "فرآوری نفت خام",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 65
+  },
+  {
+    "id": "esp-dir-package-process-package-crude-oil-processing-desalter-unit",
+    "slug": "desalter-unit",
+    "nameEn": "Desalter Unit",
+    "nameFa": "واحد نمک‌زدایی",
+    "parentId": "esp-dir-package-process-package-crude-oil-processing",
+    "sortOrder": 66
+  },
+  {
+    "id": "esp-dir-package-process-package-hdpe-plant",
+    "slug": "hdpe-plant",
+    "nameEn": "HDPE Plant",
+    "nameFa": "واحد HDPE (پلی‌اتیلن سنگین)",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 67
+  },
+  {
+    "id": "esp-dir-package-process-package-hdpe-plant-contactor",
+    "slug": "contactor",
+    "nameEn": "Contactor",
+    "nameFa": "کنتاکتور (تماس‌دهنده)",
+    "parentId": "esp-dir-package-process-package-hdpe-plant",
+    "sortOrder": 68
+  },
+  {
+    "id": "esp-dir-package-process-package-natural-gas-processing",
+    "slug": "natural-gas-processing",
+    "nameEn": "Natural Gas Processing",
+    "nameFa": "فرآوری گاز طبیعی",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 69
+  },
+  {
+    "id": "esp-dir-package-process-package-natural-gas-processing-mercury-removal-unit",
+    "slug": "mercury-removal-unit",
+    "nameEn": "Mercury Removal Unit",
+    "nameFa": "واحد جیوه‌زدایی",
+    "parentId": "esp-dir-package-process-package-natural-gas-processing",
+    "sortOrder": 70
+  },
+  {
+    "id": "esp-dir-package-process-package-olefin-plant",
+    "slug": "olefin-plant",
+    "nameEn": "Olefin Plant",
+    "nameFa": "واحد الفین",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 71
+  },
+  {
+    "id": "esp-dir-package-process-package-olefin-plant-spent-caustic-unit",
+    "slug": "spent-caustic-unit",
+    "nameEn": "Spent Caustic Unit",
+    "nameFa": "واحد سود مصرف‌شده (Spent Caustic)",
+    "parentId": "esp-dir-package-process-package-olefin-plant",
+    "sortOrder": 72
+  },
+  {
+    "id": "esp-dir-package-process-package-urea-plant",
+    "slug": "urea-plant",
+    "nameEn": "Urea Plant",
+    "nameFa": "واحد اوره",
+    "parentId": "esp-dir-package-process-package",
+    "sortOrder": 73
+  },
+  {
+    "id": "esp-dir-package-process-package-urea-plant-dust-scrubber-unit",
+    "slug": "dust-scrubber-unit",
+    "nameEn": "Dust Scrubber Unit",
+    "nameFa": "واحد اسکرابر غبارگیر",
+    "parentId": "esp-dir-package-process-package-urea-plant",
+    "sortOrder": 74
+  },
+  {
+    "id": "esp-dir-reactor-internals",
+    "slug": "reactor-internals",
+    "nameEn": "Reactor Internals",
+    "nameFa": "اینترنال‌های راکتور",
+    "parentId": null,
+    "sortOrder": 75
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed",
+    "slug": "fixed-bed",
+    "nameEn": "Fixed Bed",
+    "nameFa": "بستر ثابت",
+    "parentId": "esp-dir-reactor-internals",
+    "sortOrder": 76
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "slug": "axial-flow",
+    "nameEn": "Axial Flow",
+    "nameFa": "جریان محوری",
+    "parentId": "esp-dir-reactor-internals-fixed-bed",
+    "sortOrder": 77
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow-catalyst-bed-holder",
+    "slug": "catalyst-bed-holder",
+    "nameEn": "Catalyst Bed Holder",
+    "nameFa": "نگهدارنده بستر کاتالیست",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "sortOrder": 78
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow-catalyst-unloading-nozzle",
+    "slug": "catalyst-unloading-nozzle",
+    "nameEn": "Catalyst Unloading Nozzle",
+    "nameFa": "نازل تخلیه کاتالیست",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "sortOrder": 79
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow-distributor",
+    "slug": "distributor",
+    "nameEn": "Distributor",
+    "nameFa": "توزیع‌کننده",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "sortOrder": 80
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow-quench-system",
+    "slug": "quench-system",
+    "nameEn": "Quench System",
+    "nameFa": "سیستم کوئنچ (خنک‌کاری سریع)",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "sortOrder": 81
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-axial-flow-scale-trap",
+    "slug": "scale-trap",
+    "nameEn": "Scale Trap",
+    "nameFa": "تله رسوب",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-axial-flow",
+    "sortOrder": 82
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-radial-flow",
+    "slug": "radial-flow",
+    "nameEn": "Radial Flow",
+    "nameFa": "جریان شعاعی",
+    "parentId": "esp-dir-reactor-internals-fixed-bed",
+    "sortOrder": 83
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-radial-flow-catalyst-bed-holder",
+    "slug": "radial-flow-catalyst-bed-holder",
+    "nameEn": "Catalyst Bed Holder",
+    "nameFa": "نگهدارنده بستر کاتالیست",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-radial-flow",
+    "sortOrder": 84
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-radial-flow-catalyst-transfer-system",
+    "slug": "catalyst-transfer-system",
+    "nameEn": "Catalyst Transfer System",
+    "nameFa": "سیستم انتقال کاتالیست",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-radial-flow",
+    "sortOrder": 85
+  },
+  {
+    "id": "esp-dir-reactor-internals-fixed-bed-radial-flow-oleflex-reactor",
+    "slug": "oleflex-reactor",
+    "nameEn": "Oleflex Reactor",
+    "nameFa": "راکتور اولفلکس",
+    "parentId": "esp-dir-reactor-internals-fixed-bed-radial-flow",
+    "sortOrder": 86
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed",
+    "slug": "moving-bed",
+    "nameEn": "Moving Bed",
+    "nameFa": "بستر متحرک",
+    "parentId": "esp-dir-reactor-internals",
+    "sortOrder": 87
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor",
+    "slug": "ccr-continuous-catalyst-regeneration-reactor",
+    "nameEn": "CCR (Continuous Catalyst Regeneration) Reactor",
+    "nameFa": "راکتور احیای مداوم کاتالیست (CCR)",
+    "parentId": "esp-dir-reactor-internals-moving-bed",
+    "sortOrder": 88
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor-ccr-continuous-catalyst-regeneration-reactor",
+    "slug": "ccr-continuous-catalyst-regeneration-reactor-ccr-continuous-catalyst-regeneration-reactor",
+    "nameEn": "CCR (Continuous Catalyst Regeneration) Reactor",
+    "nameFa": "راکتور احیای مداوم کاتالیست (CCR)",
+    "parentId": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor",
+    "sortOrder": 89
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor-drip-ring",
+    "slug": "drip-ring",
+    "nameEn": "Drip Ring",
+    "nameFa": "حلقه چکان (Drip Ring)",
+    "parentId": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor",
+    "sortOrder": 90
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor-sampling-valve",
+    "slug": "sampling-valve",
+    "nameEn": "Sampling Valve",
+    "nameFa": "شیر نمونه‌گیری",
+    "parentId": "esp-dir-reactor-internals-moving-bed-ccr-continuous-catalyst-regeneration-reactor",
+    "sortOrder": 91
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-fcc-fluidized-cracking-catalyst-reactor",
+    "slug": "fcc-fluidized-cracking-catalyst-reactor",
+    "nameEn": "FCC (Fluidized Cracking Catalyst) Reactor",
+    "nameFa": "راکتور کراکینگ کاتالیستی بستر سیال (FCC)",
+    "parentId": "esp-dir-reactor-internals-moving-bed",
+    "sortOrder": 92
+  },
+  {
+    "id": "esp-dir-reactor-internals-moving-bed-fcc-fluidized-cracking-catalyst-reactor-fcc-fluidized-cracking-catalyst-reactor",
+    "slug": "fcc-fluidized-cracking-catalyst-reactor-fcc-fluidized-cracking-catalyst-reactor",
+    "nameEn": "FCC (Fluidized Cracking Catalyst) Reactor",
+    "nameFa": "راکتور کراکینگ کاتالیستی بستر سیال (FCC)",
+    "parentId": "esp-dir-reactor-internals-moving-bed-fcc-fluidized-cracking-catalyst-reactor",
+    "sortOrder": 93
+  },
+  {
+    "id": "esp-dir-separator-internals",
+    "slug": "separator-internals",
+    "nameEn": "Separator Internals",
+    "nameFa": "اینترنال‌های جداسازی",
+    "parentId": null,
+    "sortOrder": 94
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer",
+    "slug": "coalescer",
+    "nameEn": "Coalescer",
+    "nameFa": "کوالسر",
+    "parentId": "esp-dir-separator-internals",
+    "sortOrder": 95
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-cartridge-element",
+    "slug": "cartridge-element",
+    "nameEn": "Cartridge Element",
+    "nameFa": "المنت کارتریجی",
+    "parentId": "esp-dir-separator-internals-coalescer",
+    "sortOrder": 96
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-cartridge-element-cartridge-coalescer",
+    "slug": "cartridge-coalescer",
+    "nameEn": "Cartridge Coalescer",
+    "nameFa": "کوآلسر کارتریجی",
+    "parentId": "esp-dir-separator-internals-coalescer-cartridge-element",
+    "sortOrder": 97
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-knitted-wire-mesh",
+    "slug": "knitted-wire-mesh",
+    "nameEn": "Knitted Wire Mesh",
+    "nameFa": "توری سیمی بافته‌شده",
+    "parentId": "esp-dir-separator-internals-coalescer",
+    "sortOrder": 98
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-knitted-wire-mesh-co-knitted-wire-mesh-coalescer",
+    "slug": "co-knitted-wire-mesh-coalescer",
+    "nameEn": "Co Knitted Wire Mesh Coalescer",
+    "nameFa": "کوآلسر توری سیمی بافته ترکیبی",
+    "parentId": "esp-dir-separator-internals-coalescer-knitted-wire-mesh",
+    "sortOrder": 99
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-knitted-wire-mesh-metal-knitted-wire-mesh-coalescer",
+    "slug": "metal-knitted-wire-mesh-coalescer",
+    "nameEn": "Metal Knitted Wire Mesh Coalescer",
+    "nameFa": "کوآلسر توری سیمی فلزی",
+    "parentId": "esp-dir-separator-internals-coalescer-knitted-wire-mesh",
+    "sortOrder": 100
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-knitted-wire-mesh-non-metal-knitted-wire-mesh-coalescer",
+    "slug": "non-metal-knitted-wire-mesh-coalescer",
+    "nameEn": "Non-Metal Knitted Wire Mesh Coalescer",
+    "nameFa": "کوآلسر توری بافته‌شده غیرفلزی",
+    "parentId": "esp-dir-separator-internals-coalescer-knitted-wire-mesh",
+    "sortOrder": 101
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-plate-pack",
+    "slug": "plate-pack",
+    "nameEn": "Plate Pack",
+    "nameFa": "پک صفحه‌ای",
+    "parentId": "esp-dir-separator-internals-coalescer",
+    "sortOrder": 102
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-plate-pack-flat-plate-pack",
+    "slug": "flat-plate-pack",
+    "nameEn": "Flat Plate Pack",
+    "nameFa": "پک صفحه تخت",
+    "parentId": "esp-dir-separator-internals-coalescer-plate-pack",
+    "sortOrder": 103
+  },
+  {
+    "id": "esp-dir-separator-internals-coalescer-plate-pack-matrix-plate-pack",
+    "slug": "matrix-plate-pack",
+    "nameEn": "Matrix Plate Pack",
+    "nameFa": "پک صفحه ماتریسی",
+    "parentId": "esp-dir-separator-internals-coalescer-plate-pack",
+    "sortOrder": 104
+  },
+  {
+    "id": "esp-dir-separator-internals-feed-distributor",
+    "slug": "feed-distributor",
+    "nameEn": "Feed Distributor",
+    "nameFa": "توزیع‌کننده خوراک",
+    "parentId": "esp-dir-separator-internals",
+    "sortOrder": 105
+  },
+  {
+    "id": "esp-dir-separator-internals-feed-distributor-mixed-phase",
+    "slug": "mixed-phase",
+    "nameEn": "Mixed Phase",
+    "nameFa": "فاز مختلط",
+    "parentId": "esp-dir-separator-internals-feed-distributor",
+    "sortOrder": 106
+  },
+  {
+    "id": "esp-dir-separator-internals-feed-distributor-mixed-phase-cyclone-feed-inlet",
+    "slug": "cyclone-feed-inlet",
+    "nameEn": "Cyclone Feed Inlet",
+    "nameFa": "ورودی خوراک سیکلونی",
+    "parentId": "esp-dir-separator-internals-feed-distributor-mixed-phase",
+    "sortOrder": 107
+  },
+  {
+    "id": "esp-dir-separator-internals-feed-distributor-mixed-phase-half-pipe",
+    "slug": "half-pipe",
+    "nameEn": "Half Pipe",
+    "nameFa": "نیم‌لوله",
+    "parentId": "esp-dir-separator-internals-feed-distributor-mixed-phase",
+    "sortOrder": 108
+  },
+  {
+    "id": "esp-dir-separator-internals-feed-distributor-mixed-phase-multi-vane-inlet-schoepentoeter",
+    "slug": "multi-vane-inlet-schoepentoeter",
+    "nameEn": "Multi Vane Inlet (Schoepentoeter)",
+    "nameFa": "ورودی چندتیغه (شوپنتوتر)",
+    "parentId": "esp-dir-separator-internals-feed-distributor-mixed-phase",
+    "sortOrder": 109
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items",
+    "slug": "miscellaneous-items",
+    "nameEn": "Miscellaneous Items",
+    "nameFa": "تجهیزات متفرقه",
+    "parentId": "esp-dir-separator-internals",
+    "sortOrder": 110
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-anti-turbulence-system",
+    "slug": "anti-turbulence-system",
+    "nameEn": "Anti Turbulence System",
+    "nameFa": "سیستم ضداغتشاش",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items",
+    "sortOrder": 111
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-anti-turbulence-system-calming-baffle",
+    "slug": "calming-baffle",
+    "nameEn": "Calming Baffle",
+    "nameFa": "بافل آرام‌کننده",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items-anti-turbulence-system",
+    "sortOrder": 112
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-breaking-system",
+    "slug": "breaking-system",
+    "nameEn": "Breaking System",
+    "nameFa": "سیستم موج‌شکن و کف‌شکن",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items",
+    "sortOrder": 113
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-breaking-system-foam-breaker",
+    "slug": "foam-breaker",
+    "nameEn": "Foam Breaker",
+    "nameFa": "کف‌شکن",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items-breaking-system",
+    "sortOrder": 114
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-breaking-system-wave-breaker",
+    "slug": "wave-breaker",
+    "nameEn": "Wave Breaker",
+    "nameFa": "موج‌شکن",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items-breaking-system",
+    "sortOrder": 115
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-washing-system",
+    "slug": "washing-system",
+    "nameEn": "Washing System",
+    "nameFa": "سیستم شست‌وشو",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items",
+    "sortOrder": 116
+  },
+  {
+    "id": "esp-dir-separator-internals-miscellaneous-items-washing-system-sand-jet",
+    "slug": "sand-jet",
+    "nameEn": "Sand Jet",
+    "nameFa": "سند جت (شن‌روب)",
+    "parentId": "esp-dir-separator-internals-miscellaneous-items-washing-system",
+    "sortOrder": 117
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator",
+    "slug": "mist-eliminator",
+    "nameEn": "Mist Eliminator",
+    "nameFa": "قطره‌گیر (Mist Eliminator)",
+    "parentId": "esp-dir-separator-internals",
+    "sortOrder": 118
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-cyclone",
+    "slug": "cyclone",
+    "nameEn": "Cyclone",
+    "nameFa": "سیکلون",
+    "parentId": "esp-dir-separator-internals-mist-eliminator",
+    "sortOrder": 119
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-cyclone-axial-cyclone",
+    "slug": "axial-cyclone",
+    "nameEn": "Axial Cyclone",
+    "nameFa": "سیکلون محوری",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-cyclone",
+    "sortOrder": 120
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-cyclone-multi-cyclone",
+    "slug": "multi-cyclone",
+    "nameEn": "Multi Cyclone",
+    "nameFa": "مولتی سیکلون",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-cyclone",
+    "sortOrder": 121
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-knitted-wire-mesh",
+    "slug": "mist-eliminator-knitted-wire-mesh",
+    "nameEn": "Knitted Wire Mesh",
+    "nameFa": "توری سیمی بافته‌شده",
+    "parentId": "esp-dir-separator-internals-mist-eliminator",
+    "sortOrder": 122
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-knitted-wire-mesh-metal-knitted-wire-mesh",
+    "slug": "metal-knitted-wire-mesh",
+    "nameEn": "Metal Knitted Wire Mesh",
+    "nameFa": "توری سیمی بافته‌شده فلزی",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-knitted-wire-mesh",
+    "sortOrder": 123
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-knitted-wire-mesh-non-metal-knitted-wire-mesh",
+    "slug": "non-metal-knitted-wire-mesh",
+    "nameEn": "Non-Metal Knitted Wire Mesh",
+    "nameFa": "توری بافته‌شده غیرفلزی",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-knitted-wire-mesh",
+    "sortOrder": 124
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-vane-pack",
+    "slug": "vane-pack",
+    "nameEn": "Vane Pack",
+    "nameFa": "وین پک",
+    "parentId": "esp-dir-separator-internals-mist-eliminator",
+    "sortOrder": 125
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-vane-pack-double-pocket-vane",
+    "slug": "double-pocket-vane",
+    "nameEn": "Double Pocket Vane",
+    "nameFa": "وین پک دوحفره‌ای (قلاب‌دار)",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-vane-pack",
+    "sortOrder": 126
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-vane-pack-plain-vane",
+    "slug": "plain-vane",
+    "nameEn": "Plain Vane",
+    "nameFa": "وین پک ساده",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-vane-pack",
+    "sortOrder": 127
+  },
+  {
+    "id": "esp-dir-separator-internals-mist-eliminator-vane-pack-single-pocket-hooked-vane",
+    "slug": "single-pocket-hooked-vane",
+    "nameEn": "Single Pocket (Hooked) Vane",
+    "nameFa": "وین پک تک‌حفره‌ای (قلاب‌دار)",
+    "parentId": "esp-dir-separator-internals-mist-eliminator-vane-pack",
+    "sortOrder": 128
+  },
+  {
+    "id": "esp-dir-special-equipment",
+    "slug": "special-equipment",
+    "nameEn": "Special Equipment",
+    "nameFa": "تجهیزات خاص",
+    "parentId": null,
+    "sortOrder": 129
+  },
+  {
+    "id": "esp-dir-special-equipment-ammonia-plant",
+    "slug": "ammonia-plant",
+    "nameEn": "Ammonia Plant",
+    "nameFa": "واحد آمونیاک",
+    "parentId": "esp-dir-special-equipment",
+    "sortOrder": 130
+  },
+  {
+    "id": "esp-dir-special-equipment-ammonia-plant-ammonia-converter",
+    "slug": "ammonia-converter",
+    "nameEn": "Ammonia Converter",
+    "nameFa": "مبدل سنتز آمونیاک",
+    "parentId": "esp-dir-special-equipment-ammonia-plant",
+    "sortOrder": 131
+  },
+  {
+    "id": "esp-dir-special-equipment-ammonia-plant-ammonia-converter-ammonia-synthesis-basket-cartridge",
+    "slug": "ammonia-synthesis-basket-cartridge",
+    "nameEn": "Ammonia Synthesis Basket Cartridge",
+    "nameFa": "کارتریج سبد سنتز آمونیاک",
+    "parentId": "esp-dir-special-equipment-ammonia-plant-ammonia-converter",
+    "sortOrder": 132
+  },
+  {
+    "id": "esp-dir-special-equipment-ammonia-plant-reformer",
+    "slug": "reformer",
+    "nameEn": "Reformer",
+    "nameFa": "ریفورمر",
+    "parentId": "esp-dir-special-equipment-ammonia-plant",
+    "sortOrder": 133
+  },
+  {
+    "id": "esp-dir-special-equipment-ammonia-plant-reformer-secondary-reformer-burner",
+    "slug": "secondary-reformer-burner",
+    "nameEn": "Secondary Reformer Burner",
+    "nameFa": "مشعل ریفورمر ثانویه",
+    "parentId": "esp-dir-special-equipment-ammonia-plant-reformer",
+    "sortOrder": 134
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant",
+    "slug": "methanol-plant",
+    "nameEn": "Methanol Plant",
+    "nameFa": "واحد متانول",
+    "parentId": "esp-dir-special-equipment",
+    "sortOrder": 135
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant-methanol-reactor",
+    "slug": "methanol-reactor",
+    "nameEn": "Methanol Reactor",
+    "nameFa": "راکتور متانول",
+    "parentId": "esp-dir-special-equipment-methanol-plant",
+    "sortOrder": 136
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant-methanol-reactor-pillow-plate-exchanger",
+    "slug": "pillow-plate-exchanger",
+    "nameEn": "Pillow Plate Exchanger",
+    "nameFa": "مبدل حرارتی پیلو پلیت",
+    "parentId": "esp-dir-special-equipment-methanol-plant-methanol-reactor",
+    "sortOrder": 137
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant-methanol-reactor-shell-tube-exchanger",
+    "slug": "shell-tube-exchanger",
+    "nameEn": "Shell & Tube Exchanger",
+    "nameFa": "مبدل حرارتی پوسته و لوله",
+    "parentId": "esp-dir-special-equipment-methanol-plant-methanol-reactor",
+    "sortOrder": 138
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant-reformer",
+    "slug": "methanol-plant-reformer",
+    "nameEn": "Reformer",
+    "nameFa": "ریفورمر",
+    "parentId": "esp-dir-special-equipment-methanol-plant",
+    "sortOrder": 139
+  },
+  {
+    "id": "esp-dir-special-equipment-methanol-plant-reformer-cts-burner-atr",
+    "slug": "cts-burner-atr",
+    "nameEn": "CTS Burner (ATR)",
+    "nameFa": "مشعل CTS (ATR)",
+    "parentId": "esp-dir-special-equipment-methanol-plant-reformer",
+    "sortOrder": 140
+  },
+  {
+    "id": "esp-dir-special-equipment-polypropylene-plant",
+    "slug": "polypropylene-plant",
+    "nameEn": "Polypropylene Plant",
+    "nameFa": "واحد پلی‌پروپیلن",
+    "parentId": "esp-dir-special-equipment",
+    "sortOrder": 141
+  },
+  {
+    "id": "esp-dir-special-equipment-polypropylene-plant-gas-phase-reactor",
+    "slug": "gas-phase-reactor",
+    "nameEn": "Gas Phase Reactor",
+    "nameFa": "راکتور فاز گازی",
+    "parentId": "esp-dir-special-equipment-polypropylene-plant",
+    "sortOrder": 142
+  },
+  {
+    "id": "esp-dir-special-equipment-polypropylene-plant-gas-phase-reactor-gas-phase-reactor",
+    "slug": "gas-phase-reactor-gas-phase-reactor",
+    "nameEn": "Gas Phase Reactor",
+    "nameFa": "راکتور فاز گازی",
+    "parentId": "esp-dir-special-equipment-polypropylene-plant-gas-phase-reactor",
+    "sortOrder": 143
+  },
+  {
+    "id": "esp-dir-special-equipment-polypropylene-plant-loop-reactor",
+    "slug": "loop-reactor",
+    "nameEn": "Loop Reactor",
+    "nameFa": "راکتور حلقوی (Loop)",
+    "parentId": "esp-dir-special-equipment-polypropylene-plant",
+    "sortOrder": 144
+  },
+  {
+    "id": "esp-dir-special-equipment-polypropylene-plant-loop-reactor-loop-reactor",
+    "slug": "loop-reactor-loop-reactor",
+    "nameEn": "Loop Reactor",
+    "nameFa": "راکتور حلقوی (Loop)",
+    "parentId": "esp-dir-special-equipment-polypropylene-plant-loop-reactor",
+    "sortOrder": 145
+  },
+  {
+    "id": "esp-dir-special-equipment-urea-plant",
+    "slug": "special-equipment-urea-plant",
+    "nameEn": "Urea Plant",
+    "nameFa": "واحد اوره",
+    "parentId": "esp-dir-special-equipment",
+    "sortOrder": 146
+  },
+  {
+    "id": "esp-dir-special-equipment-urea-plant-scrubber",
+    "slug": "scrubber",
+    "nameEn": "Scrubber",
+    "nameFa": "اسکرابر (شست‌وشوگر)",
+    "parentId": "esp-dir-special-equipment-urea-plant",
+    "sortOrder": 147
+  },
+  {
+    "id": "esp-dir-special-equipment-urea-plant-scrubber-dust-scrubber",
+    "slug": "dust-scrubber",
+    "nameEn": "Dust Scrubber",
+    "nameFa": "اسکرابر غبارگیر",
+    "parentId": "esp-dir-special-equipment-urea-plant-scrubber",
+    "sortOrder": 148
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit",
+    "slug": "utility-unit",
+    "nameEn": "Utility Unit",
+    "nameFa": "واحد یوتیلیتی",
+    "parentId": "esp-dir-special-equipment",
+    "sortOrder": 149
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-flame-elimination",
+    "slug": "utility-unit-flame-elimination",
+    "nameEn": "Flame Elimination",
+    "nameFa": "مهار شعله",
+    "parentId": "esp-dir-special-equipment-utility-unit",
+    "sortOrder": 150
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-flame-elimination-flame-arrestor",
+    "slug": "utility-unit-flame-elimination-flame-arrestor",
+    "nameEn": "Flame Arrestor",
+    "nameFa": "شعله‌گیر",
+    "parentId": "esp-dir-special-equipment-utility-unit-flame-elimination",
+    "sortOrder": 151
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-gas-reduction-of-feed-water",
+    "slug": "gas-reduction-of-feed-water",
+    "nameEn": "Gas Reduction of Feed Water",
+    "nameFa": "گاززدایی آب تغذیه",
+    "parentId": "esp-dir-special-equipment-utility-unit",
+    "sortOrder": 152
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-gas-reduction-of-feed-water-deaerator",
+    "slug": "deaerator",
+    "nameEn": "Deaerator",
+    "nameFa": "دی‌اریتور (گاززدا)",
+    "parentId": "esp-dir-special-equipment-utility-unit-gas-reduction-of-feed-water",
+    "sortOrder": 153
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-noise-reduction",
+    "slug": "utility-unit-noise-reduction",
+    "nameEn": "Noise Reduction",
+    "nameFa": "کاهش صدا",
+    "parentId": "esp-dir-special-equipment-utility-unit",
+    "sortOrder": 154
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-noise-reduction-silencer",
+    "slug": "utility-unit-noise-reduction-silencer",
+    "nameEn": "Silencer",
+    "nameFa": "صداخفه‌کن (سایلنسر)",
+    "parentId": "esp-dir-special-equipment-utility-unit-noise-reduction",
+    "sortOrder": 155
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-vacuum-generation",
+    "slug": "utility-unit-vacuum-generation",
+    "nameEn": "Vacuum Generation",
+    "nameFa": "ایجاد خلأ",
+    "parentId": "esp-dir-special-equipment-utility-unit",
+    "sortOrder": 156
+  },
+  {
+    "id": "esp-dir-special-equipment-utility-unit-vacuum-generation-ejector",
+    "slug": "utility-unit-vacuum-generation-ejector",
+    "nameEn": "Ejector",
+    "nameFa": "اجکتور",
+    "parentId": "esp-dir-special-equipment-utility-unit-vacuum-generation",
+    "sortOrder": 157
+  },
+  {
+    "id": "esp-dir-tower-internals",
+    "slug": "tower-internals",
+    "nameEn": "Tower Internals",
+    "nameFa": "اینترنال‌های برج",
+    "parentId": null,
+    "sortOrder": 158
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower",
+    "slug": "packed-tower",
+    "nameEn": "Packed Tower",
+    "nameFa": "برج پکینگ‌دار",
+    "parentId": "esp-dir-tower-internals",
+    "sortOrder": 159
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-gas-distributor",
+    "slug": "gas-distributor",
+    "nameEn": "Gas Distributor",
+    "nameFa": "توزیع‌کننده گاز",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 160
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-gas-distributor-axial",
+    "slug": "axial",
+    "nameEn": "Axial",
+    "nameFa": "محوری",
+    "parentId": "esp-dir-tower-internals-packed-tower-gas-distributor",
+    "sortOrder": 161
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-gas-distributor-radial",
+    "slug": "radial",
+    "nameEn": "Radial",
+    "nameFa": "شعاعی",
+    "parentId": "esp-dir-tower-internals-packed-tower-gas-distributor",
+    "sortOrder": 162
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-gas-distributor-tangential",
+    "slug": "tangential",
+    "nameEn": "Tangential",
+    "nameFa": "مماسی",
+    "parentId": "esp-dir-tower-internals-packed-tower-gas-distributor",
+    "sortOrder": 163
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-liquid-collector",
+    "slug": "liquid-collector",
+    "nameEn": "Liquid Collector",
+    "nameFa": "جمع‌آورنده مایع",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 164
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-liquid-collector-vane-type",
+    "slug": "vane-type",
+    "nameEn": "Vane Type",
+    "nameFa": "نوع تیغه‌ای (Vane)",
+    "parentId": "esp-dir-tower-internals-packed-tower-liquid-collector",
+    "sortOrder": 165
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-liquid-distributor",
+    "slug": "liquid-distributor",
+    "nameEn": "Liquid Distributor",
+    "nameFa": "توزیع‌کننده مایع",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 166
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-liquid-distributor-gravity-type",
+    "slug": "gravity-type",
+    "nameEn": "Gravity Type",
+    "nameFa": "نوع ثقلی",
+    "parentId": "esp-dir-tower-internals-packed-tower-liquid-distributor",
+    "sortOrder": 167
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-liquid-distributor-pressurize-type",
+    "slug": "pressurize-type",
+    "nameEn": "Pressurize Type",
+    "nameFa": "نوع تحت فشار",
+    "parentId": "esp-dir-tower-internals-packed-tower-liquid-distributor",
+    "sortOrder": 168
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-mixed-phase-distributor",
+    "slug": "mixed-phase-distributor",
+    "nameEn": "Mixed Phase Distributor",
+    "nameFa": "توزیع‌کننده دوفازی",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 169
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-mixed-phase-distributor-flash-feed-device",
+    "slug": "flash-feed-device",
+    "nameEn": "Flash Feed Device",
+    "nameFa": "تجهیز ورودی خوراک فلش",
+    "parentId": "esp-dir-tower-internals-packed-tower-mixed-phase-distributor",
+    "sortOrder": 170
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing",
+    "slug": "random-packing",
+    "nameEn": "Random Packing",
+    "nameFa": "پکینگ نامنظم",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 171
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-carbon",
+    "slug": "carbon",
+    "nameEn": "Carbon",
+    "nameFa": "کربنی",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing",
+    "sortOrder": 172
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-metal",
+    "slug": "random-packing-metal",
+    "nameEn": "Metal",
+    "nameFa": "فلزی",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing",
+    "sortOrder": 173
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-plastic",
+    "slug": "plastic",
+    "nameEn": "Plastic",
+    "nameFa": "پلاستیکی",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing",
+    "sortOrder": 174
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-holder",
+    "slug": "random-packing-holder",
+    "nameEn": "Random Packing Holder",
+    "nameFa": "نگهدارنده پکینگ نامنظم",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 175
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-holder-bed-limiter",
+    "slug": "bed-limiter",
+    "nameEn": "Bed Limiter",
+    "nameFa": "محدودکننده بستر",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing-holder",
+    "sortOrder": 176
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-holder-bed-support",
+    "slug": "bed-support",
+    "nameEn": "Bed Support",
+    "nameFa": "نگهدارنده بستر",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing-holder",
+    "sortOrder": 177
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-random-packing-holder-hold-down-grid",
+    "slug": "hold-down-grid",
+    "nameEn": "Hold Down Grid",
+    "nameFa": "شبکه نگهدارنده بالا (Hold Down Grid)",
+    "parentId": "esp-dir-tower-internals-packed-tower-random-packing-holder",
+    "sortOrder": 178
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing",
+    "slug": "structured-packing",
+    "nameEn": "Structured Packing",
+    "nameFa": "پکینگ منظم",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 179
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-metal-grid",
+    "slug": "metal-grid",
+    "nameEn": "Metal Grid",
+    "nameFa": "شبکه فلزی",
+    "parentId": "esp-dir-tower-internals-packed-tower-structured-packing",
+    "sortOrder": 180
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-metal-sheet",
+    "slug": "metal-sheet",
+    "nameEn": "Metal Sheet",
+    "nameFa": "پکینگ ساخت‌یافته ورق فلزی",
+    "parentId": "esp-dir-tower-internals-packed-tower-structured-packing",
+    "sortOrder": 181
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-metal-wire",
+    "slug": "metal-wire",
+    "nameEn": "Metal Wire",
+    "nameFa": "پکینگ سیمی (گاز) فلزی",
+    "parentId": "esp-dir-tower-internals-packed-tower-structured-packing",
+    "sortOrder": 182
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-holder",
+    "slug": "structured-packing-holder",
+    "nameEn": "Structured Packing Holder",
+    "nameFa": "نگهدارنده پکینگ منظم",
+    "parentId": "esp-dir-tower-internals-packed-tower",
+    "sortOrder": 183
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-holder-bed-limiter",
+    "slug": "structured-packing-holder-bed-limiter",
+    "nameEn": "Bed Limiter",
+    "nameFa": "محدودکننده بستر",
+    "parentId": "esp-dir-tower-internals-packed-tower-structured-packing-holder",
+    "sortOrder": 184
+  },
+  {
+    "id": "esp-dir-tower-internals-packed-tower-structured-packing-holder-bed-support",
+    "slug": "structured-packing-holder-bed-support",
+    "nameEn": "Bed Support",
+    "nameFa": "نگهدارنده بستر",
+    "parentId": "esp-dir-tower-internals-packed-tower-structured-packing-holder",
+    "sortOrder": 185
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower",
+    "slug": "tray-tower",
+    "nameEn": "Tray Tower",
+    "nameFa": "برج سینی‌دار",
+    "parentId": "esp-dir-tower-internals",
+    "sortOrder": 186
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-liquid-collector",
+    "slug": "tray-tower-liquid-collector",
+    "nameEn": "Liquid Collector",
+    "nameFa": "جمع‌آورنده مایع",
+    "parentId": "esp-dir-tower-internals-tray-tower",
+    "sortOrder": 187
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-liquid-collector-partial-draw-off-tray",
+    "slug": "partial-draw-off-tray",
+    "nameEn": "Partial Draw-off Tray",
+    "nameFa": "سینی برداشت جزئی",
+    "parentId": "esp-dir-tower-internals-tray-tower-liquid-collector",
+    "sortOrder": 188
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-liquid-collector-total-draw-off-tray",
+    "slug": "total-draw-off-tray",
+    "nameEn": "Total Draw-off Tray",
+    "nameFa": "سینی برداشت کامل",
+    "parentId": "esp-dir-tower-internals-tray-tower-liquid-collector",
+    "sortOrder": 189
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-liquid-distributor",
+    "slug": "tray-tower-liquid-distributor",
+    "nameEn": "Liquid Distributor",
+    "nameFa": "توزیع‌کننده مایع",
+    "parentId": "esp-dir-tower-internals-tray-tower",
+    "sortOrder": 190
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-liquid-distributor-reflux-nozzle-distributor",
+    "slug": "reflux-nozzle-distributor",
+    "nameEn": "Reflux Nozzle Distributor",
+    "nameFa": "توزیع‌کننده نازل رفلاکس",
+    "parentId": "esp-dir-tower-internals-tray-tower-liquid-distributor",
+    "sortOrder": 191
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-with-downcomer-cross-flow",
+    "slug": "tray-with-downcomer-cross-flow",
+    "nameEn": "Tray With Downcomer (Cross Flow)",
+    "nameFa": "سینی با داونکامر (جریان متقاطع)",
+    "parentId": "esp-dir-tower-internals-tray-tower",
+    "sortOrder": 192
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-with-downcomer-cross-flow-high-capacity-tray",
+    "slug": "high-capacity-tray",
+    "nameEn": "High Capacity Tray",
+    "nameFa": "سینی ظرفیت بالا",
+    "parentId": "esp-dir-tower-internals-tray-tower-tray-with-downcomer-cross-flow",
+    "sortOrder": 193
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-with-downcomer-cross-flow-traditional-tray",
+    "slug": "traditional-tray",
+    "nameEn": "Traditional Tray",
+    "nameFa": "سینی متداول",
+    "parentId": "esp-dir-tower-internals-tray-tower-tray-with-downcomer-cross-flow",
+    "sortOrder": 194
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-without-downcomer-counter-cross-flow",
+    "slug": "tray-without-downcomer-counter-cross-flow",
+    "nameEn": "Tray Without Downcomer (Counter Cross Flow)",
+    "nameFa": "سینی بدون داونکامر (جریان مخالف)",
+    "parentId": "esp-dir-tower-internals-tray-tower",
+    "sortOrder": 195
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-without-downcomer-counter-cross-flow-baffle-tray",
+    "slug": "baffle-tray",
+    "nameEn": "Baffle Tray",
+    "nameFa": "سینی بافل",
+    "parentId": "esp-dir-tower-internals-tray-tower-tray-without-downcomer-counter-cross-flow",
+    "sortOrder": 196
+  },
+  {
+    "id": "esp-dir-tower-internals-tray-tower-tray-without-downcomer-counter-cross-flow-dual-flow-tray",
+    "slug": "dual-flow-tray",
+    "nameEn": "Dual Flow Tray",
+    "nameFa": "سینی جریان دوگانه",
+    "parentId": "esp-dir-tower-internals-tray-tower-tray-without-downcomer-counter-cross-flow",
+    "sortOrder": 197
+  },
+  {
+    "id": "esp-dir-well-screen",
+    "slug": "well-screen",
+    "nameEn": "Well Screen",
+    "nameFa": "اسکرین چاه",
+    "parentId": null,
+    "sortOrder": 198
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well",
+    "slug": "oil-gas-well",
+    "nameEn": "Oil & Gas Well",
+    "nameFa": "چاه نفت و گاز",
+    "parentId": "esp-dir-well-screen",
+    "sortOrder": 199
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well-pipe-base",
+    "slug": "pipe-base",
+    "nameEn": "Pipe Base",
+    "nameFa": "پایه لوله‌ای",
+    "parentId": "esp-dir-well-screen-oil-gas-well",
+    "sortOrder": 200
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well-pipe-base-perforated-pipe",
+    "slug": "perforated-pipe",
+    "nameEn": "Perforated Pipe",
+    "nameFa": "لوله سوراخ‌دار",
+    "parentId": "esp-dir-well-screen-oil-gas-well-pipe-base",
+    "sortOrder": 201
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well-pipe-base-slotted-pipe",
+    "slug": "slotted-pipe",
+    "nameEn": "Slotted Pipe",
+    "nameFa": "لوله شیاردار",
+    "parentId": "esp-dir-well-screen-oil-gas-well-pipe-base",
+    "sortOrder": 202
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well-screen-base",
+    "slug": "screen-base",
+    "nameEn": "Screen Base",
+    "nameFa": "پایه اسکرین",
+    "parentId": "esp-dir-well-screen-oil-gas-well",
+    "sortOrder": 203
+  },
+  {
+    "id": "esp-dir-well-screen-oil-gas-well-screen-base-sand-control",
+    "slug": "sand-control",
+    "nameEn": "Sand Control",
+    "nameFa": "کنترل شن",
+    "parentId": "esp-dir-well-screen-oil-gas-well-screen-base",
+    "sortOrder": 204
+  },
+  {
+    "id": "esp-dir-well-screen-water-extraction",
+    "slug": "water-extraction",
+    "nameEn": "Water Extraction",
+    "nameFa": "استخراج آب",
+    "parentId": "esp-dir-well-screen",
+    "sortOrder": 205
+  },
+  {
+    "id": "esp-dir-well-screen-water-extraction-water-well",
+    "slug": "water-well",
+    "nameEn": "Water Well",
+    "nameFa": "چاه آب",
+    "parentId": "esp-dir-well-screen-water-extraction",
+    "sortOrder": 206
+  },
+  {
+    "id": "esp-dir-well-screen-water-extraction-water-well-water-well-screen",
+    "slug": "water-well-screen",
+    "nameEn": "Water Well Screen",
+    "nameFa": "اسکرین چاه آب",
+    "parentId": "esp-dir-well-screen-water-extraction-water-well",
+    "sortOrder": 207
+  }
+]

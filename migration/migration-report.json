@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-22T15:45:25.724237+00:00",
+  "source": "https://euroslotpars.com/",
+  "counts": {
+    "categories": 24,
+    "productsDiscovered": 163,
+    "productsMigrated": 163,
+    "imagesDownloaded": 163,
+    "imagesFailed": 0,
+    "documentsDiscovered": 162,
+    "documentsDownloaded": 141,
+    "documentsFailed": 21,
+    "documentsByType": {
+      "catalogue": 133,
+      "datasheet": 8,
+      "brochure": 0,
+      "certificate": 0
+    }
+  },
+  "failedResources": [
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-CCR-Ser06.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Radial-Flow-Sampling-Valve-Ser06.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Distributor-Drip-Angle-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-MS-Flame-Arrestor-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-SI-Dust-Scruber-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-R-Packing-M-P-Ring-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/Metal-Filter-Element-Powder-Sinter-Ser07.pdf",
+      "type": "datasheet",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-SI-Cyclone-Multi-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "The read operation timed out"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-MS-Jet-Mixer-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-F-Metal-Nozzle-Filter-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Valve-Moving-Valve-With-Out-Cage-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-Axial-Flow-EquiFlow-Liquid-Redistributor-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Random-Packing-Support-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-MS-Static-Mixer-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-S-Packing-MELLAPAK-PLUS-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-R-Packing-P-P-Ring-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-CI-Tray-Valve-Fixed-Valve-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-F-Active-Carbon-Filter-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-MS-Heat-Tracing-Vessel-Ser07.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2026/06/CAT-RI-FCC-Ser06.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    },
+    {
+      "url": "https://euroslotpars.com/wp-content/uploads/2025/08/ESP-Catalogue.pdf",
+      "type": "catalogue",
+      "reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
+    }
+  ]
+}

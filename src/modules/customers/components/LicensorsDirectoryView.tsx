@@ -9,6 +9,7 @@ import { Medal as Award, MagnifyingGlass as Search, Globe, Factory, Funnel as Fi
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -26,6 +27,7 @@ import { customersService } from "../services/customers.service";
 import { IRANIAN_LICENSORS } from "../data/licensors.data";
 import { LicensorDetailModal } from "./LicensorDetailModal";
 import { AddEditLicensorModal } from "./AddEditLicensorModal";
+import { EditLogoDialog } from "./EditLogoDialog";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import type { Licensor, LicensorCategory } from "../types/licensors.types";
 
@@ -79,6 +81,7 @@ export function LicensorsDirectoryView() {
 
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<LicensorCategory>("all");
+  const [logoFilter, setLogoFilter] = useState<"with_logo" | "without_logo" | "all">("with_logo");
   const [detailLicensor, setDetailLicensor] = useState<Licensor | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
@@ -314,6 +317,11 @@ export function LicensorsDirectoryView() {
     const variants = buildSearchVariants(search);
 
     return allLicensors.filter((licensor) => {
+      // Logo filter
+      const effectiveLogo = customLogos[licensor.id] ?? licensor.logoUrl;
+      if (logoFilter === "with_logo" && !effectiveLogo) return false;
+      if (logoFilter === "without_logo" && Boolean(effectiveLogo)) return false;
+
       // Category check
       if (selectedCategory !== "all") {
         if (!licensor.processCategories.includes(selectedCategory)) {
@@ -346,7 +354,7 @@ export function LicensorsDirectoryView() {
 
       return smartMatch(haystack, variants).matched;
     });
-  }, [allLicensors, search, selectedCategory]);
+  }, [allLicensors, search, selectedCategory, logoFilter, customLogos]);
 
   // Aggregate Metrics
   const totalLicensors = allLicensors.length;
@@ -454,6 +462,19 @@ export function LicensorsDirectoryView() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <Combobox
+              value={logoFilter}
+              onChange={(v) => setLogoFilter((v || "with_logo") as "with_logo" | "without_logo" | "all")}
+              size="sm"
+              fullWidth={false}
+              showSearch={false}
+              className="w-36"
+              options={[
+                { value: "with_logo", label: isRtl ? "دارای لوگو" : "With Logo" },
+                { value: "without_logo", label: isRtl ? "بدون لوگو" : "Without Logo" },
+                { value: "all", label: isRtl ? "همه" : "All" },
+              ]}
+            />
             <div className="text-xs text-muted-foreground shrink-0 hidden sm:block">
               {isRtl ? (
                 <span>نمایش <strong className="text-foreground">{formatLocaleNumber(filteredLicensors.length, true)}</strong> لایسنسور</span>
@@ -697,130 +718,23 @@ export function LicensorsDirectoryView() {
         customLogo={detailLicensor ? getLicensorLogo(detailLicensor) : undefined}
       />
 
-      {/* ── 5. Edit Logo Modal ── */}
-      {editingLogoLicensor && (
-        <Dialog open={!!editingLogoLicensor} onOpenChange={(open) => !open && setEditingLogoLicensor(null)}>
-          <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden rounded-2xl z-[110]">
-            <DialogHeader className="p-5 pb-3 border-b border-border/60 bg-muted/20">
-              <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                <Camera className="size-4.5 text-primary" />
-                <span>{isRtl ? "ویرایش و بارگذاری لوگوی لایسنسور" : "Edit Licensor Logo"}</span>
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                {editingLogoLicensor.nameFa} ({editingLogoLicensor.nameEn})
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="p-5 space-y-4">
-              {/* Live Preview Box */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "پیش‌نمایش لوگو:" : "Logo Preview:"}
-                </Label>
-                <div className="w-full h-32 rounded-xl bg-white dark:bg-zinc-900 border border-border flex items-center justify-center p-3 relative overflow-hidden">
-                  {logoInputValue ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      key={logoInputValue}
-                      src={logoInputValue}
-                      alt="Preview"
-                      className="max-h-24 max-w-[85%] object-contain select-none"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                      onLoad={(e) => {
-                        (e.target as HTMLElement).style.display = "block";
-                      }}
-                    />
-                  ) : (
-                    <div className="text-center text-xs text-muted-foreground flex flex-col items-center gap-1">
-                      <Camera className="size-6 text-muted-foreground/50" />
-                      <span>{isRtl ? "لوگویی برای نمایش وجود ندارد (خالی)" : "No logo set (Empty)"}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Upload File Button */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "بارگذاری فایل از سیستم:" : "Upload from Computer:"}
-                </Label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
-                  className="hidden"
-                  onChange={handleLogoFileSelect}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingLogo}
-                  className="w-full h-9 rounded-xl text-xs gap-2 border-dashed border-primary/40 hover:border-primary hover:bg-primary/[0.04] cursor-pointer"
-                >
-                  {isUploadingLogo ? (
-                    <span className="inline-block size-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <UploadCloud className="size-4 text-primary" />
-                  )}
-                  <span>{isRtl ? "انتخاب و آپلود فایل عکس لوگو..." : "Choose & Upload Logo Image..."}</span>
-                </Button>
-              </div>
-
-              {/* URL Input */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">
-                  {isRtl ? "یا وارد کردن آدرس اینترنتی لوگو (URL):" : "Or Enter Logo URL:"}
-                </Label>
-                <Input
-                  value={logoInputValue}
-                  onChange={(e) => setLogoInputValue(e.target.value)}
-                  placeholder="https://example.com/logo.png"
-                  className="h-9 rounded-xl text-xs"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-border/60 bg-muted/10 flex items-center justify-between gap-2 shrink-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClearLogo}
-                className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 rounded-xl cursor-pointer"
-              >
-                <Trash2 className="size-3.5 me-1" />
-                <span>{isRtl ? "خالی کردن لوگو" : "Remove Logo"}</span>
-              </Button>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setEditingLogoLicensor(null)}
-                  className="text-xs rounded-xl cursor-pointer"
-                >
-                  {isRtl ? "انصراف" : "Cancel"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={handleSaveLogo}
-                  className="text-xs rounded-xl cursor-pointer"
-                >
-                  <Check className="size-3.5 me-1" />
-                  <span>{isRtl ? "ذخیره تغییرات" : "Save Changes"}</span>
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
+      {/* ── 5. Edit / Upload / Crop Licensor Logo Dialog ── */}
+      <EditLogoDialog
+        open={!!editingLogoLicensor}
+        onOpenChange={(open) => !open && setEditingLogoLicensor(null)}
+        title={
+          editingLogoLicensor
+            ? `${editingLogoLicensor.nameFa} (${editingLogoLicensor.nameEn})`
+            : ""
+        }
+        initialLogoUrl={editingLogoLicensor ? getLicensorLogo(editingLogoLicensor) : ""}
+        isRtl={isRtl}
+        onSave={({ logoUrl }) => {
+          if (!editingLogoLicensor) return;
+          saveCustomLogo(editingLogoLicensor.id, logoUrl);
+          toast.success(isRtl ? "تغییرات لوگو ذخیره شد." : "Logo changes saved.");
+        }}
+      />
 
       {/* ── 6. Delete Licensor Confirmation Modal (Admin Only) ── */}
       {deletingLicensor && (

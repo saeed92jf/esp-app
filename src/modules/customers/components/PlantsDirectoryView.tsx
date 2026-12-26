@@ -4,7 +4,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Factory, Flame, MagnifyingGlass as Search, Funnel as Filter, Stack as Layers, Sparkle as Sparkles, Gauge, Cpu, ArrowUpRight, ArrowsDownUp as ArrowUpDown, CalendarBlank as Calendar, ChartBar as BarChart3, DownloadSimple as Download, X, Drop as Droplets, Cube as Boxes, Lightning as Zap, Info } from "@phosphor-icons/react";
+import { Factory, Flame, MagnifyingGlass as Search, Funnel as Filter, Stack as Layers, Sparkle as Sparkles, Gauge, Cpu, ArrowUpRight, ArrowsDownUp as ArrowUpDown, CalendarBlank as Calendar, ChartBar as BarChart3, DownloadSimple as Download, Camera, X, Drop as Droplets, Cube as Boxes, Lightning as Zap, Info } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import { getAllUnifiedPlants } from "../utils/petro-unifier";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { downloadLogo } from "../utils/download-logo";
 import { PlantDetailModal } from "./PlantDetailModal";
+import { EditLogoDialog } from "./EditLogoDialog";
 import {
   getPlantDisplayName,
   getPlantDisplayComplex,
@@ -85,6 +86,7 @@ export function PlantsDirectoryView() {
 
   const [selectedProcess, setSelectedProcess] = useState<PlantProcessType | "all">("all");
   const [selectedZone, setSelectedZone] = useState<string>("all");
+  const [logoFilter, setLogoFilter] = useState<"with_logo" | "without_logo" | "all">("with_logo");
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<PlantSortOption>("default");
 
@@ -92,6 +94,35 @@ export function PlantsDirectoryView() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   const [allPlants, setAllPlants] = useState<PlantFacility[]>(() => getAllUnifiedPlants());
+  const [customLogos, setCustomLogos] = useState<Record<string, string>>({});
+  const [editingLogoPlant, setEditingLogoPlant] = useState<PlantFacility | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("esp_plant_logos_override");
+      if (stored) setCustomLogos(JSON.parse(stored));
+    } catch {}
+  }, []);
+
+  const getPlantLogo = (plant: PlantFacility): string => {
+    if (Object.prototype.hasOwnProperty.call(customLogos, plant.id)) {
+      return customLogos[plant.id];
+    }
+    return plant.logoUrl || "";
+  };
+
+  const saveCustomPlantLogo = (plantId: string, logoUrl: string) => {
+    setCustomLogos((prev) => {
+      const next = { ...prev, [plantId]: logoUrl };
+      try {
+        localStorage.setItem("esp_plant_logos_override", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    if (selectedPlant && selectedPlant.id === plantId) {
+      setSelectedPlant((prev) => (prev ? { ...prev, logoUrl } : null));
+    }
+  };
 
   useEffect(() => {
     setAllPlants(getAllUnifiedPlants());
@@ -128,6 +159,11 @@ export function PlantsDirectoryView() {
       if (selectedZone !== "all" && plant.locationZone !== selectedZone) {
         return false;
       }
+
+      // Logo filter
+      const effectiveLogo = getPlantLogo(plant);
+      if (logoFilter === "with_logo" && !effectiveLogo) return false;
+      if (logoFilter === "without_logo" && Boolean(effectiveLogo)) return false;
 
       // Search query (smart bilingual, keyboard fix, typo tolerance)
       if (search.trim()) {
@@ -178,7 +214,7 @@ export function PlantsDirectoryView() {
           return 0;
       }
     });
-  }, [allPlants, selectedProcess, selectedZone, search, sortBy, isRtl]);
+  }, [allPlants, selectedProcess, selectedZone, logoFilter, customLogos, search, sortBy, isRtl]);
 
   // Aggregate Metrics
   const olefinCount = useMemo(() => {
@@ -341,8 +377,21 @@ export function PlantsDirectoryView() {
               )}
             </div>
 
-            {/* Sort Selector Dropdown */}
-            <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+            {/* Logo & Sort Selector Dropdowns */}
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+              <Combobox
+                value={logoFilter}
+                onChange={(v) => setLogoFilter((v || "with_logo") as "with_logo" | "without_logo" | "all")}
+                size="sm"
+                fullWidth={false}
+                showSearch={false}
+                className="w-36"
+                options={[
+                  { value: "with_logo", label: isRtl ? "دارای لوگو" : "With Logo" },
+                  { value: "without_logo", label: isRtl ? "بدون لوگو" : "Without Logo" },
+                  { value: "all", label: isRtl ? "همه" : "All" },
+                ]}
+              />
               <span className="text-muted-foreground text-[11px] flex items-center gap-1 shrink-0 font-medium">
                 <ArrowUpDown className="size-3.5 text-primary" />
                 <span>{isRtl ? "مرتب‌سازی:" : "Sort By:"}</span>
@@ -488,10 +537,10 @@ export function PlantsDirectoryView() {
                   {/* 1. Large Crisp Logo Showcase */}
                   <div className="relative group/logo-thumb w-full">
                     <div className="w-full h-36 sm:h-40 rounded-[12px] bg-white dark:bg-zinc-900 border border-border/70 p-4 sm:p-5 flex items-center justify-center overflow-hidden shadow-2xs group-hover:border-primary/40 group-hover:shadow-xs transition-all">
-                      {plant.logoUrl ? (
+                      {getPlantLogo(plant) ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={plant.logoUrl}
+                          src={getPlantLogo(plant)}
                           alt={displayName}
                           className="max-h-24 sm:max-h-28 max-w-[85%] object-contain transition-transform duration-200 group-hover:scale-105 select-none"
                           onError={(e) => {
@@ -506,25 +555,40 @@ export function PlantsDirectoryView() {
                       )}
                     </div>
 
-                    {/* Quick Logo Download Button */}
-                    {plant.logoUrl && (
+                    {/* Quick Logo Edit / Crop & Download Buttons */}
+                    <div className="absolute top-2.5 end-2.5 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-all">
                       <Button
                         type="button"
                         variant="secondary"
                         size="icon-xs"
-                        onClick={async (e) => {
+                        onClick={(e) => {
                           e.stopPropagation();
-                          const ok = await downloadLogo(plant.logoUrl || "", displayName);
-                          if (ok) {
-                            toast.success(isRtl ? "لوگو با موفقیت دانلود شد." : "Logo downloaded successfully.");
-                          }
+                          setEditingLogoPlant(plant);
                         }}
-                        className="size-7 rounded-lg absolute top-2.5 end-2.5 bg-background/90 backdrop-blur-xs border border-border shadow-xs opacity-0 group-hover:opacity-100 hover:bg-primary hover:text-primary-foreground transition-all cursor-pointer"
-                        title={isRtl ? "دانلود فایل باکیفیت لوگو" : "Download Logo"}
+                        className="size-7 rounded-lg bg-background/90 backdrop-blur-xs border border-border shadow-xs hover:bg-primary hover:text-primary-foreground cursor-pointer"
+                        title={isRtl ? "ویرایش، آپلود و برش لوگو" : "Edit, Upload & Crop Logo"}
                       >
-                        <Download className="size-3.5" />
+                        <Camera className="size-3.5" />
                       </Button>
-                    )}
+                      {getPlantLogo(plant) && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="icon-xs"
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const ok = await downloadLogo(getPlantLogo(plant), displayName);
+                            if (ok) {
+                              toast.success(isRtl ? "لوگو با موفقیت دانلود شد." : "Logo downloaded successfully.");
+                            }
+                          }}
+                          className="size-7 rounded-lg bg-background/90 backdrop-blur-xs border border-border shadow-xs hover:bg-primary hover:text-primary-foreground cursor-pointer"
+                          title={isRtl ? "دانلود فایل باکیفیت لوگو" : "Download Logo"}
+                        >
+                          <Download className="size-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
                   {/* 2. Top Badges Row */}
@@ -599,11 +663,26 @@ export function PlantsDirectoryView() {
 
       {/* ── 4. Luxury Tabbed Plant Detail Popup Modal ── */}
       <PlantDetailModal
-        plant={selectedPlant}
+        plant={selectedPlant ? { ...selectedPlant, logoUrl: getPlantLogo(selectedPlant) } : null}
         isOpen={isDetailModalOpen}
         onClose={() => {
           setIsDetailModalOpen(false);
           setSelectedPlant(null);
+        }}
+        onEditLogo={(p) => setEditingLogoPlant(p)}
+      />
+
+      {/* ── 5. Edit / Upload / Crop Plant Logo Dialog ── */}
+      <EditLogoDialog
+        open={!!editingLogoPlant}
+        onOpenChange={(open) => !open && setEditingLogoPlant(null)}
+        title={editingLogoPlant ? getPlantDisplayName(editingLogoPlant, isRtl) : ""}
+        initialLogoUrl={editingLogoPlant ? getPlantLogo(editingLogoPlant) : ""}
+        isRtl={isRtl}
+        onSave={({ logoUrl }) => {
+          if (!editingLogoPlant) return;
+          saveCustomPlantLogo(editingLogoPlant.id, logoUrl);
+          toast.success(isRtl ? "تغییرات لوگو ذخیره شد." : "Logo changes saved.");
         }}
       />
     </div>

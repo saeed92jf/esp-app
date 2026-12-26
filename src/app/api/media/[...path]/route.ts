@@ -26,6 +26,7 @@ function resolveUploadsDir(): string {
     process.env.ESP_UPLOADS_DIR,
     "/data/uploads",
     "D:\\ESP_DATA\\live\\uploads",
+    "\\\\S-jalilipc\\ESP_DATA\\live\\uploads",
     "\\\\S-jalilipc\\esp_data2\\live\\uploads",
   ].filter(Boolean) as string[];
 

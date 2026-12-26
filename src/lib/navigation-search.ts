@@ -135,16 +135,6 @@ const EXTRA_SYSTEM_ROUTES: Array<{
     color: "sky",
   },
   {
-    href: "/bug-reports",
-    labelKey: "bugReports",
-    titleEn: "ESP Support & Issue Center",
-    titleFa: "مرکز گزارش خطا و پشتیبانی",
-    sectionEn: "Support",
-    sectionFa: "پشتیبانی",
-    iconName: "Lifebuoy",
-    color: "rose",
-  },
-  {
     href: "/projects/all-projects",
     labelKey: "espExperience",
     titleEn: "ESP All Projects",
@@ -340,13 +330,6 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionEn: "Personnel Profile & Account Management",
     descriptionFa: "پروفایل پرسنلی و مدیریت حساب کاربری",
     iconName: "User",
-  },
-  "/bug-reports": {
-    en: ["bug reports", "issues", "issue center", "support", "error", "feedback"],
-    fa: ["گزارش باگ", "ثبت خطا", "ایشو سنتر", "پشتیبانی", "تیکت"],
-    descriptionEn: "Issue Center & System Bug Reports",
-    descriptionFa: "مرکز ثبت خطاها، گزارش باگ‌ها و پشتیبانی سامانه",
-    iconName: "Lifebuoy",
   },
 };
 

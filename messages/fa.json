@@ -3638,10 +3638,13 @@
     "productsSubtitle": "تصاویر محصولات ساخته‌شده، تجهیزات تولیدی و کنترل کیفیت",
     "assetsTitle": "بانک تصاویر بدون بک و عمومی (PNG)",
     "assetsSubtitle": "تصاویر باکیفیت PNG بدون پس‌زمینه (شیرآلات و المان‌های مهندسی) برای استفاده عمومی کاربران در ارائه‌ها، اسناد و گزارش‌ها",
+    "codingTitle": "گالری تصاویر کدینگ",
+    "codingSubtitle": "تصاویر فرم‌ها، درخت تولید و متریال‌های مرجع برای سیستم کدینگ",
     "nav": {
       "projects": "پروژه‌ها",
       "products": "محصولات",
       "assets": "تصاویر عمومی (PNG)",
+      "coding": "کدینگ",
       "allPhotos": "همه تصاویر پروژه‌ها",
       "projectsList": "فهرست پروژه‌ها"
     },
@@ -3799,6 +3802,65 @@
       "nanoPalayeshi": "نانو پالایشی",
       "subContractor": "پیمانکار فرعی",
       "jointVenture": "سرمایه‌گذاری مشترک"
+    }
+  },
+  "Products": {
+    "badge": "یورواسلات پارس (ESP)",
+    "heroTitle": "کاتالوگ محصولات صنعتی ESP",
+    "heroDescription": "مرجع کامل اینترنال‌های انتقال جرم، اینترنال‌های راکتور، تجهیزات جداسازی و اسکرین‌های کنترل شن، متصل و سینک‌شده با گالری مرکزی محصولات.",
+    "stats": {
+      "products": "محصول",
+      "categories": "دسته‌بندی",
+      "documents": "سند فنی"
+    },
+    "actions": {
+      "productGallery": "گالری محصولات",
+      "clearFilters": "پاک کردن فیلترها",
+      "showAll": "نمایش همه محصولات",
+      "viewDetails": "مشاهده جزئیات",
+      "backToCatalog": "بازگشت به کاتالوگ",
+      "viewSource": "مشاهده منبع اصلی",
+      "download": "دانلود"
+    },
+    "filters": {
+      "searchPlaceholder": "جستجو در نام محصول، کد یا دسته‌بندی...",
+      "selectCategory": "انتخاب دسته‌بندی",
+      "searchCategory": "جستجو در دسته‌بندی‌ها...",
+      "allCategories": "همه دسته‌بندی‌ها",
+      "all": "همه",
+      "showing": "نمایش {filtered} از {total} محصول"
+    },
+    "empty": "محصولی با این فیلتر پیدا نشد.",
+    "detail": {
+      "breadcrumbProducts": "محصولات",
+      "documentsTitle": "کاتالوگ‌ها و دیتاشیت‌های فنی",
+      "noDocuments": "فعلاً فایل PDF مستقیمی به این محصول متصل نشده است.",
+      "relatedTitle": "محصولات مرتبط"
+    },
+    "lifecycle": {
+      "tabs": {
+        "overview": "نمای کلی"
+      },
+      "status": {
+        "not_started": "شروع نشده",
+        "in_progress": "در حال انجام",
+        "completed": "تکمیل شده",
+        "not_applicable": "مشمول نیست"
+      },
+      "fields": {
+        "status": "وضعیت",
+        "statusPlaceholder": "انتخاب وضعیت",
+        "referenceCode": "کد مرجع / شماره سند",
+        "referenceCodePlaceholder": "مثلاً ESP-DES-001",
+        "note": "یادداشت‌ها و جزئیات",
+        "notePlaceholder": "توضیحات فنی، تدارکات یا اجرایی را وارد کنید..."
+      },
+      "save": "ذخیره تغییرات",
+      "saving": "در حال ذخیره...",
+      "saved": "با موفقیت ذخیره شد.",
+      "saveError": "خطا در ذخیره تغییرات. لطفاً دوباره تلاش کنید.",
+      "cancel": "انصراف",
+      "lastUpdated": "آخرین بروزرسانی"
     }
   }
 }

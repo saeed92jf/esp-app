@@ -10,7 +10,6 @@ import { GlobalConfirmModal } from '@/components/global-confirm-modal';
 import { PresenceTracker } from '@/modules/auth/hooks/use-presence';
 import { DesktopNotificationManager } from '@/modules/notifications/components/desktop-notification-manager';
 import { ModuleAccessGuard } from '@/components/auth/module-access-guard';
-import { GlobalQuickActions } from '@/components/global-quick-actions/global-quick-actions';
 import { GlobalSearchProvider, GlobalSearchOverlay } from '@/components/search';
 import { GoogleSearchBox } from '@/components/features/search/GoogleSearchBox';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -65,7 +64,6 @@ export function AppShell({ children }: AppShellProps) {
       <PresenceTracker />
       <DesktopNotificationManager />
       <ModuleAccessGuard />
-      <GlobalQuickActions />
       <ConditionalFooter />
       </GlobalSearchProvider>
     </div>

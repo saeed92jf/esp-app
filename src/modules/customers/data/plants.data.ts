@@ -297,7 +297,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/03.webp"
   },
   {
     "id": "olefin-marun-7",
@@ -448,7 +449,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "olefin-jam-10",
@@ -648,7 +652,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "olefin-ilam-14",
@@ -927,11 +934,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
   {
     "id": "olefin-persian-20",
     "excelId": 20,
-    "nameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی هرمز خلییج فارس",
+    "nameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی هرمز خلیج فارس",
     "nameEn": "Persian Gulf Hormoz Petrochemical Co. - 19th Olefin",
     "code": "19-OLEFIN",
     "processType": "olefin",
-    "complexNameFa": "شرکت پتروشیمی هرمز خلییج فارس",
+    "complexNameFa": "شرکت پتروشیمی هرمز خلیج فارس",
     "complexNameEn": "Persian Gulf Hormoz Petrochemical Co.",
     "phaseFa": "19th Olefin",
     "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
@@ -953,7 +960,7 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
     ],
     "commissionedYear": 1399,
     "status": "under_construction",
-    "descriptionFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی هرمز خلییج فارس متعلق به شرکت پتروشیمی هرمز خلییج فارس با ظرفیت اسمی 1,000,000 تن در سال واقع در منطقه بندر عسلویه (Asaluyeh Phase II) می‌باشد. خوراک مصرفی این واحد شامل خوراک هیدروکربوری فرآیندی بوده و دانش فنی (لیسانس) آن توسط Technip ارائه شده است.",
+    "descriptionFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی هرمز خلیج فارس متعلق به شرکت پتروشیمی هرمز خلیج فارس با ظرفیت اسمی 1,000,000 تن در سال واقع در منطقه بندر عسلویه (Asaluyeh Phase II) می‌باشد. خوراک مصرفی این واحد شامل خوراک هیدروکربوری فرآیندی بوده و دانش فنی (لیسانس) آن توسط Technip ارائه شده است.",
     "customerDirectoryId": "1199",
     "customerFieldId": "1,2",
     "sources": [
@@ -963,7 +970,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/1199_hq.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "olefin-pars-21",
@@ -1054,7 +1065,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "olefin-kimia-23",
@@ -1092,7 +1106,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/348.webp"
   },
   {
     "id": "olefin-ofogh-24",
@@ -1523,7 +1538,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "sepehr-energy",
+    "holdingNameFa": "شرکت هلدینگ انرژی سپهر",
+    "holdingNameEn": "Sepehr Energy Co."
   },
   {
     "id": "methanol-dena-33",
@@ -1566,7 +1584,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "sepehr-energy",
+    "holdingNameFa": "شرکت هلدینگ انرژی سپهر",
+    "holdingNameEn": "Sepehr Energy Co."
   },
   {
     "id": "methanol-kaveh-34",
@@ -1792,7 +1813,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/07.webp"
   },
   {
     "id": "methanol-siraf-39",
@@ -1835,7 +1857,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "sepehr-energy",
+    "holdingNameFa": "شرکت هلدینگ انرژی سپهر",
+    "holdingNameEn": "Sepehr Energy Co."
   },
   {
     "id": "methanol-bushehr-40",
@@ -1996,7 +2021,12 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+    "holdingNameEn": "Persian Gulf Petrochemical Ind.",
+    "owner1Fa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "logoUrl": "/customers/logos/208.webp"
   },
   {
     "id": "methanol-lavan-44",
@@ -2034,7 +2064,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/99_hq.webp"
   },
   {
     "id": "methanol-badr-e-shargh-45",
@@ -2072,7 +2103,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "shasta",
+    "holdingNameFa": "شرکت سرمایه‌گذاری تامین اجتماعی (شستا)",
+    "holdingNameEn": "Social Security Investment Co. (SSIC)"
   },
   {
     "id": "methanol-arian-46",
@@ -2110,7 +2144,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/05.webp",
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co."
   },
   {
     "id": "methanol-arta-47",
@@ -2148,7 +2186,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/08.webp"
   },
   {
     "id": "methanol-kimia-48",
@@ -2184,7 +2223,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/348.webp"
   },
   {
     "id": "lldpe-jam-49",
@@ -2360,7 +2400,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/03.webp"
   },
   {
     "id": "lldpe-shazand-53",
@@ -2588,7 +2629,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "ahdaf",
+    "holdingNameFa": "شرکت سرمایه‌گذاری اهداف",
+    "holdingNameEn": "Ahdaf Investment Co."
   },
   {
     "id": "ldpe-arya-58",
@@ -2634,7 +2678,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "ldpe-kurdistan-59",
@@ -2858,7 +2905,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/03.webp"
   },
   {
     "id": "ldpe-laleh-64",
@@ -2950,7 +2998,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "hdpe-mehr-66",
@@ -3083,7 +3134,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co."
   },
   {
     "id": "hdpe-mamasani-69",
@@ -3248,7 +3302,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/auto2_111.webp"
   },
   {
     "id": "hdpe-dehloran-73",
@@ -3380,7 +3435,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/03.webp"
   },
   {
     "id": "hdpe-marun-76",
@@ -3737,7 +3793,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "hdpe-bushehr-84",
@@ -3813,7 +3872,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co."
   },
   {
     "id": "hdpe-jahrom-86",
@@ -3887,7 +3949,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+    "holdingNameEn": "Persian Gulf Petrochemical Ind."
   },
   {
     "id": "hdpe-kermanshah-88",
@@ -3925,7 +3990,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co.",
+    "owner1Fa": "شرکت گروه گسترش نفت و گاز پارسیان"
   },
   {
     "id": "hdpe-miandoab-89",
@@ -3963,7 +4032,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co."
   },
   {
     "id": "hdpe-polymer-90",
@@ -4000,7 +4072,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/1052.webp"
   },
   {
     "id": "hdpe-lorestan-91",
@@ -4040,7 +4113,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "bakhtar",
+    "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+    "holdingNameEn": "Bakhtar Group Co."
   },
   {
     "id": "hdpe-broujen-92",
@@ -4076,7 +4152,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+    "holdingNameEn": "Persian Gulf Petrochemical Ind.",
+    "logoUrl": "/customers/logos/208.webp"
   },
   {
     "id": "hdpe-gachsaran-93",
@@ -4115,7 +4195,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "hdpe-kimia-94",
@@ -4151,7 +4234,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/348.webp"
   },
   {
     "id": "hdpe-tabriz-95",
@@ -4191,7 +4275,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "pp-mehr-96",
@@ -4235,7 +4322,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "pp-di-97",
@@ -4632,7 +4722,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/auto2_204.png"
   },
   {
     "id": "ethylbenzene-pars-106",
@@ -4795,7 +4886,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/auto2_1051.svg"
   },
   {
     "id": "pp-jam-110",
@@ -4913,7 +5005,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "pp-kimia-113",
@@ -4950,7 +5045,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/348.webp"
   },
   {
     "id": "pp-ilam-114",
@@ -5637,7 +5733,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/105.webp"
   },
   {
     "id": "urea-lavan-129",
@@ -5679,7 +5776,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/99_hq.webp"
   },
   {
     "id": "urea-masjed-130",
@@ -5724,7 +5822,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "saba-energy",
+    "holdingNameFa": "شرکت سرمایه‌گذاری صندوق بازنشستگی کشوری (صبا انرژی)",
+    "holdingNameEn": "Civil Servants Pension Fund Energy Holding (Saba Energy)"
   },
   {
     "id": "urea-zanjan-131",
@@ -5893,7 +5994,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/168.webp"
   },
   {
     "id": "urea-hengam-135",
@@ -5981,7 +6083,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/08.webp"
   },
   {
     "id": "urea-pardis-137",
@@ -6027,7 +6130,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "urea-kermanshah-138",
@@ -6485,7 +6591,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/105.webp"
   },
   {
     "id": "ammonia-lavan-148",
@@ -6527,7 +6634,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/99_hq.webp"
   },
   {
     "id": "ammonia-masjed-149",
@@ -6572,7 +6680,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "saba-energy",
+    "holdingNameFa": "شرکت سرمایه‌گذاری صندوق بازنشستگی کشوری (صبا انرژی)",
+    "holdingNameEn": "Civil Servants Pension Fund Energy Holding (Saba Energy)"
   },
   {
     "id": "ammonia-zanjan-150",
@@ -6739,7 +6850,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/168.webp"
   },
   {
     "id": "ammonia-hengam-154",
@@ -6828,7 +6940,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/08.webp"
   },
   {
     "id": "ammonia-pardis-156",
@@ -6874,7 +6987,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "ammonia-kermanshah-157",
@@ -7149,7 +7265,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "butadiene-basparan-163",
@@ -7234,7 +7353,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/03.webp"
   },
   {
     "id": "butadiene-shazand-165",
@@ -7366,7 +7486,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "aromatic-bouali-168",
@@ -7505,7 +7628,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "saba-energy",
+    "holdingNameFa": "شرکت سرمایه‌گذاری صندوق بازنشستگی کشوری (صبا انرژی)",
+    "holdingNameEn": "Civil Servants Pension Fund Energy Holding (Saba Energy)"
   },
   {
     "id": "aromatic-faravaresh-171",
@@ -7545,7 +7671,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/12.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+    "holdingNameEn": "Persian Gulf Petrochemical Ind."
   },
   {
     "id": "aromatic-tabriz-172",
@@ -7591,7 +7721,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "aromatic-pars-173",
@@ -7988,7 +8121,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "shiran",
+    "holdingNameFa": "شرکت سرمایه‌گذاری صنایع شیمیایی ایران (شیران)",
+    "holdingNameEn": "Iran Chemical Industries Investment Co."
   },
   {
     "id": "alkyl-benzene-bisotun-182",
@@ -8259,7 +8395,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/02.webp",
+    "holdingId": "ahdaf",
+    "holdingNameFa": "شرکت سرمایه‌گذاری اهداف",
+    "holdingNameEn": "Ahdaf Investment Co."
   },
   {
     "id": "pdh-kangan-188",
@@ -8347,7 +8487,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "parsan",
+    "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+    "holdingNameEn": "Parsian Oil & Gas Dev. Group"
   },
   {
     "id": "pdh-pad-jam-190",
@@ -8387,7 +8530,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "tappico",
+    "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+    "holdingNameEn": "Tappico"
   },
   {
     "id": "pdh-salman-191",
@@ -8788,7 +8934,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/138.webp"
   },
   {
     "id": "gas-refinery-south-200",
@@ -8836,7 +8983,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/139.webp"
   },
   {
     "id": "gas-refinery-south-201",
@@ -8882,7 +9030,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/140.webp"
   },
   {
     "id": "gas-refinery-south-202",
@@ -8927,7 +9076,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/141.webp"
   },
   {
     "id": "gas-refinery-south-203",
@@ -8972,7 +9122,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/142.webp"
   },
   {
     "id": "gas-refinery-south-204",
@@ -9018,7 +9169,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/143.webp"
   },
   {
     "id": "gas-refinery-south-205",
@@ -9064,7 +9216,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/144.webp"
   },
   {
     "id": "gas-refinery-south-206",
@@ -9110,7 +9263,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/145.webp"
   },
   {
     "id": "gas-refinery-south-207",
@@ -9156,7 +9310,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/146.webp"
   },
   {
     "id": "gas-refinery-south-208",
@@ -9202,7 +9357,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/147.webp"
   },
   {
     "id": "gas-refinery-south-209",
@@ -9247,7 +9403,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/148.webp"
   },
   {
     "id": "gas-refinery-south-210",
@@ -9293,7 +9450,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/149.webp"
   },
   {
     "id": "gas-refinery-south-211",
@@ -9339,7 +9497,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/150.webp"
   },
   {
     "id": "gas-refinery-fajr-212",
@@ -9517,7 +9676,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "owner1Fa": "صنایه پتروشیمی خلیج فارس"
   },
   {
     "id": "gas-refinery-parsian-216",
@@ -9605,7 +9765,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/auto2_227.png"
   },
   {
     "id": "gas-refinery-sarkhoon-218",
@@ -9648,7 +9809,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/228.webp"
   },
   {
     "id": "gas-refinery-palayesh-219",
@@ -9692,7 +9854,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/155.webp"
   },
   {
     "id": "oil-refinery-abadan-220",
@@ -10413,7 +10576,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/159.webp"
   },
   {
     "id": "condensate-refinery-persian-236",
@@ -10494,7 +10658,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/12.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "ldpe-bandar-238",
@@ -10804,7 +10972,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/12.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "ethylen-chloride-kimia-245",
@@ -10843,7 +11015,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/12.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "vynil-chloride--vcm-kimia-246",
@@ -10882,7 +11058,11 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "logoUrl": "/customers/logos/12.webp",
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "synthetic-rubber-basparan-247",
@@ -11349,7 +11529,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "olefin-bandar-258",
@@ -11436,7 +11619,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "tappico",
+    "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+    "holdingNameEn": "Tappico (Tamin Petroleum & Petrochemical Investment Co.)"
   },
   {
     "id": "pbr--polybutadiene-rubber-takhte-260",
@@ -11475,7 +11661,8 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "owner1Fa": "طراحی مهندسی تامین قطعات و مواد شیمیایی"
   },
   {
     "id": "polystyrene-pars-261",
@@ -11519,7 +11706,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "polyethylene-glycol-morvarid-262",
@@ -11558,7 +11748,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "tappico",
+    "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+    "holdingNameEn": "Tappico"
   },
   {
     "id": "olefin-kangan-263",
@@ -11599,7 +11792,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "ahdaf",
+    "holdingNameFa": "شرکت سرمایه‌گذاری اهداف",
+    "holdingNameEn": "Ahdaf Investment Co."
   },
   {
     "id": "olefin-kharg-264",
@@ -11643,7 +11839,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "tappico",
+    "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+    "holdingNameEn": "Tappico"
   },
   {
     "id": "ammonium-sulfate-urmia-265",
@@ -11684,7 +11883,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "potassium-sulfate-urmia-266",
@@ -11725,7 +11927,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "hydrochloric-acid--hcl-urmia-267",
@@ -11766,7 +11971,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "sulfuric-acid--h2so4-urmia-268",
@@ -11807,7 +12015,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "olefin-bid-269",
@@ -11849,7 +12060,10 @@ export const IRANIAN_PLANTS: PlantFacility[] = [
         "url": "https://nipc.ir",
         "isOfficial": true
       }
-    ]
+    ],
+    "holdingId": "pgpic",
+    "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+    "holdingNameEn": "Persian Gulf Petrochemical Industries Co."
   },
   {
     "id": "mtbe--methyl-tert-butyl-ether-baft-270",

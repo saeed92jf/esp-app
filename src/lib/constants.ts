@@ -35,7 +35,7 @@ export const PANEL_BACKGROUND_PREFIXES = [
   '/forms',
   '/guidelines',
   '/tenders',
-  '/bug-reports',
+  '/plant',
 ];
 
 export function isPanelBackgroundRoute(pathname: string | null | undefined): boolean {

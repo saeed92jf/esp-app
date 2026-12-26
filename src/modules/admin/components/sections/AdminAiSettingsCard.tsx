@@ -272,7 +272,6 @@ export function AdminAiSettingsCard() {
                   onChange={(val) => setModelName(val || "gemini-2.5-flash")}
                   showSearch={false}
                   allowClear={false}
-                  creatable
                   placeholder={isRtl ? "انتخاب مدل..." : "Select model..."}
                 />
               </div>

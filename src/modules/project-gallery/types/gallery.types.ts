@@ -2,7 +2,7 @@
 
 export type GalleryLayoutMode = "masonry" | "grid" | "columns" | "list";
 export type GallerySortBy = "newest" | "oldest" | "sort_order";
-export type GalleryScope = "project" | "product" | "asset";
+export type GalleryScope = "project" | "product" | "asset" | "coding";
 
 export interface GalleryCategory {
   id: string;
@@ -71,6 +71,9 @@ export interface GalleryPhoto {
   height: number;
   sort_order: number;
   bg_tone?: string | null;
+  product_slug?: string | null;
+  show_on_card?: boolean;
+  show_in_carousel?: boolean;
   thumb_url: string;
   preview_url: string;
   original_url: string;
@@ -94,6 +97,9 @@ export interface GalleryPhotoUpdateInput {
   capture_date?: string | null;
   sort_order?: number;
   bg_tone?: string | null;
+  product_slug?: string | null;
+  show_on_card?: boolean;
+  show_in_carousel?: boolean;
 }
 
 export interface GalleryUploadBatchInput {
