@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { WarningCircle as AlertCircle, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2 } from "@phosphor-icons/react";
+import { WarningCircle as AlertCircle, Binary, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2, Wrench } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,
@@ -52,8 +52,16 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const rawScope = searchParams.get("scope");
   const initialQuery = searchParams.get("q") || "";
   const targetPhotoId = searchParams.get("photo") || "";
-  const scope: "projects" | "products" | "assets" =
-    rawScope === "products" ? "products" : rawScope === "assets" ? "assets" : "projects";
+  const scope: "projects" | "products" | "assets" | "coding" | "equipment" =
+    rawScope === "products"
+      ? "products"
+      : rawScope === "assets"
+        ? "assets"
+        : rawScope === "coding"
+          ? "coding"
+          : rawScope === "equipment"
+            ? "equipment"
+            : "projects";
   const { user } = useAuth();
 
   const isAdmin = user?.role === "superadmin" || user?.role === "admin";
@@ -72,7 +80,15 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
   const galleryScope: GalleryScope =
-    scope === "products" ? "product" : scope === "assets" ? "asset" : "project";
+    scope === "products"
+      ? "product"
+      : scope === "assets"
+        ? "asset"
+        : scope === "coding"
+          ? "coding"
+          : scope === "equipment"
+            ? "equipment"
+            : "project";
   const gallery = useProjectGallery({
     scope: galleryScope,
     initialProjectId: lockedProjectId || "",
@@ -164,12 +180,24 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
       href: "/projects/gallery?scope=assets",
       icon: Shapes,
     },
+    {
+      id: "coding",
+      label: t("nav.coding"),
+      href: "/projects/gallery?scope=coding",
+      icon: Binary,
+    },
+    {
+      id: "equipment",
+      label: t("nav.equipment"),
+      href: "/projects/gallery?scope=equipment",
+      icon: Wrench,
+    },
   ];
   const {
     activeKey: displayScope,
     isNavigating,
     handleLinkClick,
-  } = useModuleRouteTransition<"projects" | "products" | "assets">(scope);
+  } = useModuleRouteTransition<"projects" | "products" | "assets" | "coding" | "equipment">(scope);
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -219,7 +247,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     onClick={(e) =>
                       handleLinkClick(
                         e,
-                        item.id as "projects" | "products" | "assets",
+                        item.id as "projects" | "products" | "assets" | "coding" | "equipment",
                         () => router.push(item.href, { scroll: false }),
                         () => {
                           if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -277,14 +305,22 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                     ? t("productsTitle")
                     : scope === "assets"
                       ? t("assetsTitle")
-                      : t("pageTitle")}
+                      : scope === "coding"
+                        ? t("codingTitle")
+                        : scope === "equipment"
+                          ? t("equipmentTitle")
+                          : t("pageTitle")}
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {scope === "products"
                   ? t("productsSubtitle")
                   : scope === "assets"
                     ? t("assetsSubtitle")
-                    : t("pageSubtitle")}
+                    : scope === "coding"
+                      ? t("codingSubtitle")
+                      : scope === "equipment"
+                        ? t("equipmentSubtitle")
+                        : t("pageSubtitle")}
               </p>
             </div>
             {lockedProjectId && (

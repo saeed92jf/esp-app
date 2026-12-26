@@ -12,7 +12,9 @@ export function resolveEspDataDir(): string {
     process.env.ESP_DATA_DIR,
     preferredWin,
     "/app/data_store",
-    ...(isProd ? ["\\\\S-jalilipc\\esp_data2\\live\\data"] : []),
+    ...(isProd
+      ? ["\\\\S-jalilipc\\ESP_DATA\\live\\data", "\\\\S-jalilipc\\esp_data2\\live\\data"]
+      : ["\\\\S-jalilipc\\ESP_DATA\\live\\data"]),
   ].filter(Boolean) as string[];
 
   for (const dir of candidates) {
@@ -38,6 +40,7 @@ export function resolveEspUploadsDir(): string {
     process.env.ESP_UPLOADS_DIR,
     "/data/uploads",
     preferredWin,
+    "\\\\S-jalilipc\\ESP_DATA\\live\\uploads",
     ...(isProd ? ["\\\\S-jalilipc\\esp_data2\\live\\uploads"] : []),
   ].filter(Boolean) as string[];
 

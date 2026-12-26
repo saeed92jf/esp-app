@@ -133,7 +133,8 @@ export function HoldingDetailModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="sm:max-w-4xl md:max-w-4xl lg:max-w-5xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-h-[92vh] h-[90vh] p-0 gap-0 overflow-hidden flex flex-col bg-card border-border rounded-2xl sm:rounded-3xl shadow-2xl z-[100]"
+        dir={isRtl ? "rtl" : "ltr"}
+        className="sm:max-w-4xl md:max-w-4xl lg:max-w-5xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-h-[92vh] h-[90vh] p-0 gap-0 overflow-hidden flex flex-col bg-card border-border rounded-2xl sm:rounded-3xl shadow-2xl z-[100] text-start"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">
@@ -269,6 +270,7 @@ export function HoldingDetailModal({
         {/* ── 2. Modal Body with Tabs ── */}
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           <Tabs
+            dir={isRtl ? "rtl" : "ltr"}
             value={activeTab}
             onValueChange={setActiveTab}
             className="flex-1 flex flex-col min-h-0 gap-0"

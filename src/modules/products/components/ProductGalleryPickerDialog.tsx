@@ -1,0 +1,453 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useLocale } from 'next-intl';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Image as ImageIcon,
+  MagnifyingGlass,
+  Plus,
+  Star,
+  Trash,
+} from '@phosphor-icons/react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { projectGalleryService, withMediaAuth } from '@/modules/project-gallery/services/gallery.service';
+import type {
+  GalleryCategory,
+  GalleryPhoto,
+} from '@/modules/project-gallery/types/gallery.types';
+import type { ESPProductMediaOverride } from '../types';
+
+interface ProductGalleryPickerDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  productSlug: string;
+  productName: string;
+  initialOverride: ESPProductMediaOverride | null;
+  defaultImages: Array<{ id: string; url: string; alt: string }>;
+  onSaved: (next: ESPProductMediaOverride) => void;
+}
+
+/**
+ * Connects directly to the central ESP Product Gallery (`scope="product"`).
+ * Strictly isolated from project portfolio / factory / asset photos.
+ * Removing an image from a product carousel ONLY detaches the association
+ * and NEVER deletes the asset from the central gallery.
+ */
+export function ProductGalleryPickerDialog({
+  open,
+  onOpenChange,
+  productSlug,
+  productName,
+  initialOverride,
+  defaultImages,
+  onSaved,
+}: ProductGalleryPickerDialogProps) {
+  const locale = useLocale();
+  const isFa = locale === 'fa';
+
+  const [categories, setCategories] = useState<GalleryCategory[]>([]);
+  const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [cardImageId, setCardImageId] = useState<string | null>(null);
+  const [cardImageUrl, setCardImageUrl] = useState<string | null>(null);
+  const [heroImageId, setHeroImageId] = useState<string | null>(null);
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
+  const [carousel, setCarousel] = useState<
+    Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product' }>
+  >([]);
+
+  useEffect(() => {
+    if (!open) return;
+    setCardImageId(initialOverride?.cardImageId ?? defaultImages[0]?.id ?? null);
+    setCardImageUrl(initialOverride?.cardImageUrl ?? defaultImages[0]?.url ?? null);
+    setHeroImageId(initialOverride?.heroImageId ?? defaultImages[0]?.id ?? null);
+    setHeroImageUrl(initialOverride?.heroImageUrl ?? defaultImages[0]?.url ?? null);
+    setCarousel(
+      initialOverride?.carouselImages ??
+        defaultImages.map((im) => ({
+          id: im.id,
+          url: im.url,
+          alt: im.alt,
+          source: 'product' as const,
+        })),
+    );
+  }, [open, initialOverride, defaultImages]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    setLoading(true);
+    Promise.all([
+      projectGalleryService.listCategories(false, 'product').catch(() => []),
+      projectGalleryService
+        .listPhotos({
+          scope: 'product',
+          category_id: selectedCategoryId !== 'all' ? selectedCategoryId : undefined,
+          search: search.trim() || undefined,
+          page: 1,
+          page_size: 60,
+        })
+        .catch(() => ({ items: [], total: 0, page: 1, page_size: 60, has_more: false })),
+    ])
+      .then(([cats, res]) => {
+        if (!active) return;
+        setCategories(cats);
+        setPhotos(res.items || []);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, selectedCategoryId, search]);
+
+  const categoryOptions = useMemo<ComboboxOption[]>(() => {
+    return [
+      { value: 'all', label: isFa ? 'همه دسته‌های گالری محصول' : 'All Product Gallery Categories' },
+      ...categories.map((c) => ({
+        value: c.id,
+        label: isFa ? c.name_fa || c.name_en : c.name_en,
+        searchTerms: [c.name_en, c.name_fa, c.slug],
+      })),
+    ];
+  }, [categories, isFa]);
+
+  const addFromGallery = (photo: GalleryPhoto) => {
+    const url = withMediaAuth(photo.preview_url || photo.original_url);
+    if (!carousel.some((c) => c.id === photo.id)) {
+      setCarousel((prev) => [
+        ...prev,
+        { id: photo.id, url, alt: photo.title || photo.original_filename, source: 'gallery' },
+      ]);
+    }
+    if (!cardImageId) {
+      setCardImageId(photo.id);
+      setCardImageUrl(url);
+    }
+    if (!heroImageId) {
+      setHeroImageId(photo.id);
+      setHeroImageUrl(url);
+    }
+  };
+
+  const removeFromCarousel = (id: string) => {
+    // Only detaches from this product's carousel — NEVER deletes from Product Gallery
+    setCarousel((prev) => prev.filter((item) => item.id !== id));
+    if (cardImageId === id) {
+      const fallback = carousel.find((c) => c.id !== id);
+      setCardImageId(fallback?.id ?? null);
+      setCardImageUrl(fallback?.url ?? null);
+    }
+    if (heroImageId === id) {
+      const fallback = carousel.find((c) => c.id !== id);
+      setHeroImageId(fallback?.id ?? null);
+      setHeroImageUrl(fallback?.url ?? null);
+    }
+  };
+
+  const moveItem = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= carousel.length) return;
+    setCarousel((prev) => {
+      const copy = [...prev];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(target, 0, moved);
+      return copy;
+    });
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const payload: ESPProductMediaOverride = {
+        cardImageId,
+        cardImageUrl,
+        heroImageId,
+        heroImageUrl,
+        carouselImages: carousel,
+      };
+      const res = await fetch(`/api/products/${encodeURIComponent(productSlug)}/media`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as { override: ESPProductMediaOverride };
+      toast.success(
+        isFa
+          ? 'تصاویر محصول با گالری مرکزی سینک و ذخیره شد'
+          : 'Product gallery associations saved',
+      );
+      onSaved(json.override);
+      onOpenChange(false);
+    } catch {
+      toast.error(isFa ? 'خطا در ذخیره تصاویر محصول' : 'Failed to save product images');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex h-[90vh] w-[94vw] max-w-[1160px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[1160px]">
+        <DialogHeader className="border-b border-border/70 px-5 py-4">
+          <DialogTitle className="flex items-center gap-2 text-base font-semibold">
+            <ImageIcon className="h-5 w-5 text-primary" />
+            <span>
+              {isFa
+                ? `مدیریت تصاویر گالری — ${productName}`
+                : `Manage Product Gallery — ${productName}`}
+            </span>
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {isFa
+              ? 'فقط تصاویر دسته Products از گالری مرکزی نمایش داده می‌شوند. حذف عکس از اسلایدر محصول، فایل اصلی را از گالری مرکزی پاک نمی‌کند.'
+              : 'Showing assets strictly isolated to the Products gallery scope. Removing an image from a carousel only detaches it and never deletes the gallery asset.'}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid flex-1 grid-cols-1 overflow-hidden lg:grid-cols-12">
+          {/* Left: Current Product Carousel */}
+          <div className="flex flex-col border-b border-border/70 bg-muted/20 lg:col-span-5 lg:border-b-0 lg:border-e">
+            <div className="border-b border-border/60 px-4 py-2.5 text-xs font-semibold text-foreground">
+              {isFa
+                ? `اسلایدر فعلی محصول (${carousel.length})`
+                : `Assigned Carousel (${carousel.length})`}
+            </div>
+            <ScrollArea className="flex-1 p-3">
+              {carousel.length === 0 ? (
+                <div className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
+                  {isFa
+                    ? 'هنوز عکسی انتخاب نشده است. از گالری سمت مقابل اضافه کنید.'
+                    : 'No images assigned yet. Select photos from the Product Gallery.'}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {carousel.map((item, idx) => {
+                    const isCard = cardImageId === item.id;
+                    const isHero = heroImageId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-background p-2"
+                      >
+                        <img
+                          src={item.url}
+                          alt={item.alt}
+                          className="h-14 w-14 shrink-0 rounded border border-border/60 bg-white object-contain p-0.5"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="truncate text-xs font-medium text-foreground">
+                            {item.alt}
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isCard ? 'default' : 'outline'}
+                              onClick={() => {
+                                setCardImageId(item.id);
+                                setCardImageUrl(item.url);
+                              }}
+                              className={cn(
+                                'h-5 gap-1 px-1.5 text-[10px]',
+                              )}
+                            >
+                              <Star className="h-2.5 w-2.5" weight={isCard ? 'fill' : 'regular'} />
+                              {isFa ? 'کارت' : 'Card'}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={isHero ? 'default' : 'outline'}
+                              onClick={() => {
+                                setHeroImageId(item.id);
+                                setHeroImageUrl(item.url);
+                              }}
+                              className={cn(
+                                'h-5 px-1.5 text-[10px]',
+                                isHero && 'bg-slate-800 text-white hover:bg-slate-700',
+                              )}
+                            >
+                              {isFa ? 'هیرو' : 'Hero'}
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-0.5">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            disabled={idx === 0}
+                            onClick={() => moveItem(idx, -1)}
+                          >
+                            <ArrowLeft className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            disabled={idx === carousel.length - 1}
+                            onClick={() => moveItem(idx, 1)}
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7 text-destructive hover:bg-destructive/10"
+                            title={
+                              isFa
+                                ? 'حذف فقط از اسلایدر محصول (فایل در گالری باقی می‌ماند)'
+                                : 'Detach from carousel only (keeps file in gallery)'
+                            }
+                            onClick={() => removeFromCarousel(item.id)}
+                          >
+                            <Trash className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+
+          {/* Right: Central Product Gallery Browser (scope="product" only) */}
+          <div className="flex flex-col overflow-hidden lg:col-span-7">
+            <div className="flex flex-col gap-2 border-b border-border/60 p-3 sm:flex-row">
+              <div className="relative flex-1">
+                <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={isFa ? 'جستجو در گالری محصولات...' : 'Search Product Gallery...'}
+                  className="h-8 ps-8 text-xs"
+                />
+              </div>
+              <div className="w-full sm:w-56">
+                <Combobox
+                  options={categoryOptions}
+                  value={selectedCategoryId}
+                  onChange={setSelectedCategoryId}
+                  placeholder={isFa ? 'دسته‌بندی گالری' : 'Gallery Category'}
+                />
+              </div>
+            </div>
+
+            <ScrollArea className="flex-1 p-3">
+              {loading ? (
+                <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
+                  {isFa ? 'در حال بارگذاری گالری محصولات...' : 'Loading Product Gallery...'}
+                </div>
+              ) : photos.length === 0 ? (
+                <div className="rounded-lg border border-dashed p-10 text-center text-xs text-muted-foreground">
+                  {isFa
+                    ? 'تصویری در این دسته گالری محصول یافت نشد.'
+                    : 'No product images found in this gallery category.'}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+                  {photos.map((photo) => {
+                    const added = carousel.some((c) => c.id === photo.id);
+                    const thumb = withMediaAuth(photo.thumb_url || photo.preview_url);
+                    return (
+                      <div
+                        key={photo.id}
+                        className={cn(
+                          'group relative overflow-hidden rounded-lg border bg-white p-1.5 transition-all dark:bg-zinc-900',
+                          added ? 'border-primary ring-1 ring-primary/30' : 'border-border/70',
+                        )}
+                      >
+                        <img
+                          src={thumb}
+                          alt={photo.title || photo.original_filename}
+                          loading="lazy"
+                          className="h-24 w-full object-contain"
+                        />
+                        <div className="mt-1 truncate text-[10px] font-medium text-foreground">
+                          {photo.title || photo.original_filename}
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={added ? 'secondary' : 'outline'}
+                          onClick={() =>
+                            added ? removeFromCarousel(photo.id) : addFromGallery(photo)
+                          }
+                          className="mt-1 h-6 w-full gap-1 text-[10px]"
+                        >
+                          {added ? (
+                            <>
+                              <Check className="h-3 w-3 text-primary" />
+                              {isFa ? 'انتخاب‌شده' : 'Added'}
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3 w-3" />
+                              {isFa ? 'افزودن به محصول' : 'Add to Product'}
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        </div>
+
+        <DialogFooter className="mx-0 mb-0 flex items-center justify-between border-t border-border/70 px-5 py-3.5">
+          <Badge variant="outline" className="text-[11px]">
+            {isFa ? 'متصل به گالری مرکزی (scope: product)' : 'Synced with Central Gallery (scope: product)'}
+          </Badge>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+              {isFa ? 'انصراف' : 'Cancel'}
+            </Button>
+            <Button
+              size="sm"
+              disabled={saving}
+              onClick={handleSave}
+            >
+              {saving
+                ? isFa
+                  ? 'در حال ذخیره...'
+                  : 'Saving...'
+                : isFa
+                  ? 'ذخیره تغییرات گالری'
+                  : 'Save Gallery Changes'}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

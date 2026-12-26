@@ -1810,7 +1810,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
             value={curEduField}
             onChange={(val) => setReviewData({ ...reviewData, educationField: val })}
             showSearch={true}
-            creatable={true}
             disabled={isFieldReadOnly}
           />
         ),
@@ -1825,7 +1824,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
             value={curUni}
             onChange={(val) => setReviewData({ ...reviewData, university: val })}
             showSearch={true}
-            creatable={true}
             disabled={isFieldReadOnly}
           />
         ),
@@ -3715,7 +3713,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                           : "Search manager or type title..."
                                       }
                                       emptyText={t("noResults")}
-                                      creatable={true}
                                       showSearch={true}
                                       className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
                                     />
@@ -3849,7 +3846,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                             : "Search or type basic provider..."
                                         }
                                         emptyText={t("noResults")}
-                                        creatable={true}
                                         showSearch={true}
                                         className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
                                       />
@@ -3898,7 +3894,6 @@ ${req.description || "بدون توضیحات تکمیلی"}
                                             : "Search or type provider..."
                                         }
                                         emptyText={t("noResults")}
-                                        creatable={true}
                                         showSearch={true}
                                         className="w-full h-11 bg-background border-border/50 rounded-xl rtl:text-end text-xs"
                                       />

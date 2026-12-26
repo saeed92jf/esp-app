@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { Atom, Binary, CheckCircle as CheckCircle2, Copy, Image as ImageIcon, Stack as Layers, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as ScanSearch, MagnifyingGlass as Search, Shapes, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -66,6 +67,8 @@ const nInt = (v?: string | null) => parseInt((v || "0").trim(), 10) || 0;
 export function DecodingView() {
   const locale = useLocale();
   const isRtl = locale === "fa";
+  const searchParams = useSearchParams();
+  const initialCode = searchParams.get("code") || searchParams.get("search") || "";
 
   const [loading, setLoading] = useState(true);
   const [dataset, setDataset] = useState<CodingDataset>({
@@ -74,8 +77,20 @@ export function DecodingView() {
     forms: [],
     materials: [],
   });
-  const [domainTab, setDomainTab] = useState<DecodeDomainTab>("all");
-  const [codeInput, setCodeInput] = useState("");
+  const [domainTab, setDomainTab] = useState<DecodeDomainTab>(
+    initialCode && /^[Ee]/.test(initialCode.trim()) ? "product" : "all"
+  );
+  const [codeInput, setCodeInput] = useState(initialCode);
+
+  useEffect(() => {
+    const paramCode = searchParams.get("code") || searchParams.get("search") || "";
+    if (paramCode) {
+      setCodeInput(paramCode);
+      if (/^[Ee]/.test(paramCode.trim())) setDomainTab("product");
+      else if (/^[Rr]/.test(paramCode.trim())) setDomainTab("form");
+      else if (/^[Mm]/.test(paramCode.trim())) setDomainTab("material");
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -202,6 +217,48 @@ export function DecodingView() {
           compactBase62: raw,
           mtoDim: matchedMto,
           decodedSlotNums: nums,
+        };
+      }
+    }
+
+    // 1.5. 7-char Product Base Code: E + PP + II + TT (e.g., E010101, E050101, E100101)
+    if (/^[Ee]\d{6}$/.test(raw)) {
+      const pN = parseInt(raw.slice(1, 3), 10);
+      const ipN = parseInt(raw.slice(3, 5), 10);
+      const ptN = parseInt(raw.slice(5, 7), 10);
+      const matched = dataset.products.find(
+        (r) =>
+          nInt(r.productionCode) === pN &&
+          nInt(r.internalProductCode) === ipN &&
+          nInt(r.productTypeCode) === ptN
+      );
+      if (matched) {
+        const cons = resolveVesselMtoConsolidation({
+          productionCategory: matched.productionCategory,
+          internalProduct: matched.internalProduct,
+          productType: matched.productType,
+          shape: matched.shape,
+          type: matched.type,
+          liftHoleSize: matched.liftHoleSize,
+          thk: matched.thk,
+          codes: {
+            prodCode: matched.productionCode,
+            ipCode: matched.internalProductCode,
+            ptCode: matched.productTypeCode,
+            shapeCode: matched.shapeCode,
+            typeCode: matched.typeCode,
+            liftCode: matched.liftSizeCode,
+            thkCode: matched.thkCode,
+          },
+        });
+        return {
+          rawToken: raw,
+          formatLabel: "7-Char Base Product Code (E-PP-II-TT)",
+          row: matched,
+          consolidatedFullCode: `${matched.espCode || "E"}-${String(pN).padStart(2, "0")}-${String(ipN).padStart(2, "0")}-${String(ptN).padStart(2, "0")}`,
+          compactBase62: cons.consolidatedCompactCode || raw.toUpperCase(),
+          mtoDim: null,
+          decodedSlotNums: [pN, ipN, ptN, nInt(matched.shapeCode), nInt(matched.typeCode), nInt(matched.liftSizeCode), nInt(matched.thkCode)],
         };
       }
     }

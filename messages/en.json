@@ -3645,10 +3645,16 @@
     "productsSubtitle": "Photographs of manufactured products, equipment, and quality inspection",
     "assetsTitle": "General Transparent PNG Library",
     "assetsSubtitle": "High-quality transparent PNG cutouts (valves, fittings, and engineering elements) for general user use",
+    "codingTitle": "Coding Image Library",
+    "codingSubtitle": "Form, production tree, and reference material images for the ESP Coding system",
+    "equipmentTitle": "Machines & Tools Gallery",
+    "equipmentSubtitle": "Factory machines, manufacturing equipment, and workshop tools photographs",
     "nav": {
       "projects": "Projects",
       "products": "Products",
       "assets": "General PNGs",
+      "coding": "Coding",
+      "equipment": "Machines & Tools",
       "allPhotos": "All Project Photos",
       "projectsList": "Projects List"
     },
@@ -3808,6 +3814,65 @@
       "nanoPalayeshi": "Nano-Palayeshi",
       "subContractor": "Sub-Contractor",
       "jointVenture": "Joint Venture"
+    }
+  },
+  "Products": {
+    "badge": "Euroslot Pars (ESP)",
+    "heroTitle": "ESP Industrial Product Catalog",
+    "heroDescription": "Engineered mass transfer internals, reactor internals, separation equipment, and sand control screens synced with the central ESP Product Gallery.",
+    "stats": {
+      "products": "Products",
+      "categories": "Categories",
+      "documents": "Documents"
+    },
+    "actions": {
+      "productGallery": "Product Gallery",
+      "clearFilters": "Clear Filters",
+      "showAll": "Show All Products",
+      "viewDetails": "View Details",
+      "backToCatalog": "Back to Catalog",
+      "viewSource": "View Original Source",
+      "download": "Download"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by product name, code, or category...",
+      "selectCategory": "Select Category",
+      "searchCategory": "Search category...",
+      "allCategories": "All Categories",
+      "all": "All",
+      "showing": "Showing {filtered} of {total} products"
+    },
+    "empty": "No products match your filters.",
+    "detail": {
+      "breadcrumbProducts": "Products",
+      "documentsTitle": "Catalogues & Technical Datasheets",
+      "noDocuments": "No PDF datasheet is currently linked to this product.",
+      "relatedTitle": "Related Products"
+    },
+    "lifecycle": {
+      "tabs": {
+        "overview": "Overview"
+      },
+      "status": {
+        "not_started": "Not Started",
+        "in_progress": "In Progress",
+        "completed": "Completed",
+        "not_applicable": "Not Applicable"
+      },
+      "fields": {
+        "status": "Status",
+        "statusPlaceholder": "Select status",
+        "referenceCode": "Reference Code",
+        "referenceCodePlaceholder": "e.g., ESP-DES-001 or Doc No.",
+        "note": "Notes & Details",
+        "notePlaceholder": "Add engineering, procurement, or execution details..."
+      },
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "saved": "Saved successfully.",
+      "saveError": "Failed to save changes. Please try again.",
+      "cancel": "Cancel",
+      "lastUpdated": "Last updated"
     }
   }
 }

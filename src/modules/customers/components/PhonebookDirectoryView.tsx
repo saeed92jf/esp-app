@@ -1388,7 +1388,6 @@ export function PhonebookDirectoryView({ isAdmin: propIsAdmin }: PhonebookDirect
                       placeholder={isRtl ? "انتخاب یا تایپ شرکت جدید..." : "Select or type new company..."}
                       searchPlaceholder={isRtl ? "جستجو یا تایپ شرکت جدید..." : "Search or type new..."}
                       emptyText={isRtl ? "شرکتی یافت نشد. برای ثبت تایپ کنید." : "No company found. Type to create."}
-                      creatable={true}
                       allowClear={true}
                       size="sm"
                       className="w-full text-xs sm:text-sm font-semibold rounded-xl bg-background border-border/70 shadow-none focus:border-primary h-9"

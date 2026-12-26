@@ -1547,27 +1547,43 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameFa": "بازرگانی نفت، گاز و پتروشیمی پایدار انتخاب",
         "nameEn": "Paydar Entekhab Oil, Gas & Petrochemical Trading Co.",
         "industry": "بازرگانی بین‌الملل",
-        "role": "بازوی بازرگانی و صادرات محصولات پتروشیمی هلدینگ انتخاب"
+        "role": "بازوی بازرگانی و صادرات محصولات پتروشیمی هلدینگ انتخاب",
+        "customerDirectoryId": "SUB-entekhab-paydar",
+        "logoUrl": "/customers/logos/1053.webp",
+        "website": "https://enogp.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "kimia-petro-entekhab",
         "nameFa": "شرکت کیمیا صنایع پترو انتخاب اصفهان",
         "nameEn": "Kimia Petro Entekhab Isfahan Co.",
         "industry": "توسعه صنایع پایین‌دستی پتروشیمی",
-        "plantLocation": "اصفهان"
+        "plantLocation": "اصفهان",
+        "customerDirectoryId": "SUB-entekhab-kimia",
+        "logoUrl": "/customers/logos/1053.webp",
+        "website": "https://enogp.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "entekhab-sepehr-asia",
         "nameFa": "شرکت شیمیایی انتخاب سپهر آسیا",
         "nameEn": "Entekhab Sepehr Asia Chemical Co.",
-        "industry": "توسعه صنایع پایین‌دستی پتروشیمی"
+        "industry": "توسعه صنایع پایین‌دستی پتروشیمی",
+        "customerDirectoryId": "SUB-entekhab-sepehr",
+        "logoUrl": "/customers/logos/1053.webp",
+        "website": "https://enogp.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "entekhab-kangan-pp",
         "nameFa": "پروپیلن و پلی‌پروپیلن انتخاب کنگان",
         "nameEn": "Entekhab Kangan Propylene & Polypropylene Co.",
         "industry": "پلی‌پروپیلن و هموپلیمر/کوپلیمر",
-        "plantLocation": "کنگان، بوشهر"
+        "plantLocation": "کنگان، بوشهر",
+        "customerDirectoryId": "SUB-entekhab-kangan",
+        "logoUrl": "/customers/logos/1053.webp",
+        "website": "https://enogp.ir",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1642,28 +1658,44 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "Sadid Pipe & Equipment Co.",
         "tseSymbol": "فسدید",
         "industry": "ساخت تجهیزات صنعتی و لوله‌سازی",
-        "role": "تولیدکننده لوله‌های فولادی اسپیرال و درزجوش"
+        "role": "تولیدکننده لوله‌های فولادی اسپیرال و درزجوش",
+        "customerDirectoryId": "SUB-sadid-pipe",
+        "logoUrl": "/customers/logos/sub_sadid-pipe.png",
+        "website": "https://sadidpipe.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "sadid-mahshahr-pipe",
         "nameFa": "شرکت لوله‌سازی ماهشهر",
         "nameEn": "Mahshahr Pipe Mill Co.",
         "industry": "ساخت تجهیزات صنعتی و لوله‌سازی",
-        "plantLocation": "ماهشهر، خوزستان"
+        "plantLocation": "ماهشهر، خوزستان",
+        "customerDirectoryId": "SUB-sadid-mahshahr",
+        "logoUrl": "/customers/logos/sub_sadid-mahshahr.png",
+        "website": "https://mpm.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "sadid-petco",
         "nameFa": "شرکت تولید پمپ‌های بزرگ و توربین آبی (پتکو)",
         "nameEn": "Pump & Hydro Turbine Co. (PETCO)",
         "companyAbbrv": "PETCO",
-        "industry": "توربین و کمپرسور صنعتی"
+        "industry": "توربین و کمپرسور صنعتی",
+        "customerDirectoryId": "SUB-sadid-petco",
+        "logoUrl": "/customers/logos/sub_sadid-petco.png",
+        "website": "https://pumpturbine.co",
+        "isCustomerOfEsp": true
       },
       {
         "id": "sadid-saba-niroo",
         "nameFa": "شرکت صبا نیرو",
         "nameEn": "Saba Niroo Co.",
         "industry": "انرژی‌های تجدیدپذیر و نیروگاه",
-        "role": "ساخت توربین‌های بادی و توسعه نیروگاه‌های تجدیدپذیر"
+        "role": "ساخت توربین‌های بادی و توسعه نیروگاه‌های تجدیدپذیر",
+        "customerDirectoryId": "SUB-sadid-sabaniroo",
+        "logoUrl": "/customers/logos/1080.webp",
+        "website": "https://sabaniroo.com",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1705,25 +1737,41 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameFa": "رادمن (مشعل‌های صنعتی و نیروگاهی)",
         "nameEn": "Raadman Industrial Burners",
         "industry": "سیستم‌های احتراق و مشعل صنعتی",
-        "role": "طراحی و ساخت مشعل‌های صنعتی، نیروگاهی و پتروشیمی"
+        "role": "طراحی و ساخت مشعل‌های صنعتی، نیروگاهی و پتروشیمی",
+        "customerDirectoryId": "SUB-packman-raadman",
+        "logoUrl": "/customers/logos/sub_packman.png",
+        "website": "https://packman-group.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "chillman-hvac",
         "nameFa": "چیلمن (سرمایش و تهویه مطبوع)",
         "nameEn": "Chillman Cooling & HVAC",
-        "industry": "سرمایش، چیلر و تهویه صنعتی"
+        "industry": "سرمایش، چیلر و تهویه صنعتی",
+        "customerDirectoryId": "SUB-packman-chillman",
+        "logoUrl": "/customers/logos/sub_packman.png",
+        "website": "https://packman-group.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "roman-water",
         "nameFa": "رومن (آب شیرین‌کن و تصفیه آب)",
         "nameEn": "Roman Water Treatment Systems",
-        "industry": "تصفیه آب و فاضلاب صنعتی"
+        "industry": "تصفیه آب و فاضلاب صنعتی",
+        "customerDirectoryId": "SUB-packman-roman",
+        "logoUrl": "/customers/logos/sub_packman.png",
+        "website": "https://packman-group.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "greenman-greenhouse",
         "nameFa": "گرین‌من (تجهیزات گلخانه‌ای صنعتی)",
         "nameEn": "Greenman Greenhouse Systems",
-        "industry": "تجهیزات گلخانه‌ای صنعتی"
+        "industry": "تجهیزات گلخانه‌ای صنعتی",
+        "customerDirectoryId": "SUB-packman-greenman",
+        "logoUrl": "/customers/logos/sub_packman.png",
+        "website": "https://packman-group.com",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1763,7 +1811,11 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "id": "hydro-pars-kimia",
         "nameFa": "شرکت هیدرو پارس کیمیا",
         "nameEn": "Hydro Pars Kimia Co.",
-        "industry": "پکیج‌های تزریق مواد شیمیایی و فیلتراسیون"
+        "industry": "پکیج‌های تزریق مواد شیمیایی و فیلتراسیون",
+        "customerDirectoryId": "SUB-hydropars-kimia",
+        "logoUrl": "/customers/logos/382.webp",
+        "website": "https://www.cheminject.com",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1792,39 +1844,61 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameFa": "شرکت هیربدان",
         "nameEn": "Hirbodan Co.",
         "industry": "پیمانکاری عمومی EPC مگاپروژه‌های نفت، گاز و پتروشیمی",
-        "role": "بازوی انرژی، نیروگاه و EPC گروه بن‌دا"
+        "role": "بازوی انرژی، نیروگاه و EPC گروه بن‌دا",
+        "customerDirectoryId": "448",
+        "isCustomerOfEsp": true
       },
       {
         "id": "bonda-faravar",
         "nameFa": "توسعه بن‌دا فرآور (بایولوئنس)",
         "nameEn": "Bonda Faravar Dev. (Bioluence)",
         "industry": "زیست‌فناوری و تولید آنزیم‌های صنعتی",
-        "plantLocation": "شهرک صنعتی صفادشت، تهران"
+        "plantLocation": "شهرک صنعتی صفادشت، تهران",
+        "customerDirectoryId": "SUB-bonda-faravar",
+        "logoUrl": "/customers/logos/sub_bonda.png",
+        "website": "https://bondafaravar.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "bonda-nirooye-shams",
         "nameFa": "شرکت نیروی شمس قشم",
         "nameEn": "Nirooye Shams Qeshm Co.",
         "industry": "توربین و کمپرسور صنعتی",
-        "role": "مهندسی، بازرگانی و بازسازی ماشین‌آلات صنعتی نفت و گاز و نیروگاهی"
+        "role": "مهندسی، بازرگانی و بازسازی ماشین‌آلات صنعتی نفت و گاز و نیروگاهی",
+        "customerDirectoryId": "SUB-bonda-shams",
+        "logoUrl": "/customers/logos/sub_bonda.png",
+        "website": "https://bondagroup.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "bonda-sakhteman",
         "nameFa": "شرکت بن‌دا ساختمان",
         "nameEn": "Bonda Construction Co.",
-        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی",
+        "customerDirectoryId": "SUB-bonda-sakhteman",
+        "logoUrl": "/customers/logos/sub_bonda.png",
+        "website": "https://bondagroup.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "bonda-sanjeh",
         "nameFa": "شرکت سنجه",
         "nameEn": "Sanjeh Co.",
-        "industry": "فناوری پزشکی و کیت‌های تشخیصی"
+        "industry": "فناوری پزشکی و کیت‌های تشخیصی",
+        "customerDirectoryId": "SUB-bonda-sanjeh",
+        "logoUrl": "/customers/logos/sub_bonda.png",
+        "website": "https://bondagroup.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "bonda-viracell",
         "nameFa": "شرکت ویراسلول",
         "nameEn": "Viracell Co.",
-        "industry": "داروسازی و مواد اولیه دارویی"
+        "industry": "داروسازی و مواد اولیه دارویی",
+        "customerDirectoryId": "SUB-bonda-viracell",
+        "logoUrl": "/customers/logos/sub_bonda.png",
+        "website": "https://viracellule.com",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1855,20 +1929,32 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameEn": "APCLOR Electrochlorination Systems",
         "companyAbbrv": "APCLOR",
         "industry": "تصفیه آب و فاضلاب صنعتی",
-        "role": "تولیدکننده سامانه‌های گندزدایی آب و واحدهای الکتروکلریناسیون"
+        "role": "تولیدکننده سامانه‌های گندزدایی آب و واحدهای الکتروکلریناسیون",
+        "customerDirectoryId": "SUB-atieh-apclor",
+        "logoUrl": "/customers/logos/771.webp",
+        "website": "https://apclor.com",
+        "isCustomerOfEsp": true
       },
       {
         "id": "danesh-pardazan-atieh-foulad",
         "nameFa": "شرکت دانش پردازان آتیه فولاد (XENODE)",
         "nameEn": "Danesh Pardazan Atieh Foulad (XENODE)",
         "companyAbbrv": "XENODE",
-        "industry": "صنایع فولاد و بازیابی سرباره"
+        "industry": "صنایع فولاد و بازیابی سرباره",
+        "customerDirectoryId": "SUB-atieh-xenode",
+        "logoUrl": "/customers/logos/771.webp",
+        "website": "https://atiehfoulad.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "atieh-sazan-electrode-sharif",
         "nameFa": "شرکت آتیه سازان الکترود شریف",
         "nameEn": "Atieh Sazan Electrode Sharif Co.",
-        "industry": "الکتروشیمی و تولید آندهای صنعتی"
+        "industry": "الکتروشیمی و تولید آندهای صنعتی",
+        "customerDirectoryId": "SUB-atieh-electrode",
+        "logoUrl": "/customers/logos/771.webp",
+        "website": "https://apzsharif.com",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1897,26 +1983,42 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "nameFa": "شرکت توسعه و عمران امید",
         "nameEn": "Omid Construction Development Co.",
         "tseSymbol": "ثامید",
-        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی",
+        "customerDirectoryId": "SUB-tadbir-omid",
+        "logoUrl": "/customers/logos/sub_omid.png",
+        "website": "https://omidcdco.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "behsaz-kashaneh-tehran",
         "nameFa": "شرکت بهساز کاشانه تهران",
         "nameEn": "Behsaz Kashaneh Tehran Co.",
         "tseSymbol": "ثبهساز",
-        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی",
+        "customerDirectoryId": "SUB-tadbir-behsaz",
+        "logoUrl": "/customers/logos/sub_behsaz.png",
+        "website": "https://behsazco.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "roya-sakhteman-aria",
         "nameFa": "شرکت رویا ساختمان آریا",
         "nameEn": "Roya Sakhteman Aria Co.",
-        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی",
+        "customerDirectoryId": "SUB-tadbir-roya",
+        "logoUrl": "/customers/logos/sub_roya.webp",
+        "website": "https://arc.co.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "toseeh-garan-omran-tadbir",
         "nameFa": "شرکت توسعه گران عمران ساختمان تدبیر",
         "nameEn": "Toseeh Garan Omran Sakhteman Tadbir Co.",
-        "industry": "سرمایه‌گذاری و توسعه ساختمانی"
+        "industry": "سرمایه‌گذاری و توسعه ساختمانی",
+        "customerDirectoryId": "SUB-tadbir-toseehgaran",
+        "logoUrl": "/customers/logos/crm_2803.webp",
+        "website": "http://tcdgroup.ir/",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [
@@ -1946,13 +2048,21 @@ export const IRANIAN_HOLDINGS: Holding[] = [
         "id": "vista-energy-diana",
         "nameFa": "ویستا انرژی دیانا",
         "nameEn": "Vista Energy Diana",
-        "industry": "انرژی‌های تجدیدپذیر و نیروگاه"
+        "industry": "انرژی‌های تجدیدپذیر و نیروگاه",
+        "customerDirectoryId": "SUB-vista-energy",
+        "logoUrl": "/customers/logos/sub_vista-energy.png",
+        "website": "https://vista-energy.ir",
+        "isCustomerOfEsp": true
       },
       {
         "id": "vista-tejarat-diana",
         "nameFa": "ویستا تجارت دیانا",
         "nameEn": "Vista Tejarat Diana",
-        "industry": "بازرگانی بین‌الملل"
+        "industry": "بازرگانی بین‌الملل",
+        "customerDirectoryId": "SUB-vista-tejarat",
+        "logoUrl": "/customers/logos/sub_vista-energy.png",
+        "website": "https://vista-energy.ir",
+        "isCustomerOfEsp": true
       }
     ],
     "tags": [

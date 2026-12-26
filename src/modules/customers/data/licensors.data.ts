@@ -25,7 +25,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی آ.ب.ب (ABB) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "ABB was formed in 1988 through the merger of Sweden’s ASEA (1883) and Switzerland’s Brown, Boveri & Cie (1891), becoming a global leader in electrification, automation, and industrial technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pp-regal-101",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی رجال",
+        "complexNameFa": "شرکت پتروشیمی رجال",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "120,000 تن در سال",
+        "year": 1385
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس A.B.B..",
     "sources": [],
     "addressEn": "Affolternstrasse 44, 8050 Zurich, Switzerland",
@@ -63,7 +72,15 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی آل جوی (All Joy) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 2008, Alljoy Taicang Industry Co., Ltd. is an ISO-certified manufacturer specializing in synthetic filaments for industrial, cosmetic, household, and paint brush applications.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "polystyrene-kimia-179",
+        "plantNameFa": "واحد پلی‌استایرن (PS) پتروشیمی کیمیا صنایع دالاهو",
+        "complexNameFa": "شرکت پتروشیمی کیمیا صنایع دالاهو",
+        "unitTypeFa": "واحد پلی‌استایرن (PS)",
+        "nominalCapacityFa": "28,000,000 تن در سال"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس All Joy (China).",
     "sources": [],
     "addressEn": "No. 007, Building #8, Wanda Plaza, No. 188 East Shanghai Road, Taicang, Jiangsu 215400, China",
@@ -101,7 +118,15 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی اویک (AVIC) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "AVIC was formed in 1951 as China’s national aviation authority and was later restructured in 2008 through the merger of AVIC I and AVIC II, becoming a unified state-owned aerospace and defense conglomerate.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pp-seraj-109",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی سراج گستران رجال",
+        "complexNameFa": "شرکت سراج گستران رجال",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "1,075,000 تن در سال"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس AVIC (China).",
     "sources": [],
     "addressEn": "AVIC Plaza, 128 Jianguo Road, Chaoyang District, Beijing, China",
@@ -139,7 +164,64 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی اکسنس (Axens) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 2001, Axens was created as a spin-off from the French IFP Group (Institut Français du Pétrole) to commercialize and develop refining, petrochemical, gas processing, and catalyst technologies on a global licensing basis.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "aromatic-bouali-168",
+        "plantNameFa": "واحد آروماتیک پتروشیمی بوعلی سینا",
+        "complexNameFa": "شرکت پتروشیمی بوعلی سینا",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1383
+      },
+      {
+        "plantId": "aromatic-tabriz-172",
+        "plantNameFa": "واحد آروماتیک پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1375
+      },
+      {
+        "plantId": "aromatic-pars-173",
+        "plantNameFa": "واحد آروماتیک پتروشیمی پارس عسلویه",
+        "complexNameFa": "شرکت پتروشیمی پارس عسلویه",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1388
+      },
+      {
+        "plantId": "alkyl-benzene-bisotun-182",
+        "plantNameFa": "واحد آلکیل بنزن خطی (LAB) پتروشیمی بیستون",
+        "complexNameFa": "شرکت پتروشیمی بیستون",
+        "unitTypeFa": "واحد آلکیل بنزن خطی (LAB)",
+        "nominalCapacityFa": "84,000 تن در سال",
+        "year": 1383
+      },
+      {
+        "plantId": "alkyl-benzene-bisotun-183",
+        "plantNameFa": "واحد آلکیل بنزن خطی (LAB) پتروشیمی بیستون",
+        "complexNameFa": "شرکت پتروشیمی بیستون",
+        "unitTypeFa": "واحد آلکیل بنزن خطی (LAB)",
+        "nominalCapacityFa": "56,000 تن در سال",
+        "year": 1383
+      },
+      {
+        "plantId": "paraxylene-bandar-275",
+        "plantNameFa": "واحد پارازایلین (PX) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پارازایلین (PX)",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس AXENS.",
     "sources": [],
     "addressEn": "89 Boulevard Franklin Roosevelt, 92500 Rueil-Malmaison, France",
@@ -177,7 +259,36 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی بی.اف گودریچ (B.F. Goodrich) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1870 by Dr. Benjamin Franklin Goodrich in Akron, Ohio, it became one of the first major rubber and chemical companies in the United States, later expanding into aerospace materials and specialty polymers before being broken up and acquired in t",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pvc-abadan-115",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی آبادان",
+        "complexNameFa": "شرکت پتروشیمی آبادان",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1348
+      },
+      {
+        "plantId": "pvc-ghadeer-120",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی غدیر",
+        "complexNameFa": "شرکت پتروشیمی غدیر",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "120,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1388
+      },
+      {
+        "plantId": "pbr--polybutadiene-rubber-takhte-260",
+        "plantNameFa": "واحد لاستیک پلی‌بوتادین (PBR) پتروشیمی تخت جمشید",
+        "complexNameFa": "شرکت پتروشیمی تخت جمشید",
+        "unitTypeFa": "واحد لاستیک پلی‌بوتادین (PBR)",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "year": 1398
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس B.F. Goodrich.",
     "sources": [],
     "addressEn": "Akron, Ohio, United States",
@@ -253,7 +364,48 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی ب‌آاس‌اف (BASF) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1865 in Ludwigshafen, Germany as Badische Anilin- & Soda-Fabrik (BASF), the company grew into the world's largest chemical producer and one of the most important developers and licensors of chemical and petrochemical technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "butadiene-jam-161",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی جم",
+        "complexNameFa": "شرکت پتروشیمی جم",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "50,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1388
+      },
+      {
+        "plantId": "butadiene-basparan-163",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "6,500 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      },
+      {
+        "plantId": "butadiene-tabriz-166",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1382
+      },
+      {
+        "plantId": "butadiene-bandar-242",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "6,500 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس BASF.",
     "sources": [],
     "addressEn": "Carl-Bosch-Strasse 38, 67056 Ludwigshafen am Rhein, Germany",
@@ -268,44 +420,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Active",
     "historyEn": "Founded in 1865 in Ludwigshafen, Germany as Badische Anilin- & Soda-Fabrik (BASF), the company grew into the world's largest chemical producer and one of the most important developers and licensors of chemical and petrochemical technologies.",
     "historyFa": "Founded in 1865 in Ludwigshafen, Germany as Badische Anilin- & Soda-Fabrik (BASF), the company grew into the world's largest chemical producer and one of the most important developers and licensors of chemical and petrochemical technologies.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-76-khlm-technologia",
-    "licenseId": 76,
-    "nameFa": "کی‌اچ‌ال‌ام تکنولوژیا (KHLM)",
-    "nameEn": "KHLM Technologia",
-    "countryFa": "بین‌المللی",
-    "countryEn": "Global",
-    "countryCode": "GL",
-    "headquartersFa": "بین‌المللی",
-    "headquartersEn": "Global",
-    "establishedYear": 0,
-    "website": "",
-    "logoUrl": "",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کی‌اچ‌ال‌ام تکنولوژیا (KHLM) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "NA",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس KHLM Technologia.",
-    "sources": [],
-    "addressEn": "",
-    "addressFa": "",
-    "locationEn": "",
-    "locationFa": "",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "",
-    "currentSituationFa": "",
-    "historyEn": "NA",
-    "historyFa": "NA",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -329,7 +443,15 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی پژوهشگاه پتروشیمی پکن (Beijing Scienpark) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Beijing Scienpark is a Chinese petrochemical engineering and technology company active in chemical process design, consulting, and EPC-related services, operating mainly in the petrochemical engineering sector. It appears in industrial registries as part",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pp-hirsa-108",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی شرکت هیرسا پلیمر سهند",
+        "complexNameFa": "شرکت هیرسا پلیمر سهند",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "1,075,000 تن در سال"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Beijing Scienpark.",
     "sources": [],
     "addressEn": "Room 301, 3rd Floor, Building 7, Tianjuyuan, Chaoyang District, Beijing, China",
@@ -367,7 +489,84 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کازاله (Casale) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1921 by Luigi Casale as a pioneer ammonia process licensor and has evolved into a global fertilizer and chemical process technology company.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "methanol-kaveh-34",
+        "plantNameFa": "واحد متانول پتروشیمی متانول کاوه",
+        "complexNameFa": "شرکت متانول کاوه",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "2,310,000 تن در سال",
+        "year": 1397
+      },
+      {
+        "plantId": "methanol-persian-35",
+        "plantNameFa": "واحد متانول پتروشیمی آپادانا خلیج فارس",
+        "complexNameFa": "شرکت پتروشیمی آپادانا خلیج فارس",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      },
+      {
+        "plantId": "methanol-bushehr-40",
+        "plantNameFa": "واحد متانول پتروشیمی بوشهر",
+        "complexNameFa": "شرکت پتروشیمی بوشهر",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "year": 1398
+      },
+      {
+        "plantId": "ammonia-razi-141",
+        "plantNameFa": "واحد آمونیاک پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "200,000 تن در سال",
+        "holdingId": "gubretas",
+        "holdingNameFa": "گوبرتاش ترکیه (سهامدار پتروشیمی رازی)",
+        "year": 1386
+      },
+      {
+        "plantId": "ammonia-marve-147",
+        "plantNameFa": "واحد آمونیاک پتروشیمی شهدای مرودشت",
+        "complexNameFa": "شرکت پتروشیمی شهدای مرودشت",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "17,000 تن در سال"
+      },
+      {
+        "plantId": "ammonia-masjed-149",
+        "plantNameFa": "واحد آمونیاک پتروشیمی صنایع مسجد سلیمان",
+        "complexNameFa": "شرکت صنایع پتروشیمی مسجد سلیمان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "23,000 تن در سال",
+        "holdingId": "saba-energy",
+        "holdingNameFa": "شرکت سرمایه‌گذاری صندوق بازنشستگی کشوری (صبا انرژی)",
+        "year": 1399
+      },
+      {
+        "plantId": "ammonia-zanjan-150",
+        "plantNameFa": "واحد آمونیاک پتروشیمی زنجان",
+        "complexNameFa": "شرکت پتروشیمی زنجان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "16,000 تن در سال"
+      },
+      {
+        "plantId": "ammonia-lordegan-151",
+        "plantNameFa": "واحد آمونیاک پتروشیمی کود شیمیایی اوره لردگان",
+        "complexNameFa": "شرکت کود شیمیایی اوره لردگان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "207,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1399
+      },
+      {
+        "plantId": "ammonia-golestan-152",
+        "plantNameFa": "واحد آمونیاک پتروشیمی گلستان",
+        "complexNameFa": "شرکت پتروشیمی گلستان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "NA"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Casale.",
     "sources": [],
     "addressEn": "Via Giulio Pocobelli 6, 6900 Lugano, Switzerland",
@@ -405,7 +604,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی چیسو (Chisso) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1906 as the Nippon Nitrogen Fertilizer Company, it later became Chisso Corporation and grew into a major Japanese chemical producer known for petrochemicals, fertilizers, and vinyl acetate-based technologies before restructuring due to environm",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pvc-abadan-116",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی آبادان",
+        "complexNameFa": "شرکت پتروشیمی آبادان",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1387
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Chisso.",
     "sources": [],
     "addressEn": "Minamata, Kumamoto Prefecture, Japan",
@@ -443,7 +653,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سی‌ان‌بی‌ام چین (CNBM) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "CNBM is one of China’s largest state-owned industrial groups, mainly in building materials, cement, glass fiber, engineering materials, and industrial manufacturing, not a petrochemical process licensor like UOP or Axens. However, it is important in indus",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "potassium-sulfate-urmia-266",
+        "plantNameFa": "واحد سولفات پتاسیم پتروشیمی ارومیه",
+        "complexNameFa": "شرکت پتروشیمی ارومیه",
+        "unitTypeFa": "واحد سولفات پتاسیم",
+        "nominalCapacityFa": "40,000,000 تن در سال",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس CNBM.",
     "sources": [],
     "addressEn": "Tower A, Guohai Plaza, No. 17 Fuxing Road, Haidian District, Beijing, China",
@@ -473,7 +692,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Beijing, China",
     "headquartersEn": "Beijing, China",
     "establishedYear": 1982,
-    "website": "",
+    "website": "http://www.cnccc.com.cn/",
     "logoUrl": "/licensors/cnccc.svg",
     "processCategories": [
       "all"
@@ -481,7 +700,32 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سی‌ان‌سی‌سی‌سی چین (CNCCC) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1982, CNCCC originated from the Foreign Affairs Bureau and Complete Plant Import & Export Company of China’s Ministry of Chemical Industry, and developed into a major international chemical engineering, procurement, construction (EPC), and fert",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "crystal-melamine-urmia-257",
+        "plantNameFa": "واحد کریستال ملامین پتروشیمی ارومیه",
+        "complexNameFa": "شرکت پتروشیمی ارومیه",
+        "unitTypeFa": "واحد کریستال ملامین",
+        "nominalCapacityFa": "4,000,000 تن در سال",
+        "year": 1374
+      },
+      {
+        "plantId": "ammonium-sulfate-urmia-265",
+        "plantNameFa": "واحد سولفات آمونیوم پتروشیمی ارومیه",
+        "complexNameFa": "شرکت پتروشیمی ارومیه",
+        "unitTypeFa": "واحد سولفات آمونیوم",
+        "nominalCapacityFa": "40,000,000 تن در سال",
+        "year": 1374
+      },
+      {
+        "plantId": "hydrochloric-acid--hcl-urmia-267",
+        "plantNameFa": "واحد اسید کلریدریک پتروشیمی ارومیه",
+        "complexNameFa": "شرکت پتروشیمی ارومیه",
+        "unitTypeFa": "واحد اسید کلریدریک",
+        "nominalCapacityFa": "50,000 تن در سال",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس CNCCC.",
     "sources": [],
     "addressEn": "Sanqu, Anzhen Xili, Chaoyang District, Beijing, China",
@@ -519,7 +763,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی دنورا (De Nora) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1923 by engineer Oronzio De Nora in Milan, Italy, De Nora became a global leader in electrochemical technologies, electrodes, chlor-alkali processes, hydrogen production systems, water treatment technologies, and industrial electrolysis.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "chloro-alkaly-kimia-244",
+        "plantNameFa": "واحد کلرآلکالی پتروشیمی کیمیا (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی کیمیا (بندرامام)",
+        "unitTypeFa": "واحد کلرآلکالی",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "chloro-alkaly-abadan-256",
+        "plantNameFa": "واحد کلرآلکالی پتروشیمی آبادان",
+        "complexNameFa": "شرکت پتروشیمی آبادان",
+        "unitTypeFa": "واحد کلرآلکالی",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1372
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Denora.",
     "sources": [],
     "addressEn": "Via Leonardo Bistolfi 35, 20134 Milan (Milano), Italy",
@@ -557,7 +819,24 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی ادلینو (Edeleanu) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Developed in 1908 by Romanian chemist Lazăr Edeleanu, the Edeleanu process introduced selective solvent extraction using liquid SO₂ to remove aromatics from petroleum fractions, forming the basis of modern lube oil refining technologies. The industrial co",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "mek--methyl-ethyl-ketone-baft-272",
+        "plantNameFa": "واحد متیل اتیل کتون (MEK) (فاز ۲) پتروشیمی شیمی بافت",
+        "complexNameFa": "شرکت پتروشیمی شیمی بافت",
+        "unitTypeFa": "واحد متیل اتیل کتون (MEK)",
+        "nominalCapacityFa": "5,000,000 تن در سال",
+        "year": 1385
+      },
+      {
+        "plantId": "butanol-baft-273",
+        "plantNameFa": "واحد بوتانول (فاز ۲) پتروشیمی شیمی بافت",
+        "complexNameFa": "شرکت پتروشیمی شیمی بافت",
+        "unitTypeFa": "واحد بوتانول",
+        "nominalCapacityFa": "2,000,000 تن در سال",
+        "year": 1385
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Edeleanu (Germany).",
     "sources": [],
     "addressEn": "",
@@ -587,7 +866,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Paris, France",
     "headquartersEn": "Paris, France",
     "establishedYear": 1992,
-    "website": "",
+    "website": "https://www.arkema.com/",
     "logoUrl": "/licensors/axens.png",
     "processCategories": [
       "all"
@@ -595,7 +874,28 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی الف اتوکم (Elf Atochem) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "polystyrene-tabriz-174",
+        "plantNameFa": "واحد پلی‌استایرن (PS) پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد پلی‌استایرن (PS)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1377
+      },
+      {
+        "plantId": "polystyrene-tabriz-176",
+        "plantNameFa": "واحد پلی‌استایرن (PS) پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد پلی‌استایرن (PS)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1377
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Elf Atochem.",
     "sources": [],
     "addressEn": "",
@@ -610,82 +910,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Integrated into Arkema S.A.",
     "historyEn": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
     "historyFa": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-48-elf-atochem",
-    "licenseId": 48,
-    "nameFa": "الف اتوکم (Elf Atochem)",
-    "nameEn": "Elf Atochem",
-    "countryFa": "فرانسه",
-    "countryEn": "France",
-    "countryCode": "FR",
-    "headquartersFa": "Paris, France",
-    "headquartersEn": "Paris, France",
-    "establishedYear": 1992,
-    "website": "",
-    "logoUrl": "/licensors/axens.png",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی الف اتوکم (Elf Atochem) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Elf Atochem.",
-    "sources": [],
-    "addressEn": "",
-    "addressFa": "",
-    "locationEn": "Paris, France",
-    "locationFa": "Paris, France",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "Integrated into Arkema S.A.",
-    "currentSituationFa": "Integrated into Arkema S.A.",
-    "historyEn": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
-    "historyFa": "Elf Atochem was formed when the French chemical company Atochem was renamed Elf Atochem in 1992 after integration into the Elf Aquitaine group; in 2000 it became Atofina, and in 2004 much of the business became Arkema.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-46-engel-hard-uop-hri",
-    "licenseId": 46,
-    "nameFa": "انگل‌هارد - یو‌او‌پی (Engelhard / UOP)",
-    "nameEn": "Engel Hard - UOP - HRI",
-    "countryFa": "ایالات متحده آمریکا",
-    "countryEn": "USA",
-    "countryCode": "US",
-    "headquartersFa": "Iselin, New Jersey, USA",
-    "headquartersEn": "Iselin, New Jersey, USA",
-    "establishedYear": 1902,
-    "website": "",
-    "logoUrl": "/licensors/uop.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی انگل‌هارد - یو‌او‌پی (Engelhard / UOP) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1902 in Newark, New Jersey, Engelhard became a global leader in precious metals refining, catalyst technologies, and emissions control systems, and was one of the early developers of automotive catalytic converters before being acquired by BASF",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Engel Hard - UOP - HRI.",
-    "sources": [],
-    "addressEn": "",
-    "addressFa": "",
-    "locationEn": "Iselin, New Jersey, USA",
-    "locationFa": "Iselin, New Jersey, USA",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "Integrated into Arkema BASF",
-    "currentSituationFa": "Integrated into Arkema BASF",
-    "historyEn": "Founded in 1902 in Newark, New Jersey, Engelhard became a global leader in precious metals refining, catalyst technologies, and emissions control systems, and was one of the early developers of automotive catalytic converters before being acquired by BASF",
-    "historyFa": "Founded in 1902 in Newark, New Jersey, Engelhard became a global leader in precious metals refining, catalyst technologies, and emissions control systems, and was one of the early developers of automotive catalytic converters before being acquired by BASF",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -709,7 +933,63 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی انی (Eni) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1953 by the Italian government under the leadership of Enrico Mattei, ENI (Ente Nazionale Idrocarburi) became Italy's national oil and gas company and evolved into one of the world's largest integrated energy companies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "abs-pad-jam-160",
+        "plantNameFa": "واحد اکریلونیتریل بوتادین استایرن (ABS) پتروشیمی توسعه پلیمر پادجم",
+        "complexNameFa": "شرکت توسعه پلیمر پادجم",
+        "unitTypeFa": "واحد اکریلونیتریل بوتادین استایرن (ABS)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1405
+      },
+      {
+        "plantId": "gas-refinery-south-198",
+        "plantNameFa": "پالایشگاه گاز طبیعی (فاز ۱) پتروشیمی مجتمع گاز پارس جنوبی",
+        "complexNameFa": "شرکت مجتمع گاز پارس جنوبی",
+        "unitTypeFa": "پالایشگاه گاز طبیعی",
+        "nominalCapacityFa": "NA",
+        "holdingId": "nioc",
+        "holdingNameFa": "شرکت ملی نفت ایران (NIOC)"
+      },
+      {
+        "plantId": "gas-refinery-south-199",
+        "plantNameFa": "پالایشگاه گاز طبیعی پتروشیمی مجتمع گاز پارس جنوبی",
+        "complexNameFa": "شرکت مجتمع گاز پارس جنوبی",
+        "unitTypeFa": "پالایشگاه گاز طبیعی",
+        "nominalCapacityFa": "NA",
+        "holdingId": "nioc",
+        "holdingNameFa": "شرکت ملی نفت ایران (NIOC)"
+      },
+      {
+        "plantId": "gas-refinery-south-200",
+        "plantNameFa": "پالایشگاه گاز طبیعی پتروشیمی مجتمع گاز پارس جنوبی",
+        "complexNameFa": "شرکت مجتمع گاز پارس جنوبی",
+        "unitTypeFa": "پالایشگاه گاز طبیعی",
+        "nominalCapacityFa": "NA",
+        "holdingId": "nioc",
+        "holdingNameFa": "شرکت ملی نفت ایران (NIOC)"
+      },
+      {
+        "plantId": "gas-refinery-south-201",
+        "plantNameFa": "پالایشگاه گاز طبیعی (فاز ۶، ۷ و ۸ پارس جنوبی) پتروشیمی مجتمع گاز پارس جنوبی",
+        "complexNameFa": "شرکت مجتمع گاز پارس جنوبی",
+        "unitTypeFa": "پالایشگاه گاز طبیعی",
+        "nominalCapacityFa": "400,000 بشکه در روز",
+        "holdingId": "nioc",
+        "holdingNameFa": "شرکت ملی نفت ایران (NIOC)"
+      },
+      {
+        "plantId": "gas-refinery-south-209",
+        "plantNameFa": "پالایشگاه گاز طبیعی (فاز ۲۲ تا ۲۴ پارس جنوبی) پتروشیمی مجتمع گاز پارس جنوبی",
+        "complexNameFa": "شرکت مجتمع گاز پارس جنوبی",
+        "unitTypeFa": "پالایشگاه گاز طبیعی",
+        "nominalCapacityFa": "NA",
+        "holdingId": "nioc",
+        "holdingNameFa": "شرکت ملی نفت ایران (NIOC)"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Eni.",
     "sources": [],
     "addressEn": "Piazzale Enrico Mattei 1, 00144 Rome (Roma), Italy",
@@ -785,7 +1065,22 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی گتک (Getech) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1986 in the UK as a geoscience and exploration technology company specializing in subsurface mapping, gravity/magnetic data, and energy resource identification.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "lldpe-jahrom-51",
+        "plantNameFa": "واحد پلی‌اتیلن سبک خطی (LLDPE) پتروشیمی جهرم",
+        "complexNameFa": "شرکت پتروشیمی جهرم",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک خطی (LLDPE)",
+        "nominalCapacityFa": "300,000 تن در سال"
+      },
+      {
+        "plantId": "hdpe-jahrom-86",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی جهرم",
+        "complexNameFa": "شرکت پتروشیمی جهرم",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Getech.",
     "sources": [],
     "addressEn": "Nicholson House, Elmete Hall, Elmete Lane, Leeds LS8 2LJ, United Kingdom",
@@ -823,7 +1118,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی گودیر (Goodyear) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1898 by Frank A. Seiberling in Akron, Ohio, Goodyear became one of the world’s largest tire manufacturers and a global leader in rubber, mobility products, and aviation tires.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "sbr-takhte-178",
+        "plantNameFa": "واحد لاستیک مصنوعی استایرن بوتادین (SBR) پتروشیمی تخت جمشید",
+        "complexNameFa": "شرکت پتروشیمی تخت جمشید",
+        "unitTypeFa": "واحد لاستیک مصنوعی استایرن بوتادین (SBR)",
+        "nominalCapacityFa": "NA",
+        "year": 1394
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Good Year.",
     "sources": [],
     "addressEn": "200 Innovation Way, Akron, Ohio 44316-0001, United States",
@@ -861,7 +1165,133 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هالدور تاپسو (Haldor Topsoe) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1940 by Dr. Haldor Topsøe in Denmark as a catalyst and chemical engineering company that grew into a global leader in refinery, ammonia, and energy transition technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "methanol-fanavaran-27",
+        "plantNameFa": "واحد متانول پتروشیمی فناوران",
+        "complexNameFa": "شرکت پتروشیمی فناوران",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1383
+      },
+      {
+        "plantId": "methanol-marjan-31",
+        "plantNameFa": "واحد متانول پتروشیمی مرجان",
+        "complexNameFa": "شرکت پتروشیمی مرجان",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1397
+      },
+      {
+        "plantId": "methanol-sabalan-32",
+        "plantNameFa": "واحد متانول پتروشیمی سبلان",
+        "complexNameFa": "شرکت پتروشیمی سبلان",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "sepehr-energy",
+        "holdingNameFa": "شرکت هلدینگ انرژی سپهر",
+        "year": 1400
+      },
+      {
+        "plantId": "methanol-dena-33",
+        "plantNameFa": "واحد متانول پتروشیمی دنا",
+        "complexNameFa": "شرکت پتروشیمی دنا",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "sepehr-energy",
+        "holdingNameFa": "شرکت هلدینگ انرژی سپهر"
+      },
+      {
+        "plantId": "methanol-kimia-36",
+        "plantNameFa": "واحد متانول پتروشیمی کیمیای پارس خاورمیانه",
+        "complexNameFa": "شرکت پتروشیمی کیمیای پارس خاورمیانه",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "year": 1399
+      },
+      {
+        "plantId": "methanol-arman-38",
+        "plantNameFa": "واحد متانول پتروشیمی آرمان متانول",
+        "complexNameFa": "شرکت آرمان متانول",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال"
+      },
+      {
+        "plantId": "methanol-siraf-39",
+        "plantNameFa": "واحد متانول پتروشیمی سیراف انرژی",
+        "complexNameFa": "شرکت پتروشیمی سیراف انرژی",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "sepehr-energy",
+        "holdingNameFa": "شرکت هلدینگ انرژی سپهر"
+      },
+      {
+        "plantId": "methanol-sina-41",
+        "plantNameFa": "واحد متانول پتروشیمی سینا شیمی هگمتانه",
+        "complexNameFa": "شرکت سینا شیمی هگمتانه",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "methanol-argshimi-43",
+        "plantNameFa": "واحد متانول پتروشیمی ارگ شیمی",
+        "complexNameFa": "شرکت ارگ شیمی",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "990,000 تن در سال"
+      },
+      {
+        "plantId": "methanol-lavan-44",
+        "plantNameFa": "واحد متانول پتروشیمی گروه صنعتی لاوان",
+        "complexNameFa": "گروه صنعتی لاوان",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "300,000 تن در سال"
+      },
+      {
+        "plantId": "methanol-badr-e-shargh-45",
+        "plantNameFa": "واحد متانول پتروشیمی بدر شرق",
+        "complexNameFa": "شرکت پتروشیمی بدر شرق",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "hdpe-rayan-85",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی پتروشیمی رایان پلیمر پویا",
+        "complexNameFa": "شرکت پتروشیمی رایان پلیمر پویا",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "ammonia-lavan-148",
+        "plantNameFa": "واحد آمونیاک پتروشیمی گروه صنعتی لاوان",
+        "complexNameFa": "گروه صنعتی لاوان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "25,000 تن در سال"
+      },
+      {
+        "plantId": "ammonia-hengam-154",
+        "plantNameFa": "واحد آمونیاک پتروشیمی هنگام",
+        "complexNameFa": "شرکت پتروشیمی هنگام",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "725,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1402
+      },
+      {
+        "plantId": "acetic-acid-fanavaran-276",
+        "plantNameFa": "واحد اسید استیک پتروشیمی فناوران",
+        "complexNameFa": "شرکت پتروشیمی فناوران",
+        "unitTypeFa": "واحد اسید استیک",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1383
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Haldor Topsoe.",
     "sources": [],
     "addressEn": "Haldor Topsøes Allé 1, 2800 Kongens Lyngby",
@@ -892,14 +1322,23 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Shiraz, Iran",
     "establishedYear": 2007,
     "website": "http://www.hedcoint.com",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-8-hedco.png",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هدکو (HEDCO) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 2007 as an engineering EPC company formed through collaboration with HAMPA Engineering Corporation to support oil, gas, and petrochemical projects.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-parsian-22",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی پالایش پارسیان سپهر",
+        "complexNameFa": "شرکت پالایش پارسیان سپهر",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "3,400 تن در سال",
+        "year": 1400
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس HEDCO.",
     "sources": [],
     "addressEn": "HEDCO Building, Jahad-e-Sazandegi St, No. 128 (or No. 77 in older records), Shiraz, Iran",
@@ -914,82 +1353,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Active",
     "historyEn": "Founded in 2007 as an engineering EPC company formed through collaboration with HAMPA Engineering Corporation to support oil, gas, and petrochemical projects.",
     "historyFa": "Founded in 2007 as an engineering EPC company formed through collaboration with HAMPA Engineering Corporation to support oil, gas, and petrochemical projects.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-24-heochest",
-    "licenseId": 24,
-    "nameFa": "هوخست (Hoechst)",
-    "nameEn": "Heochest",
-    "countryFa": "آلمان",
-    "countryEn": "Germany",
-    "countryCode": "DE",
-    "headquartersFa": "Frankfurt am Main, Germany",
-    "headquartersEn": "Frankfurt am Main, Germany",
-    "establishedYear": 1863,
-    "website": "https://www.sanofi.com",
-    "logoUrl": "/licensors/hoechst.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هوخست (Hoechst) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1863 in Frankfurt am Main as “Teerfarbenfabrik Meister, Lucius & Co.”, later renamed Hoechst AG; it became one of the world’s largest chemical and pharmaceutical companies before being broken up and merged into Aventis (2000) and later Sanofi.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Heochest.",
-    "sources": [],
-    "addressEn": "Industriepark Höchst, 65926 Frankfurt am Main, Germany",
-    "addressFa": "Industriepark Höchst, 65926 Frankfurt am Main, Germany",
-    "locationEn": "Frankfurt am Main, Germany",
-    "locationFa": "Frankfurt am Main, Germany",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "https://www.linkedin.com/company/sanofi",
-    "currentSituationEn": "Part of Sanofi",
-    "currentSituationFa": "Part of Sanofi",
-    "historyEn": "Founded in 1863 in Frankfurt am Main as “Teerfarbenfabrik Meister, Lucius & Co.”, later renamed Hoechst AG; it became one of the world’s largest chemical and pharmaceutical companies before being broken up and merged into Aventis (2000) and later Sanofi.",
-    "historyFa": "Founded in 1863 in Frankfurt am Main as “Teerfarbenfabrik Meister, Lucius & Co.”, later renamed Hoechst AG; it became one of the world’s largest chemical and pharmaceutical companies before being broken up and merged into Aventis (2000) and later Sanofi.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-23-himont",
-    "licenseId": 23,
-    "nameFa": "هایمونت (Himont)",
-    "nameEn": "Himont",
-    "countryFa": "ایالات متحده آمریکا",
-    "countryEn": "USA",
-    "countryCode": "US",
-    "headquartersFa": "Wilmington, Delaware, USA",
-    "headquartersEn": "Wilmington, Delaware, USA",
-    "establishedYear": 1983,
-    "website": "https://www.lyondellbasell.com)",
-    "logoUrl": "/licensors/lyondellbasell.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هایمونت (Himont) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Himont was founded in 1983 as a 50/50 joint venture between Montedison (Italy) and Hercules Inc. (USA) to commercialize advanced polypropylene technologies, especially the Spheripol process, which became one of the world’s most widely licensed polypropyle",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Himont.",
-    "sources": [],
-    "addressEn": "Wilmington, Delaware, USA",
-    "addressFa": "Wilmington, Delaware, USA",
-    "locationEn": "Wilmington, Delaware, USA",
-    "locationFa": "Wilmington, Delaware, USA",
-    "postCode": "19801–19899",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "https://www.linkedin.com/company/lyondellbasell",
-    "currentSituationEn": "Part of Lyondell Basell",
-    "currentSituationFa": "Part of Lyondell Basell",
-    "historyEn": "Himont was founded in 1983 as a 50/50 joint venture between Montedison (Italy) and Hercules Inc. (USA) to commercialize advanced polypropylene technologies, especially the Spheripol process, which became one of the world’s most widely licensed polypropyle",
-    "historyFa": "Himont was founded in 1983 as a 50/50 joint venture between Montedison (Italy) and Hercules Inc. (USA) to commercialize advanced polypropylene technologies, especially the Spheripol process, which became one of the world’s most widely licensed polypropyle",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -1013,7 +1376,26 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هوخست (Hoechst) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1863 in Frankfurt am Main as “Teerfarbenfabrik Meister, Lucius & Co.”, later renamed Hoechst AG; it became one of the world’s largest chemical and pharmaceutical companies before being broken up and merged into Aventis (2000) and later Sanofi.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "hdpe-shazand-77",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی شازند",
+        "complexNameFa": "شرکت پتروشیمی شازند",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "85,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1373
+      },
+      {
+        "plantId": "pp-polynar-104",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی پلی نار",
+        "complexNameFa": "شرکت پتروشیمی پلی نار",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "80,000 تن در سال",
+        "year": 1379
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Hoechst.",
     "sources": [],
     "addressEn": "Industriepark Höchst, 65926 Frankfurt am Main, Germany",
@@ -1051,7 +1433,44 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی هولز (Huels / Evonik) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1938 in Marl, Germany as Chemische Werke Hüls, originally a joint chemical venture focused on coal chemistry and later expanded into petrochemicals, polymers, and specialty chemicals before merging into Degussa and eventually becoming part of E",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pvc-basparan-117",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1387
+      },
+      {
+        "plantId": "pvc-bandar-241",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1387
+      },
+      {
+        "plantId": "mtbe--methyl-tert-butyl-ether-baft-270",
+        "plantNameFa": "واحد MTBE پتروشیمی شیمی بافت",
+        "complexNameFa": "شرکت پتروشیمی شیمی بافت",
+        "unitTypeFa": "واحد MTBE",
+        "nominalCapacityFa": "90,000 تن در سال",
+        "year": 1378
+      },
+      {
+        "plantId": "raffinate-ii-c4-baft-271",
+        "plantNameFa": "واحد رافینیت ۲ و برش‌های C4 (فاز ۱) پتروشیمی شیمی بافت",
+        "complexNameFa": "شرکت پتروشیمی شیمی بافت",
+        "unitTypeFa": "واحد رافینیت ۲ و برش‌های C4",
+        "nominalCapacityFa": "60,000 تن در سال",
+        "year": 1378
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Huels.",
     "sources": [],
     "addressEn": "Chemiepark Marl, Paul-Baumann-Straße, 45772 Marl, Germany",
@@ -1081,7 +1500,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "London, UK",
     "headquartersEn": "London, UK",
     "establishedYear": 1926,
-    "website": "",
+    "website": "https://www.akzonobel.com/",
     "logoUrl": "/licensors/ici.svg",
     "processCategories": [
       "all"
@@ -1089,7 +1508,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی آی‌سی‌آی (ICI) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1926 through the merger of four major British chemical companies—Brunner Mond, Nobel Industries, United Alkali Company, and British Dyestuffs Corporation—ICI became one of the world’s largest chemical producers, pioneering major developments in",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "ammonia-shiraz-143",
+        "plantNameFa": "واحد آمونیاک پتروشیمی شیراز",
+        "complexNameFa": "شرکت پتروشیمی شیراز",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس ICI.",
     "sources": [],
     "addressEn": "Millbank / Manchester Square area, London, United Kingdom",
@@ -1104,120 +1534,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Integrated into Zeneca and AkzoNobel",
     "historyEn": "Founded in 1926 through the merger of four major British chemical companies—Brunner Mond, Nobel Industries, United Alkali Company, and British Dyestuffs Corporation—ICI became one of the world’s largest chemical producers, pioneering major developments in",
     "historyFa": "Founded in 1926 through the merger of four major British chemical companies—Brunner Mond, Nobel Industries, United Alkali Company, and British Dyestuffs Corporation—ICI became one of the world’s largest chemical producers, pioneering major developments in",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-52-ifp",
-    "licenseId": 52,
-    "nameFa": "موسسه نفت فرانسه (IFP)",
-    "nameEn": "IFP",
-    "countryFa": "فرانسه",
-    "countryEn": "France",
-    "countryCode": "FR",
-    "headquartersFa": "Rueil-Malmaison, France",
-    "headquartersEn": "Rueil-Malmaison, France",
-    "establishedYear": 1944,
-    "website": "https://www.ifpenergiesnouvelles.com",
-    "logoUrl": "/licensors/axens.svg",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی موسسه نفت فرانسه (IFP) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس IFP.",
-    "sources": [],
-    "addressEn": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "addressFa": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "locationEn": "Rueil-Malmaison, France",
-    "locationFa": "Rueil-Malmaison, France",
-    "postCode": "92852",
-    "telNo": "+33147526000",
-    "email": "contact@ifpen.fr",
-    "linkedIn": "https://www.linkedin.com/company/ifp-energies-nouvelles",
-    "currentSituationEn": "",
-    "currentSituationFa": "",
-    "historyEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "historyFa": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-47-ifp-krupp-koppers-uop-unocal-lummus",
-    "licenseId": 47,
-    "nameFa": "کنسرسیوم آی‌اف‌پی - یو‌او‌پی - لوموس",
-    "nameEn": "IFP - Krupp Koppers - UOP - Unocal - Lummus",
-    "countryFa": "فرانسه",
-    "countryEn": "France",
-    "countryCode": "FR",
-    "headquartersFa": "Rueil-Malmaison, France",
-    "headquartersEn": "Rueil-Malmaison, France",
-    "establishedYear": 1944,
-    "website": "https://www.ifpenergiesnouvelles.com",
-    "logoUrl": "/licensors/uop.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کنسرسیوم آی‌اف‌پی - یو‌او‌پی - لوموس در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس IFP - Krupp Koppers - UOP - Unocal - Lummus.",
-    "sources": [],
-    "addressEn": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "addressFa": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "locationEn": "Rueil-Malmaison, France",
-    "locationFa": "Rueil-Malmaison, France",
-    "postCode": "92852",
-    "telNo": "+33147526000",
-    "email": "contact@ifpen.fr",
-    "linkedIn": "https://www.linkedin.com/company/ifp-energies-nouvelles",
-    "currentSituationEn": "Active",
-    "currentSituationFa": "Active",
-    "historyEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "historyFa": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-43-ifp-uhde-sinopec",
-    "licenseId": 43,
-    "nameFa": "کنسرسیوم آی‌اف‌پی - اوده - سینوپک",
-    "nameEn": "IFP, UHDE, SINOPEC",
-    "countryFa": "فرانسه",
-    "countryEn": "France",
-    "countryCode": "FR",
-    "headquartersFa": "Rueil-Malmaison, France",
-    "headquartersEn": "Rueil-Malmaison, France",
-    "establishedYear": 1944,
-    "website": "https://www.ifpenergiesnouvelles.com",
-    "logoUrl": "/licensors/thyssenkrupp.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کنسرسیوم آی‌اف‌پی - اوده - سینوپک در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس IFP, UHDE, SINOPEC.",
-    "sources": [],
-    "addressEn": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "addressFa": "IFP Energies nouvelles (IFPEN), 1 et 4 Avenue de Bois-Préau, 92852 Rueil-Malmaison Cedex, France",
-    "locationEn": "Rueil-Malmaison, France",
-    "locationFa": "Rueil-Malmaison, France",
-    "postCode": "92852",
-    "telNo": "+33147526000",
-    "email": "contact@ifpen.fr",
-    "linkedIn": "https://www.linkedin.com/company/ifp-energies-nouvelles",
-    "currentSituationEn": "Active",
-    "currentSituationFa": "Active",
-    "historyEn": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
-    "historyFa": "Founded in 1944 as the Institut Français du Pétrole (IFP), it became France's national petroleum research institute and one of the world's leading developers of refining, petrochemical, catalyst, and energy technologies. In 2011, it was renamed IFP Energi",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -1241,7 +1557,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی آی‌جی‌اس (IGS) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in the United States as an industrial services company specializing in corrosion protection, thermal spray coatings, and refinery equipment lifecycle improvement for oil, gas, and power industries.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pvc-hegmataneh-119",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی هگمتانه",
+        "complexNameFa": "شرکت پتروشیمی هگمتانه",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "40,000,000 تن در سال",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس IGS.",
     "sources": [],
     "addressEn": "Richmond, Virginia, USA",
@@ -1279,7 +1604,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی آی‌پی‌آی‌پی رومانی (IPIP) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1950 in Ploiești, IPIP became Romania’s leading engineering institute for refineries and petrochemical plants, designing all major Romanian refineries and numerous international oil and gas projects.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-bushehr-17",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی بوشهر",
+        "complexNameFa": "شرکت پتروشیمی بوشهر",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس IPIP (Romania).",
     "sources": [],
     "addressEn": "Strada Diligenței 18, 100575 Ploiești, Romania",
@@ -1310,14 +1644,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Tokyo, Japan",
     "establishedYear": 1957,
     "website": "https://www.jsr.co.jp",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-58-jsr.png",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی جی‌اس‌آر ژاپن (JSR) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1957 as Japan Synthetic Rubber Co., Ltd., JSR was established to develop Japan's synthetic rubber industry. It later expanded into petrochemicals, elastomers, semiconductor materials, display materials, and life sciences. The company was rename",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "synthetic-rubber-basparan-247",
+        "plantNameFa": "واحد لاستیک‌های سنتزی پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد لاستیک‌های سنتزی",
+        "nominalCapacityFa": "6,500 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس JSR.",
     "sources": [],
     "addressEn": "Tokyo Skytree East Tower, 1-35-3 Higashi-Kojiya, Ota-ku, Tokyo 144-8721, Japan",
@@ -1340,7 +1685,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "id": "lic-37-kellogg",
     "licenseId": 37,
     "nameFa": "کلاگ (Kellogg / KBR)",
-    "nameEn": "Kellogg",
+    "nameEn": "KBR (Kellogg Brown & Root)",
     "countryFa": "ایالات متحده آمریکا",
     "countryEn": "USA",
     "countryCode": "US",
@@ -1355,7 +1700,88 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کلاگ (Kellogg / KBR) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1901 by Morris Woodruff Kellogg in New York as a pipe fabrication and engineering company, it evolved into one of the world's most influential licensors for refining, petrochemicals, LNG, and ammonia technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "ammonia-razi-140",
+        "plantNameFa": "واحد آمونیاک پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "35,000 تن در سال",
+        "holdingId": "gubretas",
+        "holdingNameFa": "گوبرتاش ترکیه (سهامدار پتروشیمی رازی)",
+        "year": 1349
+      },
+      {
+        "plantId": "ammonia-khorasan-142",
+        "plantNameFa": "واحد آمونیاک پتروشیمی خراسان",
+        "complexNameFa": "شرکت پتروشیمی خراسان",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "116,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1375
+      },
+      {
+        "plantId": "ammonia-pardis-144",
+        "plantNameFa": "واحد آمونیاک پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "680,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1388
+      },
+      {
+        "plantId": "ammonia-kermanshah-145",
+        "plantNameFa": "واحد آمونیاک پتروشیمی کرمانشاه",
+        "complexNameFa": "شرکت پتروشیمی کرمانشاه",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "51,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1386
+      },
+      {
+        "plantId": "ammonia-pardis-146",
+        "plantNameFa": "واحد آمونیاک پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "680,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1388
+      },
+      {
+        "plantId": "ammonia-pardis-156",
+        "plantNameFa": "واحد آمونیاک پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "680,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1396
+      },
+      {
+        "plantId": "ammonia-kermanshah-157",
+        "plantNameFa": "واحد آمونیاک پتروشیمی کرمانشاه",
+        "complexNameFa": "شرکت پتروشیمی کرمانشاه",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "40,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1386
+      },
+      {
+        "plantId": "ammonia-razi-251",
+        "plantNameFa": "واحد آمونیاک پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد آمونیاک",
+        "nominalCapacityFa": "35,000 تن در سال",
+        "holdingId": "gubretas",
+        "holdingNameFa": "گوبرتاش ترکیه (سهامدار پتروشیمی رازی)",
+        "year": 1356
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Kellogg.",
     "sources": [],
     "addressEn": "Jersey City, New Jersey, USA",
@@ -1393,7 +1819,36 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کروپ اوده (Krupp Uhde) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1921 by Friedrich Uhde in Germany, Uhde became one of the world's leading licensors and EPC contractors for ammonia, urea, methanol, hydrogen, refining, and petrochemical technologies. It later became part of the Krupp Group and today operates",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "methanol-arta-47",
+        "plantNameFa": "واحد متانول پتروشیمی آرتا متانول",
+        "complexNameFa": "شرکت آرتا متانول",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "NA",
+        "year": 1402
+      },
+      {
+        "plantId": "aromatic-tabriz-172",
+        "plantNameFa": "واحد آروماتیک پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1375
+      },
+      {
+        "plantId": "aromatic-bouali-168",
+        "plantNameFa": "واحد آروماتیک پتروشیمی بوعلی سینا",
+        "complexNameFa": "شرکت پتروشیمی بوعلی سینا",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1383
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Krupp Uhde (thyssenkrupp Uhde).",
     "sources": [],
     "addressEn": "Friedrich-Uhde-Straße 15, 44141 Dortmund, Germany",
@@ -1408,82 +1863,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Active",
     "historyEn": "Founded in 1921 by Friedrich Uhde in Germany, Uhde became one of the world's leading licensors and EPC contractors for ammonia, urea, methanol, hydrogen, refining, and petrochemical technologies. It later became part of the Krupp Group and today operates",
     "historyFa": "Founded in 1921 by Friedrich Uhde in Germany, Uhde became one of the world's leading licensors and EPC contractors for ammonia, urea, methanol, hydrogen, refining, and petrochemical technologies. It later became part of the Krupp Group and today operates",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-69-ksj",
-    "licenseId": 69,
-    "nameFa": "کی‌اس‌جی (KSJ)",
-    "nameEn": "KSJ",
-    "countryFa": "چین",
-    "countryEn": "China",
-    "countryCode": "CN",
-    "headquartersFa": "China (commonly associated with Jiangsu / Shanghai industrial clusters)",
-    "headquartersEn": "China (commonly associated with Jiangsu / Shanghai industrial clusters)",
-    "establishedYear": 0,
-    "website": "",
-    "logoUrl": "",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کی‌اس‌جی (KSJ) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "KSJ-related companies in China developed in the 2000s, focusing on chemical materials, industrial resins, and engineering supply services, mainly serving coatings, adhesives, petrochemical downstream industries, and industrial manufacturing sectors.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس KSJ.",
-    "sources": [],
-    "addressEn": "",
-    "addressFa": "",
-    "locationEn": "China (commonly associated with Jiangsu / Shanghai industrial clusters)",
-    "locationFa": "China (commonly associated with Jiangsu / Shanghai industrial clusters)",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "",
-    "currentSituationFa": "",
-    "historyEn": "KSJ-related companies in China developed in the 2000s, focusing on chemical materials, industrial resins, and engineering supply services, mainly serving coatings, adhesives, petrochemical downstream industries, and industrial manufacturing sectors.",
-    "historyFa": "KSJ-related companies in China developed in the 2000s, focusing on chemical materials, industrial resins, and engineering supply services, mainly serving coatings, adhesives, petrochemical downstream industries, and industrial manufacturing sectors.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-34-kti-tpl",
-    "licenseId": 34,
-    "nameFa": "کی‌تی‌آی - تی‌پی‌ال (KTI - TPL)",
-    "nameEn": "KTI-TPL",
-    "countryFa": "ایتالیا",
-    "countryEn": "Italy",
-    "countryCode": "IT",
-    "headquartersFa": "Rome, Italy",
-    "headquartersEn": "Rome, Italy",
-    "establishedYear": 1971,
-    "website": "https://www.hydrocarbonprocessing.com/news/2025/12/maires-nextchem-to-acquire-technology-licensor-and-engineering-company-ballestra/",
-    "logoUrl": "/licensors/tecnimont.webp",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کی‌تی‌آی - تی‌پی‌ال (KTI - TPL) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1971, KT evolved from a process engineering company into a global licensor and EPC contractor specializing in hydrogen, syngas, sulfur recovery, refining, and petrochemical technologies.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس KTI-TPL.",
-    "sources": [],
-    "addressEn": "Viale Castello della Magliana 27, 00148 Rome, Italy",
-    "addressFa": "Viale Castello della Magliana 27, 00148 Rome, Italy",
-    "locationEn": "Rome, Italy",
-    "locationFa": "Rome, Italy",
-    "postCode": "148",
-    "telNo": "+3906602161",
-    "email": "info@kt-met.com",
-    "linkedIn": "https://www.linkedin.com/company/kt-kineticstechnology",
-    "currentSituationEn": "Part of MAIRE Group",
-    "currentSituationFa": "Part of MAIRE Group",
-    "historyEn": "Founded in 1971, KT evolved from a process engineering company into a global licensor and EPC contractor specializing in hydrogen, syngas, sulfur recovery, refining, and petrochemical technologies.",
-    "historyFa": "Founded in 1971, KT evolved from a process engineering company into a global licensor and EPC contractor specializing in hydrogen, syngas, sulfur recovery, refining, and petrochemical technologies.",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -1507,7 +1886,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی کومهو پتروکمیکال (Kumho) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded on 28 December 1970 as Korea's first synthetic rubber producer, Kumho Petrochemical grew into one of the world's leading manufacturers of synthetic rubber, resins, specialty chemicals, and advanced materials.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "abs-ghaed-158",
+        "plantNameFa": "واحد اکریلونیتریل بوتادین استایرن (ABS) پتروشیمی قائد بصیر (گلپایگان)",
+        "complexNameFa": "شرکت پتروشیمی قائد بصیر (گلپایگان)",
+        "unitTypeFa": "واحد اکریلونیتریل بوتادین استایرن (ABS)",
+        "nominalCapacityFa": "250,000 تن در سال",
+        "holdingId": "tadbir-energy-dev--co",
+        "holdingNameFa": "Tadbir Energy Dev. Co.",
+        "year": 1382
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Kumho.",
     "sources": [],
     "addressEn": "10th–14th Floor, Signature Tower East Wing",
@@ -1545,7 +1935,75 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی لیندی (Linde AG) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1879 by Carl von Linde in Germany, Linde AG became a global leader in industrial gases, cryogenic engineering, air-separation, hydrogen and petrochemical technologies before merging with Praxair in 2018 to create Linde plc.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-amir-6",
+        "plantNameFa": "واحد الفین ششم پتروشیمی امیرکبیر",
+        "complexNameFa": "شرکت پتروشیمی امیرکبیر",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "520,000 تن در سال",
+        "year": 1384
+      },
+      {
+        "plantId": "olefin-marun-7",
+        "plantNameFa": "واحد الفین هفتم پتروشیمی مارون",
+        "complexNameFa": "شرکت پتروشیمی مارون",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,100,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1385
+      },
+      {
+        "plantId": "olefin-kian-13",
+        "plantNameFa": "واحد الفین دوازدهم پتروشیمی کیان",
+        "complexNameFa": "شرکت پتروشیمی کیان",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,200,000 تن در سال"
+      },
+      {
+        "plantId": "olefin-dehloran-18",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی دهلران",
+        "complexNameFa": "شرکت پتروشیمی دهلران",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "500,000 تن در سال"
+      },
+      {
+        "plantId": "olefin-kangan-19",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی پترو پالایش کنگان",
+        "complexNameFa": "شرکت پترو پالایش کنگان",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      },
+      {
+        "plantId": "olefin-pars-21",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی پارس عسلویه",
+        "complexNameFa": "شرکت پتروشیمی پارس عسلویه",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1386
+      },
+      {
+        "plantId": "hdpe-kian-83",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی کیان",
+        "complexNameFa": "شرکت پتروشیمی کیان",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "olefin-kangan-263",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی پترو پالایش کنگان",
+        "complexNameFa": "شرکت پترو پالایش کنگان",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "3,200 تن در سال",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Linde AG.",
     "sources": [],
     "addressEn": "Dr.-Carl-von-Linde-Str. 6-14, 82049 Pullach, Bavaria, Germany",
@@ -1583,7 +2041,36 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی لوموس تکنولوژی (Lummus Technology) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1907 in the United States, Lummus Technology has evolved into a leading global licensor of refining, petrochemical, gas-processing, olefins, polymers, and energy-transition technologies, with more than a century of experience in process innovat",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-faravaresh-2",
+        "plantNameFa": "واحد الفین دوم پتروشیمی فرآورش (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی فرآورش (بندرامام)",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "411,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      },
+      {
+        "plantId": "aromatic-tabriz-172",
+        "plantNameFa": "واحد آروماتیک پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1375
+      },
+      {
+        "plantId": "olefin-bandar-258",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "4,500,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Lummus Technology.",
     "sources": [],
     "addressEn": "5825 N Sam Houston Parkway W, Suite 600, Houston, Texas 77086, USA",
@@ -1613,7 +2100,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Frankfurt am Main, Germany",
     "headquartersEn": "Frankfurt am Main, Germany",
     "establishedYear": 2007,
-    "website": "",
+    "website": "https://www.engineering-airliquide.com/",
     "logoUrl": "/licensors/lurgi.webp",
     "processCategories": [
       "all"
@@ -1621,7 +2108,99 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی لورگی زیمر (Lurgi Zimmer) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Lurgi Zimmer was formed in 2007 by integrating Zimmer polymer technology into Lurgi AG, creating a combined licensing entity for petrochemical and polymer process technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "methanol-shiraz-25",
+        "plantNameFa": "واحد متانول پتروشیمی شیراز",
+        "complexNameFa": "شرکت پتروشیمی شیراز",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "84,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      },
+      {
+        "plantId": "methanol-kharg-26",
+        "plantNameFa": "واحد متانول پتروشیمی خارک",
+        "complexNameFa": "شرکت پتروشیمی خارک",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "660,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1378
+      },
+      {
+        "plantId": "methanol-zagros-28",
+        "plantNameFa": "واحد متانول پتروشیمی زاگرس",
+        "complexNameFa": "شرکت پتروشیمی زاگرس",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)"
+      },
+      {
+        "plantId": "methanol-zagros-29",
+        "plantNameFa": "واحد متانول پتروشیمی زاگرس",
+        "complexNameFa": "شرکت پتروشیمی زاگرس",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1385
+      },
+      {
+        "plantId": "methanol-zagros-30",
+        "plantNameFa": "واحد متانول پتروشیمی زاگرس",
+        "complexNameFa": "شرکت پتروشیمی زاگرس",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1388
+      },
+      {
+        "plantId": "methanol-arian-37",
+        "plantNameFa": "واحد متانول پتروشیمی دی پلیمر آرین",
+        "complexNameFa": "شرکت پتروشیمی دی پلیمر آرین",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر"
+      },
+      {
+        "plantId": "methanol-arian-46",
+        "plantNameFa": "واحد متانول پتروشیمی آرین متانول",
+        "complexNameFa": "شرکت پتروشیمی آرین متانول",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "1,650,000 تن در سال"
+      },
+      {
+        "plantId": "butadiene-amir-164",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی امیرکبیر",
+        "complexNameFa": "شرکت پتروشیمی امیرکبیر",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "50,000 تن در سال",
+        "year": 1384
+      },
+      {
+        "plantId": "pet-tondgooyan-192",
+        "plantNameFa": "واحد پلی‌اتیلن ترفتالات (PET) (فاز ۱) پتروشیمی شهید تندگویان",
+        "complexNameFa": "شرکت پتروشیمی شهید تندگویان",
+        "unitTypeFa": "واحد پلی‌اتیلن ترفتالات (PET)",
+        "nominalCapacityFa": "28,000,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1384
+      },
+      {
+        "plantId": "phthalic-anhydride--c8h4o3-farabi-255",
+        "plantNameFa": "واحد فتالیک انیدرید (PA) پتروشیمی فارابی",
+        "complexNameFa": "شرکت پتروشیمی فارابی",
+        "unitTypeFa": "واحد فتالیک انیدرید (PA)",
+        "nominalCapacityFa": "34,000,000 تن در سال",
+        "year": 1356
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Lurgi Zimmer.",
     "sources": [],
     "addressEn": "",
@@ -1644,7 +2223,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "id": "lic-16-lyondell-basell",
     "licenseId": 16,
     "nameFa": "لایندل‌باسل (LyondellBasell)",
-    "nameEn": "Lyondell Basell",
+    "nameEn": "LyondellBasell",
     "countryFa": "هلند",
     "countryEn": "Netherlands",
     "countryCode": "NL",
@@ -1659,7 +2238,240 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی لایندل‌باسل (LyondellBasell) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Formed in 2007 through the acquisition of Lyondell Chemical Company by Basell Polyolefins, creating one of the world’s largest plastics, chemicals, and refining companies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "lldpe-jam-49",
+        "plantNameFa": "واحد پلی‌اتیلن سبک خطی (LLDPE) پتروشیمی جم",
+        "complexNameFa": "شرکت پتروشیمی جم",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک خطی (LLDPE)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1387
+      },
+      {
+        "plantId": "lldpe-lorestan-55",
+        "plantNameFa": "واحد پلی‌اتیلن سبک خطی (LLDPE) پتروشیمی لرستان",
+        "complexNameFa": "شرکت پتروشیمی لرستان",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک خطی (LLDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1394
+      },
+      {
+        "plantId": "lldpe-mahabad-56",
+        "plantNameFa": "واحد پلی‌اتیلن سبک خطی (LLDPE) پتروشیمی مهاباد",
+        "complexNameFa": "شرکت پتروشیمی مهاباد",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک خطی (LLDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1394
+      },
+      {
+        "plantId": "ldpe-kurdistan-59",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی کردستان",
+        "complexNameFa": "شرکت پتروشیمی کردستان",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1396
+      },
+      {
+        "plantId": "ldpe-andimeshk-60",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی صنایع کیمیا اندیمشک",
+        "complexNameFa": "شرکت صنایع پتروشیمی کیمیا اندیمشک",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر"
+      },
+      {
+        "plantId": "ldpe-amir-63",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی امیرکبیر",
+        "complexNameFa": "شرکت پتروشیمی امیرکبیر",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "year": 1389
+      },
+      {
+        "plantId": "hdpe-arya-65",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی پلیمر آریا ساسول",
+        "complexNameFa": "شرکت پلیمر آریا ساسول",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "year": 1387
+      },
+      {
+        "plantId": "hdpe-jam-67",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی جم",
+        "complexNameFa": "شرکت پتروشیمی جم",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1386
+      },
+      {
+        "plantId": "hdpe-mamasani-69",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی ممسنی",
+        "complexNameFa": "شرکت پتروشیمی ممسنی",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال"
+      },
+      {
+        "plantId": "hdpe-dehdasht-70",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی دهدشت",
+        "complexNameFa": "شرکت پتروشیمی دهدشت",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال"
+      },
+      {
+        "plantId": "hdpe-borujen-71",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی بروجن",
+        "complexNameFa": "شرکت پتروشیمی بروجن",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      },
+      {
+        "plantId": "hdpe-amir-75",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی امیرکبیر",
+        "complexNameFa": "شرکت پتروشیمی امیرکبیر",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "140,000 تن در سال",
+        "year": 1381
+      },
+      {
+        "plantId": "hdpe-marun-76",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی مارون",
+        "complexNameFa": "شرکت پتروشیمی مارون",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1384
+      },
+      {
+        "plantId": "hdpe-kermanshah-78",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی پلیمر کرمانشاه",
+        "complexNameFa": "شرکت پلیمر کرمانشاه",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1391
+      },
+      {
+        "plantId": "hdpe-mahabad-81",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی مهاباد",
+        "complexNameFa": "شرکت پتروشیمی مهاباد",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1394
+      },
+      {
+        "plantId": "hdpe-miandoab-89",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی میاندواب",
+        "complexNameFa": "شرکت پتروشیمی میاندواب",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر"
+      },
+      {
+        "plantId": "hdpe-polymer-90",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی آریا پلیمر نیکان",
+        "complexNameFa": "شرکت آریا پلیمر نیکان",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "hdpe-lorestan-91",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی لرستان",
+        "complexNameFa": "شرکت پتروشیمی لرستان",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1394
+      },
+      {
+        "plantId": "hdpe-broujen-92",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی بروجن",
+        "complexNameFa": "شرکت پتروشیمی بروجن",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "pp-di-97",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی دی آریا پلیمر",
+        "complexNameFa": "شرکت دی آریا پلیمر",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "175,000 تن در سال",
+        "year": 1401
+      },
+      {
+        "plantId": "pp-marun-99",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی مارون",
+        "complexNameFa": "شرکت پتروشیمی مارون",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "340,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1385
+      },
+      {
+        "plantId": "pp-navid-100",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی نوید زر شیمی",
+        "complexNameFa": "شرکت پتروشیمی نوید زر شیمی",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "160,000 تن در سال",
+        "year": 1382
+      },
+      {
+        "plantId": "pp-jam-102",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی جم",
+        "complexNameFa": "شرکت پتروشیمی جم",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "594,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1387
+      },
+      {
+        "plantId": "pp-kangan-107",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی پترو پالایش کنگان",
+        "complexNameFa": "شرکت پترو پالایش کنگان",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "660,000 تن در سال",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      },
+      {
+        "plantId": "pp-jam-110",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی پلی پروپلین جم",
+        "complexNameFa": "شرکت پلی پروپلین جم",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "year": 1387
+      },
+      {
+        "plantId": "pp-shazand-103",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی شازند",
+        "complexNameFa": "شرکت پتروشیمی شازند",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "75,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1372
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Lyondell Basell.",
     "sources": [],
     "addressEn": "2800 Post Oak Blvd., Suite 5100, Houston, TX 77056, United States",
@@ -1697,7 +2509,108 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی میتسویی کمیکالز (Mitsui Chemicals) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1876 as a trading company and later reorganized in 1947 after post-war restructuring; it became one of Japan’s largest general trading houses (sogo shosha) and global energy/infrastructure investor.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "hdpe-mehr-66",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی مهر",
+        "complexNameFa": "شرکت پتروشیمی مهر",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "year": 1388
+      },
+      {
+        "plantId": "hdpe-miandoab-68",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی میاندواب",
+        "complexNameFa": "شرکت پتروشیمی میاندواب",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "140,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر"
+      },
+      {
+        "plantId": "hdpe-basparan-74",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "150,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      },
+      {
+        "plantId": "hdpe-ilam-79",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی ایلام",
+        "complexNameFa": "شرکت پتروشیمی ایلام",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1392
+      },
+      {
+        "plantId": "hdpe-kangan-80",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی پترو پالایش کنگان",
+        "complexNameFa": "شرکت پترو پالایش کنگان",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      },
+      {
+        "plantId": "hdpe-soroush-82",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی سروش مهستان کنگان",
+        "complexNameFa": "شرکت پتروشیمی سروش مهستان کنگان",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "pp-mehr-96",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی مهر پترو کیمیا",
+        "complexNameFa": "شرکت پتروشیمی مهر پترو کیمیا",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "60,000 تن در سال"
+      },
+      {
+        "plantId": "pp-basparan-98",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "175,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      },
+      {
+        "plantId": "hdpe-bandar-239",
+        "plantNameFa": "واحد پلی‌اتیلن سنگین (HDPE) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پلی‌اتیلن سنگین (HDPE)",
+        "nominalCapacityFa": "150,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      },
+      {
+        "plantId": "pp-bandar-240",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "175,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1373
+      },
+      {
+        "plantId": "vynil-chloride--vcm-ghadeer-259",
+        "plantNameFa": "واحد وینیل کلراید منومر (VCM) پتروشیمی غدیر",
+        "complexNameFa": "شرکت پتروشیمی غدیر",
+        "unitTypeFa": "واحد وینیل کلراید منومر (VCM)",
+        "nominalCapacityFa": "150,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1388
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Mitsui.",
     "sources": [],
     "addressEn": "Otemachi 1-chome, Chiyoda-ku, Tokyo 100-8631, Japan",
@@ -1728,14 +2641,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Firenze (Florence) & Milano (Milan), Italy",
     "establishedYear": 1888,
     "website": "https://www.edison.it",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-72-monte-katini.svg",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی مونته‌کاتینی (Montecatini) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1888 in Italy, Montecatini grew from a mining company into the largest Italian chemical and fertilizer industrial group, later becoming a pioneer in petrochemicals and polymer chemistry before merging with Edison in 1966 to form Montedison.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "urea-shiraz-123",
+        "plantNameFa": "واحد اوره پتروشیمی شیراز",
+        "complexNameFa": "شرکت پتروشیمی شیراز",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "330,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Monte Katini.",
     "sources": [],
     "addressEn": "",
@@ -1773,7 +2697,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی نیپون زئون (Zeon) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1950, Nippon Zeon was established as Japan's first company dedicated to synthetic rubber production and later expanded into specialty elastomers, chemicals, plastics, and advanced materials.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "butadiene-shazand-165",
+        "plantNameFa": "واحد بوتادین (BD) پتروشیمی شازند",
+        "complexNameFa": "شرکت پتروشیمی شازند",
+        "unitTypeFa": "واحد بوتادین (BD)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1373
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Nippon- Zeon.",
     "sources": [],
     "addressEn": "Marunouchi Kitaguchi Building, 1-6-2 Marunouchi, Chiyoda-ku, Tokyo 100-8246, Japan",
@@ -1803,7 +2738,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Parre (Bergamo Province), Italy",
     "headquartersEn": "Parre (Bergamo Province), Italy",
     "establishedYear": 2011,
-    "website": "",
+    "website": "https://www.radicigroup.com/",
     "logoUrl": "/licensors/tecnimont.webp",
     "processCategories": [
       "all"
@@ -1811,7 +2746,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی نوی‌والسینا (Noyvallesina) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in Italy, Noy Vallesina Engineering became a recognized designer and licensor of technologies for PET, polymers, synthetic fibers, and specialty chemical plants, with numerous installations worldwide. In 2011, its polymer technology portfolio was",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "pet-tondgooyan-197",
+        "plantNameFa": "واحد پلی‌اتیلن ترفتالات (PET) (فاز ۲) پتروشیمی شهید تندگویان",
+        "complexNameFa": "شرکت پتروشیمی شهید تندگویان",
+        "unitTypeFa": "واحد پلی‌اتیلن ترفتالات (PET)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1386
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Noyvallesina.",
     "sources": [],
     "addressEn": "",
@@ -1842,7 +2788,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Centreville, Virginia, USA",
     "establishedYear": 1944,
     "website": "https://www.parsons.com",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-65-parsons.svg",
     "processCategories": [
       "all"
     ],
@@ -1880,7 +2826,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Tehra, Iran",
     "establishedYear": 1994,
     "website": "https://www.npc-rt.ir/en/home",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-14-petrochemical-research-and-technology.png",
     "processCategories": [
       "all"
     ],
@@ -1918,7 +2864,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Seoul, South Korea",
     "establishedYear": 2006,
     "website": "https://www.pields.com",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-77-pields-engineering.png",
     "processCategories": [
       "all"
     ],
@@ -1945,44 +2891,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "mobileContactPerson": ""
   },
   {
-    "id": "lic-53-polioli",
-    "licenseId": 53,
-    "nameFa": "پلیولی (Polioli)",
-    "nameEn": "Polioli",
-    "countryFa": "ایتالیا",
-    "countryEn": "Italy",
-    "countryCode": "IT",
-    "headquartersFa": "ایتالیا",
-    "headquartersEn": "Italy",
-    "establishedYear": 2017,
-    "website": "",
-    "logoUrl": "",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی پلیولی (Polioli) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in Italy as a producer of polyols and chemical intermediates for polyurethane, resin, coating, and lubricant industries. The company later faced financial difficulties and entered receivership; in 2017, part of its business (Polialcoli S.r.l.) was",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Polioli.",
-    "sources": [],
-    "addressEn": "",
-    "addressFa": "",
-    "locationEn": "",
-    "locationFa": "",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "Inactive",
-    "currentSituationFa": "Inactive",
-    "historyEn": "Founded in Italy as a producer of polyols and chemical intermediates for polyurethane, resin, coating, and lubricant industries. The company later faced financial difficulties and entered receivership; in 2017, part of its business (Polialcoli S.r.l.) was",
-    "historyFa": "Founded in Italy as a producer of polyols and chemical intermediates for polyurethane, resin, coating, and lubricant industries. The company later faced financial difficulties and entered receivership; in 2017, part of its business (Polialcoli S.r.l.) was",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
     "id": "lic-62-prayon",
     "licenseId": 62,
     "nameFa": "پرایون (Prayon)",
@@ -2001,7 +2909,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی پرایون (Prayon) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1882 in Belgium, Prayon started as a zinc and metallurgy company and later evolved into one of the world’s leading phosphate chemistry and process technology licensors, specializing in phosphoric acid, phosphate salts, and fluorine-based produc",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "phosphoric-acid--h3po4-razi-253",
+        "plantNameFa": "واحد اسید فسفریک پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد اسید فسفریک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "gubretas",
+        "holdingNameFa": "گوبرتاش ترکیه (سهامدار پتروشیمی رازی)",
+        "year": 1349
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Prayon.",
     "sources": [],
     "addressEn": "Rue Joseph Wauters 144, 4480 Engis, Belgium",
@@ -2016,44 +2935,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "currentSituationFa": "Active",
     "historyEn": "Founded in 1882 in Belgium, Prayon started as a zinc and metallurgy company and later evolved into one of the world’s leading phosphate chemistry and process technology licensors, specializing in phosphoric acid, phosphate salts, and fluorine-based produc",
     "historyFa": "Founded in 1882 in Belgium, Prayon started as a zinc and metallurgy company and later evolved into one of the world’s leading phosphate chemistry and process technology licensors, specializing in phosphoric acid, phosphate salts, and fluorine-based produc",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-67-pritchard",
-    "licenseId": 67,
-    "nameFa": "پریچارد (Pritchard)",
-    "nameEn": "PRITCHARD",
-    "countryFa": "ایالات متحده آمریکا",
-    "countryEn": "USA",
-    "countryCode": "US",
-    "headquartersFa": "Kansas City, Missouri, USA",
-    "headquartersEn": "Kansas City, Missouri, USA",
-    "establishedYear": 1911,
-    "website": "",
-    "logoUrl": "",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی پریچارد (Pritchard) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in the early 20th century (around 1911–1920 era) in the United States, Pritchard Corporation developed into a regional and international industrial contractor and maintenance services company, serving petroleum refining, petrochemical, and heavy i",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس PRITCHARD.",
-    "sources": [],
-    "addressEn": "The company has had multiple restructuring phases in Kansas",
-    "addressFa": "The company has had multiple restructuring phases in Kansas",
-    "locationEn": "Kansas City, Missouri, USA",
-    "locationFa": "Kansas City, Missouri, USA",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "Active",
-    "currentSituationFa": "Active",
-    "historyEn": "Founded in the early 20th century (around 1911–1920 era) in the United States, Pritchard Corporation developed into a regional and international industrial contractor and maintenance services company, serving petroleum refining, petrochemical, and heavy i",
-    "historyFa": "Founded in the early 20th century (around 1911–1920 era) in the United States, Pritchard Corporation developed into a regional and international industrial contractor and maintenance services company, serving petroleum refining, petrochemical, and heavy i",
     "contactPerson": "",
     "contactPersonEmail": "",
     "mobileContactPerson": ""
@@ -2077,7 +2958,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی پروزرنات (Prosernat / Axens) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1979, Prosernat was created from the merger of Proser and NAT and later became a key French oil & gas process technology licensor and modular plant supplier. It developed strongly under IFP Group influence and later Heurtey Petrochem before bei",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-bid-269",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی پالایش گاز بیدبلند خلیج فارس",
+        "complexNameFa": "شرکت پالایش گاز بیدبلند خلیج فارس",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Prosernat/RIPI.",
     "sources": [],
     "addressEn": "89 Boulevard Franklin Roosevelt, 92500 Rueil-Malmaison, France",
@@ -2108,14 +3000,31 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "DSM original: Heerlen / Geleen, Netherlands_x000D_\nSABIC licensing hub: Riyadh, Saudi Arabia (corporate structure)",
     "establishedYear": 0,
     "website": "https://www.dsm.com",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-18-sabtec-dsm.svg",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سبتک (SABTEC / DSM) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Originally derived from DSM petrochemical licensing activities, which were transferred to SABIC in the early 2000s, forming part of SABIC’s licensing/technology platform (often referred to as SABTEC in industry context).",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "ldpe-arya-58",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی پلیمر آریا ساسول",
+        "complexNameFa": "شرکت پلیمر آریا ساسول",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "year": 1387
+      },
+      {
+        "plantId": "ldpe-laleh-64",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی لاله",
+        "complexNameFa": "شرکت پتروشیمی لاله",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "300,000 تن در سال",
+        "year": 1386
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس SABTEC (DSM).",
     "sources": [],
     "addressEn": "DSM Petrochemicals (historical): Geleen / Heerlen, Netherlands_x000D_\nSABIC HQ: Riyadh, Saudi Arabia",
@@ -2153,7 +3062,17 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سایپم (Saipem) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1957 as Società Anonima Italiana Perforazioni e Montaggi (SAIPEM), originally as an Eni Group company specializing in oilfield services, drilling, and engineering. It later became one of the world's largest EPC contractors for oil, gas, petroch",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "urea-hengam-135",
+        "plantNameFa": "واحد اوره پتروشیمی هنگام",
+        "complexNameFa": "شرکت پتروشیمی هنگام",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "725,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Saipem.",
     "sources": [],
     "addressEn": "Via Luigi Russolo, 520138 Milano (Milan), Italy",
@@ -2184,53 +3103,40 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "Salzgitter, Germany",
     "establishedYear": 1858,
     "website": "https://www.salzgitter-ag.com",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-59-salzgitter-icso.svg",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی زالتسگیتر آی‌سی‌اس‌او (Salzgitter ICSO) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1858 (industrial roots), Salzgitter developed into one of Germany's largest steel and industrial engineering groups, with engineering subsidiaries involved in chemical, fertilizer, and industrial plant projects.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Salzgitter (ICSO).",
-    "sources": [],
-    "addressEn": "Eisenhüttenstraße 99, 38239 Salzgitter, Germany",
-    "addressFa": "Eisenhüttenstraße 99, 38239 Salzgitter, Germany",
-    "locationEn": "Salzgitter, Germany",
-    "locationFa": "Salzgitter, Germany",
-    "postCode": "38239",
-    "telNo": "+49534121-01",
-    "email": "info@salzgitter-ag.de",
-    "linkedIn": "https://www.linkedin.com/company/salzgitter-ag",
-    "currentSituationEn": "Active",
-    "currentSituationFa": "Active",
-    "historyEn": "Founded in 1858 (industrial roots), Salzgitter developed into one of Germany's largest steel and industrial engineering groups, with engineering subsidiaries involved in chemical, fertilizer, and industrial plant projects.",
-    "historyFa": "Founded in 1858 (industrial roots), Salzgitter developed into one of Germany's largest steel and industrial engineering groups, with engineering subsidiaries involved in chemical, fertilizer, and industrial plant projects.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
-    "id": "lic-60-salzgitter-jcs",
-    "licenseId": 60,
-    "nameFa": "زالتسگیتر جی‌سی‌اس (Salzgitter JCS)",
-    "nameEn": "Salzgitter (JCS)",
-    "countryFa": "آلمان",
-    "countryEn": "Germany",
-    "countryCode": "DE",
-    "headquartersFa": "Salzgitter, Germany",
-    "headquartersEn": "Salzgitter, Germany",
-    "establishedYear": 1858,
-    "website": "https://www.salzgitter-ag.com",
-    "logoUrl": "",
-    "processCategories": [
-      "all"
+    "licensedPlants": [
+      {
+        "plantId": "bisphenol-a--bpa-khuzestan-248",
+        "plantNameFa": "واحد بیسفنول آ (BPA) پتروشیمی خوزستان",
+        "complexNameFa": "شرکت پتروشیمی خوزستان",
+        "unitTypeFa": "واحد بیسفنول آ (BPA)",
+        "nominalCapacityFa": "NA",
+        "year": 1384
+      },
+      {
+        "plantId": "polycarbonates--pc-khuzestan-249",
+        "plantNameFa": "واحد پلی‌کربنات (PC) پتروشیمی خوزستان",
+        "complexNameFa": "شرکت پتروشیمی خوزستان",
+        "unitTypeFa": "واحد پلی‌کربنات (PC)",
+        "nominalCapacityFa": "NA",
+        "year": 1386
+      },
+      {
+        "plantId": "epoxy-resin-khuzestan-250",
+        "plantNameFa": "واحد رزین اپوکسی پتروشیمی خوزستان",
+        "complexNameFa": "شرکت پتروشیمی خوزستان",
+        "unitTypeFa": "واحد رزین اپوکسی",
+        "nominalCapacityFa": "NA",
+        "year": 1382
+      }
     ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی زالتسگیتر جی‌سی‌اس (Salzgitter JCS) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded in 1858 (industrial roots), Salzgitter developed into one of Germany's largest steel and industrial engineering groups, with engineering subsidiaries involved in chemical, fertilizer, and industrial plant projects.",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Salzgitter (JCS).",
+    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Salzgitter (ICSO).",
     "sources": [],
     "addressEn": "Eisenhüttenstraße 99, 38239 Salzgitter, Germany",
     "addressFa": "Eisenhüttenstraße 99, 38239 Salzgitter, Germany",
@@ -2267,7 +3173,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی شل (Shell) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in its modern form through the 1907 merger of Royal Dutch Petroleum Company and Shell Transport & Trading Company, Shell became one of the world’s largest integrated oil, gas, and energy companies with major operations in refining, LNG, petrochemi",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "eo-ethylen-oxide-marun-196",
+        "plantNameFa": "واحد اکسید اتیلن و گلایکول (EO/EG) پتروشیمی مارون",
+        "complexNameFa": "شرکت پتروشیمی مارون",
+        "unitTypeFa": "واحد اکسید اتیلن و گلایکول (EO/EG)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1385
+      },
+      {
+        "plantId": "polyethylene-glycol-morvarid-262",
+        "plantNameFa": "واحد پلی‌اتیلن گلایکول (PEG) پتروشیمی مروارید",
+        "complexNameFa": "شرکت پتروشیمی مروارید",
+        "unitTypeFa": "واحد پلی‌اتیلن گلایکول (PEG)",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Shell.",
     "sources": [],
     "addressEn": "Shell Centre, York Road, London SE1 7NA, United Kingdom",
@@ -2287,44 +3211,6 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "mobileContactPerson": ""
   },
   {
-    "id": "lic-54-shell-nederland",
-    "licenseId": 54,
-    "nameFa": "شل هلند (Shell Nederland)",
-    "nameEn": "Shell Nederland",
-    "countryFa": "هلند",
-    "countryEn": "Netherlands",
-    "countryCode": "NL",
-    "headquartersFa": "The Hague, Netherlands",
-    "headquartersEn": "The Hague, Netherlands",
-    "establishedYear": 1890,
-    "website": "https://www.shell.nl",
-    "logoUrl": "/licensors/shell.svg",
-    "processCategories": [
-      "all"
-    ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی شل هلند (Shell Nederland) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Shell's Dutch roots date back to 1890 with the founding of Royal Dutch Petroleum Company. Shell Nederland became the principal Dutch operating entity of the Shell Group and has been involved in refining, petrochemicals, gas processing, LNG, and technology",
-    "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Shell Nederland.",
-    "sources": [],
-    "addressEn": "Carel van Bylandtlaan 30, 2596 HR The Hague, Netherlands",
-    "addressFa": "Carel van Bylandtlaan 30, 2596 HR The Hague, Netherlands",
-    "locationEn": "The Hague, Netherlands",
-    "locationFa": "The Hague, Netherlands",
-    "postCode": "2596 HR",
-    "telNo": "+31703779111",
-    "email": "",
-    "linkedIn": "https://www.linkedin.com/company/shell",
-    "currentSituationEn": "Active",
-    "currentSituationFa": "Active",
-    "historyEn": "Shell's Dutch roots date back to 1890 with the founding of Royal Dutch Petroleum Company. Shell Nederland became the principal Dutch operating entity of the Shell Group and has been involved in refining, petrochemicals, gas processing, LNG, and technology",
-    "historyFa": "Shell's Dutch roots date back to 1890 with the founding of Royal Dutch Petroleum Company. Shell Nederland became the principal Dutch operating entity of the Shell Group and has been involved in refining, petrochemicals, gas processing, LNG, and technology",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
-  },
-  {
     "id": "lic-61-sim-chem",
     "licenseId": 61,
     "nameFa": "سیم-کم (Sim-Chem)",
@@ -2336,14 +3222,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "USA",
     "establishedYear": 1993,
     "website": "https://www.simchem.net",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-61-sim-chem.png",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سیم-کم (Sim-Chem) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in the early 1990s (≈1993), SimChem is a family-owned chemical formulation and specialty solutions company focused on sustainable and proprietary chemical systems for industrial applications.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "sulfuric-acid--h2so4-razi-252",
+        "plantNameFa": "واحد اسید سولفوریک پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد اسید سولفوریک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "gubretas",
+        "holdingNameFa": "گوبرتاش ترکیه (سهامدار پتروشیمی رازی)",
+        "year": 1356
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Sim-Chem.",
     "sources": [],
     "addressEn": "Not located in a single place",
@@ -2381,7 +3278,28 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی اسنام‌پروجتی (Snamprogetti) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1956 by Eni as an engineering and contracting company specializing in design and construction of large oil, gas, petrochemical, and pipeline projects; it became one of the world’s leading onshore EPC and process engineering companies before bei",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "ethylbenzene-pars-106",
+        "plantNameFa": "واحد اتیل‌بنزن پتروشیمی پارس عسلویه",
+        "complexNameFa": "شرکت پتروشیمی پارس عسلویه",
+        "unitTypeFa": "واحد اتیل‌بنزن",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1388
+      },
+      {
+        "plantId": "polystyrene-pars-261",
+        "plantNameFa": "واحد پلی‌استایرن (PS) پتروشیمی پارس عسلویه",
+        "complexNameFa": "شرکت پتروشیمی پارس عسلویه",
+        "unitTypeFa": "واحد پلی‌استایرن (PS)",
+        "nominalCapacityFa": "600,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس",
+        "year": 1388
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Snamprogetti.",
     "sources": [],
     "addressEn": "Viale De Gasperi / Metanopoli area, San Donato Milanese, Milan, Italy",
@@ -2419,7 +3337,119 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی استامی‌کربن (Stamicarbon) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1947 as a subsidiary of DSM (Dutch State Mines) to manage patents and develop fertilizer technologies; it evolved into the world’s leading urea process licensor and was acquired in 2009 by Maire Tecnimont Group (NEXTCHEM).",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "urea-razi-121",
+        "plantNameFa": "واحد اوره پتروشیمی رازی",
+        "complexNameFa": "شرکت پتروشیمی رازی",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "2,000,000 تن در سال",
+        "holdingId": "g-breta--co",
+        "holdingNameFa": "GÜBRETAŞ Co.",
+        "year": 1369
+      },
+      {
+        "plantId": "urea-khorasan-122",
+        "plantNameFa": "واحد اوره پتروشیمی خراسان",
+        "complexNameFa": "شرکت پتروشیمی خراسان",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "675,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1375
+      },
+      {
+        "plantId": "urea-shiraz-124",
+        "plantNameFa": "واحد اوره پتروشیمی شیراز",
+        "complexNameFa": "شرکت پتروشیمی شیراز",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "396,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      },
+      {
+        "plantId": "urea-pardis-125",
+        "plantNameFa": "واحد اوره پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "1,075 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1388
+      },
+      {
+        "plantId": "urea-kermanshah-126",
+        "plantNameFa": "واحد اوره پتروشیمی کرمانشاه",
+        "complexNameFa": "شرکت پتروشیمی کرمانشاه",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "396,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1386
+      },
+      {
+        "plantId": "urea-pardis-127",
+        "plantNameFa": "واحد اوره پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "1,075 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1389
+      },
+      {
+        "plantId": "urea-zanjan-131",
+        "plantNameFa": "واحد اوره پتروشیمی زنجان",
+        "complexNameFa": "شرکت پتروشیمی زنجان",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "680,000 تن در سال"
+      },
+      {
+        "plantId": "urea-lordegan-132",
+        "plantNameFa": "واحد اوره پتروشیمی کود شیمیایی اوره لردگان",
+        "complexNameFa": "شرکت کود شیمیایی اوره لردگان",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "680,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1399
+      },
+      {
+        "plantId": "urea-hormoz-134",
+        "plantNameFa": "واحد اوره پتروشیمی پترو پالایش ستاره هرمز",
+        "complexNameFa": "شرکت پترو پالایش ستاره هرمز",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "680,000 تن در سال"
+      },
+      {
+        "plantId": "urea-pardis-137",
+        "plantNameFa": "واحد اوره پتروشیمی پردیس",
+        "complexNameFa": "شرکت پتروشیمی پردیس",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "1,075 تن در سال",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1396
+      },
+      {
+        "plantId": "urea-kermanshah-138",
+        "plantNameFa": "واحد اوره پتروشیمی کرمانشاه",
+        "complexNameFa": "شرکت پتروشیمی کرمانشاه",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "396,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1386
+      },
+      {
+        "plantId": "urea-hemmat-139",
+        "plantNameFa": "واحد اوره پتروشیمی همت",
+        "complexNameFa": "شرکت پتروشیمی همت",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "36,000 تن در سال"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Stamicarbon B.V..",
     "sources": [],
     "addressEn": "Mercator 3, 6135 KW Sittard, Netherlands",
@@ -2449,7 +3479,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Boston, Massachusetts, USA (historic headquarters)",
     "headquartersEn": "Boston, Massachusetts, USA (historic headquarters)",
     "establishedYear": 1889,
-    "website": "",
+    "website": "https://www.technipenergies.com/",
     "logoUrl": "/licensors/technip.png",
     "processCategories": [
       "all"
@@ -2457,7 +3487,26 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی استون اند وبستر (Stone & Webster) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1889 by MIT engineers Charles Stone and Edwin Webster, Stone & Webster evolved from an electrical engineering consultancy into one of the world's leading engineering, petrochemical, refining, and power technology companies before its process te",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-ilam-14",
+        "plantNameFa": "واحد الفین سیزدهم پتروشیمی ایلام",
+        "complexNameFa": "شرکت پتروشیمی ایلام",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "458,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      },
+      {
+        "plantId": "pp-ilam-114",
+        "plantNameFa": "واحد پلی‌پروپیلن (PP) پتروشیمی ایلام",
+        "complexNameFa": "شرکت پتروشیمی ایلام",
+        "unitTypeFa": "واحد پلی‌پروپیلن (PP)",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)"
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Stone & Webster.",
     "sources": [],
     "addressEn": "",
@@ -2488,14 +3537,25 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersEn": "St. Pölten, Lower Austria, Austria",
     "establishedYear": 1986,
     "website": "https://www.sunpor.at",
-    "logoUrl": "",
+    "logoUrl": "/licensors/lic-49-sunpor.svg",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی سانپور (Sunpor) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1986 by the Norwegian O.N. Sunde Group, Sunpor was established in Austria as a dedicated producer of expandable polystyrene (EPS). It grew into one of Europe’s leading EPS granulate manufacturers and a key innovator in grey EPS and circular eco",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "polystyrene-tabriz-175",
+        "plantNameFa": "واحد پلی‌استایرن (PS) پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد پلی‌استایرن (PS)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1377
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Sunpor.",
     "sources": [],
     "addressEn": "Tiroler Straße 14, 3105 St. Pölten, Austria",
@@ -2518,7 +3578,7 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "id": "lic-4-technip",
     "licenseId": 4,
     "nameFa": "تکنیپ انرژی (Technip Energies)",
-    "nameEn": "Technip",
+    "nameEn": "Technip Energies",
     "countryFa": "فرانسه",
     "countryEn": "France",
     "countryCode": "FR",
@@ -2533,7 +3593,81 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی تکنیپ انرژی (Technip Energies) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded as Technip in 1958 by the French Petroleum Institute (IFP), the company became a global leader in energy and petrochemical engineering, merged with FMC Technologies in 2017, and re-emerged as Technip Energies through a 2021 spin-off focused on tec",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-morvarid-5",
+        "plantNameFa": "واحد الفین پنجم پتروشیمی مروارید",
+        "complexNameFa": "شرکت پتروشیمی مروارید",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1388
+      },
+      {
+        "plantId": "olefin-gachsaran-8",
+        "plantNameFa": "واحد الفین هشتم پتروشیمی گچساران",
+        "complexNameFa": "شرکت پتروشیمی گچساران",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1402
+      },
+      {
+        "plantId": "olefin-arya-9",
+        "plantNameFa": "واحد الفین نهم پتروشیمی پلیمر آریا ساسول",
+        "complexNameFa": "شرکت پلیمر آریا ساسول",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "year": 1386
+      },
+      {
+        "plantId": "olefin-jam-10",
+        "plantNameFa": "واحد الفین دهم پتروشیمی جم",
+        "complexNameFa": "شرکت پتروشیمی جم",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,200,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1386
+      },
+      {
+        "plantId": "olefin-kavian-11",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی کاویان",
+        "complexNameFa": "شرکت پتروشیمی کاویان",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1391
+      },
+      {
+        "plantId": "olefin-kavian-12",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی کاویان",
+        "complexNameFa": "شرکت پتروشیمی کاویان",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "holdingId": "bakhtar",
+        "holdingNameFa": "شرکت گروه پتروشیمی باختر",
+        "year": 1395
+      },
+      {
+        "plantId": "olefin-firoozabad-15",
+        "plantNameFa": "واحد الفین چهاردهم پتروشیمی فیروزآباد",
+        "complexNameFa": "شرکت پتروشیمی فیروزآباد",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال"
+      },
+      {
+        "plantId": "olefin-persian-20",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی هرمز خلییج فارس",
+        "complexNameFa": "شرکت پتروشیمی هرمز خلییج فارس",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "1,000,000 تن در سال",
+        "year": 1399
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Technip.",
     "sources": [],
     "addressEn": "2126 Boulevard de la Défense, CS 10266, 92741 Nanterre Cedex, France",
@@ -2609,7 +3743,16 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی تیسن‌کروپ (Thyssenkrupp) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Thyssenkrupp Industrial Solutions was formed in 2014 by merging Uhde and Polysius engineering divisions of Thyssenkrupp to create a global EPC and process technology/licensing business.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "methanol-arta-47",
+        "plantNameFa": "واحد متانول پتروشیمی آرتا متانول",
+        "complexNameFa": "شرکت آرتا متانول",
+        "unitTypeFa": "واحد متانول",
+        "nominalCapacityFa": "NA",
+        "year": 1402
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Thyssen krupp Industrial.",
     "sources": [],
     "addressEn": "ThyssenKrupp Allee 1, 45143 Essen, Germany",
@@ -2647,7 +3790,28 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی توسو (Tosoh) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1935 as Toyo Soda Manufacturing Co., Ltd. in Japan, originally producing soda ash and basic chlor-alkali chemicals. It was renamed Tosoh Corporation in 1987 and expanded into petrochemicals, specialty materials, and advanced chemical technologi",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "ldpe-basparan-62",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی بسپاران",
+        "complexNameFa": "شرکت پتروشیمی بسپاران",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "100,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1374
+      },
+      {
+        "plantId": "ldpe-bandar-238",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "100,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1374
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Tosoh.",
     "sources": [],
     "addressEn": "Tokyo Midtown Yaesu, Yaesu Central Tower, 2-2-1 Yaesu, Chuo-ku, Tokyo 104-8467, Japan",
@@ -2723,7 +3887,59 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی تویو مهندسی (Toyo Engineering) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1961 after being separated from Toyo High-Pressure Industry (now Mitsui Chemicals), Toyo Engineering grew into a global EPC contractor specializing in petrochemical, refinery, gas, and energy infrastructure projects worldwide.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "urea-marve-128",
+        "plantNameFa": "واحد اوره پتروشیمی شهدای مرودشت",
+        "complexNameFa": "شرکت پتروشیمی شهدای مرودشت",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "680,000 تن در سال"
+      },
+      {
+        "plantId": "urea-masjed-130",
+        "plantNameFa": "واحد اوره پتروشیمی صنایع مسجد سلیمان",
+        "complexNameFa": "شرکت صنایع پتروشیمی مسجد سلیمان",
+        "unitTypeFa": "واحد اوره",
+        "nominalCapacityFa": "680,000 تن در سال",
+        "holdingId": "saba-energy",
+        "holdingNameFa": "شرکت سرمایه‌گذاری صندوق بازنشستگی کشوری (صبا انرژی)",
+        "year": 1399
+      },
+      {
+        "plantId": "pvc-kimia-237",
+        "plantNameFa": "واحد پلی‌وینیل کلراید (PVC) پتروشیمی کیمیا (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی کیمیا (بندرامام)",
+        "unitTypeFa": "واحد پلی‌وینیل کلراید (PVC)",
+        "nominalCapacityFa": "NA",
+        "year": 1374
+      },
+      {
+        "plantId": "ldpe-bandar-238",
+        "plantNameFa": "واحد پلی‌اتیلن سبک (LDPE) پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد پلی‌اتیلن سبک (LDPE)",
+        "nominalCapacityFa": "100,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1374
+      },
+      {
+        "plantId": "ethylen-chloride-kimia-245",
+        "plantNameFa": "واحد اتیلن دی‌کلراید (EDC) پتروشیمی کیمیا (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی کیمیا (بندرامام)",
+        "unitTypeFa": "واحد اتیلن دی‌کلراید (EDC)",
+        "nominalCapacityFa": "NA",
+        "year": 1374
+      },
+      {
+        "plantId": "vynil-chloride--vcm-kimia-246",
+        "plantNameFa": "واحد وینیل کلراید منومر (VCM) پتروشیمی کیمیا (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی کیمیا (بندرامام)",
+        "unitTypeFa": "واحد وینیل کلراید منومر (VCM)",
+        "nominalCapacityFa": "NA",
+        "year": 1374
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Toyo Engineering.",
     "sources": [],
     "addressEn": "1-1 Nakase, Mihama-ku, Chiba-shi, Chiba 261-8601, Japan",
@@ -2761,7 +3977,28 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی تی‌پی‌ال / کی‌تی‌آی (TPL / KTI) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1971, KT evolved from a process engineering company into a global licensor and EPC contractor specializing in hydrogen, syngas, sulfur recovery, refining, and petrochemical technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-shazand-3",
+        "plantNameFa": "واحد الفین سوم پتروشیمی شازند",
+        "complexNameFa": "شرکت پتروشیمی شازند",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "306,400 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1372
+      },
+      {
+        "plantId": "olefin-tabriz-4",
+        "plantNameFa": "واحد الفین چهارم پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "136,000 تن در سال",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1375
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس TPL/KTI.",
     "sources": [],
     "addressEn": "Viale Castello della Magliana 27, 00148 Rome, Italy",
@@ -2799,7 +4036,75 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی یو‌او‌پی هانی‌ول (Honeywell UOP) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1914 as Universal Oil Products (UOP), the company became one of the world's most influential licensors of refining, petrochemical, gas processing, and hydrogen technologies and is now a subsidiary of Honeywell.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "aromatic-esfahan-170",
+        "plantNameFa": "واحد آروماتیک پتروشیمی اصفهان",
+        "complexNameFa": "شرکت پتروشیمی اصفهان",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "year": 1371
+      },
+      {
+        "plantId": "aromatic-faravaresh-171",
+        "plantNameFa": "واحد آروماتیک پتروشیمی فرآورش (بندرامام)",
+        "complexNameFa": "شرکت پتروشیمی فرآورش (بندرامام)",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA"
+      },
+      {
+        "plantId": "aromatic-tabriz-172",
+        "plantNameFa": "واحد آروماتیک پتروشیمی تبریز",
+        "complexNameFa": "شرکت پتروشیمی تبریز",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "NA",
+        "holdingId": "parsan",
+        "holdingNameFa": "گروه گسترش نفت و گاز پارسیان (پارسان)",
+        "year": 1375
+      },
+      {
+        "plantId": "pdh-alay-187",
+        "plantNameFa": "واحد پروپان به پروپیلن (PDH) پتروشیمی آلای مهستان",
+        "complexNameFa": "شرکت پتروشیمی آلای مهستان",
+        "unitTypeFa": "واحد پروپان به پروپیلن (PDH)",
+        "nominalCapacityFa": "28,000,000 تن در سال",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      },
+      {
+        "plantId": "pdh-kangan-188",
+        "plantNameFa": "واحد پروپان به پروپیلن (PDH) پتروشیمی پترو پالایش کنگان",
+        "complexNameFa": "شرکت پترو پالایش کنگان",
+        "unitTypeFa": "واحد پروپان به پروپیلن (PDH)",
+        "nominalCapacityFa": "28,000,000 تن در سال",
+        "holdingId": "ahdaf",
+        "holdingNameFa": "شرکت سرمایه‌گذاری اهداف"
+      },
+      {
+        "plantId": "pdh-pad-jam-190",
+        "plantNameFa": "واحد پروپان به پروپیلن (PDH) پتروشیمی توسعه پلیمر پادجم",
+        "complexNameFa": "شرکت توسعه پلیمر پادجم",
+        "unitTypeFa": "واحد پروپان به پروپیلن (PDH)",
+        "nominalCapacityFa": "84,000 تن در سال"
+      },
+      {
+        "plantId": "pdh-salman-191",
+        "plantNameFa": "واحد پروپان به پروپیلن (PDH) پتروشیمی سلمان فارسی",
+        "complexNameFa": "شرکت پتروشیمی سلمان فارسی",
+        "unitTypeFa": "واحد پروپان به پروپیلن (PDH)",
+        "nominalCapacityFa": "28,000,000 تن در سال"
+      },
+      {
+        "plantId": "aromatic-bandar-274",
+        "plantNameFa": "واحد آروماتیک پتروشیمی بندر امام",
+        "complexNameFa": "شرکت پتروشیمی بندر امام",
+        "unitTypeFa": "واحد آروماتیک",
+        "nominalCapacityFa": "ظرفیت در حال توسعه / نامشخص",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1375
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس UOP.",
     "sources": [],
     "addressEn": "25 East Algonquin Road, Des Plaines, Illinois 60016, USA",
@@ -2837,7 +4142,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی ورسالیس (Versalis / Eni) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Versalis was established in 2012 when ENI consolidated and rebranded its petrochemical businesses (formerly EniChem, Polimeri Europa, and related entities) into a single company focused on petrochemicals, polymers, elastomers, and process technologies.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "abs-pad-jam-160",
+        "plantNameFa": "واحد اکریلونیتریل بوتادین استایرن (ABS) پتروشیمی توسعه پلیمر پادجم",
+        "complexNameFa": "شرکت توسعه پلیمر پادجم",
+        "unitTypeFa": "واحد اکریلونیتریل بوتادین استایرن (ABS)",
+        "nominalCapacityFa": "NA",
+        "holdingId": "tappico",
+        "holdingNameFa": "شرکت سرمایه‌گذاری نفت، گاز و پتروشیمی تامین (تاپیکو)",
+        "year": 1405
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Versalis (Eni).",
     "sources": [],
     "addressEn": "Piazza Boldrini 1, 20097 San Donato Milanese (MI), Italy",
@@ -2875,7 +4191,18 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی وینولیت (Vinnolit / Westlake) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1993 as a joint venture between Hoechst AG and Wacker Chemie AG to consolidate PVC production and develop specialty PVC technologies; it later became a leading global PVC specialist and was acquired by Westlake Chemical in 2014.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "s-pvc---e-pvc-arvand-118",
+        "plantNameFa": "واحد PVC سوسپانسیون و امولسیون پتروشیمی اروند",
+        "complexNameFa": "شرکت پتروشیمی اروند",
+        "unitTypeFa": "واحد PVC سوسپانسیون و امولسیون",
+        "nominalCapacityFa": "1,075,000 تن در سال",
+        "holdingId": "pgpic",
+        "holdingNameFa": "شرکت صنایع پتروشیمی خلیج فارس (فارس)",
+        "year": 1390
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Vinnolit.",
     "sources": [],
     "addressEn": "Carl-Zeiss-Ring 25, 85737 Ismaning, Germany",
@@ -2905,15 +4232,24 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "headquartersFa": "Radebeul (near Dresden), Germany",
     "headquartersEn": "Radebeul (near Dresden), Germany",
     "establishedYear": 1874,
-    "website": "",
-    "logoUrl": "",
+    "website": "https://www.clariant.com/",
+    "logoUrl": "/licensors/lic-63-von-heyden.svg",
     "processCategories": [
       "all"
     ],
     "keyTechnologies": [],
     "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی فن-هایدن (Von Heyden) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
     "descriptionEn": "Founded in 1874 by Friedrich von Heyden in Dresden, Germany, the company became the world’s first industrial producer of salicylic acid and early synthetic pharmaceuticals, later known for acetylsalicylic acid (Aspirin precursor) production.",
-    "licensedPlants": [],
+    "licensedPlants": [
+      {
+        "plantId": "dioctyl-phthalate--dop-farabi-254",
+        "plantNameFa": "واحد دی‌اکتیل فتالات (DOP) پتروشیمی فارابی",
+        "complexNameFa": "شرکت پتروشیمی فارابی",
+        "unitTypeFa": "واحد دی‌اکتیل فتالات (DOP)",
+        "nominalCapacityFa": "60,000 تن در سال",
+        "year": 1356
+      }
+    ],
     "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Von-Heyden.",
     "sources": [],
     "addressEn": "Meißner Straße 35, 01445 Radebeul, Germany",
@@ -2933,41 +4269,619 @@ export const IRANIAN_LICENSORS: Licensor[] = [
     "mobileContactPerson": ""
   },
   {
-    "id": "lic-9-yarsintez",
-    "licenseId": 9,
-    "nameFa": "یارسینتز روسیه (Yarsintez)",
-    "nameEn": "Yarsintez",
-    "countryFa": "روسیه",
-    "countryEn": "Russia",
-    "countryCode": "RU",
-    "headquartersFa": "Yaroslavl, Russia",
-    "headquartersEn": "Yaroslavl, Russia",
-    "establishedYear": 0,
-    "website": "",
-    "logoUrl": "",
+    "id": "lic-exxonmobil",
+    "nameFa": "اکسان‌موبیل (کاتالیست و لایسنسینگ)",
+    "nameEn": "ExxonMobil Catalysts and Licensing",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "اسپرینگ، تگزاس",
+    "headquartersEn": "Spring, Texas, USA",
+    "establishedYear": 1999,
+    "website": "https://www.exxonmobilchemical.com/",
     "processCategories": [
-      "all"
+      "refining_gas",
+      "olefin",
+      "aromatics",
+      "polyolefin"
     ],
-    "keyTechnologies": [],
-    "descriptionFa": "لایسنسور و صاحب فناوری فرآیندی یارسینتز روسیه (Yarsintez) در صنایع پتروشیمی، پالایشگاهی و شیمیایی.",
-    "descriptionEn": "Founded as a Soviet-era chemical research institute and later reorganized into a joint-stock company focused on chemical synthesis technologies and industrial materials development.",
+    "keyTechnologies": [
+      "Hydroprocessing",
+      "FCC",
+      "Aromatics (XyMax)",
+      "Steam Cracking",
+      "Polyolefins"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین ارائه‌دهندگان فناوری‌ها و کاتالیست‌های پالایشگاهی، الفین، آروماتیک و پلی‌الفین در جهان.",
+    "descriptionEn": "Global leader in refining, hydroprocessing, aromatics, olefin, and polyolefin process licensing and catalysts.",
+    "espRelevanceFa": "تأمین داخلی و طراحی تجهیزات داخل برج و راکتور در واحدهای پالایشگاهی، هیدروتریتینگ و آروماتیک.",
+    "sources": [
+      {
+        "titleFa": "ExxonMobil Catalysts & Licensing",
+        "publisherFa": "ExxonMobil",
+        "url": "https://www.exxonmobilchemical.com/",
+        "isOfficial": true
+      }
+    ],
     "licensedPlants": [],
-    "espRelevanceFa": "تأمین تجهیزات، متریال تخصصی، قطعات یدکی و خدمات فنی مهندسی تحت لایسنس Yarsintez.",
-    "sources": [],
-    "addressEn": "Yaroslavl, Russia",
-    "addressFa": "Yaroslavl, Russia",
-    "locationEn": "Yaroslavl, Russia",
-    "locationFa": "Yaroslavl, Russia",
-    "postCode": "",
-    "telNo": "",
-    "email": "",
-    "linkedIn": "",
-    "currentSituationEn": "Part of Stock Company Research Institute",
-    "currentSituationFa": "Part of Stock Company Research Institute",
-    "historyEn": "Founded as a Soviet-era chemical research institute and later reorganized into a joint-stock company focused on chemical synthesis technologies and industrial materials development.",
-    "historyFa": "Founded as a Soviet-era chemical research institute and later reorganized into a joint-stock company focused on chemical synthesis technologies and industrial materials development.",
-    "contactPerson": "",
-    "contactPersonEmail": "",
-    "mobileContactPerson": ""
+    "logoUrl": "/licensors/lic-exxonmobil.svg"
+  },
+  {
+    "id": "lic-clg",
+    "nameFa": "شورون لوموس گلوبال (CLG)",
+    "nameEn": "Chevron Lummus Global (CLG)",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "ریچموند، کالیفرنیا",
+    "headquartersEn": "Richmond, California, USA",
+    "establishedYear": 2000,
+    "website": "https://www.chevronlummus.com/",
+    "processCategories": [
+      "refining_gas"
+    ],
+    "keyTechnologies": [
+      "ISOCRACKING",
+      "ISOTREATING",
+      "LC-FINING",
+      "Delayed Coking",
+      "Base Oils"
+    ],
+    "descriptionFa": "سرمایه‌گذاری مشترک Chevron و Lummus Technology و پیشرو جهانی در فناوری‌های هیدروکراکینگ و ارتقای نفت‌های سنگین.",
+    "descriptionEn": "Joint venture of Chevron and Lummus Technology specializing in hydrocracking, hydrotreating, and heavy oil upgrading.",
+    "espRelevanceFa": "تجهیزات داخلی راکتورهای فشار بالا، سینی‌ها و دیستریبوتورهای واحدهای هیدروکراکینگ و هیدروتریتینگ.",
+    "sources": [
+      {
+        "titleFa": "CLG Official",
+        "publisherFa": "Chevron Lummus Global",
+        "url": "https://www.chevronlummus.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-clg.png"
+  },
+  {
+    "id": "lic-sulzer-chemtech",
+    "nameFa": "سولزر کم‌تک (Sulzer Chemtech)",
+    "nameEn": "Sulzer Chemtech",
+    "countryFa": "سوئیس",
+    "countryEn": "Switzerland",
+    "countryCode": "CH",
+    "headquartersFa": "وینترتور، سوئیس",
+    "headquartersEn": "Winterthur, Switzerland",
+    "establishedYear": 1834,
+    "website": "https://www.sulzer.com/",
+    "processCategories": [
+      "refining_gas",
+      "aromatics",
+      "specialty_chemicals"
+    ],
+    "keyTechnologies": [
+      "Mass Transfer",
+      "Structured Packing",
+      "Distillation Trays",
+      "Separation Technology",
+      "PLA"
+    ],
+    "descriptionFa": "رهبر جهانی در مهندسی انتقال جرم، برج‌های تقطیر، پکینگ‌های ساختاریافته و جداسازی در صنایع نفت، گاز و پتروشیمی.",
+    "descriptionEn": "Global leader in separation, mass transfer, structured packings, and distillation internals for oil, gas, and petrochemicals.",
+    "espRelevanceFa": "مرجع فنی و همتای اصلی در طراحی و ساخت سینی‌های تقطیر، پکینگ‌ها و تجهیزات داخلی برج.",
+    "sources": [
+      {
+        "titleFa": "Sulzer Chemtech",
+        "publisherFa": "Sulzer",
+        "url": "https://www.sulzer.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-sulzer-chemtech.svg"
+  },
+  {
+    "id": "lic-koch-glitsch",
+    "nameFa": "کوخ-گلیچ (Koch-Glitsch)",
+    "nameEn": "Koch-Glitsch",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "ویچیتا، کانزاس",
+    "headquartersEn": "Wichita, Kansas, USA",
+    "establishedYear": 1913,
+    "website": "https://www.koch-glitsch.com/",
+    "processCategories": [
+      "refining_gas",
+      "aromatics",
+      "olefin"
+    ],
+    "keyTechnologies": [
+      "Column Internals",
+      "Mist Eliminators",
+      "FLEXIPAC",
+      "SUPERFRAC Trays",
+      "Mass Transfer"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین طراحان و سازندگان بین‌المللی تجهیزات داخلی برج، دمیسترها، سینی‌ها و پکینگ‌های صنعتی.",
+    "descriptionEn": "Leading global supplier of mass transfer equipment, trays, structured/random packings, and mist eliminators.",
+    "espRelevanceFa": "بنج‌مارک اصلی مهندسی و استانداردهای طراحی تجهیزات داخلی برج‌های نفت، گاز و پتروشیمی.",
+    "sources": [
+      {
+        "titleFa": "Koch-Glitsch Official",
+        "publisherFa": "Koch-Glitsch",
+        "url": "https://www.koch-glitsch.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-koch-glitsch.webp"
+  },
+  {
+    "id": "lic-johnson-matthey",
+    "nameFa": "جانسون متی (Johnson Matthey)",
+    "nameEn": "Johnson Matthey",
+    "countryFa": "بریتانیا",
+    "countryEn": "United Kingdom",
+    "countryCode": "GB",
+    "headquartersFa": "لندن، بریتانیا",
+    "headquartersEn": "London, United Kingdom",
+    "establishedYear": 1817,
+    "website": "https://matthey.com/",
+    "processCategories": [
+      "methanol_syngas",
+      "fertilizer_urea",
+      "refining_gas"
+    ],
+    "keyTechnologies": [
+      "Methanol (DAVY)",
+      "Syngas",
+      "Hydrogen (LCH)",
+      "Ammonia",
+      "Formaldehyde"
+    ],
+    "descriptionFa": "پیشرو جهانی در فناوری‌های کاتالیستی، متانول (DAVY)، گاز سنتز، هیدروژن و گوگردزدایی.",
+    "descriptionEn": "Global leader in sustainable technologies, catalysts, methanol (DAVY), syngas, and hydrogen licensing.",
+    "espRelevanceFa": "تجهیزات داخلی راکتورها و برج‌های سنتز متانول، آمونیاک و واحدهای هیدروژن.",
+    "sources": [
+      {
+        "titleFa": "Johnson Matthey Official",
+        "publisherFa": "Johnson Matthey",
+        "url": "https://matthey.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-johnson-matthey.svg"
+  },
+  {
+    "id": "lic-chiyoda",
+    "nameFa": "چیودا (Chiyoda Corporation)",
+    "nameEn": "Chiyoda Corporation",
+    "countryFa": "ژاپن",
+    "countryEn": "Japan",
+    "countryCode": "JP",
+    "headquartersFa": "یوکوهاما، ژاپن",
+    "headquartersEn": "Yokohama, Japan",
+    "establishedYear": 1948,
+    "website": "https://www.chiyodacorp.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "LNG",
+      "Gas Processing",
+      "Refining",
+      "CT-121 FGD",
+      "Hydrogen"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین پیمانکاران و لایسنسورهای ژاپنی در حوزه LNG، پالایش نفت و فرآورش گاز.",
+    "descriptionEn": "Leading Japanese engineering and EPC company specializing in LNG, gas processing, and refining.",
+    "espRelevanceFa": "تجهیزات داخلی برج‌های پالایشگاهی و واحدهای شیرین‌سازی گاز و LNG.",
+    "sources": [
+      {
+        "titleFa": "Chiyoda Official",
+        "publisherFa": "Chiyoda",
+        "url": "https://www.chiyodacorp.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-chiyoda.svg"
+  },
+  {
+    "id": "lic-jgc",
+    "nameFa": "جی‌جی‌سی (JGC Holdings)",
+    "nameEn": "JGC Holdings Corporation",
+    "countryFa": "ژاپن",
+    "countryEn": "Japan",
+    "countryCode": "JP",
+    "headquartersFa": "یوکوهاما، ژاپن",
+    "headquartersEn": "Yokohama, Japan",
+    "establishedYear": 1928,
+    "website": "https://www.jgc.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc",
+      "aromatics"
+    ],
+    "keyTechnologies": [
+      "LNG",
+      "Gas Processing",
+      "Refining",
+      "Petrochemical EPC",
+      "Hydrogen"
+    ],
+    "descriptionFa": "بزرگ‌ترین شرکت مهندسی و پیمانکاری EPC ژاپن در صنایع نفت، گاز، LNG و پتروشیمی.",
+    "descriptionEn": "Japan's premier engineering and EPC contractor in oil, gas, LNG, and petrochemical projects.",
+    "espRelevanceFa": "همکاری فنی و استانداردهای تجهیزات فرآیندی در پالایشگاه‌ها و پتروشیمی‌های بزرگ.",
+    "sources": [
+      {
+        "titleFa": "JGC Official",
+        "publisherFa": "JGC",
+        "url": "https://www.jgc.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-jgc.png"
+  },
+  {
+    "id": "lic-fluor",
+    "nameFa": "فلور (Fluor Corporation)",
+    "nameEn": "Fluor Corporation",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "ایروینگ، تگزاس",
+    "headquartersEn": "Irving, Texas, USA",
+    "establishedYear": 1912,
+    "website": "https://www.fluor.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "Fluor Solvent",
+      "Econamine FG Plus",
+      "Gas Treating",
+      "Refining EPC"
+    ],
+    "descriptionFa": "غول مهندسی، پیمانکاری و لایسنسور فرآیندهای شیرین‌سازی گاز و جذب کربن در سطح جهان.",
+    "descriptionEn": "Global engineering and licensing firm known for gas treating (Fluor Solvent) and carbon capture (Econamine).",
+    "espRelevanceFa": "برج‌های جذب و دفع و تجهیزات داخلی در واحدهای شیرین‌سازی گاز و جذب CO2.",
+    "sources": [
+      {
+        "titleFa": "Fluor Official",
+        "publisherFa": "Fluor",
+        "url": "https://www.fluor.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-fluor.svg"
+  },
+  {
+    "id": "lic-bechtel",
+    "nameFa": "بکتل (Bechtel)",
+    "nameEn": "Bechtel",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "رستون، ویرجینیا",
+    "headquartersEn": "Reston, Virginia, USA",
+    "establishedYear": 1898,
+    "website": "https://www.bechtel.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "LNG",
+      "Refining",
+      "Petrochemical Mega-Projects",
+      "Gas Processing"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین شرکت‌های مهندسی و اجرای ابرپروژه‌های نفت، گاز، LNG و پتروشیمی در جهان.",
+    "descriptionEn": "One of the world's largest engineering, procurement, and construction companies for energy and LNG.",
+    "espRelevanceFa": "الگوهای طراحی و استانداردهای مهندسی تجهیزات پالایشگاهی و گازی.",
+    "sources": [
+      {
+        "titleFa": "Bechtel Official",
+        "publisherFa": "Bechtel",
+        "url": "https://www.bechtel.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-bechtel.webp"
+  },
+  {
+    "id": "lic-wood",
+    "nameFa": "وود / فاستر ویلر (Wood / Foster Wheeler)",
+    "nameEn": "Wood (Foster Wheeler)",
+    "countryFa": "بریتانیا",
+    "countryEn": "United Kingdom",
+    "countryCode": "GB",
+    "headquartersFa": "آبردین، بریتانیا",
+    "headquartersEn": "Aberdeen, United Kingdom",
+    "establishedYear": 1912,
+    "website": "https://www.woodplc.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "SYDEC Delayed Coking",
+      "SDA",
+      "Hydrogen",
+      "Refining Heaters",
+      "Gas Processing"
+    ],
+    "descriptionFa": "ارائه‌دهنده جهانی خدمات مهندسی و فناوری‌های پالایشگاهی (دارنده میراث فنی Foster Wheeler).",
+    "descriptionEn": "Global consulting and engineering firm owning Foster Wheeler refining and delayed coking technologies.",
+    "espRelevanceFa": "تجهیزات داخلی برج‌های پالایشگاهی، واحدهای کک‌سازی تأخیری و فرآورش گاز.",
+    "sources": [
+      {
+        "titleFa": "Wood Official",
+        "publisherFa": "Wood",
+        "url": "https://www.woodplc.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-wood.svg"
+  },
+  {
+    "id": "lic-black-veatch",
+    "nameFa": "بلک اند ویچ (Black & Veatch)",
+    "nameEn": "Black & Veatch",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "اوورلند پارک، کانزاس",
+    "headquartersEn": "Overland Park, Kansas, USA",
+    "establishedYear": 1915,
+    "website": "https://www.bv.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "PRICO LNG",
+      "Sulfur Recovery (Pritchard)",
+      "Gas Processing",
+      "Ammonia"
+    ],
+    "descriptionFa": "شرکت بین‌المللی مهندسی و دارنده فناوری‌های مایع‌سازی گاز (PRICO) و بازیافت گوگرد.",
+    "descriptionEn": "Global engineering company licensing PRICO LNG and Pritchard sulfur recovery technologies.",
+    "espRelevanceFa": "تجهیزات داخلی واحدهای شیرین‌سازی، بازیافت گوگرد و LNG.",
+    "sources": [
+      {
+        "titleFa": "Black & Veatch Official",
+        "publisherFa": "Black & Veatch",
+        "url": "https://www.bv.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [
+      {
+        "plantId": "olefin-kharg-264",
+        "plantNameFa": "واحد الفین (اتیلن و پروپیلن) پتروشیمی خارک",
+        "complexNameFa": "شرکت پتروشیمی خارک",
+        "unitTypeFa": "واحد الفین (اتیلن و پروپیلن)",
+        "nominalCapacityFa": "235,000 تن در سال",
+        "year": 1348
+      }
+    ],
+    "logoUrl": "/licensors/lic-black-veatch.svg"
+  },
+  {
+    "id": "lic-worley",
+    "nameFa": "ورلی (Worley)",
+    "nameEn": "Worley",
+    "countryFa": "استرالیا",
+    "countryEn": "Australia",
+    "countryCode": "AU",
+    "headquartersFa": "نورث سیدنی، استرالیا",
+    "headquartersEn": "North Sydney, Australia",
+    "establishedYear": 1971,
+    "website": "https://www.worley.com/",
+    "processCategories": [
+      "refining_gas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "Sulfur Recovery",
+      "Gas Processing",
+      "Refining EPC",
+      "Hydrogen",
+      "Carbon Capture"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین شرکت‌های جهانی خدمات مهندسی و فناوری در صنایع انرژی، شیمیایی و منابع.",
+    "descriptionEn": "Global engineering and project delivery company serving oil, gas, refining, and chemical sectors.",
+    "espRelevanceFa": "طراحی و استانداردسازی تجهیزات فرآیندی در واحدهای پالایش و بازیافت گوگرد.",
+    "sources": [
+      {
+        "titleFa": "Worley Official",
+        "publisherFa": "Worley",
+        "url": "https://www.worley.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-worley.png"
+  },
+  {
+    "id": "lic-univation",
+    "nameFa": "یونی‌ویشن تکنولوژیز (Univation)",
+    "nameEn": "Univation Technologies",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "هیوستون، تگزاس",
+    "headquartersEn": "Houston, Texas, USA",
+    "establishedYear": 1997,
+    "website": "https://www.univation.com/",
+    "processCategories": [
+      "polyolefin"
+    ],
+    "keyTechnologies": [
+      "UNIPOL PE Process",
+      "PRODIGY Bimodal Catalysts",
+      "ACCLAIM Catalysts"
+    ],
+    "descriptionFa": "رهبر جهانی لایسنس فرآیند پلی‌اتیلن فازی گازی (UNIPOL PE) و کاتالیست‌های پیشرفته پلی‌الفین.",
+    "descriptionEn": "Global leader in UNIPOL gas-phase polyethylene process licensing and catalysts.",
+    "espRelevanceFa": "تجهیزات داخلی راکتورها و برج‌های واحدهای پلی‌اتیلن سنگین و سبک خطی.",
+    "sources": [
+      {
+        "titleFa": "Univation Official",
+        "publisherFa": "Univation Technologies",
+        "url": "https://www.univation.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": ""
+  },
+  {
+    "id": "lic-borealis",
+    "nameFa": "بورئالیس / بورستار (Borealis / Borstar)",
+    "nameEn": "Borealis (Borstar)",
+    "countryFa": "اتریش",
+    "countryEn": "Austria",
+    "countryCode": "AT",
+    "headquartersFa": "وین، اتریش",
+    "headquartersEn": "Vienna, Austria",
+    "establishedYear": 1994,
+    "website": "https://www.borealisgroup.com/",
+    "processCategories": [
+      "polyolefin"
+    ],
+    "keyTechnologies": [
+      "Borstar PE/PP",
+      "Sirius Catalysts",
+      "Circular Polyolefins"
+    ],
+    "descriptionFa": "ارائه‌دهنده فناوری اختصاصی Borstar برای تولید پلی‌اتیلن و پلی‌پروپیلن چندوجهی با عملکرد بالا.",
+    "descriptionEn": "Leading provider of Borstar technology for bimodal polyethylene and polypropylene production.",
+    "espRelevanceFa": "طراحی و ساخت تجهیزات داخلی واحدهای پلیمری پلی‌اتیلن و پلی‌پروپیلن.",
+    "sources": [
+      {
+        "titleFa": "Borealis Official",
+        "publisherFa": "Borealis",
+        "url": "https://www.borealisgroup.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-borealis.svg"
+  },
+  {
+    "id": "lic-ineos",
+    "nameFa": "اینئوس تکنولوژیز (INEOS)",
+    "nameEn": "INEOS Technologies",
+    "countryFa": "بریتانیا",
+    "countryEn": "United Kingdom",
+    "countryCode": "GB",
+    "headquartersFa": "لندن، بریتانیا",
+    "headquartersEn": "London, United Kingdom",
+    "establishedYear": 1998,
+    "website": "https://www.ineos.com/",
+    "processCategories": [
+      "polyolefin",
+      "specialty_chemicals",
+      "chlor_alkali"
+    ],
+    "keyTechnologies": [
+      "Innovene PE/PP",
+      "Acrylonitrile",
+      "VCM/PVC",
+      "Phenol"
+    ],
+    "descriptionFa": "یکی از بزرگ‌ترین شرکت‌های شیمیایی و لایسنسور فناوری‌های Innovene، اکریلونیتریل و کلرآلکالی در جهان.",
+    "descriptionEn": "Global chemical company licensing Innovene polyolefins, acrylonitrile, phenol, and VCM/PVC technologies.",
+    "espRelevanceFa": "تجهیزات داخلی راکتورها و برج‌های تقطیر واحدهای پلیمری و پتروشیمی.",
+    "sources": [
+      {
+        "titleFa": "INEOS Official",
+        "publisherFa": "INEOS",
+        "url": "https://www.ineos.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/ineos.webp"
+  },
+  {
+    "id": "lic-wison",
+    "nameFa": "ویسون انجینیرینگ (Wison Engineering)",
+    "nameEn": "Wison Engineering",
+    "countryFa": "چین",
+    "countryEn": "China",
+    "countryCode": "CN",
+    "headquartersFa": "شانگهای، چین",
+    "headquartersEn": "Shanghai, China",
+    "establishedYear": 1997,
+    "website": "https://www.wison.com/",
+    "processCategories": [
+      "olefin",
+      "methanol_syngas",
+      "general_epc"
+    ],
+    "keyTechnologies": [
+      "Ethylene Cracking",
+      "MTO (Methanol to Olefins)",
+      "Coal Chemical",
+      "Butadiene"
+    ],
+    "descriptionFa": "از پیشروترین لایسنسورها و پیمانکاران چینی در زمینه اتیلن، MTO و صنایع پایین‌دستی نفت و گاز.",
+    "descriptionEn": "Major Chinese EPC and technology provider in ethylene cracking, MTO, and petrochemical complexes.",
+    "espRelevanceFa": "تجهیزات داخلی برج‌های جداسازی و واحدهای الفین و متانول به الفین (MTO).",
+    "sources": [
+      {
+        "titleFa": "Wison Official",
+        "publisherFa": "Wison Engineering",
+        "url": "https://www.wison.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-wison.png"
+  },
+  {
+    "id": "lic-gtc",
+    "nameFa": "جی‌تی‌سی تکنولوژی (GTC Technology)",
+    "nameEn": "GTC Technology",
+    "countryFa": "ایالات متحده آمریکا",
+    "countryEn": "United States",
+    "countryCode": "US",
+    "headquartersFa": "هیوستون، تگزاس",
+    "headquartersEn": "Houston, Texas, USA",
+    "establishedYear": 1994,
+    "website": "https://www.gtctechnology.com/",
+    "processCategories": [
+      "aromatics",
+      "refining_gas"
+    ],
+    "keyTechnologies": [
+      "GT-BTX",
+      "GT-TolAlk",
+      "GT-DWC (Dividing Wall Column)",
+      "Isomerization"
+    ],
+    "descriptionFa": "لایسنسور تخصصی فناوری‌های استخراج آروماتیک، برج‌های دیواره جداکننده (DWC) و ارتقای فرآیندهای پالایشگاهی.",
+    "descriptionEn": "Specialty process licensor known for aromatics extraction (GT-BTX) and dividing wall columns (GT-DWC).",
+    "espRelevanceFa": "طراحی و ساخت تجهیزات داخلی برج‌های آروماتیک و برج‌های پیشرفته دیواره جداکننده (DWC).",
+    "sources": [
+      {
+        "titleFa": "GTC Official",
+        "publisherFa": "GTC Technology",
+        "url": "https://www.gtctechnology.com/",
+        "isOfficial": true
+      }
+    ],
+    "licensedPlants": [],
+    "logoUrl": "/licensors/lic-gtc.png"
   }
 ];

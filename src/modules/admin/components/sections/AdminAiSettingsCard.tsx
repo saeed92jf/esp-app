@@ -397,7 +397,6 @@ export function AdminAiSettingsCard() {
                   onChange={(val) => setModelName(val || "gemini-3.5-flash-lite")}
                   showSearch
                   allowClear={false}
-                  creatable
                   placeholder={isRtl ? "انتخاب مدل..." : "Select model..."}
                   searchPlaceholder={isRtl ? "جستجوی مدل..." : "Search model..."}
                 />
