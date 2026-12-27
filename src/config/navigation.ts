@@ -351,9 +351,9 @@ export const NAVIGATION: NavGroup[] = [
       },
       {
         labelKey: "espEquipment",
-        title: "ESP Equipment",
-        titleFa: "تجهیزات",
-        href: "/esp-bank/equipment",
+        title: "ESP Machine & Tools",
+        titleFa: "ماشین‌آلات و ابزارآلات",
+        href: "/esp-bank/equipment/factory-machine",
         icon: Gauge,
         color: "cyan",
         public: false,
