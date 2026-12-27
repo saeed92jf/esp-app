@@ -7,6 +7,12 @@ import {
   FolderSimple,
   FileText,
   Cube,
+  Factory,
+  Toolbox,
+  Spiral,
+  Crosshair,
+  ArrowsLeftRight,
+  type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
@@ -35,6 +41,16 @@ import { FactoryMachinesView } from "./FactoryMachinesView";
 import { FactoryToolsView } from "./FactoryToolsView";
 import { PunchLaserLogsView } from "./PunchLaserLogsView";
 import { ToolHandoversView } from "./ToolHandoversView";
+import { WindingToolsView } from "@/modules/equipment/components/WindingToolsView";
+
+const NODE_ICON_MAP: Record<string, PhosphorIcon> = {
+  "equipment-all": SquaresFour,
+  "equipment-factory-machine": Factory,
+  "equipment-factory-tools": Toolbox,
+  "equipment-winding-tools": Spiral,
+  "equipment-punch-laser-logs": Crosshair,
+  "equipment-tool-handovers": ArrowsLeftRight,
+};
 
 interface EspBankPlaceholderPageProps {
   route: string;
@@ -131,13 +147,14 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
                     const isActive = displayNavKey === item.id;
                     const label = t(`nodes.${item.titleKey}`);
                     const NavIcon =
-                      item.titleKey === "all"
+                      NODE_ICON_MAP[item.id] ??
+                      (item.titleKey === "all"
                         ? SquaresFour
                         : item.type === "tertiary"
                           ? FileText
                           : idx % 2 === 0
                             ? Cube
-                            : FolderSimple;
+                            : FolderSimple);
 
                     const buttonElement = (
                       <Link
@@ -219,8 +236,21 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
           </>
         )}
 
-        <main className="flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 py-4 sm:py-5 max-w-7xl mx-auto animate-in fade-in duration-150">
-          <div className="mb-4">
+        <main
+          className={cn(
+            "flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 max-w-7xl mx-auto animate-in fade-in duration-150",
+            route === "/esp-bank/equipment/winding-tools"
+              ? "py-2 sm:py-2.5 flex flex-col min-h-0"
+              : "py-4 sm:py-5"
+          )}
+        >
+          <div
+            className={
+              route === "/esp-bank/equipment/winding-tools"
+                ? "mb-1.5 shrink-0"
+                : "mb-4"
+            }
+          >
             <EspBankBreadcrumbs route={route} />
           </div>
 
@@ -234,6 +264,8 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
             <PunchLaserLogsView titleOverride={title} />
           ) : route === "/esp-bank/equipment/tool-handovers" ? (
             <ToolHandoversView titleOverride={title} />
+          ) : route === "/esp-bank/equipment/winding-tools" ? (
+            <WindingToolsView titleOverride={title} />
           ) : (
             <>
               <div className="border-b border-border/60 pb-4">

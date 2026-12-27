@@ -22,7 +22,7 @@ import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
 import {
   getLifecycleSectionItemKeys,
-  PRODUCT_LIFECYCLE_SECTIONS,
+  getProductLifecycleSections,
 } from '../data/lifecycle-schema';
 import { EspPdfPreviewDialog } from './EspPdfPreviewDialog';
 import { IndustryBadgeList } from './IndustryBadgeList';
@@ -68,6 +68,10 @@ export function EspProductDetailView({
   const [lifecycleData, setLifecycleData] = useState<ProductLifecycleData>(
     initialLifecycleData ?? { entries: {} },
   );
+  const lifecycleSections = useMemo(
+    () => getProductLifecycleSections(product),
+    [product],
+  );
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const relatedScrollRef = useRef<HTMLDivElement>(null);
@@ -93,7 +97,19 @@ export function EspProductDetailView({
         el.scrollBy({ left: step, behavior: 'smooth' });
       }
     } else {
-      el.scrollBy({ left: isFa ? step : -step, behavior: 'smooth' });
+      if (isFa) {
+        if (Math.abs(el.scrollLeft) <= 8) {
+          el.scrollTo({ left: -maxScroll, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      } else {
+        if (el.scrollLeft <= 8) {
+          el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+          return;
+        }
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      }
     }
   };
 
@@ -426,7 +442,7 @@ export function EspProductDetailView({
           <TabsTrigger value="overview">
             {t('lifecycle.tabs.overview')}
           </TabsTrigger>
-          {PRODUCT_LIFECYCLE_SECTIONS.map((section) => {
+          {lifecycleSections.map((section) => {
             const keys = getLifecycleSectionItemKeys(section);
 
             return (
@@ -530,9 +546,14 @@ export function EspProductDetailView({
           {relatedProducts.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-start text-lg font-bold text-foreground">
-                  {t('detail.relatedTitle')}
-                </h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-start text-lg font-bold text-foreground">
+                    {t('detail.relatedTitle')}
+                  </h2>
+                  <Badge variant="secondary" className="rounded-sm font-mono text-[11px] tabular-nums">
+                    {relatedProducts.length}
+                  </Badge>
+                </div>
                 <div className="flex items-center gap-1.5">
                   <Button
                     type="button"
@@ -634,7 +655,7 @@ export function EspProductDetailView({
           )}
         </TabsContent>
 
-        {PRODUCT_LIFECYCLE_SECTIONS.map((section) => (
+        {lifecycleSections.map((section) => (
           <TabsContent key={section.id} value={section.id}>
             <ProductLifecycleSectionPanel
               productSlug={product.slug}

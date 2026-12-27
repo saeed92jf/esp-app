@@ -3794,6 +3794,7 @@
       "hardware": "Hardware",
       "factoryMachine": "Factory Machine",
       "factoryTools": "Factory Tools",
+      "windingTools": "Winding Tools",
       "punchLaserLogs": "Punch & Laser Logs",
       "toolHandovers": "Tool Handovers",
       "rawMaterialForm": "Raw Material Form",

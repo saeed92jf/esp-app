@@ -35,9 +35,9 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        line: "gap-2 sm:gap-4 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
+        line: "gap-1.5 sm:gap-2 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
         default:
-          "gap-2 sm:gap-4 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
+          "gap-1.5 sm:gap-2 rounded-none bg-transparent px-0 pb-0 group-data-horizontal/tabs:border-b group-data-horizontal/tabs:border-border/60 group-data-vertical/tabs:gap-1 group-data-vertical/tabs:border-e group-data-vertical/tabs:border-border/60",
         pill: "w-fit gap-1 rounded-xl bg-muted/70 p-1 group-data-horizontal/tabs:h-9.5",
       },
     },
@@ -150,10 +150,10 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap text-[13px] sm:text-sm font-medium text-muted-foreground transition-colors cursor-pointer select-none outline-none focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        // Line / Default minimal style
-        "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:rounded-t-lg group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:px-3 sm:group-data-[variant=line]/tabs-list:px-3.5 group-data-[variant=line]/tabs-list:pt-2 group-data-[variant=line]/tabs-list:pb-2.5 group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:hover:bg-foreground/[0.03] group-data-[variant=line]/tabs-list:hover:text-foreground",
-        "group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:text-primary group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-active:bg-transparent group-data-[variant=line]/tabs-list:data-active:text-primary group-data-[variant=line]/tabs-list:data-active:font-semibold",
-        "dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:text-primary",
+        // Line / Default elevated tab style (subtle resting tint, distinct hover & active)
+        "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:rounded-t-lg group-data-[variant=line]/tabs-list:border-0 group-data-[variant=line]/tabs-list:bg-muted/45 dark:group-data-[variant=line]/tabs-list:bg-white/[0.04] group-data-[variant=line]/tabs-list:px-3 sm:group-data-[variant=line]/tabs-list:px-3.5 group-data-[variant=line]/tabs-list:pt-2 group-data-[variant=line]/tabs-list:pb-2.5 group-data-[variant=line]/tabs-list:shadow-none group-data-[variant=line]/tabs-list:hover:bg-muted/85 dark:group-data-[variant=line]/tabs-list:hover:bg-white/[0.08] group-data-[variant=line]/tabs-list:hover:text-foreground",
+        "group-data-[variant=line]/tabs-list:data-[state=active]:bg-primary/[0.09] group-data-[variant=line]/tabs-list:data-[state=active]:text-primary group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-active:bg-primary/[0.09] group-data-[variant=line]/tabs-list:data-active:text-primary group-data-[variant=line]/tabs-list:data-active:font-semibold",
+        "dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-primary/[0.15] dark:group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-active:bg-primary/[0.15] dark:group-data-[variant=line]/tabs-list:data-active:text-primary",
         // Optional pill variant
         "group-data-[variant=pill]/tabs-list:h-full group-data-[variant=pill]/tabs-list:rounded-lg group-data-[variant=pill]/tabs-list:px-3 group-data-[variant=pill]/tabs-list:py-1 group-data-[variant=pill]/tabs-list:hover:text-foreground group-data-[variant=pill]/tabs-list:data-active:bg-background group-data-[variant=pill]/tabs-list:data-active:text-foreground group-data-[variant=pill]/tabs-list:data-active:shadow-xs",
         // Vertical indicator fallback

@@ -81,9 +81,66 @@ export function getLiveEspRelatedProducts(
   products?: ESPProduct[],
 ): ESPProduct[] {
   const list = products ?? loadEspProducts();
-  return product.relatedProductIds
+  const seen = new Set<string>([product.id]);
+  const result: ESPProduct[] = [];
+
+  const pushUnique = (items: ESPProduct[]) => {
+    for (const item of items) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        result.push(item);
+      }
+    }
+  };
+
+  // Tier 0: Explicitly curated related product IDs (highest priority)
+  const curated = (product.relatedProductIds || [])
     .map((id) => list.find((p) => p.id === id))
     .filter((p): p is ESPProduct => Boolean(p));
+  pushUnique(curated);
+
+  // Tier 1: Same leaf Sub Type
+  if (product.gallerySubTypeId) {
+    pushUnique(
+      list
+        .filter((p) => p.gallerySubTypeId === product.gallerySubTypeId)
+        .sort((a, b) => a.name.en.localeCompare(b.name.en)),
+    );
+  }
+
+  // Tier 2: Same Type
+  if (product.galleryTypeId) {
+    pushUnique(
+      list
+        .filter((p) => p.galleryTypeId === product.galleryTypeId)
+        .sort((a, b) => a.name.en.localeCompare(b.name.en)),
+    );
+  }
+
+  // Tier 3: Same Category
+  if (product.galleryCategoryId) {
+    pushUnique(
+      list
+        .filter((p) => p.galleryCategoryId === product.galleryCategoryId)
+        .sort((a, b) => a.name.en.localeCompare(b.name.en)),
+    );
+  }
+
+  // Tier 4: Same Field / primary category
+  if (product.galleryFieldId || product.categoryId) {
+    pushUnique(
+      list
+        .filter(
+          (p) =>
+            (product.galleryFieldId && p.galleryFieldId === product.galleryFieldId) ||
+            (product.categoryId && p.categoryId === product.categoryId),
+        )
+        .sort((a, b) => a.name.en.localeCompare(b.name.en)),
+    );
+  }
+
+  // No artificial limit — return all accurately classified related products
+  return result;
 }
 
 export function getLiveEspDocumentsForProduct(

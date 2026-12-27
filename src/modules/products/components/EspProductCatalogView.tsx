@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { subscribeSyncEvent } from '@/lib/realtime-sync';
 import { useLocale, useTranslations } from 'next-intl';
 import { Images } from '@phosphor-icons/react';
@@ -47,6 +47,10 @@ export function EspProductCatalogView({
   const isFa = locale === 'fa';
   const t = useTranslations('Products');
 
+  const storageKey = `esp-products-catalog-state:${initialCategory}`;
+  const restoredScrollRef = useRef<number | null>(null);
+  const didHydrateRef = useRef(false);
+
   // 4-level cascading filters matching the exact Product Gallery hierarchy
   const [search, setSearch] = useState('');
   const [selectedField, setSelectedField] = useState<string>(
@@ -56,6 +60,104 @@ export function EspProductCatalogView({
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSubType, setSelectedSubType] = useState<string>('all');
   const [mediaMap, setMediaMap] = useState(initialMediaMap);
+
+  // Restore saved Combobox filters & scroll position when navigating back from a product
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as {
+          search?: string;
+          selectedField?: string;
+          selectedCategory?: string;
+          selectedType?: string;
+          selectedSubType?: string;
+          scrollY?: number;
+        };
+        if (typeof saved.search === 'string') setSearch(saved.search);
+        if (typeof saved.selectedField === 'string') setSelectedField(saved.selectedField);
+        if (typeof saved.selectedCategory === 'string') setSelectedCategory(saved.selectedCategory);
+        if (typeof saved.selectedType === 'string') setSelectedType(saved.selectedType);
+        if (typeof saved.selectedSubType === 'string') setSelectedSubType(saved.selectedSubType);
+        if (typeof saved.scrollY === 'number' && saved.scrollY > 0) {
+          restoredScrollRef.current = saved.scrollY;
+        }
+      }
+    } catch {}
+    didHydrateRef.current = true;
+  }, [storageKey]);
+
+  // Persist active filters continuously
+  useEffect(() => {
+    if (!didHydrateRef.current) return;
+    try {
+      const prevRaw = sessionStorage.getItem(storageKey);
+      const prev = prevRaw ? JSON.parse(prevRaw) : {};
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          ...prev,
+          search,
+          selectedField,
+          selectedCategory,
+          selectedType,
+          selectedSubType,
+        }),
+      );
+    } catch {}
+  }, [storageKey, search, selectedField, selectedCategory, selectedType, selectedSubType]);
+
+  // Restore scroll position after hydrated filters render the cards
+  useEffect(() => {
+    const targetY = restoredScrollRef.current;
+    if (targetY == null || targetY <= 0) return;
+    restoredScrollRef.current = null;
+    const raf1 = requestAnimationFrame(() => {
+      const raf2 = requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+      });
+      return () => cancelAnimationFrame(raf2);
+    });
+    return () => cancelAnimationFrame(raf1);
+  }, [selectedField, selectedCategory, selectedType, selectedSubType, search]);
+
+  // Persist scroll position continuously (rAF-throttled)
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        try {
+          const prevRaw = sessionStorage.getItem(storageKey);
+          const prev = prevRaw ? JSON.parse(prevRaw) : {};
+          sessionStorage.setItem(
+            storageKey,
+            JSON.stringify({ ...prev, scrollY: window.scrollY }),
+          );
+        } catch {}
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [storageKey]);
+
+  const saveScrollNow = () => {
+    try {
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          search,
+          selectedField,
+          selectedCategory,
+          selectedType,
+          selectedSubType,
+          scrollY: window.scrollY,
+        }),
+      );
+    } catch {}
+  };
 
   useEffect(() => {
     return subscribeSyncEvent(['product-media', 'catalog'], () => {
@@ -190,121 +292,123 @@ export function EspProductCatalogView({
       dir={isFa ? 'rtl' : 'ltr'}
       className={`mx-auto w-full max-w-[1440px] space-y-4 px-4 py-4 sm:px-6 lg:px-8 animate-in fade-in duration-150 ${isFa ? 'text-right' : 'text-left'}`}
     >
-      {/* Compact Header with Inline Search */}
-      <header className="flex flex-wrap items-center gap-3 border-b border-border/70 pb-3">
-        <div className="flex shrink-0 items-center gap-2">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {isFa ? 'محصولات' : 'ESP Product'}
-          </h1>
-          <Badge variant="outline" className="rounded-sm font-mono text-[11px] tabular-nums">
-            {products.length}
-          </Badge>
-        </div>
-        <div className="relative min-w-[200px] flex-1 max-w-md">
-          <Icon
-            name="Search"
-            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id="esp-prod-search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
-            className="h-9 ps-9 text-sm"
-          />
-        </div>
-        <Button asChild variant="outline" size="sm" className="ms-auto h-9 rounded-lg text-xs">
-          <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-1.5">
-            <Images className="h-3.5 w-3.5 text-primary" />
-            <span>{t('actions.productGallery')}</span>
-          </Link>
-        </Button>
-      </header>
-
-      {/* 4 Cascading Gallery Combobox Filters */}
-      <section className="space-y-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground">
-              {isFa ? 'حوزه' : 'Field'}
-            </Label>
-            <Combobox
-              options={fieldOptions}
-              value={selectedField}
-              onChange={(v) => {
-                setSelectedField(v || 'all');
-                setSelectedCategory('all');
-                setSelectedType('all');
-                setSelectedSubType('all');
-              }}
-              placeholder={isFa ? 'همه حوزه‌ها' : 'All Fields'}
+      {/* Sticky Compact Header + 4 Cascading Combobox Filters */}
+      <div className="sticky top-[var(--header-height)] z-20 -mx-4 space-y-3 border-b border-border/60 bg-panel/95 px-4 pb-3 pt-2 backdrop-blur-md dark:bg-background/95 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <header className="flex flex-wrap items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              {isFa ? 'محصولات' : 'ESP Product'}
+            </h1>
+            <Badge variant="outline" className="rounded-sm font-mono text-[11px] tabular-nums">
+              {products.length}
+            </Badge>
+          </div>
+          <div className="relative min-w-[200px] flex-1 max-w-md">
+            <Icon
+              name="Search"
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="esp-prod-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={isFa ? 'نام محصول، کد یا کلمه کلیدی...' : 'Keywords or tag number...'}
+              className="h-9 ps-9 text-sm"
             />
           </div>
+          <Button asChild variant="outline" size="sm" className="ms-auto h-9 rounded-lg text-xs">
+            <Link href="/projects/gallery?scope=product" className="inline-flex items-center gap-1.5">
+              <Images className="h-3.5 w-3.5 text-primary" />
+              <span>{t('actions.productGallery')}</span>
+            </Link>
+          </Button>
+        </header>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground">
-              {isFa ? 'دسته‌بندی' : 'Category'}
-            </Label>
-            <Combobox
-              options={categoryOptions}
-              value={selectedCategory}
-              onChange={(v) => {
-                setSelectedCategory(v || 'all');
-                setSelectedType('all');
-                setSelectedSubType('all');
-              }}
-              placeholder={isFa ? 'همه دسته‌ها' : 'All Categories'}
-            />
+        {/* 4 Cascading Gallery Combobox Filters */}
+        <section className="space-y-2.5 rounded-xl border border-border/70 bg-card p-3 shadow-2xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-foreground">
+                {isFa ? 'حوزه' : 'Field'}
+              </Label>
+              <Combobox
+                options={fieldOptions}
+                value={selectedField}
+                onChange={(v) => {
+                  setSelectedField(v || 'all');
+                  setSelectedCategory('all');
+                  setSelectedType('all');
+                  setSelectedSubType('all');
+                }}
+                placeholder={isFa ? 'همه حوزه‌ها' : 'All Fields'}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-foreground">
+                {isFa ? 'دسته‌بندی' : 'Category'}
+              </Label>
+              <Combobox
+                options={categoryOptions}
+                value={selectedCategory}
+                onChange={(v) => {
+                  setSelectedCategory(v || 'all');
+                  setSelectedType('all');
+                  setSelectedSubType('all');
+                }}
+                placeholder={isFa ? 'همه دسته‌ها' : 'All Categories'}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-foreground">
+                {isFa ? 'نوع' : 'Type'}
+              </Label>
+              <Combobox
+                options={typeOptions}
+                value={selectedType}
+                onChange={(v) => {
+                  setSelectedType(v || 'all');
+                  setSelectedSubType('all');
+                }}
+                placeholder={isFa ? 'همه انواع' : 'All Types'}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-foreground">
+                {isFa ? 'زیرنوع' : 'Sub Type'}
+              </Label>
+              <Combobox
+                options={subTypeOptions}
+                value={selectedSubType}
+                onChange={(v) => setSelectedSubType(v || 'all')}
+                placeholder={isFa ? 'همه زیرانواع' : 'All Sub Types'}
+              />
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground">
-              {isFa ? 'نوع' : 'Type'}
-            </Label>
-            <Combobox
-              options={typeOptions}
-              value={selectedType}
-              onChange={(v) => {
-                setSelectedType(v || 'all');
-                setSelectedSubType('all');
-              }}
-              placeholder={isFa ? 'همه انواع' : 'All Types'}
-            />
+          <div className="flex items-center justify-between pt-0.5 text-xs text-muted-foreground">
+            <span>{t('filters.showing', { filtered: filtered.length, total: products.length })}</span>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6.5 text-xs text-primary"
+                onClick={() => {
+                  setSearch('');
+                  setSelectedField('all');
+                  setSelectedCategory('all');
+                  setSelectedType('all');
+                  setSelectedSubType('all');
+                }}
+              >
+                {t('actions.clearFilters')}
+              </Button>
+            )}
           </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-foreground">
-              {isFa ? 'زیرنوع' : 'Sub Type'}
-            </Label>
-            <Combobox
-              options={subTypeOptions}
-              value={selectedSubType}
-              onChange={(v) => setSelectedSubType(v || 'all')}
-              placeholder={isFa ? 'همه زیرانواع' : 'All Sub Types'}
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
-          <span>{t('filters.showing', { filtered: filtered.length, total: products.length })}</span>
-          {hasFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 text-xs text-primary"
-              onClick={() => {
-                setSearch('');
-                setSelectedField('all');
-                setSelectedCategory('all');
-                setSelectedType('all');
-                setSelectedSubType('all');
-              }}
-            >
-              {t('actions.clearFilters')}
-            </Button>
-          )}
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Product Grid */}
       {filtered.length === 0 ? (
@@ -340,6 +444,7 @@ export function EspProductCatalogView({
               <Link
                 key={product.id}
                 href={`${BASE_ROUTE}/${product.categoryId}/${product.slug}`}
+                onClick={saveScrollNow}
                 className="group block h-full"
               >
                 <Card className="flex h-full flex-col overflow-hidden rounded-lg border-border/70 bg-card transition-all duration-150 hover:border-primary/50 hover:shadow-md">
