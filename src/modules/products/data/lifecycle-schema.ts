@@ -40,53 +40,6 @@ export const PRODUCT_LIFECYCLE_SECTIONS: LifecycleSection[] = [
       'دستورالعمل‌ها، نقشه‌ها و محاسبات مهندسی مرتبط با این محصول.',
     groups: [
       {
-        id: 'procedures',
-        labelEn: 'Procedures',
-        labelFa: 'دستورالعمل‌ها',
-        items: [
-          {
-            key: 'design.procedures.fabrication',
-            labelEn: 'Fabrication',
-            labelFa: 'ساخت',
-          },
-          {
-            key: 'design.procedures.wps-pqr',
-            labelEn: 'WPS / PQR',
-            labelFa: 'WPS / PQR',
-          },
-          {
-            key: 'design.procedures.ndt-test',
-            labelEn: 'NDT Test',
-            labelFa: 'تست غیرمخرب (NDT)',
-          },
-          {
-            key: 'design.procedures.sand-blast-painting',
-            labelEn: 'Sand Blast & Painting',
-            labelFa: 'سندبلاست و رنگ‌آمیزی',
-          },
-          {
-            key: 'design.procedures.acid-cleaning',
-            labelEn: 'Acid Cleaning',
-            labelFa: 'اسیدشویی',
-          },
-          {
-            key: 'design.procedures.rubber-lining',
-            labelEn: 'Rubber Lining',
-            labelFa: 'رابر لاینینگ',
-          },
-          {
-            key: 'design.procedures.marking-packing',
-            labelEn: 'Marking / Packing',
-            labelFa: 'علامت‌گذاری و بسته‌بندی',
-          },
-          {
-            key: 'design.procedures.installation',
-            labelEn: 'Installation',
-            labelFa: 'نصب',
-          },
-        ],
-      },
-      {
         id: 'drawings',
         labelEn: 'Drawings',
         labelFa: 'نقشه‌ها',
@@ -312,6 +265,85 @@ export const PRODUCT_LIFECYCLE_SECTIONS: LifecycleSection[] = [
     groups: [],
   },
 ];
+
+export function getProductProcedureItems(product: {
+  slug?: string;
+  name?: { en?: string; fa?: string };
+  espCoding?: { internalProduct?: string | null } | null;
+}): LifecycleLeafItem[] {
+  const hay = [
+    product.slug ?? '',
+    product.name?.en ?? '',
+    product.espCoding?.internalProduct ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  const items: LifecycleLeafItem[] = [];
+
+  if (
+    hay.includes('bubble cap') ||
+    hay.includes('bubble-cap') ||
+    hay.includes('draw off') ||
+    hay.includes('draw-off') ||
+    hay.includes('drawoff')
+  ) {
+    items.push({
+      key: 'design.procedures.leak-test',
+      labelEn: 'Leak Test',
+      labelFa: 'تست نشتی (Leak Test)',
+    });
+  }
+
+  if (hay.includes('distributor')) {
+    items.push({
+      key: 'design.procedures.performance-test',
+      labelEn: 'Performance Test',
+      labelFa: 'تست عملکرد (Performance Test)',
+    });
+  }
+
+  return items;
+}
+
+export function getProductLifecycleSections(product: {
+  slug?: string;
+  name?: { en?: string; fa?: string };
+  espCoding?: { internalProduct?: string | null } | null;
+}): LifecycleSection[] {
+  const procedureItems = getProductProcedureItems(product);
+
+  return PRODUCT_LIFECYCLE_SECTIONS.map((section) => {
+    if (section.id !== 'design') {
+      return section;
+    }
+
+    const baseGroups = section.groups.filter((g) => g.id !== 'procedures');
+    if (procedureItems.length === 0) {
+      return {
+        ...section,
+        descriptionEn:
+          'Drawings and engineering calculations associated with this product.',
+        descriptionFa:
+          'نقشه‌ها و محاسبات مهندسی مرتبط با این محصول.',
+        groups: baseGroups,
+      };
+    }
+
+    return {
+      ...section,
+      groups: [
+        {
+          id: 'procedures',
+          labelEn: 'Procedures',
+          labelFa: 'دستورالعمل‌ها',
+          items: procedureItems,
+        },
+        ...baseGroups,
+      ],
+    };
+  });
+}
 
 export function getLifecycleSectionItemKeys(section: LifecycleSection): string[] {
   if (section.groups.length === 0) {

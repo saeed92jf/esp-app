@@ -22,11 +22,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { DynamicPdfjsViewer } from "@/lib/pdf/DynamicPdfjsViewer";
+import { downloadPdfBlob, printPdfBlob } from "@/lib/pdf/PdfjsViewer";
 import { getStatusBadgeClass, useFormsContext } from "../context/FormsContext";
 import { FormsService } from "../services/forms.service";
 import type {
@@ -36,6 +40,7 @@ import type {
   SubmissionAttachmentItem,
   SubmissionDetail,
 } from "../types/forms.types";
+import { buildFormPdfBlob, type PdfViewMode } from "../utils/pdf-generator-engine";
 import { evaluateFormState } from "../utils/rule-evaluator";
 import { PrintableFormDocument } from "./PrintableFormDocument";
 import { SignatureFieldControl } from "./SignaturePadModal";
@@ -248,6 +253,14 @@ export function DynamicFormFiller({
   const [paperSize, setPaperSize] = useState<"A4" | "A5" | "Letter">("A4");
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
   const [docLocale, setDocLocale] = useState<"fa" | "en">(isFa ? "fa" : "en");
+  const [pdfViewMode, setPdfViewMode] = useState<PdfViewMode>("tabular");
+  const [showLivePreview, setShowLivePreview] = useState(true);
+  const [mobileWorkspaceTab, setMobileWorkspaceTab] = useState<"form" | "preview">("form");
+  const [livePdfBlob, setLivePdfBlob] = useState<Blob | null>(null);
+  const [livePdfMs, setLivePdfMs] = useState<number | null>(null);
+  const [livePdfLoading, setLivePdfLoading] = useState(false);
+  const [livePdfError, setLivePdfError] = useState<string | null>(null);
+  const livePreviewReqRef = useRef(0);
   const printRef = useRef<HTMLDivElement>(null);
 
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -264,12 +277,18 @@ export function DynamicFormFiller({
           if (!active) return;
           setSubmission(sub);
           setForm(f);
+          if ((f.code || "").toUpperCase() === "ESP-ADM-LTR") {
+            setPdfViewMode("letter");
+          }
           setRawValues({ ...(sub.data || {}) });
         } else if (formId) {
           const f = await FormsService.getFormDetail(formId);
           if (!active) return;
           setSubmission(null);
           setForm(f);
+          if ((f.code || "").toUpperCase() === "ESP-ADM-LTR") {
+            setPdfViewMode("letter");
+          }
           const version = f.published_version || f.active_version;
           const defaults: Record<string, unknown> = {};
           for (const field of version?.fields || []) {
@@ -562,6 +581,64 @@ export function DynamicFormFiller({
     contentRef: printRef,
     documentTitle: `${form?.code || "ESP-FORM"}-${submission?.submission_number || "DRAFT"}`,
   });
+
+  // Live debounced PDF preview (350ms, latest-request-wins)
+  const regenerateLivePreview = useCallback(async () => {
+    if (!form) return;
+    const reqId = ++livePreviewReqRef.current;
+    setLivePdfLoading(true);
+    setLivePdfError(null);
+    try {
+      const built = await buildFormPdfBlob({
+        brandName: "ESP CORE",
+        form,
+        submission,
+        values: evaluated.data,
+        visibility: evaluated.visibility,
+        docLocale,
+        paperSize,
+        orientation,
+        viewMode: pdfViewMode,
+        employees: bootstrap?.employees || [],
+        departments: bootstrap?.departments || [],
+      });
+      if (reqId !== livePreviewReqRef.current) return; // Discard stale result
+      setLivePdfBlob(built.blob);
+      setLivePdfMs(built.durationMs);
+    } catch (err) {
+      if (reqId !== livePreviewReqRef.current) return;
+      setLivePdfError(err instanceof Error ? err.message : "Failed to generate PDF preview");
+    } finally {
+      if (reqId === livePreviewReqRef.current) {
+        setLivePdfLoading(false);
+      }
+    }
+  }, [
+    form,
+    submission,
+    evaluated.data,
+    evaluated.visibility,
+    docLocale,
+    paperSize,
+    orientation,
+    pdfViewMode,
+    bootstrap?.employees,
+    bootstrap?.departments,
+  ]);
+
+  useEffect(() => {
+    if (!form || (!showLivePreview && !previewOpen)) return;
+    const timer = window.setTimeout(() => {
+      void regenerateLivePreview();
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [form, showLivePreview, previewOpen, regenerateLivePreview]);
+
+  useEffect(() => {
+    return () => {
+      livePreviewReqRef.current += 1;
+    };
+  }, []);
 
   const handleGeneratePdf = useCallback(async () => {
     if (!form) return;
@@ -1214,144 +1291,10 @@ export function DynamicFormFiller({
     }
   };
 
-  return (
+  const livePreviewFilename = `${form.code}-${submission?.submission_number || "DRAFT"}.pdf`;
+
+  const formSectionsContent = (
     <div className="space-y-5">
-      {/* Top Action Toolbar */}
-      <Card>
-        <CardHeader className="pb-3 border-b border-border/60">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                {onBack && (
-                  <Button type="button" variant="ghost" size="sm" onClick={onBack}>
-                    {isFa ? <ArrowRight className="size-4" /> : <ArrowLeft className="size-4" />}
-                    {t("filler.backToLibrary")}
-                  </Button>
-                )}
-                <Badge variant="outline" className="font-mono">
-                  {form.code}
-                </Badge>
-                <Badge variant="secondary">
-                  {t("library.version", { rev: version.revision_label })}
-                </Badge>
-                {submission?.submission_number && (
-                  <Badge variant="outline" className="font-mono font-semibold">
-                    {submission.submission_number}
-                  </Badge>
-                )}
-                {submission && (
-                  <Badge variant="outline" className={getStatusBadgeClass(submission.status)}>
-                    {t(`statuses.${submission.status}` as Parameters<typeof t>[0])}
-                  </Badge>
-                )}
-              </div>
-              <CardTitle className="text-lg">
-                {localized(form.title_en, form.title_fa)}
-              </CardTitle>
-              {(form.description_en || form.description_fa) && (
-                <CardDescription>
-                  {localized(form.description_en, form.description_fa)}
-                </CardDescription>
-              )}
-              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground pt-1">
-                <span>
-                  {localized(form.department_name_en, form.department_name_fa) || "ESP CORE"}
-                </span>
-                {form.expected_minutes && (
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="size-3.5" />
-                    {t("library.minutesEst", { minutes: form.expected_minutes })}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck className="size-3.5" />
-                  {form.requires_approval ? t("library.approvalRequired") : t("library.noApproval")}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Button type="button" variant="outline" size="sm" onClick={() => setPreviewOpen(true)}>
-                <Printer className="size-4" />
-                {t("filler.previewPrint")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={generatingPdf}
-                onClick={() => void handleGeneratePdf()}
-              >
-                {generatingPdf ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}
-                {t("filler.generatePdf")}
-              </Button>
-              {!isReadOnlyMode && form.allow_drafts && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  disabled={saving || submitting}
-                  onClick={() => void persistSubmission(false)}
-                >
-                  {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-                  {saving ? t("filler.saving") : t("filler.saveDraft")}
-                </Button>
-              )}
-              {!isReadOnlyMode && form.is_fillable && (
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={saving || submitting}
-                  onClick={() => void persistSubmission(true)}
-                >
-                  {submitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-                  {submitting ? t("filler.submitting") : t("filler.submitForm")}
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-
-        {/* Reference ISO Files Strip */}
-        {form.source_files?.length > 0 && (
-          <CardContent className="pt-3 pb-3 bg-muted/25">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                <FileText className="size-3.5" />
-                {t("filler.sourceDocs")}:
-              </span>
-              {form.source_files.map((sf) => {
-                const baseUrl = `/api/forms/${encodeURIComponent(form.id)}/sources/${encodeURIComponent(sf.filename)}`;
-                return (
-                  <div key={sf.filename} className="inline-flex items-center gap-1">
-                    {sf.ext === ".pdf" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        onClick={() => void FormsService.openAuthorizedInline(`${baseUrl}?inline=true`)}
-                      >
-                        <ExternalLink className="size-3" />
-                        {sf.filename}
-                      </Button>
-                    )}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={() => void FormsService.downloadAuthorizedFile(baseUrl, sf.filename)}
-                    >
-                      <Download className="size-3" />
-                      {sf.ext !== ".pdf" ? sf.filename : "PDF"}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        )}
-      </Card>
-
       {/* Form Sections */}
       {sections.map((section) => {
         const items = allFields.filter((f) => f.section_key === section.section_key);
@@ -1394,6 +1337,293 @@ export function DynamicFormFiller({
           </CardContent>
         </Card>
       )}
+    </div>
+  );
+
+  const livePdfPreviewPanel = (
+    <div className="flex flex-col gap-2 h-full min-h-[540px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+          <FileText className="size-4 text-primary" />
+          <span>{isFa ? "پیش‌نمایش زنده PDF" : "Live PDF Preview"}</span>
+          <Badge variant="outline" className="font-sans text-xs font-medium">
+            {paperSize} • {orientation === "portrait" ? (isFa ? "عمودی" : "Portrait") : isFa ? "افقی" : "Landscape"}
+          </Badge>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex h-9 items-center rounded-lg border border-input bg-white dark:bg-black p-0.5 gap-0.5">
+            <Button
+              type="button"
+              variant={pdfViewMode === "tabular" ? "default" : "ghost"}
+              size="sm"
+              className="h-full px-3 text-xs font-medium rounded-md"
+              onClick={() => setPdfViewMode("tabular")}
+            >
+              {isFa ? "جدولی" : "Tabular"}
+            </Button>
+            <Button
+              type="button"
+              variant={pdfViewMode === "letter" ? "default" : "ghost"}
+              size="sm"
+              className="h-full px-3 text-xs font-medium rounded-md"
+              onClick={() => setPdfViewMode("letter")}
+            >
+              {isFa ? "متنی" : "Letter"}
+            </Button>
+          </div>
+          <div className="w-28">
+            <Combobox
+              fullWidth
+              value={docLocale}
+              options={[
+                { value: "fa", label: "فارسی (RTL)" },
+                { value: "en", label: "English (LTR)" },
+              ]}
+              onChange={(v) => setDocLocale((v as "fa" | "en") || (isFa ? "fa" : "en"))}
+            />
+          </div>
+          <div className="w-24">
+            <Combobox
+              fullWidth
+              value={paperSize}
+              options={[
+                { value: "A4", label: "A4" },
+                { value: "A5", label: "A5" },
+                { value: "Letter", label: "Letter" },
+              ]}
+              onChange={(v) => setPaperSize((v as "A4" | "A5" | "Letter") || "A4")}
+            />
+          </div>
+          <div className="w-28">
+            <Combobox
+              fullWidth
+              value={orientation}
+              options={[
+                { value: "portrait", label: isFa ? "عمودی" : "Portrait" },
+                { value: "landscape", label: isFa ? "افقی" : "Landscape" },
+              ]}
+              onChange={(v) => setOrientation((v as "portrait" | "landscape") || "portrait")}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 min-h-0">
+        <DynamicPdfjsViewer
+          file={livePdfBlob}
+          filename={livePreviewFilename}
+          isGenerating={livePdfLoading}
+          generationError={livePdfError}
+          generationMs={livePdfMs}
+          isFa={isFa}
+          onRetry={() => void regenerateLivePreview()}
+          onDownload={() => {
+            if (livePdfBlob) downloadPdfBlob(livePdfBlob, livePreviewFilename);
+          }}
+          onPrint={() => {
+            if (livePdfBlob) printPdfBlob(livePdfBlob);
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-2.5">
+      {/* Compact Form Title Header */}
+      <Card>
+        <CardHeader className="px-3 py-1.5 border-b border-border/60 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+              {onBack && (
+                <Button type="button" variant="ghost" size="xs" className="h-6 px-1.5" onClick={onBack}>
+                  {isFa ? <ArrowRight className="size-3.5" /> : <ArrowLeft className="size-3.5" />}
+                  {t("filler.backToLibrary")}
+                </Button>
+              )}
+              <CardTitle className="text-sm font-bold truncate">
+                {localized(form.title_en, form.title_fa)}
+              </CardTitle>
+              <Badge variant="outline" className="font-mono text-[10px] py-0 h-5">
+                {form.code}
+              </Badge>
+              <Badge variant="secondary" className="text-[10px] py-0 h-5">
+                {t("library.version", { rev: version.revision_label })}
+              </Badge>
+              {submission?.submission_number && (
+                <Badge variant="outline" className="font-mono font-semibold text-[10px] py-0 h-5">
+                  {submission.submission_number}
+                </Badge>
+              )}
+              {submission && (
+                <Badge variant="outline" className={`text-[10px] py-0 h-5 ${getStatusBadgeClass(submission.status)}`}>
+                  {t(`statuses.${submission.status}` as Parameters<typeof t>[0])}
+                </Badge>
+              )}
+            </div>
+            <div className="hidden lg:inline-flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
+              <span>{localized(form.department_name_en, form.department_name_fa) || "ESP CORE"}</span>
+              {form.expected_minutes && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="size-3" />
+                  {t("library.minutesEst", { minutes: form.expected_minutes })}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="size-3" />
+                {form.requires_approval ? t("library.approvalRequired") : t("library.noApproval")}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
+            <Button
+              type="button"
+              variant={showLivePreview ? "secondary" : "outline"}
+              size="xs"
+              className="hidden lg:inline-flex h-6.5"
+              onClick={() => setShowLivePreview((v) => !v)}
+            >
+              <FileText className="size-3.5" />
+              {isFa
+                ? showLivePreview
+                  ? "مخفی‌سازی پیش‌نمایش"
+                  : "پیش‌نمایش زنده"
+                : showLivePreview
+                ? "Hide Preview"
+                : "Live Preview"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="h-6.5"
+              onClick={() => setPreviewOpen(true)}
+            >
+              <Printer className="size-3.5" />
+              {t("filler.previewPrint")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              className="h-6.5"
+              disabled={generatingPdf}
+              onClick={() => void handleGeneratePdf()}
+            >
+              {generatingPdf ? <Loader2 className="size-3.5 animate-spin" /> : <FileDown className="size-3.5" />}
+              {t("filler.generatePdf")}
+            </Button>
+            {!isReadOnlyMode && form.allow_drafts && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                className="h-6.5"
+                disabled={saving || submitting}
+                onClick={() => void persistSubmission(false)}
+              >
+                {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
+                {saving ? t("filler.saving") : t("filler.saveDraft")}
+              </Button>
+            )}
+            {!isReadOnlyMode && form.is_fillable && (
+              <Button
+                type="button"
+                size="xs"
+                className="h-6.5"
+                disabled={saving || submitting}
+                onClick={() => void persistSubmission(true)}
+              >
+                {submitting ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
+                {submitting ? t("filler.submitting") : t("filler.submitForm")}
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+
+        {/* Reference ISO Files Strip */}
+        {form.source_files?.length > 0 && (
+          <CardContent className="px-3 py-1 bg-muted/25">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <FileText className="size-3.5" />
+                {t("filler.sourceDocs")}:
+              </span>
+              {form.source_files.map((sf) => {
+                const baseUrl = `/api/forms/${encodeURIComponent(form.id)}/sources/${encodeURIComponent(sf.filename)}`;
+                return (
+                  <div key={sf.filename} className="inline-flex items-center gap-1">
+                    {sf.ext === ".pdf" && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={() => void FormsService.openAuthorizedInline(`${baseUrl}?inline=true`)}
+                      >
+                        <ExternalLink className="size-3" />
+                        {sf.filename}
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => void FormsService.downloadAuthorizedFile(baseUrl, sf.filename)}
+                    >
+                      <Download className="size-3" />
+                      {sf.ext !== ".pdf" ? sf.filename : "PDF"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      {/* Split-Screen Workspace (Desktop) & Tabs (Mobile/Tablet) */}
+      <div className="lg:hidden">
+        <Tabs
+          value={mobileWorkspaceTab}
+          onValueChange={(v) => setMobileWorkspaceTab((v as "form" | "preview") || "form")}
+          className="space-y-4"
+        >
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="form">{isFa ? "فرم اطلاعات" : "Input Form"}</TabsTrigger>
+            <TabsTrigger value="preview">{isFa ? "پیش‌نمایش PDF" : "PDF Preview"}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="form" className="mt-0 animate-in fade-in duration-150">
+            {formSectionsContent}
+          </TabsContent>
+          <TabsContent value="preview" className="mt-0 animate-in fade-in duration-150">
+            {livePdfPreviewPanel}
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <div className="hidden lg:block">
+        {showLivePreview ? (
+          <ResizablePanelGroup
+            orientation="horizontal"
+            className="min-h-[640px] gap-2 items-stretch"
+          >
+            <ResizablePanel defaultSize="48%" minSize="32%">
+              <div className="pe-2 h-full overflow-y-auto max-h-[82dvh]">
+                {formSectionsContent}
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize="52%" minSize="30%">
+              <div className="ps-2 h-full max-h-[82dvh] sticky top-4">
+                {livePdfPreviewPanel}
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : (
+          formSectionsContent
+        )}
+      </div>
 
       {/* Existing Submission History & PDF Revisions */}
       {submission && (submission.approval_history.length > 0 || submission.generated_documents.length > 0) && (
@@ -1455,19 +1685,32 @@ export function DynamicFormFiller({
         </div>
       )}
 
-      {/* Print Preview & PDF Config Dialog */}
+      {/* Unified PDF Preview & Print Config Dialog */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="sm:max-w-5xl max-h-[90dvh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="px-5 py-4 border-b border-border shrink-0">
-            <DialogTitle>{t("filler.previewPrint")}</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="sm:max-w-5xl h-[90dvh] flex flex-col p-0 overflow-hidden">
+          <DialogHeader className="px-5 py-3 border-b border-border shrink-0">
+            <DialogTitle className="text-base">{t("filler.previewPrint")}</DialogTitle>
+            <DialogDescription className="text-xs">
               {form.code} — {localized(form.title_en, form.title_fa)}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="px-5 py-3 border-b border-border bg-muted/30 grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
+          <div className="px-5 py-2.5 border-b border-border bg-muted/30 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
             <div>
-              <Label className="text-xs mb-1">{t("filler.paperSize")}</Label>
+              <Label className="text-[11px] mb-1">{isFa ? "حالت نمایش" : "Layout Mode"}</Label>
+              <Combobox
+                modal
+                fullWidth
+                value={pdfViewMode}
+                options={[
+                  { value: "tabular", label: isFa ? "جدولی" : "Tabular" },
+                  { value: "letter", label: isFa ? "متنی (نامه)" : "Letter" },
+                ]}
+                onChange={(v) => setPdfViewMode((v as PdfViewMode) || "tabular")}
+              />
+            </div>
+            <div>
+              <Label className="text-[11px] mb-1">{t("filler.paperSize")}</Label>
               <Combobox
                 modal
                 fullWidth
@@ -1481,7 +1724,7 @@ export function DynamicFormFiller({
               />
             </div>
             <div>
-              <Label className="text-xs mb-1">{t("filler.orientation")}</Label>
+              <Label className="text-[11px] mb-1">{t("filler.orientation")}</Label>
               <Combobox
                 modal
                 fullWidth
@@ -1494,41 +1737,60 @@ export function DynamicFormFiller({
               />
             </div>
             <div>
-              <Label className="text-xs mb-1">{t("filler.pdfLanguage")}</Label>
+              <Label className="text-[11px] mb-1">{t("filler.pdfLanguage")}</Label>
               <Combobox
                 modal
                 fullWidth
                 value={docLocale}
                 options={[
                   { value: "fa", label: "فارسی (RTL - Shabnam)" },
-                  { value: "en", label: "English (LTR - Inter)" },
+                  { value: "en", label: "English (LTR)" },
                 ]}
                 onChange={(v) => setDocLocale((v as "fa" | "en") || (isFa ? "fa" : "en"))}
               />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 dark:bg-slate-900">
-            <PrintableFormDocument
-              ref={printRef}
-              form={form}
-              submission={submission}
-              values={evaluated.data}
-              visibility={evaluated.visibility}
-              docLocale={docLocale}
-              paperSize={paperSize}
-              orientation={orientation}
-              employees={bootstrap?.employees || []}
-              departments={bootstrap?.departments || []}
-              attachments={submission?.attachments}
-              approvalHistory={submission?.approval_history}
+          <div className="flex-1 min-h-0 p-3 bg-slate-100 dark:bg-slate-900">
+            <DynamicPdfjsViewer
+              file={livePdfBlob}
+              filename={livePreviewFilename}
+              isGenerating={livePdfLoading}
+              generationError={livePdfError}
+              generationMs={livePdfMs}
+              isFa={isFa}
+              onRetry={() => void regenerateLivePreview()}
+              onDownload={() => {
+                if (livePdfBlob) downloadPdfBlob(livePdfBlob, livePreviewFilename);
+              }}
+              onPrint={() => {
+                if (livePdfBlob) printPdfBlob(livePdfBlob);
+              }}
             />
           </div>
 
-          <DialogFooter className="mx-0 mb-0 px-5 py-3.5 shrink-0">
-            <Button type="button" variant="outline" onClick={() => triggerPrint()}>
+          <DialogFooter className="mx-0 mb-0 px-5 py-3 shrink-0 border-t border-border">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!livePdfBlob}
+              onClick={() => {
+                if (livePdfBlob) printPdfBlob(livePdfBlob);
+              }}
+            >
               <Printer className="size-4" />
               {t("filler.printNow")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!livePdfBlob}
+              onClick={() => {
+                if (livePdfBlob) downloadPdfBlob(livePdfBlob, livePreviewFilename);
+              }}
+            >
+              <Download className="size-4" />
+              {t("filler.downloadPdf")}
             </Button>
             <Button type="button" disabled={generatingPdf} onClick={() => void handleGeneratePdf()}>
               {generatingPdf ? <Loader2 className="size-4 animate-spin" /> : <FileDown className="size-4" />}

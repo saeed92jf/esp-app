@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { smartMatchesStrings } from "@/core/search/search-engine";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export interface ComboboxOption {
   value: string;
@@ -126,6 +127,9 @@ export function Combobox({
 
   const [open, setOpen] = React.useState(false);
   const [searchValue, setSearchValue] = React.useState("");
+  const [tooltipOpen, setTooltipOpen] = React.useState(false);
+  const [isTruncated, setIsTruncated] = React.useState(false);
+  const labelRef = React.useRef<HTMLSpanElement | null>(null);
 
   const selected = options.find(
     (o) => o.value === value || (value && o.label.toLowerCase() === value.toLowerCase())
@@ -171,81 +175,114 @@ export function Combobox({
     );
 
   const resolvedDir = dir ?? (isRtl ? "rtl" : "ltr");
-
   const isUnderline = variant === "underline";
+  const selectedDisplayText = selected ? (selected.triggerLabel || selected.label) : (value || "");
+
+  const checkTruncation = React.useCallback(() => {
+    const el = labelRef.current;
+    if (!el || !selectedDisplayText) {
+      setIsTruncated(false);
+      return;
+    }
+    setIsTruncated(el.scrollWidth > el.clientWidth + 1);
+  }, [selectedDisplayText]);
+
+  const triggerButton = (
+    <button
+      type="button"
+      id={id}
+      role="combobox"
+      aria-expanded={open}
+      disabled={disabled}
+      dir={resolvedDir}
+      onMouseEnter={() => {
+        checkTruncation();
+        if (!open && selectedDisplayText) setTooltipOpen(true);
+      }}
+      onMouseLeave={() => setTooltipOpen(false)}
+      onFocus={() => {
+        checkTruncation();
+      }}
+      onBlur={() => setTooltipOpen(false)}
+      className={cn(
+        // Base styles: match Input geometry, border, background, shadow-none, and focus ring
+        fullWidth ? "w-full" : "w-auto",
+        "min-w-0 text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
+        isUnderline
+          ? cn(
+              "h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base sm:text-lg flex items-center justify-between hover:border-primary/50 focus:border-primary focus-visible:border-primary shadow-none",
+              open && "border-primary"
+            )
+          : variant === "ghost"
+          ? cn("flex items-center justify-between gap-2 rounded-lg bg-transparent hover:bg-muted/40 shadow-none", sizeClasses[size])
+          : variant === "unstyled"
+          ? "flex items-center justify-between shadow-none"
+          : cn(
+              // Default outline: aligned 1:1 with <Input> (border-input, no shadow, identical focus ring)
+              "flex items-center justify-between gap-2 border border-input bg-white dark:bg-black text-foreground rounded-lg shadow-none focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 dark:disabled:bg-muted/30",
+              open && "border-blue-500 ring-1 ring-blue-500/35",
+              sizeClasses[size]
+            ),
+        !selected && !value && (isUnderline ? "text-muted-foreground/60" : "text-muted-foreground"),
+        className,
+        triggerClassName
+      )}
+    >
+      {renderTrigger ? (
+        renderTrigger(selected, open)
+      ) : (
+        <>
+          <div className="flex items-center gap-2 truncate min-w-0 flex-1 rtl:text-right">
+            {selected?.icon && <span className="shrink-0 flex items-center justify-center">{selected.icon}</span>}
+            <span
+              ref={labelRef}
+              className={cn("truncate", !selected && !value && (isUnderline ? "text-muted-foreground/60" : "text-muted-foreground"))}
+            >
+              {selectedDisplayText || resolvedPlaceholder}
+            </span>
+          </div>
+          {isUnderline ? (
+            <ChevronDown
+              className={cn(
+                "size-5 shrink-0 text-muted-foreground/60 transition-all duration-200 group-hover:text-primary",
+                open && "rotate-180 text-primary"
+              )}
+            />
+          ) : (
+            <span className="ms-1.5 flex size-5 items-center justify-center rounded text-muted-foreground/60 transition-colors group-hover:text-foreground hover:bg-accent/80 hover:text-foreground shrink-0">
+              <ChevronDown
+                className={cn(
+                  "size-3.5 shrink-0 transition-transform duration-200",
+                  open && "rotate-180 text-primary"
+                )}
+              />
+            </span>
+          )}
+        </>
+      )}
+    </button>
+  );
 
   return (
     <Popover
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setSearchValue("");
+        if (next) setTooltipOpen(false);
+        else setSearchValue("");
       }}
       modal={modal}
     >
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          id={id}
-          role="combobox"
-          aria-expanded={open}
-          disabled={disabled}
-          dir={resolvedDir}
-          className={cn(
-            // Base styles: match Input geometry, border, background, shadow-none, and focus ring
-            fullWidth ? "w-full" : "w-auto",
-            "min-w-0 text-start font-medium transition-colors select-none group cursor-pointer outline-none focus-visible:outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 active:scale-100 transform-none rtl:text-right",
-            isUnderline
-              ? cn(
-                  "h-14 bg-transparent border-t-0 border-x-0 border-b-2 border-primary/20 rounded-none px-0 text-base sm:text-lg flex items-center justify-between hover:border-primary/50 focus:border-primary focus-visible:border-primary shadow-none",
-                  open && "border-primary"
-                )
-              : variant === "ghost"
-              ? cn("flex items-center justify-between gap-2 rounded-lg bg-transparent hover:bg-muted/40 shadow-none", sizeClasses[size])
-              : variant === "unstyled"
-              ? "flex items-center justify-between shadow-none"
-              : cn(
-                  // Default outline: aligned 1:1 with <Input> (border-input, no shadow, identical focus ring)
-                  "flex items-center justify-between gap-2 border border-input bg-white dark:bg-black text-foreground rounded-lg shadow-none focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 dark:disabled:bg-muted/30",
-                  open && "border-blue-500 ring-1 ring-blue-500/35",
-                  sizeClasses[size]
-                ),
-            !selected && !value && (isUnderline ? "text-muted-foreground/60" : "text-muted-foreground"),
-            className,
-            triggerClassName
-          )}
-        >
-          {renderTrigger ? (
-            renderTrigger(selected, open)
-          ) : (
-            <>
-              <div className="flex items-center gap-2 truncate min-w-0 flex-1 rtl:text-right">
-                {selected?.icon && <span className="shrink-0 flex items-center justify-center">{selected.icon}</span>}
-                <span className={cn("truncate", !selected && !value && (isUnderline ? "text-muted-foreground/60" : "text-muted-foreground"))}>
-                  {selected ? (selected.triggerLabel || selected.label) : (value || resolvedPlaceholder)}
-                </span>
-              </div>
-              {isUnderline ? (
-                <ChevronDown
-                  className={cn(
-                    "size-5 shrink-0 text-muted-foreground/60 transition-all duration-200 group-hover:text-primary",
-                    open && "rotate-180 text-primary"
-                  )}
-                />
-              ) : (
-                <span className="ms-1.5 flex size-5 items-center justify-center rounded text-muted-foreground/60 transition-colors group-hover:text-foreground hover:bg-accent/80 hover:text-foreground shrink-0">
-                  <ChevronDown
-                    className={cn(
-                      "size-3.5 shrink-0 transition-transform duration-200",
-                      open && "rotate-180 text-primary"
-                    )}
-                  />
-                </span>
-              )}
-            </>
-          )}
-        </button>
-      </PopoverTrigger>
+      <TooltipProvider delayDuration={120}>
+        <Tooltip open={tooltipOpen && !open && isTruncated && Boolean(selectedDisplayText)}>
+          <TooltipTrigger asChild>
+            <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs break-words text-xs">
+            <span dir={resolvedDir}>{selectedDisplayText}</span>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <PopoverContent
         className={cn(
           "w-max p-0 z-[200] rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-lg data-open:zoom-in-100 data-closed:zoom-out-100 overflow-hidden overscroll-contain",

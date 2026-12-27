@@ -860,7 +860,17 @@ export function InkGrid({
                     ref={(el) => {
                       descRefs.current[i] = el
                     }}
-                    style={{ display: "block", fontSize: 11, lineHeight: "18px", fontWeight: 400, color: textColor }}
+                    style={{
+                      display: "-webkit-box",
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                      minHeight: 36,
+                      fontSize: 11,
+                      lineHeight: "18px",
+                      fontWeight: 400,
+                      color: textColor,
+                    }}
                   >
                     {it.description}
                   </span>

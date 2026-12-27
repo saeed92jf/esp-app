@@ -121,11 +121,6 @@ function PopupSubmenuList({
                 />
                 <span className="truncate">{t(child.titleKey)}</span>
               </span>
-              <Icon
-                name="ChevronRight"
-                size={12}
-                className="shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover/item:translate-x-0.5 group-hover/item:text-foreground rtl:rotate-180 rtl:group-hover/item:-translate-x-0.5"
-              />
             </Link>
 
             {child.children.length > 0 && (
@@ -143,11 +138,6 @@ function PopupSubmenuList({
                         className="group/sub flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent/70 hover:text-popover-foreground"
                       >
                         <span className="truncate">{t(grandChild.titleKey)}</span>
-                        <Icon
-                          name="ChevronRight"
-                          size={11}
-                          className="shrink-0 opacity-60 transition-transform duration-150 group-hover/sub:translate-x-0.5 group-hover/sub:opacity-100 rtl:rotate-180 rtl:group-hover/sub:-translate-x-0.5"
-                        />
                       </Link>
                     </li>
                   ) : null

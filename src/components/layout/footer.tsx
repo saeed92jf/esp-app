@@ -193,10 +193,10 @@ export function Footer({
                     {companyLocations.hq.phone && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
                         <Phone className="size-3 text-muted-foreground/70 shrink-0" />
-                        <span className="font-mono text-[10.5px] dir-ltr text-foreground/85">{companyLocations.hq.phone}</span>
+                        <span dir="ltr" className="font-sans text-[11px] tabular-nums text-foreground/85">{companyLocations.hq.phone}</span>
                         {companyLocations.hq.fax && (
-                          <span className="text-[10px] text-muted-foreground/80">
-                            ({isRtl ? 'فکس: ' : 'Fax: '}<span className="font-mono dir-ltr">{companyLocations.hq.fax}</span>)
+                          <span className="font-sans text-[11px] text-muted-foreground/80">
+                            ({isRtl ? 'فکس: ' : 'Fax: '}<span dir="ltr" className="font-sans tabular-nums">{companyLocations.hq.fax}</span>)
                           </span>
                         )}
                       </div>
@@ -237,10 +237,10 @@ export function Footer({
                     {companyLocations.factory.phone && (
                       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
                         <Phone className="size-3 text-muted-foreground/70 shrink-0" />
-                        <span className="font-mono text-[10.5px] dir-ltr text-foreground/85">{companyLocations.factory.phone}</span>
+                        <span dir="ltr" className="font-sans text-[11px] tabular-nums text-foreground/85">{companyLocations.factory.phone}</span>
                         {companyLocations.factory.fax && (
-                          <span className="text-[10px] text-muted-foreground/80">
-                            ({isRtl ? 'فکس: ' : 'Fax: '}<span className="font-mono dir-ltr">{companyLocations.factory.fax}</span>)
+                          <span className="font-sans text-[11px] text-muted-foreground/80">
+                            ({isRtl ? 'فکس: ' : 'Fax: '}<span dir="ltr" className="font-sans tabular-nums">{companyLocations.factory.fax}</span>)
                           </span>
                         )}
                       </div>

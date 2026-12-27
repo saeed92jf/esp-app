@@ -136,22 +136,22 @@ function FormsModuleShellInner() {
         />
 
         {/* Main Content Container (Persistent, Jump-Free Pure Fade Transition) */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 animate-in fade-in duration-150">
-          <div className="max-w-6xl w-full mx-auto space-y-6">
+        <main className="flex-1 min-w-0 p-2.5 sm:p-3.5 lg:p-4 animate-in fade-in duration-150">
+          <div className="max-w-[1680px] w-full mx-auto space-y-2.5">
             {isNavigating ? (
               <ModuleContentSkeleton />
             ) : (
               <>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/40">
-                  <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                      <ActiveIcon className="size-5" />
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-border/40">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <ActiveIcon className="size-3.5" />
                     </div>
-                    <div>
-                      <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0 min-w-0">
+                      <h1 className="text-sm sm:text-base font-bold tracking-tight text-foreground truncate">
                         {activeNavItem.label}
                       </h1>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                      <p className="text-[11px] text-muted-foreground truncate hidden sm:block">
                         {t(`navDesc.${displayTab}` as Parameters<typeof t>[0])}
                       </p>
                     </div>
