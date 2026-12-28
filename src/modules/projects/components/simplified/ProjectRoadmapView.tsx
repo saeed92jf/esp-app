@@ -3,81 +3,92 @@
 
 import React, { useState, useMemo } from "react";
 import { useLocale } from "next-intl";
-import { motion } from "motion/react";
-import { Clock, UserCheck, Buildings as Building2, Paperclip, CheckCircle as CheckCircle2, ArrowRight, ArrowLeft, MagnifyingGlass as Search, Funnel as Filter, Stack as Layers, CaretRight as ChevronRight } from "@phosphor-icons/react";
+import {
+  Buildings as Building2,
+  MagnifyingGlass as Search,
+  Stack as Layers,
+} from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
+import { BidiText } from "@/components/ui/bidi-text";
 import { cn } from "@/lib/utils";
-import { formatPersonName } from "@/lib/person-names";
 import type {
   SimplifiedProject,
-  ProjectCategory,
   ProjectStatus,
 } from "../../types/simplified-projects.types";
 import { ProjectCategoryBadge } from "./ProjectCategoryBadge";
 
+type StatusFilter = "all" | ProjectStatus;
+
 interface ProjectRoadmapViewProps {
   projects: SimplifiedProject[];
   onSelectProject: (project: SimplifiedProject) => void;
-  onCreateNewClick: () => void;
 }
-
-const KANBAN_COLUMNS: {
-  key: ProjectStatus;
-  labelFa: string;
-  labelEn: string;
-  color: string;
-  headerColor: string;
-  dot: string;
-}[] = [
-  {
-    key: "todo",
-    labelFa: "برای شروع و برنامه‌ریزی",
-    labelEn: "To Start",
-    color: "border-slate-300 bg-slate-50/70 dark:bg-slate-900/30",
-    headerColor: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300",
-    dot: "bg-slate-400",
-  },
-  {
-    key: "in_progress",
-    labelFa: "در حال مهندسی و ساخت",
-    labelEn: "In Progress",
-    color: "border-amber-300 bg-amber-50/50 dark:bg-amber-900/10",
-    headerColor: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-    dot: "bg-amber-500",
-  },
-  {
-    key: "review",
-    labelFa: "بازبینی و تاییدیه کارفرما",
-    labelEn: "Review & Approval",
-    color: "border-pink-300 bg-pink-50/50 dark:bg-pink-900/10",
-    headerColor: "bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300",
-    dot: "bg-pink-500",
-  },
-  {
-    key: "done",
-    labelFa: "تکمیل و تحویل نهایی",
-    labelEn: "Completed",
-    color: "border-emerald-300 bg-emerald-50/50 dark:bg-emerald-900/10",
-    headerColor: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300",
-    dot: "bg-emerald-500",
-  },
-];
 
 export function ProjectRoadmapView({
   projects,
   onSelectProject,
-  onCreateNewClick,
 }: ProjectRoadmapViewProps) {
   const locale = useLocale();
   const isRtl = locale === "fa";
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("in_progress");
+
+  const stats = useMemo(() => {
+    return {
+      total: projects.length,
+      inProgress: projects.filter((p) => p.status === "in_progress").length,
+      review: projects.filter((p) => p.status === "review").length,
+      done: projects.filter((p) => p.status === "done").length,
+      todo: projects.filter((p) => p.status === "todo").length,
+      onHold: projects.filter((p) => p.status === "on_hold").length,
+    };
+  }, [projects]);
+
+  const statusOptions = useMemo<ComboboxOption[]>(() => {
+    const opts: ComboboxOption[] = [
+      {
+        value: "all",
+        label: isRtl ? "همه پروژه‌ها" : "All Projects",
+        hint: String(stats.total),
+      },
+      {
+        value: "in_progress",
+        label: isRtl ? "در حال انجام" : "In Progress",
+        hint: String(stats.inProgress),
+      },
+      {
+        value: "review",
+        label: isRtl ? "در انتظار تایید" : "Under Review",
+        hint: String(stats.review),
+      },
+      {
+        value: "done",
+        label: isRtl ? "تکمیل‌شده" : "Completed",
+        hint: String(stats.done),
+      },
+    ];
+    if (stats.todo > 0) {
+      opts.push({
+        value: "todo",
+        label: isRtl ? "برای شروع" : "To Start",
+        hint: String(stats.todo),
+      });
+    }
+    if (stats.onHold > 0) {
+      opts.push({
+        value: "on_hold",
+        label: isRtl ? "متوقف‌شده" : "On Hold",
+        hint: String(stats.onHold),
+      });
+    }
+    return opts;
+  }, [isRtl, stats]);
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
-      if (selectedCategory !== "all" && p.category !== selectedCategory) {
+      if (statusFilter !== "all" && p.status !== statusFilter) {
         return false;
       }
       if (search.trim()) {
@@ -97,49 +108,90 @@ export function ProjectRoadmapView({
       }
       return true;
     });
-  }, [projects, search, selectedCategory]);
+  }, [projects, search, statusFilter]);
 
-  const stats = useMemo(() => {
-    return {
-      total: projects.length,
-      inProgress: projects.filter((p) => p.status === "in_progress").length,
-      review: projects.filter((p) => p.status === "review").length,
-      done: projects.filter((p) => p.status === "done").length,
-    };
-  }, [projects]);
+  const statCards: {
+    key: StatusFilter;
+    labelFa: string;
+    labelEn: string;
+    count: number;
+    baseClass: string;
+    activeClass: string;
+    labelClass: string;
+    countClass: string;
+  }[] = [
+    {
+      key: "all",
+      labelFa: "کل پروژه‌ها",
+      labelEn: "Total Projects",
+      count: stats.total,
+      baseClass: "border-border/60 bg-card hover:bg-muted/40",
+      activeClass: "border-primary ring-2 ring-primary/25 bg-card",
+      labelClass: "text-muted-foreground",
+      countClass: "text-foreground",
+    },
+    {
+      key: "in_progress",
+      labelFa: "در حال مهندسی و ساخت",
+      labelEn: "In Progress",
+      count: stats.inProgress,
+      baseClass: "border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10",
+      activeClass: "border-amber-500 ring-2 ring-amber-500/25 bg-amber-500/10",
+      labelClass: "text-amber-600 dark:text-amber-400 font-semibold",
+      countClass: "text-amber-600 dark:text-amber-400",
+    },
+    {
+      key: "review",
+      labelFa: "در انتظار تایید کارفرما",
+      labelEn: "Under Review",
+      count: stats.review,
+      baseClass: "border-pink-500/20 bg-pink-500/5 hover:bg-pink-500/10",
+      activeClass: "border-pink-500 ring-2 ring-pink-500/25 bg-pink-500/10",
+      labelClass: "text-pink-600 dark:text-pink-400 font-semibold",
+      countClass: "text-pink-600 dark:text-pink-400",
+    },
+    {
+      key: "done",
+      labelFa: "تکمیل و تحویل‌شده",
+      labelEn: "Completed",
+      count: stats.done,
+      baseClass: "border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10",
+      activeClass: "border-emerald-500 ring-2 ring-emerald-500/25 bg-emerald-500/10",
+      labelClass: "text-emerald-600 dark:text-emerald-400 font-semibold",
+      countClass: "text-emerald-600 dark:text-emerald-400",
+    },
+  ];
+
+  const activeStatusLabel =
+    statusOptions.find((o) => o.value === statusFilter)?.label || "";
 
   return (
-    <div className="space-y-8">
-      {/* ── 1. Top Stats Cards ── */}
+    <div className="space-y-6">
+      {/* ── 1. Top Stats Cards (Interactive Status Filters) ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-card rounded-2xl border border-border/60 p-4 shadow-2xs">
-          <span className="text-xs text-muted-foreground block">{isRtl ? "کل پروژه‌ها" : "Total Projects"}</span>
-          <p className="text-2xl font-extrabold text-foreground mt-1 fa-num">{stats.total}</p>
-        </div>
-        <div className="bg-card rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 shadow-2xs">
-          <span className="text-xs text-amber-600 dark:text-amber-400 block font-semibold">
-            {isRtl ? "در حال مهندسی و ساخت" : "In Progress"}
-          </span>
-          <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 fa-num">
-            {stats.inProgress}
-          </p>
-        </div>
-        <div className="bg-card rounded-2xl border border-pink-500/20 bg-pink-500/5 p-4 shadow-2xs">
-          <span className="text-xs text-pink-600 dark:text-pink-400 block font-semibold">
-            {isRtl ? "در انتظار تایید کارفرما" : "Under Review"}
-          </span>
-          <p className="text-2xl font-extrabold text-pink-600 dark:text-pink-400 mt-1 fa-num">
-            {stats.review}
-          </p>
-        </div>
-        <div className="bg-card rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 shadow-2xs">
-          <span className="text-xs text-emerald-600 dark:text-emerald-400 block font-semibold">
-            {isRtl ? "تکمیل و تحویل‌شده" : "Completed"}
-          </span>
-          <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 fa-num">
-            {stats.done}
-          </p>
-        </div>
+        {statCards.map((card) => {
+          const isActive = statusFilter === card.key;
+          return (
+            <Button
+              key={card.key}
+              type="button"
+              variant="ghost"
+              aria-pressed={isActive}
+              onClick={() => setStatusFilter(card.key)}
+              className={cn(
+                "h-auto w-full flex flex-col items-start justify-start text-start rounded-2xl border p-4 shadow-2xs transition-all cursor-pointer",
+                isActive ? card.activeClass : card.baseClass
+              )}
+            >
+              <span className={cn("text-xs block", card.labelClass)}>
+                {isRtl ? card.labelFa : card.labelEn}
+              </span>
+              <p className={cn("text-2xl font-extrabold mt-1 fa-num", card.countClass)}>
+                {card.count}
+              </p>
+            </Button>
+          );
+        })}
       </div>
 
       {/* ── 2. Visual High-Level Roadmap Section (نقشه راه کلی) ── */}
@@ -157,7 +209,21 @@ export function ProjectRoadmapView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Combobox
+              options={statusOptions}
+              value={statusFilter}
+              onChange={(val) => {
+                if (val) setStatusFilter(val as StatusFilter);
+              }}
+              placeholder={isRtl ? "وضعیت پروژه" : "Status"}
+              showSearch={false}
+              allowClear={false}
+              size="sm"
+              fullWidth={false}
+              triggerClassName="h-9 text-xs rounded-xl min-w-[160px]"
+            />
+
             <div className="relative w-full sm:w-64">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
@@ -171,19 +237,25 @@ export function ProjectRoadmapView({
         </div>
 
         {/* Phase Header Labels */}
-        <div className="hidden lg:grid grid-cols-5 gap-2 px-4 py-2 bg-muted/30 rounded-xl text-center text-[11px] font-bold text-muted-foreground">
-          <span>{isRtl ? "۱. مهندسی (Engineering)" : "1. Engineering"}</span>
-          <span>{isRtl ? "۲. نقشه‌های ارسالی (DFA)" : "2. Drawing for Approval (DFA)"}</span>
-          <span>{isRtl ? "۳. تاییدیه کارفرما (Approval)" : "3. Customer Approval"}</span>
-          <span>{isRtl ? "۴. تامین و ساخت (Fabrication)" : "4. Procurement & Fabrication"}</span>
-          <span>{isRtl ? "۵. بسته‌بندی و بارگیری (Loading)" : "5. Packaging & Loading"}</span>
+        <div className="hidden lg:grid grid-cols-5 gap-2 px-4 py-2 bg-muted/30 rounded-xl text-start text-[11px] font-bold text-muted-foreground">
+          <span>{isRtl ? "۱. مهندسی" : "1. Engineering"}</span>
+          <span>{isRtl ? "۲. نقشه‌های ارسالی" : "2. Drawing for Approval"}</span>
+          <span>{isRtl ? "۳. تاییدیه کارفرما" : "3. Customer Approval"}</span>
+          <span>{isRtl ? "۴. تامین و ساخت" : "4. Procurement & Fabrication"}</span>
+          <span>{isRtl ? "۵. بسته‌بندی و بارگیری" : "5. Packaging & Loading"}</span>
         </div>
 
         {/* Project Roadmap Rows */}
         <div className="space-y-3">
           {filteredProjects.length === 0 ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
-              {isRtl ? "پروژه‌ای برای نمایش یافت نشد." : "No projects found."}
+              {statusFilter === "all"
+                ? isRtl
+                  ? "پروژه‌ای برای نمایش یافت نشد."
+                  : "No projects found."
+                : isRtl
+                ? `پروژه‌ای در وضعیت «${activeStatusLabel}» یافت نشد.`
+                : `No projects found with status "${activeStatusLabel}".`}
             </div>
           ) : (
             filteredProjects.map((p) => {
@@ -198,17 +270,17 @@ export function ProjectRoadmapView({
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <ProjectCategoryBadge category={p.category} size="sm" />
                       <h4 className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                        {p.name}
+                        <BidiText text={p.name} />
                       </h4>
-                      <span className="font-mono text-xs font-bold text-muted-foreground px-2 py-0.5 rounded-md bg-muted/60">
+                      <span dir="ltr" className="font-mono text-xs font-bold text-muted-foreground px-2 py-0.5 rounded-md bg-muted/60">
                         {p.espNumber}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1 font-medium text-foreground">
-                        <Building2 className="size-3.5 text-primary" />
-                        <span>{p.client}</span>
+                        <Building2 className="size-3.5 text-primary shrink-0" />
+                        <BidiText text={p.client} />
                       </span>
                       <span>•</span>
                       <span className="fa-num font-semibold text-primary">
@@ -217,16 +289,19 @@ export function ProjectRoadmapView({
                     </div>
                   </div>
 
-                  {/* 5-Phase Horizontal Stepper Tracker */}
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-1.5 pt-1">
+                  {/* Horizontal Phase Stepper Tracker */}
+                  <div className={cn("grid grid-cols-1 gap-1.5 pt-1", phasesList.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-5")}>
                     {phasesList.map((ph, idx) => {
                       const isCompleted = ph.status === "completed" || ph.progress === 100;
                       const isInProgress = ph.status === "in_progress" || (ph.progress > 0 && ph.progress < 100);
+                      const phaseLabel = isRtl
+                        ? ph.title.split("(")[0].trim()
+                        : ph.titleEn || ph.title.split("(")[0].trim();
                       return (
                         <div
                           key={ph.id || idx}
                           className={cn(
-                            "p-2 rounded-xl text-center border transition-all text-xs flex flex-col justify-center",
+                            "p-2 rounded-xl text-start border transition-all text-xs flex flex-col justify-center",
                             isCompleted
                               ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold"
                               : isInProgress
@@ -234,7 +309,7 @@ export function ProjectRoadmapView({
                               : "bg-muted/20 border-border/40 text-muted-foreground"
                           )}
                         >
-                          <span className="text-[11px] truncate leading-tight">{ph.title.split("(")[0]}</span>
+                          <BidiText text={phaseLabel} className="text-[11px] truncate leading-tight" />
                           <span className="text-[10px] font-mono fa-num opacity-80 mt-0.5">
                             {ph.durationDays} {isRtl ? "روز" : "d"}
                             {isInProgress && ` (${ph.progress}%)`}
@@ -247,99 +322,6 @@ export function ProjectRoadmapView({
               );
             })
           )}
-        </div>
-      </div>
-
-      {/* ── 3. Kanban Board of Projects ── */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-foreground">
-              {isRtl ? "تخته کانبان پروژه‌ها" : "Projects Kanban Board"}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isRtl ? "دسته‌بندی پروژه‌ها بر اساس وضعیت گردش کار" : "Grouped by workflow execution status"}
-            </p>
-          </div>
-
-          <Button
-            onClick={onCreateNewClick}
-            size="sm"
-            className="rounded-xl gap-1.5 font-bold h-9 bg-primary text-white"
-          >
-            <span>{isRtl ? "ایجاد پروژه جدید" : "New Project"}</span>
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          {KANBAN_COLUMNS.map((col) => {
-            const colProjects = filteredProjects.filter((p) => p.status === col.key);
-            return (
-              <div
-                key={col.key}
-                className={cn("rounded-2xl border-2 overflow-hidden flex flex-col", col.color)}
-              >
-                {/* Column header */}
-                <div className={cn("px-4 py-3 flex items-center justify-between", col.headerColor)}>
-                  <div className="flex items-center gap-2">
-                    <span className={cn("size-2 rounded-full", col.dot)} />
-                    <span className="text-sm font-bold">
-                      {isRtl ? col.labelFa : col.labelEn}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold fa-num">{colProjects.length}</span>
-                </div>
-
-                {/* Cards */}
-                <div className="p-3 space-y-2.5 min-h-[200px] flex-1">
-                  {colProjects.length === 0 ? (
-                    <div className="flex items-center justify-center h-28 text-xs text-muted-foreground">
-                      {isRtl ? "پروژه‌ای در این مرحله نیست" : "No projects"}
-                    </div>
-                  ) : (
-                    colProjects.map((p) => (
-                      <motion.div
-                        key={p.id}
-                        whileHover={{ scale: 1.01 }}
-                        onClick={() => onSelectProject(p)}
-                        className="bg-card rounded-xl border border-border/50 p-3.5 cursor-pointer hover:shadow-sm transition-all space-y-2.5 select-none"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <ProjectCategoryBadge category={p.category} size="sm" />
-                          <span className="text-[11px] font-mono font-bold text-muted-foreground">
-                            {p.espNumber}
-                          </span>
-                        </div>
-
-                        <h4 className="text-sm font-bold text-foreground line-clamp-2 leading-snug">
-                          {p.name}
-                        </h4>
-
-                        <div className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
-                          <Building2 className="size-3.5 text-primary shrink-0" />
-                          <span className="truncate">{p.client}</span>
-                        </div>
-
-                        <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1 truncate max-w-[120px]">
-                            <UserCheck className="size-3 text-muted-foreground shrink-0" />
-                            <span className="truncate">{formatPersonName(p.managerName, locale)}</span>
-                          </span>
-
-                          {p.documents && p.documents.length > 0 && (
-                            <span className="flex items-center gap-1 text-[11px] text-primary font-bold fa-num">
-                              <Paperclip className="size-3" />
-                              <span>{p.documents.length}</span>
-                            </span>
-                          )}
-                        </div>
-                      </motion.div>
-                    ))
-                  )}
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </div>

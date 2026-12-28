@@ -202,7 +202,7 @@ export function ProjectsPageContainer({
                     ? "کارتابل بارگذاری نامه‌ها توسط بخش اداری، بررسی، کامنت و تایید/رد توسط مدیر پروژه، و ثبت ارسال"
                     : "Correspondence management: office drafts, manager review/comments, and dispatch tracking"
                   : isRtl
-                  ? "رصد پیشرفت پروژه‌های اخیر، وضعیت فازهای مهندسی و ساخت، و کانبان اجرا"
+                  ? "رصد پیشرفت پروژه‌های اخیر و وضعیت فازهای مهندسی و ساخت"
                   : "Track recent projects progress, engineering DFA, fabrication, and deliverable status"}
               </p>
             </div>
@@ -281,7 +281,6 @@ export function ProjectsPageContainer({
             <ProjectRoadmapView
               projects={projects}
               onSelectProject={(proj) => setSelectedProject(proj)}
-              onCreateNewClick={() => router.push("/projects/new", { scroll: false })}
             />
           )}
         </div>

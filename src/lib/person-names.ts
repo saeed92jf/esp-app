@@ -183,6 +183,9 @@ export function formatPersonName(nameOrId: string | null | undefined, locale?: s
       return `${translatedBase} (${roleTranslated})`;
     }
     const titleTranslated = formatJobTitle(inner, locale);
+    if (translatedBase.toLowerCase() === titleTranslated.toLowerCase()) {
+      return translatedBase;
+    }
     return `${translatedBase} (${titleTranslated})`;
   }
 
