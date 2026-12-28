@@ -140,5 +140,7 @@ export interface SimplifiedProjectCreate {
   company?: string;
   description?: string;
   status?: ProjectStatus;
+  createTelegramGroup?: boolean;
+  telegramMembers?: string[];
 }
 

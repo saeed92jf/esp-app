@@ -7,6 +7,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { AdminEmailAccountsCard } from "@/modules/admin/components/sections/AdminEmailAccountsCard";
 import { AdminAiSettingsCard } from "@/modules/admin/components/sections/AdminAiSettingsCard";
 import { AdminStoragePathsCard } from "@/modules/admin/components/sections/AdminStoragePathsCard";
+import { AdminTelegramBotCard } from "@/modules/admin/components/sections/AdminTelegramBotCard";
 
 export function AdminSettingsSection() {
   const t = useTranslations("Admin");
@@ -42,6 +43,9 @@ export function AdminSettingsSection() {
 
       {/* Module Storage Paths Card */}
       <AdminStoragePathsCard />
+
+      {/* Telegram Channel Bot (Docker Forwarder & AI) Card */}
+      <AdminTelegramBotCard />
     </div>
   );
 }

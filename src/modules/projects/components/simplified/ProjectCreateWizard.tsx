@@ -4,9 +4,10 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocale } from "next-intl";
 import { motion, AnimatePresence } from "motion/react";
-import { CaretRight as ChevronRight, CaretLeft as ChevronLeft, Check, SpinnerGap as Loader2, FolderPlus, CalendarBlank as Calendar, FileText, ShieldCheck, MagnifyingGlass as Search, UserCheck, Plus, X, CloudArrowUp as UploadCloud, Paperclip, DownloadSimple as Download, WarningCircle as AlertCircle, Clock, Stack as Layers, Buildings as Building2, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
+import { CaretRight as ChevronRight, CaretLeft as ChevronLeft, Check, SpinnerGap as Loader2, FolderPlus, CalendarBlank as Calendar, FileText, ShieldCheck, MagnifyingGlass as Search, UserCheck, Plus, X, CloudArrowUp as UploadCloud, Paperclip, PaperPlaneTilt, DownloadSimple as Download, WarningCircle as AlertCircle, Clock, Stack as Layers, Buildings as Building2, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker, getJalaliDate } from "@/components/ui/date-picker";
 import { Combobox, ComboboxOption } from "@/components/ui/combobox";
@@ -177,6 +178,79 @@ export function ProjectCreateWizard({
   const [projectTypes, setProjectTypes] = useState<string[]>(["مهندسی", "ساخت"]);
   const [company, setCompany] = useState("یورو اسلات پارس");
   const [description, setDescription] = useState("");
+  const [createTelegramGroup, setCreateTelegramGroup] = useState(true);
+  const [telegramMembersRaw, setTelegramMembersRaw] = useState("");
+  const [isProvisioningTg, setIsProvisioningTg] = useState(false);
+  const [tgCreatedResult, setTgCreatedResult] = useState<{
+    ok: boolean;
+    groupId?: number | null;
+    topicId?: number | null;
+    inviteLink?: string;
+    added?: string[];
+    skipped?: string[];
+    error?: string;
+  } | null>(null);
+
+  const handleProvisionTelegramNow = async () => {
+    if (!espNumber.trim() || !name.trim()) {
+      toast.error(
+        isRtl
+          ? "ابتدا نام پروژه و شماره ESP را وارد کنید."
+          : "Enter project name and ESP number first."
+      );
+      return;
+    }
+    const members = telegramMembersRaw
+      .split(/[\n,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    setIsProvisioningTg(true);
+    setTgCreatedResult(null);
+    try {
+      const res = await fetch("/api/admin/telegram-bot/routes/provision", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_id: espNumber.trim(),
+          esp_number: espNumber.trim(),
+          project_name: name.trim(),
+          members,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        const errText =
+          data?.error ||
+          data?.detail ||
+          (isRtl ? "ساخت گروه تلگرام ناموفق بود." : "Failed to create Telegram group.");
+        setTgCreatedResult({ ok: false, error: String(errText) });
+        toast.error(String(errText));
+        return;
+      }
+      const route = data.route || {};
+      setTgCreatedResult({
+        ok: true,
+        groupId: route.project_group_id,
+        topicId: route.eng_hub_topic_id,
+        inviteLink: route.invite_link || "",
+        added: Array.isArray(route.added_members) ? route.added_members : [],
+        skipped: Array.isArray(route.skipped_members) ? route.skipped_members : [],
+      });
+      toast.success(
+        isRtl
+          ? "گروه تلگرام و تاپیک ENG با موفقیت ساخته شد!"
+          : "Telegram group & ENG topic created!"
+      );
+    } catch {
+      const msg = isRtl
+        ? "عدم ارتباط با سرویس ربات تلگرام."
+        : "Could not reach Telegram bot service.";
+      setTgCreatedResult({ ok: false, error: msg });
+      toast.error(msg);
+    } finally {
+      setIsProvisioningTg(false);
+    }
+  };
 
   // Step 2: Schedule
   const [startDateObj, setStartDateObj] = useState<Date | undefined>(new Date());
@@ -358,6 +432,11 @@ export function ProjectCreateWizard({
         company,
         description: description.trim(),
         status: "todo",
+        createTelegramGroup: createTelegramGroup && !tgCreatedResult?.ok,
+        telegramMembers: telegramMembersRaw
+          .split(/[\n,;]+/)
+          .map((s) => s.trim())
+          .filter(Boolean),
       };
 
       const created = await simplifiedProjectsService.createProject(payload);
@@ -639,6 +718,147 @@ export function ProjectCreateWizard({
                   }
                   className="rounded-xl resize-none min-h-[90px] text-sm bg-background"
                 />
+              </div>
+
+              {/* Telegram Group & ENG Topic Auto-Creation */}
+              <div className="p-4 rounded-2xl border border-sky-500/30 bg-sky-500/[0.05] space-y-3" dir={isRtl ? "rtl" : "ltr"}>
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <Checkbox
+                    checked={createTelegramGroup}
+                    onCheckedChange={(v) => setCreateTelegramGroup(Boolean(v))}
+                    className="mt-0.5 cursor-pointer"
+                  />
+                  <div className="min-w-0 text-start">
+                    <span className="text-xs sm:text-sm font-bold text-foreground inline-flex items-center gap-1.5">
+                      <PaperPlaneTilt className="size-4 text-sky-600 dark:text-sky-400 shrink-0" weight="duotone" />
+                      <span>
+                        {isRtl
+                          ? "ساخت خودکار گروه تلگرام و تاپیک در peyman and saeed ENG"
+                          : "Auto-create Telegram Group & Topic in peyman and saeed ENG"}
+                      </span>
+                    </span>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                      {isRtl ? (
+                        <>
+                          نام گروه و تاپیک: <bdi dir="ltr" className="font-mono font-semibold text-foreground">{espNumber.trim() || "ESP"} - {name.trim() || "..."}</bdi>
+                        </>
+                      ) : (
+                        <>
+                          Group & topic title: <span className="font-mono font-semibold text-foreground">{espNumber.trim() || "ESP"} - {name.trim() || "..."}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </label>
+
+                {createTelegramGroup && (
+                  <div className="space-y-1.5 ps-6 text-start">
+                    <label className="text-xs font-semibold text-foreground block">
+                      {isRtl
+                        ? "اعضای درگیر برای ادد شدن خودکار (یوزرنیم تلگرام یا شماره موبایل)"
+                        : "Members to auto-add (Telegram @username or phone)"}
+                    </label>
+                    <Textarea
+                      dir="ltr"
+                      value={telegramMembersRaw}
+                      onChange={(e) => setTelegramMembersRaw(e.target.value)}
+                      placeholder="@username1, @username2, +98912..."
+                      className="rounded-xl resize-none min-h-[64px] text-xs font-mono bg-background"
+                    />
+                    <p className="text-[10.5px] text-muted-foreground">
+                      {isRtl ? (
+                        <>
+                          با کاما (<bdi dir="ltr">,</bdi>) یا خط جدید جدا کنید. لینک دعوت برای افرادی که حریم خصوصی بسته دارند نیز ساخته می‌شود.
+                        </>
+                      ) : (
+                        "Separate with commas or new lines. An invite link is also generated for privacy-restricted accounts."
+                      )}
+                    </p>
+
+                    <div className="pt-1.5 flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={isProvisioningTg || !espNumber.trim() || !name.trim()}
+                        onClick={handleProvisionTelegramNow}
+                        className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 bg-sky-600 hover:bg-sky-700 text-white cursor-pointer"
+                      >
+                        {isProvisioningTg ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <PaperPlaneTilt className="size-3.5" weight="fill" />
+                        )}
+                        <span>
+                          {isProvisioningTg
+                            ? isRtl
+                              ? "در حال ساخت گروه..."
+                              : "Creating Group..."
+                            : tgCreatedResult?.ok
+                            ? isRtl
+                              ? "ساخت مجدد گروه تلگرام"
+                              : "Re-create Telegram Group"
+                            : isRtl
+                            ? "ساخت گروه تلگرام همین الان"
+                            : "Create Telegram Group Now"}
+                        </span>
+                      </Button>
+                    </div>
+
+                    {tgCreatedResult && (
+                      <div
+                        className={cn(
+                          "mt-2 rounded-xl border px-3 py-2 text-xs space-y-1 text-start",
+                          tgCreatedResult.ok
+                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                            : "border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300"
+                        )}
+                      >
+                        {tgCreatedResult.ok ? (
+                          <>
+                            <div className="font-bold flex items-center gap-1.5">
+                              <CheckCircle2 className="size-4 shrink-0" />
+                              <span>
+                                {isRtl
+                                  ? "گروه و تاپیک ساخته و مسیر فوروارد فعال شد!"
+                                  : "Group & ENG topic created and linked!"}
+                              </span>
+                            </div>
+                            <div className="text-[11px] font-mono" dir="ltr">
+                              Group ID: {tgCreatedResult.groupId ?? "—"} | Topic ID: {tgCreatedResult.topicId ?? "—"}
+                            </div>
+                            {tgCreatedResult.inviteLink && (
+                              <a
+                                href={tgCreatedResult.inviteLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block underline font-mono text-[11px]"
+                                dir="ltr"
+                              >
+                                {tgCreatedResult.inviteLink}
+                              </a>
+                            )}
+                            {Boolean(tgCreatedResult.added?.length) && (
+                              <div className="text-[10.5px]">
+                                {isRtl ? "ادد شده:" : "Added:"} {tgCreatedResult.added?.join(", ")}
+                              </div>
+                            )}
+                            {Boolean(tgCreatedResult.skipped?.length) && (
+                              <div className="text-[10.5px] opacity-85">
+                                {isRtl ? "نیازمند لینک دعوت:" : "Skipped (use invite link):"}{" "}
+                                {tgCreatedResult.skipped?.join(", ")}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="flex items-start gap-1.5">
+                            <AlertCircle className="size-4 shrink-0 mt-0.5" />
+                            <span className="break-words">{tgCreatedResult.error}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
