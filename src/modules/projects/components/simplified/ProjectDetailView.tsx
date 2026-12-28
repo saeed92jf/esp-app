@@ -7,13 +7,15 @@ import { motion } from "motion/react";
 import { ArrowRight, ArrowLeft, Buildings as Building2, UserCheck, Clock, Paperclip, CheckCircle as CheckCircle2, Trash as Trash2, DownloadSimple as Download, Plus, X, FileText, CloudArrowUp as UploadCloud, SpinnerGap as Loader2, WarningCircle as AlertCircle, CalendarBlank as Calendar, EnvelopeOpen as MailCheck } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BidiText } from "@/components/ui/bidi-text";
 import { cn } from "@/lib/utils";
 import { formatPersonName } from "@/lib/person-names";
 import { toast } from "sonner";
-import type {
-  SimplifiedProject,
-  ProjectDocument,
-  ProjectStatus,
+import {
+  PROJECT_TYPE_OPTIONS,
+  type SimplifiedProject,
+  type ProjectDocument,
+  type ProjectStatus,
 } from "../../types/simplified-projects.types";
 import { simplifiedProjectsService } from "../../services/simplified-projects.service";
 import { ProjectCategoryBadge } from "./ProjectCategoryBadge";
@@ -39,6 +41,14 @@ const STATUS_CONFIG: Record<ProjectStatus, { labelFa: string; labelEn: string; c
   done: { labelFa: "تکمیل و تحویل نهایی", labelEn: "Completed", color: "text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30" },
   on_hold: { labelFa: "متوقف شده", labelEn: "On Hold", color: "text-red-600 bg-red-100 dark:bg-red-900/30" },
 };
+
+function getProjectTypeLabel(typeKey: string, isRtl: boolean): string {
+  const match = PROJECT_TYPE_OPTIONS.find(
+    (opt) => opt.id === typeKey || opt.labelEn.toLowerCase() === typeKey.toLowerCase()
+  );
+  if (!match) return typeKey;
+  return isRtl ? match.labelFa.split("(")[0].trim() : match.labelEn;
+}
 
 export function ProjectDetailView({
   project,
@@ -228,9 +238,11 @@ export function ProjectDetailView({
               </span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-foreground leading-snug">
-              {project.name}
-            </h1>
+            <BidiText
+              as="h1"
+              text={project.name}
+              className="text-xl sm:text-2xl font-extrabold text-foreground leading-snug"
+            />
           </div>
 
           {isAdmin && (
@@ -247,32 +259,37 @@ export function ProjectDetailView({
         </div>
 
         {project.description && (
-          <p className="text-sm text-muted-foreground leading-relaxed pt-1">
-            {project.description}
-          </p>
+          <BidiText
+            as="p"
+            text={project.description}
+            className="text-sm text-muted-foreground leading-relaxed pt-1"
+          />
         )}
 
         {/* Metadata Details Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-border/40 text-xs">
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2 min-w-0">
             <Building2 className="size-4 text-primary shrink-0 mt-0.5" />
-            <div>
+            <div className="min-w-0">
               <span className="text-muted-foreground block">{isRtl ? "کارفرما:" : "Client:"}</span>
-              <span className="font-bold text-foreground text-sm">{project.client}</span>
+              <BidiText text={project.client} className="font-bold text-foreground text-sm block" />
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2 min-w-0">
             <UserCheck className="size-4 text-primary shrink-0 mt-0.5" />
-            <div>
+            <div className="min-w-0">
               <span className="text-muted-foreground block">{isRtl ? "مدیر پروژه:" : "PM:"}</span>
-              <span className="font-bold text-foreground text-sm">{formatPersonName(project.managerName, locale)}</span>
+              <BidiText
+                text={formatPersonName(project.managerName, locale)}
+                className="font-bold text-foreground text-sm block"
+              />
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-2 min-w-0">
             <Clock className="size-4 text-primary shrink-0 mt-0.5" />
-            <div>
+            <div className="min-w-0">
               <span className="text-muted-foreground block">{isRtl ? "توتال تایم:" : "Total Time:"}</span>
               <span className="font-bold text-primary text-sm fa-num">
                 {project.schedule?.totalDays || 0} {isRtl ? "روز" : "days"}
@@ -280,9 +297,9 @@ export function ProjectDetailView({
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span className="text-muted-foreground block mb-0.5">{isRtl ? "سرویس فرآیندی:" : "Service:"}</span>
-            <span className="font-bold text-foreground text-xs">{project.service || "-"}</span>
+            <BidiText text={project.service || "-"} className="font-bold text-foreground text-xs block" />
           </div>
         </div>
 
@@ -292,7 +309,7 @@ export function ProjectDetailView({
             <span className="text-xs text-muted-foreground">{isRtl ? "نوع پروژه:" : "Types:"}</span>
             {project.projectTypes.map((t) => (
               <span key={t} className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-xs">
-                {t}
+                <BidiText text={getProjectTypeLabel(t, isRtl)} />
               </span>
             ))}
           </div>
@@ -312,10 +329,34 @@ export function ProjectDetailView({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {([
-              { key: "todo", labelFa: "۱. برای شروع و برنامه‌ریزی", labelEn: "1. To Start", descFa: "آماده‌سازی مدارک اولیه" },
-              { key: "in_progress", labelFa: "۲. مهندسی و ساخت", labelEn: "2. In Progress", descFa: "طراحی، تامین و تولید" },
-              { key: "review", labelFa: "۳. بازبینی و تایید کارفرما", labelEn: "3. Under Review", descFa: "بررسی نقشه‌ها و بازرسی" },
-              { key: "done", labelFa: "۴. تکمیل و تحویل نهایی", labelEn: "4. Completed", descFa: "تحویل بسته به کارفرما" },
+              {
+                key: "todo",
+                labelFa: "۱. برای شروع و برنامه‌ریزی",
+                labelEn: "1. To Start",
+                descFa: "آماده‌سازی مدارک اولیه",
+                descEn: "Initial documents prep",
+              },
+              {
+                key: "in_progress",
+                labelFa: "۲. مهندسی و ساخت",
+                labelEn: "2. In Progress",
+                descFa: "طراحی، تامین و تولید",
+                descEn: "Design, supply & fabrication",
+              },
+              {
+                key: "review",
+                labelFa: "۳. بازبینی و تایید کارفرما",
+                labelEn: "3. Under Review",
+                descFa: "بررسی نقشه‌ها و بازرسی",
+                descEn: "Drawing review & inspection",
+              },
+              {
+                key: "done",
+                labelFa: "۴. تکمیل و تحویل نهایی",
+                labelEn: "4. Completed",
+                descFa: "تحویل بسته به کارفرما",
+                descEn: "Final delivery to client",
+              },
             ] as const).map((step) => {
               const isActive = project.status === step.key;
               const isPast =
@@ -342,7 +383,9 @@ export function ProjectDetailView({
                     {isPast && <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />}
                     {isActive && <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />}
                   </div>
-                  <span className="text-[10px] opacity-75 truncate">{step.descFa}</span>
+                  <span className="text-[10px] opacity-75 truncate">
+                    {isRtl ? step.descFa : step.descEn}
+                  </span>
                 </div>
               );
             })}
@@ -381,17 +424,20 @@ export function ProjectDetailView({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {(project.schedule?.phases || []).map((ph, idx) => {
             const isCompleted = ph.status === "completed" || ph.progress === 100;
             const isInProgress = ph.status === "in_progress" || (ph.progress > 0 && ph.progress < 100);
+            const primaryTitle = isRtl
+              ? ph.title.split("(")[0].trim()
+              : ph.titleEn || ph.title.split("(")[0].trim();
 
             return (
               <div
                 key={ph.id || idx}
                 onClick={() => handlePhaseToggle(idx)}
                 className={cn(
-                  "p-3.5 rounded-2xl border text-center transition-all cursor-pointer select-none flex flex-col justify-between min-h-[90px] shadow-2xs hover:scale-[1.02]",
+                  "p-3.5 rounded-2xl border text-start transition-all cursor-pointer select-none flex flex-col justify-between min-h-[96px] shadow-2xs hover:scale-[1.01]",
                   isCompleted
                     ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
                     : isInProgress
@@ -399,19 +445,21 @@ export function ProjectDetailView({
                     : "bg-muted/30 border-border/60 text-muted-foreground hover:bg-muted/60"
                 )}
               >
-                <div>
-                  <div className="flex items-center justify-center gap-1 mb-1">
+                <div className="space-y-1">
+                  <div className="flex items-start gap-1.5">
                     {isCompleted ? (
-                      <CheckCircle2 className="size-4 text-emerald-600" />
+                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
                     ) : (
-                      <span className="size-2 rounded-full bg-current" />
+                      <span className="size-2 rounded-full bg-current shrink-0 mt-1.5" />
                     )}
-                    <span className="text-xs font-extrabold truncate">{ph.title.split("(")[0]}</span>
+                    <BidiText
+                      text={primaryTitle}
+                      className="text-xs font-extrabold leading-snug line-clamp-2"
+                    />
                   </div>
-                  <span className="text-[10px] opacity-75 font-mono block truncate">{ph.titleEn}</span>
                 </div>
 
-                <div className="pt-2 border-t border-current/10 flex items-center justify-between text-[11px] font-bold fa-num">
+                <div className="pt-2 mt-2 border-t border-current/10 flex items-center justify-between text-[11px] font-bold fa-num">
                   <span>{ph.durationDays} {isRtl ? "روز" : "d"}</span>
                   <span>{isCompleted ? (isRtl ? "تکمیل" : "Done") : isInProgress ? (isRtl ? "در حال اجرا" : "Active") : (isRtl ? "در انتظار" : "Pending")}</span>
                 </div>
@@ -491,9 +539,9 @@ export function ProjectDetailView({
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-xs sm:text-sm font-bold text-foreground truncate" title={doc.title}>
-                      {doc.title}
+                      <BidiText text={doc.title} />
                     </span>
-                    <span className="text-[11px] text-muted-foreground truncate" title={doc.fileName}>
+                    <span dir="ltr" className="text-[11px] text-muted-foreground truncate text-start" title={doc.fileName}>
                       {doc.fileName} {doc.fileSize ? `• ${doc.fileSize}` : ""}
                     </span>
                   </div>
