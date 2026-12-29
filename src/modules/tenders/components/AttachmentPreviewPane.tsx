@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { DxfPreviewCanvas } from "./DxfPreviewCanvas";
+import { MLightCadViewerCanvas } from "@/modules/esp-drawing";
 import { PdfPreviewCanvas } from "./PdfPreviewCanvas";
 import type { EmailAttachment } from "../data/mock-marketing-emails";
 
@@ -61,9 +61,6 @@ export function AttachmentPreviewPane({
   // Word state (Mammoth)
   const [docxHtml, setDocxHtml] = useState<string>("");
 
-  // DXF / converted DWG state (dxf-parser)
-  const [dxfText, setDxfText] = useState<string>("");
-
   const isExcel = attachment.type === "xlsx";
   const isWord = attachment.type === "docx";
   const isPdf = attachment.type === "pdf";
@@ -76,9 +73,8 @@ export function AttachmentPreviewPane({
     setSheets([]);
     setActiveSheetIdx(0);
     setDocxHtml("");
-    setDxfText("");
 
-    if (!isExcel && !isWord && !isCad) return;
+    if (!isExcel && !isWord) return;
 
     const loadPreview = async () => {
       setLoading(true);
@@ -86,12 +82,6 @@ export function AttachmentPreviewPane({
         const res = await fetch(url);
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
-        }
-
-        if (isCad) {
-          const text = await res.text();
-          if (!cancelled) setDxfText(text);
-          return;
         }
 
         const buffer = await res.arrayBuffer();
@@ -134,7 +124,7 @@ export function AttachmentPreviewPane({
     return () => {
       cancelled = true;
     };
-  }, [attachment.id, url, isExcel, isWord, isCad, isFa]);
+  }, [attachment.id, url, isExcel, isWord, isFa]);
 
   const activeSheet = sheets[activeSheetIdx] ?? null;
 
@@ -201,7 +191,7 @@ export function AttachmentPreviewPane({
           <PdfPreviewCanvas url={url} fileName={attachment.name} />
         )}
 
-        {(isExcel || isWord || isCad) && loading && (
+        {(isExcel || isWord) && loading && (
           <div className="flex-1 flex flex-col items-center justify-center p-10 gap-2 text-muted-foreground">
             <SpinnerGap className="size-6 animate-spin text-primary" />
             <span className="text-xs">
@@ -210,7 +200,7 @@ export function AttachmentPreviewPane({
           </div>
         )}
 
-        {(isExcel || isWord || isCad) && !loading && error && (
+        {(isExcel || isWord) && !loading && error && (
           <div className="flex-1 flex flex-col items-center justify-center p-10 gap-2 text-center">
             <WarningCircle className="size-7 text-destructive" weight="duotone" />
             <p className="text-sm font-medium text-foreground">
@@ -280,8 +270,12 @@ export function AttachmentPreviewPane({
           />
         )}
 
-        {isCad && !loading && !error && dxfText && (
-          <DxfPreviewCanvas dxfText={dxfText} fileName={attachment.name} />
+        {isCad && (
+          <MLightCadViewerCanvas
+            source={url}
+            fileName={attachment.name.replace(/\.dwg$/i, ".dxf")}
+            className="flex-1 min-h-[420px] w-full"
+          />
         )}
 
         {!isPdf && !isExcel && !isWord && !isCad && (

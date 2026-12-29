@@ -11,12 +11,18 @@ import {
   Funnel,
   Image as ImageIcon,
   MagnifyingGlass,
+  MagnifyingGlassPlus,
   Shapes,
+  SquaresFour,
+  Table as TableIcon,
   X,
 } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { WindingAssemblySchematic } from "./ProfileSchematicSvg";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -62,6 +68,7 @@ export interface WindingToolRow {
   ttDocs?: ToolAssetLink[];
   ttPhotos?: ToolAssetLink[];
   models3d?: ToolModel3D[];
+  blockPic?: ToolAssetLink | null;
 }
 
 type ColumnKey =
@@ -221,7 +228,8 @@ export function WindingToolsTable({
   const [wireSearch, setWireSearch] = useState("");
   const [rodSearch, setRodSearch] = useState("");
 
-  // Sorting & column visibility
+  // Sorting, view mode & column visibility
+  const [viewMode, setViewMode] = useState<"table" | "cards">("cards");
   const [sortKey, setSortKey] = useState<SortKey>("no");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [visibleCols, setVisibleCols] = useState<Record<ColumnKey, boolean>>(DEFAULT_VISIBLE);
@@ -592,15 +600,26 @@ export function WindingToolsTable({
   return (
     <div
       ref={containerRef}
-      style={tableHeight ? { height: `${tableHeight}px` } : undefined}
+      style={viewMode === "table" && tableHeight ? { height: `${tableHeight}px` } : undefined}
       className={cn(
-        "flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs",
-        !tableHeight && "h-[calc(100dvh-285px)] min-h-[260px]"
+        viewMode === "table"
+          ? cn(
+              "flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs",
+              !tableHeight && "h-[calc(100dvh-285px)] min-h-[260px]"
+            )
+          : "flex w-full min-w-0 max-w-full flex-col gap-3"
       )}
       dir={isFa ? "rtl" : "ltr"}
     >
-      {/* Customer-style Slim Toolbar */}
-      <div className="shrink-0 border-b border-border/70 bg-muted/20 px-3 py-2">
+      {/* Customer-style Slim Toolbar (sticky in Cards mode) */}
+      <div
+        className={cn(
+          "shrink-0 px-3 py-2",
+          viewMode === "table"
+            ? "border-b border-border/70 bg-muted/20"
+            : "sticky top-[72px] z-20 rounded-xl border border-border bg-card/95 shadow-xs backdrop-blur-md"
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-1 flex-wrap items-center gap-1.5 min-w-[200px]">
             <div className="relative w-48 sm:w-60">
@@ -666,47 +685,321 @@ export function WindingToolsTable({
                 {isFa ? "پاکسازی" : "Reset"}
               </Button>
             )}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 rounded-lg px-2.5 text-xs cursor-pointer">
-                  <Columns className="size-3.5" />
-                  <span>{isFa ? "ستون‌ها" : "Columns"}</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-max min-w-[12.5rem] p-2" dir={isFa ? "rtl" : "ltr"}>
-                <div className="max-h-72 space-y-0.5 overflow-y-auto pe-1">
-                  {colDefs.map((col) => (
-                    <label
-                      key={col.key}
-                      className={cn(
-                        "flex items-center gap-2 rounded-md px-2 py-1.5 text-xs",
-                        col.locked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-muted"
-                      )}
-                    >
-                      <Checkbox
-                        disabled={col.locked}
-                        checked={visibleCols[col.key]}
-                        onCheckedChange={(checked) =>
-                          setVisibleCols((prev) => ({ ...prev, [col.key]: Boolean(checked) }))
-                        }
-                      />
-                      <span>{isFa ? col.fa : col.en}</span>
-                    </label>
-                  ))}
+            {viewMode === "cards" ? (
+              <div className="flex items-center gap-1">
+                <div className="w-36">
+                  <Combobox
+                    fullWidth
+                    size="sm"
+                    className="h-7 text-xs"
+                    value={sortKey}
+                    options={[
+                      { value: "no", label: isFa ? "ردیف (#)" : "Row (#)" },
+                      { value: "tool", label: isFa ? "کد ابزار" : "Tool" },
+                      { value: "tt", label: "TT" },
+                      { value: "wire", label: isFa ? "وایر (Wire)" : "Wire" },
+                      { value: "rods", label: isFa ? "راد (Rod)" : "Rods" },
+                      { value: "noRods", label: isFa ? "تعداد راد" : "No. Rods" },
+                      { value: "od", label: "OD (mm)" },
+                      { value: "id", label: "ID (mm)" },
+                      { value: "wireH", label: isFa ? "ارتفاع وایر" : "Wire H" },
+                      { value: "rodH", label: isFa ? "ارتفاع راد" : "Rod H" },
+                      { value: "pitch", label: isFa ? "گام" : "Pitch" },
+                      { value: "qty", label: isFa ? "تعداد Tools" : "Tools Qty" },
+                      { value: "ttQty", label: isFa ? "تعداد TT" : "TT Qty" },
+                      { value: "machine", label: isFa ? "دستگاه" : "Machine" },
+                    ]}
+                    onChange={(v) => {
+                      if (v) setSortKey(v as SortKey);
+                    }}
+                  />
                 </div>
-              </PopoverContent>
-            </Popover>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-xs"
+                  className="size-7 rounded-lg cursor-pointer"
+                  onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+                  title={
+                    sortDir === "asc"
+                      ? isFa
+                        ? "مرتب‌سازی صعودی (کلیک برای نزولی)"
+                        : "Ascending (click for descending)"
+                      : isFa
+                        ? "مرتب‌سازی نزولی (کلیک برای صعودی)"
+                        : "Descending (click for ascending)"
+                  }
+                >
+                  {sortDir === "asc" ? (
+                    <ArrowUp className="size-3.5 text-primary" />
+                  ) : (
+                    <ArrowDown className="size-3.5 text-primary" />
+                  )}
+                </Button>
+              </div>
+            ) : (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 rounded-lg px-2.5 text-xs cursor-pointer">
+                    <Columns className="size-3.5" />
+                    <span>{isFa ? "ستون‌ها" : "Columns"}</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-max min-w-[12.5rem] p-2" dir={isFa ? "rtl" : "ltr"}>
+                  <div className="max-h-72 space-y-0.5 overflow-y-auto pe-1">
+                    {colDefs.map((col) => (
+                      <label
+                        key={col.key}
+                        className={cn(
+                          "flex items-center gap-2 rounded-md px-2 py-1.5 text-xs",
+                          col.locked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-muted"
+                        )}
+                      >
+                        <Checkbox
+                          disabled={col.locked}
+                          checked={visibleCols[col.key]}
+                          onCheckedChange={(checked) =>
+                            setVisibleCols((prev) => ({ ...prev, [col.key]: Boolean(checked) }))
+                          }
+                        />
+                        <span>{isFa ? col.fa : col.en}</span>
+                      </label>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+            <div
+              role="group"
+              aria-label={isFa ? "حالت نمایش لیست ابزارها" : "Tools view mode"}
+              className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
+            >
+              <Button
+                type="button"
+                size="xs"
+                variant={viewMode === "cards" ? "default" : "ghost"}
+                onClick={() => setViewMode("cards")}
+                className="h-6 gap-1 px-2 text-[11px]"
+                aria-pressed={viewMode === "cards"}
+              >
+                <SquaresFour className="size-3.5" />
+                <span>{isFa ? "کارتی" : "Cards"}</span>
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant={viewMode === "table" ? "default" : "ghost"}
+                onClick={() => setViewMode("table")}
+                className="h-6 gap-1 px-2 text-[11px]"
+                aria-pressed={viewMode === "table"}
+              >
+                <TableIcon className="size-3.5" />
+                <span>{isFa ? "جدولی" : "Table"}</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Customer-style Overlay Thin ScrollArea */}
-      <ScrollArea
-        dir={isFa ? "rtl" : "ltr"}
-        showHorizontal={true}
-        viewportRef={scrollViewportRef}
-        className="flex-1 min-h-0"
-      >
+      {viewMode === "cards" ? (
+        sorted.length === 0 ? (
+          <div className="flex h-48 items-center justify-center rounded-2xl border border-border bg-card text-xs text-muted-foreground">
+            {isFa ? "موردی با فیلترهای انتخاب‌شده یافت نشد." : "No winding tools match the current filters."}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 animate-in fade-in duration-150">
+              {sorted.map((t) => {
+                const photoCount = (t.toolPhotos?.length || 0) + (t.ttPhotos?.length || 0);
+                const docCount = (t.toolDocs?.length || 0) + (t.ttDocs?.length || 0);
+                const modelCount = t.models3d?.length || 0;
+                const wireLinked = hasProfile(normalizeRefKey(t.recommendedWire));
+                const rodLinked = hasProfile(normalizeRefKey(t.rods));
+
+                return (
+                  <Card
+                    key={t.id}
+                    onClick={() => onSelectTool(t)}
+                    className="group cursor-pointer overflow-hidden border-border/70 transition-colors hover:border-cyan-500/60 hover:shadow-sm"
+                  >
+                    {/* Profile-matched Top SVG Schematic Preview Area */}
+                    <div className="relative flex h-56 items-center justify-center border-b border-border/60 bg-white p-2.5 dark:bg-slate-950 sm:h-60">
+                      <div className="flex h-full w-full items-center justify-center transition-transform duration-200 group-hover:scale-[1.03]">
+                        <WindingAssemblySchematic
+                          diaExternal={t.diaExternal}
+                          diaInternal={t.diaInternal}
+                          numberOfRods={t.numberOfRods}
+                          recommendedWire={t.recommendedWire}
+                          rods={t.rods}
+                        />
+                      </div>
+                      <div className="pointer-events-none absolute end-2 top-2 flex size-7 items-center justify-center rounded-md border border-slate-200/90 bg-white/90 text-slate-600 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
+                        <MagnifyingGlassPlus className="size-3.5" />
+                      </div>
+                      <div className="absolute start-2 top-2 flex items-center gap-1">
+                        <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px] backdrop-blur-sm", getStatusBadgeClass(t.status))}>
+                          {t.status}
+                        </Badge>
+                        {t.ttStatus && (
+                          <Badge variant="outline" className={cn("px-1.5 py-0 text-[9px] backdrop-blur-sm", getStatusBadgeClass(t.ttStatus))}>
+                            TT: {t.ttStatus}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Profile-matched Header */}
+                    <CardHeader className="px-3.5 pb-1 pt-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div dir="ltr" className="min-w-0">
+                          <CardTitle className="text-xl font-extrabold leading-none tracking-tight text-foreground">
+                            {t.tool}
+                          </CardTitle>
+                          <div className="mt-0.5 text-[10px] font-normal leading-tight text-muted-foreground">
+                            {t.tt ? `TT: ${t.tt}` : `#${t.no}`}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          {t.machineNo != null && (
+                            <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-medium tabular-nums">
+                              M{t.machineNo}
+                            </Badge>
+                          )}
+                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px] tabular-nums">
+                            #{t.no}
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    {/* Profile-matched 4-column Metric Strip + Bottom Row */}
+                    <CardContent className="space-y-2 px-3.5 pb-3 pt-0.5 text-xs">
+                      <div className="grid grid-cols-4 divide-x divide-border/60 rounded-md border border-border/50 bg-muted/30 py-1.5 text-center rtl:divide-x-reverse">
+                        <div className="px-1">
+                          <div className="text-[10px] leading-tight text-muted-foreground">OD</div>
+                          <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
+                            {t.diaExternal ?? "—"}
+                          </div>
+                        </div>
+                        <div className="px-1">
+                          <div className="text-[10px] leading-tight text-muted-foreground">ID</div>
+                          <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
+                            {t.diaInternal ?? "—"}
+                          </div>
+                        </div>
+                        <div className="px-1">
+                          <div className="text-[10px] leading-tight text-muted-foreground">
+                            {isFa ? "راد" : "Rods"}
+                          </div>
+                          <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
+                            {t.numberOfRods ?? "—"}
+                          </div>
+                        </div>
+                        <div className="px-1">
+                          <div className="text-[10px] leading-tight text-muted-foreground">
+                            {isFa ? "گام" : "Pitch"}
+                          </div>
+                          <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
+                            {t.pitchOfRods ?? "—"}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span className="text-muted-foreground">{isFa ? "وایر:" : "W:"}</span>
+                          {wireLinked ? (
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="xs"
+                              onClick={(e) => onOpenProfile(e, t.recommendedWire)}
+                              className="h-auto gap-0.5 p-0 text-[11px] font-semibold text-cyan-700 hover:text-cyan-600 dark:text-cyan-400"
+                              title={
+                                isFa
+                                  ? `مشاهده کارت پروفیل ${getProfileRef(t.recommendedWire)}`
+                                  : `Open ${getProfileRef(t.recommendedWire)} profile card`
+                              }
+                            >
+                              <Shapes className="size-3 shrink-0 opacity-75" />
+                              <span dir="ltr">{t.recommendedWire}</span>
+                            </Button>
+                          ) : (
+                            <span dir="ltr" className="font-semibold text-foreground">{t.recommendedWire || "—"}</span>
+                          )}
+                          <span className="text-muted-foreground/60">•</span>
+                          <span className="text-muted-foreground">{isFa ? "راد:" : "R:"}</span>
+                          {rodLinked ? (
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="xs"
+                              onClick={(e) => onOpenProfile(e, t.rods)}
+                              className="h-auto gap-0.5 p-0 text-[11px] font-semibold text-blue-700 hover:text-blue-600 dark:text-blue-400"
+                              title={
+                                isFa
+                                  ? `مشاهده کارت پروفیل ${getProfileRef(t.rods)}`
+                                  : `Open ${getProfileRef(t.rods)} profile card`
+                              }
+                            >
+                              <Shapes className="size-3 shrink-0 opacity-75" />
+                              <span dir="ltr">{t.rods}</span>
+                            </Button>
+                          ) : (
+                            <span dir="ltr" className="font-semibold text-foreground">{t.rods || "—"}</span>
+                          )}
+                        </div>
+                        <div className="inline-flex shrink-0 items-center gap-1">
+                          <span
+                            title={isFa ? `${modelCount} مدل سه‌بعدی` : `${modelCount} 3D model(s)`}
+                            className={cn(
+                              "inline-flex min-w-[24px] items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums",
+                              modelCount > 0
+                                ? "bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                                : "bg-muted/50 text-muted-foreground/45"
+                            )}
+                          >
+                            <Cube className="size-3" />
+                            <span>{modelCount}</span>
+                          </span>
+                          <span
+                            title={isFa ? `${photoCount} تصویر ابزار` : `${photoCount} photo(s)`}
+                            className={cn(
+                              "inline-flex min-w-[24px] items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums",
+                              photoCount > 0
+                                ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                                : "bg-muted/50 text-muted-foreground/45"
+                            )}
+                          >
+                            <ImageIcon className="size-3" />
+                            <span>{photoCount}</span>
+                          </span>
+                          <span
+                            title={isFa ? `${docCount} نقشه PDF` : `${docCount} PDF drawing(s)`}
+                            className={cn(
+                              "inline-flex min-w-[24px] items-center justify-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums",
+                              docCount > 0
+                                ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                                : "bg-muted/50 text-muted-foreground/45"
+                            )}
+                          >
+                            <FilePdf className="size-3" />
+                            <span>{docCount}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )
+      ) : (
+        <ScrollArea
+          dir={isFa ? "rtl" : "ltr"}
+          showHorizontal={true}
+          viewportRef={scrollViewportRef}
+          className="flex-1 min-h-0"
+        >
         <table className="w-full min-w-[1400px] border-separate border-spacing-0 text-start text-xs [&_th]:border-b [&_th]:border-e [&_th]:border-border/50 [&_td]:border-b [&_td]:border-e [&_td]:border-border/40 [&_th:last-child]:border-e-0 [&_td:last-child]:border-e-0">
           <thead className="sticky top-0 z-20 bg-muted font-semibold text-muted-foreground">
             <tr>
@@ -1154,7 +1447,8 @@ export function WindingToolsTable({
             )}
           </tbody>
         </table>
-      </ScrollArea>
+        </ScrollArea>
+      )}
     </div>
   );
 }

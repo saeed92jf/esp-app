@@ -3792,6 +3792,7 @@
       "specialEquipment": "Special Equipment",
       "package": "Package",
       "hardware": "Hardware",
+      "dashboard": "Dashboard",
       "factoryMachine": "Factory Machine",
       "factoryTools": "Factory Tools",
       "windingTools": "Winding Tools",

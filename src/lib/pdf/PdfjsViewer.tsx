@@ -460,7 +460,35 @@ export function PdfjsViewer({
 
         let source: any;
         if (typeof file === "string") {
-          source = { url: file };
+          // Route internal /api/media/ PDFs through extensionless /api/media/stream?k=<base64url>
+          // so neither the URL nor response headers contain `.pdf` or `application/pdf`
+          // (prevents download managers like IDM from hijacking inline previews with HTTP 204).
+          let fetchUrl = file;
+          if (fetchUrl.startsWith("/api/media/")) {
+            const rel = decodeURIComponent(fetchUrl.split("?")[0].replace(/^\/api\/media\//, ""));
+            const bytes = new TextEncoder().encode(rel);
+            let bin = "";
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            const key = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            fetchUrl = `/api/media/stream?k=${key}`;
+          } else if (
+            fetchUrl.startsWith("/api/equipment/") &&
+            !fetchUrl.includes("stream=1")
+          ) {
+            fetchUrl += (fetchUrl.includes("?") ? "&" : "?") + "stream=1";
+          }
+          const res = await fetch(fetchUrl, {
+            cache: "no-store",
+            headers: { Accept: "application/octet-stream, */*" },
+          });
+          if (!res.ok || res.status === 204) {
+            throw new Error(`HTTP ${res.status} while loading PDF`);
+          }
+          const buf = await res.arrayBuffer();
+          if (!buf.byteLength) {
+            throw new Error("Empty PDF response received");
+          }
+          source = { data: new Uint8Array(buf) };
         } else if (file instanceof Blob) {
           const buf = await file.arrayBuffer();
           source = { data: new Uint8Array(buf) };
@@ -630,7 +658,7 @@ export function PdfjsViewer({
 
   const handleZoomIn = () => {
     const cur = zoomMode === "custom" ? scale : effectiveZoomPct / 100;
-    const next = ZOOM_STEPS.find((z) => z > cur + 0.01) ?? Math.min(3, cur + 0.25);
+    const next = ZOOM_STEPS.find((z) => z > cur + 0.01) ?? Math.min(4, cur + 0.25);
     setZoomMode("custom");
     setScale(next);
   };
@@ -641,6 +669,48 @@ export function PdfjsViewer({
     setZoomMode("custom");
     setScale(next);
   };
+
+  const zoomStateRef = useRef({ zoomMode, scale, effectiveZoomPct });
+  useEffect(() => {
+    zoomStateRef.current = { zoomMode, scale, effectiveZoomPct };
+  }, [zoomMode, scale, effectiveZoomPct]);
+
+  // Ctrl/Cmd + mouse wheel zooms PDF smoothly around the cursor position; plain wheel scrolls pages normally.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || !pdfDoc) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      if (Math.abs(e.deltaY) < 0.01) return;
+      e.preventDefault();
+
+      const { zoomMode: curMode, scale: curScale, effectiveZoomPct: curPct } = zoomStateRef.current;
+      const base = curMode === "custom" ? curScale : Math.max(0.4, curPct / 100);
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const next = Math.max(0.4, Math.min(4, Number((base * factor).toFixed(3))));
+      if (Math.abs(next - base) < 0.001) return;
+
+      const rect = el.getBoundingClientRect();
+      const cursorX = e.clientX - rect.left;
+      const cursorY = e.clientY - rect.top;
+      const ratioX = (el.scrollLeft + cursorX) / Math.max(el.scrollWidth, 1);
+      const ratioY = (el.scrollTop + cursorY) / Math.max(el.scrollHeight, 1);
+
+      zoomStateRef.current = { zoomMode: "custom", scale: next, effectiveZoomPct: Math.round(next * 100) };
+      setZoomMode("custom");
+      setScale(next);
+
+      window.requestAnimationFrame(() => {
+        if (!viewportRef.current) return;
+        viewportRef.current.scrollLeft = ratioX * viewportRef.current.scrollWidth - cursorX;
+        viewportRef.current.scrollTop = ratioY * viewportRef.current.scrollHeight - cursorY;
+      });
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [pdfDoc]);
 
   const handleFullscreen = async () => {
     const el = rootRef.current;
