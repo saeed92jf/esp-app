@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import { Users, MagnifyingGlass as Search, X, Warning as AlertTriangle, Briefcase, Check, CaretDown as ChevronDown, UserPlus as UserPlus2, UserCheck as UserCheck2, Building, CreditCard, Plus } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -49,9 +50,9 @@ export function SubordinateSelector({
     };
   }, []);
 
-  // Filter out current user (self cannot be subordinate)
+  // Filter out current user (self cannot be subordinate) and inactive staff (Rule 59)
   const candidatePool = useMemo(() => {
-    return allUsers.filter((u) => {
+    return filterActivePersonnel(allUsers).filter((u) => {
       if (currentUserId && u.id === currentUserId) return false;
       if (currentEmail && u.email?.toLowerCase() === currentEmail.toLowerCase()) return false;
       return true;

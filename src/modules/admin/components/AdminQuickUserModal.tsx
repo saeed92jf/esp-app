@@ -299,6 +299,7 @@ export function AdminQuickUserModal({
                 <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
+                format="mobile_ir"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="09121234567"
@@ -333,6 +334,7 @@ export function AdminQuickUserModal({
                 <span className="text-rose-500 text-[11px] font-bold">*</span>
               </Label>
               <Input
+                format="code"
                 value={personnelCode}
                 onChange={(e) => setPersonnelCode(e.target.value)}
                 placeholder="ESP-739"
@@ -348,6 +350,7 @@ export function AdminQuickUserModal({
                 {isRtl ? "کد ملی" : "National ID"}
               </Label>
               <Input
+                format="national_code"
                 value={nationalId}
                 onChange={(e) => setNationalId(e.target.value)}
                 placeholder="0012345678"
@@ -452,6 +455,7 @@ export function AdminQuickUserModal({
                     {isRtl ? "ایمیل سازمانی (اختیاری)" : "Corporate Email (Optional)"}
                   </Label>
                   <Input
+                    format="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="a.hosseini@euroslotpars.com"

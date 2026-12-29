@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -108,14 +109,18 @@ export function ApprovalsView() {
 
   const employeeOptions = useMemo<ComboboxOption[]>(() => {
     const meId = bootstrap?.user?.id;
-    return (bootstrap?.employees || [])
+    const defaultDept = isFa ? "سایر بخش‌ها" : "Other Departments";
+    return filterActivePersonnel(bootstrap?.employees || [])
       .filter((e) => e.id !== meId)
+      .sort((a, b) => (a.department || defaultDept).localeCompare(b.department || defaultDept, isFa ? "fa" : "en"))
       .map((emp) => ({
         value: emp.id,
         label: isFa
           ? emp.fullNameFa || emp.fullName || emp.name || emp.email || emp.id
           : emp.fullName || emp.name || emp.email || emp.id,
+        group: (emp.department || "").trim() || defaultDept,
         subLabel: emp.department || emp.employeeId || undefined,
+        searchTerms: [emp.fullNameFa || "", emp.fullName || "", emp.name || "", emp.email || "", emp.department || "", emp.employeeId || ""],
       }));
   }, [bootstrap?.employees, bootstrap?.user?.id, isFa]);
 

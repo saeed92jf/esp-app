@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import {
   segmentedAccordionMotion,
   getSegmentedAccordionHeaderClass,
@@ -1190,7 +1191,7 @@ export function TaskProgressView({
           const json = await res.json();
           const items: any[] = Array.isArray(json) ? json : (json.data || json.users || []);
           if (isMounted) {
-            const mapped: SystemPersonnel[] = items.map((u) => {
+            const mapped: SystemPersonnel[] = filterActivePersonnel(items).map((u) => {
               const displayName = u.fullNameFa || u.name || u.fullName || u.email?.split("@")[0] || "کاربر";
               return {
                 id: String(u.id),

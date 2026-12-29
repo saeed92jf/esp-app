@@ -5,6 +5,7 @@
 
 import { CompanyId } from "../utils/company";
 import { ComboboxOption } from "@/components/ui/combobox";
+import { filterActivePersonnel, type PersonnelStatusLike } from "@/lib/active-personnel";
 
 export interface DepartmentDefinition {
   id: string;
@@ -1052,14 +1053,25 @@ export function getManagerialTitlesForCompany(
  */
 export function getManagerialTitlesWithOccupants(
   companyId: CompanyId,
-  users: Array<{ id?: string; name?: string; firstNameFa?: string; lastNameFa?: string; jobTitle?: string; employeeId?: string; department?: string }> = [],
+  users: Array<
+    PersonnelStatusLike & {
+      id?: string;
+      name?: string;
+      firstNameFa?: string;
+      lastNameFa?: string;
+      jobTitle?: string;
+      employeeId?: string;
+      department?: string;
+    }
+  > = [],
   isRtl: boolean = true
 ): ComboboxOption[] {
   const options: ComboboxOption[] = [];
   const addedValues = new Set<string>();
 
-  // 1. First, list active persons who hold managerial/leadership roles or active employees
-  const activeLeaders = users.filter((u) => {
+  // 1. Strictly include only active, currently employed personnel (Rule 59 - Active Staff Guard)
+  const activeUsers = filterActivePersonnel(users);
+  const activeLeaders = activeUsers.filter((u) => {
     const title = (u.jobTitle || "").toLowerCase();
     return (
       title.includes("مدیر") ||
@@ -1074,7 +1086,7 @@ export function getManagerialTitlesWithOccupants(
     );
   });
 
-  const priorityUsers = activeLeaders.length > 0 ? activeLeaders : users;
+  const priorityUsers = activeLeaders.length > 0 ? activeLeaders : activeUsers;
 
   priorityUsers.forEach((u) => {
     const faName = `${u.firstNameFa || ""} ${u.lastNameFa || ""}`.trim();

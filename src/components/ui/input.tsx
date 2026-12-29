@@ -1,14 +1,135 @@
 import * as React from "react";
 import { CaretUp as ChevronUp, CaretDown as ChevronDown } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
+import {
+  type InputFormat,
+  getFormatMeta,
+  inferFormatFromInputType,
+  sanitizeInputValue,
+  validateInputValue,
+} from "@/lib/input-formats";
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
-  ({ className, type, step, disabled, readOnly, onWheel, dir, inputMode, ...props }, ref) => {
+export interface InputProps extends React.ComponentProps<"input"> {
+  /**
+   * Field Format Guard (Rule 58): enforces character filtering, inputMode,
+   * direction, maxLength, and blur validation for the field's semantic content.
+   */
+  format?: InputFormat;
+  /** Block invalid characters while typing/pasting. Defaults to true. */
+  strictFormat?: boolean;
+  /** Show inline validation error below the input on blur. Defaults to true when `format` is explicit. */
+  showFormatError?: boolean;
+}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  (
+    {
+      className,
+      type,
+      step,
+      disabled,
+      readOnly,
+      onWheel,
+      onChange,
+      onBlur,
+      onPaste,
+      dir,
+      inputMode,
+      maxLength,
+      autoComplete,
+      format,
+      strictFormat = true,
+      showFormatError,
+      "aria-invalid": ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
     const innerRef = React.useRef<HTMLInputElement>(null);
     const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
     const intervalRef = React.useRef<NodeJS.Timeout | null>(null);
+    const [formatError, setFormatError] = React.useState<string | null>(null);
 
     React.useImperativeHandle(ref, () => innerRef.current!);
+
+    const activeFormat = type === "number" ? undefined : (format ?? inferFormatFromInputType(type));
+    const formatMeta = activeFormat ? getFormatMeta(activeFormat) : undefined;
+    const shouldShowError = showFormatError ?? Boolean(activeFormat && activeFormat !== "persian_text" && activeFormat !== "english_text");
+    const effectiveInputMode = inputMode ?? formatMeta?.inputMode;
+    const effectiveMaxLength = maxLength ?? formatMeta?.maxLength;
+    const effectiveAutoComplete = autoComplete ?? formatMeta?.autoComplete;
+
+    const getErrorMessage = React.useCallback((res: { messageFa?: string; messageEn?: string }) => {
+      if (typeof document !== "undefined") {
+        const lang = document.documentElement.lang?.toLowerCase() || "";
+        const docDir = document.documentElement.dir?.toLowerCase() || "";
+        const isFa = lang.startsWith("fa") || docDir === "rtl";
+        return (isFa ? res.messageFa : res.messageEn) || res.messageEn || res.messageFa || null;
+      }
+      return res.messageEn || res.messageFa || null;
+    }, []);
+
+    const handleChange = React.useCallback(
+      (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (activeFormat && strictFormat) {
+          const original = e.target.value;
+          const sanitized = sanitizeInputValue(original, activeFormat);
+          if (sanitized !== original) {
+            e.target.value = sanitized;
+            const el = innerRef.current;
+            if (el) el.value = sanitized;
+          }
+          if (formatError) {
+            const res = validateInputValue(e.target.value, activeFormat);
+            if (res.valid) setFormatError(null);
+          }
+        }
+        onChange?.(e);
+      },
+      [activeFormat, strictFormat, formatError, onChange]
+    );
+
+    const handleBlur = React.useCallback(
+      (e: React.FocusEvent<HTMLInputElement>) => {
+        if (activeFormat && shouldShowError) {
+          const val = e.target.value;
+          const res = validateInputValue(val, activeFormat);
+          setFormatError(res.valid ? null : getErrorMessage(res));
+        }
+        onBlur?.(e);
+      },
+      [activeFormat, shouldShowError, getErrorMessage, onBlur]
+    );
+
+    const handlePaste = React.useCallback(
+      (e: React.ClipboardEvent<HTMLInputElement>) => {
+        if (activeFormat && strictFormat && !readOnly && !disabled) {
+          const pasted = e.clipboardData?.getData("text") ?? "";
+          if (pasted) {
+            const target = e.currentTarget;
+            const start = target.selectionStart ?? target.value.length;
+            const end = target.selectionEnd ?? target.value.length;
+            const merged = target.value.slice(0, start) + pasted + target.value.slice(end);
+            const sanitized = sanitizeInputValue(merged, activeFormat);
+            if (sanitized !== merged) {
+              e.preventDefault();
+              const nativeSetter = Object.getOwnPropertyDescriptor(
+                window.HTMLInputElement.prototype,
+                "value"
+              )?.set;
+              if (nativeSetter) {
+                nativeSetter.call(target, sanitized);
+              } else {
+                target.value = sanitized;
+              }
+              target.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          }
+        }
+        onPaste?.(e);
+      },
+      [activeFormat, strictFormat, readOnly, disabled, onPaste]
+    );
 
     const resolvedStep = type === "number" && step === undefined ? "any" : step;
 
@@ -95,19 +216,22 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     const isNumericInput =
       isNumber ||
       type === "tel" ||
-      inputMode === "numeric" ||
-      inputMode === "decimal" ||
-      inputMode === "tel";
+      effectiveInputMode === "numeric" ||
+      effectiveInputMode === "decimal" ||
+      effectiveInputMode === "tel";
     const isLtrInput =
       isNumericInput ||
       type === "email" ||
       type === "password" ||
       type === "url" ||
-      inputMode === "email" ||
-      inputMode === "url";
+      effectiveInputMode === "email" ||
+      effectiveInputMode === "url" ||
+      formatMeta?.dir === "ltr";
     const hasExplicitWidth =
       typeof className === "string" &&
       /\bw-(?!full\b)(?:\[[^\]]+\]|\d+|fit|auto|min|max|screen|px|\d+\/\d+)\b/.test(className);
+    const resolvedDir = dir ?? (isLtrInput ? "ltr" : formatMeta?.dir);
+    const isAriaInvalid = ariaInvalid ?? (formatError ? true : undefined);
 
     const inputElement = (
       <input
@@ -117,9 +241,16 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         disabled={disabled}
         readOnly={readOnly}
         data-slot="input"
+        data-format={activeFormat}
         {...props}
-        inputMode={inputMode}
-        dir={isLtrInput ? (dir ?? "ltr") : dir}
+        inputMode={effectiveInputMode}
+        maxLength={effectiveMaxLength}
+        autoComplete={effectiveAutoComplete}
+        aria-invalid={isAriaInvalid}
+        dir={resolvedDir}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        onPaste={handlePaste}
         className={cn(
           "border-input file:text-foreground placeholder:text-muted-foreground focus-visible:border-blue-500 focus-visible:ring-1 focus-visible:ring-blue-500/35 disabled:bg-muted/50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:bg-black dark:disabled:bg-muted/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 h-10 w-full min-w-0 rounded-lg border bg-white text-foreground px-2.5 py-1 text-sm font-medium transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
           isLtrInput && "ltr text-left",
@@ -138,6 +269,16 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     );
 
     if (!isNumber) {
+      if (formatError) {
+        return (
+          <div className={cn("min-w-0", hasExplicitWidth ? "inline-flex flex-col w-fit" : "w-full")}>
+            {inputElement}
+            <p className="mt-1 text-[11px] font-medium text-destructive leading-snug" role="alert">
+              {formatError}
+            </p>
+          </div>
+        );
+      }
       return inputElement;
     }
 

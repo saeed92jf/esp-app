@@ -5,7 +5,7 @@
 
 import { ApiError, toApiError, type ErrorCode } from './errors';
 import { AUTH_TOKEN_KEY } from './types';
-import { getAuthToken, removeAuthToken } from '@/lib/auth/token-storage';
+import { getAuthToken, refreshAuthTokens, removeAuthToken } from '@/lib/auth/token-storage';
 
 const TIMEOUT_MS  = 12_000;
 const MAX_RETRIES = 2;
@@ -83,6 +83,7 @@ export class HttpClient {
 
     // retry loop
     let lastError: ApiError | undefined;
+    let hasRefreshed = false;
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       const ac = new AbortController();
       const timeoutId = setTimeout(() => ac.abort(new DOMException('Timeout', 'TimeoutError')), TIMEOUT_MS);
@@ -121,6 +122,15 @@ export class HttpClient {
               code = 'UNAUTHORIZED';
               message = 'احراز هویت انجام نشده یا اعتبار نشست شما منقضی شده است.';
               if (auth) {
+                if (!hasRefreshed && !path.includes('/auth/refresh') && !path.includes('/auth/login')) {
+                  hasRefreshed = true;
+                  const newToken = await refreshAuthTokens(`${this.baseUrl}/auth/refresh`);
+                  if (newToken) {
+                    headers['Authorization'] = `Bearer ${newToken}`;
+                    attempt--; // retry original request without burning retry budget
+                    continue;
+                  }
+                }
                 removeAuthToken();
                 if (typeof window !== 'undefined') {
                   window.dispatchEvent(new CustomEvent('esp_auth_unauthorized'));

@@ -539,6 +539,7 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
             <div className="relative">
               <Input
                 id="nationalId"
+                format="national_code"
                 value={formData.personal.nationalId}
                 onChange={(e) => {
                   const val = e.target.value.replace(/\D/g, "").slice(0, 10);
@@ -597,6 +598,8 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
             <div className="relative">
               <Input
                 id="phone"
+                format="mobile_ir"
+                showFormatError={false}
                 value={isFa ? toPersianDigits(formData.personal.phone) : formData.personal.phone}
                 onChange={(e) => {
                   const raw = e.target.value
@@ -637,6 +640,7 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
             <div className="relative">
               <Input
                 id="email"
+                format="email"
                 value={formData.personal.email || user?.email || ""}
                 onChange={isAdmin ? (e) => handleFieldChange("personal", "email", e.target.value) : undefined}
                 disabled={!isAdmin}
@@ -1298,6 +1302,7 @@ export function PersonnelForm({ initialData, onSave, isSaving, isOnboarding }: P
                 </Label>
                 <Input
                   id="bankAccountNumber"
+                  format="bank_account"
                   inputMode="numeric"
                   dir="ltr"
                   value={formData.insurance.bankAccountNumber || formData.insurance.accountNumber || ""}

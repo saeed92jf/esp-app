@@ -4,7 +4,17 @@
 import React, { useState, useRef } from "react";
 import { useLocale } from "next-intl";
 import { motion } from "motion/react";
-import { ArrowRight, ArrowLeft, Buildings as Building2, UserCheck, Clock, Paperclip, CheckCircle as CheckCircle2, Trash as Trash2, DownloadSimple as Download, Plus, X, FileText, CloudArrowUp as UploadCloud, SpinnerGap as Loader2, WarningCircle as AlertCircle, CalendarBlank as Calendar, EnvelopeOpen as MailCheck } from "@phosphor-icons/react";
+import { ArrowRight, ArrowLeft, Buildings as Building2, UserCheck, Clock, Paperclip, CheckCircle as CheckCircle2, Trash as Trash2, DownloadSimple as Download, Plus, X, FileText, CloudArrowUp as UploadCloud, SpinnerGap as Loader2, WarningCircle as AlertCircle, CalendarBlank as Calendar, EnvelopeOpen as MailCheck, Users, ShieldWarning, Sparkle, Tag, ClipboardText, FolderOpen, SquaresFour, Truck, BookOpen } from "@phosphor-icons/react";
+import { IncotermsGuideDialog } from "./IncotermsGuideDialog";
+import {
+  ProjectTeamTab,
+  ProjectRisksTab,
+  ProjectSimilarTab,
+  ProjectTagsTab,
+} from "./ProjectEngineeringTabs";
+import { ProjectDccCenter } from "./ProjectDccCenter";
+import { ProjectMrTab } from "./ProjectMrTab";
+import { ProjectOverviewDashboard } from "./ProjectOverviewDashboard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BidiText } from "@/components/ui/bidi-text";
@@ -62,7 +72,14 @@ export function ProjectDetailView({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
   const [newDocTitle, setNewDocTitle] = useState("");
+  const [activeTab, setActiveTab] = useState<"overview" | "team" | "mr" | "risks" | "similar" | "tags" | "dcc">("overview");
+  const [isIncotermsOpen, setIsIncotermsOpen] = useState(false);
+  const [showFullDesc, setShowFullDesc] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const urgentRisks = (project.risks || []).filter(
+    (r) => (r.severity === "critical" || r.severity === "high") && r.status !== "closed"
+  );
 
   const statusCfg = STATUS_CONFIG[project.status] || STATUS_CONFIG.todo;
 
@@ -212,7 +229,7 @@ export function ProjectDetailView({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="max-w-6xl mx-auto space-y-5 pb-12">
       {/* ── Back button ── */}
       <Button
         variant="ghost"
@@ -224,362 +241,433 @@ export function ProjectDetailView({
         <span>{isRtl ? "بازگشت به پروژه‌های اخیر" : "Back to Recent Projects"}</span>
       </Button>
 
-      {/* ── 1. Project Main Card ── */}
-      <div className="bg-card rounded-3xl border border-border/60 p-6 sm:p-8 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="space-y-2 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <ProjectCategoryBadge category={project.category} size="md" />
-              <span className={cn("text-xs font-bold px-3 py-1 rounded-full", statusCfg.color)}>
-                {isRtl ? statusCfg.labelFa : statusCfg.labelEn}
-              </span>
-              <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg">
-                {project.espNumber}
-              </span>
-            </div>
-
-            <BidiText
-              as="h1"
-              text={project.name}
-              className="text-xl sm:text-2xl font-extrabold text-foreground leading-snug"
-            />
-          </div>
-
-          {isAdmin && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleDeleteProject}
-              className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl shrink-0"
-              title={isRtl ? "حذف پروژه" : "Delete Project"}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          )}
-        </div>
-
-        {project.description && (
-          <BidiText
-            as="p"
-            text={project.description}
-            className="text-sm text-muted-foreground leading-relaxed pt-1"
-          />
-        )}
-
-        {/* Metadata Details Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-border/40 text-xs">
-          <div className="flex items-start gap-2 min-w-0">
-            <Building2 className="size-4 text-primary shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <span className="text-muted-foreground block">{isRtl ? "کارفرما:" : "Client:"}</span>
-              <BidiText text={project.client} className="font-bold text-foreground text-sm block" />
+      {/* ── Pinned Critical / High Risk Banner (Visible Across ALL Tabs) ── */}
+      {urgentRisks.length > 0 && (
+        <div className="p-3.5 sm:p-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="size-2.5 rounded-full bg-rose-600 animate-pulse mt-1.5 shrink-0" />
+            <div className="min-w-0 text-start">
+              <p className="text-xs sm:text-sm font-extrabold text-rose-800 dark:text-rose-200 flex items-center gap-1.5">
+                <ShieldWarning className="size-4 shrink-0" weight="fill" />
+                <span>
+                  {isRtl
+                    ? `هشدار: ${urgentRisks.length} ریسک بحرانی / بالا در این پروژه فعال است`
+                    : `Alert: ${urgentRisks.length} Critical / High Open Risk${urgentRisks.length > 1 ? "s" : ""}`}
+                </span>
+              </p>
+              <p className="text-[11px] text-rose-700/90 dark:text-rose-300/90 truncate mt-0.5">
+                {urgentRisks.slice(0, 2).map((r) => r.title).join("  •  ")}
+                {urgentRisks.length > 2 ? `  (+${urgentRisks.length - 2})` : ""}
+              </p>
             </div>
           </div>
-
-          <div className="flex items-start gap-2 min-w-0">
-            <UserCheck className="size-4 text-primary shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <span className="text-muted-foreground block">{isRtl ? "مدیر پروژه:" : "PM:"}</span>
-              <BidiText
-                text={formatPersonName(project.managerName, locale)}
-                className="font-bold text-foreground text-sm block"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2 min-w-0">
-            <Clock className="size-4 text-primary shrink-0 mt-0.5" />
-            <div className="min-w-0">
-              <span className="text-muted-foreground block">{isRtl ? "توتال تایم:" : "Total Time:"}</span>
-              <span className="font-bold text-primary text-sm fa-num">
-                {project.schedule?.totalDays || 0} {isRtl ? "روز" : "days"}
-              </span>
-            </div>
-          </div>
-
-          <div className="min-w-0">
-            <span className="text-muted-foreground block mb-0.5">{isRtl ? "سرویس فرآیندی:" : "Service:"}</span>
-            <BidiText text={project.service || "-"} className="font-bold text-foreground text-xs block" />
-          </div>
-        </div>
-
-        {/* Project Types Chips */}
-        {project.projectTypes?.length > 0 && (
-          <div className="pt-2 border-t border-border/40 flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-muted-foreground">{isRtl ? "نوع پروژه:" : "Types:"}</span>
-            {project.projectTypes.map((t) => (
-              <span key={t} className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-xs">
-                <BidiText text={getProjectTypeLabel(t, isRtl)} />
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Automated Project Lifecycle Tracker */}
-        <div className="pt-3 border-t border-border/40 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-              <Clock className="size-3.5 text-primary" />
-              <span>{isRtl ? "چرخه عمر و وضعیت خودکار پروژه:" : "Automated Project Lifecycle:"}</span>
-            </span>
-            <span className="text-[11px] font-bold text-primary fa-num bg-primary/10 px-2.5 py-0.5 rounded-full">
-              {isRtl ? `پیشرفت کل: ${project.progressPercentage}%` : `Overall: ${project.progressPercentage}%`}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {([
-              {
-                key: "todo",
-                labelFa: "۱. برای شروع و برنامه‌ریزی",
-                labelEn: "1. To Start",
-                descFa: "آماده‌سازی مدارک اولیه",
-                descEn: "Initial documents prep",
-              },
-              {
-                key: "in_progress",
-                labelFa: "۲. مهندسی و ساخت",
-                labelEn: "2. In Progress",
-                descFa: "طراحی، تامین و تولید",
-                descEn: "Design, supply & fabrication",
-              },
-              {
-                key: "review",
-                labelFa: "۳. بازبینی و تایید کارفرما",
-                labelEn: "3. Under Review",
-                descFa: "بررسی نقشه‌ها و بازرسی",
-                descEn: "Drawing review & inspection",
-              },
-              {
-                key: "done",
-                labelFa: "۴. تکمیل و تحویل نهایی",
-                labelEn: "4. Completed",
-                descFa: "تحویل بسته به کارفرما",
-                descEn: "Final delivery to client",
-              },
-            ] as const).map((step) => {
-              const isActive = project.status === step.key;
-              const isPast =
-                (step.key === "todo" && project.status !== "todo") ||
-                (step.key === "in_progress" && (project.status === "review" || project.status === "done")) ||
-                (step.key === "review" && project.status === "done");
-
-              return (
-                <div
-                  key={step.key}
-                  className={cn(
-                    "p-3 rounded-2xl border transition-all text-start flex flex-col justify-between min-h-[74px]",
-                    isActive
-                      ? "bg-primary/10 border-primary text-primary font-bold shadow-xs ring-2 ring-primary/20"
-                      : isPast
-                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold"
-                      : "bg-muted/20 border-border/40 text-muted-foreground"
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-xs font-bold leading-tight truncate">
-                      {isRtl ? step.labelFa : step.labelEn}
-                    </span>
-                    {isPast && <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />}
-                    {isActive && <span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />}
-                  </div>
-                  <span className="text-[10px] opacity-75 truncate">
-                    {isRtl ? step.descFa : step.descEn}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-0.5">
-            <AlertCircle className="size-3.5 text-primary shrink-0" />
-            <span>
-              {isRtl
-                ? "وضعیت پروژه بر اساس پیشرفت واقعی فازهای ۵‌گانه در بخش اسکجول زیر به صورت خودکار محاسبه می‌شود و دستی تغییر نمی‌کند."
-                : "Project status is automatically updated based on the actual progress of the execution phases below."}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* ── 2. Schedule & Execution Phases ── */}
-      <div className="bg-card rounded-3xl border border-border/60 p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Calendar className="size-4 text-primary" />
-              <span>{isRtl ? "اسکجول و وضعیت فازهای ۵ گانه" : "Project Schedule & Phases"}</span>
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isRtl
-                ? "برای تغییر وضعیت هر فاز (در انتظار / در حال انجام / تکمیل شده) روی آن کلیک کنید."
-                : "Click on any phase to toggle progress status."}
-            </p>
-          </div>
-
-          {project.schedule?.startDate && (
-            <span className="text-xs text-muted-foreground fa-num">
-              {isRtl ? "شروع: " : "Start: "} {project.schedule.startDate}
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          {(project.schedule?.phases || []).map((ph, idx) => {
-            const isCompleted = ph.status === "completed" || ph.progress === 100;
-            const isInProgress = ph.status === "in_progress" || (ph.progress > 0 && ph.progress < 100);
-            const primaryTitle = isRtl
-              ? ph.title.split("(")[0].trim()
-              : ph.titleEn || ph.title.split("(")[0].trim();
-
-            return (
-              <div
-                key={ph.id || idx}
-                onClick={() => handlePhaseToggle(idx)}
-                className={cn(
-                  "p-3.5 rounded-2xl border text-start transition-all cursor-pointer select-none flex flex-col justify-between min-h-[96px] shadow-2xs hover:scale-[1.01]",
-                  isCompleted
-                    ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
-                    : isInProgress
-                    ? "bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-300 ring-2 ring-amber-500/20"
-                    : "bg-muted/30 border-border/60 text-muted-foreground hover:bg-muted/60"
-                )}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-start gap-1.5">
-                    {isCompleted ? (
-                      <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <span className="size-2 rounded-full bg-current shrink-0 mt-1.5" />
-                    )}
-                    <BidiText
-                      text={primaryTitle}
-                      className="text-xs font-extrabold leading-snug line-clamp-2"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2 mt-2 border-t border-current/10 flex items-center justify-between text-[11px] font-bold fa-num">
-                  <span>{ph.durationDays} {isRtl ? "روز" : "d"}</span>
-                  <span>{isCompleted ? (isRtl ? "تکمیل" : "Done") : isInProgress ? (isRtl ? "در حال اجرا" : "Active") : (isRtl ? "در انتظار" : "Pending")}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── 3. Documents & Technical Drawings ── */}
-      <div className="bg-card rounded-3xl border border-border/60 p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <FileText className="size-4 text-primary" />
-              <span>{isRtl ? "مستندات، نقشه‌ها و مدارک مهندسی" : "Documents & Technical Drawings"}</span>
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {isRtl
-                ? "نقشه‌های تاییدشده، فرم‌های بازرسی، گواهی متریال و گزارشات پروژه"
-                : "Technical drawings, DFA submissions, MTCs, and inspections"}
-            </p>
-          </div>
-
-          <span className="text-xs font-bold text-primary fa-num bg-primary/10 px-3 py-1 rounded-full self-start sm:self-auto">
-            {project.documents?.length || 0} {isRtl ? "مستند ثبت‌شده" : "documents"}
-          </span>
-        </div>
-
-        {/* Upload Additional Document Bar */}
-        <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/60 flex flex-col sm:flex-row gap-2.5 items-center">
-          <Input
-            value={newDocTitle}
-            onChange={(e) => setNewDocTitle(e.target.value)}
-            placeholder={isRtl ? "عنوان مستند جدید (مثال: نقشه نهایی، گزارش QC...)" : "New document title..."}
-            className="h-10 rounded-xl text-xs sm:text-sm bg-background flex-1"
-          />
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            className="hidden"
-            onChange={(e) => handleAddDocument(e.target.files)}
-          />
-
           <Button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploadingDoc}
+            type="button"
             size="sm"
-            className="rounded-xl gap-2 h-10 px-4 shrink-0 font-bold bg-primary text-white"
+            onClick={() => setActiveTab("risks")}
+            className="h-8 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shrink-0 self-start sm:self-center"
           >
-            {isUploadingDoc ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <UploadCloud className="size-4" />
-            )}
-            <span>{isRtl ? "آپلود فایل مستند" : "Upload File"}</span>
+            {isRtl ? "مشاهده ریسک‌ها" : "View Risks"}
           </Button>
         </div>
+      )}
 
-        {/* Documents Grid */}
-        {(!project.documents || project.documents.length === 0) ? (
-          <div className="py-8 text-center text-xs text-muted-foreground border border-dashed rounded-2xl bg-muted/10">
-            {isRtl ? "هنوز مستندی برای این پروژه ثبت نشده است." : "No documents attached."}
+      {/* ── 1. Project Main Card ── */}
+      <div className="bg-card rounded-3xl border border-border/60 shadow-xs overflow-hidden">
+        {/* Top Tinted Header Band */}
+        <div className="px-5 sm:px-7 py-5 bg-muted/20 border-b border-border/50 space-y-3">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2 min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  dir="ltr"
+                  className="font-mono text-xs font-extrabold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-lg"
+                >
+                  {project.espNumber}
+                </span>
+                <ProjectCategoryBadge category={project.category} size="sm" />
+                <span className={cn("text-xs font-bold px-2.5 py-0.5 rounded-full", statusCfg.color)}>
+                  {isRtl ? statusCfg.labelFa : statusCfg.labelEn}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsIncotermsOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-mono text-xs font-bold transition-colors cursor-pointer"
+                  title={isRtl ? "مشاهده راهنمای Incoterms 2020" : "Open Incoterms® 2020 Guide"}
+                >
+                  <Truck className="size-3.5 shrink-0" />
+                  <span dir="ltr">{project.incoterms || "EXW"}</span>
+                  <BookOpen className="size-3 opacity-75" />
+                </button>
+              </div>
+
+              <BidiText
+                as="h1"
+                text={project.name}
+                className="text-xl sm:text-2xl font-extrabold text-foreground leading-snug"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="hidden sm:flex flex-col items-end px-3.5 py-1.5 rounded-xl bg-background border border-border/60">
+                <span className="text-[10px] font-semibold text-muted-foreground">
+                  {isRtl ? "مدت کل / پیشرفت" : "Duration / Progress"}
+                </span>
+                <span className="text-xs font-extrabold text-primary fa-num">
+                  {project.schedule?.totalDays || 0} {isRtl ? "روز" : "days"} · {project.progressPercentage || 0}%
+                </span>
+              </div>
+              {isAdmin && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleDeleteProject}
+                  className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl shrink-0"
+                  title={isRtl ? "حذف پروژه" : "Delete Project"}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {project.documents.map((doc, idx) => (
-              <div
-                key={doc.id || idx}
-                className="p-3.5 rounded-2xl border border-border/60 bg-background hover:bg-muted/20 transition-all flex items-center justify-between gap-3 shadow-2xs"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="size-10 rounded-xl bg-muted/60 flex items-center justify-center shrink-0 border border-border/40">
-                    {getAttachmentIcon(doc.fileType, doc.fileName, "size-5")}
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs sm:text-sm font-bold text-foreground truncate" title={doc.title}>
-                      <BidiText text={doc.title} />
+
+          {project.description && (() => {
+            const desc = project.description;
+            const scopeKeywords = [
+              { rx: /\bdesign\b/i, en: "Design", fa: "طراحی" },
+              { rx: /\bengineering\b/i, en: "Engineering", fa: "مهندسی" },
+              { rx: /\bmaterial\b/i, en: "Material Supply", fa: "تامین متریال" },
+              { rx: /\bfabrication\b/i, en: "Fabrication", fa: "ساخت" },
+              { rx: /\bshop\s*assembly\b/i, en: "Shop Assembly", fa: "مونتاژ کارگاهی" },
+              { rx: /\btesting|inspection\b/i, en: "Testing", fa: "تست و بازرسی" },
+              { rx: /\bpainting\b/i, en: "Painting", fa: "رنگ‌آمیزی" },
+              { rx: /\bpacking\b/i, en: "Packing", fa: "بسته‌بندی" },
+              { rx: /\bsupervision\b/i, en: "Supervision", fa: "نظارت" },
+            ];
+            const matchedScope = scopeKeywords.filter((k) => k.rx.test(desc));
+            const mcMatch = desc.match(/\bMC\s*:\s*([A-Z0-9._-]+)/i);
+            const porMatch = desc.match(/\bPOR\s*:\s*([A-Z0-9._/-]+)/i);
+
+            return (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {matchedScope.length > 0 && (
+                    <span className="text-[10.5px] font-bold text-muted-foreground me-1">
+                      {isRtl ? "محدوده کار:" : "Scope:"}
                     </span>
-                    <span dir="ltr" className="text-[11px] text-muted-foreground truncate text-start" title={doc.fileName}>
-                      {doc.fileName} {doc.fileSize ? `• ${doc.fileSize}` : ""}
+                  )}
+                  {matchedScope.map((k) => (
+                    <span
+                      key={k.en}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-background border border-border/70 text-[11px] font-semibold text-foreground/85"
+                    >
+                      <CheckCircle2 className="size-3 text-emerald-500 shrink-0" weight="fill" />
+                      {isRtl ? k.fa : k.en}
                     </span>
-                  </div>
+                  ))}
+                  {mcMatch && (
+                    <span dir="ltr" className="px-2 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/25 text-[10.5px] font-mono font-bold text-sky-700 dark:text-sky-300">
+                      MC: {mcMatch[1]}
+                    </span>
+                  )}
+                  {porMatch && (
+                    <span dir="ltr" className="px-2 py-0.5 rounded-md bg-violet-500/10 border border-violet-500/25 text-[10.5px] font-mono font-bold text-violet-700 dark:text-violet-300">
+                      POR: {porMatch[1]}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowFullDesc((v) => !v)}
+                    className="ms-auto text-[11px] font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                  >
+                    {showFullDesc
+                      ? isRtl ? "بستن متن کامل" : "Hide Notes"
+                      : isRtl ? "نمایش متن کامل" : "Full Notes"}
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  {doc.url && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => downloadAttachment({ name: doc.fileName, url: doc.url })}
-                      className="size-8 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10"
-                      title={isRtl ? "دانلود فایل" : "Download"}
-                    >
-                      <Download className="size-4" />
-                    </Button>
+                {showFullDesc && (
+                  <div className="p-3 rounded-xl bg-background border border-border/60">
+                    <BidiText
+                      as="p"
+                      text={desc}
+                      className="text-xs text-muted-foreground leading-relaxed"
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Clean Symmetrical 3-Column Metadata Grid */}
+        <div className="px-5 sm:px-7 py-5 space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Building2 className="size-4 text-primary shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "کارفرما (Client)" : "Client"}
+                </span>
+                <BidiText text={project.client} className="font-bold text-foreground text-[13px] block leading-snug mt-0.5" />
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Building2 className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "بهره‌بردار نهایی (End User)" : "End User"}
+                </span>
+                <BidiText text={project.endUser || "—"} className="font-bold text-foreground text-[13px] block leading-snug mt-0.5" />
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Truck className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "نحوه تحویل (Incoterms)" : "Delivery Terms (Incoterms)"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsIncotermsOpen(true)}
+                  className="inline-flex items-center gap-1.5 font-mono font-bold text-amber-700 dark:text-amber-300 hover:underline text-[13px] mt-0.5 cursor-pointer"
+                >
+                  <span dir="ltr">{project.incoterms || "EX-Work (EXW)"}</span>
+                  <BookOpen className="size-3.5 opacity-80" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <FileText className="size-4 text-primary shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "شماره قرارداد / P/O" : "P/O or Contract No."}
+                </span>
+                <span dir="ltr" className="font-mono font-bold text-foreground text-[13px] block mt-0.5">
+                  {project.contractNo || "—"}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <FileText className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "شماره کوتییشن" : "Quotation No."}
+                </span>
+                <span dir="ltr" className="font-mono font-bold text-foreground text-[13px] block mt-0.5">
+                  {project.quotationNo || "—"}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2.5 min-w-0">
+              <Clock className="size-4 text-primary shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "مدت کل اجرا" : "Total Time"}
+                </span>
+                <span className="font-bold text-primary text-[13px] fa-num block mt-0.5">
+                  {project.schedule?.totalDays || 0} {isRtl ? "روز" : "days"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Coordinators Row */}
+          <div className="pt-4 border-t border-border/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <UserCheck className="size-4 text-primary shrink-0 mt-0.5" />
+              <div className="min-w-0 text-start">
+                <span className="text-[11px] text-muted-foreground block">
+                  {isRtl ? "هماهنگ‌کننده مهندسی" : "Engineering Coordinator"}
+                </span>
+                <BidiText
+                  text={formatPersonName(project.managerName, locale)}
+                  className="font-bold text-foreground text-[13px] block mt-0.5"
+                />
+              </div>
+            </div>
+
+            {project.planningCoordinatorName && (
+              <div className="flex items-start gap-2.5 min-w-0">
+                <UserCheck className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+                <div className="min-w-0 text-start">
+                  <span className="text-[11px] text-muted-foreground block">
+                    {isRtl ? "برنامه‌ریزی و کنترل پروژه" : "Planning & Control Coordinator"}
+                  </span>
+                  <BidiText
+                    text={formatPersonName(project.planningCoordinatorName, locale)}
+                    className="font-bold text-foreground text-[13px] block mt-0.5"
+                  />
+                </div>
+              </div>
+            )}
+
+            {(project.clientCoordinatorName ||
+              project.clientCoordinatorPhone ||
+              project.clientCoordinatorEmail) && (
+              <div className="flex items-start gap-2.5 min-w-0">
+                <Building2 className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+                <div className="min-w-0 text-start space-y-0.5">
+                  <span className="text-[11px] text-muted-foreground block">
+                    {isRtl ? "هماهنگ‌کننده کارفرما" : "Client Coordinator"}
+                  </span>
+                  {project.clientCoordinatorName && (
+                    <BidiText
+                      text={project.clientCoordinatorName}
+                      className="font-bold text-foreground text-[13px] block leading-snug"
+                    />
                   )}
-                  {isAdmin && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeleteDocument(idx)}
-                      className="size-8 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                      title={isRtl ? "حذف" : "Remove"}
-                    >
-                      <X className="size-4" />
-                    </Button>
+                  {(project.clientCoordinatorPhone || project.clientCoordinatorEmail) && (
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-mono text-muted-foreground">
+                      {project.clientCoordinatorPhone && (
+                        <a dir="ltr" href={`tel:${project.clientCoordinatorPhone}`} className="hover:text-primary">
+                          {project.clientCoordinatorPhone}
+                        </a>
+                      )}
+                      {project.clientCoordinatorEmail && (
+                        <a dir="ltr" href={`mailto:${project.clientCoordinatorEmail}`} className="hover:text-primary">
+                          {project.clientCoordinatorEmail}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
-            ))}
+            )}
           </div>
-        )}
+
+          {/* Service + Stages + Progress Footer */}
+          <div className="pt-4 border-t border-border/40 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-wrap">
+              <div className="text-start min-w-0">
+                <span className="text-[11px] text-muted-foreground me-1.5">
+                  {isRtl ? "سرویس:" : "Service:"}
+                </span>
+                <BidiText text={project.service || "—"} className="font-semibold text-foreground text-xs" />
+              </div>
+
+              {project.projectTypes?.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                  <span className="text-[11px] text-muted-foreground me-1">
+                    {isRtl ? "مراحل:" : "Stages:"}
+                  </span>
+                  {project.projectTypes.map((t) => (
+                    <span
+                      key={t}
+                      className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold text-[11px]"
+                    >
+                      <BidiText text={getProjectTypeLabel(t, isRtl)} />
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap">
+                {isRtl ? "پیشرفت کل:" : "Progress:"}
+              </span>
+              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-300"
+                  style={{ width: `${Math.max(0, Math.min(100, project.progressPercentage || 0))}%` }}
+                />
+              </div>
+              <span className="text-xs font-extrabold text-primary fa-num whitespace-nowrap">
+                {project.progressPercentage || 0}%
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* ── 4. Project Letters & Correspondence (مکاتبات و تایید نامه‌ها) ── */}
+      {/* ── Engineering Workspace Tab Bar ── */}
+      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-muted/50 border border-border/60 overflow-x-auto">
+        {(
+          [
+            { key: "overview", labelFa: "نمای کلی و مدارک", labelEn: "Overview", icon: SquaresFour, count: 0 },
+            { key: "mr", labelFa: "MR", labelEn: "MR", icon: FileText, count: (project.mrPackages || []).length },
+            { key: "team", labelFa: "افراد درگیر", labelEn: "Team", icon: Users, count: (project.teamMembers || []).length },
+            { key: "risks", labelFa: "ریسک‌ها", labelEn: "Risks", icon: ShieldWarning, count: (project.risks || []).length, alert: urgentRisks.length > 0 },
+            { key: "similar", labelFa: "پروژه‌های مشابه", labelEn: "Similar Projects", icon: Sparkle, count: (project.similarProjects || []).length },
+            { key: "tags", labelFa: "تگ‌ها", labelEn: "Tags", icon: Tag, count: (project.tags || []).length },
+            { key: "dcc", labelFa: "کنترل مدارک (DCC)", labelEn: "DCC", icon: FolderOpen, count: (project.vdis || []).length + (project.dccDocuments || []).length },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                "px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all shrink-0 cursor-pointer",
+                isActive
+                  ? "bg-background text-primary shadow-xs border border-border/60"
+                  : "text-muted-foreground hover:text-foreground hover:bg-background/50"
+              )}
+            >
+              <Icon className="size-4 shrink-0" />
+              <span>{isRtl ? tab.labelFa : tab.labelEn}</span>
+              {"alert" in tab && tab.alert && (
+                <span className="size-2 rounded-full bg-rose-600 animate-pulse shrink-0" />
+              )}
+              {tab.count > 0 && (
+                <span
+                  className={cn(
+                    "px-1.5 py-0.5 rounded-full text-[10px] font-bold fa-num",
+                    "alert" in tab && tab.alert
+                      ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                      : isActive
+                        ? "bg-primary/10 text-primary"
+                        : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Active Engineering Workspace Tab ── */}
+      {activeTab === "team" && (
+        <ProjectTeamTab project={project} isRtl={isRtl} locale={locale} onProjectUpdated={onProjectUpdated} />
+      )}
+      {activeTab === "mr" && (
+        <ProjectMrTab project={project} isRtl={isRtl} onProjectUpdated={onProjectUpdated} />
+      )}
+      {activeTab === "risks" && (
+        <ProjectRisksTab project={project} isRtl={isRtl} locale={locale} onProjectUpdated={onProjectUpdated} />
+      )}
+      {activeTab === "similar" && (
+        <ProjectSimilarTab project={project} isRtl={isRtl} locale={locale} onProjectUpdated={onProjectUpdated} />
+      )}
+      {activeTab === "tags" && (
+        <ProjectTagsTab project={project} isRtl={isRtl} locale={locale} onProjectUpdated={onProjectUpdated} />
+      )}
+      {activeTab === "dcc" && (
+        <ProjectDccCenter project={project} isRtl={isRtl} onProjectUpdated={onProjectUpdated} />
+      )}
+
+      {activeTab === "overview" && (
+      <>
+      {/* ── Visual Overview Dashboard (Phases + Tags Charts + KPIs) ── */}
+      <ProjectOverviewDashboard
+        project={project}
+        isRtl={isRtl}
+        onPhaseToggle={handlePhaseToggle}
+        onNavigateTab={(t) => setActiveTab(t)}
+      />
+
+      {/* ── Project Letters & Correspondence (مکاتبات و تایید نامه‌ها) ── */}
       <div className="bg-card rounded-3xl border border-border/60 p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/40 pb-4">
           <div>
@@ -603,6 +691,25 @@ export function ProjectDetailView({
           }}
         />
       </div>
+      </>
+      )}
+
+      {/* Interactive Incoterms® 2020 Guide Dialog */}
+      <IncotermsGuideDialog
+        open={isIncotermsOpen}
+        onOpenChange={setIsIncotermsOpen}
+        value={project.incoterms || "EX-Work"}
+        onSelect={async (val) => {
+          try {
+            const updated = await simplifiedProjectsService.updateProject(project.id, { incoterms: val });
+            onProjectUpdated(updated);
+            toast.success(isRtl ? `نحوه تحویل به ${val} تغییر یافت.` : `Incoterms updated to ${val}.`);
+          } catch (err: any) {
+            toast.error(err?.message || "Failed to update Incoterms");
+          }
+        }}
+        isRtl={isRtl}
+      />
     </div>
   );
 }

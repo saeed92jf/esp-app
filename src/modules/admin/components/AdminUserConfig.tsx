@@ -1372,6 +1372,7 @@ export function AdminUserConfig({
                   <span className="text-rose-500 text-[11px] font-bold">*</span>
                 </Label>
                 <Input
+                  format="mobile_ir"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: normalizeDigits(e.target.value) })}
                   placeholder="09121234567"
@@ -1406,6 +1407,7 @@ export function AdminUserConfig({
                   <span className="text-rose-500 text-[11px] font-bold">*</span>
                 </Label>
                 <Input
+                  format="code"
                   value={form.employeeId}
                   onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
                   placeholder="ESP-739"
@@ -1420,6 +1422,7 @@ export function AdminUserConfig({
                   {isRtl ? "کد ملی" : "National ID"}
                 </Label>
                 <Input
+                  format="national_code"
                   value={form.nationalId}
                   onChange={(e) => setForm({ ...form, nationalId: normalizeDigits(e.target.value) })}
                   placeholder="0012345678"
@@ -1510,6 +1513,7 @@ export function AdminUserConfig({
                   {isRtl ? "ایمیل سازمانی (اختیاری - خودکار ساخته می‌شود)" : "Corporate Email (Optional - Auto-generated)"}
                 </Label>
                 <Input
+                  format="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="user@euroslotpars.com"
@@ -1969,6 +1973,7 @@ export function AdminUserConfig({
                                 />
                                 <Input
                                   id="phone"
+                                  format="mobile_ir"
                                   value={form.phone}
                                   onChange={(e) =>
                                     setForm({
@@ -1997,6 +2002,7 @@ export function AdminUserConfig({
                                 />
                                 <Input
                                   id="nationalId"
+                                  format="national_code"
                                   value={form.nationalId}
                                   onChange={(e) =>
                                     setForm({
@@ -2107,6 +2113,7 @@ export function AdminUserConfig({
                               </Label>
                               <Input
                                 id="employeeId"
+                                format="code"
                                 value={form.employeeId || ""}
                                 onChange={(e) =>
                                   setForm({ ...form, employeeId: e.target.value })
@@ -2380,6 +2387,7 @@ export function AdminUserConfig({
                               </Label>
                               <Input
                                 id="bankAccountNumber"
+                                format="bank_account"
                                 inputMode="numeric"
                                 dir="ltr"
                                 value={form.bankAccountNumber || ""}
@@ -2615,6 +2623,7 @@ export function AdminUserConfig({
                               </Label>
                               <Input
                                 id="graduationYear"
+                                format="year"
                                 value={form.graduationYear || ""}
                                 onChange={(e) =>
                                   setForm({

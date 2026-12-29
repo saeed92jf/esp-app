@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
+import { getAuthToken, refreshAuthTokens, removeAuthToken } from '@/lib/auth/token-storage';
 
 const HEARTBEAT_INTERVAL_MS = 25000; // 25 seconds regular ping
 const ACTIVITY_THROTTLE_MS = 15000;  // 15 seconds throttle on user activity triggers
@@ -118,7 +119,7 @@ export function usePresence() {
         registerTabHeartbeat(tabIdRef.current);
       }
 
-      const token = typeof window !== 'undefined' ? localStorage.getItem('esp-auth-token') : null;
+      const token = getAuthToken();
 
       const res = await fetch('/api/real/users/heartbeat', {
         method: 'POST',
@@ -134,11 +135,28 @@ export function usePresence() {
         }),
       });
 
-      // Handle token or session revocation (e.g. forced logout from admin panel)
+      // Handle expired access token by silently refreshing via esp-refresh-token first
       if (res.status === 401) {
+        const newToken = await refreshAuthTokens('/api/real/auth/refresh');
+        if (newToken) {
+          const retryRes = await fetch('/api/real/users/heartbeat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${newToken}`,
+            },
+            body: JSON.stringify({
+              userId: user.id,
+              email: user.email,
+              status: 'active',
+              tabId: tabIdRef.current,
+            }),
+          });
+          if (retryRes.ok) return;
+        }
+
         if (typeof window !== 'undefined') {
-          localStorage.removeItem('esp-auth-token');
-          localStorage.removeItem('esp_user');
+          removeAuthToken();
           window.dispatchEvent(new CustomEvent('esp_auth_unauthorized'));
         }
       }

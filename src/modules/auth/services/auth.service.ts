@@ -1,6 +1,6 @@
 import { ApiError } from "@/services/core/errors";
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from "@/services/core/types";
-import { setAuthToken, removeAuthToken } from "@/lib/auth/token-storage";
+import { setAuthToken, refreshAuthTokens, removeAuthToken } from "@/lib/auth/token-storage";
 import { HttpClient } from "@/services/core/http";
 import type { User, UserRole, AccountStatus } from "@/types/auth";
 import { companyEmailRe, normalizeDigits } from "@/lib/validations/auth";
@@ -218,14 +218,8 @@ export class RealAuthService implements IAuthService {
   }
 
   async refreshToken(): Promise<{ token: string }> {
-    const refreshToken = typeof window !== "undefined" ? localStorage.getItem("esp-refresh-token") : null;
-    if (!refreshToken) throw new ApiError("UNAUTHORIZED", "No refresh token available", 401);
-    const res = await this.client.post<any>(`/auth/refresh`, { refresh_token: refreshToken }, { auth: false });
-    const raw = res?.data ?? res;
-    const token = raw?.tokens?.access_token || raw?.token || "";
-    if (token) {
-      setAuthToken(token);
-    }
+    const token = await refreshAuthTokens();
+    if (!token) throw new ApiError("UNAUTHORIZED", "No refresh token available", 401);
     return { token };
   }
 

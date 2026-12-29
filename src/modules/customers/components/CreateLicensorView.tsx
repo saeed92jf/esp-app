@@ -181,15 +181,15 @@ export function CreateLicensorView({ onLicensorCreated, onCancel }: CreateLicens
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "تلفن" : "Telephone"}</Label>
-            <Input value={telNo} onChange={(e) => setTelNo(e.target.value)} placeholder="+45 ..." dir="ltr" />
+            <Input format="phone" value={telNo} onChange={(e) => setTelNo(e.target.value)} placeholder="+45 ..." dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "ایمیل" : "Email"}</Label>
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="info@company.com" dir="ltr" />
+            <Input format="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="info@company.com" dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "وب‌سایت" : "Website"}</Label>
-            <Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." dir="ltr" />
+            <Input format="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "نام رابط" : "Contact Person"}</Label>
@@ -197,7 +197,7 @@ export function CreateLicensorView({ onLicensorCreated, onCancel }: CreateLicens
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "موبایل رابط" : "Contact Mobile"}</Label>
-            <Input value={mobileContactPerson} onChange={(e) => setMobileContactPerson(e.target.value)} placeholder="+45 ..." dir="ltr" />
+            <Input format="phone" value={mobileContactPerson} onChange={(e) => setMobileContactPerson(e.target.value)} placeholder="+45 ..." dir="ltr" />
           </div>
         </div>
       )}

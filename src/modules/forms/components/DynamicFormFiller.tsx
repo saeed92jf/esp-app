@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Separator } from "@/components/ui/separator";
@@ -392,16 +393,21 @@ export function DynamicFormFiller({
   }, []);
 
   const employeeOptions = useMemo<ComboboxOption[]>(() => {
-    return (bootstrap?.employees || []).map((emp) => {
-      const displayName = isFa
-        ? emp.fullNameFa || emp.fullName || emp.name || emp.email || emp.id
-        : emp.fullName || emp.name || emp.email || emp.id;
-      return {
-        value: emp.id,
-        label: displayName,
-        subLabel: emp.department || emp.employeeId || emp.email || undefined,
-      };
-    });
+    const defaultDept = isFa ? "سایر بخش‌ها" : "Other Departments";
+    return filterActivePersonnel(bootstrap?.employees || [])
+      .sort((a, b) => (a.department || defaultDept).localeCompare(b.department || defaultDept, isFa ? "fa" : "en"))
+      .map((emp) => {
+        const displayName = isFa
+          ? emp.fullNameFa || emp.fullName || emp.name || emp.email || emp.id
+          : emp.fullName || emp.name || emp.email || emp.id;
+        return {
+          value: emp.id,
+          label: displayName,
+          group: (emp.department || "").trim() || defaultDept,
+          subLabel: emp.department || emp.employeeId || emp.email || undefined,
+          searchTerms: [emp.fullNameFa || "", emp.fullName || "", emp.name || "", emp.email || "", emp.department || "", emp.employeeId || ""],
+        };
+      });
   }, [bootstrap?.employees, isFa]);
 
   const departmentOptions = useMemo<ComboboxOption[]>(() => {

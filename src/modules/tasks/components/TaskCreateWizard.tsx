@@ -12,6 +12,7 @@ import { DatePicker, getJalaliDate } from "@/components/ui/date-picker";
 import { Combobox, ComboboxOption } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import { newTasksService, NewTask, NewTaskCreate, TaskAttachmentItem } from "../services/new-tasks.service";
 import { TaskAttachmentList, readAttachmentFile } from "./TaskAttachmentList";
 import { toast } from "sonner";
@@ -161,7 +162,7 @@ export function TaskCreateWizard({ currentUser, onTaskCreated, onCancel }: TaskC
           const json = await res.json();
           const items: any[] = Array.isArray(json) ? json : (json.data || json.users || []);
           if (isMounted) {
-            const mapped: SystemPersonnel[] = items.map((u) => {
+            const mapped: SystemPersonnel[] = filterActivePersonnel(items).map((u) => {
               const displayName = u.fullNameFa || u.name || u.fullName || u.email?.split("@")[0] || "کاربر";
               return {
                 id: u.id,

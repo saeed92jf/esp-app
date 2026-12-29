@@ -81,6 +81,76 @@ export function getAuthToken(): string | null {
 }
 
 /**
+ * Synchronously retrieves the refresh token from localStorage or cookie.
+ */
+export function getRefreshToken(): string | null {
+  if (typeof window !== "undefined") {
+    try {
+      const local = localStorage.getItem("esp-refresh-token");
+      if (local && local.trim() && local !== "undefined" && local !== "null") {
+        return local.trim();
+      }
+    } catch {}
+  }
+
+  const cookieVal = getCookie("esp-refresh-token");
+  if (cookieVal && cookieVal.trim() && cookieVal !== "undefined" && cookieVal !== "null") {
+    return cookieVal.trim();
+  }
+
+  return null;
+}
+
+let inflightRefreshPromise: Promise<string | null> | null = null;
+
+/**
+ * Single-flight refresh helper: rotates access + refresh tokens via /auth/refresh
+ * and persists both to localStorage and cookies. Returns the new access token or null.
+ */
+export async function refreshAuthTokens(
+  refreshUrl = "/api/real/auth/refresh"
+): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  if (inflightRefreshPromise) return inflightRefreshPromise;
+
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+
+  inflightRefreshPromise = (async () => {
+    try {
+      const res = await fetch(refreshUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+
+      if (!res.ok) return null;
+
+      const json = await res.json().catch(() => null);
+      const raw = json?.data ?? json;
+      const newAccessToken =
+        raw?.access_token || raw?.tokens?.access_token || raw?.token || "";
+      const newRefreshToken =
+        raw?.refresh_token || raw?.tokens?.refresh_token || undefined;
+
+      if (!newAccessToken || typeof newAccessToken !== "string") return null;
+
+      setAuthToken(newAccessToken, newRefreshToken);
+      return newAccessToken.trim();
+    } catch {
+      return null;
+    } finally {
+      inflightRefreshPromise = null;
+    }
+  })();
+
+  return inflightRefreshPromise;
+}
+
+/**
  * Completely clears all authentication tokens and session data from client storage and cookies.
  */
 export function removeAuthToken(): void {

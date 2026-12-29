@@ -20,6 +20,7 @@ import {
   CheckCircle,
   Folder,
   ListBullets,
+  Eye,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
+import { DxfPreviewCanvas } from "./DxfPreviewCanvas";
 import { AiReviewProcessingDialog, type AiReviewPayload } from "./AiReviewProcessingDialog";
 import {
   MOCK_MARKETING_EMAILS,
@@ -163,6 +165,9 @@ export function NewQuotationView() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [previewDxfFile, setPreviewDxfFile] = useState<{ name: string; text: string; fromDwg?: boolean } | null>(null);
+  const [loadingPreviewIdx, setLoadingPreviewIdx] = useState<number | null>(null);
+  const dwgCacheRef = useRef<Map<string, string>>(new Map());
   const folderInputRef = useRef<HTMLInputElement | null>(null);
   const filesInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
@@ -795,7 +800,7 @@ export function NewQuotationView() {
                           : "Drag & drop a complete folder or files here, or select below"}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      PDF, DWG, XLSX, DOCX, ZIP, RAR
+                      PDF, DWG, DXF, XLSX, DOCX, ZIP, RAR
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2">
@@ -852,33 +857,123 @@ export function NewQuotationView() {
                     </div>
 
                     <div className="rounded-lg border border-border divide-y divide-border max-h-48 overflow-y-auto">
-                    {selectedFiles.map((file, idx) => (
-                      <div
-                        key={`${file.name}-${idx}`}
-                        className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Paperclip className="size-3.5 text-muted-foreground shrink-0" />
-                          <span className="truncate font-medium text-foreground">
-                            {(file as File & { webkitRelativePath?: string }).webkitRelativePath ||
-                              file.name}
-                          </span>
-                          <span className="text-muted-foreground shrink-0">
-                            {(file.size / 1024).toFixed(0)} KB
-                          </span>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-6"
-                          onClick={() => handleRemoveFile(idx)}
-                          aria-label={isFa ? "حذف فایل" : "Remove file"}
+                    {selectedFiles.map((file, idx) => {
+                      const lowerName = file.name.toLowerCase();
+                      const isDxf = lowerName.endsWith(".dxf");
+                      const isDwg = lowerName.endsWith(".dwg");
+                      const canPreviewCad = isDxf || isDwg;
+                      const isConvertingThis = loadingPreviewIdx === idx;
+                      return (
+                        <div
+                          key={`${file.name}-${idx}`}
+                          className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
                         >
-                          <X className="size-3.5" />
-                        </Button>
-                      </div>
-                    ))}
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Paperclip className="size-3.5 text-muted-foreground shrink-0" />
+                            <span className="truncate font-medium text-foreground">
+                              {(file as File & { webkitRelativePath?: string }).webkitRelativePath ||
+                                file.name}
+                            </span>
+                            <span className="text-muted-foreground shrink-0 tabular-nums">
+                              {(file.size / 1024).toFixed(0)} KB
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {canPreviewCad && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="size-6 text-primary hover:text-primary"
+                                title={
+                                  isDwg
+                                    ? isFa
+                                      ? "تبدیل DWG به DXF و پیش‌نمایش"
+                                      : "Convert DWG to DXF & Preview"
+                                    : isFa
+                                      ? "پیش‌نمایش DXF"
+                                      : "Preview DXF"
+                                }
+                                aria-label={
+                                  isDwg
+                                    ? isFa
+                                      ? "تبدیل DWG به DXF و پیش‌نمایش"
+                                      : "Convert DWG to DXF & Preview"
+                                    : isFa
+                                      ? "پیش‌نمایش DXF"
+                                      : "Preview DXF"
+                                }
+                                disabled={loadingPreviewIdx !== null}
+                                onClick={async () => {
+                                  setLoadingPreviewIdx(idx);
+                                  try {
+                                    if (isDxf) {
+                                      const text = await file.text();
+                                      setPreviewDxfFile({ name: file.name, text });
+                                      return;
+                                    }
+
+                                    // DWG -> DXF via server converter (cached per file signature)
+                                    const cacheKey = `${file.name}:${file.size}:${file.lastModified}`;
+                                    const cached = dwgCacheRef.current.get(cacheKey);
+                                    if (cached) {
+                                      setPreviewDxfFile({ name: file.name, text: cached, fromDwg: true });
+                                      return;
+                                    }
+
+                                    const fd = new FormData();
+                                    fd.append("file", file);
+                                    const res = await fetch("/api/tenders/dwg-to-dxf", {
+                                      method: "POST",
+                                      body: fd,
+                                    });
+                                    const data = await res.json().catch(() => ({}));
+                                    if (!res.ok || !data?.ok || !data?.dxfText) {
+                                      throw new Error(data?.error || `HTTP ${res.status}`);
+                                    }
+                                    dwgCacheRef.current.set(cacheKey, data.dxfText);
+                                    setPreviewDxfFile({
+                                      name: file.name,
+                                      text: data.dxfText,
+                                      fromDwg: true,
+                                    });
+                                  } catch (err: any) {
+                                    toast.error(
+                                      err?.message ||
+                                        (isFa
+                                          ? isDwg
+                                            ? "تبدیل فایل DWG به DXF ناموفق بود"
+                                            : "خطا در خواندن فایل DXF"
+                                          : isDwg
+                                            ? "Failed to convert DWG to DXF"
+                                            : "Failed to read DXF file")
+                                    );
+                                  } finally {
+                                    setLoadingPreviewIdx(null);
+                                  }
+                                }}
+                              >
+                                {isConvertingThis ? (
+                                  <span className="size-3.5 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
+                                ) : (
+                                  <Eye className="size-3.5" />
+                                )}
+                              </Button>
+                            )}
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-6"
+                              onClick={() => handleRemoveFile(idx)}
+                              aria-label={isFa ? "حذف فایل" : "Remove file"}
+                            >
+                              <X className="size-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                   </>
                 )}
@@ -951,6 +1046,50 @@ export function NewQuotationView() {
               variant="outline"
               size="sm"
               onClick={() => setDetailsDialogOpen(false)}
+            >
+              {isFa ? "بستن" : "Close"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(previewDxfFile)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewDxfFile(null);
+        }}
+      >
+        <DialogContent className="max-w-5xl w-[92vw] h-[82vh] p-0 overflow-hidden flex flex-col gap-0 rounded-2xl">
+          <DialogHeader className="px-5 py-3.5 border-b border-border/60 shrink-0">
+            <DialogTitle className="text-sm font-semibold flex items-center gap-2 pe-8">
+              <FileCode className="size-4 text-primary shrink-0" />
+              <span className="truncate" dir="ltr">
+                {previewDxfFile?.name}
+              </span>
+              <Badge variant="secondary" className="text-[10px] shrink-0" dir="ltr">
+                {previewDxfFile?.fromDwg ? "DWG → DXF" : "DXF"}
+              </Badge>
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              {isFa
+                ? "پیش‌نمایش برداری فایل DXF بارگذاری‌شده"
+                : "Vector preview of the uploaded DXF file"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-hidden">
+            {previewDxfFile && (
+              <DxfPreviewCanvas
+                dxfText={previewDxfFile.text}
+                fileName={previewDxfFile.name}
+              />
+            )}
+          </div>
+          <DialogFooter className="mx-0 mb-0 px-5 py-3 border-t border-border/50 bg-muted/20 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPreviewDxfFile(null)}
             >
               {isFa ? "بستن" : "Close"}
             </Button>

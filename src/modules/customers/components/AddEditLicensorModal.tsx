@@ -504,6 +504,7 @@ export function AddEditLicensorModal({
                       {isRtl ? "وب‌سایت رسمی (Web Site)" : "Official Website URL"}
                     </Label>
                     <Input
+                      format="url"
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
                       placeholder="https://www.example.com"
@@ -517,6 +518,7 @@ export function AddEditLicensorModal({
                       {isRtl ? "صفحه لینکدین (LinkedIn)" : "LinkedIn Company Page"}
                     </Label>
                     <Input
+                      format="url"
                       value={linkedIn}
                       onChange={(e) => setLinkedIn(e.target.value)}
                       placeholder="https://www.linkedin.com/company/example"
@@ -532,6 +534,7 @@ export function AddEditLicensorModal({
                       {isRtl ? "شماره تلفن تماس (Tel No)" : "Telephone Number"}
                     </Label>
                     <Input
+                      format="phone"
                       value={telNo}
                       onChange={(e) => setTelNo(e.target.value)}
                       placeholder="+41433177111"
@@ -545,6 +548,7 @@ export function AddEditLicensorModal({
                       {isRtl ? "ایمیل رسمی / پشتیبانی (Email)" : "Corporate Email Address"}
                     </Label>
                     <Input
+                      format="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="contact@company.com"
