@@ -7,6 +7,13 @@ import {
   Buildings as Building2,
   MagnifyingGlass as Search,
   Stack as Layers,
+  ShieldWarning,
+  Users,
+  Tag,
+  ClipboardText,
+  Clock,
+  CaretRight,
+  CaretLeft,
 } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,7 +40,7 @@ export function ProjectRoadmapView({
   const locale = useLocale();
   const isRtl = locale === "fa";
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("in_progress");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
   const stats = useMemo(() => {
     return {
@@ -210,20 +217,6 @@ export function ProjectRoadmapView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Combobox
-              options={statusOptions}
-              value={statusFilter}
-              onChange={(val) => {
-                if (val) setStatusFilter(val as StatusFilter);
-              }}
-              placeholder={isRtl ? "وضعیت پروژه" : "Status"}
-              showSearch={false}
-              allowClear={false}
-              size="sm"
-              fullWidth={false}
-              triggerClassName="h-9 text-xs rounded-xl min-w-[160px]"
-            />
-
             <div className="relative w-full sm:w-64">
               <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
@@ -236,17 +229,8 @@ export function ProjectRoadmapView({
           </div>
         </div>
 
-        {/* Phase Header Labels */}
-        <div className="hidden lg:grid grid-cols-5 gap-2 px-4 py-2 bg-muted/30 rounded-xl text-start text-[11px] font-bold text-muted-foreground">
-          <span>{isRtl ? "۱. مهندسی" : "1. Engineering"}</span>
-          <span>{isRtl ? "۲. نقشه‌های ارسالی" : "2. Drawing for Approval"}</span>
-          <span>{isRtl ? "۳. تاییدیه کارفرما" : "3. Customer Approval"}</span>
-          <span>{isRtl ? "۴. تامین و ساخت" : "4. Procurement & Fabrication"}</span>
-          <span>{isRtl ? "۵. بسته‌بندی و بارگیری" : "5. Packaging & Loading"}</span>
-        </div>
-
         {/* Project Roadmap Rows */}
-        <div className="space-y-3">
+        <div className="space-y-4">
           {filteredProjects.length === 0 ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
               {statusFilter === "all"
@@ -260,63 +244,175 @@ export function ProjectRoadmapView({
           ) : (
             filteredProjects.map((p) => {
               const phasesList = p.schedule?.phases || [];
+              const urgentRisksCount = (p.risks || []).filter(
+                (r) => (r.severity === "critical" || r.severity === "high") && r.status !== "closed"
+              ).length;
+              const teamCount = (p.teamMembers || []).length;
+              const tagsCount = (p.tags || []).length;
+              const vdisCount = (p.vdis || []).length;
+
+              const statusMeta: Record<
+                ProjectStatus,
+                { labelEn: string; labelFa: string; accent: string; pill: string }
+              > = {
+                todo: {
+                  labelEn: "To Start",
+                  labelFa: "برای شروع",
+                  accent: "border-s-slate-400",
+                  pill: "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/25",
+                },
+                in_progress: {
+                  labelEn: "In Progress",
+                  labelFa: "در حال انجام",
+                  accent: "border-s-amber-500",
+                  pill: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30",
+                },
+                review: {
+                  labelEn: "Under Review",
+                  labelFa: "در انتظار تایید",
+                  accent: "border-s-pink-500",
+                  pill: "bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/30",
+                },
+                done: {
+                  labelEn: "Completed",
+                  labelFa: "تکمیل‌شده",
+                  accent: "border-s-emerald-500",
+                  pill: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+                },
+                on_hold: {
+                  labelEn: "On Hold",
+                  labelFa: "متوقف‌شده",
+                  accent: "border-s-rose-500",
+                  pill: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30",
+                },
+              };
+
+              const st = statusMeta[p.status] || statusMeta.todo;
+              const progress = Math.max(0, Math.min(100, p.progressPercentage || 0));
+
               return (
                 <div
                   key={p.id}
                   onClick={() => onSelectProject(p)}
-                  className="p-4 rounded-2xl border border-border/60 bg-background hover:bg-muted/30 transition-all cursor-pointer shadow-2xs hover:shadow-xs hover:border-primary/40 space-y-3"
+                  className={cn(
+                    "group rounded-2xl border border-border/70 border-s-4 bg-card hover:bg-muted/20 transition-all cursor-pointer shadow-xs hover:shadow-md hover:border-primary/40 overflow-hidden",
+                    st.accent
+                  )}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <ProjectCategoryBadge category={p.category} size="sm" />
-                      <h4 className="font-bold text-sm text-foreground hover:text-primary transition-colors">
-                        <BidiText text={p.name} />
-                      </h4>
-                      <span dir="ltr" className="font-mono text-xs font-bold text-muted-foreground px-2 py-0.5 rounded-md bg-muted/60">
+                  {/* Top Header Band */}
+                  <div className="px-4 sm:px-5 py-3.5 bg-muted/20 border-b border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                      <span
+                        dir="ltr"
+                        className="font-mono text-xs font-extrabold text-primary bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-lg shrink-0"
+                      >
                         {p.espNumber}
                       </span>
+                      <ProjectCategoryBadge category={p.category} size="sm" />
+                      <h4 className="font-extrabold text-sm sm:text-[15px] text-foreground group-hover:text-primary transition-colors truncate">
+                        <BidiText text={p.name} />
+                      </h4>
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1 font-medium text-foreground">
-                        <Building2 className="size-3.5 text-primary shrink-0" />
-                        <BidiText text={p.client} />
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                      {urgentRisksCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35">
+                          <span className="size-1.5 rounded-full bg-rose-600 animate-pulse" />
+                          <ShieldWarning className="size-3.5" weight="fill" />
+                          <span className="fa-num">
+                            {urgentRisksCount} {isRtl ? "ریسک" : urgentRisksCount > 1 ? "Risks" : "Risk"}
+                          </span>
+                        </span>
+                      )}
+                      <span className={cn("px-2.5 py-0.5 rounded-full text-[11px] font-bold border", st.pill)}>
+                        {isRtl ? st.labelFa : st.labelEn}
                       </span>
-                      <span>•</span>
-                      <span className="fa-num font-semibold text-primary">
-                        {p.schedule?.totalDays || 0} {isRtl ? "روز" : "days"}
-                      </span>
+                      {isRtl ? (
+                        <CaretLeft className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      ) : (
+                        <CaretRight className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      )}
                     </div>
                   </div>
 
-                  {/* Horizontal Phase Stepper Tracker */}
-                  <div className={cn("grid grid-cols-1 gap-1.5 pt-1", phasesList.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-5")}>
-                    {phasesList.map((ph, idx) => {
-                      const isCompleted = ph.status === "completed" || ph.progress === 100;
-                      const isInProgress = ph.status === "in_progress" || (ph.progress > 0 && ph.progress < 100);
-                      const phaseLabel = isRtl
-                        ? ph.title.split("(")[0].trim()
-                        : ph.titleEn || ph.title.split("(")[0].trim();
-                      return (
-                        <div
-                          key={ph.id || idx}
-                          className={cn(
-                            "p-2 rounded-xl text-start border transition-all text-xs flex flex-col justify-center",
-                            isCompleted
-                              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold"
-                              : isInProgress
-                              ? "bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 font-bold ring-1 ring-amber-500/20"
-                              : "bg-muted/20 border-border/40 text-muted-foreground"
-                          )}
-                        >
-                          <BidiText text={phaseLabel} className="text-[11px] truncate leading-tight" />
-                          <span className="text-[10px] font-mono fa-num opacity-80 mt-0.5">
-                            {ph.durationDays} {isRtl ? "روز" : "d"}
-                            {isInProgress && ` (${ph.progress}%)`}
+                  {/* Body: Client + Metadata + Phase Pills */}
+                  <div className="p-4 sm:px-5 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                          <Building2 className="size-3.5 text-primary shrink-0" />
+                          <BidiText text={p.client} />
+                        </span>
+                        {p.managerName && (
+                          <span className="text-muted-foreground">
+                            {isRtl ? "مهندس مسئول:" : "Eng.:"}{" "}
+                            <span className="font-semibold text-foreground/85">
+                              <bdi>{p.managerName}</bdi>
+                            </span>
                           </span>
-                        </div>
-                      );
-                    })}
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2.5 flex-wrap text-[11px] font-semibold text-muted-foreground fa-num">
+                        {teamCount > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/60">
+                            <Users className="size-3.5 text-primary" />
+                            {teamCount}
+                          </span>
+                        )}
+                        {tagsCount > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/60">
+                            <Tag className="size-3.5 text-primary" />
+                            {tagsCount}
+                          </span>
+                        )}
+                        {vdisCount > 0 && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/60">
+                            <ClipboardText className="size-3.5 text-primary" />
+                            {vdisCount}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary font-bold">
+                          <Clock className="size-3.5" />
+                          {p.schedule?.totalDays || 0} {isRtl ? "روز" : "d"}
+                          {progress > 0 && ` · ${progress}%`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Horizontal Phase Stepper Tracker */}
+                    {phasesList.length > 0 && (
+                      <div className={cn("grid grid-cols-2 gap-2", phasesList.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-5")}>
+                        {phasesList.map((ph, idx) => {
+                          const isCompleted = ph.status === "completed" || ph.progress === 100;
+                          const isInProgress = ph.status === "in_progress" || (ph.progress > 0 && ph.progress < 100);
+                          const phaseLabel = isRtl
+                            ? ph.title.replace(/\s*\([^)]*\)\s*/g, "").trim()
+                            : ph.titleEn || ph.title.split("(")[0].trim();
+                          return (
+                            <div
+                              key={ph.id || idx}
+                              className={cn(
+                                "px-3 py-2 rounded-xl text-start border transition-all text-xs flex items-center justify-between gap-2",
+                                isCompleted
+                                  ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300 font-bold"
+                                  : isInProgress
+                                    ? "bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold ring-1 ring-amber-500/20"
+                                    : "bg-muted/25 border-border/50 text-muted-foreground"
+                              )}
+                            >
+                              <span className="text-[11px] truncate leading-tight">
+                                <bdi>{phaseLabel}</bdi>
+                              </span>
+                              <span className="text-[10px] font-mono fa-num opacity-85 shrink-0">
+                                {ph.durationDays}{isRtl ? "ر" : "d"}
+                                {isInProgress && ` (${ph.progress}%)`}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

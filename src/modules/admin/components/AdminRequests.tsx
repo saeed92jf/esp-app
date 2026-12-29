@@ -6,6 +6,7 @@ import { ShieldWarning as ShieldAlert, FileText, FileText as FileCheck, Checks a
 import { toast } from "sonner";
 import { api } from "@/services";
 import { formatPersonName } from "@/lib/person-names";
+import { filterActivePersonnel } from "@/lib/active-personnel";
 import { useConfirm } from "@/hooks/use-confirm";
 import { PendingRequest, User, type InsuranceHistoryRecord } from "../types/admin.types";
 import { AdminFormSubmissionReview } from "./AdminFormSubmissionReview";
@@ -1632,6 +1633,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
         icon: Fingerprint,
         renderInput: () => (
           <Input
+            format="national_code"
             dir="ltr"
             maxLength={10}
             value={reviewData.nationalId || ""}
@@ -1650,6 +1652,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
         icon: Phone,
         renderInput: () => (
           <Input
+            format="mobile_ir"
             dir="ltr"
             value={reviewData.phone || rAny.mobile || ""}
             disabled={isFieldReadOnly}
@@ -1928,6 +1931,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
         icon: CreditCard,
         renderInput: () => (
           <Input
+            format="iban"
             dir="ltr"
             value={reviewData.shebaNumber || ""}
             disabled={isFieldReadOnly}
@@ -1942,6 +1946,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
         icon: CreditCard,
         renderInput: () => (
           <Input
+            format="bank_account"
             dir="ltr"
             inputMode="numeric"
             value={rAny.bankAccountNumber || ""}
@@ -5524,10 +5529,15 @@ ${req.description || "بدون توضیحات تکمیلی"}
                 <Combobox
                   value={dispatchAssignedUserId}
                   onChange={handleAssigneeChange}
-                  options={users.map((u) => ({
-                    value: u.id,
-                    label: `${u.name || u.fullNameFa || u.fullName || u.email} (${u.department || u.role}) - ${u.email}`,
-                  }))}
+                  options={filterActivePersonnel(users)
+                    .sort((a, b) => (a.department || "").localeCompare(b.department || "", isRtl ? "fa" : "en"))
+                    .map((u) => ({
+                      value: u.id,
+                      label: `${u.name || u.fullNameFa || u.fullName || u.email}`,
+                      group: (u.department || "").trim() || (isRtl ? "سایر بخش‌ها" : "Other Departments"),
+                      hint: u.jobTitle || u.role || undefined,
+                      searchTerms: [u.name || "", u.fullNameFa || "", u.fullName || "", u.email || "", u.department || "", u.jobTitle || ""],
+                    }))}
                 />
               </div>
 
@@ -5556,6 +5566,7 @@ ${req.description || "بدون توضیحات تکمیلی"}
                   <span>{isRtl ? "آدرس ایمیل گیرنده ابلاغ:" : "Recipient Email:"}</span>
                 </Label>
                 <Input
+                  format="email"
                   value={dispatchEmailTo}
                   onChange={(e) => setDispatchEmailTo(e.target.value)}
                   placeholder="user@esp.ir"

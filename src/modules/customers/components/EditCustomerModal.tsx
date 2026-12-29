@@ -467,6 +467,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "وب‌سایت" : "Website"}</Label>
                   <Input
+                    format="url"
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"
@@ -476,6 +477,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "تلفن دفتر مرکزی" : "Phone"}</Label>
                   <Input
+                    format="phone"
                     value={tel1}
                     onChange={(e) => setTel1(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"
@@ -628,6 +630,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "شناسه ملی" : "National ID"}</Label>
                   <Input
+                    format="national_id"
                     value={nationalId}
                     onChange={(e) => setNationalId(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"
@@ -637,6 +640,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "کد اقتصادی" : "Economic Code"}</Label>
                   <Input
+                    format="economic_code"
                     value={economicCode}
                     onChange={(e) => setEconomicCode(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"
@@ -649,6 +653,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "شماره ثبت" : "Reg Number"}</Label>
                   <Input
+                    format="registration_no"
                     value={regNumber}
                     onChange={(e) => setRegNumber(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"
@@ -658,6 +663,7 @@ export function EditCustomerModal({
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">{isRtl ? "کد پستی ۱۰ رقمی" : "Postal Code"}</Label>
                   <Input
+                    format="postal_code"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     className="h-9 text-xs rounded-lg text-start font-sans"

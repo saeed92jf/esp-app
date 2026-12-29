@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { User, type InsuranceHistoryRecord } from "../types/admin.types";
 import { detectBankFromSheba } from "@/utils/shebaValidator";
 import { formatPersonName } from "@/lib/person-names";
+import { isActivePersonnel } from "@/lib/active-personnel";
 import {
   getOrganizationDepartmentOptions,
   getOrganizationRoleOptions,
@@ -552,11 +553,7 @@ export function AdminUserDossierPanel({
   const activeHoldersByRoleId = React.useMemo(() => {
     const map = new Map<string, User>();
     for (const u of allUsers) {
-      if (
-        u.status === "inactive" ||
-        u.accountStatus === "inactive" ||
-        u.employmentStatus === "قطع همکاری"
-      ) {
+      if (!isActivePersonnel(u)) {
         continue;
       }
       if (u.orgPositionId?.trim() && !map.has(u.orgPositionId.trim())) {
@@ -1085,6 +1082,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "کد ملی" : "National ID"}</Label>
                   <Input
+                    format="national_code"
                     value={formData.nationalId || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, nationalId: e.target.value }))}
                     dir="ltr"
@@ -1094,6 +1092,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "شماره تماس / موبایل" : "Mobile Phone"}</Label>
                   <Input
+                    format="mobile_ir"
                     value={formData.phone || ""}
                     onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value, mobile: e.target.value }))}
                     dir="ltr"
@@ -1523,6 +1522,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5">
                   <Label className="text-xs">{isRtl ? "شماره حساب بانکی" : "Bank Account Number"}</Label>
                   <Input
+                    format="bank_account"
                     inputMode="numeric"
                     dir="ltr"
                     value={(formData as any).bankAccountNumber || ""}
@@ -1534,6 +1534,7 @@ export function AdminUserDossierPanel({
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                   <Label className="text-xs">{isRtl ? "شماره شبا (IBAN)" : "Sheba Number"}</Label>
                   <Input
+                    format="iban"
                     inputMode="numeric"
                     value={formData.shebaNumber || ""}
                     onChange={(e) => {

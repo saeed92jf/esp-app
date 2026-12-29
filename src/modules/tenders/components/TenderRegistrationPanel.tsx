@@ -1053,6 +1053,7 @@ export function TenderRegistrationPanel({
                   <div className="relative">
                     <Phone className="size-3.5 text-muted-foreground absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <Input
+                      format="phone"
                       dir="ltr"
                       value={person.phone_number || ""}
                       onChange={(e) => updateContactAt(idx, { phone_number: e.target.value })}
@@ -1063,6 +1064,7 @@ export function TenderRegistrationPanel({
                 <div className="col-span-1 sm:col-span-1">
                   <FieldLabel label={isFa ? "داخلی" : "Ext."} isFa={isFa} />
                   <Input
+                    format="extension"
                     dir="ltr"
                     value={person.ext || ""}
                     onChange={(e) => updateContactAt(idx, { ext: e.target.value })}
@@ -1074,6 +1076,7 @@ export function TenderRegistrationPanel({
                   <div className="relative">
                     <EnvelopeSimple className="size-3.5 text-muted-foreground absolute start-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <Input
+                      format="email"
                       dir="ltr"
                       type="email"
                       value={person.email || ""}

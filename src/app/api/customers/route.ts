@@ -1,6 +1,20 @@
 // src/app/api/customers/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_API_URL } from "@/lib/server/backend-config";
+import { AUTH_TOKEN_KEY } from "@/services/core/types";
+
+function resolveAuthHeader(req: NextRequest): string | null {
+  const header = req.headers.get("authorization");
+  if (header && header.trim()) return header;
+  const cookieToken =
+    req.cookies.get(AUTH_TOKEN_KEY)?.value ||
+    req.cookies.get("esp_auth_token")?.value ||
+    req.cookies.get("token")?.value;
+  if (cookieToken && cookieToken.trim() && cookieToken !== "undefined" && cookieToken !== "null") {
+    return `Bearer ${cookieToken.trim()}`;
+  }
+  return null;
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,13 +34,14 @@ export async function GET(req: NextRequest) {
     remoteUrl.searchParams.set("limit", limit);
     remoteUrl.searchParams.set("offset", offset);
 
-    const authHeader = req.headers.get("authorization");
+    const authHeader = resolveAuthHeader(req);
     const remoteRes = await fetch(remoteUrl.toString(), {
       headers: {
         ...(authHeader ? { Authorization: authHeader } : {}),
         Accept: "application/json",
       },
-      signal: AbortSignal.timeout(5000),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
 
     if (remoteRes.ok) {
@@ -52,7 +67,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
-    const authHeader = req.headers.get("authorization");
+    const authHeader = resolveAuthHeader(req);
     const remoteRes = await fetch(`${BACKEND_API_URL}/customers`, {
       method: "POST",
       headers: {
@@ -61,7 +76,7 @@ export async function POST(req: NextRequest) {
         Accept: "application/json",
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(15000),
     });
 
     if (remoteRes.ok) {

@@ -239,11 +239,11 @@ export function EditHoldingModal({
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "سال تاسیس" : "Established Year"}</Label>
-                    <Input value={establishedYear} onChange={(e) => setEstablishedYear(e.target.value)} className="h-9.5 text-xs rounded-lg" dir="ltr" />
+                    <Input format="year" value={establishedYear} onChange={(e) => setEstablishedYear(e.target.value)} className="h-9.5 text-xs rounded-lg" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "وب‌سایت رسمی" : "Website"}</Label>
-                    <Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
+                    <Input format="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
                   </div>
                 </div>
 
@@ -303,15 +303,15 @@ export function EditHoldingModal({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "شناسه ملی (۱۱ رقمی)" : "National ID"}</Label>
-                    <Input value={nationalIdNumber} onChange={(e) => setNationalIdNumber(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
+                    <Input format="national_id" value={nationalIdNumber} onChange={(e) => setNationalIdNumber(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "کد اقتصادی" : "Economic Code"}</Label>
-                    <Input value={economicCode} onChange={(e) => setEconomicCode(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
+                    <Input format="economic_code" value={economicCode} onChange={(e) => setEconomicCode(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "شماره ثبت" : "Registration No."}</Label>
-                    <Input value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
+                    <Input format="registration_no" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
                   </div>
                 </div>
 
@@ -322,11 +322,11 @@ export function EditHoldingModal({
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "لینک کدال (Codal URL)" : "Codal URL"}</Label>
-                    <Input value={codalUrl} onChange={(e) => setCodalUrl(e.target.value)} placeholder="https://codal.ir/..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
+                    <Input format="url" value={codalUrl} onChange={(e) => setCodalUrl(e.target.value)} placeholder="https://codal.ir/..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "لینک TSETMC" : "TSETMC URL"}</Label>
-                    <Input value={tsetmcUrl} onChange={(e) => setTsetmcUrl(e.target.value)} placeholder="https://tsetmc.com/..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
+                    <Input format="url" value={tsetmcUrl} onChange={(e) => setTsetmcUrl(e.target.value)} placeholder="https://tsetmc.com/..." className="h-9.5 text-xs rounded-lg" dir="ltr" />
                   </div>
                 </div>
               </div>
@@ -341,11 +341,11 @@ export function EditHoldingModal({
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "تلفن دفتر مرکزی" : "Office Phone"}</Label>
-                    <Input value={officePhone} onChange={(e) => setOfficePhone(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
+                    <Input format="phone" value={officePhone} onChange={(e) => setOfficePhone(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold">{isRtl ? "کدپستی" : "Postal Code"}</Label>
-                    <Input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
+                    <Input format="postal_code" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} className="h-9.5 text-xs rounded-lg font-mono" dir="ltr" />
                   </div>
                 </div>
 

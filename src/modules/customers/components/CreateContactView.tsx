@@ -197,19 +197,19 @@ export function CreateContactView({ onContactCreated, onCancel }: CreateContactV
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "تلفن مستقیم" : "Direct Phone"}</Label>
-            <Input value={phoneDirect} onChange={(e) => setPhoneDirect(e.target.value)} placeholder="021-88880000" dir="ltr" />
+            <Input format="phone" value={phoneDirect} onChange={(e) => setPhoneDirect(e.target.value)} placeholder="021-88880000" dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "داخلی" : "Extension"}</Label>
-            <Input value={phoneExtension} onChange={(e) => setPhoneExtension(e.target.value)} placeholder="215" dir="ltr" />
+            <Input format="extension" value={phoneExtension} onChange={(e) => setPhoneExtension(e.target.value)} placeholder="215" dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "تلفن همراه" : "Mobile Phone"}</Label>
-            <Input value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} placeholder="09120000000" dir="ltr" />
+            <Input format="mobile_ir" value={mobilePhone} onChange={(e) => setMobilePhone(e.target.value)} placeholder="09120000000" dir="ltr" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "ایمیل" : "Email"}</Label>
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" dir="ltr" />
+            <Input format="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" dir="ltr" />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <Label className="text-xs font-medium">{isRtl ? "موقعیت / دفتر" : "Location / Office"}</Label>

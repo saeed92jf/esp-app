@@ -108,6 +108,15 @@ export interface EmployeeLookup {
   jobTitle?: string;
   employeeId?: string;
   role?: string;
+  status?: string | null;
+  accountStatus?: string | null;
+  account_status?: string | null;
+  employmentStatus?: string | null;
+  employment_status?: string | null;
+  isActive?: boolean | null;
+  is_active?: boolean | null;
+  isDeleted?: boolean | null;
+  is_deleted?: boolean | null;
 }
 
 export interface NumberingRuleDef {

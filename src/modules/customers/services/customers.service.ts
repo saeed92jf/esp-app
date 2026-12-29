@@ -1,5 +1,5 @@
 // src/modules/customers/services/customers.service.ts
-import { getAuthToken } from "@/lib/auth/token-storage";
+import { getAuthToken, refreshAuthTokens } from "@/lib/auth/token-storage";
 import {
   Customer,
   CustomerOption,
@@ -13,6 +13,35 @@ function getAuthHeaders(isJson = false): Record<string, string> {
   if (token) headers["Authorization"] = `Bearer ${token}`;
   if (isJson) headers["Content-Type"] = "application/json";
   return headers;
+}
+
+async function fetchWithAuthRetry(
+  url: string,
+  init: RequestInit = {},
+  isJson = false
+): Promise<Response> {
+  const mergedInit: RequestInit = {
+    ...init,
+    headers: {
+      ...getAuthHeaders(isJson),
+      ...(init.headers as Record<string, string> | undefined),
+    },
+  };
+  let res = await fetch(url, mergedInit);
+  if (res.status === 401 && typeof window !== "undefined") {
+    const newToken = await refreshAuthTokens();
+    if (newToken) {
+      res = await fetch(url, {
+        ...init,
+        headers: {
+          ...getAuthHeaders(isJson),
+          ...(init.headers as Record<string, string> | undefined),
+          Authorization: `Bearer ${newToken}`,
+        },
+      });
+    }
+  }
+  return res;
 }
 
 export interface CustomersQueryParams {
@@ -67,9 +96,8 @@ class CustomersService {
     if (params?.limit !== undefined) url.searchParams.set("limit", String(params.limit));
     if (params?.offset !== undefined) url.searchParams.set("offset", String(params.offset));
 
-    const res = await fetch(url.toString(), {
+    const res = await fetchWithAuthRetry(url.toString(), {
       method: "GET",
-      headers: getAuthHeaders(),
       cache: "no-store",
     });
 
@@ -88,9 +116,8 @@ class CustomersService {
     if (search) url.searchParams.set("search", search);
     url.searchParams.set("limit", String(limit));
 
-    const res = await fetch(url.toString(), {
+    const res = await fetchWithAuthRetry(url.toString(), {
       method: "GET",
-      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -101,9 +128,8 @@ class CustomersService {
   }
 
   async getCustomer(id: string): Promise<Customer> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
+    const res = await fetchWithAuthRetry(`${this.baseUrl}/${id}`, {
       method: "GET",
-      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -115,11 +141,14 @@ class CustomersService {
   }
 
   async createCustomer(payload: CustomerCreateInput): Promise<Customer> {
-    const res = await fetch(this.baseUrl, {
-      method: "POST",
-      headers: getAuthHeaders(true),
-      body: JSON.stringify(payload),
-    });
+    const res = await fetchWithAuthRetry(
+      this.baseUrl,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+      true
+    );
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -131,11 +160,14 @@ class CustomersService {
   }
 
   async updateCustomer(id: string, payload: Partial<CustomerCreateInput>): Promise<Customer> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
-      method: "PATCH",
-      headers: getAuthHeaders(true),
-      body: JSON.stringify(payload),
-    });
+    const res = await fetchWithAuthRetry(
+      `${this.baseUrl}/${id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+      true
+    );
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -147,9 +179,8 @@ class CustomersService {
   }
 
   async deleteCustomer(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
+    const res = await fetchWithAuthRetry(`${this.baseUrl}/${id}`, {
       method: "DELETE",
-      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {

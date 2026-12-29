@@ -78,8 +78,13 @@ class SimplifiedProjectsService {
 
     const res = await fetch(url.toString(), {
       headers: getAuthHeaders(),
+      credentials: "include",
     });
-    if (!res.ok) throw new Error("Failed to fetch projects");
+    if (!res.ok) {
+      if (res.status === 401) this.clearCache();
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || err.detail || "Failed to fetch projects");
+    }
     const data = await res.json();
     const result: SimplifiedProject[] = Array.isArray(data) ? data : (data.items || data.projects || []);
 
@@ -115,15 +120,23 @@ class SimplifiedProjectsService {
     const res = await fetch(`${this.baseUrl}/${id}`, {
       method: "PATCH",
       headers: getAuthHeaders(true),
+      credentials: "include",
       body: JSON.stringify(updates),
     });
-    if (!res.ok) throw new Error(`Failed to update project ${id}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || err.detail || `Failed to update project ${id}`);
+    }
     this.clearCache();
     return res.json();
   }
 
   async deleteProject(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE", headers: getAuthHeaders() });
+    const res = await fetch(`${this.baseUrl}/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+      credentials: "include",
+    });
     if (!res.ok) throw new Error(`Failed to delete project ${id}`);
     this.clearCache();
   }

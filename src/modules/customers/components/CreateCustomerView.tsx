@@ -258,6 +258,7 @@ export function CreateCustomerView({
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "تلفن دفتر" : "Office Phone"}</Label>
             <Input
+              format="phone"
               value={tel1}
               onChange={(e) => setTel1(e.target.value)}
               placeholder="021-..."
@@ -267,6 +268,7 @@ export function CreateCustomerView({
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "تلفن کارخانه / فکس" : "Plant Phone / Fax"}</Label>
             <Input
+              format="fax"
               value={tel2}
               onChange={(e) => setTel2(e.target.value)}
               placeholder="077-..."
@@ -276,6 +278,7 @@ export function CreateCustomerView({
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "وب‌سایت" : "Website"}</Label>
             <Input
+              format="url"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://..."

@@ -363,6 +363,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "کد پستی" : "Postal Code"}</Label>
             <Input
+              format="postal_code"
               value={postalCode}
               onChange={(e) => setPostalCode(e.target.value)}
               placeholder="1991945111"
@@ -372,6 +373,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "وب‌سایت رسمی" : "Website"}</Label>
             <Input
+              format="url"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               placeholder="https://pgpic.ir"
@@ -381,6 +383,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "لینک کدال" : "Codal URL"}</Label>
             <Input
+              format="url"
               value={codalUrl}
               onChange={(e) => setCodalUrl(e.target.value)}
               placeholder="https://codal.ir/..."
@@ -403,6 +406,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "شناسه ملی" : "National ID"}</Label>
             <Input
+              format="national_id"
               value={nationalIdNumber}
               onChange={(e) => setNationalIdNumber(e.target.value)}
               placeholder="10320000000"
@@ -412,6 +416,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "کد اقتصادی" : "Economic Code"}</Label>
             <Input
+              format="economic_code"
               value={economicCode}
               onChange={(e) => setEconomicCode(e.target.value)}
               placeholder="411111111111"
@@ -421,6 +426,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">{isRtl ? "شماره ثبت" : "Registration No."}</Label>
             <Input
+              format="registration_no"
               value={registrationNumber}
               onChange={(e) => setRegistrationNumber(e.target.value)}
               placeholder="410000"

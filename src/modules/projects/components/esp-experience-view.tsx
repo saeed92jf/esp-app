@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ColumnDef, ColumnFiltersState, FilterFn } from "@tanstack/react-table";
 import { useLocale } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { ArrowSquareOut, Buildings as Building2, CaretLeft, CaretRight, CheckSquare, CaretDown as ChevronDown, ClipboardText as ClipboardList, Copy, Database, DownloadSimple as Download, FilePdf, FileXls as FileSpreadsheet, FileText, Funnel as Filter, Folder as FolderKanban, Stack as Layers, MagnifyingGlass, ChatText as MessageSquareText, Ruler, PaperPlaneRight as Send, SlidersHorizontal, Tag, Truck, Wrench, X } from "@phosphor-icons/react";
@@ -471,7 +472,9 @@ export function EspExperienceView() {
       active = false;
     };
   }, [detailRow]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const urlSearchParams = useSearchParams();
+  const initialSearch = urlSearchParams?.get("search") || urlSearchParams?.get("q") || "";
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Filter loaded rows immediately across all 96 fields while server fetch runs
