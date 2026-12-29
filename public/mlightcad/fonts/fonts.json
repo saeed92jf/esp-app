@@ -1,0 +1,83 @@
+[
+  {
+    "file": "amgdt.shx",
+    "name": [
+      "amgdt"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "arial.woff",
+    "name": [
+      "arial",
+      "arial_0",
+      "calibri"
+    ],
+    "type": "mesh"
+  },
+  {
+    "file": "bigfont.shx",
+    "name": [
+      "bigfont"
+    ],
+    "type": "shx",
+    "encoding": "shift-jis"
+  },
+  {
+    "file": "GENLTSHP.shx",
+    "name": [
+      "GENLTSHP"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "isocp.shx",
+    "name": [
+      "isocp",
+      "isocpeur"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "ltypeshp.shx",
+    "name": [
+      "ltypeshp"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "romand.shx",
+    "name": [
+      "romand"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "romans.shx",
+    "name": [
+      "romans"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "romant.shx",
+    "name": [
+      "romant"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "simplex.shx",
+    "name": [
+      "simplex"
+    ],
+    "type": "shx"
+  },
+  {
+    "file": "txt.shx",
+    "name": [
+      "txt"
+    ],
+    "type": "shx"
+  }
+]

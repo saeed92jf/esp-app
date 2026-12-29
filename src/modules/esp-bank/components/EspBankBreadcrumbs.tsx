@@ -15,9 +15,10 @@ import {
 
 interface EspBankBreadcrumbsProps {
   route?: string;
+  appendLabel?: string;
 }
 
-export function EspBankBreadcrumbs({ route }: EspBankBreadcrumbsProps) {
+export function EspBankBreadcrumbs({ route, appendLabel }: EspBankBreadcrumbsProps) {
   const pathname = usePathname();
   const t = useTranslations("EspBank.nodes");
   const chain = getEspBankBreadcrumbs(route ?? pathname);
@@ -28,7 +29,7 @@ export function EspBankBreadcrumbs({ route }: EspBankBreadcrumbsProps) {
     <Breadcrumb className="mb-4">
       <BreadcrumbList>
         {chain.map((node, idx) => {
-          const isLast = idx === chain.length - 1;
+          const isLast = !appendLabel && idx === chain.length - 1;
           const label = t(node.titleKey);
           return (
             <Fragment key={node.id}>
@@ -45,6 +46,11 @@ export function EspBankBreadcrumbs({ route }: EspBankBreadcrumbsProps) {
             </Fragment>
           );
         })}
+        {appendLabel && (
+          <BreadcrumbItem>
+            <BreadcrumbPage>{appendLabel}</BreadcrumbPage>
+          </BreadcrumbItem>
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

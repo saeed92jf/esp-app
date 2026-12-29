@@ -8,6 +8,7 @@ import {
   CheckCircle,
   Cube,
   DownloadSimple,
+  FileDashed,
   FilePdf,
   GearSix,
   Image as ImageIcon,
@@ -16,6 +17,7 @@ import {
   MagnifyingGlassPlus,
   Shapes,
   SpinnerGap,
+  SquaresFour,
   Table as TableIcon,
   Wrench,
 } from "@phosphor-icons/react";
@@ -41,7 +43,9 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DynamicPdfjsViewer } from "@/lib/pdf/DynamicPdfjsViewer";
+import { DwgPreviewViewer } from "./DwgPreviewViewer";
 import { DynamicToolModel3DViewer } from "./DynamicToolModel3DViewer";
+import { ProfilesTable } from "./ProfilesTable";
 import { WindingToolsTable } from "./WindingToolsTable";
 import {
   ProfileSchematicSvg,
@@ -53,6 +57,7 @@ interface ToolAssetLink {
   name: string;
   url: string;
   ext: string;
+  originalName?: string;
 }
 
 interface ToolModel3D {
@@ -89,6 +94,9 @@ interface WindingToolItem {
   ttDocs?: ToolAssetLink[];
   ttPhotos?: ToolAssetLink[];
   models3d?: ToolModel3D[];
+  blockDwg?: ToolAssetLink | null;
+  blockDxf?: ToolAssetLink | null;
+  blockPic?: ToolAssetLink | null;
 }
 
 interface PdfPropertyRow {
@@ -136,9 +144,26 @@ interface RodWireProfile {
   baseDensity: number;
   drawingPdf: string | null;
   drawingUrl: string | null;
+  drawingPdfs?: Array<{ name: string; url: string; label?: string }> | null;
+  dwgFile?: string | null;
+  dwgUrl?: string | null;
+  dxfFile?: string | null;
+  dxfUrl?: string | null;
+  dwgOriginalName?: string | null;
   svgUrl?: string | null;
   svgFile?: string | null;
   pdfData?: PdfTableData | null;
+  widthTol?: string | null;
+  heightTol?: string | null;
+  moduleMm3?: number | null;
+  inertiaMm4?: number | null;
+  screenTypes?: string[];
+  equivalents?: {
+    johnson?: string;
+    trislot?: string;
+    proslot?: string;
+    shengda?: string;
+  } | null;
 }
 
 interface MaterialAlloy {
@@ -216,8 +241,6 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
     pitch: "",
     remarks: "",
   });
-  const [profileSearch, setProfileSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedAlloy, setSelectedAlloy] = useState("Stainless Steel");
   const [alloyNotice, setAlloyNotice] = useState<{
     name: string;
@@ -227,16 +250,26 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
   } | null>(null);
   const alloyNoticeTimerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const [selectedTool, setSelectedTool] = useState<WindingToolItem | null>(null);
-  const [toolDialogTab, setToolDialogTab] = useState<"overview" | "3d" | "photos" | "docs">("overview");
+  const [toolDialogTab, setToolDialogTab] = useState<"overview" | "dwg" | "3d" | "photos" | "docs">("overview");
+  const [selectedToolPdfUrl, setSelectedToolPdfUrl] = useState<string | null>(null);
   const [selectedModelUrl, setSelectedModelUrl] = useState<string | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<{ url: string; title: string } | null>(null);
+  const [previewDwg, setPreviewDwg] = useState<{
+    url: string;
+    dxfUrl?: string | null;
+    name: string;
+    title: string;
+    picUrl?: string | null;
+    originalName?: string | null;
+  } | null>(null);
   const [previewPdf, setPreviewPdf] = useState<{
     url: string;
     title: string;
     filename: string;
   } | null>(null);
   const [inspectProfile, setInspectProfile] = useState<RodWireProfile | null>(null);
-  const [inspectTab, setInspectTab] = useState<"svg" | "table">("svg");
+  const [inspectTab, setInspectTab] = useState<"svg" | "dwg" | "pdf" | "table">("svg");
+  const [selectedInspectPdfUrl, setSelectedInspectPdfUrl] = useState<string | null>(null);
   const [svgZoom, setSvgZoom] = useState<number>(100);
   const [svgPan, setSvgPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [svgDragging, setSvgDragging] = useState(false);
@@ -257,6 +290,7 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
 
   useEffect(() => {
     setInspectTab("svg");
+    setSelectedInspectPdfUrl(null);
     setSvgPan({ x: 0, y: 0 });
     setSvgDragging(false);
     svgDragStartRef.current = null;
@@ -264,6 +298,11 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
 
   useEffect(() => {
     setToolDialogTab("overview");
+    setSelectedToolPdfUrl(null);
+    setSvgZoom(150);
+    setSvgPan({ x: 0, y: 0 });
+    setSvgDragging(false);
+    svgDragStartRef.current = null;
     if (selectedTool?.models3d?.length) {
       setSelectedModelUrl(selectedTool.models3d[0].url);
     } else {
@@ -385,18 +424,6 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
     setInspectProfile(profile);
   };
 
-  const filteredProfiles = useMemo(() => {
-    const q = profileSearch.trim().toLowerCase();
-    return (data?.profiles || []).filter((p) => {
-      if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
-      if (!q) return true;
-      return [p.ref, CATEGORY_LABELS[p.category]?.en || "", CATEGORY_LABELS[p.category]?.fa || ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [data?.profiles, profileSearch, categoryFilter]);
-
   const calcWeight = (p: RodWireProfile): string => {
     if (p.sectionArea != null) {
       return ((p.sectionArea * activeDensity) / 1000).toFixed(4);
@@ -498,13 +525,13 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
               onClick={() =>
                 setPreviewPdf({
                   url: data.listeDesProfilsUrl!,
-                  title: "LISTE DES PROFILS",
-                  filename: "LISTE DES PROFILS.pdf",
+                  title: "Profiles List",
+                  filename: "Profiles List.pdf",
                 })
               }
             >
               <FilePdf className="size-3.5 text-rose-500" />
-              <span>LISTE DES PROFILS</span>
+              <span>Profiles List</span>
             </Button>
           )}
         </div>
@@ -633,187 +660,27 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
           )}
         </div>
 
-        {/* ROD & WIRE PROFILES WITH SVG SCHEMATICS */}
-        <TabsContent value="profiles" className="space-y-3 animate-in fade-in duration-150">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px] max-w-sm flex-1">
-              <MagnifyingGlass className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={profileSearch}
-                onChange={(e) => setProfileSearch(e.target.value)}
-                placeholder={isFa ? "جستجوی کد پروفیل (مثلاً 150, C20, R325)..." : "Search profile REF (e.g. 150, C20, R325)..."}
-                className="ps-9"
-              />
-            </div>
-            <div className="w-56">
-              <Combobox
-                fullWidth
-                value={categoryFilter}
-                options={Object.entries(CATEGORY_LABELS).map(([value, lbl]) => ({
-                  value,
-                  label: isFa ? lbl.fa : lbl.en,
-                }))}
-                onChange={(v) => setCategoryFilter(v || "all")}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-            {filteredProfiles.map((p) => (
-              <Card
-                key={p.ref}
-                className="group overflow-hidden border-border/70 transition-colors hover:border-cyan-500/60 hover:shadow-sm"
-              >
-                <div
-                  role={p.svgUrl || p.drawingUrl ? "button" : undefined}
-                  tabIndex={p.svgUrl || p.drawingUrl ? 0 : undefined}
-                  onClick={() => {
-                    if (p.svgUrl) {
-                      setSvgZoom(100);
-                      setInspectProfile(p);
-                    } else if (p.drawingUrl) {
-                      setPreviewPdf({
-                        url: p.drawingUrl,
-                        title: isFa ? `نقشه فنی پروفیل ${p.ref}` : `Profile ${p.ref} Drawing`,
-                        filename: p.drawingPdf || `${p.ref}.pdf`,
-                      });
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      if (p.svgUrl) {
-                        setSvgZoom(100);
-                        setInspectProfile(p);
-                      } else if (p.drawingUrl) {
-                        setPreviewPdf({
-                          url: p.drawingUrl,
-                          title: isFa ? `نقشه فنی پروفیل ${p.ref}` : `Profile ${p.ref} Drawing`,
-                          filename: p.drawingPdf || `${p.ref}.pdf`,
-                        });
-                      }
-                    }
-                  }}
-                  className={`relative flex h-56 items-center justify-center border-b border-border/60 bg-white p-2.5 dark:bg-slate-950 sm:h-60 ${
-                    p.svgUrl || p.drawingUrl ? "cursor-pointer" : ""
-                  }`}
-                >
-                  {p.svgUrl ? (
-                    <img
-                      src={p.svgUrl}
-                      alt={`${p.ref} vector CAD profile`}
-                      loading="lazy"
-                      className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03] dark:brightness-110 dark:contrast-105 dark:[filter:invert(0.92)_hue-rotate(180deg)]"
-                    />
-                  ) : (
-                    <ProfileSchematicSvg
-                      category={p.category}
-                      profileRef={p.ref}
-                      width={p.width}
-                      height={p.height}
-                      sectionArea={p.sectionArea}
-                      gravityCenterY={p.gravityCenterY}
-                      className="h-48 w-full"
-                    />
-                  )}
-                  {(p.svgUrl || p.drawingUrl) && (
-                    <div className="pointer-events-none absolute end-2 top-2 flex size-7 items-center justify-center rounded-md border border-slate-200/90 bg-white/90 text-slate-600 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                      <MagnifyingGlassPlus className="size-3.5" />
-                    </div>
-                  )}
-                </div>
-                <CardHeader className="px-3.5 pb-1 pt-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div dir="ltr" className="min-w-0">
-                      <CardTitle className="text-xl font-extrabold leading-none tracking-tight text-foreground">
-                        {splitProfileRef(p.ref).code}
-                      </CardTitle>
-                      {splitProfileRef(p.ref).subtitle && (
-                        <div className="mt-0.5 text-[10px] font-normal leading-tight text-muted-foreground">
-                          {splitProfileRef(p.ref).subtitle}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-medium">
-                        {isFa ? CATEGORY_LABELS[p.category]?.fa : CATEGORY_LABELS[p.category]?.en}
-                      </Badge>
-                      <Badge variant="secondary" className="px-1.5 py-0 text-[10px] tabular-nums">
-                        Rev {p.rev}
-                      </Badge>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-2 px-3.5 pb-3 pt-0.5 text-xs">
-                  <div className="grid grid-cols-4 divide-x divide-border/60 rounded-md border border-border/50 bg-muted/30 py-1.5 text-center rtl:divide-x-reverse">
-                    <div className="px-1">
-                      <div className="text-[10px] leading-tight text-muted-foreground">
-                        {isFa ? "عرض" : "W"}
-                      </div>
-                      <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
-                        {p.width != null ? p.width : "—"}
-                      </div>
-                    </div>
-                    <div className="px-1">
-                      <div className="text-[10px] leading-tight text-muted-foreground">
-                        {isFa ? "ارتفاع" : "H"}
-                      </div>
-                      <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
-                        {p.height != null ? p.height : "—"}
-                      </div>
-                    </div>
-                    <div className="px-1">
-                      <div className="text-[10px] leading-tight text-muted-foreground">
-                        {isFa ? "مساحت" : "Area"}
-                      </div>
-                      <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
-                        {p.sectionArea != null ? p.sectionArea : "—"}
-                      </div>
-                    </div>
-                    <div className="px-1">
-                      <div className="text-[10px] leading-tight text-muted-foreground">
-                        {isFa ? "Yg" : "Yg"}
-                      </div>
-                      <div dir="ltr" className="mt-0.5 text-[11px] font-semibold tabular-nums text-foreground">
-                        {p.gravityCenterY != null ? p.gravityCenterY : "—"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-[11px] text-muted-foreground">
-                      {isFa ? "وزن:" : "Weight:"}{" "}
-                      <span dir="ltr" className="font-bold text-foreground tabular-nums">
-                        {calcWeight(p)} kg/m
-                      </span>
-                    </div>
-                    {p.drawingUrl ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        className="h-7"
-                        onClick={() =>
-                          setPreviewPdf({
-                            url: p.drawingUrl!,
-                            title: isFa ? `نقشه فنی پروفیل ${p.ref}` : `Profile ${p.ref} Drawing`,
-                            filename: p.drawingPdf || `${p.ref}.pdf`,
-                          })
-                        }
-                      >
-                        <FilePdf className="size-3.5 text-rose-500" />
-                        <span>{isFa ? "پیش‌نمایش" : "Preview"}</span>
-                      </Button>
-                    ) : (
-                      <span className="text-[10px] text-muted-foreground/60">
-                        {isFa ? "بدون نقشه" : "No PDF"}
-                      </span>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+        {/* ROD & WIRE PROFILES (Unified Cards matching Profile style & Table matching Tools style) */}
+        <TabsContent value="profiles" className="mt-0 animate-in fade-in duration-150">
+          <ProfilesTable
+            profiles={data.profiles}
+            isFa={isFa}
+            categoryLabels={CATEGORY_LABELS}
+            activeDensity={activeDensity}
+            calcWeight={calcWeight}
+            onSelectProfile={(p) => {
+              setSvgZoom(100);
+              setInspectProfile(p);
+            }}
+            onPreviewPdf={(p) => {
+              if (!p.drawingUrl) return;
+              setPreviewPdf({
+                url: p.drawingUrl,
+                title: isFa ? `نقشه فنی پروفیل ${p.ref}` : `Profile ${p.ref} Drawing`,
+                filename: p.drawingPdf || `${p.ref}.pdf`,
+              });
+            }}
+          />
         </TabsContent>
 
         {/* WINDING TOOLS TABLE (Customer-style Header, Thin ScrollArea, Popover Filters, Frozen Tool & TT) */}
@@ -859,6 +726,44 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                 {selectedTool?.remarks || (isFa ? `مرجع ${data.documentNo}` : `Reference ${data.documentNo}`)}
               </DialogDescription>
             </div>
+            <div className="flex items-center gap-1.5 shrink-0 pe-6">
+              {toolDialogTab === "overview" && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    onClick={() =>
+                      setSvgZoom((z) => {
+                        const next = Math.max(50, z - 25);
+                        if (next <= 100) setSvgPan({ x: 0, y: 0 });
+                        return next;
+                      })
+                    }
+                  >
+                    <MagnifyingGlassMinus className="size-3.5" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={resetSvgView}
+                    title={isFa ? "بازنشانی زوم" : "Reset zoom"}
+                    className="h-6 min-w-[48px] px-1.5 text-xs font-medium tabular-nums"
+                  >
+                    {svgZoom}%
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-xs"
+                    onClick={() => setSvgZoom((z) => Math.min(400, z + 25))}
+                  >
+                    <MagnifyingGlassPlus className="size-3.5" />
+                  </Button>
+                </>
+              )}
+            </div>
           </DialogHeader>
 
           {selectedTool && (() => {
@@ -871,12 +776,61 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
               ...(selectedTool.toolDocs || []).map((d) => ({ ...d, group: "OU" as const })),
               ...(selectedTool.ttDocs || []).map((d) => ({ ...d, group: "TT" as const })),
             ];
+            const pdfDocs: Array<{
+              url: string;
+              name: string;
+              label: string;
+              group: "Tool" | "TT" | "Wire" | "Rod";
+            }> = [];
+            const seenPdfUrls = new Set<string>();
+            const pushPdf = (
+              url: string,
+              name: string,
+              label: string,
+              group: "Tool" | "TT" | "Wire" | "Rod"
+            ) => {
+              if (!url || seenPdfUrls.has(url)) return;
+              seenPdfUrls.add(url);
+              pdfDocs.push({ url, name, label, group });
+            };
+            for (const d of selectedTool.toolDocs || []) {
+              if ((d.ext || "").toLowerCase() === "pdf") {
+                pushPdf(d.url, d.name, d.name, "Tool");
+              }
+            }
+            for (const d of selectedTool.ttDocs || []) {
+              if ((d.ext || "").toLowerCase() === "pdf") {
+                pushPdf(d.url, d.name, d.name, "TT");
+              }
+            }
+            if (matchedWireProfile?.drawingPdfs?.length) {
+              for (const d of matchedWireProfile.drawingPdfs) {
+                pushPdf(d.url, d.name, d.label || matchedWireProfile.ref, "Wire");
+              }
+            } else if (matchedWireProfile?.drawingUrl) {
+              const name = matchedWireProfile.drawingPdf || `${matchedWireProfile.ref}.pdf`;
+              pushPdf(matchedWireProfile.drawingUrl, name, matchedWireProfile.ref, "Wire");
+            }
+            if (matchedRodProfile?.drawingPdfs?.length) {
+              for (const d of matchedRodProfile.drawingPdfs) {
+                pushPdf(d.url, d.name, d.label || matchedRodProfile.ref, "Rod");
+              }
+            } else if (matchedRodProfile?.drawingUrl) {
+              const name = matchedRodProfile.drawingPdf || `${matchedRodProfile.ref}.pdf`;
+              pushPdf(matchedRodProfile.drawingUrl, name, matchedRodProfile.ref, "Rod");
+            }
+            const activeToolPdf =
+              pdfDocs.find((d) => d.url === selectedToolPdfUrl) || pdfDocs[0] || null;
+            const firstExtraDwg = allDocs.find((d) => (d.ext || "").toLowerCase() === "dwg") || null;
+            const activeDwg = selectedTool.blockDwg || firstExtraDwg;
+            const activeDwgPic = selectedTool.blockPic?.url || null;
+            const hasDwgTab = Boolean(activeDwg || activeDwgPic);
             const activeModel = models.find((m) => m.url === selectedModelUrl) || models[0] || null;
 
             return (
               <Tabs
                 value={toolDialogTab}
-                onValueChange={(v) => setToolDialogTab(v as "overview" | "3d" | "photos" | "docs")}
+                onValueChange={(v) => setToolDialogTab(v as "overview" | "dwg" | "3d" | "photos" | "docs")}
                 className="flex min-h-0 flex-1 flex-col"
               >
                 <div className="border-b border-border bg-muted/20 px-5 py-1.5 shrink-0">
@@ -885,6 +839,12 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                       <Shapes className="size-3.5" />
                       <span>{isFa ? "مشخصات و شماتیک" : "Overview"}</span>
                     </TabsTrigger>
+                    {hasDwgTab && (
+                      <TabsTrigger value="dwg" className="gap-1.5 px-2.5 text-xs">
+                        <FileDashed className="size-3.5 text-sky-600 dark:text-sky-400" />
+                        <span>{isFa ? "نقشه DWG" : "DWG Drawing"}</span>
+                      </TabsTrigger>
+                    )}
                     {models.length > 0 && (
                       <TabsTrigger value="3d" className="gap-1.5 px-2.5 text-xs">
                         <Cube className="size-3.5 text-violet-600 dark:text-violet-400" />
@@ -903,71 +863,163 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                         </Badge>
                       </TabsTrigger>
                     )}
-                    {allDocs.length > 0 && (
+                    {pdfDocs.length > 0 && (
                       <TabsTrigger value="docs" className="gap-1.5 px-2.5 text-xs">
                         <FilePdf className="size-3.5 text-rose-500" />
-                        <span>{isFa ? "نقشه‌های PDF" : "Drawings"}</span>
+                        <span>{isFa ? "نقشه‌های PDF" : "PDF Drawings"}</span>
                         <Badge variant="secondary" className="ms-0.5 px-1 py-0 text-[10px] tabular-nums">
-                          {allDocs.length}
+                          {pdfDocs.length}
                         </Badge>
                       </TabsTrigger>
                     )}
                   </TabsList>
                 </div>
 
-                {/* Tab 1: Overview & Radial Schematic */}
-                <TabsContent value="overview" className="mt-0 min-h-0 flex-1 overflow-y-auto px-5 py-4 data-[state=inactive]:hidden">
-                  <div className="space-y-4">
-                    <div className="rounded-lg border border-border bg-slate-50/70 p-2 dark:bg-slate-900/50">
-                      <WindingAssemblySchematic
-                        diaExternal={selectedTool.diaExternal}
-                        diaInternal={selectedTool.diaInternal}
-                        numberOfRods={selectedTool.numberOfRods}
-                        recommendedWire={selectedTool.recommendedWire}
-                        rods={selectedTool.rods}
-                      />
+                {/* Tab 1: Overview & Interactive Zoomable Radial Schematic */}
+                <TabsContent value="overview" className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+                  <div
+                    onWheel={(e) => {
+                      e.preventDefault();
+                      const delta = e.deltaY < 0 ? 20 : -20;
+                      setSvgZoom((z) => {
+                        const next = Math.min(400, Math.max(50, z + delta));
+                        if (next <= 100) setSvgPan({ x: 0, y: 0 });
+                        return next;
+                      });
+                    }}
+                    onDoubleClick={() => {
+                      if (svgZoom > 100) {
+                        resetSvgView();
+                      } else {
+                        setSvgZoom(200);
+                      }
+                    }}
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      setSvgDragging(true);
+                      svgDragStartRef.current = {
+                        x: e.clientX,
+                        y: e.clientY,
+                        panX: svgPan.x,
+                        panY: svgPan.y,
+                      };
+                    }}
+                    onPointerMove={(e) => {
+                      if (!svgDragStartRef.current) return;
+                      const dx = e.clientX - svgDragStartRef.current.x;
+                      const dy = e.clientY - svgDragStartRef.current.y;
+                      setSvgPan({
+                        x: svgDragStartRef.current.panX + dx,
+                        y: svgDragStartRef.current.panY + dy,
+                      });
+                    }}
+                    onPointerUp={(e) => {
+                      if (svgDragStartRef.current) {
+                        try {
+                          e.currentTarget.releasePointerCapture(e.pointerId);
+                        } catch {}
+                      }
+                      svgDragStartRef.current = null;
+                      setSvgDragging(false);
+                    }}
+                    onPointerCancel={() => {
+                      svgDragStartRef.current = null;
+                      setSvgDragging(false);
+                    }}
+                    className={`relative flex min-h-0 flex-1 select-none items-center justify-center overflow-hidden bg-white p-6 dark:bg-slate-950 ${
+                      svgDragging ? "cursor-grabbing" : "cursor-grab"
+                    }`}
+                  >
+                    <div
+                      style={{
+                        transform: `translate(${svgPan.x}px, ${svgPan.y}px) scale(${svgZoom / 100})`,
+                        transformOrigin: "center center",
+                      }}
+                      className={`flex h-full w-full items-center justify-center ${
+                        svgDragging ? "" : "transition-transform duration-100 ease-out"
+                      }`}
+                    >
+                      <div className="flex h-full w-full max-w-3xl items-center justify-center [&_svg]:max-h-full [&_svg]:w-full">
+                        <WindingAssemblySchematic
+                          diaExternal={selectedTool.diaExternal}
+                          diaInternal={selectedTool.diaInternal}
+                          numberOfRods={selectedTool.numberOfRods}
+                          recommendedWire={selectedTool.recommendedWire}
+                          rods={selectedTool.rods}
+                        />
+                      </div>
                     </div>
+                    <div className="pointer-events-none absolute bottom-2.5 start-3 rounded-md border border-border/60 bg-background/85 px-2 py-0.5 text-[10px] text-muted-foreground backdrop-blur-xs">
+                      {isFa
+                        ? "اسکرول: زوم • درگ: جابه‌جایی • دبل‌کلیک: زوم سریع"
+                        : "Scroll: zoom • Drag: pan • Double-click: quick zoom"}
+                    </div>
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "قطر بیرونی (OD)" : "External Dia"}</div>
-                        <div dir="ltr" className="font-bold tabular-nums">
-                          {selectedTool.diaExternal != null ? `${selectedTool.diaExternal} mm` : "—"}
-                        </div>
+                  <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border bg-muted/20 px-4 py-2.5 text-xs sm:grid-cols-3 lg:grid-cols-6">
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "قطر بیرونی (OD)" : "External Dia"}</div>
+                      <div dir="ltr" className="font-bold tabular-nums">
+                        {selectedTool.diaExternal != null ? `${selectedTool.diaExternal} mm` : "—"}
                       </div>
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "قطر داخلی (ID)" : "Internal Dia"}</div>
-                        <div dir="ltr" className="font-bold tabular-nums">
-                          {selectedTool.diaInternal != null ? `${selectedTool.diaInternal} mm` : "—"}
-                        </div>
+                    </div>
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "قطر داخلی (ID)" : "Internal Dia"}</div>
+                      <div dir="ltr" className="font-bold tabular-nums">
+                        {selectedTool.diaInternal != null ? `${selectedTool.diaInternal} mm` : "—"}
                       </div>
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "گام راد (Pitch)" : "Pitch of Rods"}</div>
-                        <div dir="ltr" className="font-bold tabular-nums">
-                          {selectedTool.pitchOfRods != null ? `${selectedTool.pitchOfRods} mm` : "—"}
-                        </div>
+                    </div>
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "گام راد (Pitch)" : "Pitch of Rods"}</div>
+                      <div dir="ltr" className="font-bold tabular-nums">
+                        {selectedTool.pitchOfRods != null ? `${selectedTool.pitchOfRods} mm` : "—"}
                       </div>
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "وایر پیشنهادی" : "Recommended Wire"}</div>
-                        <div dir="ltr" className="font-bold">
-                          {selectedTool.recommendedWire || "—"} ({selectedTool.heightOfWire ?? "—"} mm)
-                        </div>
+                    </div>
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "وایر پیشنهادی" : "Wire"}</div>
+                      <div dir="ltr" className="truncate font-bold">
+                        {selectedTool.recommendedWire || "—"} ({selectedTool.heightOfWire ?? "—"})
                       </div>
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "راد و تعداد" : "Rod & Count"}</div>
-                        <div dir="ltr" className="font-bold">
-                          {selectedTool.numberOfRods ?? "—"} × {selectedTool.rods || "—"} ({selectedTool.heightOfRod ?? "—"} mm)
-                        </div>
+                    </div>
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "راد و تعداد" : "Rod & Count"}</div>
+                      <div dir="ltr" className="truncate font-bold">
+                        {selectedTool.numberOfRods ?? "—"} × {selectedTool.rods || "—"}
                       </div>
-                      <div className="rounded-md border border-border px-3 py-2">
-                        <div className="text-muted-foreground">{isFa ? "دستگاه / تعداد" : "Machine / Qty"}</div>
-                        <div dir="ltr" className="font-bold tabular-nums">
-                          M{selectedTool.machineNo ?? "—"}  •  OU: {selectedTool.qty ?? 0}  •  TT: {selectedTool.ttQty ?? 0}
-                        </div>
+                    </div>
+                    <div className="rounded-md border border-border bg-background px-2.5 py-1.5">
+                      <div className="text-[10px] text-muted-foreground">{isFa ? "دستگاه / تعداد" : "Machine / Qty"}</div>
+                      <div dir="ltr" className="truncate font-bold tabular-nums">
+                        M{selectedTool.machineNo ?? "—"} • {selectedTool.qty ?? 0}/{selectedTool.ttQty ?? 0}
                       </div>
                     </div>
                   </div>
                 </TabsContent>
+
+                {/* Tab 1b: Fast Lightweight DWG / CAD Block Viewer */}
+                {hasDwgTab && (
+                  <TabsContent value="dwg" className="mt-0 flex min-h-0 flex-1 flex-col p-4 data-[state=inactive]:hidden">
+                    {activeDwg ? (
+                      <DwgPreviewViewer
+                        dwgUrl={activeDwg.url}
+                        dxfUrl={selectedTool.blockDxf?.url || null}
+                        dwgName={activeDwg.name}
+                        picUrl={activeDwgPic}
+                        originalName={activeDwg.originalName}
+                        isFa={isFa}
+                      />
+                    ) : activeDwgPic ? (
+                      <div className="flex h-full items-center justify-center overflow-hidden rounded-lg border border-border bg-white p-4">
+                        <img
+                          src={activeDwgPic}
+                          alt={`${selectedTool.tool} CAD block`}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                    ) : null}
+                  </TabsContent>
+                )}
 
                 {/* Tab 2: Interactive 3D GLB Viewer */}
                 {models.length > 0 && (
@@ -1039,98 +1091,78 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                   </TabsContent>
                 )}
 
-                {/* Tab 4: Linked PDF Drawings */}
-                {allDocs.length > 0 && (
-                  <TabsContent value="docs" className="mt-0 min-h-0 flex-1 overflow-y-auto p-5 data-[state=inactive]:hidden">
-                    <div className="space-y-2">
-                      {allDocs.map((doc) => (
-                        <div
-                          key={doc.url}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3.5 py-2.5"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <FilePdf className="size-5 shrink-0 text-rose-500" />
-                            <div className="min-w-0">
-                              <div dir="ltr" className="truncate text-xs font-semibold text-foreground">
-                                {doc.name}
+                {/* Tab 4: Embedded PDF Drawings Viewer */}
+                {pdfDocs.length > 0 && (
+                  <TabsContent value="docs" className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+                    {toolDialogTab === "docs" && activeToolPdf && (
+                      <div className="flex min-h-0 flex-1 flex-col">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-4 py-2 shrink-0">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            {pdfDocs.length > 1 ? (
+                              pdfDocs.map((doc) => {
+                                const active = doc.url === activeToolPdf.url;
+                                return (
+                                  <Button
+                                    key={doc.url}
+                                    type="button"
+                                    variant={active ? "default" : "outline"}
+                                    size="xs"
+                                    onClick={() => setSelectedToolPdfUrl(doc.url)}
+                                    className="max-w-[240px]"
+                                  >
+                                    <Badge
+                                      variant={active ? "secondary" : "outline"}
+                                      className="h-4 px-1 text-[9px] leading-none shrink-0"
+                                    >
+                                      {doc.group}
+                                    </Badge>
+                                    <span dir="ltr" className="truncate">
+                                      {doc.label}
+                                    </span>
+                                  </Button>
+                                );
+                              })
+                            ) : (
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                <Badge variant="outline" className="h-4 px-1 text-[9px] leading-none shrink-0">
+                                  {activeToolPdf.group}
+                                </Badge>
+                                <span dir="ltr" className="truncate font-mono text-xs text-muted-foreground">
+                                  {activeToolPdf.name}
+                                </span>
                               </div>
-                              <div className="text-[10px] text-muted-foreground">
-                                {doc.group === "OU"
-                                  ? isFa ? "نقشه ابزار OU" : "OU Tool Drawing"
-                                  : isFa ? "نقشه ابزار TT" : "TT Tool Drawing"}
-                              </div>
-                            </div>
+                            )}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="xs"
-                              onClick={() =>
-                                setPreviewPdf({
-                                  url: doc.url,
-                                  title: `${doc.group} — ${doc.name}`,
-                                  filename: doc.name,
-                                })
-                              }
-                            >
-                              <span>{isFa ? "پیش‌نمایش" : "Preview"}</span>
+                            <Button asChild variant="outline" size="xs">
+                              <a href={activeToolPdf.url} target="_blank" rel="noopener noreferrer">
+                                <ArrowSquareOut className="size-3.5" />
+                                <span>{isFa ? "تب جدید" : "New Tab"}</span>
+                              </a>
                             </Button>
-                            <Button asChild variant="ghost" size="icon-xs">
-                              <a href={doc.url} download={doc.name}>
+                            <Button asChild variant="outline" size="xs">
+                              <a href={activeToolPdf.url} download={activeToolPdf.name}>
                                 <DownloadSimple className="size-3.5" />
+                                <span>{isFa ? "دانلود" : "Download"}</span>
                               </a>
                             </Button>
                           </div>
                         </div>
-                      ))}
-                    </div>
+                        <div className="min-h-0 flex-1 bg-slate-100 p-3 dark:bg-slate-900">
+                          <DynamicPdfjsViewer
+                            file={activeToolPdf.url}
+                            filename={activeToolPdf.name}
+                            isFa={isFa}
+                            defaultZoomMode="fit-page"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </TabsContent>
                 )}
               </Tabs>
             );
           })()}
-
-          <DialogFooter className="mx-0 mb-0 border-t border-border px-5 py-3 shrink-0">
-            {matchedWireProfile?.drawingUrl && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setPreviewPdf({
-                    url: matchedWireProfile.drawingUrl!,
-                    title: isFa
-                      ? `نقشه فنی وایر ${matchedWireProfile.ref}`
-                      : `Wire ${matchedWireProfile.ref} Drawing`,
-                    filename: matchedWireProfile.drawingPdf || `${matchedWireProfile.ref}.pdf`,
-                  })
-                }
-              >
-                <FilePdf className="size-4 text-rose-500" />
-                <span>{isFa ? `نقشه وایر ${matchedWireProfile.ref}` : `Wire ${matchedWireProfile.ref} PDF`}</span>
-              </Button>
-            )}
-            {matchedRodProfile?.drawingUrl && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setPreviewPdf({
-                    url: matchedRodProfile.drawingUrl!,
-                    title: isFa
-                      ? `نقشه فنی راد ${matchedRodProfile.ref}`
-                      : `Rod ${matchedRodProfile.ref} Drawing`,
-                    filename: matchedRodProfile.drawingPdf || `${matchedRodProfile.ref}.pdf`,
-                  })
-                }
-              >
-                <FilePdf className="size-4 text-rose-500" />
-                <span>{isFa ? `نقشه راد ${matchedRodProfile.ref}` : `Rod ${matchedRodProfile.ref} PDF`}</span>
-              </Button>
-            )}
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -1204,30 +1236,38 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                   </Button>
                 </>
               )}
-              {inspectProfile?.drawingUrl && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => {
-                    const p = inspectProfile;
-                    setInspectProfile(null);
-                    setPreviewPdf({
-                      url: p.drawingUrl!,
-                      title: isFa ? `مرجع PDF پروفیل ${p.ref}` : `Reference PDF — ${p.ref}`,
-                      filename: p.drawingPdf || `${p.ref}.pdf`,
-                    });
-                  }}
-                >
-                  <FilePdf className="size-3.5 text-rose-500" />
-                  <span>{isFa ? "مقایسه با PDF" : "Compare PDF"}</span>
-                </Button>
-              )}
             </div>
           </DialogHeader>
+          {(() => {
+            const inspectPdfs = inspectProfile
+              ? inspectProfile.drawingPdfs && inspectProfile.drawingPdfs.length > 0
+                ? inspectProfile.drawingPdfs.map((d) => ({
+                    url: d.url,
+                    filename: d.name,
+                    label: d.label || d.name,
+                    title: isFa
+                      ? `مرجع PDF پروفیل ${inspectProfile.ref} — ${d.label || d.name}`
+                      : `Reference PDF — ${inspectProfile.ref} (${d.label || d.name})`,
+                  }))
+                : inspectProfile.drawingUrl
+                  ? [
+                      {
+                        url: inspectProfile.drawingUrl,
+                        filename: inspectProfile.drawingPdf || `${inspectProfile.ref}.pdf`,
+                        label: inspectProfile.drawingPdf || `${inspectProfile.ref}.pdf`,
+                        title: isFa
+                          ? `مرجع PDF پروفیل ${inspectProfile.ref}`
+                          : `Reference PDF — ${inspectProfile.ref}`,
+                      },
+                    ]
+                  : []
+              : [];
+            const activeInspectPdf =
+              inspectPdfs.find((d) => d.url === selectedInspectPdfUrl) || inspectPdfs[0] || null;
+            return (
           <Tabs
             value={inspectTab}
-            onValueChange={(v) => setInspectTab(v as "svg" | "table")}
+            onValueChange={(v) => setInspectTab(v as "svg" | "dwg" | "pdf" | "table")}
             className="flex min-h-0 flex-1 flex-col"
           >
             <div className="border-b border-border bg-muted/20 px-5 py-1.5 shrink-0">
@@ -1236,6 +1276,23 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                   <Shapes className="size-3.5" />
                   <span>{isFa ? "نمای وکتور (SVG)" : "Vector Drawing (SVG)"}</span>
                 </TabsTrigger>
+                {inspectProfile?.dwgUrl && (
+                  <TabsTrigger value="dwg" className="gap-1.5 text-xs">
+                    <FileDashed className="size-3.5 text-sky-600 dark:text-sky-400" />
+                    <span>As-Built DWG</span>
+                  </TabsTrigger>
+                )}
+                {inspectPdfs.length > 0 && (
+                  <TabsTrigger value="pdf" className="gap-1.5 text-xs">
+                    <FilePdf className="size-3.5 text-rose-500" />
+                    <span>{isFa ? "Source PDF" : "Source PDF"}</span>
+                    {inspectPdfs.length > 1 && (
+                      <Badge variant="secondary" className="h-4 px-1 text-[10px] leading-none">
+                        {inspectPdfs.length}
+                      </Badge>
+                    )}
+                  </TabsTrigger>
+                )}
                 <TabsTrigger value="table" className="gap-1.5 text-xs">
                   <TableIcon className="size-3.5" />
                   <span>{isFa ? "اطلاعات جدولی PDF" : "PDF Table Data"}</span>
@@ -1339,12 +1396,177 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
               </div>
             </TabsContent>
 
+            {inspectProfile?.dwgUrl && (
+              <TabsContent
+                value="dwg"
+                className="mt-0 flex min-h-0 flex-1 flex-col p-3 data-[state=inactive]:hidden"
+              >
+                {inspectTab === "dwg" && (
+                  <DwgPreviewViewer
+                    dwgUrl={inspectProfile.dwgUrl}
+                    dxfUrl={inspectProfile.dxfUrl || null}
+                    dwgName={inspectProfile.dwgFile || `${inspectProfile.ref}.dwg`}
+                    originalName={inspectProfile.dwgOriginalName}
+                    isFa={isFa}
+                  />
+                )}
+              </TabsContent>
+            )}
+
+            {inspectPdfs.length > 0 && (
+              <TabsContent
+                value="pdf"
+                className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden"
+              >
+                {inspectTab === "pdf" && activeInspectPdf && (
+                  <div className="flex min-h-0 flex-1 flex-col">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-4 py-2 shrink-0">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        {inspectPdfs.length > 1 ? (
+                          inspectPdfs.map((doc) => {
+                            const active = doc.url === activeInspectPdf.url;
+                            return (
+                              <Button
+                                key={doc.url}
+                                type="button"
+                                variant={active ? "default" : "outline"}
+                                size="xs"
+                                onClick={() => setSelectedInspectPdfUrl(doc.url)}
+                                className="max-w-[220px]"
+                              >
+                                <FilePdf className={active ? "size-3.5" : "size-3.5 text-rose-500"} />
+                                <span dir="ltr" className="truncate">
+                                  {doc.label}
+                                </span>
+                              </Button>
+                            );
+                          })
+                        ) : (
+                          <span dir="ltr" className="truncate font-mono text-xs text-muted-foreground">
+                            {activeInspectPdf.filename}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Button asChild variant="outline" size="xs">
+                          <a href={activeInspectPdf.url} target="_blank" rel="noopener noreferrer">
+                            <ArrowSquareOut className="size-3.5" />
+                            <span>{isFa ? "تب جدید" : "New Tab"}</span>
+                          </a>
+                        </Button>
+                        <Button asChild variant="outline" size="xs">
+                          <a href={activeInspectPdf.url} download={activeInspectPdf.filename}>
+                            <DownloadSimple className="size-3.5" />
+                            <span>{isFa ? "دانلود" : "Download"}</span>
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="min-h-0 flex-1 bg-slate-100 p-3 dark:bg-slate-900">
+                      <DynamicPdfjsViewer
+                        file={activeInspectPdf.url}
+                        filename={activeInspectPdf.filename}
+                        isFa={isFa}
+                        defaultZoomMode="fit-page"
+                      />
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+            )}
+
             <TabsContent
               value="table"
               className="mt-0 min-h-0 flex-1 overflow-y-auto p-5 data-[state=inactive]:hidden"
             >
-              {inspectProfile?.pdfData ? (
+              {inspectProfile &&
+              (inspectProfile.pdfData ||
+                inspectProfile.widthTol ||
+                inspectProfile.heightTol ||
+                inspectProfile.moduleMm3 != null ||
+                inspectProfile.inertiaMm4 != null ||
+                (inspectProfile.screenTypes && inspectProfile.screenTypes.length > 0) ||
+                inspectProfile.equivalents) ? (
                 <div className="space-y-5" dir="ltr">
+                  {/* V-Wire Catalog Engineering Data & Cross-References */}
+                  {(inspectProfile.widthTol ||
+                    inspectProfile.heightTol ||
+                    inspectProfile.moduleMm3 != null ||
+                    inspectProfile.inertiaMm4 != null ||
+                    (inspectProfile.screenTypes && inspectProfile.screenTypes.length > 0) ||
+                    inspectProfile.equivalents) && (
+                    <div className="overflow-hidden rounded-lg border border-border">
+                      <div className="border-b border-border bg-muted/40 px-3.5 py-2 text-xs font-semibold">
+                        {isFa ? "مشخصات فنی کاتالوگ و معادل‌ها (V-Wire)" : "Engineering Specs & Equivalents"}
+                      </div>
+                      <table className="w-full text-xs">
+                        <tbody className="divide-y divide-border">
+                          <tr className="bg-background">
+                            <th className="w-40 px-3.5 py-2 text-left font-medium text-muted-foreground">Width (tol.)</th>
+                            <td className="px-3.5 py-2 font-medium tabular-nums">
+                              {inspectProfile.width ?? "—"} mm{inspectProfile.widthTol ? ` (${inspectProfile.widthTol})` : ""}
+                            </td>
+                            <th className="w-40 px-3.5 py-2 text-left font-medium text-muted-foreground">Height (tol.)</th>
+                            <td className="px-3.5 py-2 font-medium tabular-nums">
+                              {inspectProfile.height ?? "—"} mm{inspectProfile.heightTol ? ` (${inspectProfile.heightTol})` : ""}
+                            </td>
+                          </tr>
+                          {(inspectProfile.moduleMm3 != null || inspectProfile.inertiaMm4 != null) && (
+                            <tr className="bg-background">
+                              <th className="px-3.5 py-2 text-left font-medium text-muted-foreground">Section Modulus</th>
+                              <td className="px-3.5 py-2 font-medium tabular-nums">
+                                {inspectProfile.moduleMm3 != null ? `${inspectProfile.moduleMm3} mm³` : "—"}
+                              </td>
+                              <th className="px-3.5 py-2 text-left font-medium text-muted-foreground">Moment of Inertia (I)</th>
+                              <td className="px-3.5 py-2 font-medium tabular-nums">
+                                {inspectProfile.inertiaMm4 != null ? `${inspectProfile.inertiaMm4} mm⁴` : "—"}
+                              </td>
+                            </tr>
+                          )}
+                          {inspectProfile.screenTypes && inspectProfile.screenTypes.length > 0 && (
+                            <tr className="bg-background">
+                              <th className="px-3.5 py-2 text-left font-medium text-muted-foreground">Screen Usage</th>
+                              <td className="px-3.5 py-2" colSpan={3}>
+                                {inspectProfile.screenTypes.join(" / ")}
+                              </td>
+                            </tr>
+                          )}
+                          {inspectProfile.equivalents && (
+                            <tr className="bg-background">
+                              <th className="px-3.5 py-2 text-left font-medium text-muted-foreground">Equivalents</th>
+                              <td className="px-3.5 py-2" colSpan={3}>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {inspectProfile.equivalents.johnson && (
+                                    <Badge variant="outline" className="text-[11px] font-medium">
+                                      Johnson: {inspectProfile.equivalents.johnson}
+                                    </Badge>
+                                  )}
+                                  {inspectProfile.equivalents.trislot && (
+                                    <Badge variant="outline" className="text-[11px] font-medium">
+                                      TriSlot: {inspectProfile.equivalents.trislot}
+                                    </Badge>
+                                  )}
+                                  {inspectProfile.equivalents.proslot && (
+                                    <Badge variant="outline" className="text-[11px] font-medium">
+                                      ProSlot: {inspectProfile.equivalents.proslot}
+                                    </Badge>
+                                  )}
+                                  {inspectProfile.equivalents.shengda && (
+                                    <Badge variant="outline" className="text-[11px] font-medium">
+                                      Shengda: {inspectProfile.equivalents.shengda}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {inspectProfile.pdfData && (
+                    <>
                   {/* Title Block Summary */}
                   <div className="overflow-hidden rounded-lg border border-border">
                     <div className="border-b border-border bg-muted/40 px-3.5 py-2 text-xs font-semibold">
@@ -1491,6 +1713,8 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
                       </div>
                     </div>
                   )}
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="flex h-48 flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
@@ -1504,6 +1728,8 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
               )}
             </TabsContent>
           </Tabs>
+            );
+          })()}
         </DialogContent>
       </Dialog>
 
@@ -1527,7 +1753,31 @@ export function WindingToolsView({ titleOverride }: { titleOverride?: string } =
         </DialogContent>
       </Dialog>
 
-      {/* In-Page PDF Preview Dialog (Powered by Mozilla PDF.js — same as Products & Forms) */}
+      {/* Fast Lightweight DWG Preview Dialog */}
+      <Dialog open={Boolean(previewDwg)} onOpenChange={(o) => !o && setPreviewDwg(null)}>
+        <DialogContent className="flex h-[92dvh] w-[96vw] max-w-[96vw] flex-col overflow-hidden p-0 sm:max-w-[94vw] xl:max-w-7xl">
+          <DialogHeader className="border-b border-border px-5 py-3 shrink-0">
+            <DialogTitle className="truncate text-base">{previewDwg?.title}</DialogTitle>
+            <DialogDescription dir="ltr" className="truncate text-xs font-mono">
+              {previewDwg?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 flex-1 p-3">
+            {previewDwg && (
+              <DwgPreviewViewer
+                dwgUrl={previewDwg.url}
+                dxfUrl={previewDwg.dxfUrl || null}
+                dwgName={previewDwg.name}
+                picUrl={previewDwg.picUrl}
+                originalName={previewDwg.originalName}
+                isFa={isFa}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* In-Page PDF Preview Dialog */}
       <Dialog open={Boolean(previewPdf)} onOpenChange={(o) => !o && setPreviewPdf(null)}>
         <DialogContent className="flex h-[90dvh] flex-col overflow-hidden p-0 sm:max-w-5xl">
           <DialogHeader className="flex flex-row items-center justify-between gap-3 border-b border-border px-5 py-3 shrink-0">
