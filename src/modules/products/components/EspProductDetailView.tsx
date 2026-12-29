@@ -543,6 +543,24 @@ export function EspProductDetailView({
                   {isFa ? category.nameFa : category.nameEn}
                 </Badge>
               )}
+              {product.generation && (
+                <Badge
+                  dir="ltr"
+                  variant="outline"
+                  className={cn(
+                    'rounded-sm text-xs font-semibold',
+                    product.generation === '4th'
+                      ? 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                      : product.generation === '3rd'
+                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : product.generation === '2nd'
+                          ? 'border-sky-500/35 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                          : 'border-slate-500/35 bg-slate-500/10 text-slate-600 dark:text-slate-300',
+                  )}
+                >
+                  {product.generation} Generation
+                </Badge>
+              )}
               {product.espCoding && (
                 <Link
                   href={`/engineering/esp-coding/decoding?code=${encodeURIComponent(product.espCoding.baseCode)}`}
@@ -573,6 +591,18 @@ export function EspProductDetailView({
                 <p className="text-start text-sm font-medium text-muted-foreground">
                   {isFa && product.subtitle.fa ? product.subtitle.fa : product.subtitle.en}
                 </p>
+              )}
+              {product.equivalents && product.equivalents.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {isFa ? 'معادل سازندگان معتبر:' : 'Equivalents:'}
+                  </span>
+                  {product.equivalents.map((eq) => (
+                    <Badge key={eq} dir="ltr" variant="secondary" className="rounded-sm text-[10.5px] font-normal">
+                      {eq}
+                    </Badge>
+                  ))}
+                </div>
               )}
             </div>
             <p className="whitespace-pre-line text-start text-sm leading-relaxed text-muted-foreground sm:text-base">

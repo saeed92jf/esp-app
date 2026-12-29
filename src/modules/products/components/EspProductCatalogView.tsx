@@ -264,6 +264,10 @@ export function EspProductCatalogView({
       return [
         p.name.en,
         p.name.fa,
+        p.subtitle?.en,
+        p.subtitle?.fa,
+        p.generation ? `${p.generation} gen` : undefined,
+        ...(p.equivalents || []),
         p.code,
         p.slug,
         p.shortDescription.en,
@@ -478,6 +482,23 @@ export function EspProductCatalogView({
                           {product.code}
                         </Badge>
                         <CopyCodeButton code={product.code} />
+                        {product.generation && (
+                          <Badge
+                            dir="ltr"
+                            variant="outline"
+                            className={
+                              product.generation === '4th'
+                                ? 'rounded-sm border-amber-500/35 bg-amber-500/10 text-[10px] font-semibold text-amber-700 dark:text-amber-300'
+                                : product.generation === '3rd'
+                                  ? 'rounded-sm border-emerald-500/35 bg-emerald-500/10 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300'
+                                  : product.generation === '2nd'
+                                    ? 'rounded-sm border-sky-500/35 bg-sky-500/10 text-[10px] font-semibold text-sky-700 dark:text-sky-300'
+                                    : 'rounded-sm border-slate-500/35 bg-slate-500/10 text-[10px] font-semibold text-slate-600 dark:text-slate-300'
+                            }
+                          >
+                            {product.generation} Gen
+                          </Badge>
+                        )}
                       </div>
                       {docCount > 0 && (
                         <Badge
