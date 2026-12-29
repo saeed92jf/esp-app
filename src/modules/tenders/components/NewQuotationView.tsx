@@ -40,7 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { AttachmentPreviewPane } from "./AttachmentPreviewPane";
-import { DxfPreviewCanvas } from "./DxfPreviewCanvas";
+import { MLightCadViewerCanvas } from "@/modules/esp-drawing";
 import { AiReviewProcessingDialog, type AiReviewPayload } from "./AiReviewProcessingDialog";
 import {
   MOCK_MARKETING_EMAILS,
@@ -165,7 +165,7 @@ export function NewQuotationView() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
-  const [previewDxfFile, setPreviewDxfFile] = useState<{ name: string; text: string; fromDwg?: boolean } | null>(null);
+  const [previewDxfFile, setPreviewDxfFile] = useState<{ name: string; file: File; fromDwg?: boolean } | null>(null);
   const [loadingPreviewIdx, setLoadingPreviewIdx] = useState<number | null>(null);
   const dwgCacheRef = useRef<Map<string, string>>(new Map());
   const folderInputRef = useRef<HTMLInputElement | null>(null);
@@ -908,16 +908,20 @@ export function NewQuotationView() {
                                   setLoadingPreviewIdx(idx);
                                   try {
                                     if (isDxf) {
-                                      const text = await file.text();
-                                      setPreviewDxfFile({ name: file.name, text });
+                                      setPreviewDxfFile({ name: file.name, file });
                                       return;
                                     }
 
                                     // DWG -> DXF via server converter (cached per file signature)
                                     const cacheKey = `${file.name}:${file.size}:${file.lastModified}`;
+                                    const dxfName = file.name.replace(/\.dwg$/i, ".dxf");
                                     const cached = dwgCacheRef.current.get(cacheKey);
                                     if (cached) {
-                                      setPreviewDxfFile({ name: file.name, text: cached, fromDwg: true });
+                                      setPreviewDxfFile({
+                                        name: file.name,
+                                        file: new File([cached], dxfName, { type: "application/dxf" }),
+                                        fromDwg: true,
+                                      });
                                       return;
                                     }
 
@@ -934,7 +938,7 @@ export function NewQuotationView() {
                                     dwgCacheRef.current.set(cacheKey, data.dxfText);
                                     setPreviewDxfFile({
                                       name: file.name,
-                                      text: data.dxfText,
+                                      file: new File([data.dxfText], dxfName, { type: "application/dxf" }),
                                       fromDwg: true,
                                     });
                                   } catch (err: any) {
@@ -1078,9 +1082,10 @@ export function NewQuotationView() {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-hidden">
             {previewDxfFile && (
-              <DxfPreviewCanvas
-                dxfText={previewDxfFile.text}
-                fileName={previewDxfFile.name}
+              <MLightCadViewerCanvas
+                source={previewDxfFile.file}
+                fileName={previewDxfFile.file.name}
+                className="h-full w-full"
               />
             )}
           </div>
