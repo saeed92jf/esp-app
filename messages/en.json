@@ -3770,7 +3770,8 @@
       "asset": "Industrial machinery registry, technical specs, and plant locations.",
       "factoryWarehouse": "Factory warehouse inventory, spare parts storage, and logistics.",
       "phonebook": "Company contacts, extensions, and client phone directory.",
-      "personnel": "Office and factory personnel records and organization."
+      "personnel": "Office and factory personnel records and organization.",
+      "equipmentType": "Interactive 3D ASME vessel body configurator and geometry studio."
     },
     "nodes": {
       "root": "ESP Bank",
@@ -3784,6 +3785,7 @@
       "factoryWarehouse": "ESP Warehouse",
       "phonebook": "ESP Phonebook",
       "personnel": "ESP Personnel",
+      "equipmentType": "Equipment Type",
       "all": "All",
       "towerInternals": "Tower Internals",
       "reactorInternals": "Reactor Internals",

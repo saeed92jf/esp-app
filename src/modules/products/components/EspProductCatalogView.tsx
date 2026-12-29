@@ -179,7 +179,10 @@ export function EspProductCatalogView({
   }, [productTree]);
 
   const fieldNodes = useMemo(
-    () => productTree.filter((n) => !n.parentId),
+    () =>
+      productTree
+        .filter((n) => !n.parentId)
+        .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)),
     [productTree],
   );
 
@@ -490,9 +493,16 @@ export function EspProductCatalogView({
                       {node ? (isFa ? node.nameFa : node.nameEn) : product.categoryId}
                       {subNode ? ` / ${isFa ? subNode.nameFa : subNode.nameEn}` : ''}
                     </div>
-                    <h2 className="line-clamp-2 text-base font-black leading-snug text-foreground group-hover:text-primary">
-                      {isFa && product.name.fa ? product.name.fa : product.name.en}
-                    </h2>
+                    <div className="space-y-0.5">
+                      <h2 className="line-clamp-2 text-base font-black leading-snug text-foreground group-hover:text-primary">
+                        {isFa && product.name.fa ? product.name.fa : product.name.en}
+                      </h2>
+                      {product.subtitle && (
+                        <p className="truncate text-[11px] font-medium text-muted-foreground">
+                          {isFa && product.subtitle.fa ? product.subtitle.fa : product.subtitle.en}
+                        </p>
+                      )}
+                    </div>
                     <IndustryBadgeList
                       className="flex-1 content-start"
                       maxItems={1}

@@ -16,9 +16,20 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icons';
+import { CaretLeft, CaretRight, Images, MagnifyingGlassPlus, Star } from '@phosphor-icons/react';
+import { toast } from 'sonner';
+import { useAuth } from '@/modules/auth/hooks/use-auth';
+import { Combobox } from '@/components/ui/combobox';
 import { CopyCodeButton } from '@/components/ui/copy-code-button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { ProductGalleryPickerDialog } from './ProductGalleryPickerDialog';
 import { cn } from '@/lib/utils';
-import { subscribeSyncEvent } from '@/lib/realtime-sync';
+import { emitSyncEvent, subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
 import {
   getLifecycleSectionItemKeys,
@@ -64,6 +75,14 @@ export function EspProductDetailView({
   const locale = useLocale();
   const isFa = locale === 'fa';
   const t = useTranslations('Products');
+  const { user } = useAuth();
+  const isAdmin = Boolean(
+    user?.role &&
+      ['admin', 'super_admin', 'superadmin', 'owner'].includes(
+        user.role.toLowerCase(),
+      ),
+  );
+  const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
 
   const [lifecycleData, setLifecycleData] = useState<ProductLifecycleData>(
     initialLifecycleData ?? { entries: {} },
@@ -74,6 +93,10 @@ export function EspProductDetailView({
   );
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedSpecVariants, setSelectedSpecVariants] = useState<Record<string, string>>({});
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string; code?: string } | null>(null);
+  const thumbStripRef = useRef<HTMLDivElement>(null);
+  const thumbBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const relatedScrollRef = useRef<HTMLDivElement>(null);
   const relatedPausedRef = useRef(false);
 
@@ -139,29 +162,124 @@ export function EspProductDetailView({
     });
   }, [product.slug]);
 
-  const defaultImages = useMemo(
-    () =>
-      product.images.map((im) => ({
-        id: im.id,
-        url: im.src,
-        alt: im.alt || product.name.en,
-      })),
-    [product.images, product.name.en],
-  );
+  const defaultImages = useMemo(() => {
+    const out: Array<{ id: string; url: string; alt: string }> = [];
+    const seen = new Set<string>();
+    const push = (id: string, url: string | undefined | null, alt: string) => {
+      const clean = (url || '').trim();
+      if (!clean || seen.has(clean)) return;
+      seen.add(clean);
+      out.push({ id, url: clean, alt: alt || product.name.en });
+    };
+    product.images.forEach((im) => push(im.id, im.src, im.alt || product.name.en));
+    product.specifications.forEach((spec, idx) => {
+      if (spec.image) {
+        push(
+          `${product.slug}-spec-${idx}`,
+          spec.image,
+          isFa && spec.labelFa ? spec.labelFa : spec.label,
+        );
+      }
+    });
+    return out;
+  }, [product.images, product.specifications, product.name.en, product.slug, isFa]);
+
+  const normalizeMediaKey = (raw?: string | null) => {
+    if (!raw) return '';
+    const stripped = raw.trim().split('?')[0].split('#')[0];
+    let decoded = stripped;
+    try {
+      decoded = decodeURIComponent(stripped);
+    } catch {
+      decoded = stripped;
+    }
+    const lower = decoded.toLowerCase();
+    const galleryMatch = lower.match(
+      /\/api\/projects\/gallery\/(?:media|product-image)\/([^/]+)/,
+    );
+    if (galleryMatch?.[1]) return `gallery:${galleryMatch[1]}`;
+    return lower;
+  };
 
   const carouselItems = useMemo(() => {
+    const out: Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product' }> = [];
+    const seen = new Set<string>();
+    const push = (item: { id: string; url: string; alt: string; source: 'gallery' | 'product' }) => {
+      const key = normalizeMediaKey(item.url);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      out.push(item);
+    };
     if (override?.carouselImages && override.carouselImages.length > 0) {
-      return override.carouselImages;
+      override.carouselImages.forEach(push);
     }
-    return defaultImages.map((im) => ({ ...im, source: 'product' as const }));
+    defaultImages.forEach((im) => push({ ...im, source: 'product' as const }));
+    return out;
   }, [override, defaultImages]);
 
-  const heroUrl =
-    carouselItems[activeIdx]?.url ||
-    override?.heroImageUrl ||
-    carouselItems[0]?.url ||
-    override?.cardImageUrl ||
-    null;
+  const activeCarouselItem = carouselItems[activeIdx] || carouselItems[0] || null;
+  const activeCardKey = normalizeMediaKey(override?.cardImageUrl || product.cardImage || carouselItems[0]?.url);
+  const isCurrentSlideCardImage = Boolean(
+    activeCarouselItem && normalizeMediaKey(activeCarouselItem.url) === activeCardKey,
+  );
+  const [settingCardImage, setSettingCardImage] = useState(false);
+
+  const handleSetCurrentAsCardImage = async () => {
+    if (!activeCarouselItem || settingCardImage) return;
+    setSettingCardImage(true);
+    try {
+      const nextPayload: ESPProductMediaOverride = {
+        cardImageId: activeCarouselItem.id,
+        cardImageUrl: activeCarouselItem.url,
+        heroImageId: override?.heroImageId ?? activeCarouselItem.id,
+        heroImageUrl: override?.heroImageUrl ?? activeCarouselItem.url,
+        carouselImages: override?.carouselImages?.length
+          ? override.carouselImages
+          : carouselItems,
+      };
+      const res = await fetch(`/api/products/${encodeURIComponent(product.slug)}/media`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextPayload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = (await res.json()) as { override: ESPProductMediaOverride };
+      setOverride(json.override);
+      emitSyncEvent('product-media', { entityId: product.slug, action: 'update' });
+      emitSyncEvent('gallery', { entityId: product.slug, action: 'update' });
+      toast.success(
+        isFa
+          ? 'این تصویر به‌عنوان عکس روی کارت تنظیم شد'
+          : 'Set as card cover image',
+      );
+    } catch {
+      toast.error(
+        isFa ? 'خطا در ثبت عکس روی کارت' : 'Failed to update card cover image',
+      );
+    } finally {
+      setSettingCardImage(false);
+    }
+  };
+
+  const goToSlide = (nextIdx: number) => {
+    if (carouselItems.length === 0) return;
+    const wrapped = (nextIdx + carouselItems.length) % carouselItems.length;
+    setActiveIdx(wrapped);
+    const btn = thumbBtnRefs.current[wrapped];
+    if (btn) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  };
+
+  const scrollThumbStrip = (dir: 'prev' | 'next') => {
+    const el = thumbStripRef.current;
+    if (!el) return;
+    const step = Math.max(el.clientWidth * 0.7, 220);
+    el.scrollBy({
+      left: dir === 'next' ? (isFa ? -step : step) : (isFa ? step : -step),
+      behavior: 'smooth',
+    });
+  };
 
   const localizedName = isFa && product.name.fa ? product.name.fa : product.name.en;
   const localizedDescription =
@@ -211,8 +329,8 @@ export function EspProductDetailView({
       {/* Main Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Carousel + Gallery Manager */}
-        <div className="space-y-3 lg:col-span-5">
-          <div className="relative h-80 overflow-hidden rounded-lg border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
+        <div className="space-y-2.5 lg:col-span-5">
+          <div className="group relative h-80 overflow-hidden rounded-lg border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
             {carouselItems.length > 0 ? (
               <div
                 className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
@@ -223,7 +341,14 @@ export function EspProductDetailView({
                 {carouselItems.map((item, idx) => (
                   <div
                     key={`${item.id || item.url}-${idx}`}
-                    className="flex h-full w-full shrink-0 items-center justify-center p-4"
+                    className="flex h-full w-full shrink-0 cursor-zoom-in items-center justify-center p-4"
+                    onClick={() =>
+                      setLightboxImage({
+                        src: item.url,
+                        title: item.alt || localizedName,
+                        code: product.code,
+                      })
+                    }
                   >
                     <img
                       src={item.url}
@@ -233,44 +358,164 @@ export function EspProductDetailView({
                   </div>
                 ))}
               </div>
-            ) : heroUrl ? (
-              <div className="flex h-full w-full items-center justify-center p-4">
-                <img
-                  src={heroUrl}
-                  alt={localizedName}
-                  className="h-full w-full object-contain"
-                />
-              </div>
             ) : (
               <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
                 <Icon name="Inventory" className="h-12 w-12" />
                 <span className="font-mono text-xs">{product.code}</span>
               </div>
             )}
+
+            {isAdmin && activeCarouselItem && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={settingCardImage}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSetCurrentAsCardImage();
+                }}
+                title={
+                  isCurrentSlideCardImage
+                    ? isFa ? 'عکس فعلی روی کارت محصول' : 'Current card cover image'
+                    : isFa ? 'انتخاب این تصویر به‌عنوان عکس روی کارت' : 'Set this image as card cover'
+                }
+                className={cn(
+                  'absolute end-2.5 top-2.5 z-10 h-7 gap-1.5 rounded-full border px-2.5 text-[11px] font-medium shadow-sm backdrop-blur-sm transition-all',
+                  isCurrentSlideCardImage
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                    : 'border-border/70 bg-background/85 text-foreground/80 hover:border-amber-500/50 hover:bg-background hover:text-amber-600 dark:hover:text-amber-300',
+                )}
+              >
+                <Star
+                  className={cn('h-3.5 w-3.5', isCurrentSlideCardImage && 'text-amber-500')}
+                  weight={isCurrentSlideCardImage ? 'fill' : 'regular'}
+                />
+                <span>
+                  {isCurrentSlideCardImage
+                    ? isFa ? 'روی کارت' : 'Card Cover'
+                    : isFa ? 'تنظیم روی کارت' : 'Set as Card'}
+                </span>
+              </Button>
+            )}
+
+            {carouselItems.length > 1 && (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label={isFa ? 'تصویر قبلی' : 'Previous image'}
+                  onClick={() => goToSlide(activeIdx - 1)}
+                  className="absolute start-2.5 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
+                >
+                  {isFa ? <CaretRight className="h-4 w-4" /> : <CaretLeft className="h-4 w-4" />}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  aria-label={isFa ? 'تصویر بعدی' : 'Next image'}
+                  onClick={() => goToSlide(activeIdx + 1)}
+                  className="absolute end-2.5 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
+                >
+                  {isFa ? <CaretLeft className="h-4 w-4" /> : <CaretRight className="h-4 w-4" />}
+                </Button>
+              </>
+            )}
           </div>
 
+          {activeCarouselItem && (
+            <div className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-muted/30 px-3 py-1.5">
+              <span className="min-w-0 truncate text-xs font-medium text-foreground">
+                {activeCarouselItem.alt || localizedName}
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                {carouselItems.length > 1 && (
+                  <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {activeIdx + 1} / {carouselItems.length}
+                  </span>
+                )}
+                {isAdmin && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setMediaDialogOpen(true)}
+                    className="h-6 gap-1 rounded-md px-2 text-[11px]"
+                  >
+                    <Images className="h-3.5 w-3.5" />
+                    <span>{isFa ? 'مدیریت تصاویر' : 'Manage Images'}</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {!activeCarouselItem && isAdmin && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setMediaDialogOpen(true)}
+              className="w-full gap-1.5 text-xs"
+            >
+              <Images className="h-4 w-4" />
+              <span>{isFa ? 'افزودن / مدیریت تصاویر از گالری' : 'Add / Manage Gallery Images'}</span>
+            </Button>
+          )}
+
           {carouselItems.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {carouselItems.map((im, idx) => (
-                <Button
-                  key={im.id}
-                  type="button"
-                  variant="outline"
-                  onClick={() => setActiveIdx(idx)}
-                  className={cn(
-                    'h-16 w-16 overflow-hidden rounded-md p-1',
-                    idx === activeIdx
-                      ? 'border-primary ring-2 ring-primary/20'
-                      : 'border-border/70',
-                  )}
-                >
-                  <img
-                    src={im.url}
-                    alt={im.alt}
-                    className="h-full w-full object-contain"
-                  />
-                </Button>
-              ))}
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={isFa ? 'اسکرول به قبل' : 'Scroll thumbnails left'}
+                onClick={() => scrollThumbStrip('prev')}
+                className="h-14 w-7 shrink-0 rounded-md p-0"
+              >
+                {isFa ? <CaretRight className="h-3.5 w-3.5" /> : <CaretLeft className="h-3.5 w-3.5" />}
+              </Button>
+              <div
+                ref={thumbStripRef}
+                className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {carouselItems.map((im, idx) => (
+                  <Button
+                    key={`${im.id}-${idx}`}
+                    ref={(el) => {
+                      thumbBtnRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    variant="outline"
+                    title={im.alt}
+                    onClick={() => goToSlide(idx)}
+                    className={cn(
+                      'h-14 w-14 shrink-0 overflow-hidden rounded-md p-1 transition-all',
+                      idx === activeIdx
+                        ? 'border-primary ring-2 ring-primary/25'
+                        : 'border-border/70 opacity-75 hover:opacity-100',
+                    )}
+                  >
+                    <img
+                      src={im.url}
+                      alt={im.alt}
+                      className="h-full w-full object-contain"
+                    />
+                  </Button>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={isFa ? 'اسکرول به بعد' : 'Scroll thumbnails right'}
+                onClick={() => scrollThumbStrip('next')}
+                className="h-14 w-7 shrink-0 rounded-md p-0"
+              >
+                {isFa ? <CaretLeft className="h-3.5 w-3.5" /> : <CaretRight className="h-3.5 w-3.5" />}
+              </Button>
             </div>
           )}
         </div>
@@ -320,9 +565,16 @@ export function EspProductDetailView({
                 </Badge>
               ))}
             </div>
-            <h1 className="text-start text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {localizedName}
-            </h1>
+            <div className="space-y-1">
+              <h1 className="text-start text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                {localizedName}
+              </h1>
+              {product.subtitle && (
+                <p className="text-start text-sm font-medium text-muted-foreground">
+                  {isFa && product.subtitle.fa ? product.subtitle.fa : product.subtitle.en}
+                </p>
+              )}
+            </div>
             <p className="whitespace-pre-line text-start text-sm leading-relaxed text-muted-foreground sm:text-base">
               {localizedDescription}
             </p>
@@ -465,38 +717,220 @@ export function EspProductDetailView({
           value="overview"
           className="space-y-6 animate-in fade-in duration-150"
         >
-          {/* Specifications Table */}
-          {product.specifications.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold">
-                  {isFa ? 'مشخصات فنی' : 'Technical Specifications'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Table dir={isFa ? 'rtl' : 'ltr'}>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="text-start">{isFa ? 'پارامتر' : 'Parameter'}</TableHead>
-                      <TableHead className="text-start">{isFa ? 'مقدار' : 'Value'}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {product.specifications.map((spec, i) => (
-                      <TableRow key={`${spec.label}-${i}`}>
-                        <TableCell className="text-start font-medium">
-                          {isFa && spec.labelFa ? spec.labelFa : spec.label}
-                        </TableCell>
-                        <TableCell className="text-start tabular-nums">
-                          {isFa && spec.valueFa ? spec.valueFa : spec.value}
-                        </TableCell>
+          {/* Specifications — Modern Industrial Grouped Cards (or compact table for ungrouped items) */}
+          {product.specifications.length > 0 && (() => {
+            const groupOrder: string[] = [];
+            const groupMap = new Map<string, typeof product.specifications>();
+            for (const spec of product.specifications) {
+              const g = (spec.group || 'General').trim();
+              if (!groupMap.has(g)) {
+                groupMap.set(g, []);
+                groupOrder.push(g);
+              }
+              groupMap.get(g)!.push(spec);
+            }
+            const INDUSTRIAL_ACCENTS = [
+              { dot: 'bg-sky-500', badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20', code: 'text-sky-700 dark:text-sky-300 bg-sky-500/8 border-sky-500/20' },
+              { dot: 'bg-cyan-500', badge: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20', code: 'text-cyan-700 dark:text-cyan-300 bg-cyan-500/8 border-cyan-500/20' },
+              { dot: 'bg-emerald-500', badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20', code: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/8 border-emerald-500/20' },
+              { dot: 'bg-amber-500', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20', code: 'text-amber-700 dark:text-amber-300 bg-amber-500/8 border-amber-500/20' },
+              { dot: 'bg-violet-500', badge: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20', code: 'text-violet-700 dark:text-violet-300 bg-violet-500/8 border-violet-500/20' },
+              { dot: 'bg-indigo-500', badge: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20', code: 'text-indigo-700 dark:text-indigo-300 bg-indigo-500/8 border-indigo-500/20' },
+              { dot: 'bg-teal-500', badge: 'bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20', code: 'text-teal-700 dark:text-teal-300 bg-teal-500/8 border-teal-500/20' },
+              { dot: 'bg-orange-500', badge: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20', code: 'text-orange-700 dark:text-orange-300 bg-orange-500/8 border-orange-500/20' },
+              { dot: 'bg-rose-500', badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20', code: 'text-rose-700 dark:text-rose-300 bg-rose-500/8 border-rose-500/20' },
+              { dot: 'bg-slate-500', badge: 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/20', code: 'text-slate-700 dark:text-slate-300 bg-slate-500/8 border-slate-500/20' },
+            ];
+
+            const hasRichSpecs = product.specifications.some(
+              (s) => (s.variants && s.variants.length > 0) || Boolean(s.image),
+            );
+            if (groupOrder.length > 1 || hasRichSpecs) {
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-semibold text-foreground">
+                      {isFa ? 'مشخصات فنی و کدینگ دسته‌بندی‌شده' : 'Technical Specifications & Coding'}
+                    </h2>
+                    <Badge variant="outline" className="text-xs font-mono tabular-nums">
+                      {groupOrder.length} {isFa ? 'گروه' : 'groups'} • {product.specifications.length} {isFa ? 'ردیف' : 'items'}
+                    </Badge>
+                  </div>
+                  <div className={cn('grid grid-cols-1 gap-3', groupOrder.length > 1 && 'md:grid-cols-2')}>
+                    {groupOrder.map((gName, gIdx) => {
+                      const items = groupMap.get(gName) || [];
+                      const accent = INDUSTRIAL_ACCENTS[gIdx % INDUSTRIAL_ACCENTS.length];
+                      return (
+                        <Card key={gName} className="flex h-full flex-col overflow-hidden border-border/60 bg-card/90 shadow-none">
+                          <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/50 px-4 py-2.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={`size-2 shrink-0 rounded-full ${accent.dot}`} />
+                              <CardTitle className="truncate text-sm font-semibold text-foreground">
+                                {gName}
+                              </CardTitle>
+                            </div>
+                            <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${accent.badge}`}>
+                              {items.length}
+                            </span>
+                          </CardHeader>
+                          <CardContent className="flex-1 divide-y divide-border/35 px-4 py-1">
+                            {items.map((spec, i) => {
+                              const rowKey = `${gName}::${i}`;
+                              const hasVariants = Boolean(spec.variants && spec.variants.length > 0);
+                              const defaultVariantCode = hasVariants ? spec.variants![0].code : '';
+                              const selectedCode = hasVariants
+                                ? (selectedSpecVariants[rowKey] || defaultVariantCode)
+                                : '';
+                              const baseCode = isFa && spec.valueFa ? spec.valueFa : spec.value;
+                              const displayCode = selectedCode || baseCode;
+
+                              const specLabel = isFa && spec.labelFa ? spec.labelFa : spec.label;
+                              const thumbButton = spec.image ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  title={isFa ? 'مشاهده تصویر بزرگ' : 'View larger image'}
+                                  onClick={() =>
+                                    setLightboxImage({
+                                      src: spec.image!,
+                                      title: specLabel,
+                                      code: displayCode,
+                                    })
+                                  }
+                                  className="group/thumb relative h-11 w-11 shrink-0 overflow-hidden rounded-md border-border/70 bg-white p-0.5 transition-colors hover:border-primary dark:bg-zinc-900"
+                                >
+                                  <img
+                                    src={spec.image}
+                                    alt={specLabel}
+                                    className="h-full w-full object-contain"
+                                  />
+                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 text-white transition-colors group-hover/thumb:bg-black/35">
+                                    <MagnifyingGlassPlus className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover/thumb:opacity-100" />
+                                  </span>
+                                </Button>
+                              ) : null;
+
+                              if (hasVariants && spec.variants) {
+                                return (
+                                  <div key={`${gName}-${spec.label}-${i}`} className="flex items-start gap-2.5 py-2.5">
+                                    {thumbButton}
+                                    <div className="min-w-0 flex-1 space-y-1.5">
+                                      <span className="block min-w-0 text-xs font-medium leading-relaxed text-foreground/85">
+                                        {specLabel}
+                                      </span>
+                                      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                                        <div className="min-w-0 flex-1">
+                                          <Combobox
+                                            dir="ltr"
+                                            size="xs"
+                                            allowClear={false}
+                                            value={selectedCode}
+                                            onChange={(val) => {
+                                              if (!val) return;
+                                              setSelectedSpecVariants((prev) => ({
+                                                ...prev,
+                                                [rowKey]: val,
+                                              }));
+                                            }}
+                                            placeholder={
+                                              isFa
+                                                ? `انتخاب حالت (${spec.variants.length} مورد)...`
+                                                : `Select variant (${spec.variants.length})...`
+                                            }
+                                            searchPlaceholder={isFa ? 'جستجوی سایز یا کد...' : 'Search size or code...'}
+                                            emptyText={isFa ? 'موردی یافت نشد' : 'No variant found'}
+                                            options={spec.variants.map((v) => ({
+                                              value: v.code,
+                                              label: isFa && v.labelFa ? v.labelFa : v.label,
+                                              hint: v.code,
+                                              searchTerms: [v.code, v.label, v.labelFa || ''],
+                                            }))}
+                                            triggerClassName="h-7 bg-background/80 text-[11px]"
+                                          />
+                                        </div>
+                                        <div dir="ltr" className="inline-flex shrink-0 items-center gap-1">
+                                          <span
+                                            className={cn(
+                                              'inline-flex h-7 items-center rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums transition-colors',
+                                              accent.code,
+                                            )}
+                                          >
+                                            {displayCode}
+                                          </span>
+                                          <CopyCodeButton code={displayCode} className="h-7 w-7 shrink-0" />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              }
+
+                              return (
+                                <div
+                                  key={`${gName}-${spec.label}-${i}`}
+                                  className="flex items-center gap-2.5 py-2.5"
+                                >
+                                  {thumbButton}
+                                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                                    <span className="min-w-0 text-xs font-medium leading-relaxed text-foreground/85">
+                                      {specLabel}
+                                    </span>
+                                    <div dir="ltr" className="inline-flex shrink-0 items-center gap-1 self-start sm:self-auto">
+                                      <span
+                                        className={cn(
+                                          'inline-flex h-7 items-center rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums transition-colors',
+                                          accent.code,
+                                        )}
+                                      >
+                                        {displayCode}
+                                      </span>
+                                      <CopyCodeButton code={displayCode} className="h-7 w-7 shrink-0" />
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">
+                    {isFa ? 'مشخصات فنی' : 'Technical Specifications'}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table dir={isFa ? 'rtl' : 'ltr'}>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-start">{isFa ? 'پارامتر' : 'Parameter'}</TableHead>
+                        <TableHead className="text-start">{isFa ? 'مقدار' : 'Value'}</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          )}
+                    </TableHeader>
+                    <TableBody>
+                      {product.specifications.map((spec, i) => (
+                        <TableRow key={`${spec.label}-${i}`}>
+                          <TableCell className="text-start font-medium">
+                            {isFa && spec.labelFa ? spec.labelFa : spec.label}
+                          </TableCell>
+                          <TableCell className="text-start tabular-nums">
+                            {isFa && spec.valueFa ? spec.valueFa : spec.value}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            );
+          })()}
 
           {/* Features & Applications */}
           {(localizedFeatures.length > 0 || localizedApplications.length > 0) && (
@@ -671,6 +1105,62 @@ export function EspProductDetailView({
         document={previewDoc}
         onClose={() => setPreviewDoc(null)}
       />
+
+      {isAdmin && (
+        <ProductGalleryPickerDialog
+          open={mediaDialogOpen}
+          onOpenChange={setMediaDialogOpen}
+          productSlug={product.slug}
+          productName={localizedName}
+          defaultCategorySlug={
+            product.gallerySubTypeId ||
+            product.galleryTypeId ||
+            product.galleryCategoryId ||
+            product.galleryFieldId ||
+            undefined
+          }
+          initialOverride={override}
+          defaultImages={defaultImages}
+          onSaved={(next) => {
+            setOverride(next);
+            setActiveIdx(0);
+            emitSyncEvent('product-media', { entityId: product.slug, action: 'update' });
+            emitSyncEvent('gallery', { entityId: product.slug, action: 'update' });
+          }}
+        />
+      )}
+
+      <Dialog
+        open={Boolean(lightboxImage)}
+        onOpenChange={(open) => {
+          if (!open) setLightboxImage(null);
+        }}
+      >
+        <DialogContent className="max-w-3xl overflow-hidden p-0">
+          <DialogHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/60 px-5 py-3.5 pe-12">
+            <DialogTitle className="min-w-0 truncate text-sm font-semibold">
+              {lightboxImage?.title}
+            </DialogTitle>
+            {lightboxImage?.code && (
+              <div dir="ltr" className="inline-flex shrink-0 items-center gap-1">
+                <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
+                  {lightboxImage.code}
+                </Badge>
+                <CopyCodeButton code={lightboxImage.code} className="h-6 w-6 shrink-0" />
+              </div>
+            )}
+          </DialogHeader>
+          {lightboxImage && (
+            <div className="flex max-h-[75vh] min-h-[280px] items-center justify-center bg-white p-6 dark:bg-zinc-950">
+              <img
+                src={lightboxImage.src}
+                alt={lightboxImage.title}
+                className="max-h-[65vh] w-auto max-w-full object-contain"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

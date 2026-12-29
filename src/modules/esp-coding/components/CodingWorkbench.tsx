@@ -271,6 +271,16 @@ export function CodingWorkbench() {
       const t = (v || "").trim();
       return t && t !== "--" && t !== "0" ? t : "";
     };
+    const isRandomPacking = intProd.trim().toLowerCase() === "random packing";
+    if (isRandomPacking) {
+      return {
+        productType: "Material Type",
+        shape: "Packing Type",
+        type: "Packing Size",
+        liftHoleSize: "Thickness (mm)",
+        mtoParam: "",
+      };
+    }
     return {
       productType: clean(ctx?.p1) || (isRtl ? CODING_COMBO_LABELS.product.productType.fa : CODING_COMBO_LABELS.product.productType.en),
       shape: isRtl ? CODING_COMBO_LABELS.product.shape.fa : CODING_COMBO_LABELS.product.shape.en,
@@ -293,11 +303,22 @@ export function CodingWorkbench() {
       : opts[0]?.value === "--");
 
   const isVesselBody = isVesselBodyCategory(prodCat);
+  const isRandomPackingSel = intProd.trim().toLowerCase() === "random packing";
   const isOnlyPlaceholderShape = isPlaceholderForSlot(prodQuery.shapes, isVesselBody);
   const isOnlyPlaceholderType = isPlaceholderForSlot(prodQuery.types, isVesselBody);
   const isOnlyPlaceholderLift = isPlaceholderForSlot(prodQuery.liftSizes, isVesselBody);
   const isOnlyPlaceholderThk = isPlaceholderForSlot(prodQuery.thicknesses, isVesselBody);
   const isSaddleSupport = isVesselBody && intProd === "Support" && prodType === "Saddle";
+  // Hide Shape globally without breaking codes (keep only Random Packing where shape slot holds Packing Type)
+  const shouldHideShape = !isRandomPackingSel;
+  // Hide any fixed single-item combo (e.g. single Hole Size / single Type / single Thickness) and auto-select silently
+  const shouldHideType = isOnlyPlaceholderType || isSaddleSupport || prodQuery.types.length <= 1;
+  const shouldHideLift = isOnlyPlaceholderLift || prodQuery.liftSizes.length <= 1;
+  const shouldHideThk =
+    isRandomPackingSel ||
+    (prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter") ||
+    isOnlyPlaceholderThk ||
+    prodQuery.thicknesses.length <= 1;
 
   const vesselUiSpec = useMemo(
     () => (isVesselBody ? getVesselUiSpec(intProd, prodType) : null),
@@ -406,22 +427,22 @@ export function CodingWorkbench() {
   }, [isVesselBody, intProd, prodType, prodQuery.productTypes]);
 
   useEffect(() => {
-    if (prodType && isOnlyPlaceholderShape && prodQuery.shapes[0]?.value && shape !== prodQuery.shapes[0].value) {
+    if (prodType && shouldHideShape && prodQuery.shapes[0]?.value && shape !== prodQuery.shapes[0].value) {
       setShape(prodQuery.shapes[0].value);
     }
-  }, [prodType, isOnlyPlaceholderShape, prodQuery.shapes, shape]);
+  }, [prodType, shouldHideShape, prodQuery.shapes, shape]);
 
   useEffect(() => {
-    if (shape && isOnlyPlaceholderType && prodQuery.types[0]?.value && subType !== prodQuery.types[0].value) {
+    if (shape && shouldHideType && prodQuery.types.length === 1 && prodQuery.types[0]?.value && subType !== prodQuery.types[0].value) {
       setSubType(prodQuery.types[0].value);
     }
-  }, [shape, isOnlyPlaceholderType, prodQuery.types, subType]);
+  }, [shape, shouldHideType, prodQuery.types, subType]);
 
   useEffect(() => {
-    if (subType && isOnlyPlaceholderLift && prodQuery.liftSizes[0]?.value && liftSize !== prodQuery.liftSizes[0].value) {
+    if (subType && shouldHideLift && prodQuery.liftSizes.length === 1 && prodQuery.liftSizes[0]?.value && liftSize !== prodQuery.liftSizes[0].value) {
       setLiftSize(prodQuery.liftSizes[0].value);
     }
-  }, [subType, isOnlyPlaceholderLift, prodQuery.liftSizes, liftSize]);
+  }, [subType, shouldHideLift, prodQuery.liftSizes, liftSize]);
 
   useEffect(() => {
     if (liftSize && isOnlyPlaceholderThk && prodQuery.thicknesses[0]?.value && thk !== prodQuery.thicknesses[0].value) {
@@ -1242,18 +1263,18 @@ export function CodingWorkbench() {
               ...(isVesselBody && prodQuery.productTypes.length <= 1 && isSameAsPrev(prodQuery.productTypes[0]?.value || "", intProd)
                 ? []
                 : [{ key: "prodType", label: dynamicProdLabels.productType, val: prodType, prevVal: intProd, opts: prodQuery.productTypes, isMtoSlot: false, onChange: (v: string) => { setProdType(v); setShape(""); setSubType(""); setLiftSize(""); setThk(""); } }]),
-              ...(isOnlyPlaceholderShape
+              ...(shouldHideShape
                 ? []
                 : [{ key: "shape", label: dynamicProdLabels.shape, val: shape, prevVal: prodType, opts: prodQuery.shapes, isMtoSlot: false, onChange: (v: string) => { setShape(v); setSubType(""); setLiftSize(""); setThk(""); } }]),
-              ...(isOnlyPlaceholderType || isSaddleSupport
+              ...(shouldHideType
                 ? []
-                : [{ key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: isOnlyPlaceholderShape ? prodType : shape, opts: prodQuery.types, isMtoSlot: vesselConsolidation.isTypeMtoOnly, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } }]),
-              ...(isOnlyPlaceholderLift
+                : [{ key: "subType", label: dynamicProdLabels.type, val: subType, prevVal: shouldHideShape ? prodType : shape, opts: prodQuery.types, isMtoSlot: vesselConsolidation.isTypeMtoOnly, onChange: (v: string) => { setSubType(v); setLiftSize(""); setThk(""); } }]),
+              ...(shouldHideLift
                 ? []
-                : [{ key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: subType, opts: prodQuery.liftSizes, isMtoSlot: vesselConsolidation.isLiftMtoOnly, onChange: (v: string) => { setLiftSize(v); setThk(""); } }]),
-              ...((prodQuery.thicknesses.length === 1 && prodQuery.thicknesses[0]?.value === "MTO_Parameter") || isOnlyPlaceholderThk
+                : [{ key: "liftSize", label: dynamicProdLabels.liftHoleSize, val: liftSize, prevVal: shouldHideType ? (shouldHideShape ? prodType : shape) : subType, opts: prodQuery.liftSizes, isMtoSlot: vesselConsolidation.isLiftMtoOnly, onChange: (v: string) => { setLiftSize(v); setThk(""); } }]),
+              ...(shouldHideThk
                 ? []
-                : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: liftSize, opts: prodQuery.thicknesses, isMtoSlot: vesselConsolidation.isThkMtoOnly, onChange: setThk }]),
+                : [{ key: "thk", label: dynamicProdLabels.mtoParam, val: thk, prevVal: shouldHideLift ? subType : liftSize, opts: prodQuery.thicknesses, isMtoSlot: vesselConsolidation.isThkMtoOnly, onChange: setThk }]),
             ].map((field) => {
               const selectedOpt = field.opts.find((o) => o.value === field.val);
               const isMtoConsolidated = field.isMtoSlot;
@@ -1490,7 +1511,7 @@ export function CodingWorkbench() {
               );
             })()}
 
-            {selectedProductRow && allowedMtoDimensions.length > 0 && (() => {
+            {intProd.trim().toLowerCase() !== "random packing" && selectedProductRow && allowedMtoDimensions.length > 0 && (() => {
               const mtoIdx = allowedMtoDimensions.findIndex((d) => d.allowedValue === selectedMtoDimValue);
               const mtoItem = mtoIdx >= 0 ? allowedMtoDimensions[mtoIdx] : null;
               const mtoBadgeNum = mtoItem
