@@ -3,6 +3,8 @@
 import React, { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ArrowLeft,
+  ArrowRight,
   SquaresFour,
   FolderSimple,
   FileText,
@@ -37,13 +39,16 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { EspBankBreadcrumbs } from "./EspBankBreadcrumbs";
+import { EquipmentDashboardView } from "./EquipmentDashboardView";
 import { FactoryMachinesView } from "./FactoryMachinesView";
+import { FactoryToolsHubView } from "./FactoryToolsHubView";
 import { FactoryToolsView } from "./FactoryToolsView";
 import { PunchLaserLogsView } from "./PunchLaserLogsView";
 import { ToolHandoversView } from "./ToolHandoversView";
 import { WindingToolsView } from "@/modules/equipment/components/WindingToolsView";
 
 const NODE_ICON_MAP: Record<string, PhosphorIcon> = {
+  "equipment-dashboard": SquaresFour,
   "equipment-all": SquaresFour,
   "equipment-factory-machine": Factory,
   "equipment-factory-tools": Toolbox,
@@ -56,7 +61,56 @@ interface EspBankPlaceholderPageProps {
   route: string;
 }
 
+const TOOL_SUBROUTES = new Set([
+  "/esp-bank/equipment/factory-tools/punch-die",
+  "/esp-bank/equipment/factory-tools/packing-press-dies",
+  "/esp-bank/equipment/factory-tools/press-brake-dies",
+  "/esp-bank/equipment/factory-tools/shear-blades",
+  "/esp-bank/equipment/factory-tools/drilling-tooling",
+  "/esp-bank/equipment/winding-tools",
+  "/esp-bank/equipment/punch-laser-logs",
+  "/esp-bank/equipment/tool-handovers",
+]);
+
+const ROUTE_TITLE_FALLBACK: Record<string, { en: string; fa: string }> = {
+  "/esp-bank/equipment/factory-tools/punch-die": {
+    en: "CNC Punch & Die Tools",
+    fa: "ابزارهای پانچ و دای CNC",
+  },
+  "/esp-bank/equipment/factory-tools/packing-press-dies": {
+    en: "Random Packing Press Dies & Molds",
+    fa: "قالب‌ها و ابزار پرس رندوم پکینگ",
+  },
+  "/esp-bank/equipment/factory-tools/press-brake-dies": {
+    en: "Press Brake V-Dies & Blades",
+    fa: "سنبه و ماتریس پرس برک",
+  },
+  "/esp-bank/equipment/factory-tools/shear-blades": {
+    en: "Guillotine Shear Blades",
+    fa: "تیغه‌های گیوتین و برش ورق",
+  },
+  "/esp-bank/equipment/factory-tools/drilling-tooling": {
+    en: "CNC Drilling Bits & Clamps",
+    fa: "مته‌ها و ابزار دریل CNC",
+  },
+  "/esp-bank/equipment/winding-tools": {
+    en: "Winding Tools & Profiles",
+    fa: "ابزارهای وایندینگ و پروفیل‌ها",
+  },
+  "/esp-bank/equipment/punch-laser-logs": {
+    en: "Punch & Laser Logs",
+    fa: "ثبت کارکرد پانچ و لیزر",
+  },
+  "/esp-bank/equipment/tool-handovers": {
+    en: "Tool Handovers",
+    fa: "تحویل و عودت ابزار",
+  },
+};
+
 function findPrimaryCategory(route: string): EspBankNode | undefined {
+  if (TOOL_SUBROUTES.has(route) || route.startsWith("/esp-bank/equipment/")) {
+    return ESP_BANK_TREE.children.find((p) => p.id === "equipment");
+  }
   return ESP_BANK_TREE.children.find(
     (primary) =>
       primary.route === route ||
@@ -88,7 +142,15 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
   const router = useRouter();
 
   const node = ESP_BANK_NODE_BY_ROUTE[route];
-  const title = node ? t(`nodes.${node.titleKey}`) : route;
+  const fallbackTitle = ROUTE_TITLE_FALLBACK[route];
+  const title = node
+    ? t(`nodes.${node.titleKey}`)
+    : fallbackTitle
+      ? isRtl
+        ? fallbackTitle.fa
+        : fallbackTitle.en
+      : route;
+  const isToolSubroute = TOOL_SUBROUTES.has(route);
 
   const primaryCategory = useMemo(() => findPrimaryCategory(route), [route]);
   const [sidebarOpen, setSidebarOpen] = useModuleSidebarState(
@@ -104,7 +166,9 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
     activeKey: displayNavKey,
     isNavigating,
     handleLinkClick,
-  } = useModuleRouteTransition<string>(node?.id ?? route);
+  } = useModuleRouteTransition<string>(
+    isToolSubroute ? "equipment-factory-tools" : node?.id ?? route
+  );
 
   return (
     <div className="flex flex-col flex-1 min-h-full bg-panel dark:bg-background font-sans w-full relative">
@@ -238,27 +302,46 @@ export function EspBankPlaceholderPage({ route }: EspBankPlaceholderPageProps) {
 
         <main
           className={cn(
-            "flex-1 bg-transparent w-full relative z-10 px-4 sm:px-8 max-w-7xl mx-auto animate-in fade-in duration-150",
-            route === "/esp-bank/equipment/winding-tools"
-              ? "py-2 sm:py-2.5 flex flex-col min-h-0"
-              : "py-4 sm:py-5"
+            "flex-1 bg-transparent w-full relative z-10 px-4 sm:px-6 mx-auto animate-in fade-in duration-150",
+            route === "/esp-bank/equipment"
+              ? "max-w-[1680px] py-2 sm:py-2.5 flex flex-col min-h-0"
+              : "max-w-7xl sm:px-8 py-4 sm:py-5"
           )}
         >
-          <div
-            className={
-              route === "/esp-bank/equipment/winding-tools"
-                ? "mb-1.5 shrink-0"
-                : "mb-4"
-            }
-          >
-            <EspBankBreadcrumbs route={route} />
-          </div>
+          {route !== "/esp-bank/equipment" && (
+            <div className="mb-3 flex items-center gap-2">
+              {isToolSubroute && (
+                <Link
+                  href="/esp-bank/equipment/factory-tools"
+                  title={isRtl ? "بازگشت به ابزارآلات کارخانه" : "Back to Factory Tools"}
+                  aria-label={isRtl ? "بازگشت به ابزارآلات کارخانه" : "Back to Factory Tools"}
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent"
+                >
+                  {isRtl ? (
+                    <ArrowRight className="size-4" weight="bold" />
+                  ) : (
+                    <ArrowLeft className="size-4" weight="bold" />
+                  )}
+                </Link>
+              )}
+              <div className="min-w-0 flex-1 [&_nav]:mb-0">
+                <EspBankBreadcrumbs
+                  route={isToolSubroute ? "/esp-bank/equipment/factory-tools" : route}
+                  appendLabel={isToolSubroute ? title : undefined}
+                />
+              </div>
+            </div>
+          )}
 
           {isNavigating ? (
             <ModuleContentSkeleton />
+          ) : route === "/esp-bank/equipment" ? (
+            <EquipmentDashboardView titleOverride={title} />
           ) : route === "/esp-bank/equipment/factory-machine" ? (
             <FactoryMachinesView titleOverride={title} />
           ) : route === "/esp-bank/equipment/factory-tools" ? (
+            <FactoryToolsHubView titleOverride={title} />
+          ) : route === "/esp-bank/equipment/factory-tools/punch-die" ? (
             <FactoryToolsView titleOverride={title} />
           ) : route === "/esp-bank/equipment/punch-laser-logs" ? (
             <PunchLaserLogsView titleOverride={title} />

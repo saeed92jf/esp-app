@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
   Plus,
   Star,
   Trash,
+  UploadSimple,
 } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { emitSyncEvent } from '@/lib/realtime-sync';
 import { projectGalleryService, withMediaAuth } from '@/modules/project-gallery/services/gallery.service';
 import type {
   GalleryCategory,
@@ -39,6 +41,7 @@ interface ProductGalleryPickerDialogProps {
   onOpenChange: (open: boolean) => void;
   productSlug: string;
   productName: string;
+  defaultCategorySlug?: string;
   initialOverride: ESPProductMediaOverride | null;
   defaultImages: Array<{ id: string; url: string; alt: string }>;
   onSaved: (next: ESPProductMediaOverride) => void;
@@ -55,6 +58,7 @@ export function ProductGalleryPickerDialog({
   onOpenChange,
   productSlug,
   productName,
+  defaultCategorySlug,
   initialOverride,
   defaultImages,
   onSaved,
@@ -68,6 +72,10 @@ export function ProductGalleryPickerDialog({
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const appliedDefaultCatRef = useRef(false);
 
   const [cardImageId, setCardImageId] = useState<string | null>(null);
   const [cardImageUrl, setCardImageUrl] = useState<string | null>(null);
@@ -78,7 +86,10 @@ export function ProductGalleryPickerDialog({
   >([]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      appliedDefaultCatRef.current = false;
+      return;
+    }
     setCardImageId(initialOverride?.cardImageId ?? defaultImages[0]?.id ?? null);
     setCardImageUrl(initialOverride?.cardImageUrl ?? defaultImages[0]?.url ?? null);
     setHeroImageId(initialOverride?.heroImageId ?? defaultImages[0]?.id ?? null);
@@ -114,6 +125,15 @@ export function ProductGalleryPickerDialog({
         if (!active) return;
         setCategories(cats);
         setPhotos(res.items || []);
+        if (!appliedDefaultCatRef.current && defaultCategorySlug && cats.length > 0) {
+          appliedDefaultCatRef.current = true;
+          const match = cats.find(
+            (c) => c.slug === defaultCategorySlug || c.id === defaultCategorySlug,
+          );
+          if (match && match.id !== selectedCategoryId) {
+            setSelectedCategoryId(match.id);
+          }
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -121,7 +141,7 @@ export function ProductGalleryPickerDialog({
     return () => {
       active = false;
     };
-  }, [open, selectedCategoryId, search]);
+  }, [open, selectedCategoryId, search, refreshTick, defaultCategorySlug]);
 
   const categoryOptions = useMemo<ComboboxOption[]>(() => {
     return [
@@ -178,6 +198,49 @@ export function ProductGalleryPickerDialog({
     });
   };
 
+  const handleDirectUpload = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    const targetCategoryId =
+      selectedCategoryId !== 'all'
+        ? selectedCategoryId
+        : categories.find((c) => c.slug === defaultCategorySlug)?.id ||
+          categories[0]?.id;
+    if (!targetCategoryId) {
+      toast.error(
+        isFa ? 'ابتدا یک دسته‌بندی گالری انتخاب کنید' : 'Select a gallery category first',
+      );
+      return;
+    }
+    setUploading(true);
+    try {
+      const uploaded = await projectGalleryService.uploadPhotos({
+        scope: 'product',
+        category_id: targetCategoryId,
+        title: productName,
+        files,
+      });
+      if (uploaded.length > 0) {
+        uploaded.forEach((photo) => addFromGallery(photo));
+        setRefreshTick((t) => t + 1);
+        emitSyncEvent('gallery', { entityId: productSlug, action: 'create' });
+        emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+        toast.success(
+          isFa
+            ? `${uploaded.length} تصویر در گالری آپلود و به کاروسل اضافه شد`
+            : `${uploaded.length} image(s) uploaded to gallery and added`,
+        );
+      }
+    } catch {
+      toast.error(
+        isFa ? 'خطا در آپلود تصویر به گالری' : 'Failed to upload image to gallery',
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -195,6 +258,8 @@ export function ProductGalleryPickerDialog({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as { override: ESPProductMediaOverride };
+      emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+      emitSyncEvent('gallery', { entityId: productSlug, action: 'update' });
       toast.success(
         isFa
           ? 'تصاویر محصول با گالری مرکزی سینک و ذخیره شد'
@@ -351,7 +416,7 @@ export function ProductGalleryPickerDialog({
                   className="h-8 ps-8 text-xs"
                 />
               </div>
-              <div className="w-full sm:w-56">
+              <div className="w-full sm:w-52">
                 <Combobox
                   options={categoryOptions}
                   value={selectedCategoryId}
@@ -359,6 +424,29 @@ export function ProductGalleryPickerDialog({
                   placeholder={isFa ? 'دسته‌بندی گالری' : 'Gallery Category'}
                 />
               </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => handleDirectUpload(e.target.files)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                className="h-8 shrink-0 gap-1.5 text-xs"
+              >
+                <UploadSimple className="h-3.5 w-3.5" />
+                <span>
+                  {uploading
+                    ? isFa ? 'در حال آپلود...' : 'Uploading...'
+                    : isFa ? 'آپلود مستقیم' : 'Upload'}
+                </span>
+              </Button>
             </div>
 
             <ScrollArea className="flex-1 p-3">

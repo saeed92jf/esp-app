@@ -142,9 +142,17 @@ export function Header() {
   const isCustomersPage = pathname === "/esp-bank/customer" || pathname.startsWith("/esp-bank/customer/");
   const isDirectoryPage = pathname === "/directory" || pathname.startsWith("/directory/");
   const isWarehousePage = pathname === "/warehouse" || pathname.startsWith("/warehouse/");
+  const isFullBleed3d =
+    pathname === "/esp-bank/equipment-type" ||
+    pathname.startsWith("/esp-bank/equipment-type/");
 
   return (
     <AppHeader
+      className={
+        isFullBleed3d
+          ? "bg-transparent border-b-0 shadow-none backdrop-blur-none"
+          : undefined
+      }
       tag={
         isSitemapPage
           ? "sitemap"

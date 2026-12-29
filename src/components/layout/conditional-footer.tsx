@@ -19,6 +19,14 @@ export function ConditionalFooter() {
   if (hidden) return null;
 
   const isPanelBg = isPanelBackgroundRoute(pathname);
-  return <Footer variant={isPanelBg ? 'panel' : 'default'} />;
+  const isFullBleed3d =
+    pathname === '/esp-bank/equipment-type' ||
+    pathname.startsWith('/esp-bank/equipment-type/');
+  return (
+    <Footer
+      variant={isPanelBg && !isFullBleed3d ? 'panel' : 'default'}
+      isTransparent={isFullBleed3d}
+    />
+  );
 }
 

@@ -39,7 +39,7 @@ function resolveUploadsDir(): string {
 }
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ path: string[] }> }
 ) {
   const { path: segments = [] } = await context.params;
@@ -75,14 +75,47 @@ export async function GET(
   }
 
   const ext = path.extname(targetPath).toLowerCase();
-  const contentType = MIME_TYPES[ext] || "application/octet-stream";
-  const fileBuffer = fs.readFileSync(targetPath);
+  const isStreamMode = req.nextUrl.searchParams.get("stream") === "1";
+  const contentType = isStreamMode
+    ? "application/octet-stream"
+    : MIME_TYPES[ext] || "application/octet-stream";
 
-  return new NextResponse(fileBuffer, {
+  const fileBuffer = fs.readFileSync(targetPath);
+  const totalSize = fileBuffer.byteLength;
+  const safeFileName = encodeURIComponent(path.basename(targetPath));
+
+  const baseHeaders: Record<string, string> = {
+    "Content-Type": contentType,
+    "Accept-Ranges": "bytes",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Disposition": `inline; filename*=UTF-8''${safeFileName}`,
+    "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+  };
+
+  // Support HTTP Byte-Range requests (206 Partial Content) for streaming PDF/video viewers
+  const rangeHeader = req.headers.get("range");
+  if (rangeHeader && rangeHeader.startsWith("bytes=")) {
+    const [startStr, endStr] = rangeHeader.replace(/^bytes=/, "").split("-");
+    const start = startStr ? parseInt(startStr, 10) : 0;
+    const end = endStr ? Math.min(parseInt(endStr, 10), totalSize - 1) : totalSize - 1;
+    if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && start < totalSize) {
+      const chunk = fileBuffer.subarray(start, end + 1);
+      return new NextResponse(new Uint8Array(chunk), {
+        status: 206,
+        headers: {
+          ...baseHeaders,
+          "Content-Range": `bytes ${start}-${end}/${totalSize}`,
+          "Content-Length": String(chunk.byteLength),
+        },
+      });
+    }
+  }
+
+  return new NextResponse(new Uint8Array(fileBuffer), {
     status: 200,
     headers: {
-      "Content-Type": contentType,
-      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      ...baseHeaders,
+      "Content-Length": String(totalSize),
     },
   });
 }

@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
-import { Atom, Binary, CheckCircle as CheckCircle2, Copy, Image as ImageIcon, Stack as Layers, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as ScanSearch, MagnifyingGlass as Search, Shapes, Sparkle as Sparkles } from "@phosphor-icons/react";
+import { Link } from "@/i18n/navigation";
+import { ArrowSquareOut, Atom, Binary, CheckCircle as CheckCircle2, Copy, Image as ImageIcon, Stack as Layers, ArrowCounterClockwise as RotateCcw, MagnifyingGlass as ScanSearch, MagnifyingGlass as Search, Shapes, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -114,8 +115,8 @@ export function DecodingView() {
     };
   }, [isRtl]);
 
-  // Map 7-char product base codes (E010101) to live Product Gallery card image
-  const [liveProducts, setLiveProducts] = useState<Array<{ slug?: string; code?: string; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
+  // Map product codes (7-char, 9-char, or full) to live Product Gallery record & image
+  const [liveProducts, setLiveProducts] = useState<Array<{ slug?: string; categoryId?: string; code?: string; name?: { en?: string; fa?: string }; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
   const [liveMediaMap, setLiveMediaMap] = useState<Record<string, { cardImageUrl?: string | null; heroImageUrl?: string | null }>>({});
 
   useEffect(() => {
@@ -144,17 +145,33 @@ export function DecodingView() {
     };
   }, []);
 
-  const productImageByCode = useMemo(() => {
-    const map = new Map<string, string>();
+  const productByCode = useMemo(() => {
+    const map = new Map<string, { slug: string; categoryId: string; code: string; nameEn: string; nameFa?: string; image: string }>();
     for (const p of liveProducts) {
       const override = p.slug ? liveMediaMap[p.slug] : undefined;
-      const imgUrl = override?.cardImageUrl || override?.heroImageUrl || p.cardImage;
-      if (!imgUrl) continue;
-      if (p.code) map.set(p.code.toUpperCase(), imgUrl);
-      if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), imgUrl);
+      const imgUrl = override?.cardImageUrl || override?.heroImageUrl || p.cardImage || "";
+      if (!p.slug || !p.categoryId) continue;
+      const entry = {
+        slug: p.slug,
+        categoryId: p.categoryId,
+        code: (p.code || "").toUpperCase(),
+        nameEn: p.name?.en || p.slug,
+        nameFa: p.name?.fa,
+        image: imgUrl,
+      };
+      if (p.code) map.set(p.code.toUpperCase(), entry);
+      if (p.espCoding?.baseCode) map.set(p.espCoding.baseCode.toUpperCase(), entry);
     }
     return map;
   }, [liveProducts, liveMediaMap]);
+
+  const productImageByCode = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const [k, v] of productByCode.entries()) {
+      if (v.image) map.set(k, v.image);
+    }
+    return map;
+  }, [productByCode]);
 
   // Pre-compute MTO lookup by Full_Product_Code
   const mtoByFullCode = useMemo(() => {
@@ -302,6 +319,50 @@ export function DecodingView() {
           compactBase62: cons.consolidatedCompactCode || raw.toUpperCase(),
           mtoDim: null,
           decodedSlotNums: [pN, ipN, ptN, nInt(matched.shapeCode), nInt(matched.typeCode), nInt(matched.liftSizeCode), nInt(matched.thkCode)],
+        };
+      }
+    }
+
+    // 1.6. 9-char Base Product Code: E + PP + II + TT + SS (e.g., E01042108 Plastic Pall Ring)
+    if (/^[Ee]\d{8}$/.test(raw)) {
+      const pN = parseInt(raw.slice(1, 3), 10);
+      const ipN = parseInt(raw.slice(3, 5), 10);
+      const ptN = parseInt(raw.slice(5, 7), 10);
+      const shN = parseInt(raw.slice(7, 9), 10);
+      const matched = dataset.products.find(
+        (r) =>
+          nInt(r.productionCode) === pN &&
+          nInt(r.internalProductCode) === ipN &&
+          nInt(r.productTypeCode) === ptN &&
+          nInt(r.shapeCode) === shN
+      );
+      if (matched) {
+        const cons = resolveVesselMtoConsolidation({
+          productionCategory: matched.productionCategory,
+          internalProduct: matched.internalProduct,
+          productType: matched.productType,
+          shape: matched.shape,
+          type: matched.type,
+          liftHoleSize: matched.liftHoleSize,
+          thk: matched.thk,
+          codes: {
+            prodCode: matched.productionCode,
+            ipCode: matched.internalProductCode,
+            ptCode: matched.productTypeCode,
+            shapeCode: matched.shapeCode,
+            typeCode: matched.typeCode,
+            liftCode: matched.liftSizeCode,
+            thkCode: matched.thkCode,
+          },
+        });
+        return {
+          rawToken: raw,
+          formatLabel: "9-Char Base Product Code (E-PP-II-TT-SS)",
+          row: matched,
+          consolidatedFullCode: `${matched.espCode || "E"}${String(pN).padStart(2, "0")}${String(ipN).padStart(2, "0")}${String(ptN).padStart(2, "0")}${String(shN).padStart(2, "0")}`,
+          compactBase62: cons.consolidatedCompactCode || raw.toUpperCase(),
+          mtoDim: null,
+          decodedSlotNums: [pN, ipN, ptN, shN, nInt(matched.typeCode), nInt(matched.liftSizeCode), nInt(matched.thkCode)],
         };
       }
     }
@@ -666,19 +727,36 @@ export function DecodingView() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {decodedResults.products.map((res, idx) => {
             const baseKey = `${res.row.espCode || "E"}${String(nInt(res.row.productionCode)).padStart(2, "0")}${String(nInt(res.row.internalProductCode)).padStart(2, "0")}${String(nInt(res.row.productTypeCode)).padStart(2, "0")}`.toUpperCase();
+            const baseKey9 = `${baseKey}${String(nInt(res.row.shapeCode)).padStart(2, "0")}`.toUpperCase();
+            const matchedProduct =
+              productByCode.get(res.rawToken.toUpperCase()) ||
+              productByCode.get(baseKey9) ||
+              productByCode.get(baseKey) ||
+              (nInt(res.row.productionCode) === 8 ? productByCode.get("E080000") : undefined) ||
+              null;
             const displayImg =
+              matchedProduct?.image ||
               productImageByCode.get(res.rawToken.toUpperCase()) ||
+              productImageByCode.get(baseKey9) ||
               productImageByCode.get(baseKey) ||
               res.row.pic ||
               "";
             return (
               <Card key={`p-${idx}`} className="lg:col-span-2 p-4 rounded-2xl border-border/60 space-y-3">
-                <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2.5">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
                     <span className="text-xs font-bold text-foreground">
                       {isRtl ? "محصول شناسایی‌شده (Product)" : "Decoded Product"}
                     </span>
+                    {matchedProduct && (
+                      <Button asChild variant="outline" size="sm" className="h-6 gap-1 rounded-md px-2 text-[11px]">
+                        <Link href={`/esp-bank/product/${matchedProduct.categoryId}/${matchedProduct.slug}`}>
+                          <span>{isRtl && matchedProduct.nameFa ? matchedProduct.nameFa : matchedProduct.nameEn}</span>
+                          <ArrowSquareOut className="size-3" />
+                        </Link>
+                      </Button>
+                    )}
                   </div>
                   <div className="flex items-center gap-1.5" dir="ltr">
                     <Badge variant="outline" className="font-mono text-[10px]">{res.formatLabel}</Badge>
