@@ -5,6 +5,7 @@
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY scripts/patch-mlightcad.mjs ./scripts/patch-mlightcad.mjs
 RUN --mount=type=cache,target=/root/.npm \
     npm_config_maxsockets=2 npm ci --legacy-peer-deps --no-audit --no-fund --fetch-retries=15 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000
 
