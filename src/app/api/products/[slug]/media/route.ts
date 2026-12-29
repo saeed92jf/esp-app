@@ -75,6 +75,39 @@ export async function PUT(
   map[slug] = next;
   writeMap(map);
 
+  // Sync card/carousel flags back to the central Product Gallery API (single source of truth)
+  const backendRaw =
+    process.env.BACKEND_API_URL ||
+    process.env.ESP_CORE_API_URL ||
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://127.0.0.1:8000';
+  const backendBase = backendRaw.replace(/\/+$/, '').replace(/\/api\/v1$/i, '');
+  const authHeader = req.headers.get('authorization');
+  const cookieHeader = req.headers.get('cookie');
+  const forwardHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (authHeader) forwardHeaders['Authorization'] = authHeader;
+  if (cookieHeader) forwardHeaders['Cookie'] = cookieHeader;
+
+  const galleryItems = (next.carouselImages || []).filter(
+    (it) => it.source === 'gallery' && it.id && !it.id.startsWith(`${slug}-`),
+  );
+  if (authHeader || cookieHeader) {
+    await Promise.allSettled(
+      galleryItems.map((it) =>
+        fetch(`${backendBase}/api/v1/projects/gallery/photos/${encodeURIComponent(it.id)}`, {
+          method: 'PATCH',
+          headers: forwardHeaders,
+          body: JSON.stringify({
+            product_slug: slug,
+            show_on_card: it.id === next.cardImageId,
+            show_in_carousel: true,
+          }),
+        }),
+      ),
+    );
+  }
+
   return NextResponse.json({
     ok: true,
     slug,

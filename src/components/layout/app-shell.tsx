@@ -27,13 +27,20 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const isPanelBg = isPanelBackgroundRoute(pathname);
+  const isFullBleed3d =
+    pathname === '/esp-bank/equipment-type' ||
+    pathname.startsWith('/esp-bank/equipment-type/');
   const { user } = useAuth();
 
   return (
     <div
       className={cn(
         'relative flex flex-col min-h-dvh w-full transition-colors duration-150',
-        isPanelBg ? 'bg-panel dark:bg-background' : 'bg-background'
+        isFullBleed3d
+          ? 'bg-transparent'
+          : isPanelBg
+            ? 'bg-panel dark:bg-background'
+            : 'bg-background'
       )}
     >
       <GlobalSearchProvider isAuthenticated={Boolean(user)}>
@@ -41,7 +48,11 @@ export function AppShell({ children }: AppShellProps) {
       <main
         className={cn(
           'flex-1 flex flex-col min-h-0 w-full transition-colors duration-150',
-          isPanelBg ? 'bg-panel dark:bg-background' : 'bg-background'
+          isFullBleed3d
+            ? 'bg-transparent'
+            : isPanelBg
+              ? 'bg-panel dark:bg-background'
+              : 'bg-background'
         )}
       >
         {children}

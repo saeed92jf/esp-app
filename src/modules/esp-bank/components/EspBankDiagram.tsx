@@ -31,6 +31,7 @@ const PRIMARY_CONFIG: Record<
   asset: { color: "#ea580c", icon: "Gauge" },
   phonebook: { color: "#4f46e5", icon: "Directory" },
   personnel: { color: "#7c3aed", icon: "Users" },
+  equipmentType: { color: "#0284c7", icon: "Cpu" },
 };
 
 const EXTRA_DISTINCT_COLORS = [

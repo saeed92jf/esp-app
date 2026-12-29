@@ -16,6 +16,12 @@ export interface ESPProductImageRef {
   originalUrl?: string;
 }
 
+export interface ESPProductSpecVariant {
+  label: string;
+  labelFa?: string;
+  code: string;
+}
+
 export interface ESPProductSpec {
   group: string;
   label: string;
@@ -24,6 +30,8 @@ export interface ESPProductSpec {
   valueFa?: string;
   unit?: string;
   note?: string;
+  image?: string;
+  variants?: ESPProductSpecVariant[];
 }
 
 export interface ESPProductMediaOverride {
@@ -78,6 +86,10 @@ export interface ESPProduct {
   fieldIds?: string[];
   typeIds?: string[];
   name: {
+    en: string;
+    fa?: string;
+  };
+  subtitle?: {
     en: string;
     fa?: string;
   };

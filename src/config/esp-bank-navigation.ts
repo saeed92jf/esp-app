@@ -666,6 +666,22 @@ export const ESP_BANK_TREE: EspBankNode = {
       metadata: { color: "sky" },
       children: [],
     },
+    // J. EQUIPMENT TYPE (3D Vessel Configurator)
+    {
+      id: "equipmentType",
+      code: "ESP_EQUIPMENT_TYPE",
+      title: "Equipment Type",
+      titleKey: "equipmentType",
+      parentId: "esp-bank",
+      route: "/esp-bank/equipment-type",
+      type: "primary",
+      order: 10,
+      enabled: true,
+      visible: true,
+      permissions: ["esp_bank.view"],
+      metadata: { color: "cyan" },
+      children: [],
+    },
   ],
 };
 

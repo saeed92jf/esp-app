@@ -308,6 +308,15 @@ export function ProductCodingView() {
       combinations.find((r) => (!selectedCategory || r.cat === selectedCategory) && (r.p1 || r.p2 || r.p3 || r.p4)) ||
       combinations[0];
 
+    if (selectedInternalProduct.trim().toLowerCase() === "random packing") {
+      return {
+        p1: "Packing Type",
+        p2: "Packing Size",
+        p3: "Thickness (mm)",
+        p4: "",
+      };
+    }
+
     return {
       p1: clean(candidate?.p1),
       p2: clean(candidate?.p2),
@@ -684,19 +693,33 @@ export function ProductCodingView() {
     {
       id: "pt" as const,
       num: 3,
-      labelFa: CODING_COMBO_LABELS.product.productType.fa,
-      labelEn: CODING_COMBO_LABELS.product.productType.en,
+      labelFa:
+        selectedInternalProduct.trim().toLowerCase() === "random packing"
+          ? "Material Type"
+          : CODING_COMBO_LABELS.product.productType.fa,
+      labelEn:
+        selectedInternalProduct.trim().toLowerCase() === "random packing"
+          ? "Material Type"
+          : CODING_COMBO_LABELS.product.productType.en,
       value: selectedProductType,
       options: productTypeOptions,
-      placeholderFa: selectedInternalProduct ? "انتخاب نوع محصول..." : "ابتدا محصول داخلی را انتخاب کنید...",
-      placeholderEn: selectedInternalProduct ? "Select Product Type..." : "Select Internal Product first...",
+      placeholderFa: selectedInternalProduct
+        ? selectedInternalProduct.trim().toLowerCase() === "random packing"
+          ? "انتخاب نوع متریال (Material Type)..."
+          : "انتخاب نوع محصول..."
+        : "ابتدا محصول داخلی را انتخاب کنید...",
+      placeholderEn: selectedInternalProduct
+        ? selectedInternalProduct.trim().toLowerCase() === "random packing"
+          ? "Select Material Type..."
+          : "Select Product Type..."
+        : "Select Internal Product first...",
       disabled: !selectedInternalProduct || productTypeOptions.length === 0,
     },
     {
       id: "shape" as const,
       num: 4,
-      labelFa: CODING_COMBO_LABELS.product.shape.fa,
-      labelEn: CODING_COMBO_LABELS.product.shape.en,
+      labelFa: dynamicTitles.p1 || CODING_COMBO_LABELS.product.shape.fa,
+      labelEn: dynamicTitles.p1 || CODING_COMBO_LABELS.product.shape.en,
       value: selectedShape,
       options: shapeOptions,
       placeholderFa: selectedProductType
@@ -710,8 +733,8 @@ export function ProductCodingView() {
     {
       id: "type" as const,
       num: 5,
-      labelFa: CODING_COMBO_LABELS.product.type.fa,
-      labelEn: CODING_COMBO_LABELS.product.type.en,
+      labelFa: dynamicTitles.p2 || CODING_COMBO_LABELS.product.type.fa,
+      labelEn: dynamicTitles.p2 || CODING_COMBO_LABELS.product.type.en,
       value: selectedType,
       options: typeOptions,
       placeholderFa: selectedShape
@@ -725,8 +748,8 @@ export function ProductCodingView() {
     {
       id: "lift" as const,
       num: 6,
-      labelFa: CODING_COMBO_LABELS.product.liftHoleSize.fa,
-      labelEn: CODING_COMBO_LABELS.product.liftHoleSize.en,
+      labelFa: dynamicTitles.p3 || CODING_COMBO_LABELS.product.liftHoleSize.fa,
+      labelEn: dynamicTitles.p3 || CODING_COMBO_LABELS.product.liftHoleSize.en,
       value: selectedLiftSize,
       options: liftSizeOptions,
       placeholderFa: selectedType
@@ -740,8 +763,8 @@ export function ProductCodingView() {
     {
       id: "thk" as const,
       num: 7,
-      labelFa: CODING_COMBO_LABELS.product.techSpec.fa,
-      labelEn: CODING_COMBO_LABELS.product.techSpec.en,
+      labelFa: dynamicTitles.p4 || CODING_COMBO_LABELS.product.techSpec.fa,
+      labelEn: dynamicTitles.p4 || CODING_COMBO_LABELS.product.techSpec.en,
       value: selectedThickness,
       options: thicknessOptions,
       placeholderFa: selectedLiftSize
@@ -986,6 +1009,12 @@ export function ProductCodingView() {
               <div className="flex flex-col divide-y divide-border/25">
                 {comboConfig
                   .filter((item) => {
+                    if (
+                      selectedInternalProduct.trim().toLowerCase() === "random packing" &&
+                      item.id === "thk"
+                    ) {
+                      return false;
+                    }
                     if (!isVesselBodyCategory(selectedCategory)) return true;
                     if (
                       (item.id === "shape" || item.id === "type" || item.id === "lift" || item.id === "thk") &&
