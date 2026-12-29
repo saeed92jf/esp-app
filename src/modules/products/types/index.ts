@@ -93,6 +93,8 @@ export interface ESPProduct {
     en: string;
     fa?: string;
   };
+  generation?: '1st' | '2nd' | '3rd' | '4th';
+  equivalents?: string[];
   shortDescription: {
     en: string;
     fa?: string;

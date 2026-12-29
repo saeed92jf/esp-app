@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { loadCodingWorkbookFromFile } from "@/lib/server/coding-workbook-loader";
 import type { CodingDataset } from "@/types/coding";
 
-const DATASET_SCHEMA_VERSION = 18;
+const DATASET_SCHEMA_VERSION = 20;
 let cachedDataset: CodingDataset | null = null;
 let cachedVersion = 0;
 let cachedAt = 0;
