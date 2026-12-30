@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Crop,
   Image as ImageIcon,
   MagnifyingGlass,
   Plus,
@@ -32,6 +33,7 @@ import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent } from '@/lib/realtime-sync';
 import { projectGalleryService, withMediaAuth } from '@/modules/project-gallery/services/gallery.service';
+import { ImageCropRotateDialog } from '@/modules/project-gallery/components/ImageCropRotateDialog';
 import type {
   GalleryCategory,
   GalleryPhoto,
@@ -69,6 +71,24 @@ function normalizeGalleryKey(id?: string | null, url?: string | null): string {
     return stripped;
   }
   return id ? `id:${id}` : '';
+}
+
+function extractGalleryPhotoId(item: {
+  id: string;
+  url: string;
+  source: 'gallery' | 'product';
+}): string | null {
+  const stripped = (item.url || '').trim().split('?')[0].split('#')[0];
+  let decoded = stripped;
+  try {
+    decoded = decodeURIComponent(stripped);
+  } catch {
+    decoded = stripped;
+  }
+  const m = decoded.match(/\/api\/projects\/gallery\/(?:media|product-image)\/([^/]+)/i);
+  if (m?.[1]) return m[1];
+  if (item.source === 'gallery' && item.id) return item.id;
+  return null;
 }
 
 interface ProductGalleryPickerDialogProps {
@@ -124,6 +144,20 @@ export function ProductGalleryPickerDialog({
   const [carousel, setCarousel] = useState<
     Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product' }>
   >([]);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    url: string;
+    alt: string;
+    source: 'gallery' | 'product';
+    galleryPhotoId: string | null;
+  } | null>(null);
+  const [deletingFromGallery, setDeletingFromGallery] = useState(false);
+  const [editingItem, setEditingItem] = useState<{
+    id: string;
+    url: string;
+    alt: string;
+    source: 'gallery' | 'product';
+  } | null>(null);
 
   useEffect(() => {
     if (!open) {
@@ -260,6 +294,124 @@ export function ProductGalleryPickerDialog({
       setHeroImageId(fallback?.id ?? null);
       setHeroImageUrl(fallback?.url ?? null);
     }
+  };
+
+  const handleDeleteFromProductOnly = () => {
+    if (!deleteTarget) return;
+    removeFromCarousel(deleteTarget.id, deleteTarget.url);
+    setDeleteTarget(null);
+    toast.success(
+      isFa
+        ? 'تصویر فقط از این محصول جدا شد (در گالری مرکزی باقی ماند)'
+        : 'Image removed from product only (kept in Central Gallery)',
+    );
+  };
+
+  const handleDeleteFromProductAndGallery = async () => {
+    if (!deleteTarget || !deleteTarget.galleryPhotoId || deletingFromGallery) return;
+    setDeletingFromGallery(true);
+    try {
+      await projectGalleryService.deletePhoto(deleteTarget.galleryPhotoId);
+      removeFromCarousel(deleteTarget.id, deleteTarget.url);
+      setRefreshTick((t) => t + 1);
+      emitSyncEvent('gallery', { entityId: productSlug, action: 'delete' });
+      emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+      toast.success(
+        isFa
+          ? 'تصویر از محصول و گالری مرکزی حذف شد'
+          : 'Image deleted from product and Central Gallery',
+      );
+      setDeleteTarget(null);
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : isFa
+            ? 'خطا در حذف تصویر از گالری مرکزی'
+            : 'Failed to delete image from Central Gallery',
+      );
+    } finally {
+      setDeletingFromGallery(false);
+    }
+  };
+
+  const handleApplyImageEdit = async (editedFile: File) => {
+    if (!editingItem) return;
+    const galleryPhotoId = extractGalleryPhotoId(editingItem);
+    const cacheBust = Date.now();
+
+    if (galleryPhotoId) {
+      const updated = await projectGalleryService.replacePhoto(galleryPhotoId, editedFile);
+      const nextUrl = `${stripTokenFromUrl(updated.preview_url || updated.original_url)}?v=${cacheBust}`;
+      const matchKey = normalizeGalleryKey(editingItem.id, editingItem.url);
+      setCarousel((prev) =>
+        prev.map((it) =>
+          it.id === editingItem.id || (matchKey && normalizeGalleryKey(it.id, it.url) === matchKey)
+            ? { ...it, url: nextUrl }
+            : it,
+        ),
+      );
+      if (cardImageId === editingItem.id || normalizeGalleryKey(cardImageId, cardImageUrl) === matchKey) {
+        setCardImageUrl(nextUrl);
+      }
+      if (heroImageId === editingItem.id || normalizeGalleryKey(heroImageId, heroImageUrl) === matchKey) {
+        setHeroImageUrl(nextUrl);
+      }
+      setRefreshTick((t) => t + 1);
+      emitSyncEvent('gallery', { entityId: productSlug, action: 'replace' });
+      emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+      toast.success(
+        isFa
+          ? 'تصویر ویرایش و در گالری مرکزی جایگزین شد'
+          : 'Image edited and replaced in Central Gallery',
+      );
+      return;
+    }
+
+    // Non-gallery static image: upload edited copy into Product Gallery and swap it in carousel
+    const targetCategoryId =
+      selectedCategoryId !== 'all'
+        ? selectedCategoryId
+        : categories.find((c) => c.slug === defaultCategorySlug)?.id || categories[0]?.id;
+    if (!targetCategoryId) {
+      throw new Error(
+        isFa ? 'ابتدا یک دسته‌بندی گالری انتخاب کنید' : 'Select a gallery category first',
+      );
+    }
+    const uploaded = await projectGalleryService.uploadPhotos({
+      scope: 'product',
+      category_id: targetCategoryId,
+      title: editingItem.alt || productName,
+      files: [editedFile],
+    });
+    const fresh = uploaded[0];
+    if (!fresh) {
+      throw new Error(isFa ? 'خطا در آپلود نسخه ویرایش‌شده' : 'Failed to upload edited image');
+    }
+    const freshUrl = stripTokenFromUrl(fresh.preview_url || fresh.original_url);
+    const oldKey = normalizeGalleryKey(editingItem.id, editingItem.url);
+    setCarousel((prev) =>
+      prev.map((it) =>
+        it.id === editingItem.id || (oldKey && normalizeGalleryKey(it.id, it.url) === oldKey)
+          ? { id: fresh.id, url: freshUrl, alt: editingItem.alt || fresh.title, source: 'gallery' as const }
+          : it,
+      ),
+    );
+    if (cardImageId === editingItem.id || normalizeGalleryKey(cardImageId, cardImageUrl) === oldKey) {
+      setCardImageId(fresh.id);
+      setCardImageUrl(freshUrl);
+    }
+    if (heroImageId === editingItem.id || normalizeGalleryKey(heroImageId, heroImageUrl) === oldKey) {
+      setHeroImageId(fresh.id);
+      setHeroImageUrl(freshUrl);
+    }
+    setRefreshTick((t) => t + 1);
+    emitSyncEvent('gallery', { entityId: productSlug, action: 'create' });
+    toast.success(
+      isFa
+        ? 'نسخه ویرایش‌شده در گالری آپلود شد؛ برای اعمال نهایی ذخیره کنید'
+        : 'Edited copy uploaded to gallery; click Save to apply',
+    );
   };
 
   const moveItem = (idx: number, dir: -1 | 1) => {
@@ -449,6 +601,7 @@ export function ProductGalleryPickerDialog({
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[90vh] w-[94vw] max-w-[1160px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[1160px]">
         <DialogHeader className="border-b border-border/70 px-5 py-4">
@@ -573,13 +726,24 @@ export function ProductGalleryPickerDialog({
                             type="button"
                             size="icon"
                             variant="ghost"
+                            className="h-7 w-7 text-primary hover:bg-primary/10"
+                            title={isFa ? 'کراپ، چرخش و ویرایش تصویر' : 'Crop, rotate & edit image'}
+                            onClick={() => setEditingItem(item)}
+                          >
+                            <Crop className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
                             className="h-7 w-7 text-destructive hover:bg-destructive/10"
-                            title={
-                              isFa
-                                ? 'حذف فقط از اسلایدر محصول (فایل در گالری باقی می‌ماند)'
-                                : 'Detach from carousel only (keeps file in gallery)'
+                            title={isFa ? 'حذف تصویر' : 'Remove image'}
+                            onClick={() =>
+                              setDeleteTarget({
+                                ...item,
+                                galleryPhotoId: extractGalleryPhotoId(item),
+                              })
                             }
-                            onClick={() => removeFromCarousel(item.id, item.url)}
                           >
                             <Trash className="h-3.5 w-3.5" />
                           </Button>
@@ -776,5 +940,103 @@ export function ProductGalleryPickerDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {/* Delete Scope Confirmation Dialog */}
+    <Dialog
+      open={Boolean(deleteTarget)}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && !deletingFromGallery) setDeleteTarget(null);
+      }}
+    >
+      <DialogContent className="sm:max-w-md rounded-2xl p-0 gap-0 overflow-hidden">
+        <DialogHeader className="border-b border-border/70 px-5 py-4">
+          <DialogTitle className="flex items-center gap-2 text-base font-bold">
+            <Trash className="size-4.5 text-destructive" />
+            <span>{isFa ? 'حذف تصویر' : 'Remove Image'}</span>
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {deleteTarget?.galleryPhotoId
+              ? isFa
+                ? 'آیا می‌خواهید این تصویر فقط از این محصول جدا شود یا از گالری مرکزی هم حذف گردد؟'
+                : 'Do you want to remove this image from this product only, or delete it from the Central Gallery too?'
+              : isFa
+                ? 'این تصویر یک فایل استاتیک محصول است. از اسلایدر این محصول حذف شود؟'
+                : 'This is a static product image. Remove it from this product carousel?'}
+          </DialogDescription>
+        </DialogHeader>
+
+        {deleteTarget && (
+          <div className="flex items-center gap-3 px-5 py-4">
+            <img
+              src={resolveDisplayUrl(deleteTarget.url)}
+              alt={deleteTarget.alt}
+              className="h-16 w-16 shrink-0 rounded-lg border border-border/70 bg-white object-contain p-1 dark:bg-zinc-900"
+            />
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="truncate text-sm font-semibold text-foreground">{deleteTarget.alt}</p>
+              <p className="text-xs text-muted-foreground">
+                {deleteTarget.galleryPhotoId
+                  ? isFa
+                    ? 'متصل به گالری مرکزی محصولات'
+                    : 'Linked to Central Product Gallery'
+                  : isFa
+                    ? 'فایل داخلی محصول'
+                    : 'Static product file'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="mx-0 mb-0 flex flex-col-reverse gap-2 border-t border-border/70 bg-muted/15 px-5 py-3.5 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={deletingFromGallery}
+            onClick={() => setDeleteTarget(null)}
+          >
+            {isFa ? 'انصراف' : 'Cancel'}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={deletingFromGallery}
+            onClick={handleDeleteFromProductOnly}
+          >
+            {isFa ? 'فقط از این محصول' : 'Product Only'}
+          </Button>
+          {deleteTarget?.galleryPhotoId && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              loading={deletingFromGallery}
+              onClick={handleDeleteFromProductAndGallery}
+            >
+              {deletingFromGallery
+                ? isFa
+                  ? 'در حال حذف...'
+                  : 'Deleting...'
+                : isFa
+                  ? 'حذف از محصول و گالری'
+                  : 'Product & Gallery'}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    {/* Crop / Rotate / Adjust Dialog */}
+    <ImageCropRotateDialog
+      open={Boolean(editingItem)}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setEditingItem(null);
+      }}
+      imageUrl={editingItem ? resolveDisplayUrl(editingItem.url) : null}
+      imageTitle={editingItem?.alt || productName}
+      onApply={handleApplyImageEdit}
+    />
+    </>
   );
 }
