@@ -1,7 +1,7 @@
 ﻿// src/modules/project-gallery/components/ProjectGalleryContainer.tsx
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -27,6 +27,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { subscribeSyncEvent } from "@/lib/realtime-sync";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { simplifiedProjectsService } from "@/modules/projects/services/simplified-projects.service";
 import type { SimplifiedProject } from "@/modules/projects/types/simplified-projects.types";
@@ -77,6 +78,18 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
   const [editingPhoto, setEditingPhoto] = useState<GalleryPhoto | null>(null);
   const [deletingPhoto, setDeletingPhoto] = useState<GalleryPhoto | null>(null);
   const [isCategoryManagerOpen, setIsCategoryManagerOpen] = useState(false);
+  const [attachmentFilter, setAttachmentFilter] = useState<"all" | "linked" | "unlinked">("all");
+  const [productMediaMap, setProductMediaMap] = useState<
+    Record<
+      string,
+      {
+        cardImageId?: string | null;
+        cardImageUrl?: string | null;
+        carouselImages?: Array<{ id?: string; url?: string }>;
+        specImages?: Record<string, { id?: string; url?: string }>;
+      }
+    >
+  >({});
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
 
   const galleryScope: GalleryScope =
@@ -95,6 +108,89 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
     initialSearch: initialQuery,
   });
   const openedPhotoIdRef = useRef<string>("");
+
+  useEffect(() => {
+    setAttachmentFilter("all");
+  }, [galleryScope]);
+
+  useEffect(() => {
+    if (galleryScope !== "product") return;
+    let active = true;
+    const loadMap = () => {
+      fetch("/api/products/media", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (active && data && typeof data === "object") {
+            setProductMediaMap(data);
+          }
+        })
+        .catch(() => {});
+    };
+    loadMap();
+    const unsub = subscribeSyncEvent(["product-media", "gallery", "catalog"], loadMap);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [galleryScope]);
+
+  const attachedInfoMap = useMemo(() => {
+    const map = new Map<string, { slug: string; isCard: boolean }>();
+    if (galleryScope !== "product") return map;
+
+    const extractPid = (raw?: string | null) => {
+      if (!raw) return null;
+      const m = raw.split("?")[0].match(/\/api\/projects\/gallery\/(?:media|product-image)\/([^/]+)/i);
+      return m?.[1] ? decodeURIComponent(m[1]) : null;
+    };
+
+    for (const [slug, entry] of Object.entries(productMediaMap)) {
+      if (!entry) continue;
+      const cardPid = extractPid(entry.cardImageUrl) || entry.cardImageId || null;
+      if (cardPid) {
+        map.set(cardPid, { slug, isCard: true });
+      }
+      for (const it of entry.carouselImages || []) {
+        const pid = extractPid(it?.url) || it?.id || null;
+        if (pid && !map.has(pid)) {
+          map.set(pid, { slug, isCard: false });
+        }
+      }
+      for (const sp of Object.values(entry.specImages || {})) {
+        const pid = extractPid(sp?.url) || sp?.id || null;
+        if (pid && !map.has(pid)) {
+          map.set(pid, { slug, isCard: false });
+        }
+      }
+    }
+
+    for (const p of gallery.photos) {
+      if (p.product_slug && !map.has(p.id)) {
+        map.set(p.id, { slug: p.product_slug, isCard: Boolean(p.show_on_card) });
+      }
+    }
+    return map;
+  }, [galleryScope, productMediaMap, gallery.photos]);
+
+  const attachmentCounts = useMemo(() => {
+    let linked = 0;
+    for (const p of gallery.photos) {
+      if (attachedInfoMap.has(p.id) || Boolean(p.product_slug)) linked += 1;
+    }
+    return {
+      all: gallery.photos.length,
+      linked,
+      unlinked: gallery.photos.length - linked,
+    };
+  }, [gallery.photos, attachedInfoMap]);
+
+  const displayedPhotos = useMemo(() => {
+    if (galleryScope !== "product" || attachmentFilter === "all") return gallery.photos;
+    return gallery.photos.filter((p) => {
+      const isLinked = attachedInfoMap.has(p.id) || Boolean(p.product_slug);
+      return attachmentFilter === "linked" ? isLinked : !isLinked;
+    });
+  }, [gallery.photos, galleryScope, attachmentFilter, attachedInfoMap]);
 
   useEffect(() => {
     if (!targetPhotoId || openedPhotoIdRef.current === targetPhotoId) return;
@@ -357,6 +453,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
             onLayoutModeChange={gallery.setLayoutMode}
             mediaType={gallery.mediaType}
             onMediaTypeChange={gallery.setMediaType}
+            attachmentFilter={attachmentFilter}
+            onAttachmentFilterChange={setAttachmentFilter}
+            attachmentCounts={attachmentCounts}
             total={gallery.total}
             canUpload={canUpload}
             isAdmin={isAdmin}
@@ -461,8 +560,9 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
               <div className={cn("transition-opacity duration-150", gallery.isFiltering && "opacity-75")}>
                 <GalleryAlbumGrid
                   scope={galleryScope}
-                  photos={gallery.photos}
+                  photos={displayedPhotos}
                   layoutMode={gallery.layoutMode}
+                  attachedInfoMap={attachedInfoMap}
                   onSelectPhoto={(idx) => setLightboxIndex(idx)}
                   onEditPhoto={(photo) => setEditingPhoto(photo)}
                   onDeletePhoto={(photo) => setDeletingPhoto(photo)}
@@ -488,7 +588,7 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
 
       {/* Fullscreen Lightbox */}
       <GalleryLightboxViewer
-        photos={gallery.photos}
+        photos={displayedPhotos}
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(-1)}
         onIndexChange={setLightboxIndex}

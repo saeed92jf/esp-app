@@ -12,7 +12,7 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Camera, Cube, DownloadSimple as Download, Eye, Folder as FolderKanban, PencilSimple as Pencil, Play, Trash as Trash2, VideoCamera } from "@phosphor-icons/react";
+import { Camera, Cube, DownloadSimple as Download, Eye, Folder as FolderKanban, Link as LinkIcon, LinkBreak, PencilSimple as Pencil, Play, Star, Trash as Trash2, VideoCamera } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,6 +39,7 @@ interface GalleryAlbumGridProps {
   scope?: GalleryScope;
   photos: GalleryPhoto[];
   layoutMode: GalleryLayoutMode;
+  attachedInfoMap?: Map<string, { slug: string; isCard: boolean }>;
   onSelectPhoto: (index: number) => void;
   onEditPhoto: (photo: GalleryPhoto) => void;
   onDeletePhoto: (photo: GalleryPhoto) => void;
@@ -48,6 +49,7 @@ export function GalleryAlbumGrid({
   scope = "project",
   photos,
   layoutMode,
+  attachedInfoMap,
   onSelectPhoto,
   onEditPhoto,
   onDeletePhoto,
@@ -239,6 +241,49 @@ export function GalleryAlbumGrid({
           </>
         )}
 
+        {/* Always-visible Product Attachment Tag (Product Gallery only; fades out on hover) */}
+        {scope === "product" && (() => {
+          const info = attachedInfoMap?.get(item.id) || (item.product_slug ? { slug: item.product_slug, isCard: Boolean(item.show_on_card) } : null);
+          const isLinked = Boolean(info);
+          const isCard = Boolean(info?.isCard);
+          return (
+            <div
+              title={
+                isLinked
+                  ? isRtl
+                    ? `متصل به محصول: ${info?.slug}`
+                    : `Linked to product: ${info?.slug}`
+                  : isRtl
+                    ? "به هیچ محصولی متصل نشده است"
+                    : "Not attached to any product"
+              }
+              className={cn(
+                "pointer-events-none absolute bottom-2 start-2 z-20 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold shadow-sm backdrop-blur-md transition-opacity duration-150 group-hover:opacity-0",
+                isCard
+                  ? "border-emerald-400/50 bg-emerald-600/90 text-white"
+                  : isLinked
+                    ? "border-sky-400/50 bg-sky-600/90 text-white"
+                    : "border-amber-400/50 bg-amber-500/90 text-slate-950"
+              )}
+            >
+              {isCard ? (
+                <Star className="size-2.5 shrink-0" weight="fill" />
+              ) : isLinked ? (
+                <LinkIcon className="size-2.5 shrink-0" weight="bold" />
+              ) : (
+                <LinkBreak className="size-2.5 shrink-0" weight="bold" />
+              )}
+              <span>
+                {isCard
+                  ? isRtl ? "روی کارت" : "Card"
+                  : isLinked
+                    ? isRtl ? "متصل" : "Linked"
+                    : isRtl ? "بدون محصول" : "Unlinked"}
+              </span>
+            </div>
+          );
+        })()}
+
         {/* Minimal Hover Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-2">
           <div className="flex items-center justify-between gap-1">
@@ -395,6 +440,40 @@ export function GalleryAlbumGrid({
                     <Badge variant="secondary" className="text-[10px] py-0 px-2">
                       {categoryLabel}
                     </Badge>
+                    {scope === "product" && (() => {
+                      const info = attachedInfoMap?.get(item.id) || (item.product_slug ? { slug: item.product_slug, isCard: Boolean(item.show_on_card) } : null);
+                      const isLinked = Boolean(info);
+                      const isCard = Boolean(info?.isCard);
+                      return (
+                        <Badge
+                          variant="outline"
+                          title={info?.slug || undefined}
+                          className={cn(
+                            "text-[10px] py-0 px-1.5 gap-1 font-medium",
+                            isCard
+                              ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                              : isLinked
+                                ? "border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                                : "border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                          )}
+                        >
+                          {isCard ? (
+                            <Star className="size-2.5" weight="fill" />
+                          ) : isLinked ? (
+                            <LinkIcon className="size-2.5" weight="bold" />
+                          ) : (
+                            <LinkBreak className="size-2.5" weight="bold" />
+                          )}
+                          <span>
+                            {isCard
+                              ? isRtl ? "روی کارت محصول" : "Card Image"
+                              : isLinked
+                                ? isRtl ? "متصل به محصول" : "Linked"
+                                : isRtl ? "بدون محصول" : "Unlinked"}
+                          </span>
+                        </Badge>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground font-mono" dir="ltr">
