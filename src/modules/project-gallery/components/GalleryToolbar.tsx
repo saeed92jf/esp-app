@@ -314,124 +314,39 @@ export function GalleryToolbar({
         </div>
       )}
 
-      {/* Row 3: Category Filter Pills (Hierarchical drill-down for nested categories) */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <Button
-            type="button"
-            variant={categoryId === "" ? "default" : "outline"}
-            size="xs"
-            onClick={() => onCategoryChange("")}
-            className="h-7 rounded-full px-3 text-xs"
-          >
-            {t("categories.all")}
-          </Button>
-          {rootCategories
-            .filter((cat) =>
-              scope === "product"
-                ? cat.id.startsWith("esp-dir-") && (cat.photo_count > 0 || activeSet.has(cat.id))
-                : true
-            )
-            .map((cat) => {
-            const active = categoryId === cat.id || activeSet.has(cat.id);
-            return (
-              <Button
-                key={cat.id}
-                type="button"
-                variant={active ? "default" : "outline"}
-                size="xs"
-                onClick={() => onCategoryChange(categoryId === cat.id ? "" : cat.id)}
-                className="h-7 rounded-full px-3 text-xs gap-1.5"
-              >
-                <span>{isRtl ? cat.name_fa : cat.name_en}</span>
-                {cat.photo_count > 0 && (
-                  <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
-                    {formatLocaleNumber(cat.photo_count, isRtl)}
-                  </span>
-                )}
-              </Button>
-            );
-          })}
-        </div>
+      {/* Row 3: Compact Category Filter Bar (Single-row horizontal cascading Combobox for nested scopes) */}
+      {(() => {
+        const hasNestedCategories =
+          scope === "product" ||
+          categories.some((c) => c.parent_id && categoryById.has(c.parent_id));
 
-        {activePathIds.map((ancestorId, depthIdx) => {
-          const children = (childrenByParent.get(ancestorId) || []).filter(
-            (child) => scope !== "product" || child.photo_count > 0 || activeSet.has(child.id)
-          );
-          if (children.length === 0) return null;
-          const ancestor = categoryById.get(ancestorId);
-          const ancestorLabel = ancestor ? (isRtl ? ancestor.name_fa : ancestor.name_en) : "";
-          const levelStyles = [
-            {
-              wrap: "border-sky-500/25 border-s-sky-500 bg-sky-500/[0.06] dark:bg-sky-500/[0.09]",
-              label: "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
-              activeBtn: "border-sky-600 bg-sky-600 text-white hover:bg-sky-700 hover:text-white",
-              inactiveBtn: "border-sky-500/25 bg-background/90 text-foreground hover:border-sky-500/60 hover:bg-sky-500/10",
-              indent: "ms-2 sm:ms-3",
-            },
-            {
-              wrap: "border-emerald-500/25 border-s-emerald-500 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09]",
-              label: "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-              activeBtn: "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 hover:text-white",
-              inactiveBtn: "border-emerald-500/25 bg-background/90 text-foreground hover:border-emerald-500/60 hover:bg-emerald-500/10",
-              indent: "ms-4 sm:ms-7",
-            },
-            {
-              wrap: "border-amber-500/25 border-s-amber-500 bg-amber-500/[0.06] dark:bg-amber-500/[0.09]",
-              label: "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300",
-              activeBtn: "border-amber-600 bg-amber-600 text-white hover:bg-amber-700 hover:text-white",
-              inactiveBtn: "border-amber-500/25 bg-background/90 text-foreground hover:border-amber-500/60 hover:bg-amber-500/10",
-              indent: "ms-6 sm:ms-11",
-            },
-          ];
-          const style = levelStyles[Math.min(depthIdx, levelStyles.length - 1)];
-
+        if (!hasNestedCategories) {
           return (
-            <div
-              key={`sub-${ancestorId}`}
-              className={cn(
-                "flex items-center gap-1.5 flex-wrap rounded-xl border border-s-[3px] px-3 py-2 animate-in fade-in duration-150",
-                style.wrap,
-                style.indent
-              )}
-            >
-              {ancestorLabel && (
-                <span
-                  className={cn(
-                    "inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-2 text-[10.5px] font-semibold",
-                    style.label
-                  )}
-                >
-                  <span>{ancestorLabel}</span>
-                  <SubArrow className="size-3 opacity-80" />
-                </span>
-              )}
-              {children.map((child) => {
-                const active = categoryId === child.id || activeSet.has(child.id);
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Button
+                type="button"
+                variant={categoryId === "" ? "default" : "outline"}
+                size="xs"
+                onClick={() => onCategoryChange("")}
+                className="h-7 rounded-full px-3 text-xs"
+              >
+                {t("categories.all")}
+              </Button>
+              {rootCategories.map((cat) => {
+                const active = categoryId === cat.id || activeSet.has(cat.id);
                 return (
                   <Button
-                    key={child.id}
+                    key={cat.id}
                     type="button"
-                    variant="outline"
+                    variant={active ? "default" : "outline"}
                     size="xs"
-                    onClick={() =>
-                      onCategoryChange(categoryId === child.id ? (child.parent_id || "") : child.id)
-                    }
-                    className={cn(
-                      "h-7 rounded-lg border px-2.5 text-xs font-medium gap-1.5 transition-colors",
-                      active ? style.activeBtn : style.inactiveBtn
-                    )}
+                    onClick={() => onCategoryChange(categoryId === cat.id ? "" : cat.id)}
+                    className="h-7 rounded-full px-3 text-xs gap-1.5"
                   >
-                    <span>{isRtl ? child.name_fa : child.name_en}</span>
-                    {child.photo_count > 0 && (
-                      <span
-                        className={cn(
-                          "rounded px-1 py-0 text-[10px] tabular-nums",
-                          active ? "bg-white/20 text-white" : "bg-muted text-muted-foreground",
-                          isRtl && "fa-num"
-                        )}
-                      >
-                        {formatLocaleNumber(child.photo_count, isRtl)}
+                    <span>{isRtl ? cat.name_fa : cat.name_en}</span>
+                    {cat.photo_count > 0 && (
+                      <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
+                        {formatLocaleNumber(cat.photo_count, isRtl)}
                       </span>
                     )}
                   </Button>
@@ -439,8 +354,155 @@ export function GalleryToolbar({
               })}
             </div>
           );
-        })}
-      </div>
+        }
+
+        const LEVEL_META = [
+          {
+            en: "Field",
+            fa: "حوزه",
+            allEn: "All Fields",
+            allFa: "همه حوزه‌ها",
+            dot: "bg-primary",
+            trigger: "border-primary/40 bg-primary/[0.06] text-foreground",
+          },
+          {
+            en: "Category",
+            fa: "دسته",
+            allEn: "All Categories",
+            allFa: "همه دسته‌ها",
+            dot: "bg-sky-500",
+            trigger: "border-sky-500/45 bg-sky-500/[0.07] text-foreground",
+          },
+          {
+            en: "Type",
+            fa: "نوع",
+            allEn: "All Types",
+            allFa: "همه انواع",
+            dot: "bg-emerald-500",
+            trigger: "border-emerald-500/45 bg-emerald-500/[0.07] text-foreground",
+          },
+          {
+            en: "Sub-Type",
+            fa: "زیرنوع",
+            allEn: "All Sub-Types",
+            allFa: "همه زیرنوع‌ها",
+            dot: "bg-amber-500",
+            trigger: "border-amber-500/45 bg-amber-500/[0.07] text-foreground",
+          },
+        ];
+
+        const filteredRoots = rootCategories.filter((cat) =>
+          scope === "product"
+            ? cat.id.startsWith("esp-dir-") && (cat.photo_count > 0 || activeSet.has(cat.id))
+            : true
+        );
+
+        const levels: Array<{
+          depth: number;
+          parentFallback: string;
+          selectedValue: string;
+          items: GalleryCategory[];
+        }> = [
+          {
+            depth: 0,
+            parentFallback: "",
+            selectedValue: activePathIds[0] || "",
+            items: filteredRoots,
+          },
+        ];
+
+        for (let i = 0; i < activePathIds.length; i++) {
+          const ancestorId = activePathIds[i];
+          const children = (childrenByParent.get(ancestorId) || []).filter(
+            (child) => scope !== "product" || child.photo_count > 0 || activeSet.has(child.id)
+          );
+          if (children.length === 0) break;
+          levels.push({
+            depth: i + 1,
+            parentFallback: ancestorId,
+            selectedValue: activePathIds[i + 1] || "",
+            items: children,
+          });
+        }
+
+        return (
+          <div className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-border/70 bg-card/80 px-2.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {levels.map((lvl) => {
+              const meta = LEVEL_META[Math.min(lvl.depth, LEVEL_META.length - 1)];
+              const hasSelection = Boolean(lvl.selectedValue);
+              const allValue = "__level_all__";
+
+              return (
+                <React.Fragment key={`lvl-${lvl.depth}-${lvl.parentFallback || "root"}`}>
+                  {lvl.depth > 0 && (
+                    <SubArrow className="size-3.5 shrink-0 text-muted-foreground/70" />
+                  )}
+                  <div className="shrink-0 animate-in fade-in duration-150">
+                    <Combobox
+                      value={lvl.selectedValue || allValue}
+                      onChange={(val) => {
+                        if (!val || val === allValue) {
+                          onCategoryChange(lvl.parentFallback);
+                        } else {
+                          onCategoryChange(val);
+                        }
+                      }}
+                      allowClear={false}
+                      fullWidth={false}
+                      size="sm"
+                      placeholder={isRtl ? meta.fa : meta.en}
+                      searchPlaceholder={
+                        isRtl ? `جستجو در ${meta.fa}...` : `Search ${meta.en}...`
+                      }
+                      triggerClassName={cn(
+                        "h-8 min-w-[132px] max-w-[230px] rounded-lg px-2.5 text-xs font-medium transition-colors",
+                        hasSelection
+                          ? meta.trigger
+                          : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+                      )}
+                      options={[
+                        {
+                          value: allValue,
+                          label: isRtl ? meta.allFa : meta.allEn,
+                          searchTerms: ["all", "همه"],
+                        },
+                        ...lvl.items.map((c) => ({
+                          value: c.id,
+                          label: isRtl ? c.name_fa : c.name_en,
+                          hint: c.photo_count > 0 ? formatLocaleNumber(c.photo_count, isRtl) : undefined,
+                          hintClassName: cn("font-mono text-[10px] tabular-nums", isRtl && "fa-num"),
+                          searchTerms: [c.name_en, c.name_fa, c.slug],
+                          icon: (
+                            <span
+                              className={cn(
+                                "size-2 shrink-0 rounded-full",
+                                hasSelection && lvl.selectedValue === c.id ? meta.dot : "bg-muted-foreground/35"
+                              )}
+                            />
+                          ),
+                        })),
+                      ]}
+                    />
+                  </div>
+                </React.Fragment>
+              );
+            })}
+
+            {categoryId && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => onCategoryChange("")}
+                title={isRtl ? "پاک کردن فیلتر دسته" : "Clear category filter"}
+                className="ms-auto size-7 shrink-0 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <X className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }
