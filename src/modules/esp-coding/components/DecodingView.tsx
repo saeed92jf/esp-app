@@ -115,19 +115,39 @@ export function DecodingView() {
     };
   }, [isRtl]);
 
+  // Live registered coding products (esp_coding_products.json — 540 canonical records)
+  const [registeredProducts, setRegisteredProducts] = useState<Array<{
+    productId?: string;
+    productCode?: string;
+    nameEn?: string;
+    nameFa?: string;
+    productionCategory?: string;
+    internalProduct?: string;
+    productType?: string;
+    shape?: string;
+    type?: string;
+    liftHoleSize?: string;
+    thk?: string;
+    attributes?: Record<string, string>;
+  }>>([]);
+
   // Map product codes (7-char, 9-char, or full) to live Product Gallery record & image
-  const [liveProducts, setLiveProducts] = useState<Array<{ slug?: string; categoryId?: string; code?: string; name?: { en?: string; fa?: string }; cardImage?: string | null; espCoding?: { baseCode?: string } }>>([]);
+  const [liveProducts, setLiveProducts] = useState<Array<{ slug?: string; categoryId?: string; code?: string; name?: { en?: string; fa?: string }; cardImage?: string | null; espCoding?: { code?: string; baseCode?: string; espCode?: string; productionCategory?: string; internalProduct?: string; productType?: string; productionCode?: string; internalProductCode?: string; productTypeCode?: string } }>>([]);
   const [liveMediaMap, setLiveMediaMap] = useState<Record<string, { cardImageUrl?: string | null; heroImageUrl?: string | null }>>({});
 
   useEffect(() => {
     let cancelled = false;
     const loadSources = () => {
       Promise.all([
+        fetch("/api/esp-coding/products?source=registered", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
         fetch("/api/products/catalog", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
-        fetch("/api/projects/gallery/product-media", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
+        fetch("/api/products/media", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)),
       ])
-        .then(([catData, mediaData]) => {
+        .then(([regData, catData, mediaData]) => {
           if (cancelled) return;
+          if (Array.isArray(regData?.registered)) {
+            setRegisteredProducts(regData.registered);
+          }
           if (Array.isArray(catData?.products)) {
             setLiveProducts(catData.products);
           }
@@ -138,12 +158,22 @@ export function DecodingView() {
         .catch(() => {});
     };
     loadSources();
-    const unsub = subscribeSyncEvent(["product-media", "catalog"], loadSources);
+    const unsub = subscribeSyncEvent(["product-media", "catalog", "coding"], loadSources);
     return () => {
       cancelled = true;
       unsub();
     };
   }, []);
+
+  const registeredByCode = useMemo(() => {
+    const map = new Map<string, (typeof registeredProducts)[number]>();
+    for (const r of registeredProducts) {
+      if (r.productCode) {
+        map.set(r.productCode.trim().toUpperCase(), r);
+      }
+    }
+    return map;
+  }, [registeredProducts]);
 
   const productByCode = useMemo(() => {
     const map = new Map<string, { slug: string; categoryId: string; code: string; nameEn: string; nameFa?: string; image: string }>();
@@ -187,7 +217,97 @@ export function DecodingView() {
 
   const decodeProductToken = (token: string): DecodedProductResult | null => {
     const raw = token.trim();
-    if (!raw || dataset.products.length === 0) return null;
+    const upper = raw.toUpperCase();
+    if (!raw) return null;
+
+    // 0. Priority #1: Live canonical registered coding registry (esp_coding_products.json)
+    //    Ensures codes like E010810 (Chimney Tray) or E010801 (Drip Angle Trough Distributor)
+    //    never fall back to stale legacy Excel workbook definitions.
+    const regHit = registeredByCode.get(upper);
+    if (regHit) {
+      const attrs = regHit.attributes || {};
+      const prodCode = attrs.Production_Code || upper.slice(1, 3) || "00";
+      const ipCode = attrs.Internal_Product_Code || upper.slice(3, 5) || "00";
+      const ptCode = attrs.Product_Type_Code || upper.slice(5, 7) || "00";
+      const shCode = attrs.Shape_Code || (upper.length >= 9 ? upper.slice(7, 9) : "00");
+      const tyCode = attrs.Type_Code || "00";
+      const lfCode = attrs.Lift_Size_Code || "00";
+      const thCode = attrs.Thk_Code || "00";
+      const row: ProductTreeRow = {
+        espCode: attrs.ESP_Code || "E",
+        productionCode: prodCode,
+        internalProductCode: ipCode,
+        productTypeCode: ptCode,
+        shapeCode: shCode,
+        typeCode: tyCode,
+        liftSizeCode: lfCode,
+        thkCode: thCode,
+        productionCategory: regHit.productionCategory || "",
+        internalProduct: regHit.internalProduct || "",
+        productType: regHit.productType || regHit.nameEn || "",
+        shape: regHit.shape || "",
+        type: regHit.type || "",
+        liftHoleSize: regHit.liftHoleSize || "",
+        thk: regHit.thk || "",
+        fullProductCode: regHit.productCode || upper,
+      } as ProductTreeRow;
+      return {
+        rawToken: raw,
+        formatLabel:
+          upper.length === 9
+            ? "Canonical 9-Char Coding Registry (E-PP-II-TT-SS)"
+            : "Canonical 7-Char Coding Registry (E-PP-II-TT)",
+        row,
+        consolidatedFullCode: `${row.espCode}-${prodCode.padStart(2, "0")}-${ipCode.padStart(2, "0")}-${ptCode.padStart(2, "0")}${shCode && shCode !== "00" ? `-${shCode.padStart(2, "0")}` : ""}`,
+        compactBase62: regHit.productCode || upper,
+        mtoDim: null,
+        decodedSlotNums: [nInt(prodCode), nInt(ipCode), nInt(ptCode), nInt(shCode), nInt(tyCode), nInt(lfCode), nInt(thCode)],
+      };
+    }
+
+    // 0.5. Priority #2: Live published product catalog (catalog/products.json)
+    const liveMatch = liveProducts.find(
+      (p) =>
+        (p.code || "").toUpperCase() === upper ||
+        (p.espCoding?.code || "").toUpperCase() === upper ||
+        (p.espCoding?.baseCode || "").toUpperCase() === upper
+    );
+    if (liveMatch?.espCoding) {
+      const ec = liveMatch.espCoding;
+      const prodCode = ec.productionCode || upper.slice(1, 3) || "00";
+      const ipCode = ec.internalProductCode || upper.slice(3, 5) || "00";
+      const ptCode = ec.productTypeCode || upper.slice(5, 7) || "00";
+      const shCode = upper.length >= 9 ? upper.slice(7, 9) : "00";
+      const row: ProductTreeRow = {
+        espCode: ec.espCode || "E",
+        productionCode: prodCode,
+        internalProductCode: ipCode,
+        productTypeCode: ptCode,
+        shapeCode: shCode,
+        typeCode: "00",
+        liftSizeCode: "00",
+        thkCode: "00",
+        productionCategory: ec.productionCategory || liveMatch.categoryId || "",
+        internalProduct: ec.internalProduct || "",
+        productType: ec.productType || liveMatch.name?.en || "",
+        shape: "",
+        type: "",
+        liftHoleSize: "",
+        thk: "",
+        fullProductCode: ec.code || ec.baseCode || upper,
+      } as ProductTreeRow;
+      return {
+        rawToken: raw,
+        formatLabel: "Live Product Catalog Code",
+        row,
+        consolidatedFullCode: `${row.espCode}-${prodCode.padStart(2, "0")}-${ipCode.padStart(2, "0")}-${ptCode.padStart(2, "0")}${shCode && shCode !== "00" ? `-${shCode.padStart(2, "0")}` : ""}`,
+        compactBase62: ec.code || ec.baseCode || upper,
+        mtoDim: null,
+        decodedSlotNums: [nInt(prodCode), nInt(ipCode), nInt(ptCode), nInt(shCode), 0, 0, 0],
+      };
+    }
+
+    if (dataset.products.length === 0) return null;
 
     // 1. Uniform 8-char Base-62 Product Code: E + 7 Base-62 chars (preserve case!)
     if (/^[Ee][0-9A-Za-z]{7}$/.test(raw)) {
@@ -577,7 +697,7 @@ export function DecodingView() {
       materials,
       hasAny: products.length > 0 || forms.length > 0 || materials.length > 0,
     };
-  }, [codeInput, domainTab, dataset, mtoByFullCode]);
+  }, [codeInput, domainTab, dataset, mtoByFullCode, registeredByCode, liveProducts]);
 
   const sampleCodes = [
     { label: "Sieve Tray (E)", code: "E1111110" },
