@@ -120,6 +120,28 @@ export async function PUT(
     slug,
   );
 
+  // Invariant: whenever a card image is set, it MUST be in the carousel and placed first (#1).
+  if (sanitizedCardUrl || body.cardImageId) {
+    const matchIdx = sanitizedCarousel.findIndex((it) => {
+      if (body.cardImageId && it.id === body.cardImageId) return true;
+      const itPid = resolveGalleryPhotoId(it.id, it.url, it.source, slug);
+      if (cardPhotoId && itPid && itPid === cardPhotoId) return true;
+      if (sanitizedCardUrl && it.url === sanitizedCardUrl) return true;
+      return false;
+    });
+    if (matchIdx > 0) {
+      const [cardItem] = sanitizedCarousel.splice(matchIdx, 1);
+      sanitizedCarousel.unshift(cardItem);
+    } else if (matchIdx === -1 && sanitizedCardUrl) {
+      sanitizedCarousel.unshift({
+        id: cardPhotoId || body.cardImageId || `${slug}-card`,
+        url: sanitizedCardUrl,
+        alt: slug,
+        source: cardPhotoId ? 'gallery' : 'product',
+      });
+    }
+  }
+
   // Sync card, carousel, ordering, AND detach removed photos in the central Product Gallery API
   const backendBase = resolveBackendBase();
   const bearerHeader = resolveAuthHeader(req);

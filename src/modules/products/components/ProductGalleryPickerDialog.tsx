@@ -149,12 +149,24 @@ export function ProductGalleryPickerDialog({
     }));
 
     const initCardUrl = stripTokenFromUrl(initialOverride?.cardImageUrl ?? seedItems[0]?.url) || null;
-    const initHeroUrl = stripTokenFromUrl(initialOverride?.heroImageUrl ?? seedItems[0]?.url) || null;
-    setCardImageId(initialOverride?.cardImageId ?? seedItems[0]?.id ?? null);
+    const initCardId = initialOverride?.cardImageId ?? seedItems[0]?.id ?? null;
+    const initCardKey = normalizeGalleryKey(initCardId, initCardUrl);
+    const orderedSeed = [...seedItems];
+    if (initCardKey) {
+      const idx = orderedSeed.findIndex(
+        (it) => it.id === initCardId || normalizeGalleryKey(it.id, it.url) === initCardKey,
+      );
+      if (idx > 0) {
+        const [cardItem] = orderedSeed.splice(idx, 1);
+        orderedSeed.unshift(cardItem);
+      }
+    }
+    const initHeroUrl = stripTokenFromUrl(initialOverride?.heroImageUrl ?? orderedSeed[0]?.url) || null;
+    setCardImageId(initCardId);
     setCardImageUrl(initCardUrl);
-    setHeroImageId(initialOverride?.heroImageId ?? seedItems[0]?.id ?? null);
+    setHeroImageId(initialOverride?.heroImageId ?? orderedSeed[0]?.id ?? null);
     setHeroImageUrl(initHeroUrl);
-    setCarousel(seedItems);
+    setCarousel(orderedSeed);
   }, [open, initialOverride, defaultImages, initialCarouselItems]);
 
   useEffect(() => {
@@ -322,15 +334,26 @@ export function ProductGalleryPickerDialog({
   const handleSave = async () => {
     setSaving(true);
     try {
+      const orderedForSave = carousel.map((it) => ({
+        ...it,
+        url: stripTokenFromUrl(it.url),
+      }));
+      const saveCardKey = normalizeGalleryKey(cardImageId, cardImageUrl);
+      if (saveCardKey) {
+        const cIdx = orderedForSave.findIndex(
+          (it) => it.id === cardImageId || normalizeGalleryKey(it.id, it.url) === saveCardKey,
+        );
+        if (cIdx > 0) {
+          const [cardItem] = orderedForSave.splice(cIdx, 1);
+          orderedForSave.unshift(cardItem);
+        }
+      }
       const payload: ESPProductMediaOverride = {
         cardImageId,
         cardImageUrl: stripTokenFromUrl(cardImageUrl) || null,
         heroImageId,
         heroImageUrl: stripTokenFromUrl(heroImageUrl) || null,
-        carouselImages: carousel.map((it) => ({
-          ...it,
-          url: stripTokenFromUrl(it.url),
-        })),
+        carouselImages: orderedForSave,
         explicitCarousel: true,
       };
       const token = getAuthToken();
@@ -437,13 +460,22 @@ export function ProductGalleryPickerDialog({
                               onClick={() => {
                                 setCardImageId(item.id);
                                 setCardImageUrl(item.url);
+                                // Card image is always included and placed first (#1) in the carousel.
+                                setCarousel((prev) => {
+                                  const idx = prev.findIndex((c) => c.id === item.id);
+                                  if (idx <= 0) return prev;
+                                  const copy = [...prev];
+                                  const [picked] = copy.splice(idx, 1);
+                                  copy.unshift(picked);
+                                  return copy;
+                                });
                               }}
                               className={cn(
                                 'h-5 gap-1 px-1.5 text-[10px]',
                               )}
                             >
                               <Star className="h-2.5 w-2.5" weight={isCard ? 'fill' : 'regular'} />
-                              {isFa ? 'کارت' : 'Card'}
+                              {isFa ? (isCard ? 'کارت (#۱)' : 'کارت') : (isCard ? 'Card (#1)' : 'Card')}
                             </Button>
                             <Button
                               type="button"

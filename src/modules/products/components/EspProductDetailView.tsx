@@ -221,14 +221,32 @@ export function EspProductDetailView({
     };
     if (override?.explicitCarousel) {
       (override.carouselImages ?? []).forEach(push);
-      return out;
+    } else {
+      if (override?.carouselImages && override.carouselImages.length > 0) {
+        override.carouselImages.forEach(push);
+      }
+      defaultImages.forEach((im) => push({ ...im, source: 'product' as const }));
     }
-    if (override?.carouselImages && override.carouselImages.length > 0) {
-      override.carouselImages.forEach(push);
+
+    // Invariant: card cover image MUST always appear in the carousel and sit at index 0.
+    const preferredCardUrl = override?.cardImageUrl || product.cardImage;
+    const preferredCardKey = normalizeMediaKey(preferredCardUrl);
+    if (preferredCardKey) {
+      const cardIdx = out.findIndex((it) => normalizeMediaKey(it.url) === preferredCardKey);
+      if (cardIdx > 0) {
+        const [cardItem] = out.splice(cardIdx, 1);
+        out.unshift(cardItem);
+      } else if (cardIdx === -1 && preferredCardUrl) {
+        out.unshift({
+          id: override?.cardImageId || `${product.slug}-card`,
+          url: preferredCardUrl,
+          alt: product.name.en,
+          source: preferredCardUrl.includes('/api/projects/gallery/') ? 'gallery' : 'product',
+        });
+      }
     }
-    defaultImages.forEach((im) => push({ ...im, source: 'product' as const }));
     return out;
-  }, [override, defaultImages]);
+  }, [override, defaultImages, product.cardImage, product.slug, product.name.en]);
 
   useEffect(() => {
     if (carouselItems.length === 0) {
@@ -259,15 +277,22 @@ export function EspProductDetailView({
         const nextQuery = params.toString();
         return `${base}${nextQuery ? `?${nextQuery}` : ''}`;
       };
+      const selectedKey = normalizeMediaKey(activeCarouselItem.url);
+      const baseList = override?.explicitCarousel
+        ? (override.carouselImages ?? carouselItems)
+        : carouselItems;
+      const reordered = [
+        activeCarouselItem,
+        ...baseList.filter(
+          (it) => it.id !== activeCarouselItem.id && normalizeMediaKey(it.url) !== selectedKey,
+        ),
+      ];
       const nextPayload: ESPProductMediaOverride = {
         cardImageId: activeCarouselItem.id,
         cardImageUrl: cleanUrl(activeCarouselItem.url),
-        heroImageId: override?.heroImageId ?? activeCarouselItem.id,
-        heroImageUrl: cleanUrl(override?.heroImageUrl ?? activeCarouselItem.url),
-        carouselImages: (override?.explicitCarousel
-          ? (override.carouselImages ?? carouselItems)
-          : carouselItems
-        ).map((it) => ({
+        heroImageId: activeCarouselItem.id,
+        heroImageUrl: cleanUrl(activeCarouselItem.url),
+        carouselImages: reordered.map((it) => ({
           ...it,
           url: cleanUrl(it.url) || it.url,
         })),
@@ -288,6 +313,7 @@ export function EspProductDetailView({
         syncStatus?: 'synced' | 'partial' | 'skipped_no_auth';
       };
       setOverride(json.override);
+      setActiveIdx(0);
       emitSyncEvent('product-media', { entityId: product.slug, action: 'update' });
       emitSyncEvent('gallery', { entityId: product.slug, action: 'update' });
       if (json.syncStatus === 'partial' || json.syncStatus === 'skipped_no_auth') {

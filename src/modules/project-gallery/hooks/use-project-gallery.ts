@@ -199,7 +199,20 @@ export function useProjectGallery({
         setPhotos((prev) => prev.filter((p) => p.id !== photoId));
         setTotal((prev) => Math.max(0, prev - 1));
       } else {
-        setPhotos((prev) => prev.map((p) => (p.id === photoId ? updated : p)));
+        setPhotos((prev) =>
+          prev.map((p) => {
+            if (p.id === photoId) return updated;
+            if (
+              updated.show_on_card &&
+              updated.product_slug &&
+              p.product_slug === updated.product_slug &&
+              p.show_on_card
+            ) {
+              return { ...p, show_on_card: false };
+            }
+            return p;
+          })
+        );
       }
       refreshTaxonomies();
       emitSyncEvent("gallery", { entityId: photoId, action: "update" });

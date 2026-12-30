@@ -6,8 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowCounterClockwise,
   ArrowsClockwise,
+  CaretDown,
+  CaretUp,
   Check,
-  SpinnerGap as Loader2,
   PencilSimple as Pencil,
 } from "@phosphor-icons/react";
 import {
@@ -68,6 +69,7 @@ export function GalleryEditPhotoDialog({
   const [productSlug, setProductSlug] = useState("");
   const [showOnCard, setShowOnCard] = useState(false);
   const [showInCarousel, setShowInCarousel] = useState(false);
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
   const [replacementPreviewUrl, setReplacementPreviewUrl] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -125,8 +127,10 @@ export function GalleryEditPhotoDialog({
       setSortOrder(String(photo.sort_order ?? 0));
       setBgTone(photo.bg_tone || "auto");
       setProductSlug(photo.product_slug || "");
-      setShowOnCard(Boolean(photo.show_on_card));
-      setShowInCarousel(Boolean(photo.show_in_carousel));
+      const isCard = Boolean(photo.show_on_card);
+      setShowOnCard(isCard);
+      setShowInCarousel(isCard || Boolean(photo.show_in_carousel));
+      setShowMoreOptions(false);
       setReplacementFile(null);
     }
   }, [photo, categories]);
@@ -202,7 +206,7 @@ export function GalleryEditPhotoDialog({
           ? {
               product_slug: productSlug || null,
               show_on_card: Boolean(productSlug) && showOnCard,
-              show_in_carousel: Boolean(productSlug) && showInCarousel,
+              show_in_carousel: Boolean(productSlug) && (showInCarousel || showOnCard),
             }
           : {}),
       });
@@ -336,61 +340,8 @@ export function GalleryEditPhotoDialog({
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium">{t("fields.captureDate")}</Label>
-              <Input
-                type="date"
-                value={captureDate}
-                onChange={(e) => setCaptureDate(e.target.value)}
-                className="h-9 text-xs"
-                dir="ltr"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label className="text-xs font-medium">{t("fields.tags")}</Label>
-                <Input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} className="h-9 text-xs" />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-medium">{t("fields.sortOrder")}</Label>
-                <Input
-                  type="number"
-                  value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value)}
-                  className="h-9 text-xs"
-                  dir="ltr"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium">{t("fields.cardBackground")}</Label>
-              <div className="flex items-center gap-2 flex-wrap">
-                {BG_TONE_OPTIONS.map((opt) => {
-                  const active = bgTone === opt.id;
-                  return (
-                    <Button
-                      key={opt.id}
-                      type="button"
-                      variant={active ? "default" : "outline"}
-                      size="xs"
-                      onClick={() => setBgTone(opt.id)}
-                      className={cn(
-                        "h-8 px-2.5 rounded-xl text-[11px] gap-1.5",
-                        active && "ring-2 ring-primary/30"
-                      )}
-                    >
-                      <span className={cn("size-3.5 rounded-full border border-border/80 shrink-0", opt.swatchClass)} />
-                      <span>{t(`bgTones.${opt.labelKey}`)}</span>
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-
             {isProductScope && (
-              <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+              <div className="space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-foreground">
                     {isRtl ? "محصول مرتبط" : "Linked Product"}
@@ -410,64 +361,144 @@ export function GalleryEditPhotoDialog({
                     searchPlaceholder={
                       isRtl ? "جستجو در نام یا کد محصول..." : "Search product name or code..."
                     }
-                    triggerClassName="h-9 text-xs"
+                    triggerClassName="h-9 text-xs bg-background"
                     options={productOptions}
                   />
                 </div>
 
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2">
                     <Label
                       htmlFor="gallery-show-on-card"
                       className="cursor-pointer text-xs font-medium text-foreground"
                     >
-                      {isRtl
-                        ? "استفاده به عنوان تصویر کارت محصول"
-                        : "Use as Product Card Image"}
+                      {isRtl ? "تصویر کارت (اولین)" : "Card Image (#1)"}
                     </Label>
                     <Switch
                       id="gallery-show-on-card"
                       checked={showOnCard}
                       disabled={!productSlug}
-                      onCheckedChange={setShowOnCard}
+                      onCheckedChange={(checked) => {
+                        setShowOnCard(checked);
+                        if (checked) {
+                          setShowInCarousel(true);
+                        }
+                      }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2">
                     <Label
                       htmlFor="gallery-show-in-carousel"
                       className="cursor-pointer text-xs font-medium text-foreground"
                     >
-                      {isRtl
-                        ? "نمایش در کاروسل صفحه‌ی محصول"
-                        : "Show in Product Carousel"}
+                      {isRtl ? "نمایش در کاروسل" : "Show in Carousel"}
                     </Label>
                     <Switch
                       id="gallery-show-in-carousel"
                       checked={showInCarousel}
                       disabled={!productSlug}
-                      onCheckedChange={setShowInCarousel}
+                      onCheckedChange={(checked) => {
+                        setShowInCarousel(checked);
+                        if (!checked && showOnCard) {
+                          setShowOnCard(false);
+                        }
+                      }}
                     />
                   </div>
                 </div>
 
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
                   {isRtl
-                    ? "اگر هر دو گزینه غیرفعال باشند، این تصویر فقط در گالری قابل مشاهده خواهد بود."
-                    : "If both options are off, this image is only visible in the Gallery."}
+                    ? "تصویر کارت همیشه در کاروسل و به عنوان اولین تصویر نمایش داده می‌شود."
+                    : "Card image is always included and displayed first in the carousel."}
                 </p>
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium">{t("fields.description")}</Label>
-              <Textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-                className="text-xs resize-none"
-              />
+            <div className="pt-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowMoreOptions((prev) => !prev)}
+                className="h-8 w-full justify-between rounded-lg border border-border/60 bg-muted/20 px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                <span>{isRtl ? "تنظیمات بیشتر (تاریخ، برچسب، پس‌زمینه، توضیحات)" : "More Options (Date, Tags, Background, Notes)"}</span>
+                {showMoreOptions ? (
+                  <CaretUp className="size-3.5 shrink-0" />
+                ) : (
+                  <CaretDown className="size-3.5 shrink-0" />
+                )}
+              </Button>
             </div>
+
+            {showMoreOptions && (
+              <div className="space-y-3 rounded-xl border border-border/60 bg-muted/15 p-3 animate-in fade-in duration-150">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium">{t("fields.captureDate")}</Label>
+                    <Input
+                      type="date"
+                      value={captureDate}
+                      onChange={(e) => setCaptureDate(e.target.value)}
+                      className="h-9 text-xs bg-background"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium">{t("fields.sortOrder")}</Label>
+                    <Input
+                      type="number"
+                      value={sortOrder}
+                      onChange={(e) => setSortOrder(e.target.value)}
+                      className="h-9 text-xs bg-background"
+                      dir="ltr"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">{t("fields.tags")}</Label>
+                  <Input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} className="h-9 text-xs bg-background" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">{t("fields.cardBackground")}</Label>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {BG_TONE_OPTIONS.map((opt) => {
+                      const active = bgTone === opt.id;
+                      return (
+                        <Button
+                          key={opt.id}
+                          type="button"
+                          variant={active ? "default" : "outline"}
+                          size="xs"
+                          onClick={() => setBgTone(opt.id)}
+                          className={cn(
+                            "h-7 px-2 rounded-lg text-[11px] gap-1.5",
+                            active && "ring-2 ring-primary/30"
+                          )}
+                        >
+                          <span className={cn("size-3 rounded-full border border-border/80 shrink-0", opt.swatchClass)} />
+                          <span>{t(`bgTones.${opt.labelKey}`)}</span>
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium">{t("fields.description")}</Label>
+                  <Textarea
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={2}
+                    className="text-xs resize-none bg-background"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <DialogFooter className="mx-0 mb-0 px-5 py-3.5 border-t border-border/70 bg-muted/10 flex items-center justify-end gap-2">
