@@ -69,6 +69,7 @@ async function proxyGalleryRequest(
       status: upstream.status,
       headers: {
         "Content-Type": upstreamContentType,
+        "Cache-Control": "no-store, max-age=0",
       },
     });
   } catch (err: unknown) {

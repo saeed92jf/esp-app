@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { ProductGalleryPickerDialog } from './ProductGalleryPickerDialog';
 import { cn } from '@/lib/utils';
+import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent, subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
 import {
@@ -148,18 +149,26 @@ export function EspProductDetailView({
   const [override, setOverride] = useState<ESPProductMediaOverride | null>(initialMediaOverride);
 
   useEffect(() => {
-    return subscribeSyncEvent(['product-media', 'catalog'], () => {
-      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data && typeof data === 'object') {
-            const next = (data as Record<string, ESPProductMediaOverride>)[product.slug] ?? null;
-            setOverride(next);
-            setActiveIdx(0);
-          }
+    setOverride(initialMediaOverride);
+  }, [initialMediaOverride]);
+
+  useEffect(() => {
+    return subscribeSyncEvent(
+      ['product-media', 'catalog'],
+      () => {
+        fetch(`/api/products/${encodeURIComponent(product.slug)}/media`, {
+          cache: 'no-store',
         })
-        .catch(() => {});
-    });
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data === 'object' && 'override' in data) {
+              setOverride((data as { override: ESPProductMediaOverride | null }).override ?? null);
+            }
+          })
+          .catch(() => {});
+      },
+      { ignoreSelf: true },
+    );
   }, [product.slug]);
 
   const defaultImages = useMemo(() => {
@@ -210,12 +219,24 @@ export function EspProductDetailView({
       seen.add(key);
       out.push(item);
     };
+    if (override?.explicitCarousel) {
+      (override.carouselImages ?? []).forEach(push);
+      return out;
+    }
     if (override?.carouselImages && override.carouselImages.length > 0) {
       override.carouselImages.forEach(push);
     }
     defaultImages.forEach((im) => push({ ...im, source: 'product' as const }));
     return out;
   }, [override, defaultImages]);
+
+  useEffect(() => {
+    if (carouselItems.length === 0) {
+      setActiveIdx(0);
+    } else if (activeIdx >= carouselItems.length) {
+      setActiveIdx(carouselItems.length - 1);
+    }
+  }, [carouselItems.length, activeIdx]);
 
   const activeCarouselItem = carouselItems[activeIdx] || carouselItems[0] || null;
   const activeCardKey = normalizeMediaKey(override?.cardImageUrl || product.cardImage || carouselItems[0]?.url);
@@ -228,30 +249,60 @@ export function EspProductDetailView({
     if (!activeCarouselItem || settingCardImage) return;
     setSettingCardImage(true);
     try {
+      const cleanUrl = (raw?: string | null) => {
+        if (!raw) return null;
+        const qIdx = raw.indexOf('?');
+        if (qIdx === -1) return raw;
+        const base = raw.slice(0, qIdx);
+        const params = new URLSearchParams(raw.slice(qIdx + 1));
+        params.delete('token');
+        const nextQuery = params.toString();
+        return `${base}${nextQuery ? `?${nextQuery}` : ''}`;
+      };
       const nextPayload: ESPProductMediaOverride = {
         cardImageId: activeCarouselItem.id,
-        cardImageUrl: activeCarouselItem.url,
+        cardImageUrl: cleanUrl(activeCarouselItem.url),
         heroImageId: override?.heroImageId ?? activeCarouselItem.id,
-        heroImageUrl: override?.heroImageUrl ?? activeCarouselItem.url,
-        carouselImages: override?.carouselImages?.length
-          ? override.carouselImages
-          : carouselItems,
+        heroImageUrl: cleanUrl(override?.heroImageUrl ?? activeCarouselItem.url),
+        carouselImages: (override?.explicitCarousel
+          ? (override.carouselImages ?? carouselItems)
+          : carouselItems
+        ).map((it) => ({
+          ...it,
+          url: cleanUrl(it.url) || it.url,
+        })),
+        explicitCarousel: Boolean(override?.explicitCarousel),
       };
+      const token = getAuthToken();
       const res = await fetch(`/api/products/${encodeURIComponent(product.slug)}/media`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(nextPayload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as { override: ESPProductMediaOverride };
+      const json = (await res.json()) as {
+        override: ESPProductMediaOverride;
+        syncStatus?: 'synced' | 'partial' | 'skipped_no_auth';
+      };
       setOverride(json.override);
       emitSyncEvent('product-media', { entityId: product.slug, action: 'update' });
       emitSyncEvent('gallery', { entityId: product.slug, action: 'update' });
-      toast.success(
-        isFa
-          ? 'این تصویر به‌عنوان عکس روی کارت تنظیم شد'
-          : 'Set as card cover image',
-      );
+      if (json.syncStatus === 'partial' || json.syncStatus === 'skipped_no_auth') {
+        toast.warning(
+          isFa
+            ? 'عکس روی کارت ذخیره شد اما همگام‌سازی کامل با گالری مرکزی انجام نشد'
+            : 'Card image saved, but central gallery sync was incomplete',
+        );
+      } else {
+        toast.success(
+          isFa
+            ? 'این تصویر به‌عنوان عکس روی کارت تنظیم شد'
+            : 'Set as card cover image',
+        );
+      }
     } catch {
       toast.error(
         isFa ? 'خطا در ثبت عکس روی کارت' : 'Failed to update card cover image',
@@ -1151,11 +1202,13 @@ export function EspProductDetailView({
           }
           initialOverride={override}
           defaultImages={defaultImages}
+          initialCarouselItems={carouselItems}
           onSaved={(next) => {
             setOverride(next);
-            setActiveIdx(0);
-            emitSyncEvent('product-media', { entityId: product.slug, action: 'update' });
-            emitSyncEvent('gallery', { entityId: product.slug, action: 'update' });
+            setActiveIdx((prev) => {
+              const len = next.carouselImages?.length ?? 0;
+              return len === 0 ? 0 : Math.min(prev, len - 1);
+            });
           }}
         />
       )}

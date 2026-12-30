@@ -29,14 +29,77 @@ function readLegacyMediaMap(): Record<string, ESPProductMediaOverride> {
 }
 
 /**
- * Loads the authoritative Gallery -> Product media map from `esp-core-api`
- * (`/api/v1/projects/gallery/product-media`), where photos are managed solely
- * inside the Gallery using `show_on_card` and `show_in_carousel`.
+ * Removes short-lived `?token=...` query parameters so persisted URLs never
+ * break after JWT expiry or leak tokens into JSON storage.
+ */
+export function stripMediaToken(rawUrl?: string | null): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const qIdx = trimmed.indexOf('?');
+  if (qIdx === -1) return trimmed;
+  const hashIdx = trimmed.indexOf('#');
+  const base = trimmed.slice(0, qIdx);
+  const query = hashIdx === -1 ? trimmed.slice(qIdx + 1) : trimmed.slice(qIdx + 1, hashIdx);
+  const hash = hashIdx === -1 ? '' : trimmed.slice(hashIdx);
+  const params = new URLSearchParams(query);
+  params.delete('token');
+  const nextQuery = params.toString();
+  return `${base}${nextQuery ? `?${nextQuery}` : ''}${hash}`;
+}
+
+export function extractGalleryPhotoIdFromUrl(rawUrl?: string | null): string | null {
+  if (!rawUrl) return null;
+  const stripped = rawUrl.trim().split('?')[0].split('#')[0];
+  let decoded = stripped;
+  try {
+    decoded = decodeURIComponent(stripped);
+  } catch {
+    decoded = stripped;
+  }
+  const match = decoded.match(/\/api\/projects\/gallery\/(?:media|product-image)\/([^/]+)/i);
+  return match?.[1] || null;
+}
+
+export function sanitizeMediaOverride(
+  entry: ESPProductMediaOverride | null | undefined,
+): ESPProductMediaOverride | null {
+  if (!entry || typeof entry !== 'object') return null;
+  return {
+    ...entry,
+    cardImageUrl: stripMediaToken(entry.cardImageUrl),
+    heroImageUrl: stripMediaToken(entry.heroImageUrl),
+    carouselImages: Array.isArray(entry.carouselImages)
+      ? entry.carouselImages.map((it) => ({
+          ...it,
+          url: stripMediaToken(it.url) || it.url,
+        }))
+      : [],
+  };
+}
+
+function parseTimestampMs(raw?: string | null): number {
+  if (!raw) return 0;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+/**
+ * Loads the authoritative merged Product media map from both `esp-core-api`
+ * (`/api/v1/projects/gallery/product-media`) and `esp_product_media_map.json`.
+ * Compares per-slug `updatedAt` timestamps so edits from the Product Single Page
+ * never revert to older DB rows while newer Gallery edits still take precedence.
  */
 export async function loadProductGalleryMediaMap(): Promise<
   Record<string, ESPProductMediaOverride>
 > {
-  const legacy = readLegacyMediaMap();
+  const legacyRaw = readLegacyMediaMap();
+  const legacy: Record<string, ESPProductMediaOverride> = {};
+  for (const [slug, entry] of Object.entries(legacyRaw)) {
+    const clean = sanitizeMediaOverride(entry);
+    if (clean) legacy[slug] = clean;
+  }
+
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2000);
@@ -52,10 +115,25 @@ export async function loadProductGalleryMediaMap(): Promise<
       ESPProductMediaOverride
     >;
     if (!fromGallery || typeof fromGallery !== 'object') return legacy;
-    return {
-      ...legacy,
-      ...fromGallery,
-    };
+
+    const merged: Record<string, ESPProductMediaOverride> = { ...legacy };
+    for (const [slug, galleryEntryRaw] of Object.entries(fromGallery)) {
+      const galleryEntry = sanitizeMediaOverride(galleryEntryRaw);
+      if (!galleryEntry) continue;
+      const legacyEntry = merged[slug];
+      if (!legacyEntry) {
+        merged[slug] = galleryEntry;
+        continue;
+      }
+      const legacyTs = parseTimestampMs(legacyEntry.updatedAt);
+      const galleryTs = parseTimestampMs(galleryEntry.updatedAt);
+      if (legacyTs > 0 && (galleryTs === 0 || legacyTs >= galleryTs)) {
+        merged[slug] = legacyEntry;
+      } else {
+        merged[slug] = galleryEntry;
+      }
+    }
+    return merged;
   } catch {
     return legacy;
   }

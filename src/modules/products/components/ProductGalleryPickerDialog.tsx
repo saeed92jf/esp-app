@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent } from '@/lib/realtime-sync';
 import { projectGalleryService, withMediaAuth } from '@/modules/project-gallery/services/gallery.service';
 import type {
@@ -35,6 +36,39 @@ import type {
   GalleryPhoto,
 } from '@/modules/project-gallery/types/gallery.types';
 import type { ESPProductMediaOverride } from '../types';
+
+function stripTokenFromUrl(rawUrl?: string | null): string {
+  if (!rawUrl) return '';
+  const trimmed = rawUrl.trim();
+  const qIdx = trimmed.indexOf('?');
+  if (qIdx === -1) return trimmed;
+  const hashIdx = trimmed.indexOf('#');
+  const base = trimmed.slice(0, qIdx);
+  const query = hashIdx === -1 ? trimmed.slice(qIdx + 1) : trimmed.slice(qIdx + 1, hashIdx);
+  const hash = hashIdx === -1 ? '' : trimmed.slice(hashIdx);
+  const params = new URLSearchParams(query);
+  params.delete('token');
+  const nextQuery = params.toString();
+  return `${base}${nextQuery ? `?${nextQuery}` : ''}${hash}`;
+}
+
+function resolveDisplayUrl(rawUrl: string): string {
+  const clean = stripTokenFromUrl(rawUrl);
+  if (clean.includes('/api/projects/gallery/media/')) {
+    return withMediaAuth(clean);
+  }
+  return clean;
+}
+
+function normalizeGalleryKey(id?: string | null, url?: string | null): string {
+  if (url) {
+    const stripped = url.trim().split('?')[0].split('#')[0].toLowerCase();
+    const m = stripped.match(/\/api\/projects\/gallery\/(?:media|product-image)\/([^/]+)/);
+    if (m?.[1]) return `gallery:${m[1]}`;
+    return stripped;
+  }
+  return id ? `id:${id}` : '';
+}
 
 interface ProductGalleryPickerDialogProps {
   open: boolean;
@@ -44,6 +78,7 @@ interface ProductGalleryPickerDialogProps {
   defaultCategorySlug?: string;
   initialOverride: ESPProductMediaOverride | null;
   defaultImages: Array<{ id: string; url: string; alt: string }>;
+  initialCarouselItems?: Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product' }>;
   onSaved: (next: ESPProductMediaOverride) => void;
 }
 
@@ -61,6 +96,7 @@ export function ProductGalleryPickerDialog({
   defaultCategorySlug,
   initialOverride,
   defaultImages,
+  initialCarouselItems,
   onSaved,
 }: ProductGalleryPickerDialogProps) {
   const locale = useLocale();
@@ -76,6 +112,7 @@ export function ProductGalleryPickerDialog({
   const [refreshTick, setRefreshTick] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const appliedDefaultCatRef = useRef(false);
+  const wasOpenRef = useRef(false);
 
   const [cardImageId, setCardImageId] = useState<string | null>(null);
   const [cardImageUrl, setCardImageUrl] = useState<string | null>(null);
@@ -87,23 +124,38 @@ export function ProductGalleryPickerDialog({
 
   useEffect(() => {
     if (!open) {
+      wasOpenRef.current = false;
       appliedDefaultCatRef.current = false;
       return;
     }
-    setCardImageId(initialOverride?.cardImageId ?? defaultImages[0]?.id ?? null);
-    setCardImageUrl(initialOverride?.cardImageUrl ?? defaultImages[0]?.url ?? null);
-    setHeroImageId(initialOverride?.heroImageId ?? defaultImages[0]?.id ?? null);
-    setHeroImageUrl(initialOverride?.heroImageUrl ?? defaultImages[0]?.url ?? null);
-    setCarousel(
-      initialOverride?.carouselImages ??
-        defaultImages.map((im) => ({
-          id: im.id,
-          url: im.url,
-          alt: im.alt,
-          source: 'product' as const,
-        })),
-    );
-  }, [open, initialOverride, defaultImages]);
+    if (wasOpenRef.current) return;
+    wasOpenRef.current = true;
+
+    const seedItems = (
+      initialCarouselItems ??
+      (initialOverride?.explicitCarousel
+        ? initialOverride.carouselImages ?? []
+        : initialOverride?.carouselImages?.length
+          ? initialOverride.carouselImages
+          : defaultImages.map((im) => ({
+              id: im.id,
+              url: im.url,
+              alt: im.alt,
+              source: 'product' as const,
+            })))
+    ).map((im) => ({
+      ...im,
+      url: stripTokenFromUrl(im.url),
+    }));
+
+    const initCardUrl = stripTokenFromUrl(initialOverride?.cardImageUrl ?? seedItems[0]?.url) || null;
+    const initHeroUrl = stripTokenFromUrl(initialOverride?.heroImageUrl ?? seedItems[0]?.url) || null;
+    setCardImageId(initialOverride?.cardImageId ?? seedItems[0]?.id ?? null);
+    setCardImageUrl(initCardUrl);
+    setHeroImageId(initialOverride?.heroImageId ?? seedItems[0]?.id ?? null);
+    setHeroImageUrl(initHeroUrl);
+    setCarousel(seedItems);
+  }, [open, initialOverride, defaultImages, initialCarouselItems]);
 
   useEffect(() => {
     if (!open) return;
@@ -155,33 +207,39 @@ export function ProductGalleryPickerDialog({
   }, [categories, isFa]);
 
   const addFromGallery = (photo: GalleryPhoto) => {
-    const url = withMediaAuth(photo.preview_url || photo.original_url);
-    if (!carousel.some((c) => c.id === photo.id)) {
-      setCarousel((prev) => [
+    const cleanUrl = stripTokenFromUrl(photo.preview_url || photo.original_url);
+    const key = normalizeGalleryKey(photo.id, cleanUrl);
+    setCarousel((prev) => {
+      if (prev.some((c) => c.id === photo.id || normalizeGalleryKey(c.id, c.url) === key)) {
+        return prev;
+      }
+      return [
         ...prev,
-        { id: photo.id, url, alt: photo.title || photo.original_filename, source: 'gallery' },
-      ]);
-    }
-    if (!cardImageId) {
-      setCardImageId(photo.id);
-      setCardImageUrl(url);
-    }
-    if (!heroImageId) {
-      setHeroImageId(photo.id);
-      setHeroImageUrl(url);
-    }
+        { id: photo.id, url: cleanUrl, alt: photo.title || photo.original_filename, source: 'gallery' },
+      ];
+    });
+    setCardImageId((prev) => prev ?? photo.id);
+    setCardImageUrl((prev) => prev ?? cleanUrl);
+    setHeroImageId((prev) => prev ?? photo.id);
+    setHeroImageUrl((prev) => prev ?? cleanUrl);
   };
 
-  const removeFromCarousel = (id: string) => {
+  const removeFromCarousel = (id: string, url?: string) => {
     // Only detaches from this product's carousel — NEVER deletes from Product Gallery
-    setCarousel((prev) => prev.filter((item) => item.id !== id));
-    if (cardImageId === id) {
-      const fallback = carousel.find((c) => c.id !== id);
+    const removeKey = normalizeGalleryKey(id, url);
+    const nextCarousel = carousel.filter(
+      (item) => item.id !== id && (!removeKey || normalizeGalleryKey(item.id, item.url) !== removeKey),
+    );
+    setCarousel(nextCarousel);
+    const cardKey = normalizeGalleryKey(cardImageId, cardImageUrl);
+    if (cardImageId === id || (removeKey && cardKey === removeKey)) {
+      const fallback = nextCarousel[0];
       setCardImageId(fallback?.id ?? null);
       setCardImageUrl(fallback?.url ?? null);
     }
-    if (heroImageId === id) {
-      const fallback = carousel.find((c) => c.id !== id);
+    const heroKey = normalizeGalleryKey(heroImageId, heroImageUrl);
+    if (heroImageId === id || (removeKey && heroKey === removeKey)) {
+      const fallback = nextCarousel[0];
       setHeroImageId(fallback?.id ?? null);
       setHeroImageUrl(fallback?.url ?? null);
     }
@@ -221,14 +279,34 @@ export function ProductGalleryPickerDialog({
         files,
       });
       if (uploaded.length > 0) {
-        uploaded.forEach((photo) => addFromGallery(photo));
+        const addedItems = uploaded.map((photo) => ({
+          id: photo.id,
+          url: stripTokenFromUrl(photo.preview_url || photo.original_url),
+          alt: photo.title || photo.original_filename,
+          source: 'gallery' as const,
+        }));
+        setCarousel((prev) => {
+          const next = [...prev];
+          const existingKeys = new Set(prev.map((c) => normalizeGalleryKey(c.id, c.url)));
+          for (const item of addedItems) {
+            const k = normalizeGalleryKey(item.id, item.url);
+            if (!existingKeys.has(k)) {
+              existingKeys.add(k);
+              next.push(item);
+            }
+          }
+          return next;
+        });
+        setCardImageId((prev) => prev ?? addedItems[0].id);
+        setCardImageUrl((prev) => prev ?? addedItems[0].url);
+        setHeroImageId((prev) => prev ?? addedItems[0].id);
+        setHeroImageUrl((prev) => prev ?? addedItems[0].url);
         setRefreshTick((t) => t + 1);
         emitSyncEvent('gallery', { entityId: productSlug, action: 'create' });
-        emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
         toast.success(
           isFa
-            ? `${uploaded.length} تصویر در گالری آپلود و به کاروسل اضافه شد`
-            : `${uploaded.length} image(s) uploaded to gallery and added`,
+            ? `${uploaded.length} تصویر در گالری آپلود و به لیست اضافه شد؛ برای اعمال نهایی ذخیره کنید`
+            : `${uploaded.length} image(s) uploaded to gallery and staged; click Save to apply`,
         );
       }
     } catch {
@@ -246,26 +324,45 @@ export function ProductGalleryPickerDialog({
     try {
       const payload: ESPProductMediaOverride = {
         cardImageId,
-        cardImageUrl,
+        cardImageUrl: stripTokenFromUrl(cardImageUrl) || null,
         heroImageId,
-        heroImageUrl,
-        carouselImages: carousel,
+        heroImageUrl: stripTokenFromUrl(heroImageUrl) || null,
+        carouselImages: carousel.map((it) => ({
+          ...it,
+          url: stripTokenFromUrl(it.url),
+        })),
+        explicitCarousel: true,
       };
+      const token = getAuthToken();
       const res = await fetch(`/api/products/${encodeURIComponent(productSlug)}/media`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as { override: ESPProductMediaOverride };
+      const json = (await res.json()) as {
+        override: ESPProductMediaOverride;
+        syncStatus?: 'synced' | 'partial' | 'skipped_no_auth';
+      };
+      onSaved(json.override);
       emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
       emitSyncEvent('gallery', { entityId: productSlug, action: 'update' });
-      toast.success(
-        isFa
-          ? 'تصاویر محصول با گالری مرکزی سینک و ذخیره شد'
-          : 'Product gallery associations saved',
-      );
-      onSaved(json.override);
+      if (json.syncStatus === 'partial' || json.syncStatus === 'skipped_no_auth') {
+        toast.warning(
+          isFa
+            ? 'تغییرات روی محصول ذخیره شد اما همگام‌سازی کامل با گالری مرکزی انجام نشد'
+            : 'Saved on product, but central gallery sync was incomplete',
+        );
+      } else {
+        toast.success(
+          isFa
+            ? 'تصاویر محصول با گالری مرکزی سینک و ذخیره شد'
+            : 'Product gallery associations saved',
+        );
+      }
       onOpenChange(false);
     } catch {
       toast.error(isFa ? 'خطا در ذخیره تصاویر محصول' : 'Failed to save product images');
@@ -311,15 +408,20 @@ export function ProductGalleryPickerDialog({
               ) : (
                 <div className="space-y-2">
                   {carousel.map((item, idx) => {
-                    const isCard = cardImageId === item.id;
-                    const isHero = heroImageId === item.id;
+                    const itemKey = normalizeGalleryKey(item.id, item.url);
+                    const isCard =
+                      cardImageId === item.id ||
+                      Boolean(itemKey && itemKey === normalizeGalleryKey(cardImageId, cardImageUrl));
+                    const isHero =
+                      heroImageId === item.id ||
+                      Boolean(itemKey && itemKey === normalizeGalleryKey(heroImageId, heroImageUrl));
                     return (
                       <div
                         key={item.id}
                         className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-background p-2"
                       >
                         <img
-                          src={item.url}
+                          src={resolveDisplayUrl(item.url)}
                           alt={item.alt}
                           className="h-14 w-14 shrink-0 rounded border border-border/60 bg-white object-contain p-0.5"
                         />
@@ -391,7 +493,7 @@ export function ProductGalleryPickerDialog({
                                 ? 'حذف فقط از اسلایدر محصول (فایل در گالری باقی می‌ماند)'
                                 : 'Detach from carousel only (keeps file in gallery)'
                             }
-                            onClick={() => removeFromCarousel(item.id)}
+                            onClick={() => removeFromCarousel(item.id, item.url)}
                           >
                             <Trash className="h-3.5 w-3.5" />
                           </Button>
@@ -463,7 +565,10 @@ export function ProductGalleryPickerDialog({
               ) : (
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
                   {photos.map((photo) => {
-                    const added = carousel.some((c) => c.id === photo.id);
+                    const photoKey = normalizeGalleryKey(photo.id, photo.preview_url || photo.original_url);
+                    const added = carousel.some(
+                      (c) => c.id === photo.id || (photoKey && normalizeGalleryKey(c.id, c.url) === photoKey),
+                    );
                     const thumb = withMediaAuth(photo.thumb_url || photo.preview_url);
                     return (
                       <div
@@ -487,7 +592,7 @@ export function ProductGalleryPickerDialog({
                           size="sm"
                           variant={added ? 'secondary' : 'outline'}
                           onClick={() =>
-                            added ? removeFromCarousel(photo.id) : addFromGallery(photo)
+                            added ? removeFromCarousel(photo.id, photo.preview_url || photo.original_url) : addFromGallery(photo)
                           }
                           className="mt-1 h-6 w-full gap-1 text-[10px]"
                         >

@@ -45,6 +45,7 @@ export interface ESPProductMediaOverride {
     alt: string;
     source: 'gallery' | 'product';
   }>;
+  explicitCarousel?: boolean;
   updatedAt?: string;
 }
 
