@@ -485,9 +485,9 @@ export function EspProductCatalogView({
                 onClick={saveScrollNow}
                 className="group block h-full"
               >
-                <Card className="flex h-full flex-col overflow-hidden rounded-lg border-border/70 bg-card transition-all duration-150 hover:border-primary/50 hover:shadow-md">
+                <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card p-2 transition-all duration-150 hover:border-primary/50 hover:shadow-md">
                   <div
-                    className={`relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 p-3 transition-colors duration-200 ${cardBgClass}`}
+                    className={`relative flex h-44 w-full items-center justify-center overflow-hidden rounded-lg border border-border/60 p-3 transition-colors duration-200 ${cardBgClass}`}
                   >
                     {cardImg ? (
                       <img
@@ -514,7 +514,7 @@ export function EspProductCatalogView({
                     )}
                   </div>
 
-                  <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
+                  <CardContent className="flex flex-1 flex-col gap-2 px-1.5 pb-1.5 pt-3 text-start">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="inline-flex items-center gap-0.5">
                         <Badge
