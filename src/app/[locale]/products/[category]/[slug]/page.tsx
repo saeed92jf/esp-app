@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
 import { loadProductAssets } from '@/lib/server/product-assets-store';
-import { loadProductGalleryMedia } from '@/lib/server/product-gallery-media';
+import { loadProductGalleryMediaMap } from '@/lib/server/product-gallery-media';
 import {
   getLiveEspCategoryBySlug,
   getLiveEspDocumentsForProduct,
@@ -55,8 +55,8 @@ export default async function ProductDetailPage({
   const product = getLiveEspProductBySlug(category, slug, products);
   if (!product) notFound();
 
-  const [mediaOverride, productAssets] = await Promise.all([
-    loadProductGalleryMedia(product.slug),
+  const [mediaMap, productAssets] = await Promise.all([
+    loadProductGalleryMediaMap(),
     loadProductAssets(product.slug),
   ]);
 
@@ -66,7 +66,8 @@ export default async function ProductDetailPage({
       category={getLiveEspCategoryBySlug(product.categoryId, categories)}
       documents={getLiveEspDocumentsForProduct(product, documents)}
       relatedProducts={getLiveEspRelatedProducts(product, products)}
-      initialMediaOverride={mediaOverride}
+      initialMediaOverride={mediaMap[product.slug] ?? null}
+      initialMediaMap={mediaMap}
       initialAssets={productAssets}
       initialLifecycleData={loadLifecycle(product.slug)}
     />

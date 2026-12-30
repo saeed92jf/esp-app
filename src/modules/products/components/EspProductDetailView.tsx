@@ -82,6 +82,7 @@ interface EspProductDetailViewProps {
   documents: ESPDocument[];
   relatedProducts: ESPProduct[];
   initialMediaOverride: ESPProductMediaOverride | null;
+  initialMediaMap?: Record<string, ESPProductMediaOverride>;
   initialAssets?: ESPProductAssets | null;
   initialLifecycleData?: ProductLifecycleData | null;
 }
@@ -101,6 +102,7 @@ export function EspProductDetailView({
   documents,
   relatedProducts,
   initialMediaOverride,
+  initialMediaMap = {},
   initialAssets,
   initialLifecycleData,
 }: EspProductDetailViewProps) {
@@ -191,10 +193,43 @@ export function EspProductDetailView({
   }, [relatedProducts.length, isFa]);
 
   const [override, setOverride] = useState<ESPProductMediaOverride | null>(initialMediaOverride);
+  const [mediaMap, setMediaMap] = useState<Record<string, ESPProductMediaOverride>>(initialMediaMap);
 
   useEffect(() => {
     setOverride(initialMediaOverride);
   }, [initialMediaOverride]);
+
+  useEffect(() => {
+    setMediaMap(initialMediaMap);
+  }, [initialMediaMap]);
+
+  useEffect(() => {
+    let active = true;
+    const refreshMediaMap = () => {
+      fetch('/api/products/media', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data && typeof data === 'object') {
+            setMediaMap(data as Record<string, ESPProductMediaOverride>);
+          }
+        })
+        .catch(() => {});
+    };
+
+    refreshMediaMap();
+    const unsub = subscribeSyncEvent(['product-media', 'catalog', 'gallery'], refreshMediaMap);
+    const onPageShow = () => refreshMediaMap();
+    const onFocus = () => refreshMediaMap();
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      unsub();
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
 
   useEffect(() => {
     if (initialAssets) setAssets(initialAssets);
@@ -1560,6 +1595,13 @@ export function EspProductDetailView({
                 {relatedProducts.map((rel) => {
                   const relName = isFa && rel.name.fa ? rel.name.fa : rel.name.en;
                   const relDocCount = rel.documentIds?.length || 0;
+                  const relOverride = mediaMap[rel.slug];
+                  const relCardImg =
+                    relOverride?.cardImageUrl || rel.cardImage || rel.images?.[0]?.src;
+                  const relBgClass = resolveImageBgClass(
+                    relOverride?.cardBgTone,
+                    relCardImg ? toneMap[relCardImg] : null,
+                  );
                   const relIndustries =
                     isFa && rel.applicationsFa?.length
                       ? rel.applicationsFa
@@ -1572,20 +1614,37 @@ export function EspProductDetailView({
                       href={`${BASE_ROUTE}/${rel.categoryId}/${rel.slug}`}
                       className="group block w-[270px] shrink-0 snap-start sm:w-[290px]"
                     >
-                      <Card className="flex h-full flex-col overflow-hidden rounded-lg border-border/70 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
-                        <div className="flex h-40 items-center justify-center overflow-hidden border-b border-border/60 bg-white p-3 dark:bg-zinc-900">
-                          {rel.cardImage ? (
+                      <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card p-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+                        <div
+                          className={cn(
+                            'flex h-40 items-center justify-center overflow-hidden rounded-lg p-3 transition-colors duration-200',
+                            relBgClass,
+                          )}
+                        >
+                          {relCardImg ? (
                             <img
-                              src={rel.cardImage}
+                              src={relCardImg}
                               alt={relName}
                               loading="lazy"
+                              onLoad={(e) => {
+                                if (relOverride?.cardBgTone) return;
+                                const detected = detectSubjectTone(e.currentTarget, {
+                                  requireTransparency: true,
+                                });
+                                if (!detected) return;
+                                setToneMap((prev) =>
+                                  prev[relCardImg] === detected
+                                    ? prev
+                                    : { ...prev, [relCardImg]: detected },
+                                );
+                              }}
                               className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                             />
                           ) : (
                             <Icon name="Inventory" className="h-8 w-8 text-muted-foreground/30" />
                           )}
                         </div>
-                        <CardContent className="flex flex-1 flex-col gap-2 p-3.5 text-start">
+                        <CardContent className="flex flex-1 flex-col gap-2 px-1.5 pb-1.5 pt-3 text-start">
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
                             <div className="inline-flex items-center gap-0.5">
                               <Badge
