@@ -82,6 +82,25 @@ export async function GET(
       return NextResponse.json(readSummaryFromDisk());
     }
 
+    // PostgreSQL-first lookup via esp-stores
+    try {
+      const base = BACKEND_API_URL.replace(/\/+$/, "");
+      const pgRes = await fetch(
+        `${base}/esp-stores/dossiers/${encodeURIComponent(decodeURIComponent(segs[0]))}`,
+        { cache: "no-store", signal: AbortSignal.timeout(3000) }
+      );
+      if (pgRes.ok) {
+        const pgPayload = await pgRes.json();
+        if (pgPayload && pgPayload.found) {
+          return NextResponse.json(pgPayload, {
+            headers: { "X-Data-Source": "postgresql" },
+          });
+        }
+      }
+    } catch {
+      // Fall through to direct master data share read
+    }
+
     const key = normalizeJobKey(decodeURIComponent(segs[0]));
     const payload = readFullFromDisk();
     const dossiers = payload.dossiers || {};

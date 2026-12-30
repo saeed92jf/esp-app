@@ -530,16 +530,6 @@ export const NAVIGATION: NavGroup[] = [
         free: false,
       },
       {
-        labelKey: "datasheetAI",
-        title: "ESP Datasheet",
-        titleFa: "دیتاشیت هوشمند",
-        href: "/datasheet-ai",
-        icon: FileMagnifyingGlass,
-        color: "cyan",
-        public: true,
-        free: false,
-      },
-      {
         labelKey: "espCoding",
         title: "ESP Coding",
         titleFa: "سیستم کدینگ",

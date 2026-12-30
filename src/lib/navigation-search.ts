@@ -170,13 +170,6 @@ const BILINGUAL_KEYWORDS: Record<
     descriptionFa: "طراحی و محاسبات جامع مخازن تحت فشار استاندارد ASME",
     iconName: "TreeStructure",
   },
-  "/datasheet-ai": {
-    en: ["esp datasheet", "datasheet", "ai datasheet", "specification extraction", "ocr", "pdf", "document intelligence"],
-    fa: ["ای اس پی دیتاشیت", "دیتاشیت", "استخراج مشخصات", "هوش مصنوعی", "تحلیل اسناد", "فایل pdf"],
-    descriptionEn: "AI-Powered Technical Specification Extraction",
-    descriptionFa: "استخراج هوشمند مشخصات فنی از دیتاشیت با هوش مصنوعی",
-    iconName: "FileMagnifyingGlass",
-  },
   "/engineering/esp-coding": {
     en: ["esp coding", "coding", "classification", "catalog", "equipment codification", "mesc", "product code", "formula", "random", "random packing", "structured packing", "tower internal", "demister", "tray"],
     fa: ["ای اس پی کدینگ", "کدگذاری", "کدینگ", "طبقه‌بندی قطعات", "کاتالوگ تجهیزات", "کد محصول", "فرمول کدگذاری", "رندوم", "پکینگ", "استراکچر", "دیمیستر", "سینی"],

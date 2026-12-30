@@ -52,12 +52,6 @@ const PROTECTED_MODULES: ProtectedModuleDef[] = [
     nameEn: "ESP-Flow System",
   },
   {
-    id: "datasheet-ai",
-    href: "/datasheet-ai",
-    nameFa: "سامانه استخراج هوشمند دیتاشیت (Datasheet AI)",
-    nameEn: "Datasheet AI",
-  },
-  {
     id: "esp-coding",
     href: "/engineering/esp-coding",
     nameFa: "سامانه کدگذاری قطعات و متریال (ESP Coding)",
@@ -131,7 +125,6 @@ export function ModuleAccessGuard() {
       (m) =>
         (m.moduleId === matchedModule.id ||
           m.moduleId === matchedModule.href ||
-          (matchedModule.id === "datasheet-ai" && m.moduleId === "engineering") ||
           (matchedModule.id === "tasks" && m.moduleId === "projects") ||
           (matchedModule.id === "tasks" && m.moduleId === "projectManagement") ||
           (matchedModule.id === "projects" && m.moduleId === "projectManagement")) &&

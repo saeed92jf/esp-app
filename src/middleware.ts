@@ -17,7 +17,6 @@ const PROTECTED_PREFIXES = [
   '/tasks',
   '/projects',
   '/ESP-Flow',
-  '/datasheet-ai',
   '/forms',
   '/esp-bank',
 ];
