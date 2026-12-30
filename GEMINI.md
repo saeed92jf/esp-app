@@ -120,6 +120,13 @@
   - ماژول‌ها: `ESP Flow`، `ESP Datasheet`، `ESP Coding`، `ESP Assets`، `ESP Warehouse`، `ESP Projects`، `ESP Tasks`، `ESP Dictionary`، `ESP Insights`، `ESP Videos`، `ESP Community`، `ESP Directory`
 - در ترجمه و نمایش دوزبانه: عنوان اصلی لاتین با فرمت `ESP + OneWord` به عنوان هویت برند حفظ شده و در نسخه فارسی می‌تواند همراه با توضیح کوتاه فارسی در زیرنویس یا پرانتز مکمل ارائه شود.
 
+### ۶۲. [اولویت بالا] ممنوعیت اکید ذخیره‌سازی داده در JSON (فقط PostgreSQL)
+- هرگونه ماژول، فیچر، API Route یا سرور اکشن جدید **الزاماً** باید داده‌ها را از طریق API بک‌اند در **PostgreSQL** ذخیره کند.
+- استفاده از `fs.writeFileSync` / `fs.writeFile` / `fs.appendFileSync` برای ذخیره داده در فایل `.json` یا کامیت کردن فایل `.json` داده‌ای (خارج از `messages/*.json` و فایل‌های کانفیگ مثل `package.json`/`tsconfig.json`) **اکیداً ممنوع** است.
+- این قانون به‌صورت خودکار توسط `scripts/check-no-json-storage.mjs` در `.githooks/pre-commit` و GitHub Actions CI (`ci-cd-docker.yml`) اعمال می‌شود و هرگونه PR/پوش ناقض را مسدود می‌کند.
+- فعال‌سازی هوک لوکال برای هر کلون جدید: `git config core.hooksPath .githooks`
+
+
 
 
 
