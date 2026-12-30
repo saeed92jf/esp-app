@@ -40,6 +40,10 @@ import {
 import { DynamicToolModel3DViewer } from '@/modules/equipment/components/DynamicToolModel3DViewer';
 import { ProductGalleryPickerDialog } from './ProductGalleryPickerDialog';
 import { ProductMediaAssetDialog } from './ProductMediaAssetDialog';
+import {
+  SpecImagePickerDialog,
+  type SpecImageTarget,
+} from './SpecImagePickerDialog';
 import { formatAssetSize, PRODUCT_ASSET_RULES } from '../utils/product-assets';
 import { cn } from '@/lib/utils';
 import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
@@ -112,6 +116,7 @@ export function EspProductDetailView({
   );
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [assetDialogKind, setAssetDialogKind] = useState<ProductAssetKind | null>(null);
+  const [specImageTarget, setSpecImageTarget] = useState<SpecImageTarget | null>(null);
   const [mediaTab, setMediaTab] = useState<'photos' | 'model3d' | 'video'>('photos');
   const [assets, setAssets] = useState<ESPProductAssets>(
     initialAssets ?? { models3d: [], videos: [] },
@@ -1249,35 +1254,99 @@ export function EspProductDetailView({
                               const displayCode = selectedCode || baseCode;
 
                               const specLabel = isFa && spec.labelFa ? spec.labelFa : spec.label;
-                              const thumbButton = spec.image ? (
+                              const specKey = `${gName}::${spec.label}`;
+                              const specImgOverride = override?.specImages?.[specKey];
+                              const effectiveSpecImg = specImgOverride ? specImgOverride.url : spec.image;
+                              const effectiveSpecBgTone = specImgOverride?.bgTone ?? null;
+                              const thumbButton = effectiveSpecImg ? (
+                                <div className="group/spec relative shrink-0">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    title={isFa ? 'مشاهده تصویر بزرگ' : 'View larger image'}
+                                    onClick={() =>
+                                      setLightboxState({
+                                        slides: [
+                                          {
+                                            src: effectiveSpecImg,
+                                            alt: specLabel,
+                                            title: specLabel,
+                                            description: displayCode ? `${localizedName} • ${displayCode}` : localizedName,
+                                          },
+                                        ],
+                                        index: 0,
+                                        syncCarousel: false,
+                                      })
+                                    }
+                                    className={cn(
+                                      'group/thumb relative h-11 w-11 shrink-0 overflow-hidden rounded-md border-border/70 p-0.5 transition-colors hover:border-primary',
+                                      resolveImageBgClass(effectiveSpecBgTone, toneMap[effectiveSpecImg]),
+                                    )}
+                                  >
+                                    <img
+                                      src={effectiveSpecImg}
+                                      alt={specLabel}
+                                      onLoad={(e) => {
+                                        if (effectiveSpecBgTone) return;
+                                        const detected = detectSubjectTone(e.currentTarget, {
+                                          requireTransparency: true,
+                                        });
+                                        if (!detected) return;
+                                        setToneMap((prev) =>
+                                          prev[effectiveSpecImg] === detected
+                                            ? prev
+                                            : { ...prev, [effectiveSpecImg]: detected },
+                                        );
+                                      }}
+                                      className="h-full w-full object-contain"
+                                    />
+                                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 text-white transition-colors group-hover/thumb:bg-black/35">
+                                      <MagnifyingGlassPlus className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover/thumb:opacity-100" />
+                                    </span>
+                                  </Button>
+                                  {isAdmin && (
+                                    <Button
+                                      type="button"
+                                      size="icon"
+                                      variant="secondary"
+                                      aria-label={isFa ? 'ویرایش تصویر مشخصه' : 'Edit specification image'}
+                                      title={isFa ? 'ویرایش / تعویض / کراپ تصویر مشخصه' : 'Edit / replace / crop spec image'}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSpecImageTarget({
+                                          specKey,
+                                          label: specLabel,
+                                          current: specImgOverride ?? {
+                                            url: effectiveSpecImg,
+                                            alt: specLabel,
+                                            source: effectiveSpecImg.includes('/api/projects/gallery/') ? 'gallery' : 'product',
+                                            bgTone: effectiveSpecBgTone,
+                                          },
+                                        });
+                                      }}
+                                      className="absolute -end-1.5 -top-1.5 z-10 h-5 w-5 rounded-full border border-border/80 bg-background/95 p-0 text-foreground shadow-sm opacity-100 sm:opacity-0 sm:group-hover/spec:opacity-100 focus-visible:opacity-100 hover:bg-primary hover:text-primary-foreground"
+                                    >
+                                      <PencilSimple className="h-2.5 w-2.5" weight="bold" />
+                                    </Button>
+                                  )}
+                                </div>
+                              ) : isAdmin ? (
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  title={isFa ? 'مشاهده تصویر بزرگ' : 'View larger image'}
+                                  size="icon"
+                                  aria-label={isFa ? 'افزودن تصویر مشخصه' : 'Add specification image'}
+                                  title={isFa ? 'تعیین تصویر برای این مشخصه فنی' : 'Assign image to this specification'}
                                   onClick={() =>
-                                    setLightboxState({
-                                      slides: [
-                                        {
-                                          src: spec.image!,
-                                          alt: specLabel,
-                                          title: specLabel,
-                                          description: displayCode ? `${localizedName} • ${displayCode}` : localizedName,
-                                        },
-                                      ],
-                                      index: 0,
-                                      syncCarousel: false,
+                                    setSpecImageTarget({
+                                      specKey,
+                                      label: specLabel,
+                                      current: null,
                                     })
                                   }
-                                  className="group/thumb relative h-11 w-11 shrink-0 overflow-hidden rounded-md border-border/70 bg-white p-0.5 transition-colors hover:border-primary dark:bg-zinc-900"
+                                  className="h-9 w-9 shrink-0 rounded-md border-dashed border-border/80 text-muted-foreground/60 transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary"
                                 >
-                                  <img
-                                    src={spec.image}
-                                    alt={specLabel}
-                                    className="h-full w-full object-contain"
-                                  />
-                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 text-white transition-colors group-hover/thumb:bg-black/35">
-                                    <MagnifyingGlassPlus className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover/thumb:opacity-100" />
-                                  </span>
+                                  <Images className="h-3.5 w-3.5" />
                                 </Button>
                               ) : null;
 
@@ -1622,6 +1691,26 @@ export function EspProductDetailView({
               }}
             />
           )}
+          <SpecImagePickerDialog
+            open={Boolean(specImageTarget)}
+            onOpenChange={(nextOpen) => {
+              if (!nextOpen) setSpecImageTarget(null);
+            }}
+            productSlug={product.slug}
+            productName={localizedName}
+            defaultCategorySlug={
+              product.gallerySubTypeId ||
+              product.galleryTypeId ||
+              product.galleryCategoryId ||
+              product.galleryFieldId ||
+              undefined
+            }
+            target={specImageTarget}
+            currentOverride={override}
+            onSaved={(next) => {
+              setOverride(next);
+            }}
+          />
         </>
       )}
 

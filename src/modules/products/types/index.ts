@@ -34,6 +34,14 @@ export interface ESPProductSpec {
   variants?: ESPProductSpecVariant[];
 }
 
+export interface ESPSpecImageOverride {
+  id?: string;
+  url: string;
+  alt?: string;
+  source?: 'gallery' | 'product';
+  bgTone?: string | null;
+}
+
 export interface ESPProductMediaOverride {
   cardImageUrl?: string | null;
   cardImageId?: string | null;
@@ -48,6 +56,7 @@ export interface ESPProductMediaOverride {
     source: 'gallery' | 'product';
     bgTone?: string | null;
   }>;
+  specImages?: Record<string, ESPSpecImageOverride>;
   explicitCarousel?: boolean;
   updatedAt?: string;
 }

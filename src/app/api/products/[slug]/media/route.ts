@@ -297,6 +297,20 @@ export async function PUT(
     return rawUrl;
   };
 
+  // Sanitize specImages overrides if supplied; otherwise preserve existing ones.
+  const nextSpecImages =
+    body.specImages && typeof body.specImages === 'object'
+      ? Object.fromEntries(
+          Object.entries(body.specImages).map(([key, val]) => [
+            key,
+            {
+              ...val,
+              url: val?.url ? stripMediaToken(val.url) || '' : '',
+            },
+          ]),
+        )
+      : prevEntry?.specImages;
+
   // Persist JSON override AFTER backend PATCHes so updatedAt is >= patched DB timestamps
   const next: ESPProductMediaOverride = {
     cardImageId: body.cardImageId ?? null,
@@ -309,6 +323,7 @@ export async function PUT(
       ...it,
       url: toPublishedUrl(it.url, it.id, it.source) || it.url,
     })),
+    ...(nextSpecImages ? { specImages: nextSpecImages } : {}),
     explicitCarousel: Boolean(body.explicitCarousel),
     updatedAt: new Date().toISOString(),
   };

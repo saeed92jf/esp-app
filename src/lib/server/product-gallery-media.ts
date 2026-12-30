@@ -127,10 +127,15 @@ export async function loadProductGalleryMediaMap(): Promise<
       }
       const legacyTs = parseTimestampMs(legacyEntry.updatedAt);
       const galleryTs = parseTimestampMs(galleryEntry.updatedAt);
+      const preservedSpecImages = legacyEntry.specImages ?? galleryEntry.specImages;
       if (legacyTs > 0 && (galleryTs === 0 || legacyTs >= galleryTs)) {
-        merged[slug] = legacyEntry;
+        merged[slug] = preservedSpecImages
+          ? { ...legacyEntry, specImages: preservedSpecImages }
+          : legacyEntry;
       } else {
-        merged[slug] = galleryEntry;
+        merged[slug] = preservedSpecImages
+          ? { ...galleryEntry, specImages: preservedSpecImages }
+          : galleryEntry;
       }
     }
     return merged;
