@@ -11,6 +11,7 @@ const BACKEND_INTERNAL_URL =
 
 const nextConfig: NextConfig = {
   ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
+  ...(process.env.SKIP_TYPECHECK === "1" ? { typescript: { ignoreBuildErrors: true } } : {}),
   reactStrictMode: true,
 transpilePackages: ['three', '@react-three/drei', '@react-three/fiber', 'troika-three-text'],
   images: {
