@@ -23,7 +23,8 @@ ENV NEXT_PUBLIC_API_MODE=${NEXT_PUBLIC_API_MODE} \
     NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BACKEND_URL} \
     BACKEND_API_URL=${BACKEND_API_URL}
-RUN NODE_OPTIONS="--max-old-space-size=4096" npm run build
+RUN NODE_OPTIONS="--max-old-space-size=2560" npx tsc --noEmit \
+    && NODE_OPTIONS="--max-old-space-size=3072" SKIP_TYPECHECK=1 npm run build
 
 FROM node:22-slim AS runner
 WORKDIR /app
