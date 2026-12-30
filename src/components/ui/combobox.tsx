@@ -187,9 +187,9 @@ export function Combobox({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        setHoveredPreview(null);
         if (!next) {
           setSearchValue("");
-          setHoveredPreview(null);
         }
       }}
       modal={modal}
@@ -203,23 +203,28 @@ export function Combobox({
           disabled={disabled}
           dir={resolvedDir}
           onMouseEnter={(e) => {
+            if (open) return;
             const btn = e.currentTarget;
-            const fullText = selected
-              ? selected.hint
-                ? `${selected.label} — ${selected.hint}`
-                : selected.label
+            const displayText = selected
+              ? selected.triggerLabel || selected.label
               : value || "";
             const hasEllipsis =
-              Boolean(fullText) &&
+              Boolean(displayText) &&
               Array.from(btn.querySelectorAll("span")).some(
                 (sp) => sp.clientWidth > 0 && sp.scrollWidth > sp.clientWidth + 1
               );
             if (hasEllipsis) {
-              btn.title = fullText;
+              setHoveredPreview({
+                text: displayText,
+                hint: selected?.hint,
+                rect: btn.getBoundingClientRect(),
+              });
             } else {
-              btn.removeAttribute("title");
+              setHoveredPreview(null);
             }
           }}
+          onMouseLeave={() => setHoveredPreview(null)}
+          onBlur={() => setHoveredPreview(null)}
           className={cn(
             // Base styles: match Input geometry, border, background, shadow-none, and focus ring
             fullWidth ? "w-full" : "w-auto",
@@ -456,30 +461,30 @@ export function Combobox({
               ));
             })()}
           </CommandList>
-          {hoveredPreview &&
-            typeof document !== "undefined" &&
-            createPortal(
-              <div
-                dir={resolvedDir}
-                className="fixed z-[9999] pointer-events-none max-w-sm rounded-lg border border-border/80 bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 px-2.5 py-1.5 text-[11.5px] leading-relaxed shadow-xl whitespace-normal break-words"
-                style={{
-                  top: Math.max(8, hoveredPreview.rect.top - 8),
-                  left: Math.min(
-                    Math.max(8, hoveredPreview.rect.left),
-                    window.innerWidth - 360
-                  ),
-                  transform: "translateY(-100%)",
-                }}
-              >
-                <div className="font-semibold">{hoveredPreview.text}</div>
-                {hoveredPreview.hint && (
-                  <div className="text-[10.5px] opacity-80 mt-0.5">{hoveredPreview.hint}</div>
-                )}
-              </div>,
-              document.body
-            )}
         </Command>
       </PopoverContent>
+      {hoveredPreview &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            dir={resolvedDir}
+            className="fixed z-[9999] pointer-events-none max-w-sm rounded-lg border border-border/80 bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 px-2.5 py-1.5 text-[11.5px] leading-relaxed shadow-xl whitespace-normal break-words"
+            style={{
+              top: Math.max(8, hoveredPreview.rect.top - 8),
+              left: Math.min(
+                Math.max(8, hoveredPreview.rect.left),
+                window.innerWidth - 360
+              ),
+              transform: "translateY(-100%)",
+            }}
+          >
+            <div className="font-semibold">{hoveredPreview.text}</div>
+            {hoveredPreview.hint && (
+              <div className="text-[10.5px] opacity-80 mt-0.5">{hoveredPreview.hint}</div>
+            )}
+          </div>,
+          document.body
+        )}
     </Popover>
   );
 }
