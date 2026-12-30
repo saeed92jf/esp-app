@@ -294,3 +294,92 @@ export function GalleryLightboxViewer({
     />
   );
 }
+
+export interface SimpleLightboxSlide {
+  src: string;
+  alt?: string;
+  title?: string;
+  description?: string;
+}
+
+interface GalleryImageLightboxProps {
+  open: boolean;
+  slides: SimpleLightboxSlide[];
+  index: number;
+  onClose: () => void;
+  onIndexChange?: (index: number) => void;
+}
+
+/**
+ * Reusable Gallery-grade lightbox (`yet-another-react-lightbox` with Fullscreen,
+ * Zoom, Thumbnails, Slideshow, and Captions) for Product single pages and any
+ * module that needs the exact same viewing experience as the Central Gallery.
+ */
+export function GalleryImageLightbox({
+  open,
+  slides,
+  index,
+  onClose,
+  onIndexChange,
+}: GalleryImageLightboxProps) {
+  const locale = useLocale();
+  const isRtl = locale === "fa";
+  const hasMultiple = slides.length > 1;
+
+  return (
+    <Lightbox
+      className="esp-gallery-lightbox"
+      open={open && slides.length > 0}
+      close={onClose}
+      index={Math.max(0, Math.min(index, Math.max(0, slides.length - 1)))}
+      slides={slides}
+      on={{
+        view: ({ index: nextIdx }) => {
+          onIndexChange?.(nextIdx);
+        },
+      }}
+      plugins={
+        hasMultiple
+          ? [Fullscreen, Zoom, Thumbnails, Slideshow, Captions]
+          : [Fullscreen, Zoom, Captions]
+      }
+      zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}
+      thumbnails={
+        hasMultiple
+          ? {
+              position: "bottom",
+              width: 84,
+              height: 58,
+              border: 2,
+              borderRadius: 12,
+              padding: 2,
+              gap: 10,
+              vignette: true,
+              showToggle: true,
+            }
+          : undefined
+      }
+      captions={{ showToggle: true, descriptionTextAlign: isRtl ? "end" : "start" }}
+      render={{
+        iconPrev: () => <CaretLeft className="size-5" weight="bold" />,
+        iconNext: () => <CaretRight className="size-5" weight="bold" />,
+        iconClose: () => <X className="size-4.5" weight="bold" />,
+        iconZoomIn: () => <MagnifyingGlassPlus className="size-4.5" />,
+        iconZoomOut: () => <MagnifyingGlassMinus className="size-4.5" />,
+        iconEnterFullscreen: () => <ArrowsOutSimple className="size-4.5" />,
+        iconExitFullscreen: () => <ArrowsInSimple className="size-4.5" />,
+        iconSlideshowPlay: () => <Play className="size-4.5" weight="fill" />,
+        iconSlideshowPause: () => <Pause className="size-4.5" weight="fill" />,
+        iconThumbnailsVisible: () => <FilmStrip className="size-4.5" weight="fill" />,
+        iconThumbnailsHidden: () => <FilmStrip className="size-4.5" />,
+        iconCaptionsVisible: () => <ClosedCaptioning className="size-4.5" weight="fill" />,
+        iconCaptionsHidden: () => <ClosedCaptioning className="size-4.5" />,
+      }}
+      toolbar={{
+        buttons: hasMultiple
+          ? ["slideshow", "fullscreen", "zoom", "thumbnails", "captions", "close"]
+          : ["fullscreen", "zoom", "captions", "close"],
+      }}
+    />
+  );
+}

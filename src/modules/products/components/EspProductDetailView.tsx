@@ -54,6 +54,10 @@ import { EspPdfPreviewDialog } from './EspPdfPreviewDialog';
 import { IndustryBadgeList } from './IndustryBadgeList';
 import { ProductLifecycleSectionPanel } from './ProductLifecycleSectionPanel';
 import {
+  GalleryImageLightbox,
+  type SimpleLightboxSlide,
+} from '@/modules/project-gallery/components/GalleryLightboxViewer';
+import {
   detectSubjectTone,
   resolveImageBgClass,
   type SubjectTone,
@@ -125,7 +129,11 @@ export function EspProductDetailView({
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedSpecVariants, setSelectedSpecVariants] = useState<Record<string, string>>({});
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string; code?: string; bgTone?: string | null } | null>(null);
+  const [lightboxState, setLightboxState] = useState<{
+    slides: SimpleLightboxSlide[];
+    index: number;
+    syncCarousel: boolean;
+  } | null>(null);
   const [toneMap, setToneMap] = useState<Record<string, SubjectTone>>({});
   const thumbStripRef = useRef<HTMLDivElement>(null);
   const thumbBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -555,11 +563,15 @@ export function EspProductDetailView({
                         key={`${item.id || item.url}-${idx}`}
                         className="flex h-full w-full shrink-0 cursor-zoom-in items-center justify-center px-5 pb-14 pt-6"
                         onClick={() =>
-                          setLightboxImage({
-                            src: item.url,
-                            title: item.alt || localizedName,
-                            code: product.code,
-                            bgTone: item.bgTone ?? null,
+                          setLightboxState({
+                            slides: carouselItems.map((it) => ({
+                              src: it.url,
+                              alt: it.alt || localizedName,
+                              title: it.alt || localizedName,
+                              description: product.code ? `${localizedName} • ${product.code}` : localizedName,
+                            })),
+                            index: idx,
+                            syncCarousel: true,
                           })
                         }
                       >
@@ -1243,10 +1255,17 @@ export function EspProductDetailView({
                                   variant="outline"
                                   title={isFa ? 'مشاهده تصویر بزرگ' : 'View larger image'}
                                   onClick={() =>
-                                    setLightboxImage({
-                                      src: spec.image!,
-                                      title: specLabel,
-                                      code: displayCode,
+                                    setLightboxState({
+                                      slides: [
+                                        {
+                                          src: spec.image!,
+                                          alt: specLabel,
+                                          title: specLabel,
+                                          description: displayCode ? `${localizedName} • ${displayCode}` : localizedName,
+                                        },
+                                      ],
+                                      index: 0,
+                                      syncCarousel: false,
                                     })
                                   }
                                   className="group/thumb relative h-11 w-11 shrink-0 overflow-hidden rounded-md border-border/70 bg-white p-0.5 transition-colors hover:border-primary dark:bg-zinc-900"
@@ -1606,54 +1625,18 @@ export function EspProductDetailView({
         </>
       )}
 
-      <Dialog
-        open={Boolean(lightboxImage)}
-        onOpenChange={(open) => {
-          if (!open) setLightboxImage(null);
+      <GalleryImageLightbox
+        open={Boolean(lightboxState)}
+        slides={lightboxState?.slides ?? []}
+        index={lightboxState?.index ?? 0}
+        onClose={() => setLightboxState(null)}
+        onIndexChange={(nextIdx) => {
+          setLightboxState((prev) => (prev ? { ...prev, index: nextIdx } : prev));
+          if (lightboxState?.syncCarousel) {
+            setActiveIdx(nextIdx);
+          }
         }}
-      >
-        <DialogContent className="max-w-3xl overflow-hidden p-0">
-          <DialogHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/60 px-5 py-3.5 pe-12">
-            <DialogTitle className="min-w-0 truncate text-sm font-semibold">
-              {lightboxImage?.title}
-            </DialogTitle>
-            {lightboxImage?.code && (
-              <div dir="ltr" className="inline-flex shrink-0 items-center gap-1">
-                <Badge variant="outline" className="font-mono text-[11px] tabular-nums">
-                  {lightboxImage.code}
-                </Badge>
-                <CopyCodeButton code={lightboxImage.code} className="h-6 w-6 shrink-0" />
-              </div>
-            )}
-          </DialogHeader>
-          {lightboxImage && (
-            <div
-              className={cn(
-                'flex max-h-[75vh] min-h-[280px] items-center justify-center p-6 transition-colors duration-200',
-                resolveImageBgClass(lightboxImage.bgTone, toneMap[lightboxImage.src]),
-              )}
-            >
-              <img
-                src={lightboxImage.src}
-                alt={lightboxImage.title}
-                onLoad={(e) => {
-                  if (lightboxImage.bgTone) return;
-                  const detected = detectSubjectTone(e.currentTarget, {
-                    requireTransparency: true,
-                  });
-                  if (!detected) return;
-                  setToneMap((prev) =>
-                    prev[lightboxImage.src] === detected
-                      ? prev
-                      : { ...prev, [lightboxImage.src]: detected },
-                  );
-                }}
-                className="max-h-[65vh] w-auto max-w-full object-contain"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      />
     </div>
   );
 }
