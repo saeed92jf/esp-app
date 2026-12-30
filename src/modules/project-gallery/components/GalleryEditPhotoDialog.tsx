@@ -11,6 +11,7 @@ import {
   Check,
   Cube,
   PencilSimple as Pencil,
+  UploadSimple,
   VideoCamera,
 } from "@phosphor-icons/react";
 import {
@@ -27,7 +28,6 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox } from "@/components/ui/combobox";
 import { toast } from "sonner";
-import { showSuccessModal } from "@/components/ui/save-success-dialog";
 import { cn } from "@/lib/utils";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { BG_TONE_OPTIONS, buildCategoryTreeOptions } from "../utils/photo-metadata";
@@ -74,8 +74,10 @@ export function GalleryEditPhotoDialog({
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [replacementFile, setReplacementFile] = useState<File | null>(null);
   const [replacementPreviewUrl, setReplacementPreviewUrl] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
 
   const [liveProducts, setLiveProducts] = useState<LiveProductRef[]>([]);
   const isProductScope = selectedScope === "product";
@@ -137,6 +139,8 @@ export function GalleryEditPhotoDialog({
       setShowInCarousel(isCard || Boolean(photo.show_in_carousel));
       setShowMoreOptions(false);
       setReplacementFile(null);
+      dragDepthRef.current = 0;
+      setIsDragOver(false);
     }
   }, [photo, categories]);
 
@@ -177,15 +181,56 @@ export function GalleryEditPhotoDialog({
     };
   }, [replacementFile]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const applyReplacementFile = (file?: File | null) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error(isRtl ? "لطفاً یک فایل تصویری معتبر انتخاب کنید" : "Please select a valid image file");
       return;
     }
     setReplacementFile(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    applyReplacementFile(file);
+  };
+
+  const hasDraggedFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types || []).includes("Files");
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    if (!onReplacePhoto || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    setIsDragOver(true);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    if (!onReplacePhoto || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "copy";
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!onReplacePhoto || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    if (!onReplacePhoto || !hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragOver(false);
+    applyReplacementFile(e.dataTransfer.files?.[0]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -235,7 +280,7 @@ export function GalleryEditPhotoDialog({
         : "Updates are now live across the Gallery, Products, and all open tabs.";
       setReplacementFile(null);
       onClose();
-      showSuccessModal({ title: successTitle, description: successDesc });
+      toast.success(successTitle, { description: successDesc });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t("edit.failed"));
     } finally {
@@ -256,7 +301,24 @@ export function GalleryEditPhotoDialog({
         <form onSubmit={handleSubmit}>
           <div className="p-4 sm:p-5 space-y-3.5 text-start max-h-[72vh] overflow-y-auto">
             {photo && (
-              <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/20 p-2.5">
+              <div
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "relative flex items-center gap-3 rounded-xl border p-2.5 transition-colors",
+                  isDragOver
+                    ? "border-dashed border-primary bg-primary/10 ring-2 ring-primary/20"
+                    : "border-border/70 bg-muted/20"
+                )}
+              >
+                {isDragOver && (
+                  <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-xl bg-primary/10 text-xs font-semibold text-primary backdrop-blur-[2px]">
+                    <UploadSimple className="size-4" weight="bold" />
+                    <span>{isRtl ? "تصویر جدید را اینجا رها کنید" : "Drop new image here"}</span>
+                  </div>
+                )}
                 <div className="relative flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-white dark:bg-zinc-900">
                   {is3DItem && !replacementPreviewUrl ? (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-sky-300">

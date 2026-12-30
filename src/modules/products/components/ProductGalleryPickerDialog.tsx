@@ -110,8 +110,10 @@ export function ProductGalleryPickerDialog({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const dragDepthRef = useRef(0);
   const appliedDefaultCatRef = useRef(false);
   const wasOpenRef = useRef(false);
 
@@ -127,6 +129,8 @@ export function ProductGalleryPickerDialog({
     if (!open) {
       wasOpenRef.current = false;
       appliedDefaultCatRef.current = false;
+      dragDepthRef.current = 0;
+      setIsDragOver(false);
       return;
     }
     if (wasOpenRef.current) return;
@@ -269,9 +273,16 @@ export function ProductGalleryPickerDialog({
     });
   };
 
-  const handleDirectUpload = async (fileList: FileList | null) => {
+  const handleDirectUpload = async (fileList: FileList | File[] | null) => {
     if (!fileList || fileList.length === 0) return;
-    const files = Array.from(fileList);
+    const allFiles = Array.from(fileList);
+    const files = allFiles.filter((f) => f.type.startsWith('image/'));
+    if (files.length === 0) {
+      toast.error(
+        isFa ? 'لطفاً فقط فایل تصویری انتخاب یا رها کنید' : 'Please select or drop image files only',
+      );
+      return;
+    }
     const targetCategoryId =
       selectedCategoryId !== 'all'
         ? selectedCategoryId
@@ -330,6 +341,44 @@ export function ProductGalleryPickerDialog({
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const hasDraggedFiles = (e: React.DragEvent) =>
+    Array.from(e.dataTransfer?.types || []).includes('Files');
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    setIsDragOver(true);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDragOver(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDragOver(false);
+    if (uploading) return;
+    handleDirectUpload(e.dataTransfer.files);
   };
 
   const handleSave = async () => {
@@ -544,7 +593,32 @@ export function ProductGalleryPickerDialog({
           </div>
 
           {/* Right: Central Product Gallery Browser (scope="product" only) */}
-          <div className="flex flex-col overflow-hidden lg:col-span-7">
+          <div
+            className="relative flex flex-col overflow-hidden lg:col-span-7"
+            onDragEnter={handleDragEnter}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            {isDragOver && (
+              <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-primary bg-primary/10 text-center backdrop-blur-sm animate-in fade-in duration-150">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary shadow-sm">
+                  <UploadSimple className="h-6 w-6" weight="bold" />
+                </div>
+                <div className="space-y-0.5 px-4">
+                  <p className="text-sm font-semibold text-foreground">
+                    {isFa
+                      ? 'تصاویر را اینجا رها کنید'
+                      : 'Drop images here to upload'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {isFa
+                      ? 'به‌صورت مستقیم در گالری آپلود و به اسلایدر محصول اضافه می‌شود'
+                      : 'Uploaded directly to the gallery and added to this product carousel'}
+                  </p>
+                </div>
+              </div>
+            )}
             <div className="flex flex-col gap-2 border-b border-border/60 p-3 sm:flex-row sm:items-center">
               <div className="relative flex-1 min-w-0">
                 <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />

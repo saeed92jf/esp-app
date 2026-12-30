@@ -45,7 +45,7 @@ export default async function LocaleLayout({
           richColors
           closeButton
           dir={locale === 'fa' ? 'rtl' : 'ltr'}
-          position={locale === 'fa' ? 'bottom-left' : 'bottom-right'}
+          position="top-center"
           duration={3500}
         />
         <SaveSuccessDialogHost />

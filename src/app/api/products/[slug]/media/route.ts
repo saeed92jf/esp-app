@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
 import {
@@ -312,6 +313,15 @@ export async function PUT(
 
   map[slug] = next;
   writeMap(map);
+
+  try {
+    revalidatePath('/[locale]/esp-bank/product', 'page');
+    revalidatePath('/[locale]/esp-bank/product/[category]/[slug]', 'page');
+    revalidatePath('/[locale]/products', 'page');
+    revalidatePath('/[locale]/products/[category]/[slug]', 'page');
+  } catch {
+    // ignore revalidation errors in non-standard runtimes
+  }
 
   return NextResponse.json(
     {

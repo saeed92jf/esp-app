@@ -160,16 +160,37 @@ export function EspProductCatalogView({
   };
 
   useEffect(() => {
-    return subscribeSyncEvent(['product-media', 'catalog'], () => {
-      fetch('/api/projects/gallery/product-media', { cache: 'no-store' })
+    setMediaMap(initialMediaMap);
+  }, [initialMediaMap]);
+
+  useEffect(() => {
+    let active = true;
+    const refreshMediaMap = () => {
+      fetch('/api/products/media', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data && typeof data === 'object') {
+          if (active && data && typeof data === 'object') {
             setMediaMap(data as Record<string, ESPProductMediaOverride>);
           }
         })
         .catch(() => {});
-    });
+    };
+
+    // Always fetch latest merged media on mount (beats Next.js Router Cache on Back navigation)
+    refreshMediaMap();
+
+    const unsubscribe = subscribeSyncEvent(['product-media', 'catalog', 'gallery'], refreshMediaMap);
+    const onPageShow = () => refreshMediaMap();
+    const onFocus = () => refreshMediaMap();
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      unsubscribe();
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   const treeBySlug = useMemo(() => {
