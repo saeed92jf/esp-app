@@ -5,6 +5,7 @@ import type {
   GalleryCategory,
   GalleryCategoryCreateInput,
   GalleryCategoryUpdateInput,
+  GalleryMediaType,
   GalleryPhoto,
   GalleryPhotoListResponse,
   GalleryPhotoUpdateInput,
@@ -99,6 +100,7 @@ class ProjectGalleryService {
       scope?: GalleryScope;
       project_id?: string;
       category_id?: string;
+      media_type?: GalleryMediaType;
       tag?: string;
       search?: string;
       sort_by?: GallerySortBy;
@@ -111,6 +113,7 @@ class ProjectGalleryService {
     sp.set("scope", params.scope || "project");
     if (params.project_id) sp.set("project_id", params.project_id);
     if (params.category_id) sp.set("category_id", params.category_id);
+    if (params.media_type) sp.set("media_type", params.media_type);
     if (params.tag) sp.set("tag", params.tag);
     if (params.search) sp.set("search", params.search);
     if (params.sort_by) sp.set("sort_by", params.sort_by);
@@ -138,6 +141,9 @@ class ProjectGalleryService {
       if (input.description) form.append("description", input.description);
       if (input.tags) form.append("tags", input.tags);
       if (input.capture_date) form.append("capture_date", input.capture_date);
+      if (input.product_slug) form.append("product_slug", input.product_slug);
+      if (input.show_in_carousel) form.append("show_in_carousel", "true");
+      if (input.show_on_card) form.append("show_on_card", "true");
       input.files.forEach((file) => form.append("files", file));
 
       const xhr = new XMLHttpRequest();

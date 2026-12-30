@@ -31,6 +31,14 @@ async function proxyGalleryRequest(
     if (contentType) {
       headers.set("Content-Type", contentType);
     }
+    const rangeHeader = req.headers.get("range");
+    if (rangeHeader) {
+      headers.set("Range", rangeHeader);
+    }
+    const ifNoneMatch = req.headers.get("if-none-match");
+    if (ifNoneMatch) {
+      headers.set("If-None-Match", ifNoneMatch);
+    }
 
     const method = req.method.toUpperCase();
     const body =
@@ -50,9 +58,19 @@ async function proxyGalleryRequest(
     }
 
     const upstreamContentType = upstream.headers.get("content-type") || "application/json";
-    if (upstreamContentType.startsWith("image/") || upstream.headers.get("content-disposition")?.includes("attachment")) {
+    const isBinary =
+      upstream.status === 206 ||
+      upstreamContentType.startsWith("image/") ||
+      upstreamContentType.startsWith("video/") ||
+      upstreamContentType.startsWith("model/") ||
+      upstreamContentType === "application/octet-stream" ||
+      upstream.headers.get("content-disposition")?.includes("attachment");
+    if (isBinary) {
       const buf = await upstream.arrayBuffer();
       const disp = upstream.headers.get("content-disposition");
+      const contentRange = upstream.headers.get("content-range");
+      const acceptRanges = upstream.headers.get("accept-ranges");
+      const contentLength = upstream.headers.get("content-length");
       return new NextResponse(buf, {
         status: upstream.status,
         headers: {
@@ -60,6 +78,9 @@ async function proxyGalleryRequest(
           "Cache-Control": upstream.headers.get("cache-control") || "private, max-age=86400",
           ...(upstream.headers.get("etag") ? { ETag: upstream.headers.get("etag")! } : {}),
           ...(disp ? { "Content-Disposition": disp } : {}),
+          ...(contentRange ? { "Content-Range": contentRange } : {}),
+          ...(acceptRanges ? { "Accept-Ranges": acceptRanges } : {}),
+          ...(contentLength ? { "Content-Length": contentLength } : {}),
         },
       });
     }

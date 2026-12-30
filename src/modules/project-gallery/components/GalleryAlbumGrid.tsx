@@ -12,7 +12,7 @@ import {
 import "react-photo-album/masonry.css";
 import "react-photo-album/rows.css";
 import "react-photo-album/columns.css";
-import { Camera, DownloadSimple as Download, Eye, Folder as FolderKanban, PencilSimple as Pencil, Trash as Trash2 } from "@phosphor-icons/react";
+import { Camera, Cube, DownloadSimple as Download, Eye, Folder as FolderKanban, PencilSimple as Pencil, Play, Trash as Trash2, VideoCamera } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -183,16 +183,19 @@ export function GalleryAlbumGrid({
   ) => {
     const item = context.photo.meta;
     const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
+    const isModel3D = item.media_type === "model3d";
+    const isVideo = item.media_type === "video";
     const isProductCutout =
-      (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
+      !isModel3D && !isVideo && (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
     const tone = toneMap[item.id] || "medium";
     const bgClass =
       item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
         ? BG_TONE_CLASS_MAP[item.bg_tone]
         : CUTOUT_BG_BY_TONE[tone];
 
-    const isLoaded = Boolean(loadedIds[item.id]);
+    const isLoaded = isModel3D || isVideo || Boolean(loadedIds[item.id]);
     const isPriority = context.photo.globalIndex < 12;
+    const ext = getFileExtension(item.original_filename, item.mime_type);
 
     return (
       <div
@@ -200,36 +203,80 @@ export function GalleryAlbumGrid({
         onClick={() => onSelectPhoto(context.photo.globalIndex)}
         className={cn(
           "group relative w-full overflow-hidden rounded-xl border border-border/80 shadow-xs hover:shadow-md hover:border-primary/50 transition-all duration-300 cursor-pointer",
-          isProductCutout ? cn(bgClass, "p-3") : "bg-card"
+          isModel3D
+            ? "bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950"
+            : isVideo
+              ? "bg-slate-950"
+              : isProductCutout
+                ? cn(bgClass, "p-3")
+                : "bg-card"
         )}
-        style={{ aspectRatio: `${context.photo.width} / ${context.photo.height}` }}
+        style={{ aspectRatio: isModel3D || isVideo ? "16 / 10" : `${context.photo.width} / ${context.photo.height}` }}
       >
-        {!isLoaded && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-muted/65 pointer-events-none">
-            <Skeleton className="absolute inset-0 rounded-none" />
-            <Camera className="size-5 text-muted-foreground/35 relative z-10 animate-pulse" />
+        {isModel3D ? (
+          <div className="flex size-full flex-col items-center justify-center gap-2 p-4 text-sky-200">
+            <div className="flex size-14 items-center justify-center rounded-2xl border border-sky-400/25 bg-sky-500/15 shadow-inner transition-transform duration-300 group-hover:scale-110">
+              <Cube className="size-8 text-sky-300" weight="duotone" />
+            </div>
+            <p className="max-w-full truncate text-xs font-semibold text-white">{item.title}</p>
+            <div className="flex items-center gap-1.5" dir="ltr">
+              <Badge className="h-4 border border-sky-400/35 bg-sky-500/20 px-1.5 font-mono text-[9px] text-sky-200">
+                3D · {ext}
+              </Badge>
+              <span className="font-mono text-[10px] text-slate-300/85 tabular-nums">
+                {formatFileSize(item.file_size)}
+              </span>
+            </div>
           </div>
+        ) : isVideo ? (
+          <div className="relative size-full bg-black">
+            <video
+              src={withMediaAuth(item.original_url)}
+              muted
+              playsInline
+              preload="metadata"
+              className="size-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105 group-hover:opacity-95"
+            />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="flex size-11 items-center justify-center rounded-full border border-white/30 bg-slate-950/60 text-white shadow-lg backdrop-blur-md transition-transform duration-200 group-hover:scale-110">
+                <Play className="size-5 ms-0.5" weight="fill" />
+              </div>
+            </div>
+            <Badge className="pointer-events-none absolute start-2 top-2 h-4 gap-1 border border-white/20 bg-slate-950/70 px-1.5 font-mono text-[9px] text-white backdrop-blur-xs">
+              <VideoCamera className="size-2.5 text-sky-300" weight="fill" />
+              <span>{ext}</span>
+            </Badge>
+          </div>
+        ) : (
+          <>
+            {!isLoaded && (
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-muted/65 pointer-events-none">
+                <Skeleton className="absolute inset-0 rounded-none" />
+                <Camera className="size-5 text-muted-foreground/35 relative z-10 animate-pulse" />
+              </div>
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={(el) => {
+                if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
+                  handleImageLoad(item.id, el, isProductCutout);
+                }
+              }}
+              src={context.photo.src}
+              alt={item.title}
+              loading={isPriority ? "eager" : "lazy"}
+              fetchPriority={isPriority ? "high" : "auto"}
+              decoding="async"
+              onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
+              onError={() => markLoaded(item.id)}
+              className={cn(
+                "size-full block transition-all duration-300 group-hover:scale-[1.05]",
+                isProductCutout ? "object-contain drop-shadow-sm" : "object-cover",
+                isLoaded ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
+              )}
+            />
+          </>
         )}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={(el) => {
-            if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
-              handleImageLoad(item.id, el, isProductCutout);
-            }
-          }}
-          src={context.photo.src}
-          alt={item.title}
-          loading={isPriority ? "eager" : "lazy"}
-          fetchPriority={isPriority ? "high" : "auto"}
-          decoding="async"
-          onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
-          onError={() => markLoaded(item.id)}
-          className={cn(
-            "size-full block transition-all duration-300 group-hover:scale-[1.05]",
-            isProductCutout ? "object-contain drop-shadow-sm" : "object-cover",
-            isLoaded ? "opacity-100 blur-0" : "opacity-0 blur-[2px]"
-          )}
-        />
 
         {/* Minimal Hover Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-2">
@@ -309,8 +356,10 @@ export function GalleryAlbumGrid({
         <div className="divide-y divide-border/70 rounded-2xl border border-border/80 bg-card overflow-hidden">
           {itemsWithIndex.map(({ photo: item, globalIndex }) => {
             const categoryLabel = isRtl ? item.category_name_fa : item.category_name_en;
+            const isModel3D = item.media_type === "model3d";
+            const isVideo = item.media_type === "video";
             const isProductCutout =
-              (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
+              !isModel3D && !isVideo && (item.scope === "product" || item.scope === "asset") && item.mime_type === "image/png";
             const tone = toneMap[item.id] || "medium";
             const bgClass =
               item.bg_tone && BG_TONE_CLASS_MAP[item.bg_tone]
@@ -327,31 +376,51 @@ export function GalleryAlbumGrid({
                 <div
                   className={cn(
                     "relative size-16 sm:size-20 rounded-xl border border-border/70 overflow-hidden shrink-0 flex items-center justify-center",
-                    isProductCutout ? cn(bgClass, "p-2") : "bg-muted/30"
+                    isModel3D
+                      ? "bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-sky-300"
+                      : isVideo
+                        ? "bg-slate-950 text-sky-300"
+                        : isProductCutout
+                          ? cn(bgClass, "p-2")
+                          : "bg-muted/30"
                   )}
                 >
-                  {!loadedIds[item.id] && (
-                    <Skeleton className="absolute inset-0 rounded-none" />
+                  {isModel3D ? (
+                    <div className="flex flex-col items-center gap-0.5">
+                      <Cube className="size-7" weight="duotone" />
+                      <span className="font-mono text-[9px] font-bold">3D</span>
+                    </div>
+                  ) : isVideo ? (
+                    <div className="flex flex-col items-center gap-0.5">
+                      <VideoCamera className="size-7" weight="duotone" />
+                      <span className="font-mono text-[9px] font-bold">VIDEO</span>
+                    </div>
+                  ) : (
+                    <>
+                      {!loadedIds[item.id] && (
+                        <Skeleton className="absolute inset-0 rounded-none" />
+                      )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={(el) => {
+                          if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
+                            handleImageLoad(item.id, el, isProductCutout);
+                          }
+                        }}
+                        src={withMediaAuth(item.thumb_url)}
+                        alt={item.title}
+                        loading={globalIndex < 12 ? "eager" : "lazy"}
+                        decoding="async"
+                        onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
+                        onError={() => markLoaded(item.id)}
+                        className={cn(
+                          "size-full block transition-opacity duration-200",
+                          isProductCutout ? "object-contain" : "object-cover",
+                          loadedIds[item.id] ? "opacity-100" : "opacity-0"
+                        )}
+                      />
+                    </>
                   )}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={(el) => {
-                      if (el && el.complete && el.naturalWidth > 0 && !loadedIds[item.id]) {
-                        handleImageLoad(item.id, el, isProductCutout);
-                      }
-                    }}
-                    src={withMediaAuth(item.thumb_url)}
-                    alt={item.title}
-                    loading={globalIndex < 12 ? "eager" : "lazy"}
-                    decoding="async"
-                    onLoad={(e) => handleImageLoad(item.id, e.currentTarget, isProductCutout)}
-                    onError={() => markLoaded(item.id)}
-                    className={cn(
-                      "size-full block transition-opacity duration-200",
-                      isProductCutout ? "object-contain" : "object-cover",
-                      loadedIds[item.id] ? "opacity-100" : "opacity-0"
-                    )}
-                  />
                 </div>
 
                 <div className="flex-1 min-w-0 text-start space-y-1">

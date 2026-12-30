@@ -3,7 +3,7 @@
 
 import React, { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Columns as Columns3, GridFour as Grid2x2, GridFour as LayoutGrid, List, MagnifyingGlass as Search, Sliders as Settings2, UploadSimple as Upload, X } from "@phosphor-icons/react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Columns as Columns3, Cube, GridFour as Grid2x2, GridFour as LayoutGrid, Image as ImageIcon, List, MagnifyingGlass as Search, Sliders as Settings2, SquaresFour, UploadSimple as Upload, VideoCamera, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,7 @@ import type { SimplifiedProject } from "@/modules/projects/types/simplified-proj
 import type {
   GalleryCategory,
   GalleryLayoutMode,
+  GalleryMediaType,
   GalleryScope,
   GallerySortBy,
   GalleryTag,
@@ -37,6 +38,8 @@ interface GalleryToolbarProps {
   onSortChange: (sort: GallerySortBy) => void;
   layoutMode: GalleryLayoutMode;
   onLayoutModeChange: (mode: GalleryLayoutMode) => void;
+  mediaType?: "" | GalleryMediaType;
+  onMediaTypeChange?: (type: "" | GalleryMediaType) => void;
   total: number;
   canUpload: boolean;
   isAdmin: boolean;
@@ -62,6 +65,8 @@ export function GalleryToolbar({
   onSortChange,
   layoutMode,
   onLayoutModeChange,
+  mediaType = "",
+  onMediaTypeChange,
   total,
   canUpload,
   isAdmin,
@@ -162,6 +167,37 @@ export function GalleryToolbar({
             { value: "sort_order", label: t("sort.custom") },
           ]}
         />
+
+        {/* Media Type Filter (All / Photos / 3D / Video) */}
+        {onMediaTypeChange && (
+          <div className="flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
+            {[
+              { id: "" as const, en: "All", fa: "همه", icon: SquaresFour },
+              { id: "image" as const, en: "Photos", fa: "تصاویر", icon: ImageIcon },
+              { id: "model3d" as const, en: "3D", fa: "سه‌بعدی", icon: Cube },
+              { id: "video" as const, en: "Video", fa: "ویدیو", icon: VideoCamera },
+            ].map((opt) => {
+              const Icon = opt.icon;
+              const active = mediaType === opt.id;
+              return (
+                <Button
+                  key={opt.id || "all"}
+                  type="button"
+                  variant={active ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => onMediaTypeChange(opt.id)}
+                  className={cn(
+                    "h-8 rounded-lg px-2.5 text-[11px] gap-1 font-medium",
+                    !active && "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                  <span className="hidden sm:inline">{isRtl ? opt.fa : opt.en}</span>
+                </Button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Layout Mode Switch */}
         <div className="flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">

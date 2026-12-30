@@ -9,7 +9,9 @@ import {
   CaretDown,
   CaretUp,
   Check,
+  Cube,
   PencilSimple as Pencil,
+  VideoCamera,
 } from "@phosphor-icons/react";
 import {
   Dialog,
@@ -77,6 +79,9 @@ export function GalleryEditPhotoDialog({
 
   const [liveProducts, setLiveProducts] = useState<LiveProductRef[]>([]);
   const isProductScope = selectedScope === "product";
+  const isImageItem = !photo || (photo.media_type ?? "image") === "image";
+  const is3DItem = photo?.media_type === "model3d";
+  const isVideoItem = photo?.media_type === "video";
 
   useEffect(() => {
     if (!photo) return;
@@ -252,12 +257,24 @@ export function GalleryEditPhotoDialog({
           <div className="p-4 sm:p-5 space-y-3.5 text-start max-h-[72vh] overflow-y-auto">
             {photo && (
               <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/20 p-2.5">
-                <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-white dark:bg-zinc-900">
-                  <img
-                    src={replacementPreviewUrl || withMediaAuth(photo.thumb_url)}
-                    alt={title || photo.title}
-                    className="h-full w-full object-contain"
-                  />
+                <div className="relative flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-white dark:bg-zinc-900">
+                  {is3DItem && !replacementPreviewUrl ? (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 text-sky-300">
+                      <Cube className="size-6" weight="duotone" />
+                      <span className="font-mono text-[9px] font-bold">3D</span>
+                    </div>
+                  ) : isVideoItem && !replacementPreviewUrl ? (
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-slate-950 text-sky-300">
+                      <VideoCamera className="size-6" weight="duotone" />
+                      <span className="font-mono text-[9px] font-bold">VIDEO</span>
+                    </div>
+                  ) : (
+                    <img
+                      src={replacementPreviewUrl || withMediaAuth(photo.thumb_url)}
+                      alt={title || photo.title}
+                      className="h-full w-full object-contain"
+                    />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="truncate text-xs font-medium text-foreground">
@@ -366,26 +383,28 @@ export function GalleryEditPhotoDialog({
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2">
-                    <Label
-                      htmlFor="gallery-show-on-card"
-                      className="cursor-pointer text-xs font-medium text-foreground"
-                    >
-                      {isRtl ? "تصویر کارت (اولین)" : "Card Image (#1)"}
-                    </Label>
-                    <Switch
-                      id="gallery-show-on-card"
-                      checked={showOnCard}
-                      disabled={!productSlug}
-                      onCheckedChange={(checked) => {
-                        setShowOnCard(checked);
-                        if (checked) {
-                          setShowInCarousel(true);
-                        }
-                      }}
-                    />
-                  </div>
+                <div className={cn("grid grid-cols-1 gap-2", isImageItem && "sm:grid-cols-2")}>
+                  {isImageItem && (
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2">
+                      <Label
+                        htmlFor="gallery-show-on-card"
+                        className="cursor-pointer text-xs font-medium text-foreground"
+                      >
+                        {isRtl ? "تصویر کارت (اولین)" : "Card Image (#1)"}
+                      </Label>
+                      <Switch
+                        id="gallery-show-on-card"
+                        checked={showOnCard}
+                        disabled={!productSlug}
+                        onCheckedChange={(checked) => {
+                          setShowOnCard(checked);
+                          if (checked) {
+                            setShowInCarousel(true);
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/80 px-3 py-2">
                     <Label
@@ -463,30 +482,32 @@ export function GalleryEditPhotoDialog({
                   <Input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} className="h-9 text-xs bg-background" />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium">{t("fields.cardBackground")}</Label>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {BG_TONE_OPTIONS.map((opt) => {
-                      const active = bgTone === opt.id;
-                      return (
-                        <Button
-                          key={opt.id}
-                          type="button"
-                          variant={active ? "default" : "outline"}
-                          size="xs"
-                          onClick={() => setBgTone(opt.id)}
-                          className={cn(
-                            "h-7 px-2 rounded-lg text-[11px] gap-1.5",
-                            active && "ring-2 ring-primary/30"
-                          )}
-                        >
-                          <span className={cn("size-3 rounded-full border border-border/80 shrink-0", opt.swatchClass)} />
-                          <span>{t(`bgTones.${opt.labelKey}`)}</span>
-                        </Button>
-                      );
-                    })}
+                {isImageItem && (
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium">{t("fields.cardBackground")}</Label>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {BG_TONE_OPTIONS.map((opt) => {
+                        const active = bgTone === opt.id;
+                        return (
+                          <Button
+                            key={opt.id}
+                            type="button"
+                            variant={active ? "default" : "outline"}
+                            size="xs"
+                            onClick={() => setBgTone(opt.id)}
+                            className={cn(
+                              "h-7 px-2 rounded-lg text-[11px] gap-1.5",
+                              active && "ring-2 ring-primary/30"
+                            )}
+                          >
+                            <span className={cn("size-3 rounded-full border border-border/80 shrink-0", opt.swatchClass)} />
+                            <span>{t(`bgTones.${opt.labelKey}`)}</span>
+                          </Button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium">{t("fields.description")}</Label>

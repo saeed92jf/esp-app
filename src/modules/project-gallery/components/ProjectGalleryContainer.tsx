@@ -355,6 +355,8 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
             onSortChange={gallery.setSortBy}
             layoutMode={gallery.layoutMode}
             onLayoutModeChange={gallery.setLayoutMode}
+            mediaType={gallery.mediaType}
+            onMediaTypeChange={gallery.setMediaType}
             total={gallery.total}
             canUpload={canUpload}
             isAdmin={isAdmin}

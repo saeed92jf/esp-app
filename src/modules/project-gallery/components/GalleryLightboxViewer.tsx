@@ -19,6 +19,7 @@ import {
   CaretLeft,
   CaretRight,
   ClosedCaptioning,
+  Cube,
   DownloadSimple as Download,
   FilmStrip,
   MagnifyingGlassMinus,
@@ -27,9 +28,18 @@ import {
   PencilSimple as Pencil,
   Play,
   Trash as Trash2,
+  VideoCamera,
   X,
 } from "@phosphor-icons/react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { DynamicToolModel3DViewer } from "@/modules/equipment/components/DynamicToolModel3DViewer";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
 import { toast } from "sonner";
 import { formatFileSize, getFileExtension } from "../utils/photo-metadata";
@@ -57,10 +67,26 @@ export function GalleryLightboxViewer({
   const t = useTranslations("ProjectGallery");
 
   const activePhoto = activeIndex >= 0 && activeIndex < photos.length ? photos[activeIndex] : null;
+  const activeIs3D = activePhoto?.media_type === "model3d";
+  const activeIsVideo = activePhoto?.media_type === "video";
+  const activeIsExtra = Boolean(activePhoto && (activeIs3D || activeIsVideo));
+
+  const imageEntries = useMemo(
+    () =>
+      photos
+        .map((p, globalIdx) => ({ photo: p, globalIdx }))
+        .filter((e) => (e.photo.media_type ?? "image") === "image"),
+    [photos]
+  );
+
+  const activeImageSlideIndex = useMemo(() => {
+    if (activeIndex < 0 || activeIsExtra) return -1;
+    return imageEntries.findIndex((e) => e.globalIdx === activeIndex);
+  }, [activeIndex, activeIsExtra, imageEntries]);
 
   const slides = useMemo(
     () =>
-      photos.map((p) => {
+      imageEntries.map(({ photo: p }) => {
         const category = isRtl ? p.category_name_fa : p.category_name_en;
         const ext = getFileExtension(p.original_filename, p.mime_type);
         const techMeta = `${p.width}×${p.height} px • ${ext} • ${formatFileSize(p.file_size)}`;
@@ -75,18 +101,107 @@ export function GalleryLightboxViewer({
           description: desc,
         };
       }),
-    [photos, isRtl]
+    [imageEntries, isRtl]
   );
+
+  if (activePhoto && activeIsExtra) {
+    const ext = getFileExtension(activePhoto.original_filename, activePhoto.mime_type);
+    const categoryLabel = isRtl ? activePhoto.category_name_fa : activePhoto.category_name_en;
+    const goPrev = () => onIndexChange((activeIndex - 1 + photos.length) % photos.length);
+    const goNext = () => onIndexChange((activeIndex + 1) % photos.length);
+
+    return (
+      <Dialog open onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="flex h-[88vh] w-[95vw] max-w-5xl flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0">
+          <DialogHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/70 px-5 py-3.5 pe-12">
+            <div className="flex min-w-0 items-center gap-2.5">
+              {activeIs3D ? (
+                <Cube className="size-5 shrink-0 text-sky-500" weight="duotone" />
+              ) : (
+                <VideoCamera className="size-5 shrink-0 text-sky-500" weight="duotone" />
+              )}
+              <DialogTitle className="truncate text-sm sm:text-base font-bold">
+                {activePhoto.title}
+              </DialogTitle>
+              <Badge variant="secondary" className="hidden sm:inline-flex shrink-0 text-[10px]">
+                {categoryLabel}
+              </Badge>
+              <Badge variant="outline" dir="ltr" className="shrink-0 font-mono text-[10px]">
+                {ext} • {formatFileSize(activePhoto.file_size)}
+              </Badge>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {photos.length > 1 && (
+                <>
+                  <Button type="button" variant="ghost" size="icon" className="size-8" onClick={goPrev} title={isRtl ? "قبلی" : "Previous"}>
+                    {isRtl ? <CaretRight className="size-4" /> : <CaretLeft className="size-4" />}
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="size-8" onClick={goNext} title={isRtl ? "بعدی" : "Next"}>
+                    {isRtl ? <CaretLeft className="size-4" /> : <CaretRight className="size-4" />}
+                  </Button>
+                </>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-8 hover:text-emerald-600"
+                title={t("actions.download")}
+                onClick={() =>
+                  projectGalleryService.downloadOriginalPhoto(activePhoto).catch((err: unknown) => {
+                    toast.error(err instanceof Error ? err.message : t("actions.downloadError"));
+                  })
+                }
+              >
+                <Download className="size-4" />
+              </Button>
+              {activePhoto.can_edit && (
+                <Button type="button" variant="ghost" size="icon" className="size-8" title={t("actions.edit")} onClick={() => onEditPhoto(activePhoto)}>
+                  <Pencil className="size-4" />
+                </Button>
+              )}
+              {activePhoto.can_delete && (
+                <Button type="button" variant="ghost" size="icon" className="size-8 hover:text-destructive" title={t("actions.delete")} onClick={() => onDeletePhoto(activePhoto)}>
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
+            </div>
+          </DialogHeader>
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-slate-950">
+            {activeIs3D ? (
+              <DynamicToolModel3DViewer
+                url={withMediaAuth(activePhoto.original_url)}
+                isFa={isRtl}
+                className="h-full w-full rounded-none border-0"
+              />
+            ) : (
+              <video
+                key={activePhoto.id}
+                src={withMediaAuth(activePhoto.original_url)}
+                controls
+                autoPlay
+                playsInline
+                className="h-full w-full bg-black object-contain"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Lightbox
       className="esp-gallery-lightbox"
-      open={activeIndex >= 0}
+      open={activeImageSlideIndex >= 0}
       close={onClose}
-      index={activeIndex}
+      index={Math.max(0, activeImageSlideIndex)}
       slides={slides}
       on={{
-        view: ({ index }) => onIndexChange(index),
+        view: ({ index }) => {
+          const entry = imageEntries[index];
+          if (entry) onIndexChange(entry.globalIdx);
+        },
       }}
       plugins={[Fullscreen, Zoom, Thumbnails, Slideshow, Captions]}
       zoom={{ maxZoomPixelRatio: 4, scrollToZoom: true }}

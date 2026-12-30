@@ -137,6 +137,7 @@ export function ProductMediaAssetDialog({
           const data = JSON.parse(xhr.responseText) as { assets: ESPProductAssets };
           onChanged(data.assets);
           emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+          emitSyncEvent('gallery', { entityId: productSlug, action: 'create' });
           toast.success(
             isFa
               ? is3D ? 'مدل سه‌بعدی با موفقیت آپلود شد' : 'ویدیو با موفقیت آپلود شد'
@@ -186,6 +187,7 @@ export function ProductMediaAssetDialog({
       }
       onChanged(json.assets);
       emitSyncEvent('product-media', { entityId: productSlug, action: 'update' });
+      emitSyncEvent('gallery', { entityId: item.id, action: 'update' });
       setEditingId(null);
       setEditingTitle('');
       toast.success(isFa ? 'نام فایل به‌روزرسانی شد' : 'Asset title updated');
@@ -213,6 +215,7 @@ export function ProductMediaAssetDialog({
       }
       onChanged(json.assets);
       emitSyncEvent('product-media', { entityId: productSlug, action: 'delete' });
+      emitSyncEvent('gallery', { entityId: item.id, action: 'delete' });
       toast.success(isFa ? 'فایل حذف شد' : 'Asset removed');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : isFa ? 'خطا در حذف فایل' : 'Failed to delete');

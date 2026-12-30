@@ -7,6 +7,7 @@ import { projectGalleryService } from "../services/gallery.service";
 import type {
   GalleryCategory,
   GalleryLayoutMode,
+  GalleryMediaType,
   GalleryPhoto,
   GalleryPhotoListResponse,
   GalleryPhotoUpdateInput,
@@ -34,6 +35,7 @@ export function useProjectGallery({
   const [projectId, setProjectId] = useState<string>(initialProjectId);
   const [categoryId, setCategoryId] = useState<string>("");
   const [selectedTag, setSelectedTag] = useState<string>("");
+  const [mediaType, setMediaType] = useState<"" | GalleryMediaType>("");
   const [search, setSearch] = useState<string>(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch.trim());
   const prevScopeRef = useRef<GalleryScope>(scope);
@@ -67,6 +69,7 @@ export function useProjectGallery({
     prevScopeRef.current = scope;
     setCategoryId("");
     setSelectedTag("");
+    setMediaType("");
     setSearch("");
     setDebouncedSearch("");
     if (scope !== "project") {
@@ -101,6 +104,7 @@ export function useProjectGallery({
         scope,
         project_id: scope === "project" ? projectId || undefined : undefined,
         category_id: categoryId || undefined,
+        media_type: mediaType || undefined,
         tag: selectedTag || undefined,
         search: debouncedSearch || undefined,
         sort_by: sortBy,
@@ -165,7 +169,7 @@ export function useProjectGallery({
         setIsLoadingMore(false);
       }
     },
-    [scope, projectId, categoryId, selectedTag, debouncedSearch, sortBy, pageSize]
+    [scope, projectId, categoryId, mediaType, selectedTag, debouncedSearch, sortBy, pageSize]
   );
 
   useEffect(() => {
@@ -276,6 +280,8 @@ export function useProjectGallery({
     setCategoryId,
     selectedTag,
     setSelectedTag,
+    mediaType,
+    setMediaType,
     search,
     setSearch,
     sortBy,

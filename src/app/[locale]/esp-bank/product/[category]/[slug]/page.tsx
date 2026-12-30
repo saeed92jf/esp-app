@@ -57,7 +57,10 @@ export default async function EspBankProductDetailPage({
   const product = getLiveEspProductBySlug(category, slug, products);
   if (!product) notFound();
 
-  const mediaOverride = await loadProductGalleryMedia(product.slug);
+  const [mediaOverride, productAssets] = await Promise.all([
+    loadProductGalleryMedia(product.slug),
+    loadProductAssets(product.slug),
+  ]);
 
   return (
     <EspProductDetailView
@@ -66,7 +69,7 @@ export default async function EspBankProductDetailPage({
       documents={getLiveEspDocumentsForProduct(product, documents)}
       relatedProducts={getLiveEspRelatedProducts(product, products)}
       initialMediaOverride={mediaOverride}
-      initialAssets={loadProductAssets(product.slug)}
+      initialAssets={productAssets}
       initialLifecycleData={loadLifecycle(product.slug)}
     />
   );

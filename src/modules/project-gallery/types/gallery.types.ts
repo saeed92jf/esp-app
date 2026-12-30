@@ -3,6 +3,7 @@
 export type GalleryLayoutMode = "masonry" | "grid" | "columns" | "list";
 export type GallerySortBy = "newest" | "oldest" | "sort_order";
 export type GalleryScope = "project" | "product" | "asset" | "coding" | "equipment";
+export type GalleryMediaType = "image" | "model3d" | "video";
 
 export interface GalleryCategory {
   id: string;
@@ -66,6 +67,7 @@ export interface GalleryPhoto {
   uploaded_by_name?: string | null;
   original_filename: string;
   mime_type: string;
+  media_type?: GalleryMediaType;
   file_size: number;
   width: number;
   height: number;
@@ -111,5 +113,8 @@ export interface GalleryUploadBatchInput {
   description?: string;
   tags?: string;
   capture_date?: string;
+  product_slug?: string;
+  show_in_carousel?: boolean;
+  show_on_card?: boolean;
   files: File[];
 }

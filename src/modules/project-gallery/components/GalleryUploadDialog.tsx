@@ -3,7 +3,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { WarningCircle as AlertCircle, CheckCircle as CheckCircle2, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, CloudArrowUp as UploadCloud, X } from "@phosphor-icons/react";
+import { WarningCircle as AlertCircle, CheckCircle as CheckCircle2, Cube, SpinnerGap as Loader2, ArrowsClockwise as RefreshCw, CloudArrowUp as UploadCloud, VideoCamera, X } from "@phosphor-icons/react";
 import {
   Dialog,
   DialogContent,
@@ -27,9 +27,21 @@ import type { GalleryCategory, GalleryPhoto, GalleryScope } from "../types/galle
 interface QueuedFile {
   id: string;
   file: File;
+  kind: "image" | "model3d" | "video";
   previewUrl: string;
   status: "pending" | "uploading" | "done" | "error";
   error?: string;
+}
+
+const MAX_3D_BYTES = 50 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+
+function classifyUploadFile(file: File): "image" | "model3d" | "video" | null {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".glb") || lower.endsWith(".gltf")) return "model3d";
+  if (lower.endsWith(".mp4") || lower.endsWith(".webm")) return "video";
+  if (file.type.startsWith("image/")) return "image";
+  return null;
 }
 
 interface GalleryUploadDialogProps {
@@ -84,17 +96,34 @@ export function GalleryUploadDialog({
   }, [queue]);
 
   const addFiles = (filesList: FileList | File[]) => {
-    const incoming = Array.from(filesList).filter((f) => f.type.startsWith("image/"));
-    if (incoming.length === 0) {
-      toast.error(t("upload.invalidFileType"));
+    const items: QueuedFile[] = [];
+    let rejected = 0;
+    for (const file of Array.from(filesList)) {
+      const kind = classifyUploadFile(file);
+      if (!kind) {
+        rejected++;
+        continue;
+      }
+      if (kind === "model3d" && file.size > MAX_3D_BYTES) {
+        toast.error(isRtl ? `${file.name}: حداکثر حجم مدل سه‌بعدی ۵۰ مگابایت است` : `${file.name}: Max 3D model size is 50 MB`);
+        continue;
+      }
+      if (kind === "video" && file.size > MAX_VIDEO_BYTES) {
+        toast.error(isRtl ? `${file.name}: حداکثر حجم ویدیو ۱۰۰ مگابایت است` : `${file.name}: Max video size is 100 MB`);
+        continue;
+      }
+      items.push({
+        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        kind,
+        previewUrl: kind === "image" ? URL.createObjectURL(file) : "",
+        status: "pending",
+      });
+    }
+    if (items.length === 0) {
+      if (rejected > 0) toast.error(t("upload.invalidFileType"));
       return;
     }
-    const items: QueuedFile[] = incoming.map((file) => ({
-      id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
-      file,
-      previewUrl: URL.createObjectURL(file),
-      status: "pending",
-    }));
     setQueue((prev) => [...prev, ...items]);
   };
 
@@ -215,7 +244,7 @@ export function GalleryUploadDialog({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/*,.glb,.gltf,.mp4,.webm,model/gltf-binary,model/gltf+json,video/mp4,video/webm"
                 multiple
                 className="hidden"
                 onChange={(e) => {
@@ -225,7 +254,11 @@ export function GalleryUploadDialog({
               />
               <UploadCloud className="size-8 mx-auto text-primary/70 mb-2" />
               <p className="text-xs font-semibold text-foreground">{t("upload.dropzoneTitle")}</p>
-              <p className="text-[11px] text-muted-foreground mt-1">{t("upload.dropzoneHint")}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                {isRtl
+                  ? "تصاویر، مدل‌های سه‌بعدی (GLB/GLTF · حداکثر ۵۰MB) و ویدیو (MP4/WEBM · حداکثر ۱۰۰MB)"
+                  : "Images, 3D Models (GLB/GLTF · Max 50 MB), and Videos (MP4/WEBM · Max 100 MB)"}
+              </p>
             </div>
 
             {/* Preview Strip */}
@@ -236,12 +269,24 @@ export function GalleryUploadDialog({
                     key={item.id}
                     className="relative aspect-square rounded-lg overflow-hidden border border-border bg-muted/40"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name}
-                      className={cn("size-full", scope === "project" ? "object-cover" : "object-contain p-1")}
-                    />
+                    {item.kind === "model3d" ? (
+                      <div className="flex size-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-slate-900 via-slate-800 to-sky-950 p-1.5 text-center text-sky-200">
+                        <Cube className="size-6" weight="duotone" />
+                        <span className="w-full truncate font-mono text-[9px]">{item.file.name}</span>
+                      </div>
+                    ) : item.kind === "video" ? (
+                      <div className="flex size-full flex-col items-center justify-center gap-1 bg-slate-950 p-1.5 text-center text-sky-200">
+                        <VideoCamera className="size-6" weight="duotone" />
+                        <span className="w-full truncate font-mono text-[9px]">{item.file.name}</span>
+                      </div>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={item.previewUrl}
+                        alt={item.file.name}
+                        className={cn("size-full", scope === "project" ? "object-cover" : "object-contain p-1")}
+                      />
+                    )}
                     {item.status === "error" && (
                       <div className="absolute inset-0 bg-destructive/70 flex items-center justify-center text-white" title={item.error}>
                         <AlertCircle className="size-5" />
