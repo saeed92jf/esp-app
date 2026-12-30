@@ -3,7 +3,7 @@
 
 import React, { useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Columns as Columns3, Cube, GridFour as Grid2x2, GridFour as LayoutGrid, Image as ImageIcon, List, MagnifyingGlass as Search, Sliders as Settings2, SquaresFour, UploadSimple as Upload, VideoCamera, X } from "@phosphor-icons/react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Columns as Columns3, Cube, GridFour as Grid2x2, GridFour as LayoutGrid, Image as ImageIcon, Link as LinkIcon, LinkBreak, List, MagnifyingGlass as Search, Sliders as Settings2, SquaresFour, UploadSimple as Upload, VideoCamera, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +40,9 @@ interface GalleryToolbarProps {
   onLayoutModeChange: (mode: GalleryLayoutMode) => void;
   mediaType?: "" | GalleryMediaType;
   onMediaTypeChange?: (type: "" | GalleryMediaType) => void;
+  attachmentFilter?: "all" | "linked" | "unlinked";
+  onAttachmentFilterChange?: (val: "all" | "linked" | "unlinked") => void;
+  attachmentCounts?: { all: number; linked: number; unlinked: number };
   total: number;
   canUpload: boolean;
   isAdmin: boolean;
@@ -67,6 +70,9 @@ export function GalleryToolbar({
   onLayoutModeChange,
   mediaType = "",
   onMediaTypeChange,
+  attachmentFilter = "all",
+  onAttachmentFilterChange,
+  attachmentCounts,
   total,
   canUpload,
   isAdmin,
@@ -180,6 +186,47 @@ export function GalleryToolbar({
                 >
                   <Icon className="size-3.5" />
                   <span className="hidden sm:inline">{isRtl ? opt.fa : opt.en}</span>
+                </Button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Product Attachment Filter (All / Linked / Unlinked) — shown in Product Gallery */}
+        {scope === "product" && onAttachmentFilterChange && (
+          <div className="flex h-9 shrink-0 items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
+            {[
+              { id: "all" as const, en: "All", fa: "همه", icon: SquaresFour, count: attachmentCounts?.all, dot: "" },
+              { id: "linked" as const, en: "Linked", fa: "متصل", icon: LinkIcon, count: attachmentCounts?.linked, dot: "text-emerald-600 dark:text-emerald-400" },
+              { id: "unlinked" as const, en: "Unlinked", fa: "بدون محصول", icon: LinkBreak, count: attachmentCounts?.unlinked, dot: "text-amber-600 dark:text-amber-400" },
+            ].map((opt) => {
+              const Icon = opt.icon;
+              const active = attachmentFilter === opt.id;
+              return (
+                <Button
+                  key={opt.id}
+                  type="button"
+                  variant={active ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => onAttachmentFilterChange(opt.id)}
+                  className={cn(
+                    "h-full rounded-lg px-2.5 text-[11px] gap-1 font-medium whitespace-nowrap",
+                    !active && "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className={cn("size-3.5", !active && opt.dot)} />
+                  <span>{isRtl ? opt.fa : opt.en}</span>
+                  {typeof opt.count === "number" && (
+                    <span
+                      dir="ltr"
+                      className={cn(
+                        "rounded-full px-1.5 font-mono text-[10px] tabular-nums",
+                        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background/80 text-muted-foreground"
+                      )}
+                    >
+                      {formatLocaleNumber(opt.count, isRtl)}
+                    </span>
+                  )}
                 </Button>
               );
             })}

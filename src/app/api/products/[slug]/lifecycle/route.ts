@@ -1,13 +1,24 @@
 import fs from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
+import { BACKEND_API_URL } from '@/lib/server/backend-config';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
+import { AUTH_TOKEN_KEY } from '@/services/core/types';
 import type {
   ProductLifecycleData,
   ProductLifecycleEntry,
 } from '@/modules/products/types';
 
 const MAP_FILENAME = 'esp_product_lifecycle_map.json';
+
+function resolveAuthHeader(req: NextRequest): string | null {
+  const authHeader = req.headers.get('authorization');
+  if (authHeader) return authHeader;
+  const cookieToken =
+    req.cookies.get(AUTH_TOKEN_KEY)?.value ||
+    req.cookies.get('esp_auth_token')?.value;
+  return cookieToken ? `Bearer ${cookieToken}` : null;
+}
 
 function readMap(): Record<string, ProductLifecycleData> {
   const dir = resolveEspDataDir();
@@ -52,10 +63,41 @@ export async function GET(
   context: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await context.params;
+  try {
+    const base = BACKEND_API_URL.replace(/\/+$/, '');
+    const pgRes = await fetch(
+      `${base}/esp-stores/product-lifecycle/${encodeURIComponent(slug)}`,
+      { cache: 'no-store', signal: AbortSignal.timeout(3000) },
+    );
+    if (pgRes.ok) {
+      const pgData = (await pgRes.json()) as {
+        slug?: string;
+        lifecycle?: ProductLifecycleData;
+      };
+      if (pgData?.lifecycle && Object.keys(pgData.lifecycle.entries || {}).length > 0) {
+        return NextResponse.json({
+          slug,
+          lifecycle: pgData.lifecycle,
+          source: 'postgresql',
+        });
+      }
+      const fallback = readMap()[slug];
+      if (!fallback || Object.keys(fallback.entries || {}).length === 0) {
+        return NextResponse.json({
+          slug,
+          lifecycle: pgData?.lifecycle ?? { entries: {} },
+          source: 'postgresql',
+        });
+      }
+    }
+  } catch {
+    // Fallback to JSON map if backend is temporarily unreachable
+  }
   const map = readMap();
   return NextResponse.json({
     slug,
     lifecycle: map[slug] ?? { entries: {} },
+    source: 'json-fallback',
   });
 }
 
@@ -106,6 +148,31 @@ export async function PUT(
   }
 
   const next: ProductLifecycleData = { entries: nextEntries };
+  let source: 'postgresql' | 'json-fallback' = 'json-fallback';
+  const authHeader = resolveAuthHeader(req);
+  if (authHeader) {
+    try {
+      const base = BACKEND_API_URL.replace(/\/+$/, '');
+      const pgRes = await fetch(
+        `${base}/esp-stores/product-lifecycle/${encodeURIComponent(slug)}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader,
+          },
+          body: JSON.stringify({ entries: nextEntries }),
+          signal: AbortSignal.timeout(4000),
+        },
+      );
+      if (pgRes.ok) {
+        source = 'postgresql';
+      }
+    } catch {
+      // Mirror to JSON fallback below
+    }
+  }
+
   map[slug] = next;
   writeMap(map);
 
@@ -113,5 +180,6 @@ export async function PUT(
     ok: true,
     slug,
     lifecycle: next,
+    source,
   });
 }

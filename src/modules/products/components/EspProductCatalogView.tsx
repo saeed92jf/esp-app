@@ -14,6 +14,8 @@ import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
 import { CopyCodeButton } from '@/components/ui/copy-code-button';
 import { IndustryBadgeList } from './IndustryBadgeList';
+import { PRODUCT_INDUSTRIES } from '../constants/industries';
+import { cn } from '@/lib/utils';
 import {
   detectSubjectTone,
   resolveImageBgClass,
@@ -56,16 +58,18 @@ export function EspProductCatalogView({
   const restoredScrollRef = useRef<number | null>(null);
   const didHydrateRef = useRef(false);
 
-  // 4-level cascading filters matching the exact Product Gallery hierarchy
+  // 3 cascading tree filters (+ conditional Generation combobox ONLY for Random Packing) + Industry tag pills
   const [search, setSearch] = useState('');
   const [selectedField, setSelectedField] = useState<string>(
     initialCategory !== 'all' ? initialCategory : 'all',
   );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
-  const [selectedSubType, setSelectedSubType] = useState<string>('all');
+  const [selectedGeneration, setSelectedGeneration] = useState<string>('all');
+  const [selectedIndustry, setSelectedIndustry] = useState<string>('all');
   const [mediaMap, setMediaMap] = useState(initialMediaMap);
   const [toneMap, setToneMap] = useState<Record<string, SubjectTone>>({});
+  const isRandomPacking = selectedCategory === 'random-packing';
 
   // Restore saved Combobox filters & scroll position when navigating back from a product
   useEffect(() => {
@@ -77,14 +81,16 @@ export function EspProductCatalogView({
           selectedField?: string;
           selectedCategory?: string;
           selectedType?: string;
-          selectedSubType?: string;
+          selectedGeneration?: string;
+          selectedIndustry?: string;
           scrollY?: number;
         };
         if (typeof saved.search === 'string') setSearch(saved.search);
         if (typeof saved.selectedField === 'string') setSelectedField(saved.selectedField);
         if (typeof saved.selectedCategory === 'string') setSelectedCategory(saved.selectedCategory);
         if (typeof saved.selectedType === 'string') setSelectedType(saved.selectedType);
-        if (typeof saved.selectedSubType === 'string') setSelectedSubType(saved.selectedSubType);
+        if (typeof saved.selectedGeneration === 'string') setSelectedGeneration(saved.selectedGeneration);
+        if (typeof saved.selectedIndustry === 'string') setSelectedIndustry(saved.selectedIndustry);
         if (typeof saved.scrollY === 'number' && saved.scrollY > 0) {
           restoredScrollRef.current = saved.scrollY;
         }
@@ -107,11 +113,12 @@ export function EspProductCatalogView({
           selectedField,
           selectedCategory,
           selectedType,
-          selectedSubType,
+          selectedGeneration,
+          selectedIndustry,
         }),
       );
     } catch {}
-  }, [storageKey, search, selectedField, selectedCategory, selectedType, selectedSubType]);
+  }, [storageKey, search, selectedField, selectedCategory, selectedType, selectedGeneration, selectedIndustry]);
 
   // Restore scroll position after hydrated filters render the cards
   useEffect(() => {
@@ -125,7 +132,7 @@ export function EspProductCatalogView({
       return () => cancelAnimationFrame(raf2);
     });
     return () => cancelAnimationFrame(raf1);
-  }, [selectedField, selectedCategory, selectedType, selectedSubType, search]);
+  }, [selectedField, selectedCategory, selectedType, selectedGeneration, selectedIndustry, search]);
 
   // Persist scroll position continuously (rAF-throttled)
   useEffect(() => {
@@ -158,7 +165,8 @@ export function EspProductCatalogView({
           selectedField,
           selectedCategory,
           selectedType,
-          selectedSubType,
+          selectedGeneration,
+          selectedIndustry,
           scrollY: window.scrollY,
         }),
       );
@@ -233,16 +241,6 @@ export function EspProductCatalogView({
     return productTree.filter((n) => n.parentId === catNode.id);
   }, [selectedCategory, categoryNodes, productTree, treeBySlug]);
 
-  const subTypeNodes = useMemo(() => {
-    if (selectedType === 'all') {
-      const typeIds = new Set(typeNodes.map((n) => n.id));
-      return productTree.filter((n) => n.parentId && typeIds.has(n.parentId));
-    }
-    const typeNode = treeBySlug.get(selectedType);
-    if (!typeNode) return [];
-    return productTree.filter((n) => n.parentId === typeNode.id);
-  }, [selectedType, typeNodes, productTree, treeBySlug]);
-
   const toOptions = (nodes: GalleryTreeNode[], allLabel: string): ComboboxOption[] => [
     { value: 'all', label: allLabel },
     ...nodes.map((n) => ({
@@ -264,12 +262,20 @@ export function EspProductCatalogView({
     () => toOptions(typeNodes, isFa ? 'همه انواع' : 'All Types'),
     [typeNodes, isFa],
   );
-  const subTypeOptions = useMemo(
-    () => toOptions(subTypeNodes, isFa ? 'همه زیرانواع' : 'All Sub Types'),
-    [subTypeNodes, isFa],
+
+  const generationOptions = useMemo<ComboboxOption[]>(
+    () => [
+      { value: 'all', label: isFa ? 'همه نسل‌ها' : 'All Generations' },
+      { value: '1st', label: isFa ? 'نسل ۱ (1st Gen)' : '1st Gen' },
+      { value: '2nd', label: isFa ? 'نسل ۲ (2nd Gen)' : '2nd Gen' },
+      { value: '3rd', label: isFa ? 'نسل ۳ (3rd Gen)' : '3rd Gen' },
+      { value: '4th', label: isFa ? 'نسل ۴ (4th Gen)' : '4th Gen' },
+    ],
+    [isFa],
   );
 
-  const filtered = useMemo(() => {
+  // Products matching Field / Category / Type / Generation / Search (used for live industry pill counts)
+  const baseFiltered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       if (selectedField !== 'all' && p.galleryFieldId !== selectedField && p.categoryId !== selectedField) {
@@ -281,7 +287,7 @@ export function EspProductCatalogView({
       if (selectedType !== 'all' && p.galleryTypeId !== selectedType) {
         return false;
       }
-      if (selectedSubType !== 'all' && p.gallerySubTypeId !== selectedSubType) {
+      if (isRandomPacking && selectedGeneration !== 'all' && p.generation !== selectedGeneration) {
         return false;
       }
       if (!q) return true;
@@ -295,6 +301,8 @@ export function EspProductCatalogView({
         p.subtitle?.fa,
         p.generation ? `${p.generation} gen` : undefined,
         ...(p.equivalents || []),
+        ...(p.applications || []),
+        ...(p.applicationsFa || []),
         p.code,
         p.slug,
         p.shortDescription.en,
@@ -312,14 +320,46 @@ export function EspProductCatalogView({
         .toLowerCase()
         .includes(q);
     });
-  }, [products, selectedField, selectedCategory, selectedType, selectedSubType, search, treeBySlug]);
+  }, [products, selectedField, selectedCategory, selectedType, isRandomPacking, selectedGeneration, search, treeBySlug]);
+
+  const industryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const ind of PRODUCT_INDUSTRIES) counts[ind.id] = 0;
+    for (const p of baseFiltered) {
+      const apps = new Set((p.applications || []).map((a) => a.trim().toLowerCase()));
+      for (const ind of PRODUCT_INDUSTRIES) {
+        if (apps.has(ind.labelEn.toLowerCase())) counts[ind.id] += 1;
+      }
+    }
+    return counts;
+  }, [baseFiltered]);
+
+  const filtered = useMemo(() => {
+    if (selectedIndustry === 'all') return baseFiltered;
+    const ind = PRODUCT_INDUSTRIES.find((x) => x.id === selectedIndustry);
+    if (!ind) return baseFiltered;
+    const target = ind.labelEn.toLowerCase();
+    return baseFiltered.filter((p) =>
+      (p.applications || []).some((a) => a.trim().toLowerCase() === target),
+    );
+  }, [baseFiltered, selectedIndustry]);
 
   const hasFilters =
     Boolean(search) ||
     selectedField !== 'all' ||
     selectedCategory !== 'all' ||
     selectedType !== 'all' ||
-    selectedSubType !== 'all';
+    (isRandomPacking && selectedGeneration !== 'all') ||
+    selectedIndustry !== 'all';
+
+  const clearAllFilters = () => {
+    setSearch('');
+    setSelectedField('all');
+    setSelectedCategory('all');
+    setSelectedType('all');
+    setSelectedGeneration('all');
+    setSelectedIndustry('all');
+  };
 
   return (
     <div
@@ -358,9 +398,14 @@ export function EspProductCatalogView({
           </Button>
         </header>
 
-        {/* 4 Cascading Gallery Combobox Filters */}
+        {/* Cascading Coding Combobox Filters (+ conditional Generation ONLY for Random Packing) & Industry Tags */}
         <section className="space-y-2.5 rounded-xl border border-border/70 bg-card p-3 shadow-2xs">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-2.5 sm:grid-cols-2',
+              isRandomPacking ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+            )}
+          >
             <div className="space-y-1">
               <Label className="text-xs font-semibold text-foreground">
                 {isFa ? 'حوزه' : 'Field'}
@@ -372,7 +417,7 @@ export function EspProductCatalogView({
                   setSelectedField(v || 'all');
                   setSelectedCategory('all');
                   setSelectedType('all');
-                  setSelectedSubType('all');
+                  setSelectedGeneration('all');
                 }}
                 placeholder={isFa ? 'همه حوزه‌ها' : 'All Fields'}
               />
@@ -386,9 +431,10 @@ export function EspProductCatalogView({
                 options={categoryOptions}
                 value={selectedCategory}
                 onChange={(v) => {
-                  setSelectedCategory(v || 'all');
+                  const next = v || 'all';
+                  setSelectedCategory(next);
                   setSelectedType('all');
-                  setSelectedSubType('all');
+                  if (next !== 'random-packing') setSelectedGeneration('all');
                 }}
                 placeholder={isFa ? 'همه دسته‌ها' : 'All Categories'}
               />
@@ -401,25 +447,67 @@ export function EspProductCatalogView({
               <Combobox
                 options={typeOptions}
                 value={selectedType}
-                onChange={(v) => {
-                  setSelectedType(v || 'all');
-                  setSelectedSubType('all');
-                }}
+                onChange={(v) => setSelectedType(v || 'all')}
                 placeholder={isFa ? 'همه انواع' : 'All Types'}
               />
             </div>
 
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold text-foreground">
-                {isFa ? 'زیرنوع' : 'Sub Type'}
-              </Label>
-              <Combobox
-                options={subTypeOptions}
-                value={selectedSubType}
-                onChange={(v) => setSelectedSubType(v || 'all')}
-                placeholder={isFa ? 'همه زیرانواع' : 'All Sub Types'}
-              />
-            </div>
+            {isRandomPacking && (
+              <div className="space-y-1 animate-in fade-in duration-150">
+                <Label className="text-xs font-semibold text-foreground">
+                  {isFa ? 'نسل (Generation)' : 'Generation'}
+                </Label>
+                <Combobox
+                  options={generationOptions}
+                  value={selectedGeneration}
+                  onChange={(v) => setSelectedGeneration(v || 'all')}
+                  placeholder={isFa ? 'همه نسل‌ها' : 'All Generations'}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Sleek Canonical 12-Industry Tag Filter Row */}
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5">
+            {PRODUCT_INDUSTRIES.map((ind) => {
+              const IndIcon = ind.icon;
+              const active = selectedIndustry === ind.id;
+              const count = industryCounts[ind.id] || 0;
+              return (
+                <Button
+                  key={ind.id}
+                  type="button"
+                  size="sm"
+                  variant={active ? 'default' : 'outline'}
+                  onClick={() => setSelectedIndustry(active ? 'all' : ind.id)}
+                  className={cn(
+                    'h-7 gap-1.5 rounded-full px-2.5 text-[11px] font-medium transition-colors',
+                    active
+                      ? 'shadow-xs'
+                      : count === 0
+                        ? 'border-border/50 text-muted-foreground/55 hover:text-foreground'
+                        : 'border-border/70 bg-background/80 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-foreground',
+                  )}
+                >
+                  <IndIcon
+                    weight={active ? 'fill' : 'duotone'}
+                    className={cn('h-3.5 w-3.5 shrink-0', !active && 'text-primary/80')}
+                  />
+                  <span>{isFa ? ind.labelFa : ind.labelEn}</span>
+                  <span
+                    dir="ltr"
+                    className={cn(
+                      'rounded-full px-1.5 py-0 font-mono text-[10px] tabular-nums',
+                      active
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-muted text-muted-foreground',
+                    )}
+                  >
+                    {count}
+                  </span>
+                </Button>
+              );
+            })}
           </div>
 
           <div className="flex items-center justify-between pt-0.5 text-xs text-muted-foreground">
@@ -429,13 +517,7 @@ export function EspProductCatalogView({
                 variant="ghost"
                 size="sm"
                 className="h-6.5 text-xs text-primary"
-                onClick={() => {
-                  setSearch('');
-                  setSelectedField('all');
-                  setSelectedCategory('all');
-                  setSelectedType('all');
-                  setSelectedSubType('all');
-                }}
+                onClick={clearAllFilters}
               >
                 {t('actions.clearFilters')}
               </Button>
@@ -453,13 +535,7 @@ export function EspProductCatalogView({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                setSearch('');
-                setSelectedField('all');
-                setSelectedCategory('all');
-                setSelectedType('all');
-                setSelectedSubType('all');
-              }}
+              onClick={clearAllFilters}
             >
               {t('actions.showAll')}
             </Button>

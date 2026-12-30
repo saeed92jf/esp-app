@@ -48,8 +48,7 @@
       "knowledgeBase": "پایگاه دانش",
       "userManagement": "مدیریت کاربران",
       "systemLogs": "لاگ سیستم",
-      "security": "امنیت",
-      "datasheetAI": "Datasheet AI (استخراج مشخصات)"
+      "security": "امنیت"
     }
   },
   "Dashboard": {

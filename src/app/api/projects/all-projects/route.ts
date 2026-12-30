@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 
 interface ExperienceDataset {
@@ -14,13 +15,69 @@ let cachedFieldCounts: Record<string, number> | null = null;
 let cachedOrientations: string[] | null = null;
 let cachedProductions: string[] | null = null;
 let cachedMtimeMs = 0;
+let cachedPgAt = 0;
 
-function loadDataset(): {
+function computeDatasetMeta(parsed: ExperienceDataset) {
+  const counts: Record<string, number> = {};
+  const orientSet = new Set<string>();
+  const prodSet = new Set<string>();
+  for (const p of parsed.projects) {
+    const prod = String(p.Production || "").trim();
+    if (prod && prod !== "--") {
+      counts[prod] = (counts[prod] || 0) + 1;
+      prodSet.add(prod);
+    }
+    const orient = String(p.Orientation || "").trim();
+    if (orient && orient !== "--") orientSet.add(orient);
+  }
+  cachedDataset = parsed;
+  cachedFieldCounts = counts;
+  cachedOrientations = Array.from(orientSet).sort();
+  cachedProductions = Array.from(prodSet).sort();
+}
+
+async function loadDataset(): Promise<{
   dataset: ExperienceDataset;
   fieldCounts: Record<string, number>;
   uniqueOrientations: string[];
   uniqueProductions: string[];
-} {
+}> {
+  if (
+    cachedDataset &&
+    cachedFieldCounts &&
+    cachedOrientations &&
+    cachedProductions &&
+    Date.now() - cachedPgAt < 60_000
+  ) {
+    return {
+      dataset: cachedDataset,
+      fieldCounts: cachedFieldCounts,
+      uniqueOrientations: cachedOrientations,
+      uniqueProductions: cachedProductions,
+    };
+  }
+  try {
+    const base = BACKEND_API_URL.replace(/\/+$/, "");
+    const pgRes = await fetch(`${base}/esp-stores/experience`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (pgRes.ok) {
+      const pgData = (await pgRes.json()) as ExperienceDataset;
+      if (pgData && Array.isArray(pgData.projects) && pgData.projects.length > 0) {
+        computeDatasetMeta(pgData);
+        cachedPgAt = Date.now();
+        return {
+          dataset: cachedDataset!,
+          fieldCounts: cachedFieldCounts!,
+          uniqueOrientations: cachedOrientations!,
+          uniqueProductions: cachedProductions!,
+        };
+      }
+    }
+  } catch {
+    // Fallback to disk JSON
+  }
   const filePath = path.join(resolveEspDataDir(), "esp-experience.json");
   const stat = fs.statSync(filePath);
   if (
@@ -39,28 +96,13 @@ function loadDataset(): {
   }
   const raw = fs.readFileSync(filePath, "utf-8");
   const parsed = JSON.parse(raw) as ExperienceDataset;
-  const counts: Record<string, number> = {};
-  const orientSet = new Set<string>();
-  const prodSet = new Set<string>();
-  for (const p of parsed.projects) {
-    const prod = String(p.Production || "").trim();
-    if (prod && prod !== "--") {
-      counts[prod] = (counts[prod] || 0) + 1;
-      prodSet.add(prod);
-    }
-    const orient = String(p.Orientation || "").trim();
-    if (orient && orient !== "--") orientSet.add(orient);
-  }
-  cachedDataset = parsed;
-  cachedFieldCounts = counts;
-  cachedOrientations = Array.from(orientSet).sort();
-  cachedProductions = Array.from(prodSet).sort();
+  computeDatasetMeta(parsed);
   cachedMtimeMs = stat.mtimeMs;
   return {
-    dataset: cachedDataset,
-    fieldCounts: cachedFieldCounts,
-    uniqueOrientations: cachedOrientations,
-    uniqueProductions: cachedProductions,
+    dataset: cachedDataset!,
+    fieldCounts: cachedFieldCounts!,
+    uniqueOrientations: cachedOrientations!,
+    uniqueProductions: cachedProductions!,
   };
 }
 
@@ -107,7 +149,7 @@ function rowMatchesQuery(
 
 export async function GET(request: NextRequest) {
   try {
-    const { dataset, fieldCounts, uniqueOrientations, uniqueProductions } = loadDataset();
+    const { dataset, fieldCounts, uniqueOrientations, uniqueProductions } = await loadDataset();
     const { searchParams } = request.nextUrl;
 
     const q = (searchParams.get("q") || "").trim().toLowerCase();

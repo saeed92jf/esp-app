@@ -48,8 +48,7 @@
       "knowledgeBase": "Knowledge Base",
       "userManagement": "User Management",
       "systemLogs": "System Logs",
-      "security": "Security",
-      "datasheetAI": "Datasheet AI"
+      "security": "Security"
     }
   },
   "Dashboard": {

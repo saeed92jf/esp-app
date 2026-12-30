@@ -94,10 +94,30 @@ export async function loadProductGalleryMediaMap(): Promise<
   Record<string, ESPProductMediaOverride>
 > {
   const legacyRaw = readLegacyMediaMap();
-  const legacy: Record<string, ESPProductMediaOverride> = {};
+  const baseMap: Record<string, ESPProductMediaOverride> = {};
   for (const [slug, entry] of Object.entries(legacyRaw)) {
     const clean = sanitizeMediaOverride(entry);
-    if (clean) legacy[slug] = clean;
+    if (clean) baseMap[slug] = clean;
+  }
+
+  // Prefer authoritative PostgreSQL overrides (`esp_catalog.product_media_overrides`)
+  try {
+    const pgUrl = `${resolveBackendBase()}/api/v1/esp-catalog/media`;
+    const pgRes = await fetch(pgUrl, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2500),
+    });
+    if (pgRes.ok) {
+      const pgData = (await pgRes.json()) as Record<string, ESPProductMediaOverride>;
+      if (pgData && typeof pgData === 'object') {
+        for (const [slug, pgEntryRaw] of Object.entries(pgData)) {
+          const clean = sanitizeMediaOverride(pgEntryRaw);
+          if (clean) baseMap[slug] = clean;
+        }
+      }
+    }
+  } catch {
+    // Fallback to legacy JSON map when PostgreSQL API is unreachable
   }
 
   try {
@@ -109,14 +129,14 @@ export async function loadProductGalleryMediaMap(): Promise<
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) return legacy;
+    if (!res.ok) return baseMap;
     const fromGallery = (await res.json()) as Record<
       string,
       ESPProductMediaOverride
     >;
-    if (!fromGallery || typeof fromGallery !== 'object') return legacy;
+    if (!fromGallery || typeof fromGallery !== 'object') return baseMap;
 
-    const merged: Record<string, ESPProductMediaOverride> = { ...legacy };
+    const merged: Record<string, ESPProductMediaOverride> = { ...baseMap };
     for (const [slug, galleryEntryRaw] of Object.entries(fromGallery)) {
       const galleryEntry = sanitizeMediaOverride(galleryEntryRaw);
       if (!galleryEntry) continue;
@@ -140,7 +160,7 @@ export async function loadProductGalleryMediaMap(): Promise<
     }
     return merged;
   } catch {
-    return legacy;
+    return baseMap;
   }
 }
 

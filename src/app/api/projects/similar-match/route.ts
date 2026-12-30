@@ -16,8 +16,27 @@ interface ExperienceDataset {
 
 let cachedData: ExperienceDataset | null = null;
 let cachedMtime = 0;
+let cachedPgAt = 0;
 
-function loadExperience(): ExperienceDataset {
+async function loadExperience(): Promise<ExperienceDataset> {
+  if (cachedData && Date.now() - cachedPgAt < 60_000) return cachedData;
+  try {
+    const base = BACKEND_API_URL.replace(/\/+$/, "");
+    const pgRes = await fetch(`${base}/esp-stores/experience`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (pgRes.ok) {
+      const pgData = (await pgRes.json()) as ExperienceDataset;
+      if (pgData && Array.isArray(pgData.projects) && pgData.projects.length > 0) {
+        cachedData = pgData;
+        cachedPgAt = Date.now();
+        return pgData;
+      }
+    }
+  } catch {
+    // Fallback to disk JSON
+  }
   const filePath = path.join(resolveEspDataDir(), "esp-experience.json");
   const stat = fs.statSync(filePath);
   if (cachedData && cachedMtime === stat.mtimeMs) return cachedData;
@@ -258,7 +277,7 @@ export async function POST(req: NextRequest) {
     }
 
     const totalActiveWeight = activeFields.reduce((acc, f) => acc + f.weight, 0);
-    const dataset = loadExperience();
+    const dataset = await loadExperience();
 
     // Group best matching row per ESP_Job_No
     const bestByJob = new Map<string, any>();

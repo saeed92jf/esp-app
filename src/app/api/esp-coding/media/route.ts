@@ -1,11 +1,50 @@
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { resolveEspDataDir } from "@/lib/server/esp-data-dir";
 import { loadEspProducts } from "@/lib/server/product-catalog-store";
 import { loadProductGalleryMediaMap } from "@/lib/server/product-gallery-media";
+import { AUTH_TOKEN_KEY } from "@/services/core/types";
 
 const OVERRIDES_FILE = "esp_coding_media_overrides.json";
+
+function resolveAuthHeader(req: NextRequest): string | null {
+  const authHeader = req.headers.get("authorization");
+  if (authHeader) return authHeader;
+  const cookieToken =
+    req.cookies.get(AUTH_TOKEN_KEY)?.value ||
+    req.cookies.get("esp_auth_token")?.value;
+  return cookieToken ? `Bearer ${cookieToken}` : null;
+}
+
+async function readOverridesFromPgOrDisk(): Promise<{
+  overrides: OverridesMap;
+  source: "postgresql" | "json-fallback";
+}> {
+  try {
+    const base = BACKEND_API_URL.replace(/\/+$/, "");
+    const pgRes = await fetch(`${base}/esp-stores/coding-media`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (pgRes.ok) {
+      const pgData = (await pgRes.json()) as OverridesMap;
+      if (pgData && typeof pgData === "object") {
+        if (Object.keys(pgData).length > 0) {
+          return { overrides: pgData, source: "postgresql" };
+        }
+        const disk = readOverrides();
+        if (Object.keys(disk).length === 0) {
+          return { overrides: {}, source: "postgresql" };
+        }
+      }
+    }
+  } catch {
+    // Fallback to disk JSON
+  }
+  return { overrides: readOverrides(), source: "json-fallback" };
+}
 
 interface CodingMediaOverride {
   imageUrl: string;
@@ -90,7 +129,7 @@ function scanImages(dir: string, urlPrefix: string, maxItems = 120): Array<{ nam
 
 export async function GET() {
   try {
-    const overrides = readOverrides();
+    const { overrides, source } = await readOverridesFromPgOrDisk();
     const galleryMediaMap = await loadProductGalleryMediaMap();
     const uploadsDir = resolveUploadsDir();
 
@@ -147,6 +186,7 @@ export async function GET() {
       codingDocsImages,
       galleryImages,
       overrideCount: Object.keys(overrides).length,
+      source,
     });
   } catch (err: unknown) {
     console.error("GET /api/esp-coding/media error:", err);
@@ -172,21 +212,56 @@ export async function POST(req: NextRequest) {
     }
 
     const overrides = readOverrides();
+    let syncSource: "postgresql" | "json-fallback" = "json-fallback";
+    const authHeader = resolveAuthHeader(req);
+    const base = BACKEND_API_URL.replace(/\/+$/, "");
+
     if (reset) {
       delete overrides[code];
+      if (authHeader) {
+        try {
+          const pgRes = await fetch(
+            `${base}/esp-stores/coding-media/${encodeURIComponent(code)}`,
+            {
+              method: "DELETE",
+              headers: { Authorization: authHeader },
+              signal: AbortSignal.timeout(4000),
+            }
+          );
+          if (pgRes.ok) syncSource = "postgresql";
+        } catch {}
+      }
     } else {
       if (!imageUrl || typeof imageUrl !== "string") {
         return NextResponse.json({ error: "imageUrl is required" }, { status: 400 });
       }
+      const nextSource = source === "coding-docs" ? "coding-docs" : "gallery";
       overrides[code] = {
         imageUrl,
-        source: source === "coding-docs" ? "coding-docs" : "gallery",
+        source: nextSource,
         updatedAt: new Date().toISOString(),
       };
+      if (authHeader) {
+        try {
+          const pgRes = await fetch(
+            `${base}/esp-stores/coding-media/${encodeURIComponent(code)}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: authHeader,
+              },
+              body: JSON.stringify({ imageUrl, source: nextSource }),
+              signal: AbortSignal.timeout(4000),
+            }
+          );
+          if (pgRes.ok) syncSource = "postgresql";
+        } catch {}
+      }
     }
 
     writeOverrides(overrides);
-    return NextResponse.json({ ok: true, code, override: overrides[code] || null });
+    return NextResponse.json({ ok: true, code, override: overrides[code] || null, source: syncSource });
   } catch (err: unknown) {
     console.error("POST /api/esp-coding/media error:", err);
     return NextResponse.json(

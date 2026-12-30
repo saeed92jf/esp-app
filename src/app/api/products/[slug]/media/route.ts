@@ -331,6 +331,23 @@ export async function PUT(
   map[slug] = next;
   writeMap(map);
 
+  // Atomically persist to PostgreSQL (`esp_catalog.product_media_overrides`)
+  if (bearerHeader) {
+    try {
+      await fetch(`${backendBase}/api/v1/esp-catalog/media/${encodeURIComponent(slug)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: bearerHeader,
+        },
+        body: JSON.stringify(next),
+        signal: AbortSignal.timeout(8000),
+      });
+    } catch {
+      // Non-fatal during expand phase: JSON mirror remains written
+    }
+  }
+
   try {
     revalidatePath('/[locale]/esp-bank/product', 'page');
     revalidatePath('/[locale]/esp-bank/product/[category]/[slug]', 'page');
