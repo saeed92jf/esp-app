@@ -202,13 +202,24 @@ export function Combobox({
           aria-expanded={open}
           disabled={disabled}
           dir={resolvedDir}
-          title={
-            selected
+          onMouseEnter={(e) => {
+            const btn = e.currentTarget;
+            const fullText = selected
               ? selected.hint
                 ? `${selected.label} — ${selected.hint}`
                 : selected.label
-              : value || undefined
-          }
+              : value || "";
+            const hasEllipsis =
+              Boolean(fullText) &&
+              Array.from(btn.querySelectorAll("span")).some(
+                (sp) => sp.clientWidth > 0 && sp.scrollWidth > sp.clientWidth + 1
+              );
+            if (hasEllipsis) {
+              btn.title = fullText;
+            } else {
+              btn.removeAttribute("title");
+            }
+          }}
           className={cn(
             // Base styles: match Input geometry, border, background, shadow-none, and focus ring
             fullWidth ? "w-full" : "w-auto",
@@ -307,7 +318,22 @@ export function Combobox({
                     setSearchValue("");
                     setOpen(false);
                   }}
-                  title={t("create", { value: trimmedSearch })}
+                  onMouseEnter={(e) => {
+                    const el = e.currentTarget;
+                    const text = t("create", { value: trimmedSearch });
+                    const hasEllipsis = Array.from(el.querySelectorAll("span")).some(
+                      (sp) => sp.clientWidth > 0 && sp.scrollWidth > sp.clientWidth + 1
+                    );
+                    if (hasEllipsis) {
+                      setHoveredPreview({
+                        text,
+                        rect: el.getBoundingClientRect(),
+                      });
+                    } else {
+                      setHoveredPreview(null);
+                    }
+                  }}
+                  onMouseLeave={() => setHoveredPreview(null)}
                   className="group rtl:text-right w-full flex items-center gap-2 px-2.5 py-1.5 cursor-pointer text-primary font-medium border-b border-border/30 mb-1"
                 >
                   <Plus className="size-3.5 shrink-0" />
@@ -333,13 +359,11 @@ export function Combobox({
                       setOpen(false);
                     }}
                     disabled={opt.disabled}
-                    title={opt.hint ? `${opt.label} — ${opt.hint}` : opt.label}
                     onMouseEnter={(e) => {
                       const el = e.currentTarget;
-                      const isTruncated =
-                        Array.from(el.querySelectorAll("span")).some(
-                          (sp) => sp.scrollWidth > sp.clientWidth + 1
-                        ) || (opt.label.length > 42 || (opt.hint ? opt.hint.length > 28 : false));
+                      const isTruncated = Array.from(el.querySelectorAll("span")).some(
+                        (sp) => sp.clientWidth > 0 && sp.scrollWidth > sp.clientWidth + 1
+                      );
                       if (isTruncated) {
                         setHoveredPreview({
                           text: opt.label,
