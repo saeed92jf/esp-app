@@ -414,10 +414,19 @@ export function EspProductCatalogView({
                 {isFa ? 'زیرنوع' : 'Sub Type'}
               </Label>
               <Combobox
-                options={subTypeOptions}
-                value={selectedSubType}
+                options={subTypeNodes.length === 0 ? [] : subTypeOptions}
+                value={subTypeNodes.length === 0 ? '' : selectedSubType}
+                disabled={subTypeNodes.length === 0}
                 onChange={(v) => setSelectedSubType(v || 'all')}
-                placeholder={isFa ? 'همه زیرانواع' : 'All Sub Types'}
+                placeholder={
+                  subTypeNodes.length === 0
+                    ? isFa
+                      ? 'زیرنوع ندارد'
+                      : 'No Sub Types'
+                    : isFa
+                      ? 'همه زیرانواع'
+                      : 'All Sub Types'
+                }
               />
             </div>
           </div>
