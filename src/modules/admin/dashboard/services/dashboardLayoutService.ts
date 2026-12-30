@@ -1,6 +1,7 @@
 import { getAuthorizedWidgetIds } from "../components/WidgetRegistry";
 import type { SavedDashboardLayoutPayload } from "../types/dashboard.types";
 import { sanitizeDashboardLayoutPayload } from "../utils/layoutUtils";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 export const dashboardLayoutService = {
   async getLayout(
@@ -31,11 +32,11 @@ export const dashboardLayoutService = {
     userRole?: string
   ): Promise<SavedDashboardLayoutPayload> {
     const authorizedIds = getAuthorizedWidgetIds(userRole, payload.dashboardId);
-    const res = await fetch("/api/admin/dashboard/layout", {
+    const res = await fetchWithTimeout("/api/admin/dashboard/layout", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       throw new Error("Failed to save dashboard layout");
     }
@@ -48,11 +49,12 @@ export const dashboardLayoutService = {
     userRole?: string
   ): Promise<SavedDashboardLayoutPayload> {
     const authorizedIds = getAuthorizedWidgetIds(userRole, dashboardId);
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `/api/admin/dashboard/layout?dashboardId=${encodeURIComponent(dashboardId)}`,
       {
         method: "DELETE",
-      }
+      },
+      20000
     );
     if (!res.ok) {
       throw new Error("Failed to reset dashboard layout");

@@ -81,13 +81,19 @@ export class HttpClient {
       }
     }
 
-    // retry loop
+    // retry loop — only retry idempotent reads so Save/Create/Delete never hang 38s or duplicate
+    const isIdempotent = method === 'GET' || method === 'HEAD' || method === 'OPTIONS';
+    const maxAttempts = isIdempotent ? MAX_RETRIES : 0;
     let lastError: ApiError | undefined;
     let hasRefreshed = false;
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    for (let attempt = 0; attempt <= maxAttempts; attempt++) {
       const ac = new AbortController();
+      const onExternalAbort = () => ac.abort(signal?.reason);
       const timeoutId = setTimeout(() => ac.abort(new DOMException('Timeout', 'TimeoutError')), TIMEOUT_MS);
-      signal?.addEventListener('abort', () => ac.abort(signal.reason), { once: true });
+      if (signal) {
+        if (signal.aborted) ac.abort(signal.reason);
+        else signal.addEventListener('abort', onExternalAbort, { once: true });
+      }
 
       try {
         const res = await fetch(url.toString(), {
@@ -102,6 +108,7 @@ export class HttpClient {
         });
 
         clearTimeout(timeoutId);
+        signal?.removeEventListener('abort', onExternalAbort);
 
         // خطای HTTP
         if (!res.ok) {
@@ -157,7 +164,7 @@ export class HttpClient {
 
           const err = new ApiError(code, message, res.status, details);
 
-          if (isRetryable(res.status) && attempt < MAX_RETRIES) {
+          if (isRetryable(res.status) && attempt < maxAttempts) {
             lastError = err;
             await sleep(RETRY_DELAY * Math.pow(2, attempt));
             continue;
@@ -175,11 +182,11 @@ export class HttpClient {
 
       } catch (err) {
         clearTimeout(timeoutId);
-        signal?.removeEventListener('abort', () => {});
+        signal?.removeEventListener('abort', onExternalAbort);
 
         const apiErr = toApiError(err);
         if (apiErr.code === 'TIMEOUT' || apiErr.code === 'NETWORK_ERROR') {
-          if (attempt < MAX_RETRIES) {
+          if (attempt < maxAttempts) {
             lastError = apiErr;
             await sleep(RETRY_DELAY * Math.pow(2, attempt));
             continue;

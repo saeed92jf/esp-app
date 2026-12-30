@@ -1,5 +1,6 @@
 // src/modules/tasks/services/new-tasks.service.ts
 // New real tasks service that works with the new backend schema
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { getAuthToken } from "@/lib/auth/token-storage";
 
 function getTaskAuthHeaders(isJson = false): Record<string, string> {
@@ -187,11 +188,11 @@ class NewTasksService {
   }
 
   async createTask(task: NewTaskCreate): Promise<NewTask> {
-    const res = await fetch(this.baseUrl, {
+    const res = await fetchWithTimeout(this.baseUrl, {
       method: "POST",
       headers: getTaskAuthHeaders(true),
       body: JSON.stringify(task),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to create task");
@@ -201,28 +202,28 @@ class NewTasksService {
   }
 
   async updateTask(id: string, updates: NewTaskUpdate): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${id}`, {
       method: "PATCH",
       headers: getTaskAuthHeaders(true),
       body: JSON.stringify(updates),
-    });
+    }, 20000);
     if (!res.ok) throw new Error(`Failed to update task ${id}`);
     this.clearCache();
     return res.json();
   }
 
   async deleteTask(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE", headers: getTaskAuthHeaders() });
+    const res = await fetchWithTimeout(`${this.baseUrl}/${id}`, { method: "DELETE", headers: getTaskAuthHeaders() }, 20000);
     if (!res.ok) throw new Error(`Failed to delete task ${id}`);
     this.clearCache();
   }
 
   async addProgress(taskId: string, progress: ProgressCreate): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${taskId}/progress`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/progress`, {
       method: "POST",
       headers: getTaskAuthHeaders(true),
       body: JSON.stringify(progress),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to add progress");
@@ -233,9 +234,9 @@ class NewTasksService {
 
   async deleteProgress(taskId: string, progressId: string | string[]): Promise<NewTask> {
     const idParam = Array.isArray(progressId) ? progressId.join(",") : progressId;
-    const res = await fetch(`${this.baseUrl}/${taskId}/progress?progressId=${encodeURIComponent(idParam)}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/progress?progressId=${encodeURIComponent(idParam)}`, {
       method: "DELETE",
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to delete progress");
@@ -244,11 +245,11 @@ class NewTasksService {
   }
 
   async startTask(taskId: string, userId: string, userName: string, note?: string): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${taskId}/start`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user_id: userId, user_name: userName, note }),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to start task");
@@ -257,11 +258,11 @@ class NewTasksService {
   }
 
   async approveTask(taskId: string, approvedBy: string, approvedByName: string): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${taskId}/approve`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/approve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ approved_by: approvedBy, approved_by_name: approvedByName }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to approve task");
     return res.json();
   }
@@ -286,11 +287,11 @@ class NewTasksService {
     if (updatedSubtasks) {
       body.subtasks = updatedSubtasks;
     }
-    const res = await fetch(`${this.baseUrl}/${taskId}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to toggle subtask");
     return res.json();
   }
@@ -298,10 +299,10 @@ class NewTasksService {
   async uploadAttachment(file: File): Promise<TaskAttachmentItem> {
     const formData = new FormData();
     formData.append("file", file);
-    const res = await fetch(`${this.baseUrl}/upload`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/upload`, {
       method: "POST",
       body: formData,
-    });
+    }, 45000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to upload file");
@@ -310,21 +311,21 @@ class NewTasksService {
   }
 
   async submitForReview(taskId: string, userId: string, userName: string, note?: string): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${taskId}/submit-review`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/submit-review`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ user_id: userId, user_name: userName, note: note || "" }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to submit task for review");
     return res.json();
   }
 
   async requestChanges(taskId: string, adminId: string, adminName: string, feedback: string): Promise<NewTask> {
-    const res = await fetch(`${this.baseUrl}/${taskId}/request-changes`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${taskId}/request-changes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ admin_id: adminId, admin_name: adminName, feedback }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to request changes");
     return res.json();
   }

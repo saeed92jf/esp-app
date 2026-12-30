@@ -1,5 +1,6 @@
 // src/modules/customers/services/customers.service.ts
 import { getAuthToken, refreshAuthTokens } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   Customer,
   CustomerOption,
@@ -27,18 +28,18 @@ async function fetchWithAuthRetry(
       ...(init.headers as Record<string, string> | undefined),
     },
   };
-  let res = await fetch(url, mergedInit);
+  let res = await fetchWithTimeout(url, mergedInit, 20000);
   if (res.status === 401 && typeof window !== "undefined") {
     const newToken = await refreshAuthTokens();
     if (newToken) {
-      res = await fetch(url, {
+      res = await fetchWithTimeout(url, {
         ...init,
         headers: {
           ...getAuthHeaders(isJson),
           ...(init.headers as Record<string, string> | undefined),
           Authorization: `Bearer ${newToken}`,
         },
-      });
+      }, 20000);
     }
   }
   return res;
@@ -196,11 +197,11 @@ class CustomersService {
     formData.append("file", file);
 
     const token = getAuthToken();
-    const res = await fetch(`${this.baseUrl}/upload-logo`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/upload-logo`, {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: formData,
-    });
+    }, 45000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

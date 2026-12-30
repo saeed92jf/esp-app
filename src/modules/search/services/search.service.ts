@@ -4,6 +4,7 @@
 
 import MiniSearch from "minisearch";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { ALL_AUTO_MODULE_DOCS, normalizeSearchText } from "@/lib/navigation-search";
 import {
   detectKeyboardLayoutMistake,
@@ -189,11 +190,11 @@ export async function syncNavigationModulesToDb(): Promise<void> {
     const lastHash = sessionStorage.getItem("esp-search-modules-sync-hash");
     if (lastHash === syncHash) return;
 
-    const res = await fetch(`${API_BASE}/search/sync-modules`, {
+    const res = await fetchWithTimeout(`${API_BASE}/search/sync-modules`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ modules: ALL_AUTO_MODULE_DOCS }),
-    });
+    }, 20000);
     if (res.ok) {
       sessionStorage.setItem("esp-search-modules-sync-hash", syncHash);
     }
@@ -640,11 +641,11 @@ export class UniversalSearchService implements ISearchService {
   }
 
   async addDbItem(payload: SearchDocumentInput): Promise<SearchItem> {
-    const res = await fetch(`${API_BASE}/search/items`, {
+    const res = await fetchWithTimeout(`${API_BASE}/search/items`, {
       method: "POST",
       headers: buildAuthHeaders(true),
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err?.detail || "Failed to add search item");
@@ -656,11 +657,11 @@ export class UniversalSearchService implements ISearchService {
   }
 
   async updateDbItem(docId: string, payload: SearchDocumentInput): Promise<SearchItem> {
-    const res = await fetch(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
       method: "PUT",
       headers: buildAuthHeaders(true),
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err?.detail || "Failed to update search item");
@@ -672,10 +673,10 @@ export class UniversalSearchService implements ISearchService {
   }
 
   async deleteDbItem(docId: string): Promise<void> {
-    const res = await fetch(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/search/items/${encodeURIComponent(docId)}`, {
       method: "DELETE",
       headers: buildAuthHeaders(false),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err?.detail || "Failed to delete search item");
@@ -687,10 +688,10 @@ export class UniversalSearchService implements ISearchService {
   async reindexDb(force = true): Promise<{ reindex: any; stats: SearchDbStats }> {
     moduleSyncAttempted = false;
     await syncNavigationModulesToDb();
-    const res = await fetch(`${API_BASE}/search/reindex?force=${force}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/search/reindex?force=${force}`, {
       method: "POST",
       headers: buildAuthHeaders(false),
-    });
+    }, 90000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err?.detail || "Failed to reindex search database");

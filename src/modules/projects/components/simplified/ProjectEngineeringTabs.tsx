@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { formatPersonName } from "@/lib/person-names";
 import { filterActivePersonnel } from "@/lib/active-personnel";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { toast } from "sonner";
 import {
   type SimplifiedProject,
@@ -843,7 +844,7 @@ export function ProjectSimilarTab({ project, isRtl, locale, onProjectUpdated }: 
     else setLoading(true);
     setHasSearched(true);
     try {
-      const res = await fetch("/api/projects/similar-match", {
+      const res = await fetchWithTimeout("/api/projects/similar-match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -870,7 +871,7 @@ export function ProjectSimilarTab({ project, isRtl, locale, onProjectUpdated }: 
           useAi,
           limit: 18,
         }),
-      });
+      }, 60000);
       const data = await res.json();
       setResults(Array.isArray(data?.results) ? data.results : []);
       setTotalMatched(Number(data?.totalMatched || 0));

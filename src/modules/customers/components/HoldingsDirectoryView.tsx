@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { buildSearchVariants, smartMatch } from "@/lib/smart-search";
 import { toast } from "sonner";
 import { formatLocaleNumber } from "@/lib/format-number";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getAuthToken } from "@/lib/auth/token-storage";
 import { downloadLogo } from "../utils/download-logo";
@@ -155,7 +156,7 @@ export function HoldingsDirectoryView({
   const persistHoldingOverride = async (holdingId: string, payload: Record<string, unknown>) => {
     try {
       const token = getAuthToken();
-      await fetch(`/api/customers/overrides/holdings_overrides/${encodeURIComponent(holdingId)}`, {
+      await fetchWithTimeout(`/api/customers/overrides/holdings_overrides/${encodeURIComponent(holdingId)}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -163,7 +164,7 @@ export function HoldingsDirectoryView({
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(payload),
-      });
+      }, 20000);
     } catch {}
   };
 

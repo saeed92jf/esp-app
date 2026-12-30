@@ -1,5 +1,6 @@
 // src/modules/projects/services/simplified-projects.service.ts
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   SimplifiedProject,
   SimplifiedProjectCreate,
@@ -100,11 +101,11 @@ class SimplifiedProjectsService {
   }
 
   async createProject(project: SimplifiedProjectCreate): Promise<SimplifiedProject> {
-    const res = await fetch(this.baseUrl, {
+    const res = await fetchWithTimeout(this.baseUrl, {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(project),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to create project");
@@ -117,12 +118,12 @@ class SimplifiedProjectsService {
     id: string,
     updates: Partial<SimplifiedProject>
   ): Promise<SimplifiedProject> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${id}`, {
       method: "PATCH",
       headers: getAuthHeaders(true),
       credentials: "include",
       body: JSON.stringify(updates),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || `Failed to update project ${id}`);
@@ -132,21 +133,21 @@ class SimplifiedProjectsService {
   }
 
   async deleteProject(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${id}`, {
       method: "DELETE",
       headers: getAuthHeaders(),
       credentials: "include",
-    });
+    }, 20000);
     if (!res.ok) throw new Error(`Failed to delete project ${id}`);
     this.clearCache();
   }
 
   async addDocument(projectId: string, document: ProjectDocument): Promise<SimplifiedProject> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/documents`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/documents`, {
       method: "POST",
       headers: getAuthHeaders(true),
       body: JSON.stringify(document),
-    });
+    }, 30000);
     if (!res.ok) throw new Error("Failed to add project document");
     return res.json();
   }

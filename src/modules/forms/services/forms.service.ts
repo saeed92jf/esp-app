@@ -1,5 +1,6 @@
 // src/modules/forms/services/forms.service.ts
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type {
   ApprovalInboxItem,
   ApprovalWorkflowDef,
@@ -28,15 +29,17 @@ function getHeaders(isJson = true): HeadersInit {
   return headers;
 }
 
-async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+async function apiJson<T>(url: string, init?: RequestInit, timeoutMs = 25000): Promise<T> {
+  const effectiveTimeout =
+    init?.body instanceof FormData ? Math.max(timeoutMs, 60000) : timeoutMs;
+  const res = await fetchWithTimeout(url, {
     ...init,
     headers: {
       ...getHeaders(!(init?.body instanceof FormData)),
       ...(init?.headers || {}),
     },
     cache: "no-store",
-  });
+  }, effectiveTimeout);
 
   if (!res.ok) {
     let msg = `Request failed (${res.status})`;
@@ -261,7 +264,8 @@ export const FormsService = {
   ) =>
     apiJson<{ id: string; revision: number; filename: string; download_url: string }>(
       `/api/forms/submissions/${encodeURIComponent(submissionId)}/generate-pdf`,
-      { method: "POST", body: JSON.stringify(payload) }
+      { method: "POST", body: JSON.stringify(payload) },
+      90000
     ),
 
   downloadAuthorizedFile: async (url: string, filename: string) => {
@@ -315,6 +319,7 @@ export const FormsService = {
   runIsoSync: (forceRefresh = false) =>
     apiJson<{ success: boolean; imported: number; updated: number; total_forms: number }>(
       `/api/forms/import-iso?force_refresh=${forceRefresh}`,
-      { method: "POST" }
+      { method: "POST" },
+      120000
     ),
 };

@@ -1,4 +1,5 @@
 // src/modules/datasheet-ai/services/datasheet-api.ts
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 import {
   DatasheetDocument,
@@ -49,11 +50,11 @@ class DatasheetApiService {
       }
     }
 
-    const res = await fetch(`${BASE_URL}/documents`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/documents`, {
       method: "POST",
       headers,
       body: formData,
-    });
+    }, 60000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -74,18 +75,18 @@ class DatasheetApiService {
   }
 
   async deleteDocument(id: string): Promise<void> {
-    const res = await fetch(`${BASE_URL}/documents/${id}`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/documents/${id}`, {
       method: "DELETE",
       headers: this.getHeaders(),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to delete document");
   }
 
   async startExtraction(documentId: string): Promise<ExtractionJob> {
-    const res = await fetch(`${BASE_URL}/documents/${documentId}/extract`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/documents/${documentId}/extract`, {
       method: "POST",
       headers: this.getHeaders(),
-    });
+    }, 120000);
     if (!res.ok) throw new Error("Failed to start extraction");
     const data = await res.json();
     return data.job || data.data || data;
@@ -121,22 +122,22 @@ class DatasheetApiService {
     parameterId: string,
     updates: Partial<TechnicalParameter>
   ): Promise<TechnicalParameter> {
-    const res = await fetch(`${BASE_URL}/documents/${documentId}/parameters`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/documents/${documentId}/parameters`, {
       method: "PATCH",
       headers: this.getHeaders(),
       body: JSON.stringify({ parameterId, ...updates }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to update parameter");
     const data = await res.json();
     return data.parameter || data.data || updates;
   }
 
   async askQuestion(documentId: string, question: string): Promise<AIChatMessage> {
-    const res = await fetch(`${BASE_URL}/documents/${documentId}/chat`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/documents/${documentId}/chat`, {
       method: "POST",
       headers: this.getHeaders(),
       body: JSON.stringify({ question }),
-    });
+    }, 90000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

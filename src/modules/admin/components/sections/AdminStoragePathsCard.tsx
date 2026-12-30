@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 interface StoragePathItem {
   id: string;
@@ -102,11 +103,11 @@ export function AdminStoragePathsCard() {
     }
     setSavingKey(item.path_key);
     try {
-      const res = await fetch(`/api/admin/storage-paths/${item.path_key}`, {
+      const res = await fetchWithTimeout(`/api/admin/storage-paths/${item.path_key}`, {
         method: "PUT",
         headers: authHeaders(),
         body: JSON.stringify({ directory_path: nextPath }),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -125,11 +126,11 @@ export function AdminStoragePathsCard() {
   const handleToggle = async (item: StoragePathItem, checked: boolean) => {
     setSavingKey(item.path_key);
     try {
-      const res = await fetch(`/api/admin/storage-paths/${item.path_key}`, {
+      const res = await fetchWithTimeout(`/api/admin/storage-paths/${item.path_key}`, {
         method: "PUT",
         headers: authHeaders(),
         body: JSON.stringify({ is_enabled: checked }),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);

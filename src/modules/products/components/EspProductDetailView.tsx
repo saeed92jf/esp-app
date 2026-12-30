@@ -42,6 +42,7 @@ import { ProductGalleryPickerDialog } from './ProductGalleryPickerDialog';
 import { ProductMediaAssetDialog } from './ProductMediaAssetDialog';
 import { formatAssetSize, PRODUCT_ASSET_RULES } from '../utils/product-assets';
 import { cn } from '@/lib/utils';
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
 import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent, subscribeSyncEvent } from '@/lib/realtime-sync';
 import { formatEspFileSize } from '../data/catalog';
@@ -347,14 +348,18 @@ export function EspProductDetailView({
         explicitCarousel: Boolean(override?.explicitCarousel),
       };
       const token = getAuthToken();
-      const res = await fetch(`/api/products/${encodeURIComponent(product.slug)}/media`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const res = await fetchWithTimeout(
+        `/api/products/${encodeURIComponent(product.slug)}/media`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(nextPayload),
         },
-        body: JSON.stringify(nextPayload),
-      });
+        25000,
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
         override: ESPProductMediaOverride;
@@ -562,7 +567,7 @@ export function EspProductDetailView({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    disabled={settingCardImage}
+                    loading={settingCardImage}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSetCurrentAsCardImage();
@@ -579,10 +584,12 @@ export function EspProductDetailView({
                         : 'border-border/70 bg-background/85 text-foreground/80 hover:border-amber-500/50 hover:bg-background hover:text-amber-600 dark:hover:text-amber-300',
                     )}
                   >
-                    <Star
-                      className={cn('h-3.5 w-3.5', isCurrentSlideCardImage && 'text-amber-500')}
-                      weight={isCurrentSlideCardImage ? 'fill' : 'regular'}
-                    />
+                    {!settingCardImage && (
+                      <Star
+                        className={cn('h-3.5 w-3.5', isCurrentSlideCardImage && 'text-amber-500')}
+                        weight={isCurrentSlideCardImage ? 'fill' : 'regular'}
+                      />
+                    )}
                     <span>
                       {isCurrentSlideCardImage
                         ? isFa ? 'روی کارت' : 'Card Cover'

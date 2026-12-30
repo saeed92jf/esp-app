@@ -1,5 +1,6 @@
 // src/modules/warehouse/services/warehouse.service.ts
 import { WarehouseItem, StockStatus } from "../types/warehouse.types";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 export interface WarehouseFilterParams {
   page?: number;
@@ -48,11 +49,11 @@ export const WarehouseService = {
   },
 
   async createItem(data: Partial<WarehouseItem>): Promise<{ success: boolean; item: WarehouseItem }> {
-    const res = await fetch(`/api/warehouse`, {
+    const res = await fetchWithTimeout(`/api/warehouse`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
+    }, 20000);
 
     if (!res.ok) {
       throw new Error("خطا در ثبت قطعه جدید انبار");

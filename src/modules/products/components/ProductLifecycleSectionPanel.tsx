@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
 import { useLocale, useTranslations } from 'next-intl';
 import { FileText, FloppyDisk, NotePencil } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
@@ -62,13 +63,14 @@ export function ProductLifecycleSectionPanel({
     setErrorMsg(null);
     setDirectSavedNotice(false);
     try {
-      const res = await fetch(
+      const res = await fetchWithTimeout(
         `/api/products/${encodeURIComponent(productSlug)}/lifecycle`,
         {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ key, entry }),
         },
+        20000,
       );
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);

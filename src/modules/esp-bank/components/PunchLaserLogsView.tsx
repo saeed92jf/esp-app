@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   Wrench,
   Plus,
@@ -408,7 +409,7 @@ export function PunchLaserLogsView({ titleOverride }: { titleOverride?: string }
     try {
       const url = editingId ? `/api/punch-laser-logs/${encodeURIComponent(editingId)}` : "/api/punch-laser-logs";
       const method = editingId ? "PATCH" : "POST";
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method,
         headers: authHeaders(true),
         body: JSON.stringify({
@@ -416,7 +417,7 @@ export function PunchLaserLogsView({ titleOverride }: { titleOverride?: string }
           tools: cleanTools,
           sessions: cleanSessions,
         }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       toast.success(
         editingId
@@ -439,11 +440,11 @@ export function PunchLaserLogsView({ titleOverride }: { titleOverride?: string }
   ) => {
     setActionBusyId(log.id);
     try {
-      const res = await fetch(`/api/punch-laser-logs/${encodeURIComponent(log.id)}/sessions`, {
+      const res = await fetchWithTimeout(`/api/punch-laser-logs/${encodeURIComponent(log.id)}/sessions`, {
         method: "POST",
         headers: authHeaders(true),
         body: JSON.stringify({ action, stop_reason: reason }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const updated: PunchLaserLog = await res.json();
       setLogs((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
@@ -467,10 +468,10 @@ export function PunchLaserLogsView({ titleOverride }: { titleOverride?: string }
   const handleDelete = async (log: PunchLaserLog) => {
     setActionBusyId(log.id);
     try {
-      const res = await fetch(`/api/punch-laser-logs/${encodeURIComponent(log.id)}`, {
+      const res = await fetchWithTimeout(`/api/punch-laser-logs/${encodeURIComponent(log.id)}`, {
         method: "DELETE",
         headers: authHeaders(),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setLogs((prev) => prev.filter((x) => x.id !== log.id));
       toast.success(isRtl ? "رکورد حذف شد." : "Log deleted.");

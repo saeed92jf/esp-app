@@ -20,6 +20,7 @@ import { TaskComment, TaskCommentReply, TaskAttachment } from "../types/tasks.ty
 import { cn } from "@/lib/utils";
 import { formatPersonName } from "@/lib/person-names";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { TaskItem } from "../types/tasks.types";
 
 interface TaskCommentThreadProps {
@@ -106,7 +107,7 @@ export function TaskCommentThread({
       if (onEmailComment) {
         await onEmailComment(emailModalComment, recipientEmails, includeAttachments);
       } else {
-        await fetch(`/api/real/tasks/${taskId}/email-comment`, {
+        await fetchWithTimeout(`/api/real/tasks/${taskId}/email-comment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -118,7 +119,7 @@ export function TaskCommentThread({
             include_attachments: includeAttachments,
             attachments: emailModalComment.attachments || [],
           }),
-        });
+        }, 30000);
       }
       setEmailModalComment(null);
     } catch (err) {

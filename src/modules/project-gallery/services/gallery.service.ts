@@ -58,30 +58,42 @@ class ProjectGalleryService {
   }
 
   async createCategory(input: GalleryCategoryCreateInput): Promise<GalleryCategory> {
-    const res = await fetch(`${BASE_URL}/categories`, {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(input),
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/categories`,
+      {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      },
+      20000
+    );
     if (!res.ok) await parseError(res);
     return res.json();
   }
 
   async updateCategory(categoryId: string, input: GalleryCategoryUpdateInput): Promise<GalleryCategory> {
-    const res = await fetch(`${BASE_URL}/categories/${encodeURIComponent(categoryId)}`, {
-      method: "PATCH",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify(input),
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/categories/${encodeURIComponent(categoryId)}`,
+      {
+        method: "PATCH",
+        headers: authHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(input),
+      },
+      20000
+    );
     if (!res.ok) await parseError(res);
     return res.json();
   }
 
   async deleteCategory(categoryId: string): Promise<void> {
-    const res = await fetch(`${BASE_URL}/categories/${encodeURIComponent(categoryId)}`, {
-      method: "DELETE",
-      headers: authHeaders(),
-    });
+    const res = await fetchWithTimeout(
+      `${BASE_URL}/categories/${encodeURIComponent(categoryId)}`,
+      {
+        method: "DELETE",
+        headers: authHeaders(),
+      },
+      20000
+    );
     if (!res.ok) await parseError(res);
   }
 
@@ -148,6 +160,7 @@ class ProjectGalleryService {
 
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${BASE_URL}/photos/upload`);
+      xhr.timeout = 120000;
       const token = getAuthToken();
       if (token) {
         xhr.setRequestHeader("Authorization", `Bearer ${token}`);
@@ -177,6 +190,7 @@ class ProjectGalleryService {
       };
 
       xhr.onerror = () => reject(new Error("Network error while uploading"));
+      xhr.ontimeout = () => reject(new Error("Upload timed out. Please try again."));
       xhr.send(form);
     });
   }

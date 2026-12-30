@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import {
@@ -283,11 +284,11 @@ export function AdminEmailAccountsCard() {
         : "/api/admin/email-accounts";
       const method = editing ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await fetchWithTimeout(url, {
         method,
         headers: authHeaders(),
         body: JSON.stringify(payload),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -312,11 +313,11 @@ export function AdminEmailAccountsCard() {
 
   const handleToggleEnabled = async (acc: EmailAccount, checked: boolean) => {
     try {
-      const res = await fetch(`/api/admin/email-accounts/${acc.id}`, {
+      const res = await fetchWithTimeout(`/api/admin/email-accounts/${acc.id}`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify({ is_enabled: checked }),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -342,10 +343,10 @@ export function AdminEmailAccountsCard() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/email-accounts/${deleteTarget.id}`, {
+      const res = await fetchWithTimeout(`/api/admin/email-accounts/${deleteTarget.id}`, {
         method: "DELETE",
         headers: authHeaders(),
-      });
+      }, 20000);
       if (!res.ok && res.status !== 204) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -364,11 +365,11 @@ export function AdminEmailAccountsCard() {
     if (!smtpTestTarget) return;
     setTestingId(`smtp-${smtpTestTarget.id}`);
     try {
-      const res = await fetch(`/api/admin/email-accounts/${smtpTestTarget.id}/test-smtp`, {
+      const res = await fetchWithTimeout(`/api/admin/email-accounts/${smtpTestTarget.id}/test-smtp`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ test_recipient: smtpTestRecipient.trim() || null }),
-      });
+      }, 30000);
       const json = await res.json().catch(() => ({}));
       if (json?.ok) {
         toast.success(json.message || "SMTP connection succeeded.");
@@ -388,10 +389,10 @@ export function AdminEmailAccountsCard() {
   const handleTestIncoming = async (acc: EmailAccount) => {
     setTestingId(`in-${acc.id}`);
     try {
-      const res = await fetch(`/api/admin/email-accounts/${acc.id}/test-incoming`, {
+      const res = await fetchWithTimeout(`/api/admin/email-accounts/${acc.id}/test-incoming`, {
         method: "POST",
         headers: authHeaders(),
-      });
+      }, 30000);
       const json = await res.json().catch(() => ({}));
       if (json?.ok) {
         toast.success(json.message || "Incoming connection succeeded.");

@@ -116,8 +116,8 @@ export function GalleryCategoryManagerDialog({
                 className="h-8 text-xs"
               />
             </div>
-            <Button type="submit" size="sm" disabled={isSaving} className="h-8 text-xs gap-1">
-              <Plus className="size-3.5" />
+            <Button type="submit" size="sm" loading={isSaving} className="h-8 text-xs gap-1">
+              {!isSaving && <Plus className="size-3.5" />}
               <span>{t("actions.add")}</span>
             </Button>
           </form>

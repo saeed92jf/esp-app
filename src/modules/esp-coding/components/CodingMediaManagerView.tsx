@@ -19,6 +19,7 @@ import { Icon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 interface CodingMediaProduct {
   id: string;
@@ -118,7 +119,7 @@ export function CodingMediaManagerView() {
     if (!editing) return;
     try {
       setSaving(true);
-      const res = await fetch("/api/esp-coding/media", {
+      const res = await fetchWithTimeout("/api/esp-coding/media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -126,7 +127,7 @@ export function CodingMediaManagerView() {
           imageUrl: asset.url,
           source: pickerTab,
         }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error("Save failed");
       setProducts((prev) =>
         prev.map((p) =>
@@ -147,11 +148,11 @@ export function CodingMediaManagerView() {
   const handleReset = async (item: CodingMediaProduct) => {
     try {
       setSaving(true);
-      const res = await fetch("/api/esp-coding/media", {
+      const res = await fetchWithTimeout("/api/esp-coding/media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: item.code, reset: true }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error("Reset failed");
       setProducts((prev) =>
         prev.map((p) =>

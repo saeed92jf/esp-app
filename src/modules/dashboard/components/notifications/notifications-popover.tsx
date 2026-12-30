@@ -1,6 +1,7 @@
 "use client";
 // src/modules/dashboard/components/notifications/notifications-popover.tsx
 import { api } from "@/services";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 import * as React from "react";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -330,14 +331,14 @@ export function NotificationsPopover({
         // 1. Automatically configure browser flags & preferences via backend
         if (typeof window !== "undefined") {
           try {
-            await fetch("/api/real/browser-policy/apply", {
+            await fetchWithTimeout("/api/real/browser-policy/apply", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 action: "enable",
                 origin: window.location.origin,
               }),
-            });
+            }, 15000);
           } catch (e) {
             console.warn("[BrowserPolicy] Auto-apply error:", e);
           }
@@ -392,14 +393,14 @@ export function NotificationsPopover({
 
         if (typeof window !== "undefined") {
           try {
-            await fetch("/api/real/browser-policy/apply", {
+            await fetchWithTimeout("/api/real/browser-policy/apply", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 action: "disable",
                 origin: window.location.origin,
               }),
-            });
+            }, 15000);
           } catch { }
         }
 

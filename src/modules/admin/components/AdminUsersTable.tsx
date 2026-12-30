@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { HighlightMatch } from "@/components/ui/highlight-match";
 import { MagnifyingGlass as Search, X, Eye, EyeSlash as EyeOff, Copy, SquaresFour as LayoutDashboard, FileText as FileCheck, Checks as CheckCheck, XCircle, MagnifyingGlassPlus as ZoomIn, MagnifyingGlassMinus as ZoomOut, ArrowClockwise as RotateCw, FileText, CheckCircle as CheckCircle2, Table as TableProperties, Envelope as Mail, Phone, Folder as FolderKanban, Medal as Award, Funnel as Filter, ArrowUp, ArrowDown, ArrowsDownUp as ArrowUpDown, Check, ArrowCounterClockwise as RotateCcw, WarningCircle as AlertCircle, Key as KeyRound, ShieldCheck, UserCheck, UserGear as UserCog, UserMinus as UserX, UserPlus, Building, CalendarBlank as Calendar, Users, GenderMale as Mars, GenderFemale as Venus, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Clock, MapPin, Factory, Laptop, Hash, Heart, Shield, Stack as Layers, Trash as Trash2, Lock, Sparkle as Sparkles, SpinnerGap as Loader2, PaperPlaneRight as Send, DownloadSimple as Download, UploadSimple as Upload, FileXls as FileSpreadsheet, FileCode as FileJson, SignOut as LogOut, ShieldWarning as ShieldAlert, Pulse as Activity, DotsThreeVertical as MoreVertical } from "@phosphor-icons/react";
 import {
@@ -1097,10 +1098,10 @@ export function AdminUsersTable({
   const handleRevokeUserSession = async (targetUser: User) => {
     try {
       setIsRevokingUser(targetUser.id);
-      const res = await fetch(`/api/real/admin/users/${encodeURIComponent(targetUser.id)}/revoke-session`, {
+      const res = await fetchWithTimeout(`/api/real/admin/users/${encodeURIComponent(targetUser.id)}/revoke-session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-      });
+      }, 20000);
       if (!res.ok) throw new Error("Failed to revoke session");
 
       const uIdLower = String(targetUser.id || "").toLowerCase();
@@ -1135,10 +1136,10 @@ export function AdminUsersTable({
   const handleRevokeAllSessions = async () => {
     try {
       setIsRevokingAll(true);
-      const res = await fetch("/api/real/admin/users/revoke-all-sessions", {
+      const res = await fetchWithTimeout("/api/real/admin/users/revoke-all-sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-      });
+      }, 20000);
       if (!res.ok) throw new Error("Failed to revoke all sessions");
 
       // Mark all other users offline locally

@@ -1,5 +1,6 @@
 import type { CommunityPost, CommunityReply, CreatePostDto, CreateReplyDto, CommunityAttachment, CommunitySortOption } from '../types/community';
 import { AUTH_TOKEN_KEY, AUTH_USER_KEY } from '@/services/core/types';
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
 
 const API_BASE = '/api/real/community';
 
@@ -120,11 +121,11 @@ export class CommunityService {
   }
 
   async createPost(dto: CreatePostDto): Promise<CommunityPost> {
-    const res = await fetch(`${API_BASE}/posts`, {
+    const res = await fetchWithTimeout(`${API_BASE}/posts`, {
       method: 'POST',
       headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(dto),
-    });
+    }, 20000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -134,10 +135,10 @@ export class CommunityService {
   }
 
   async deletePost(postId: string): Promise<void> {
-    const res = await fetch(`${API_BASE}/posts/${postId}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/posts/${postId}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
-    });
+    }, 20000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -146,10 +147,10 @@ export class CommunityService {
   }
 
   async togglePinPost(postId: string): Promise<{ success: boolean; pinned: boolean; postId: string }> {
-    const res = await fetch(`${API_BASE}/posts/${postId}/pin`, {
+    const res = await fetchWithTimeout(`${API_BASE}/posts/${postId}/pin`, {
       method: 'POST',
       headers: getAuthHeaders(),
-    });
+    }, 20000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -159,11 +160,11 @@ export class CommunityService {
   }
 
   async addReply(postId: string, dto: CreateReplyDto): Promise<CommunityReply> {
-    const res = await fetch(`${API_BASE}/posts/${postId}/replies`, {
+    const res = await fetchWithTimeout(`${API_BASE}/posts/${postId}/replies`, {
       method: 'POST',
       headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(dto),
-    });
+    }, 20000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -173,10 +174,10 @@ export class CommunityService {
   }
 
   async deleteReply(postId: string, replyId: string): Promise<void> {
-    const res = await fetch(`${API_BASE}/posts/${postId}/replies/${replyId}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/posts/${postId}/replies/${replyId}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
-    });
+    }, 20000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -189,10 +190,10 @@ export class CommunityService {
     direction: 'up' | 'down'
   ): Promise<{ postId: string; score: number; upvotes: number; downvotes: number; userVote: 'up' | 'down' | null }> {
     const url = `${API_BASE}/posts/${postId}/vote?direction=${direction}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: getAuthHeaders(),
-    });
+    }, 15000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -207,10 +208,10 @@ export class CommunityService {
     direction: 'up' | 'down'
   ): Promise<{ replyId: string; score: number; upvotes: number; downvotes: number; userVote: 'up' | 'down' | null }> {
     const url = `${API_BASE}/posts/${postId}/replies/${replyId}/vote?direction=${direction}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: getAuthHeaders(),
-    });
+    }, 15000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -224,10 +225,10 @@ export class CommunityService {
     replyId: string
   ): Promise<{ postId: string; acceptedReplyId: string | null; isAccepted: boolean }> {
     const url = `${API_BASE}/posts/${postId}/replies/${replyId}/accept`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: getAuthHeaders(),
-    });
+    }, 15000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -264,11 +265,11 @@ export class CommunityService {
     const headers = getAuthHeaders();
     delete headers['Content-Type'];
 
-    const res = await fetch(`${API_BASE}/upload`, {
+    const res = await fetchWithTimeout(`${API_BASE}/upload`, {
       method: 'POST',
       headers,
       body: formData,
-    });
+    }, 45000);
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));

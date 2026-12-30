@@ -1,4 +1,5 @@
 // src/modules/esp-coding/services/esp-coding.service.ts
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   CodingFormulaProfile,
   CodingFormulaVersion,
@@ -31,11 +32,11 @@ export class EspCodingClientService {
     userName?: string;
     userId?: string;
   }): Promise<{ profile: CodingFormulaProfile; version: CodingFormulaVersion }> {
-    const res = await fetch(`${this.BASE_URL}/profiles`, {
+    const res = await fetchWithTimeout(`${this.BASE_URL}/profiles`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "Failed to create profile");
@@ -62,11 +63,11 @@ export class EspCodingClientService {
       userRole?: string;
     }
   ): Promise<{ success: boolean; version: CodingFormulaVersion }> {
-    const res = await fetch(`${this.BASE_URL}/versions/${versionId}`, {
+    const res = await fetchWithTimeout(`${this.BASE_URL}/versions/${versionId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "Failed to update formula version");
@@ -79,11 +80,11 @@ export class EspCodingClientService {
     versionId?: string;
     attributes: Record<string, string>;
   }): Promise<CodeGenerationResult> {
-    const res = await fetch(`${this.BASE_URL}/generate-code`, {
+    const res = await fetchWithTimeout(`${this.BASE_URL}/generate-code`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to generate code");
     return res.json();
   }
@@ -143,11 +144,11 @@ export class EspCodingClientService {
   }
 
   public static async registerProduct(payload: any): Promise<{ success: boolean; product?: any; reservation?: any }> {
-    const res = await fetch(`${this.BASE_URL}/products`, {
+    const res = await fetchWithTimeout(`${this.BASE_URL}/products`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "Failed to register product");
@@ -206,11 +207,11 @@ export class EspCodingClientService {
     userId?: string;
     userName?: string;
   }): Promise<{ success: boolean; version: CodingFormulaVersion }> {
-    const res = await fetch(`${this.BASE_URL}/approvals`, {
+    const res = await fetchWithTimeout(`${this.BASE_URL}/approvals`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "Failed to process approval action");

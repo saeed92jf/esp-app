@@ -436,10 +436,10 @@ export function GalleryUploadDialog({
               <Button
                 type="submit"
                 size="sm"
-                disabled={isUploading || queue.length === 0}
+                loading={isUploading}
+                disabled={queue.length === 0}
                 className="rounded-xl text-xs gap-1.5"
               >
-                {isUploading && <Loader2 className="size-3.5 animate-spin" />}
                 <span>{t("upload.submit")}</span>
               </Button>
             </div>

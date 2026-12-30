@@ -4,6 +4,7 @@ import { ApiError } from './core/errors';
 import { AUTH_USER_KEY } from './core/types';
 import type { User } from '@/types/auth';
 import { normalizeUserFromApi } from '@/modules/auth/utils/normalize-user';
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -85,11 +86,11 @@ export class RealUserService implements IUserService {
       ? localStorage.getItem('esp-auth-token')
       : null;
 
-    const res = await fetch(`/api/real/users/me/avatar`, {
+    const res = await fetchWithTimeout(`/api/real/users/me/avatar`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: form,
-    });
+    }, 45000);
 
     if (!res.ok) throw new ApiError('SERVER_ERROR', 'آپلود تصویر ناموفق بود.', res.status);
     const json = await res.json();

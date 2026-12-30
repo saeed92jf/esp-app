@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { formatPersonName, formatRoleName } from "@/lib/person-names";
 import { filterActivePersonnel } from "@/lib/active-personnel";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import type { User } from "@/types/auth";
 import {
   SimplifiedProject,
@@ -388,7 +389,7 @@ export function ProjectCreateWizard({
     setIsProvisioningTg(true);
     setTgCreatedResult(null);
     try {
-      const res = await fetch("/api/admin/telegram-bot/routes/provision", {
+      const res = await fetchWithTimeout("/api/admin/telegram-bot/routes/provision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -397,7 +398,7 @@ export function ProjectCreateWizard({
           project_name: name.trim(),
           members,
         }),
-      });
+      }, 60000);
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.ok) {
         const errText =

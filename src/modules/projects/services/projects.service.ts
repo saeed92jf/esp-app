@@ -1,4 +1,5 @@
 // src/modules/projects/services/projects.service.ts
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   ProjectItem,
   VdisDocumentItem,
@@ -58,144 +59,144 @@ export class RealProjectsService implements ProjectsService {
   }
 
   async createProject(project: Omit<ProjectItem, "id">): Promise<ProjectItem> {
-    const res = await fetch(this.baseUrl, {
+    const res = await fetchWithTimeout(this.baseUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(project),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to create project");
     return res.json();
   }
 
   async updateProject(project: ProjectItem): Promise<ProjectItem> {
-    const res = await fetch(`${this.baseUrl}/${project.id}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${project.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(project),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to update project");
     return res.json();
   }
 
   async deleteProject(id: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/${id}`, { method: "DELETE" });
+    const res = await fetchWithTimeout(`${this.baseUrl}/${id}`, { method: "DELETE" }, 20000);
     if (!res.ok) throw new Error("Failed to delete project");
   }
 
   async addPhase(projectId: string, phase: Omit<ProjectPhase, "id">): Promise<ProjectPhase> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/phases`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/phases`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(phase),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to add phase");
     return res.json();
   }
 
   async updatePhase(projectId: string, phase: ProjectPhase): Promise<ProjectPhase> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/phases/${phase.id}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/phases/${phase.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(phase),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to update phase");
     return res.json();
   }
 
   async addTeamMember(projectId: string, member: ProjectTeamMember): Promise<ProjectItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/team`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/team`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(member),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to add team member");
     return res.json();
   }
 
   async removeTeamMember(projectId: string, memberId: string): Promise<ProjectItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/team/${memberId}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/team/${memberId}`, {
       method: "DELETE",
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to remove team member");
     return res.json();
   }
 
   async uploadVdisDocument(projectId: string, doc: Omit<VdisDocumentItem, "id">): Promise<VdisDocumentItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/vdis`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/vdis`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(doc),
-    });
+    }, 45000);
     if (!res.ok) throw new Error("Failed to upload VDIS document");
     return res.json();
   }
 
   async createTransmittal(projectId: string, transmittal: Omit<TransmittalLetter, "id" | "activities">): Promise<TransmittalLetter> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/transmittals`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/transmittals`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(transmittal),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to create transmittal");
     return res.json();
   }
 
   async managerApproveTransmittal(projectId: string, transmittalId: string, managerName: string, comment?: string): Promise<TransmittalLetter> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/transmittals/${transmittalId}/approve`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/transmittals/${transmittalId}/approve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ managerName, comment }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to approve transmittal");
     return res.json();
   }
 
   async managerRejectTransmittal(projectId: string, transmittalId: string, managerName: string, reason: string): Promise<TransmittalLetter> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/transmittals/${transmittalId}/reject`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/transmittals/${transmittalId}/reject`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ managerName, reason }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to reject transmittal");
     return res.json();
   }
 
   async addRisk(projectId: string, risk: Omit<ProjectRiskItem, "id">): Promise<ProjectRiskItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/risks`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/risks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(risk),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to add risk");
     return res.json();
   }
 
   async updateRiskStatus(projectId: string, riskId: string, status: ProjectRiskItem['status']): Promise<ProjectRiskItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/risks/${riskId}/status`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/risks/${riskId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to update risk status");
     return res.json();
   }
 
   async addTask(projectId: string, task: Omit<ProjectTaskItem, "id">): Promise<ProjectTaskItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/tasks`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/tasks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(task),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to add task");
     return res.json();
   }
 
   async updateTaskStatus(projectId: string, taskId: string, status: ProjectTaskItem['status']): Promise<ProjectTaskItem> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/tasks/${taskId}/status`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/tasks/${taskId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to update task status");
     return res.json();
   }

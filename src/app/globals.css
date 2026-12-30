@@ -1245,3 +1245,27 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* Global GPU-composited spinner: guarantees every .animate-spin icon/ring rotates
+   smoothly inside disabled buttons and never freezes under Tailwind transition-all. */
+@keyframes esp-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  animation: esp-spin 0.7s linear infinite !important;
+}
+
+button[data-loading="true"],
+button:disabled:has(.animate-spin) {
+  cursor: wait !important;
+  opacity: 0.9 !important;
+}
+

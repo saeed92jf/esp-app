@@ -12,6 +12,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { customersService } from "../services/customers.service";
 import { AtlasCreateWizardShell, type WizardStepDef } from "./AtlasCreateWizardShell";
 import type { Customer } from "../types/customers.types";
@@ -203,7 +204,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
       };
 
       const token = getAuthToken();
-      const res = await fetch(`/api/customers/overrides/custom_holdings/${encodeURIComponent(created.id)}`, {
+      const res = await fetchWithTimeout(`/api/customers/overrides/custom_holdings/${encodeURIComponent(created.id)}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -211,7 +212,7 @@ export function CreateHoldingView({ onHoldingCreated, onCancel, headerActions }:
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(created),
-      });
+      }, 20000);
 
       if (!res.ok) {
         throw new Error(isRtl ? "خطا در ذخیره هولدینگ در سرور" : "Failed to save holding on server");

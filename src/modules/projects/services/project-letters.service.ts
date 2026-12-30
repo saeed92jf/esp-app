@@ -1,4 +1,5 @@
 // src/modules/projects/services/project-letters.service.ts
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   ProjectLetter,
   CreateLetterPayload,
@@ -75,11 +76,11 @@ class ProjectLettersService {
   }
 
   async createLetter(projectId: string, payload: CreateLetterPayload): Promise<ProjectLetter> {
-    const res = await fetch(`${this.baseUrl}/${projectId}/letters`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/${projectId}/letters`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to create project letter");
@@ -89,11 +90,11 @@ class ProjectLettersService {
   }
 
   async reviewLetter(letterId: string, payload: ManagerReviewPayload): Promise<ProjectLetter> {
-    const res = await fetch(`${this.baseUrl}/letters/${letterId}/review`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/letters/${letterId}/review`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to submit manager review");
@@ -106,11 +107,11 @@ class ProjectLettersService {
     letterId: string,
     payload: { trackingNumber?: string; notes?: string; sentBy?: string }
   ): Promise<ProjectLetter> {
-    const res = await fetch(`${this.baseUrl}/letters/${letterId}/send`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/letters/${letterId}/send`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-    });
+    }, 25000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || err.detail || "Failed to mark letter sent");
@@ -120,9 +121,9 @@ class ProjectLettersService {
   }
 
   async deleteLetter(letterId: string): Promise<void> {
-    const res = await fetch(`${this.baseUrl}/letters/${letterId}`, {
+    const res = await fetchWithTimeout(`${this.baseUrl}/letters/${letterId}`, {
       method: "DELETE",
-    });
+    }, 20000);
     if (!res.ok) throw new Error("Failed to delete project letter");
     this.clearCache();
   }

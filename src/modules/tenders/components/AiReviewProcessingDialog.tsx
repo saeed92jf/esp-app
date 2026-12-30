@@ -16,6 +16,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { useRouter } from "@/i18n/navigation";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   Dialog,
   DialogContent,
@@ -180,7 +181,7 @@ export function AiReviewProcessingDialog({
         _completed_steps: opts.completedToSave ?? completedSteps,
         _skipped_steps: opts.skippedToSave ?? skippedSteps,
       };
-      const res = await fetch("/api/tenders/ai-review/indents", {
+      const res = await fetchWithTimeout("/api/tenders/ai-review/indents", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({
@@ -195,7 +196,7 @@ export function AiReviewProcessingDialog({
           file_count: payload.files.length,
           model_name: opts.modelToSave ?? (modelName || null),
         }),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       const savedNo = json?.item?.indent_number;
       if (savedNo && typeof savedNo === "string") {
@@ -263,10 +264,10 @@ export function AiReviewProcessingDialog({
     const runInitialFlow = async () => {
       try {
         // 1. Live AI preflight
-        const preRes = await fetch("/api/tenders/ai-review/preflight", {
+        const preRes = await fetchWithTimeout("/api/tenders/ai-review/preflight", {
           method: "POST",
           headers: authHeaders(),
-        });
+        }, 30000);
         const preJson = await preRes.json().catch(() => ({}));
         if (cancelled) return;
 
@@ -346,13 +347,13 @@ export function AiReviewProcessingDialog({
           const token = getAuthToken();
           const headers: Record<string, string> = { Accept: "application/json" };
           if (token) headers.Authorization = `Bearer ${token}`;
-          regRes = await fetch("/api/tenders/ai-review/resolve-registration-files", {
+          regRes = await fetchWithTimeout("/api/tenders/ai-review/resolve-registration-files", {
             method: "POST",
             headers,
             body: fd,
-          });
+          }, 180000);
         } else {
-          regRes = await fetch("/api/tenders/ai-review/resolve-registration", {
+          regRes = await fetchWithTimeout("/api/tenders/ai-review/resolve-registration", {
             method: "POST",
             headers: authHeaders(),
             body: JSON.stringify({
@@ -364,7 +365,7 @@ export function AiReviewProcessingDialog({
               body_text: payload.body_text,
               files: payload.files,
             }),
-          });
+          }, 120000);
         }
         const regJson = await regRes.json().catch(() => ({}));
         if (cancelled) return;
@@ -470,11 +471,11 @@ export function AiReviewProcessingDialog({
       // If Stage 1 already saved the package folder & AI_Quotation_Summary.xlsx on disk,
       // organize straight from that Excel — zero re-reading of PDFs and zero extra tokens!
       if (organized?.package_folder) {
-        runRes = await fetch("/api/tenders/ai-review/organize-from-excel", {
+        runRes = await fetchWithTimeout("/api/tenders/ai-review/organize-from-excel", {
           method: "POST",
           headers: authHeaders(),
           body: JSON.stringify({ package_folder: organized.package_folder }),
-        });
+        }, 120000);
       } else if (payload.rawFiles && payload.rawFiles.length > 0) {
         const fd = new FormData();
         const relativePaths = payload.rawFiles.map(
@@ -498,13 +499,13 @@ export function AiReviewProcessingDialog({
         const token = getAuthToken();
         const headers: Record<string, string> = { Accept: "application/json" };
         if (token) headers.Authorization = `Bearer ${token}`;
-        runRes = await fetch("/api/tenders/ai-review/execute", {
+        runRes = await fetchWithTimeout("/api/tenders/ai-review/execute", {
           method: "POST",
           headers,
           body: fd,
-        });
+        }, 180000);
       } else {
-        runRes = await fetch("/api/tenders/ai-review/run", {
+        runRes = await fetchWithTimeout("/api/tenders/ai-review/run", {
           method: "POST",
           headers: authHeaders(),
           body: JSON.stringify({
@@ -515,7 +516,7 @@ export function AiReviewProcessingDialog({
             body_text: payload.body_text,
             files: payload.files,
           }),
-        });
+        }, 180000);
       }
 
       const runJson = await runRes.json().catch(() => ({}));
@@ -549,7 +550,7 @@ export function AiReviewProcessingDialog({
     if (!payload) return;
     setSavingDecision(true);
     try {
-      const res = await fetch("/api/tenders/ai-review/indents", {
+      const res = await fetchWithTimeout("/api/tenders/ai-review/indents", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({
@@ -565,7 +566,7 @@ export function AiReviewProcessingDialog({
           file_count: payload.files.length,
           model_name: modelName || null,
         }),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.ok) {
         throw new Error(json?.detail || `HTTP ${res.status}`);

@@ -14,6 +14,7 @@ import {
   type OrganizationRoleDefinition,
 } from "@/config/organization";
 import type { ComboboxOption } from "@/components/ui/combobox";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 
 export function useOrganizationStructure() {
   const [departments, setDepartments] = useState<OrganizationDepartmentDefinition[]>(() => {
@@ -90,14 +91,14 @@ export function useOrganizationStructure() {
 
   // CRUD Mutations
   const addDepartment = async (newDept: Omit<OrganizationDepartmentDefinition, "roles"> & { roles?: OrganizationRoleDefinition[] }) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "add_department",
         payload: { department: newDept },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در افزودن دپارتمان");
     if (data.departments) {
@@ -108,14 +109,14 @@ export function useOrganizationStructure() {
   };
 
   const updateDepartment = async (deptId: string, updates: Partial<OrganizationDepartmentDefinition>) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "update_department",
         payload: { departmentId: deptId, updates },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در ویرایش دپارتمان");
     if (data.departments) {
@@ -126,14 +127,14 @@ export function useOrganizationStructure() {
   };
 
   const deleteDepartment = async (deptId: string) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "delete_department",
         payload: { departmentId: deptId },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در حذف دپارتمان");
     if (data.departments) {
@@ -144,14 +145,14 @@ export function useOrganizationStructure() {
   };
 
   const addRole = async (deptId: string, newRole: Omit<OrganizationRoleDefinition, "id" | "departmentId"> & { id?: string }) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "add_role",
         payload: { departmentId: deptId, role: newRole },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در افزودن سمت سازمانی");
     if (data.departments) {
@@ -162,14 +163,14 @@ export function useOrganizationStructure() {
   };
 
   const updateRole = async (deptId: string, roleId: string, updates: Partial<OrganizationRoleDefinition>) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "update_role",
         payload: { departmentId: deptId, roleId, updates },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در ویرایش سمت سازمانی");
     if (data.departments) {
@@ -180,14 +181,14 @@ export function useOrganizationStructure() {
   };
 
   const deleteRole = async (deptId: string, roleId: string) => {
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "delete_role",
         payload: { departmentId: deptId, roleId },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "خطا در حذف سمت سازمانی");
     if (data.departments) {
@@ -203,14 +204,14 @@ export function useOrganizationStructure() {
     setDepartments(nextDepartments);
     setLiveOrganizationDepartments(nextDepartments);
 
-    const res = await fetch("/api/admin/organization", {
+    const res = await fetchWithTimeout("/api/admin/organization", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "save_all",
         payload: { departments: nextDepartments },
       }),
-    });
+    }, 20000);
     const data = await res.json();
     if (!data.success) {
       throw new Error(data.message || "خطا در ذخیره ساختار درختی سازمان");

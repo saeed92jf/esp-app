@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { 
   IndustrialAsset, 
   AssetCategory, 
@@ -67,11 +68,11 @@ export const AssetsService = {
   },
 
   async createAsset(data: Partial<IndustrialAsset>): Promise<IndustrialAsset> {
-    const res = await fetch(`/api/assets`, {
+    const res = await fetchWithTimeout(`/api/assets`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "خطا در ثبت تجهیز جدید");
@@ -80,11 +81,11 @@ export const AssetsService = {
   },
 
   async updateAsset(id: string, data: Partial<IndustrialAsset>): Promise<IndustrialAsset> {
-    const res = await fetch(`/api/assets/${id}`, {
+    const res = await fetchWithTimeout(`/api/assets/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "خطا در ویرایش تجهیز");
@@ -93,11 +94,11 @@ export const AssetsService = {
   },
 
   async updateStatus(id: string, status: AssetStatus, reason?: string): Promise<IndustrialAsset> {
-    const res = await fetch(`/api/assets/${id}/status`, {
+    const res = await fetchWithTimeout(`/api/assets/${id}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status, reason }),
-    });
+    }, 20000);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.error || "خطا در تغییر وضعیت تجهیز");
@@ -106,9 +107,9 @@ export const AssetsService = {
   },
 
   async deleteAsset(id: string): Promise<void> {
-    const res = await fetch(`/api/assets/${id}`, {
+    const res = await fetchWithTimeout(`/api/assets/${id}`, {
       method: "DELETE",
-    });
+    }, 20000);
     if (!res.ok) {
       throw new Error("خطا در حذف تجهیز");
     }

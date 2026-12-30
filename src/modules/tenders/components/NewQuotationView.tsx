@@ -23,6 +23,7 @@ import {
   Eye,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -927,10 +928,10 @@ export function NewQuotationView() {
 
                                     const fd = new FormData();
                                     fd.append("file", file);
-                                    const res = await fetch("/api/tenders/dwg-to-dxf", {
+                                    const res = await fetchWithTimeout("/api/tenders/dwg-to-dxf", {
                                       method: "POST",
                                       body: fd,
-                                    });
+                                    }, 60000);
                                     const data = await res.json().catch(() => ({}));
                                     if (!res.ok || !data?.ok || !data?.dxfText) {
                                       throw new Error(data?.error || `HTTP ${res.status}`);

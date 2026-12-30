@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   ArrowsClockwise,
   Buildings,
@@ -230,11 +231,11 @@ export function TenderIndentsListView({ mode }: TenderIndentsListViewProps) {
     if (!editTarget) return;
     setSavingEdit(true);
     try {
-      const res = await fetch(`/api/tenders/ai-review/indents/${editTarget.id}`, {
+      const res = await fetchWithTimeout(`/api/tenders/ai-review/indents/${editTarget.id}`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify(editForm),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.detail || `HTTP ${res.status}`);
       toast.success(isFa ? "تغییرات با موفقیت ذخیره شد." : "Changes saved successfully.");
@@ -253,10 +254,10 @@ export function TenderIndentsListView({ mode }: TenderIndentsListViewProps) {
   const handleApprove = async (record: IndentRecord) => {
     setApprovingId(record.id);
     try {
-      const res = await fetch(`/api/tenders/ai-review/indents/${record.id}/approve`, {
+      const res = await fetchWithTimeout(`/api/tenders/ai-review/indents/${record.id}/approve`, {
         method: "POST",
         headers: authHeaders(),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.detail || `HTTP ${res.status}`);
       toast.success(
@@ -279,10 +280,10 @@ export function TenderIndentsListView({ mode }: TenderIndentsListViewProps) {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/tenders/ai-review/indents/${deleteTarget.id}`, {
+      const res = await fetchWithTimeout(`/api/tenders/ai-review/indents/${deleteTarget.id}`, {
         method: "DELETE",
         headers: authHeaders(),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.detail || `HTTP ${res.status}`);
       toast.success(isFa ? "رکورد با موفقیت حذف شد." : "Record deleted successfully.");
@@ -390,11 +391,11 @@ export function TenderIndentsListView({ mode }: TenderIndentsListViewProps) {
   const handleMoveStatus = async (record: IndentRecord, nextStatus: "quoted" | "declined") => {
     setUpdatingStatus(true);
     try {
-      const res = await fetch(`/api/tenders/ai-review/indents/${record.id}/status`, {
+      const res = await fetchWithTimeout(`/api/tenders/ai-review/indents/${record.id}/status`, {
         method: "PATCH",
         headers: authHeaders(),
         body: JSON.stringify({ status: nextStatus }),
-      });
+      }, 20000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.detail || `HTTP ${res.status}`);
       toast.success(

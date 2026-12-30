@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
 import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent } from '@/lib/realtime-sync';
 import { cn } from '@/lib/utils';
@@ -119,6 +120,7 @@ export function ProductMediaAssetDialog({
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/api/products/${encodeURIComponent(productSlug)}/assets`);
+    xhr.timeout = 120000;
     const token = getAuthToken();
     if (token) {
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
@@ -163,6 +165,10 @@ export function ProductMediaAssetDialog({
       setUploading(false);
       toast.error(isFa ? 'خطای شبکه هنگام آپلود' : 'Network error during upload');
     };
+    xhr.ontimeout = () => {
+      setUploading(false);
+      toast.error(isFa ? 'زمان آپلود به پایان رسید؛ دوباره تلاش کنید' : 'Upload timed out. Please try again.');
+    };
 
     xhr.send(form);
   };
@@ -173,14 +179,18 @@ export function ProductMediaAssetDialog({
     setBusyId(item.id);
     try {
       const token = getAuthToken();
-      const res = await fetch(`/api/products/${encodeURIComponent(productSlug)}/assets`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const res = await fetchWithTimeout(
+        `/api/products/${encodeURIComponent(productSlug)}/assets`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ id: item.id, title: clean }),
         },
-        body: JSON.stringify({ id: item.id, title: clean }),
-      });
+        20000,
+      );
       const json = (await res.json()) as { assets?: ESPProductAssets; error?: string };
       if (!res.ok || !json.assets) {
         throw new Error(json.error || `HTTP ${res.status}`);
@@ -202,12 +212,13 @@ export function ProductMediaAssetDialog({
     setBusyId(item.id);
     try {
       const token = getAuthToken();
-      const res = await fetch(
+      const res = await fetchWithTimeout(
         `/api/products/${encodeURIComponent(productSlug)}/assets?id=${encodeURIComponent(item.id)}`,
         {
           method: 'DELETE',
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         },
+        20000,
       );
       const json = (await res.json()) as { assets?: ESPProductAssets; error?: string };
       if (!res.ok || !json.assets) {
@@ -338,11 +349,11 @@ export function ProductMediaAssetDialog({
                   <Button
                     type="button"
                     size="sm"
-                    disabled={uploading}
+                    loading={uploading}
                     onClick={handleUpload}
                     className="gap-1.5"
                   >
-                    <UploadSimple className="h-3.5 w-3.5" />
+                    {!uploading && <UploadSimple className="h-3.5 w-3.5" />}
                     <span>
                       {uploading
                         ? isFa ? 'در حال آپلود...' : 'Uploading...'
@@ -420,11 +431,11 @@ export function ProductMediaAssetDialog({
                                 type="button"
                                 size="icon"
                                 variant="ghost"
-                                disabled={busyId === item.id}
+                                loading={busyId === item.id}
                                 className="h-7 w-7 text-emerald-600"
                                 onClick={() => handleRename(item)}
                               >
-                                <Check className="h-3.5 w-3.5" />
+                                {busyId !== item.id && <Check className="h-3.5 w-3.5" />}
                               </Button>
                               <Button
                                 type="button"
@@ -458,12 +469,12 @@ export function ProductMediaAssetDialog({
                                 type="button"
                                 size="icon"
                                 variant="ghost"
-                                disabled={busyId === item.id}
+                                loading={busyId === item.id}
                                 title={isFa ? 'حذف' : 'Delete'}
                                 className="h-7 w-7 text-destructive hover:bg-destructive/10"
                                 onClick={() => handleDelete(item)}
                               >
-                                <Trash className="h-3.5 w-3.5" />
+                                {busyId !== item.id && <Trash className="h-3.5 w-3.5" />}
                               </Button>
                             </>
                           )}

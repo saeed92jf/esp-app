@@ -7,6 +7,7 @@ import { Warning as AlertTriangle, Atom, Binary, BookOpen, CaretDown as ChevronD
 import { toast } from "sonner";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { canAccess } from "@/types/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -1065,11 +1066,11 @@ export function CodingWorkbench() {
       fd.append("targetKey", targetKey);
       fd.append("file", file);
       const token = getAuthToken();
-      const res = await fetch("/api/esp-coding/images", {
+      const res = await fetchWithTimeout("/api/esp-coding/images", {
         method: "POST",
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: fd,
-      });
+      }, 45000);
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Upload failed");
       if (data?.overrides) {
@@ -1095,14 +1096,14 @@ export function CodingWorkbench() {
     if (!isAdmin || !targetKey) return;
     try {
       const token = getAuthToken();
-      const res = await fetch("/api/esp-coding/images", {
+      const res = await fetchWithTimeout("/api/esp-coding/images", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({ targetType, targetKey, mode }),
-      });
+      }, 20000);
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Action failed");
       if (data?.overrides) {

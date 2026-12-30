@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   AdminAiUsageLogsDialog,
   type AiReviewStats,
@@ -140,11 +141,11 @@ export function AdminAiSettingsCard() {
     async (explicitKey?: string, silent = false) => {
       setLoadingModels(true);
       try {
-        const res = await fetch("/api/admin/ai-settings/google/models", {
+        const res = await fetchWithTimeout("/api/admin/ai-settings/google/models", {
           method: "POST",
           headers: authHeaders(),
           body: JSON.stringify({ api_key: explicitKey?.trim() || null }),
-        });
+        }, 30000);
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(json?.detail || `HTTP ${res.status}`);
@@ -212,11 +213,11 @@ export function AdminAiSettingsCard() {
         payload.api_key = apiKeyInput.trim();
       }
 
-      const res = await fetch("/api/admin/ai-settings/google", {
+      const res = await fetchWithTimeout("/api/admin/ai-settings/google", {
         method: "PUT",
         headers: authHeaders(),
         body: JSON.stringify(payload),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -239,11 +240,11 @@ export function AdminAiSettingsCard() {
   const handleClearKey = async () => {
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/ai-settings/google", {
+      const res = await fetchWithTimeout("/api/admin/ai-settings/google", {
         method: "PUT",
         headers: authHeaders(),
         body: JSON.stringify({ clear_api_key: true }),
-      });
+      }, 20000);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.detail || `HTTP ${res.status}`);
@@ -266,10 +267,10 @@ export function AdminAiSettingsCard() {
   const handleTest = async () => {
     setTesting(true);
     try {
-      const res = await fetch("/api/admin/ai-settings/google/test", {
+      const res = await fetchWithTimeout("/api/admin/ai-settings/google/test", {
         method: "POST",
         headers: authHeaders(),
-      });
+      }, 30000);
       const json = await res.json().catch(() => ({}));
       if (json?.ok) {
         toast.success(json.message || "Google AI connection succeeded.");

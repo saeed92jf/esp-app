@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   Wrench,
   MagnifyingGlass as Search,
@@ -416,14 +417,14 @@ export function FactoryToolsView({ titleOverride }: { titleOverride?: string }) 
     if (!selectedTool) return;
     setSavingEdit(true);
     try {
-      const res = await fetch(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}`, {
+      const res = await fetchWithTimeout(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}`, {
         method: "PATCH",
         headers: authHeaders(true),
         body: JSON.stringify({
           ...editForm,
           used_units: editUnits,
         }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const updated: FactoryTool = await res.json();
       setSelectedTool(updated);
@@ -446,11 +447,11 @@ export function FactoryToolsView({ titleOverride }: { titleOverride?: string }) 
     }
     setSavingUsage(true);
     try {
-      const res = await fetch(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}/usage`, {
+      const res = await fetchWithTimeout(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}/usage`, {
         method: "POST",
         headers: authHeaders(true),
         body: JSON.stringify(usageForm),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const updated: FactoryTool = data.tool;
@@ -470,11 +471,11 @@ export function FactoryToolsView({ titleOverride }: { titleOverride?: string }) 
     if (!selectedTool) return;
     setSavingPr(true);
     try {
-      const res = await fetch(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}/purchase-request`, {
+      const res = await fetchWithTimeout(`/api/factory-tools/${encodeURIComponent(selectedTool.id)}/purchase-request`, {
         method: "POST",
         headers: authHeaders(true),
         body: JSON.stringify(prForm),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const record: ToolPurchaseRequest = await res.json();
       setToolPrs((prev) => [record, ...prev]);

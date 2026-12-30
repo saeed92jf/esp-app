@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { filterActivePersonnel } from "@/lib/active-personnel";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   segmentedAccordionMotion,
   getSegmentedAccordionHeaderClass,
@@ -459,17 +460,17 @@ export function TaskProgressView({
         include_attachments: includeAttachments,
         attachments: comment.attachments || [],
       };
-      let res = await fetch(`/api/tasks/${currentTask.id}/email-comment`, {
+      let res = await fetchWithTimeout(`/api/tasks/${currentTask.id}/email-comment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
+      }, 30000);
       if (!res.ok) {
-        res = await fetch(`/api/real/tasks/${currentTask.id}/email-comment`, {
+        res = await fetchWithTimeout(`/api/real/tasks/${currentTask.id}/email-comment`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
-        });
+        }, 30000);
       }
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));

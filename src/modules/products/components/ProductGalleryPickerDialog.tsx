@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent } from '@/lib/realtime-sync';
 import { projectGalleryService, withMediaAuth } from '@/modules/project-gallery/services/gallery.service';
@@ -357,14 +358,18 @@ export function ProductGalleryPickerDialog({
         explicitCarousel: true,
       };
       const token = getAuthToken();
-      const res = await fetch(`/api/products/${encodeURIComponent(productSlug)}/media`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const res = await fetchWithTimeout(
+        `/api/products/${encodeURIComponent(productSlug)}/media`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(payload),
         },
-        body: JSON.stringify(payload),
-      });
+        25000,
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
         override: ESPProductMediaOverride;
@@ -572,11 +577,11 @@ export function ProductGalleryPickerDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={uploading}
+                loading={uploading}
                 onClick={() => fileInputRef.current?.click()}
                 className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-lg text-xs"
               >
-                <UploadSimple className="h-3.5 w-3.5" />
+                {!uploading && <UploadSimple className="h-3.5 w-3.5" />}
                 <span>
                   {uploading
                     ? isFa ? 'در حال آپلود...' : 'Uploading...'
@@ -661,8 +666,9 @@ export function ProductGalleryPickerDialog({
             </Button>
             <Button
               size="sm"
-              disabled={saving}
+              loading={saving}
               onClick={handleSave}
+              className="gap-1.5"
             >
               {saving
                 ? isFa

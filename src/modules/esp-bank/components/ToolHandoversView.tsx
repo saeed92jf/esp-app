@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import {
   Swap,
   Plus,
@@ -281,11 +282,11 @@ export function ToolHandoversView({ titleOverride }: { titleOverride?: string })
 
     setSaving(true);
     try {
-      const res = await fetch("/api/tool-handovers", {
+      const res = await fetchWithTimeout("/api/tool-handovers", {
         method: "POST",
         headers: authHeaders(true),
         body: JSON.stringify({ ...form, tools: cleanTools }),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       toast.success(isRtl ? "حواله تحویل ابزار ثبت شد." : "Tool handover created.");
       setCreateOpen(false);
@@ -310,10 +311,10 @@ export function ToolHandoversView({ titleOverride }: { titleOverride?: string })
   const handleConfirm = async (rec: ToolHandover) => {
     setBusyId(rec.id);
     try {
-      const res = await fetch(`/api/tool-handovers/${encodeURIComponent(rec.id)}/confirm`, {
+      const res = await fetchWithTimeout(`/api/tool-handovers/${encodeURIComponent(rec.id)}/confirm`, {
         method: "POST",
         headers: authHeaders(true),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       toast.success(isRtl ? "تحویل ابزار تأیید شد." : "Receipt confirmed.");
       void loadData();
@@ -328,11 +329,11 @@ export function ToolHandoversView({ titleOverride }: { titleOverride?: string })
     if (!returnTarget) return;
     setBusyId(returnTarget.id);
     try {
-      const res = await fetch(`/api/tool-handovers/${encodeURIComponent(returnTarget.id)}/return`, {
+      const res = await fetchWithTimeout(`/api/tool-handovers/${encodeURIComponent(returnTarget.id)}/return`, {
         method: "POST",
         headers: authHeaders(true),
         body: JSON.stringify(returnForm),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       toast.success(isRtl ? "عودت ابزار به انبار ثبت شد." : "Tool returned to store.");
       setReturnTarget(null);
@@ -348,10 +349,10 @@ export function ToolHandoversView({ titleOverride }: { titleOverride?: string })
   const handleDelete = async (rec: ToolHandover) => {
     setBusyId(rec.id);
     try {
-      const res = await fetch(`/api/tool-handovers/${encodeURIComponent(rec.id)}`, {
+      const res = await fetchWithTimeout(`/api/tool-handovers/${encodeURIComponent(rec.id)}`, {
         method: "DELETE",
         headers: authHeaders(),
-      });
+      }, 20000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setItems((prev) => prev.filter((x) => x.id !== rec.id));
       toast.success(isRtl ? "حواله حذف شد." : "Handover deleted.");

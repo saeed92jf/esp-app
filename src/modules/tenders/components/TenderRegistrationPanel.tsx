@@ -23,6 +23,7 @@ import {
   UserCircle,
 } from "@phosphor-icons/react";
 import { getAuthToken } from "@/lib/auth/token-storage";
+import { fetchWithTimeout } from "@/lib/fetch-with-timeout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -480,7 +481,7 @@ export function TenderRegistrationPanel({
       };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const res = await fetch("/api/tenders/ai-review/web-lookup", {
+      const res = await fetchWithTimeout("/api/tenders/ai-review/web-lookup", {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -491,7 +492,7 @@ export function TenderRegistrationPanel({
           plant_production: value.plant_production || "",
           plant_address: value.plant_address || "",
         }),
-      });
+      }, 60000);
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(json?.detail || json?.error || `HTTP ${res.status}`);
