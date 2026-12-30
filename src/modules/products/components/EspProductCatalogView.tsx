@@ -487,7 +487,7 @@ export function EspProductCatalogView({
               >
                 <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-2xl border-border/70 bg-card p-2 transition-all duration-150 hover:border-primary/50 hover:shadow-md">
                   <div
-                    className={`relative flex h-44 w-full items-center justify-center overflow-hidden rounded-lg border border-border/60 p-3 transition-colors duration-200 ${cardBgClass}`}
+                    className={`relative flex h-44 w-full items-center justify-center overflow-hidden rounded-lg p-3 transition-colors duration-200 ${cardBgClass}`}
                   >
                     {cardImg ? (
                       <img
