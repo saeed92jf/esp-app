@@ -301,8 +301,10 @@ export async function PUT(
   const next: ESPProductMediaOverride = {
     cardImageId: body.cardImageId ?? null,
     cardImageUrl: toPublishedUrl(sanitizedCardUrl, body.cardImageId, undefined),
+    cardBgTone: body.cardBgTone ?? sanitizedCarousel[0]?.bgTone ?? null,
     heroImageId: body.heroImageId ?? null,
     heroImageUrl: toPublishedUrl(sanitizedHeroUrl, body.heroImageId, undefined),
+    heroBgTone: body.heroBgTone ?? sanitizedCarousel[0]?.bgTone ?? null,
     carouselImages: sanitizedCarousel.map((it) => ({
       ...it,
       url: toPublishedUrl(it.url, it.id, it.source) || it.url,

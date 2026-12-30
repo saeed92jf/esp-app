@@ -121,3 +121,89 @@ export const BG_TONE_CLASS_MAP: Record<string, string> = Object.fromEntries(
   BG_TONE_OPTIONS.filter((o) => o.cardClass).map((o) => [o.id, o.cardClass])
 );
 
+export type SubjectTone = "bright" | "medium" | "dark";
+
+export const CUTOUT_BG_BY_TONE: Record<SubjectTone, string> = {
+  // Bright/white subjects -> darker slate studio backdrop so edges pop in both light & dark mode
+  bright:
+    "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-slate-800 dark:via-slate-900 dark:to-black",
+  // Metallic/medium subjects -> cool subtle slate-blue studio backdrop
+  medium:
+    "bg-gradient-to-br from-slate-100 via-sky-50/70 to-slate-200/85 dark:from-slate-800/90 dark:via-slate-900 dark:to-slate-950",
+  // Dark subjects (carbon/graphite) -> crisp bright backdrop in light mode, elevated slate in dark mode
+  dark:
+    "bg-gradient-to-br from-white via-zinc-50 to-slate-100 dark:from-slate-700/90 dark:via-slate-800/95 dark:to-slate-900",
+};
+
+export const DEFAULT_IMAGE_BG_CLASS = "bg-white dark:bg-zinc-900";
+
+/**
+ * Inspects an HTMLImageElement on a tiny 24x24 canvas.
+ * - For transparent cutouts, averages opaque pixel luminance to pick a contrasting backdrop
+ *   (bright/white subjects -> "bright" => dark slate backdrop).
+ * - If `requireTransparency` is true and the image has no meaningful transparency (e.g. a JPG photo),
+ *   returns null so the default clean card surface is kept unless Gallery `bg_tone` is explicitly set.
+ */
+export function detectSubjectTone(
+  img: HTMLImageElement,
+  options?: { requireTransparency?: boolean }
+): SubjectTone | null {
+  try {
+    const size = 24;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return options?.requireTransparency ? null : "medium";
+
+    ctx.drawImage(img, 0, 0, size, size);
+    const { data } = ctx.getImageData(0, 0, size, size);
+
+    const totalPixels = size * size;
+    let transparentCount = 0;
+    let lumSum = 0;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a < 35) {
+        transparentCount++;
+        continue;
+      }
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      lumSum += lum;
+      count++;
+    }
+
+    if (options?.requireTransparency && transparentCount / totalPixels < 0.04) {
+      return null;
+    }
+
+    if (count === 0) return "medium";
+    const avgLum = lumSum / count;
+    if (avgLum >= 165) return "bright";
+    if (avgLum <= 105) return "dark";
+    return "medium";
+  } catch {
+    return options?.requireTransparency ? null : "medium";
+  }
+}
+
+/**
+ * Single source of truth for resolving an image container background class across
+ * both Gallery and Products.
+ * Priority: explicit Gallery `bg_tone` -> auto-detected subject tone -> clean default.
+ */
+export function resolveImageBgClass(
+  explicitBgTone?: string | null,
+  detectedTone?: SubjectTone | null
+): string {
+  if (explicitBgTone && BG_TONE_CLASS_MAP[explicitBgTone]) {
+    return BG_TONE_CLASS_MAP[explicitBgTone];
+  }
+  if (detectedTone && CUTOUT_BG_BY_TONE[detectedTone]) {
+    return CUTOUT_BG_BY_TONE[detectedTone];
+  }
+  return DEFAULT_IMAGE_BG_CLASS;
+}
+
+

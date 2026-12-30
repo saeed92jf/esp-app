@@ -53,6 +53,11 @@ import {
 import { EspPdfPreviewDialog } from './EspPdfPreviewDialog';
 import { IndustryBadgeList } from './IndustryBadgeList';
 import { ProductLifecycleSectionPanel } from './ProductLifecycleSectionPanel';
+import {
+  detectSubjectTone,
+  resolveImageBgClass,
+  type SubjectTone,
+} from '@/modules/project-gallery/utils/photo-metadata';
 import type {
   ESPDocument,
   ESPProduct,
@@ -120,7 +125,8 @@ export function EspProductDetailView({
   const [previewDoc, setPreviewDoc] = useState<ESPDocument | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedSpecVariants, setSelectedSpecVariants] = useState<Record<string, string>>({});
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string; code?: string } | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string; code?: string; bgTone?: string | null } | null>(null);
+  const [toneMap, setToneMap] = useState<Record<string, SubjectTone>>({});
   const thumbStripRef = useRef<HTMLDivElement>(null);
   const thumbBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const relatedScrollRef = useRef<HTMLDivElement>(null);
@@ -260,9 +266,9 @@ export function EspProductDetailView({
   };
 
   const carouselItems = useMemo(() => {
-    const out: Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product' }> = [];
+    const out: Array<{ id: string; url: string; alt: string; source: 'gallery' | 'product'; bgTone?: string | null }> = [];
     const seen = new Set<string>();
-    const push = (item: { id: string; url: string; alt: string; source: 'gallery' | 'product' }) => {
+    const push = (item: { id: string; url: string; alt: string; source: 'gallery' | 'product'; bgTone?: string | null }) => {
       const key = normalizeMediaKey(item.url);
       if (!key || seen.has(key)) return;
       seen.add(key);
@@ -291,6 +297,7 @@ export function EspProductDetailView({
           url: preferredCardUrl,
           alt: product.name.en,
           source: preferredCardUrl.includes('/api/projects/gallery/') ? 'gallery' : 'product',
+          bgTone: override?.cardBgTone ?? null,
         });
       }
     }
@@ -527,7 +534,15 @@ export function EspProductDetailView({
           {/* PHOTOS TAB */}
           {mediaTab === 'photos' && (
             <>
-              <div className="group relative h-80 overflow-hidden rounded-xl border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
+              <div
+                className={cn(
+                  'group relative h-80 overflow-hidden rounded-xl border border-border/70 transition-colors duration-200 sm:h-96',
+                  resolveImageBgClass(
+                    activeCarouselItem?.bgTone ?? (isCurrentSlideCardImage ? override?.cardBgTone : null),
+                    activeCarouselItem?.url ? toneMap[activeCarouselItem.url] : null,
+                  ),
+                )}
+              >
                 {carouselItems.length > 0 ? (
                   <div
                     className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
@@ -544,12 +559,23 @@ export function EspProductDetailView({
                             src: item.url,
                             title: item.alt || localizedName,
                             code: product.code,
+                            bgTone: item.bgTone ?? null,
                           })
                         }
                       >
                         <img
                           src={item.url}
                           alt={item.alt || localizedName}
+                          onLoad={(e) => {
+                            if (item.bgTone) return;
+                            const detected = detectSubjectTone(e.currentTarget, {
+                              requireTransparency: true,
+                            });
+                            if (!detected) return;
+                            setToneMap((prev) =>
+                              prev[item.url] === detected ? prev : { ...prev, [item.url]: detected },
+                            );
+                          }}
                           className="h-full w-full object-contain select-none"
                         />
                       </div>
@@ -697,6 +723,7 @@ export function EspProductDetailView({
                         onClick={() => goToSlide(idx)}
                         className={cn(
                           'h-14 w-14 shrink-0 overflow-hidden rounded-md p-1 transition-all',
+                          resolveImageBgClass(im.bgTone, toneMap[im.url]),
                           idx === activeIdx
                             ? 'border-primary ring-2 ring-primary/25'
                             : 'border-border/70 opacity-75 hover:opacity-100',
@@ -705,6 +732,16 @@ export function EspProductDetailView({
                         <img
                           src={im.url}
                           alt={im.alt}
+                          onLoad={(e) => {
+                            if (im.bgTone) return;
+                            const detected = detectSubjectTone(e.currentTarget, {
+                              requireTransparency: true,
+                            });
+                            if (!detected) return;
+                            setToneMap((prev) =>
+                              prev[im.url] === detected ? prev : { ...prev, [im.url]: detected },
+                            );
+                          }}
                           className="h-full w-full object-contain"
                         />
                       </Button>
@@ -1590,10 +1627,27 @@ export function EspProductDetailView({
             )}
           </DialogHeader>
           {lightboxImage && (
-            <div className="flex max-h-[75vh] min-h-[280px] items-center justify-center bg-white p-6 dark:bg-zinc-950">
+            <div
+              className={cn(
+                'flex max-h-[75vh] min-h-[280px] items-center justify-center p-6 transition-colors duration-200',
+                resolveImageBgClass(lightboxImage.bgTone, toneMap[lightboxImage.src]),
+              )}
+            >
               <img
                 src={lightboxImage.src}
                 alt={lightboxImage.title}
+                onLoad={(e) => {
+                  if (lightboxImage.bgTone) return;
+                  const detected = detectSubjectTone(e.currentTarget, {
+                    requireTransparency: true,
+                  });
+                  if (!detected) return;
+                  setToneMap((prev) =>
+                    prev[lightboxImage.src] === detected
+                      ? prev
+                      : { ...prev, [lightboxImage.src]: detected },
+                  );
+                }}
                 className="max-h-[65vh] w-auto max-w-full object-contain"
               />
             </div>

@@ -19,11 +19,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatLocaleNumber } from "@/lib/format-number";
 import { projectGalleryService, withMediaAuth } from "../services/gallery.service";
-import { BG_TONE_CLASS_MAP, formatFileSize, getFileExtension } from "../utils/photo-metadata";
+import {
+  BG_TONE_CLASS_MAP,
+  CUTOUT_BG_BY_TONE,
+  detectSubjectTone,
+  formatFileSize,
+  getFileExtension,
+  type SubjectTone,
+} from "../utils/photo-metadata";
 import { toast } from "sonner";
 import type { GalleryLayoutMode, GalleryPhoto, GalleryScope } from "../types/gallery.types";
-
-type SubjectTone = "bright" | "medium" | "dark";
 
 interface AlbumPhotoItem extends Photo {
   meta: GalleryPhoto;
@@ -38,50 +43,6 @@ interface GalleryAlbumGridProps {
   onEditPhoto: (photo: GalleryPhoto) => void;
   onDeletePhoto: (photo: GalleryPhoto) => void;
 }
-
-function detectSubjectTone(img: HTMLImageElement): SubjectTone {
-  try {
-    const size = 24;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return "medium";
-
-    ctx.drawImage(img, 0, 0, size, size);
-    const { data } = ctx.getImageData(0, 0, size, size);
-
-    let lumSum = 0;
-    let count = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      if (a < 35) continue; // ignore transparent background pixels
-      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      lumSum += lum;
-      count++;
-    }
-
-    if (count === 0) return "medium";
-    const avgLum = lumSum / count;
-    if (avgLum >= 165) return "bright";
-    if (avgLum <= 105) return "dark";
-    return "medium";
-  } catch {
-    return "medium";
-  }
-}
-
-const CUTOUT_BG_BY_TONE: Record<SubjectTone, string> = {
-  // Bright/white subjects -> darker slate studio backdrop so edges pop in both light & dark mode
-  bright:
-    "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 dark:from-slate-800 dark:via-slate-900 dark:to-black",
-  // Metallic/medium subjects -> cool subtle slate-blue studio backdrop
-  medium:
-    "bg-gradient-to-br from-slate-100 via-sky-50/70 to-slate-200/85 dark:from-slate-800/90 dark:via-slate-900 dark:to-slate-950",
-  // Dark subjects (carbon/graphite) -> crisp bright backdrop in light mode, elevated slate in dark mode
-  dark:
-    "bg-gradient-to-br from-white via-zinc-50 to-slate-100 dark:from-slate-700/90 dark:via-slate-800/95 dark:to-slate-900",
-};
 
 export function GalleryAlbumGrid({
   scope = "project",
@@ -116,7 +77,7 @@ export function GalleryAlbumGrid({
     (photoId: string, img: HTMLImageElement, isCutout: boolean) => {
       markLoaded(photoId);
       if (isCutout) {
-        const tone = detectSubjectTone(img);
+        const tone = detectSubjectTone(img) ?? "medium";
         setToneMap((prev) => (prev[photoId] === tone ? prev : { ...prev, [photoId]: tone }));
       }
     },

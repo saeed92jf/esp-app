@@ -37,13 +37,16 @@ export interface ESPProductSpec {
 export interface ESPProductMediaOverride {
   cardImageUrl?: string | null;
   cardImageId?: string | null;
+  cardBgTone?: string | null;
   heroImageUrl?: string | null;
   heroImageId?: string | null;
+  heroBgTone?: string | null;
   carouselImages?: Array<{
     id: string;
     url: string;
     alt: string;
     source: 'gallery' | 'product';
+    bgTone?: string | null;
   }>;
   explicitCarousel?: boolean;
   updatedAt?: string;

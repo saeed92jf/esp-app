@@ -14,6 +14,11 @@ import { Label } from '@/components/ui/label';
 import { Icon } from '@/components/ui/icons';
 import { CopyCodeButton } from '@/components/ui/copy-code-button';
 import { IndustryBadgeList } from './IndustryBadgeList';
+import {
+  detectSubjectTone,
+  resolveImageBgClass,
+  type SubjectTone,
+} from '@/modules/project-gallery/utils/photo-metadata';
 import type {
   ESPDocument,
   ESPProduct,
@@ -60,6 +65,7 @@ export function EspProductCatalogView({
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedSubType, setSelectedSubType] = useState<string>('all');
   const [mediaMap, setMediaMap] = useState(initialMediaMap);
+  const [toneMap, setToneMap] = useState<Record<string, SubjectTone>>({});
 
   // Restore saved Combobox filters & scroll position when navigating back from a product
   useEffect(() => {
@@ -467,6 +473,10 @@ export function EspProductCatalogView({
             const override = mediaMap[product.slug];
             const cardImg = override?.cardImageUrl || product.cardImage || product.images[0]?.src;
             const docCount = product.documentIds.length;
+            const cardBgClass = resolveImageBgClass(
+              override?.cardBgTone,
+              cardImg ? toneMap[cardImg] : null,
+            );
 
             return (
               <Link
@@ -476,12 +486,24 @@ export function EspProductCatalogView({
                 className="group block h-full"
               >
                 <Card className="flex h-full flex-col overflow-hidden rounded-lg border-border/70 bg-card transition-all duration-150 hover:border-primary/50 hover:shadow-md">
-                  <div className="relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 bg-white p-3 dark:bg-zinc-900">
+                  <div
+                    className={`relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 p-3 transition-colors duration-200 ${cardBgClass}`}
+                  >
                     {cardImg ? (
                       <img
                         src={cardImg}
                         alt={isFa && product.name.fa ? product.name.fa : product.name.en}
                         loading="lazy"
+                        onLoad={(e) => {
+                          if (override?.cardBgTone) return;
+                          const detected = detectSubjectTone(e.currentTarget, {
+                            requireTransparency: true,
+                          });
+                          if (!detected) return;
+                          setToneMap((prev) =>
+                            prev[cardImg] === detected ? prev : { ...prev, [cardImg]: detected },
+                          );
+                        }}
                         className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
                       />
                     ) : (
