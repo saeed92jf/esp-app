@@ -1,133 +1,25 @@
-# System & Agent Development Rules (قوانین مهندسی و توسعه پایدار فرانت‌اَند)
+# ESP App Rules (`esp-app`)
 
-## 🚨 اصل بقای کد و جلوگیری از بازنویسی ناخواسته (Frontend Code Preservation Rules)
+Inherits universal rules from workspace root [../GEMINI.md](../GEMINI.md).
+Read the domain guides before editing UI or routes:
+- UI, dialogs, forms, icons, cards: [../docs/rules/ui-design-system.md](../docs/rules/ui-design-system.md)
+- Shell (`SMS`), routing, naming, i18n, search, sync: [../docs/rules/navigation-and-shell.md](../docs/rules/navigation-and-shell.md)
+- Storage, uploads, Gallery: [../docs/rules/database-and-storage.md](../docs/rules/database-and-storage.md)
 
-### ۱. ممنوعیت کامل اتکا به حافظه کانتکست (Never Rely on Agent Memory)
-- هرگز نباید وضعیت یا محتوای کامپوننت‌ها (مثل `profile-page.tsx`, `AdminUsersTable.tsx` و ...) را بر اساس حافظه پیام‌های قبلی بازنویسی کرد.
-- **الزام قطعی:** قبل از ویرایش، فایل باید مستقیماً از روی دیسک با شماره خطوط فعلی خوانده شود (`read_file`).
+## Stack & Commands
+- **Stack:** Next.js 16 (App Router), React, TypeScript, Tailwind v4, `next-intl` (`en`/`fa`), shadcn/ui, `@phosphor-icons/react`.
+- **Mandatory checks before commit:**
+  ```powershell
+  npx tsc --noEmit
+  node scripts/check-no-json-storage.mjs
+  ```
+- Enable the local hook once per clone: `git config core.hooksPath .githooks`. Guard also runs in GitHub Actions CI (`ci-cd-docker.yml`).
+- **Deploy policy:** Never auto-deploy to production after passing tests. Commit/push to `saeed-jalili`; deploy only on explicit `ship` or release command.
 
-### ۲. حفاظت از تغییرات دستی کاربر (Inspect User Edits First)
-- کاربر هم‌زمان در ادیتور مشغول کار است.
-- قبل از هرگونه تغییر روی یک کامپوننت، دستور `git diff <file>` باید اجرا شود تا تغییرات کاربر شناسایی و حفظ شوند.
-
-### ۳. ویرایش نقطه‌ای و جراحی (Surgical Edits Only)
-- به هیچ عنوان توابع بزرگ یا کل فایل‌ها رونویسی نشوند.
-- صرفاً همان فیلد، همان دکمه یا همان استایل مدنظر کاربر تغییر کند تا فیچرهای قبلی (تب آواتار، کراپ مودال، پالت رنگ و...) دست‌نخورده باقی بمانند.
-
-### ۴. چک‌لیست قبل از کامیت و پوش (Pre-Commit & Push Protocol)
-1. **بررسی Git Diff:** چک کردن تفاضل خطوط حذف شده (`-`) تا مطمئن شویم هیچ کدی ناخواسته حذف نشده است.
-2. **بررسی تایپ‌اسکریپت:** اجرای اجباری `npx tsc --noEmit` با خروجی بدون خطا (exit code 0).
-3. **اطلاع‌رسانی دقیق به کاربر.**
-
-## 📐 قوانین طراحی رابط کاربری و هدر یکپارچه (UI & AppHeader Standard Rules)
-
-### ۵. ثبات و تک‌عنوانی بودن هدر ماژول‌ها و درج تایتل منو در بالای محتوا (Unified Header Title & Content Heading)
-- در هدر کلیه صفحات و ماژول‌ها (به‌ویژه ماژول‌های دارای منوی بغل و سایدبار مانند `ESP Warehouse`، `ESP Asset`، `ESP Projects`، `ESP Tasks` و...)، فقط و فقط عنوان ثابت و واحد ماژول به فرمت `ESP + OneWord` مجاز است (`tag="ESP Warehouse"` یا `tag="ESP Asset"`).
-- درج هرگونه `subTag`، زیرعنوان یا تایتل تب/منو در هدر بعد از نام ماژول اکیداً ممنوع بوده و باید کاملاً حذف شود.
-- تایتل منوها، نام تب فعال و توضیحات مربوطه منحصراً باید در بالای بدنه محتوا (Content Heading) در داخل کامپوننت اصلی ماژول قرار گیرند.
-
-### ۶. ریسپانسیو و اولویت‌بندی المان‌های هدر (Responsive Page Tag & Header Collisions)
-- کانتینر عنوان بعد از لوگو (`tag`) باید رفتار کاملاً منعطف و ریسپانسیو داشته باشد (`min-w-0 flex-shrink overflow-hidden`).
-- با کوچک شدن عرض صفحه و نزدیک شدن آیکون‌های سمت مقابل، کانتینر عنوان باید منقبض شده و متن آن با سه نقطه (`truncate`) کوتاه شود تا از هرگونه درهم‌رفتگی (Overlap/Collision) و به‌هم‌ریختگی چیدمان جلوگیری شود.
-- در نمایشگرهای موبایل و کم‌عرض که فضا محدود است، اولویت با کنترل‌های کاربری سمت راست (آواتار، سوییچ تم، سوییچ زبان و دکمه راهنما) است و عنوان بعد از لوگو باید کاملاً مخفی شود (`hidden xs:inline-flex`).
-
-## ⚡ استانداردهای دائمی معماری ناوبری و کارایی روتینگ (Permanent Routing & Navigation Standards)
-
-### قانون الف — شل ماندگار نرم‌افزار (Rule A: Persistent Application Shell)
-- اسکلت و شل برنامه احرازشده (شامل هدر سراسری، سایدبار ناوبری، منوها، آواتار و کنترل‌های کاربری، اکشن‌های سریع و پرووایدرهای سطح کلان) نباید در حین ناوبری بین روت‌های داخلی مجدداً mount یا بازسازی شوند.
-- در روت‌های داخلی تنها محتوای اختصاصی آن روت تغییر می‌کند؛ هرگز نباید کل صفحه یا لایه‌بندی اصلی unmount شده یا پرش کند.
-
-### قانون ب — روتینگ مدولار و ساب‌روت‌های مستقل سایدبار (Rule B: Modular Sub-Routing for Side Menus)
-- هر ماژول دارای منوی فرعی یا سایدبار باید برای تک‌تک آیتم‌های منوی خود دارای روتینگ اختصاصی و ساب‌روت‌های استاندارد (مانند `/warehouse/[tab]` و `/assets/[tab]`) باشد.
-- استفاده از صرفاً `useState` محلی برای تغییر تب‌های اصلی بدون تغییر URL ممنوع است؛ تغییر تب‌ها باید مستقیماً از طریق روتینگ Next.js و نویگیشن URL (`router.push`) صورت گیرد تا دسترسی مستقیم با URL، اشتراک‌گذاری لینک، رفرش صفحه و دکمه‌های Back/Forward مرورگر بدون کوچک‌ترین اختلال کار کنند.
-
-### قانون ج — ناوبری فوق‌العاده سریع (Rule C: Instant Navigation)
-- ناوبری بین صفحات باید آنی، بدون تأخیر مصنوعی، بدون صفحه سفید (Blank Screen) و بدون لودرهای غول‌پیکر تمام‌صفحه باشد.
-- کامپوننت‌های لودشده قبلی و کش‌های معتبر نباید بی‌دلیل مجدداً از سرور درخواست داده شوند.
-
-### قانون د — بارگذاری هوشمند روت‌ها و Prefetching (Rule D: Intelligent Route Loading)
-- روت‌ها باید تقسیم کد (Code Splitting) منطقی داشته باشند.
-- هنگام تشخیص قصد کاربر (Hover ماوس یا Focus کیبورد روی آیتم‌های ناوبری سایدبار)، چانک‌های مربوط به آن صفحه باید به صورت هوشمند Prefetch شوند تا به محض کلیک، انتقال بدون هیچ مکثی رخ دهد.
-
-### قانون ه — بارگذاری داده‌های مستقل و جلوگیری از بلاک صفحه (Rule E: Independent Data Loading)
-- ساختار بصری صفحه نباید منتظر تکمیل همزمان تمام ریکوئست‌های API بماند.
-- ساختار صفحه بلافاصله رندر شده و داده‌ها به شکل مستقل بارگذاری یا با Revalidation در پس‌زمینه به‌روزرسانی می‌شوند.
-- در زمان لود داده، شل اصلی برنامه پیوسته نمایش داده می‌شود و به‌جای فضای خالی از اسکلت‌های محلی (Page Skeletons) هماهنگ با ابعاد محتوا استفاده می‌شود.
-
-### قانون و — ترنزیشن نرم، بدون پرش و فید خالص (Rule F: Jump-Free Pure Fade Micro-Transitions)
-- **ممنوعیت انیمیشن‌های جابه‌جایی عمودی (No Vertical Slide/Translate):** در کلیه صفحات ماژولار دارای منوی بغل، سایدبار یا تب‌های داخلی (نظیر پنل ادمین، ماژول مشتریان و هلدینگ‌ها، تسک‌ها، پروژه‌ها، پروفایل، مستندات و مرکز گزارش خطا)، استفاده از انیمیشن‌های با جابه‌جایی عمودی نظیر `fade-in-up`، `slide-in-from-bottom` یا `translate-y-*` هنگام تغییر تب‌ها یا آیتم‌های منو کاملاً ممنوع است تا از پرش و لرزش صفحه جلوگیری شود.
-- **استاندارد فید خالص (Pure Opacity Fade):** ترنزیشن محتوای متغیر فقط و فقط با تغییر شفافیت خالص (`animate-in fade-in duration-150` بدون هیچ کلاس `translate-y` یا `slide-in`) اعمال شود.
-- ترنزیشن صفحات باید بسیار سریع و نامحسوس (در بازه ۱۲۰ الی ۱۶۰ میلی‌ثانیه با تغییر شفافیت/Opacity ظریف) باشد.
-- بدون پرش افقی/عمودی ناگهانی، بدون فلش سفید و بدون تکان خوردن اسکرول یا تغییر ناگهانی ابعاد کانتینر.
-- احترام به تنظیمات `prefers-reduced-motion` سیستم‌عامل کاربر الزامی است.
-
-### قانون ز — حفظ وضعیت صفحه در ناوبری (Rule G: State Preservation)
-- وضعیت‌های معتبر کاربر از قبیل عبارات جستجو، فیلترها، شماره صفحه در جداول و داده‌های از قبل دریافت شده نباید با ناوبری‌های داخلی بی‌دلیل ریست شوند.
-
-### قانون ح — بهینه‌سازی عملکرد کامپوننت‌های ری‌اکت (Rule H: Performance-Oriented React)
-- از remount ناخواسته کامپوننت‌ها به دلیل کلیدهای ناپایدار (Unstable Keys)، بازسازی مکرر پرووایدرها و محاسبات سنگین در رندر جلوگیری شود.
-- هوک‌ها و مموایزیشن‌ها (`useMemo`, `useCallback`) باید با هدف بهینه‌سازی ملموس استفاده شوند.
-
-### قانون ط — تضمین کیفیت ناوبری (Rule I: Navigation QA Checklist)
-هر روت یا ماژول جدید باید آزمون‌های زیر را با موفقیت پشت سر بگذارد:
-۱. پاسخ‌دهی آنی ناوبری
-۲. پایداری شل و سایدبار
-۳. فعال بودن صحیح وضعیت آیتم منو
-۴. دسترسی مستقیم از طریق URL و رفرش
-۵. کارکرد صحیح کلیدهای Back و Forward
-۶. ریسپانسیو بودن در دسکتاپ و موبایل
-
-### قانون ی — الزام رعایت بدون استثنا برای کلیه ماژول‌های حال و آینده (Rule J: Mandatory Compliance)
-- این استانداردها برای کلیه ماژول‌های موجود و هر ماژول جدیدی که در آینده توسعه می‌یابد، به عنوان قانون قطعی و غیرقابل نقض حاکم است.
-
-## 🏛️ الزام استفاده انحصاری از دیزاین‌سیستم و کامپوننت‌های مشترک (Strict Components & Design System Enforcement)
-
-### ۱۱. اصل استفاده انحصاری از کامپوننت‌های مشترک (Absolute Component Reuse Policy)
-- دایرکتوری `src/components` تنها مرجع مجاز و رسمی برای کلیه کامپوننت‌های رابط کاربری (UI) است.
-- پیش از هرگونه پیاده‌سازی، باید `src/components` بررسی شود و کامپوننت‌های موجود، پراپ‌ها، استایل‌ها و واریانت‌های آن‌ها شناسایی و بازاستفاده شوند.
-- ایجاد کامپوننت تکراری به هر شکل ممنوع است. این قاعده شامل فرم‌ها، دکمه‌ها، اینپوت‌ها، دیالوگ‌ها، دراورها، کارت‌ها، جداول، سلکت‌ها و لودینگ‌ها در سراسر پروژه است.
-
-### ۱۲. ممنوعیت کامل کامپوننت‌های محلی و تکراری (No Independent UI Components)
-- ساخت کامپوننت‌های محلی درون ماژول‌ها در صورت وجود نمونه مشترک کاملاً ممنوع است.
-- استفاده از المان‌های بومی HTML نظیر `<button>` یا `<input>` به جای کامپوننت‌های دیزاین‌سیستم (`Button`, `Input` و ...) اکیداً ممنوع است (مگر المان‌های معنایی ساختاری که معادل کامپوننت UI ندارند).
-- ورود کتابخانه‌های UI موازی یا دور زدن دیزاین‌سیستم با استایل‌های سفارشی ناهماهنگ ممنوع است.
-
-### ۱۳. سیاست ایجاد کامپوننت جدید بر پایه shadcn/ui و cn
-- در صورت عدم وجود یک کامپوننت در `src/components`، ابتدا باید مطمئن شد که با پراپ‌ها و واریانت‌های موجود قابل پیاده‌سازی نیست.
-- کامپوننت جدید باید مستقیماً در معماری مشترک `src/components/ui` و مطابق با کنوانسیون‌های shadcn/ui و یوتیلیتی `cn()` ثبت شود.
-- هرگز نباید یک کامپوننت فقط به دلیل عجله یا سادگی، به صورت محلی در یک ماژول ساخته شود.
-
-### ۱۴. استانداردسازی و پاکسازی کدهای موروثی (Legacy Code Standardization)
-- در زمان دست زدن به هر فایل یا ماژول، کامپوننت‌های نقض‌کننده دیزاین‌سیستم (المان‌های بومی به جای کامپوننت، استایل‌های ناهماهنگ، دکمه‌های خارج از سیستم) باید شناسایی و به کامپوننت‌های مشترک ریفکتور شوند بدون اینکه به منطق برنامه آسیبی برسد.
-
-### ۱۵. مراجع ایمپورت استاندارد (Canonical Import Paths)
-- تمامی کامپوننت‌های مشترک باید با مسیرهای کانونیکال ایمپورت شوند (مانند `@/components/ui/button`، `@/components/ui/input`، `@/components/ui/dialog` و ...).
-
-### ۱۶. چک‌لیست قبل و بعد از پیاده‌سازی (Pre & Post Implementation Audits)
-- پیش از پیاده‌سازی: جستجو در `src/components` و شناسایی کامپوننت‌های آماده.
-- پس از پیاده‌سازی: بررسی فایل‌های تغییریافته برای حذف هرگونه المان بومی جایگزین‌پذیر، بررسی خطاهای تایپ‌اسکریپت و ESLint.
-
-### ۱۷. دیپلوی و پوش خودکار پس از موفقیت تست‌ها (Automated Deploy & Push on Green Tests)
-- در صورتی که تست‌ها و اعتبارسنجی‌ها (به‌ویژه تست تایپ‌اسکریپت `npx tsc --noEmit` و سلامت سرویس‌ها) بدون مشکل و موفقیت‌آمیز باشند، تغییرات باید بلافاصله و سریع هم به گیت پوش (Push) و هم به محیط پروداکشن دیپلوی شوند تا گیت همیشه به‌روز بوده و هیچ داده و کدی از دست نرود.
-
-## 🏷️ استاندارد نام‌گذاری یکپارچه ماژول‌ها و نویگیشن (Module & Navigation Naming Standard)
-
-### ۱۸. قانون نام‌گذاری اختصاری بر پایه ESP (The "ESP + One Word" Standard)
-- کلیه عناوین گروه‌های ناوبری (Group Titles) و کلیه عناوین ماژول‌ها و آیتم‌های منو (Module & Item Titles) در سراسر سیستم، سایدبار، نویگیشن، اپ‌بار و منوی کشویی **الزاماً باید با پیشوند `ESP ` آغاز شوند**.
-- ساختار نام‌گذاری باید کاملاً اختصاری و دقیقاً به فرمت **`ESP + OneWord`** (پیشوند ESP به‌همراه دقیقاً یک کلمه معنایی انگلیسی) باشد؛ از نام‌های چندکلمه‌ای، جمله‌ای یا فاقد پیشوند ESP اکیداً پرهیز شود.
-- نمونه‌های استاندارد حاکم:
-  - گروه‌ها: `ESP Engineering`، `ESP Factory`، `ESP Projects`، `ESP Media`، `ESP Organization`، `ESP Customers`
-  - ماژول‌ها: `ESP Flow`، `ESP Datasheet`، `ESP Coding`، `ESP Assets`، `ESP Warehouse`، `ESP Projects`، `ESP Tasks`، `ESP Dictionary`، `ESP Insights`، `ESP Videos`، `ESP Community`، `ESP Directory`
-- در ترجمه و نمایش دوزبانه: عنوان اصلی لاتین با فرمت `ESP + OneWord` به عنوان هویت برند حفظ شده و در نسخه فارسی می‌تواند همراه با توضیح کوتاه فارسی در زیرنویس یا پرانتز مکمل ارائه شود.
-
-### ۶۲. [اولویت بالا] ممنوعیت اکید ذخیره‌سازی داده در JSON (فقط PostgreSQL)
-- هرگونه ماژول، فیچر، API Route یا سرور اکشن جدید **الزاماً** باید داده‌ها را از طریق API بک‌اند در **PostgreSQL** ذخیره کند.
-- استفاده از `fs.writeFileSync` / `fs.writeFile` / `fs.appendFileSync` برای ذخیره داده در فایل `.json` یا کامیت کردن فایل `.json` داده‌ای (خارج از `messages/*.json` و فایل‌های کانفیگ مثل `package.json`/`tsconfig.json`) **اکیداً ممنوع** است.
-- این قانون به‌صورت خودکار توسط `scripts/check-no-json-storage.mjs` در `.githooks/pre-commit` و GitHub Actions CI (`ci-cd-docker.yml`) اعمال می‌شود و هرگونه PR/پوش ناقض را مسدود می‌کند.
-- فعال‌سازی هوک لوکال برای هر کلون جدید: `git config core.hooksPath .githooks`
-
-
-
-
-
-
+## Frontend Rules
+- **Shared-Core first:** Edit shared components/libs/styles in `../shared-core/` first and run `..\scripts\dev\sync-shared-core.ps1 -Verify`.
+- **No JSON persistence:** Never write business data via `fs.writeFileSync`/`writeFile`/`appendFileSync` targeting `.json` or commit data `.json` files outside `messages/*.json`, configs, `public/emojibase/`, and `public/mlightcad/fonts/fonts.json`. Persist through backend FastAPI/PostgreSQL APIs.
+- **UI non-negotiables:** Reuse `@/components/ui/*` only (no native `<button>`, `<input>`, `<select>`). Use `<Combobox>` exclusively for dropdowns and `@phosphor-icons/react` via `@/components/ui/icons`. Match exact heights across adjacent row controls.
+- **Naming & i18n:** Company-specific modules use `ESP <Name>` in EN Title Case; general industry content omits `ESP`; Persian omits `ESP` completely. Verify every new/renamed `labelKey` exists in both `messages/en.json` and `messages/fa.json`.
+- **Module shell:** Default to `SMS` (`bg-background` + transparent footer + single `AppHeader` + collapsible `ModuleSidebar` sub-routes + pure opacity fade).
+- **Save UX:** Global glassmorphic `top-center` `<Toaster />` + `fetchWithTimeout` + `realtime-sync` (`emitSyncEvent` / `subscribeSyncEvent`).
