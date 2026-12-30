@@ -136,11 +136,24 @@ export function useProjectGallery({
         try {
           const res = await projectGalleryService.listPhotos(queryParams, controller.signal);
           if (controller.signal.aborted) return;
-          photosCache.set(cacheKey, res);
-          setPhotos(res.items);
-          setTotal(res.total);
-          setPage(res.page);
-          setHasMore(res.has_more);
+          const matchesType = (p: GalleryPhoto) =>
+            !mediaType || (p.media_type ?? "image") === mediaType;
+          const filteredItems = mediaType ? res.items.filter(matchesType) : res.items;
+          const effectiveTotal =
+            mediaType && filteredItems.length !== res.items.length
+              ? filteredItems.length
+              : res.total;
+          const normalizedRes: GalleryPhotoListResponse = {
+            ...res,
+            items: filteredItems,
+            total: effectiveTotal,
+            has_more: mediaType && filteredItems.length !== res.items.length ? false : res.has_more,
+          };
+          photosCache.set(cacheKey, normalizedRes);
+          setPhotos(normalizedRes.items);
+          setTotal(normalizedRes.total);
+          setPage(normalizedRes.page);
+          setHasMore(normalizedRes.has_more);
         } catch (err: unknown) {
           if (err instanceof DOMException && err.name === "AbortError") return;
           const message = err instanceof Error ? err.message : "Failed to load project photos";

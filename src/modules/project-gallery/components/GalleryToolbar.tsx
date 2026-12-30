@@ -77,7 +77,7 @@ export function GalleryToolbar({
   const locale = useLocale();
   const isRtl = locale === "fa";
 
-  const { rootCategories, childrenByParent, activePathIds } = useMemo(() => {
+  const { rootCategories, childrenByParent, activePathIds, categoryById } = useMemo(() => {
     const byId = new Map<string, GalleryCategory>();
     const childrenMap = new Map<string, GalleryCategory[]>();
     const roots: GalleryCategory[] = [];
@@ -104,7 +104,12 @@ export function GalleryToolbar({
       currId = byId.get(currId)?.parent_id || "";
     }
 
-    return { rootCategories: roots, childrenByParent: childrenMap, activePathIds: pathIds };
+    return {
+      rootCategories: roots,
+      childrenByParent: childrenMap,
+      activePathIds: pathIds,
+      categoryById: byId,
+    };
   }, [categories, categoryId]);
 
   const activeSet = useMemo(() => new Set(activePathIds), [activePathIds]);
@@ -349,33 +354,83 @@ export function GalleryToolbar({
           })}
         </div>
 
-        {activePathIds.map((ancestorId) => {
+        {activePathIds.map((ancestorId, depthIdx) => {
           const children = (childrenByParent.get(ancestorId) || []).filter(
             (child) => scope !== "product" || child.photo_count > 0 || activeSet.has(child.id)
           );
           if (children.length === 0) return null;
+          const ancestor = categoryById.get(ancestorId);
+          const ancestorLabel = ancestor ? (isRtl ? ancestor.name_fa : ancestor.name_en) : "";
+          const levelStyles = [
+            {
+              wrap: "border-sky-500/25 border-s-sky-500 bg-sky-500/[0.06] dark:bg-sky-500/[0.09]",
+              label: "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300",
+              activeBtn: "border-sky-600 bg-sky-600 text-white hover:bg-sky-700 hover:text-white",
+              inactiveBtn: "border-sky-500/25 bg-background/90 text-foreground hover:border-sky-500/60 hover:bg-sky-500/10",
+              indent: "ms-2 sm:ms-3",
+            },
+            {
+              wrap: "border-emerald-500/25 border-s-emerald-500 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09]",
+              label: "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+              activeBtn: "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 hover:text-white",
+              inactiveBtn: "border-emerald-500/25 bg-background/90 text-foreground hover:border-emerald-500/60 hover:bg-emerald-500/10",
+              indent: "ms-4 sm:ms-7",
+            },
+            {
+              wrap: "border-amber-500/25 border-s-amber-500 bg-amber-500/[0.06] dark:bg-amber-500/[0.09]",
+              label: "border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300",
+              activeBtn: "border-amber-600 bg-amber-600 text-white hover:bg-amber-700 hover:text-white",
+              inactiveBtn: "border-amber-500/25 bg-background/90 text-foreground hover:border-amber-500/60 hover:bg-amber-500/10",
+              indent: "ms-6 sm:ms-11",
+            },
+          ];
+          const style = levelStyles[Math.min(depthIdx, levelStyles.length - 1)];
+
           return (
             <div
               key={`sub-${ancestorId}`}
-              className="flex items-center gap-1.5 flex-wrap ps-3 border-s-2 border-primary/30"
+              className={cn(
+                "flex items-center gap-1.5 flex-wrap rounded-xl border border-s-[3px] px-3 py-2 animate-in fade-in duration-150",
+                style.wrap,
+                style.indent
+              )}
             >
-              <SubArrow className="size-3.5 text-muted-foreground shrink-0" />
+              {ancestorLabel && (
+                <span
+                  className={cn(
+                    "inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-2 text-[10.5px] font-semibold",
+                    style.label
+                  )}
+                >
+                  <span>{ancestorLabel}</span>
+                  <SubArrow className="size-3 opacity-80" />
+                </span>
+              )}
               {children.map((child) => {
                 const active = categoryId === child.id || activeSet.has(child.id);
                 return (
                   <Button
                     key={child.id}
                     type="button"
-                    variant={active ? "default" : "outline"}
+                    variant="outline"
                     size="xs"
                     onClick={() =>
                       onCategoryChange(categoryId === child.id ? (child.parent_id || "") : child.id)
                     }
-                    className="h-7 rounded-full px-3 text-xs gap-1.5"
+                    className={cn(
+                      "h-7 rounded-lg border px-2.5 text-xs font-medium gap-1.5 transition-colors",
+                      active ? style.activeBtn : style.inactiveBtn
+                    )}
                   >
                     <span>{isRtl ? child.name_fa : child.name_en}</span>
                     {child.photo_count > 0 && (
-                      <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
+                      <span
+                        className={cn(
+                          "rounded px-1 py-0 text-[10px] tabular-nums",
+                          active ? "bg-white/20 text-white" : "bg-muted text-muted-foreground",
+                          isRtl && "fa-num"
+                        )}
+                      >
                         {formatLocaleNumber(child.photo_count, isRtl)}
                       </span>
                     )}
