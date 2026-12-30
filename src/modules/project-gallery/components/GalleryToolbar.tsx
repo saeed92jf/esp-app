@@ -157,7 +157,7 @@ export function GalleryToolbar({
 
         {/* Media Type Filter (All / Photos / 3D / Video) */}
         {onMediaTypeChange && (
-          <div className="flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
+          <div className="flex h-9 shrink-0 items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
             {[
               { id: "" as const, en: "All", fa: "همه", icon: SquaresFour },
               { id: "image" as const, en: "Photos", fa: "تصاویر", icon: ImageIcon },
@@ -174,7 +174,7 @@ export function GalleryToolbar({
                   size="sm"
                   onClick={() => onMediaTypeChange(opt.id)}
                   className={cn(
-                    "h-8 rounded-lg px-2.5 text-[11px] gap-1 font-medium",
+                    "h-full rounded-lg px-2.5 text-[11px] gap-1 font-medium whitespace-nowrap",
                     !active && "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -187,13 +187,13 @@ export function GalleryToolbar({
         )}
 
         {/* Layout Mode Switch */}
-        <div className="flex items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
+        <div className="flex h-9 shrink-0 items-center p-0.5 rounded-xl bg-muted/60 border border-border/60">
           <Button
             type="button"
             variant={layoutMode === "masonry" ? "default" : "ghost"}
             size="icon-xs"
             onClick={() => onLayoutModeChange("masonry")}
-            className="size-8 rounded-lg"
+            className="h-full w-7 rounded-lg"
             title={t("toolbar.masonryView")}
           >
             <LayoutGrid className="size-3.5" />
@@ -203,7 +203,7 @@ export function GalleryToolbar({
             variant={layoutMode === "grid" ? "default" : "ghost"}
             size="icon-xs"
             onClick={() => onLayoutModeChange("grid")}
-            className="size-8 rounded-lg"
+            className="h-full w-7 rounded-lg"
             title={t("toolbar.gridView")}
           >
             <Grid2x2 className="size-3.5" />
@@ -213,7 +213,7 @@ export function GalleryToolbar({
             variant={layoutMode === "columns" ? "default" : "ghost"}
             size="icon-xs"
             onClick={() => onLayoutModeChange("columns")}
-            className="size-8 rounded-lg"
+            className="h-full w-7 rounded-lg"
             title={t("toolbar.columnsView")}
           >
             <Columns3 className="size-3.5" />
@@ -223,7 +223,7 @@ export function GalleryToolbar({
             variant={layoutMode === "list" ? "default" : "ghost"}
             size="icon-xs"
             onClick={() => onLayoutModeChange("list")}
-            className="size-8 rounded-lg"
+            className="h-full w-7 rounded-lg"
             title={t("toolbar.listView")}
           >
             <List className="size-3.5" />

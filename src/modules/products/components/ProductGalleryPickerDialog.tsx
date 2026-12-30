@@ -540,22 +540,24 @@ export function ProductGalleryPickerDialog({
 
           {/* Right: Central Product Gallery Browser (scope="product" only) */}
           <div className="flex flex-col overflow-hidden lg:col-span-7">
-            <div className="flex flex-col gap-2 border-b border-border/60 p-3 sm:flex-row">
-              <div className="relative flex-1">
-                <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="flex flex-col gap-2 border-b border-border/60 p-3 sm:flex-row sm:items-center">
+              <div className="relative flex-1 min-w-0">
+                <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={isFa ? 'جستجو در گالری محصولات...' : 'Search Product Gallery...'}
-                  className="h-8 ps-8 text-xs"
+                  className="h-8 rounded-lg ps-8 text-xs"
                 />
               </div>
-              <div className="w-full sm:w-52">
+              <div className="w-full shrink-0 sm:w-52">
                 <Combobox
+                  size="sm"
                   options={categoryOptions}
                   value={selectedCategoryId}
                   onChange={setSelectedCategoryId}
                   placeholder={isFa ? 'دسته‌بندی گالری' : 'Gallery Category'}
+                  triggerClassName="h-8 rounded-lg text-xs"
                 />
               </div>
               <input
@@ -572,7 +574,7 @@ export function ProductGalleryPickerDialog({
                 size="sm"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="h-8 shrink-0 gap-1.5 text-xs"
+                className="h-8 shrink-0 gap-1.5 whitespace-nowrap rounded-lg text-xs"
               >
                 <UploadSimple className="h-3.5 w-3.5" />
                 <span>
