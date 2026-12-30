@@ -142,24 +142,6 @@ export function GalleryToolbar({
           )}
         </div>
 
-        {/* Project Selector (Projects scope only) */}
-        {scope === "project" && !lockedProjectId && (
-          <Combobox
-            value={projectId || "__all__"}
-            onChange={(val) => onProjectChange(val === "__all__" ? "" : val)}
-            allowClear={false}
-            placeholder={t("toolbar.allProjects")}
-            triggerClassName="w-[210px] h-9 text-xs rounded-xl bg-card"
-            options={[
-              { value: "__all__", label: t("toolbar.allProjects") },
-              ...projects.map((proj) => ({
-                value: proj.id,
-                label: proj.espNumber ? `${proj.espNumber} — ${proj.name}` : proj.name,
-              })),
-            ]}
-          />
-        )}
-
         {/* Sort */}
         <Combobox
           value={sortBy}
@@ -250,7 +232,14 @@ export function GalleryToolbar({
 
         {/* Count Badge */}
         <Badge variant="secondary" className={cn("h-9 px-3 rounded-xl text-xs font-medium", isRtl && "fa-num")}>
-          {formatLocaleNumber(total, isRtl)} {t("toolbar.photosCount")}
+          {formatLocaleNumber(total, isRtl)}{" "}
+          {mediaType === "model3d"
+            ? isRtl ? "مدل سه‌بعدی" : "3D Models"
+            : mediaType === "video"
+              ? isRtl ? "ویدیو" : "Videos"
+              : mediaType === "image"
+                ? t("toolbar.photosCount")
+                : isRtl ? "فایل" : "Items"}
         </Badge>
 
         <div className="ms-auto flex items-center gap-2">
@@ -275,87 +264,23 @@ export function GalleryToolbar({
               className="h-9 rounded-xl text-xs font-semibold gap-1.5 shadow-xs"
             >
               <Upload className="size-3.5" />
-              <span>{t("upload.button")}</span>
+              <span>
+                {mediaType === "model3d"
+                  ? isRtl ? "آپلود مدل سه‌بعدی" : "Upload 3D Model"
+                  : mediaType === "video"
+                    ? isRtl ? "آپلود ویدیو" : "Upload Video"
+                    : mediaType === "image"
+                      ? t("upload.button")
+                      : isRtl ? "آپلود فایل" : "Upload Media"}
+              </span>
             </Button>
           )}
         </div>
       </div>
 
-      {/* Row 2: Project Number Filter Pills (Projects scope only) */}
-      {scope === "project" && !lockedProjectId && projects.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <Button
-            type="button"
-            variant={projectId === "" ? "default" : "outline"}
-            size="xs"
-            onClick={() => onProjectChange("")}
-            className="h-7 rounded-full px-3 text-xs"
-          >
-            {t("toolbar.allProjects")}
-          </Button>
-          {projects.map((proj) => {
-            const active = projectId === proj.id;
-            const codeLabel = proj.espNumber || proj.name;
-            return (
-              <Button
-                key={proj.id}
-                type="button"
-                variant={active ? "default" : "outline"}
-                size="xs"
-                onClick={() => onProjectChange(active ? "" : proj.id)}
-                title={proj.name}
-                className="h-7 rounded-full px-3 text-xs font-mono"
-                dir="ltr"
-              >
-                {codeLabel}
-              </Button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Row 3: Compact Category Filter Bar (Single-row horizontal cascading Combobox for nested scopes) */}
+      {/* Row 2: Unified Single-Row Cascading Filter Bar (All Scopes: Project / Product / Asset / Coding / Equipment) */}
       {(() => {
-        const hasNestedCategories =
-          scope === "product" ||
-          categories.some((c) => c.parent_id && categoryById.has(c.parent_id));
-
-        if (!hasNestedCategories) {
-          return (
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Button
-                type="button"
-                variant={categoryId === "" ? "default" : "outline"}
-                size="xs"
-                onClick={() => onCategoryChange("")}
-                className="h-7 rounded-full px-3 text-xs"
-              >
-                {t("categories.all")}
-              </Button>
-              {rootCategories.map((cat) => {
-                const active = categoryId === cat.id || activeSet.has(cat.id);
-                return (
-                  <Button
-                    key={cat.id}
-                    type="button"
-                    variant={active ? "default" : "outline"}
-                    size="xs"
-                    onClick={() => onCategoryChange(categoryId === cat.id ? "" : cat.id)}
-                    className="h-7 rounded-full px-3 text-xs gap-1.5"
-                  >
-                    <span>{isRtl ? cat.name_fa : cat.name_en}</span>
-                    {cat.photo_count > 0 && (
-                      <span className={cn("text-[10px] opacity-75", isRtl && "fa-num")}>
-                        {formatLocaleNumber(cat.photo_count, isRtl)}
-                      </span>
-                    )}
-                  </Button>
-                );
-              })}
-            </div>
-          );
-        }
-
+        const showProjectFilter = scope === "project" && !lockedProjectId && projects.length > 0;
         const LEVEL_META = [
           {
             en: "Field",
@@ -425,10 +350,59 @@ export function GalleryToolbar({
           });
         }
 
+        const hasAnyFilter = Boolean(categoryId || (showProjectFilter && projectId));
+        const allProjectsValue = "__all_projects__";
+
         return (
           <div className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-border/70 bg-card/80 px-2.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {showProjectFilter && (
+              <>
+                <div className="shrink-0">
+                  <Combobox
+                    value={projectId || allProjectsValue}
+                    onChange={(val) =>
+                      onProjectChange(!val || val === allProjectsValue ? "" : val)
+                    }
+                    allowClear={false}
+                    fullWidth={false}
+                    size="sm"
+                    placeholder={t("toolbar.allProjects")}
+                    searchPlaceholder={isRtl ? "جستجو در پروژه‌ها..." : "Search projects..."}
+                    triggerClassName={cn(
+                      "h-8 min-w-[150px] max-w-[260px] rounded-lg px-2.5 text-xs font-medium transition-colors",
+                      projectId
+                        ? "border-primary/40 bg-primary/[0.06] text-foreground"
+                        : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+                    )}
+                    options={[
+                      {
+                        value: allProjectsValue,
+                        label: t("toolbar.allProjects"),
+                        searchTerms: ["all", "همه"],
+                      },
+                      ...projects.map((proj) => ({
+                        value: proj.id,
+                        label: proj.espNumber ? `${proj.espNumber} — ${proj.name}` : proj.name,
+                        searchTerms: [proj.espNumber || "", proj.name],
+                        icon: (
+                          <span
+                            className={cn(
+                              "size-2 shrink-0 rounded-full",
+                              projectId === proj.id ? "bg-primary" : "bg-muted-foreground/35"
+                            )}
+                          />
+                        ),
+                      })),
+                    ]}
+                  />
+                </div>
+                <SubArrow className="size-3.5 shrink-0 text-muted-foreground/70" />
+              </>
+            )}
+
             {levels.map((lvl) => {
-              const meta = LEVEL_META[Math.min(lvl.depth, LEVEL_META.length - 1)];
+              const styleIdx = showProjectFilter ? lvl.depth + 1 : lvl.depth;
+              const meta = LEVEL_META[Math.min(styleIdx, LEVEL_META.length - 1)];
               const hasSelection = Boolean(lvl.selectedValue);
               const allValue = "__level_all__";
 
@@ -488,13 +462,16 @@ export function GalleryToolbar({
               );
             })}
 
-            {categoryId && (
+            {hasAnyFilter && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                onClick={() => onCategoryChange("")}
-                title={isRtl ? "پاک کردن فیلتر دسته" : "Clear category filter"}
+                onClick={() => {
+                  onCategoryChange("");
+                  if (showProjectFilter && projectId) onProjectChange("");
+                }}
+                title={isRtl ? "پاک کردن فیلترها" : "Clear filters"}
                 className="ms-auto size-7 shrink-0 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <X className="size-3.5" />

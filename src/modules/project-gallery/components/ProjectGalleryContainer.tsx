@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, useRouter } from "@/i18n/navigation";
-import { WarningCircle as AlertCircle, Binary, Camera, Folder as FolderKanban, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2, Wrench } from "@phosphor-icons/react";
+import { WarningCircle as AlertCircle, Binary, Camera, Cube, Folder as FolderKanban, Images, SpinnerGap as Loader2, Package, Shapes, Trash as Trash2, VideoCamera, Wrench } from "@phosphor-icons/react";
 import { AppHeader } from "@/components/layout/app-header";
 import {
   ModuleContentSkeleton,
@@ -401,20 +401,57 @@ export function ProjectGalleryContainer({ lockedProjectId }: ProjectGalleryConta
                 {t("actions.retry")}
               </Button>
             </div>
-          ) : gallery.photos.length === 0 ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-6">
-              <Camera className="size-10 text-muted-foreground/50" />
-              <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">{t("states.emptyTitle")}</p>
-                <p className="text-xs text-muted-foreground">{t("states.emptySubtitle")}</p>
+          ) : gallery.photos.length === 0 ? (() => {
+            const emptyState =
+              gallery.mediaType === "model3d"
+                ? {
+                    icon: Cube,
+                    title: isRtl ? "مدل سه‌بعدی یافت نشد" : "No 3D Models Found",
+                    subtitle: isRtl
+                      ? "مدل‌های سه‌بعدی (GLB/GLTF · حداکثر ۵۰MB) آپلود کنید یا فیلترها را تغییر دهید."
+                      : "Upload GLB or GLTF 3D models (max 50 MB), or adjust your filters.",
+                    btn: isRtl ? "آپلود مدل سه‌بعدی" : "Upload 3D Model",
+                  }
+                : gallery.mediaType === "video"
+                  ? {
+                      icon: VideoCamera,
+                      title: isRtl ? "ویدیویی یافت نشد" : "No Videos Found",
+                      subtitle: isRtl
+                        ? "ویدیوهای MP4 یا WEBM (حداکثر ۱۰۰MB) آپلود کنید یا فیلترها را تغییر دهید."
+                        : "Upload MP4 or WEBM videos (max 100 MB), or adjust your filters.",
+                      btn: isRtl ? "آپلود ویدیو" : "Upload Video",
+                    }
+                  : gallery.mediaType === "image"
+                    ? {
+                        icon: Camera,
+                        title: t("states.emptyTitle"),
+                        subtitle: t("states.emptySubtitle"),
+                        btn: t("upload.button"),
+                      }
+                    : {
+                        icon: Images,
+                        title: isRtl ? "فایلی یافت نشد" : "No Media Found",
+                        subtitle: isRtl
+                          ? "تصویر، مدل سه‌بعدی یا ویدیو آپلود کنید یا فیلترها را تغییر دهید."
+                          : "Upload photos, 3D models, or videos, or adjust your filters.",
+                        btn: isRtl ? "آپلود فایل" : "Upload Media",
+                      };
+            const EmptyIcon = emptyState.icon;
+            return (
+              <div className="py-16 flex flex-col items-center justify-center gap-3 text-center rounded-2xl border border-dashed border-border bg-card p-6">
+                <EmptyIcon className="size-10 text-muted-foreground/50" weight="duotone" />
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-foreground">{emptyState.title}</p>
+                  <p className="text-xs text-muted-foreground">{emptyState.subtitle}</p>
+                </div>
+                {canUpload && (
+                  <Button type="button" size="sm" onClick={() => setIsUploadOpen(true)} className="rounded-xl text-xs">
+                    {emptyState.btn}
+                  </Button>
+                )}
               </div>
-              {canUpload && (
-                <Button type="button" size="sm" onClick={() => setIsUploadOpen(true)} className="rounded-xl text-xs">
-                  {t("upload.button")}
-                </Button>
-              )}
-            </div>
-          ) : (
+            );
+          })() : (
             <div className="space-y-4">
               {gallery.isFiltering && (
                 <div className="h-0.5 w-full overflow-hidden rounded-full bg-muted">
