@@ -12,6 +12,7 @@ import { ScrollToTop } from '@/components/layout/scroll-to-top';
 import { routing } from '@/i18n/routing';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
+import { GlobalFileDropHost } from '@/components/ui/file-drop-zone';
 import { SaveSuccessDialogHost } from '@/components/ui/save-success-dialog';
 
 // Locale-aware metadata stays here, since this layout receives `locale`.
@@ -48,6 +49,7 @@ export default async function LocaleLayout({
           position="top-center"
           duration={3500}
         />
+        <GlobalFileDropHost />
         <SaveSuccessDialogHost />
       </TooltipProvider>
     </NextIntlClientProvider>

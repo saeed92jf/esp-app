@@ -302,6 +302,7 @@ export function GalleryEditPhotoDialog({
           <div className="p-4 sm:p-5 space-y-3.5 text-start max-h-[72vh] overflow-y-auto">
             {photo && (
               <div
+                data-file-drop-zone="true"
                 onDragEnter={handleDragEnter}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}

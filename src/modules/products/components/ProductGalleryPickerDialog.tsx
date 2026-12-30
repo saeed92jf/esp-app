@@ -594,6 +594,7 @@ export function ProductGalleryPickerDialog({
 
           {/* Right: Central Product Gallery Browser (scope="product" only) */}
           <div
+            data-file-drop-zone="true"
             className="relative flex flex-col overflow-hidden lg:col-span-7"
             onDragEnter={handleDragEnter}
             onDragOver={handleDragOver}
@@ -665,6 +666,25 @@ export function ProductGalleryPickerDialog({
             </div>
 
             <ScrollArea className="flex-1 p-3">
+              <div
+                onClick={() => !uploading && fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className="mb-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-center text-xs text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-foreground"
+              >
+                <UploadSimple className="h-4 w-4 shrink-0 text-primary" />
+                <span>
+                  {isFa
+                    ? 'تصاویر را اینجا بکشید و رها کنید یا برای انتخاب کلیک کنید'
+                    : 'Drag & drop images here, or click to upload'}
+                </span>
+              </div>
               {loading ? (
                 <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
                   {isFa ? 'در حال بارگذاری گالری محصولات...' : 'Loading Product Gallery...'}
