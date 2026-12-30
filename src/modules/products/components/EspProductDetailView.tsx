@@ -16,7 +16,17 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icons';
-import { CaretLeft, CaretRight, Images, MagnifyingGlassPlus, Star } from '@phosphor-icons/react';
+import {
+  CaretLeft,
+  CaretRight,
+  Cube,
+  Images,
+  MagnifyingGlassPlus,
+  PencilSimple,
+  Star,
+  UploadSimple,
+  VideoCamera,
+} from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { Combobox } from '@/components/ui/combobox';
@@ -27,7 +37,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { DynamicToolModel3DViewer } from '@/modules/equipment/components/DynamicToolModel3DViewer';
 import { ProductGalleryPickerDialog } from './ProductGalleryPickerDialog';
+import { ProductMediaAssetDialog } from './ProductMediaAssetDialog';
+import { formatAssetSize, PRODUCT_ASSET_RULES } from '../utils/product-assets';
 import { cn } from '@/lib/utils';
 import { getAuthToken } from '@/lib/auth/token-storage';
 import { emitSyncEvent, subscribeSyncEvent } from '@/lib/realtime-sync';
@@ -42,8 +55,10 @@ import { ProductLifecycleSectionPanel } from './ProductLifecycleSectionPanel';
 import type {
   ESPDocument,
   ESPProduct,
+  ESPProductAssets,
   ESPProductCategory,
   ESPProductMediaOverride,
+  ProductAssetKind,
   ProductLifecycleData,
 } from '../types';
 
@@ -53,6 +68,7 @@ interface EspProductDetailViewProps {
   documents: ESPDocument[];
   relatedProducts: ESPProduct[];
   initialMediaOverride: ESPProductMediaOverride | null;
+  initialAssets?: ESPProductAssets | null;
   initialLifecycleData?: ProductLifecycleData | null;
 }
 
@@ -71,6 +87,7 @@ export function EspProductDetailView({
   documents,
   relatedProducts,
   initialMediaOverride,
+  initialAssets,
   initialLifecycleData,
 }: EspProductDetailViewProps) {
   const locale = useLocale();
@@ -84,6 +101,13 @@ export function EspProductDetailView({
       ),
   );
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [assetDialogKind, setAssetDialogKind] = useState<ProductAssetKind | null>(null);
+  const [mediaTab, setMediaTab] = useState<'photos' | 'model3d' | 'video'>('photos');
+  const [assets, setAssets] = useState<ESPProductAssets>(
+    initialAssets ?? { models3d: [], videos: [] },
+  );
+  const [active3DIdx, setActive3DIdx] = useState(0);
+  const [activeVideoIdx, setActiveVideoIdx] = useState(0);
 
   const [lifecycleData, setLifecycleData] = useState<ProductLifecycleData>(
     initialLifecycleData ?? { entries: {} },
@@ -153,6 +177,20 @@ export function EspProductDetailView({
   }, [initialMediaOverride]);
 
   useEffect(() => {
+    if (initialAssets) setAssets(initialAssets);
+  }, [initialAssets]);
+
+  useEffect(() => {
+    if (assets.models3d.length === 0) setActive3DIdx(0);
+    else if (active3DIdx >= assets.models3d.length) setActive3DIdx(assets.models3d.length - 1);
+  }, [assets.models3d.length, active3DIdx]);
+
+  useEffect(() => {
+    if (assets.videos.length === 0) setActiveVideoIdx(0);
+    else if (activeVideoIdx >= assets.videos.length) setActiveVideoIdx(assets.videos.length - 1);
+  }, [assets.videos.length, activeVideoIdx]);
+
+  useEffect(() => {
     return subscribeSyncEvent(
       ['product-media', 'catalog'],
       () => {
@@ -163,6 +201,16 @@ export function EspProductDetailView({
           .then((data) => {
             if (data && typeof data === 'object' && 'override' in data) {
               setOverride((data as { override: ESPProductMediaOverride | null }).override ?? null);
+            }
+          })
+          .catch(() => {});
+        fetch(`/api/products/${encodeURIComponent(product.slug)}/assets`, {
+          cache: 'no-store',
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data === 'object' && 'assets' in data) {
+              setAssets((data as { assets: ESPProductAssets }).assets);
             }
           })
           .catch(() => {});
@@ -405,196 +453,449 @@ export function EspProductDetailView({
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Carousel + Gallery Manager */}
+        {/* Media Showcase: Photos / 3D / Video */}
         <div className="space-y-2.5 lg:col-span-5">
-          <div className="group relative h-80 overflow-hidden rounded-lg border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
-            {carouselItems.length > 0 ? (
-              <div
-                className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
-                style={{
-                  transform: `translateX(${isFa ? activeIdx * 100 : -activeIdx * 100}%)`,
-                }}
-              >
-                {carouselItems.map((item, idx) => (
-                  <div
-                    key={`${item.id || item.url}-${idx}`}
-                    className="flex h-full w-full shrink-0 cursor-zoom-in items-center justify-center p-4"
-                    onClick={() =>
-                      setLightboxImage({
-                        src: item.url,
-                        title: item.alt || localizedName,
-                        code: product.code,
-                      })
-                    }
-                  >
-                    <img
-                      src={item.url}
-                      alt={item.alt || localizedName}
-                      className="h-full w-full object-contain select-none"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-2 text-muted-foreground/40">
-                <Icon name="Inventory" className="h-12 w-12" />
-                <span className="font-mono text-xs">{product.code}</span>
-              </div>
-            )}
-
-            {isAdmin && activeCarouselItem && (
+          {/* Media Mode Tabs */}
+          {(isAdmin || assets.models3d.length > 0 || assets.videos.length > 0) && (
+            <div className="flex items-center gap-1 rounded-xl border border-border/60 bg-muted/40 p-1">
               <Button
                 type="button"
-                variant="secondary"
                 size="sm"
-                disabled={settingCardImage}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSetCurrentAsCardImage();
-                }}
-                title={
-                  isCurrentSlideCardImage
-                    ? isFa ? 'عکس فعلی روی کارت محصول' : 'Current card cover image'
-                    : isFa ? 'انتخاب این تصویر به‌عنوان عکس روی کارت' : 'Set this image as card cover'
-                }
+                variant={mediaTab === 'photos' ? 'default' : 'ghost'}
+                onClick={() => setMediaTab('photos')}
                 className={cn(
-                  'absolute end-2.5 top-2.5 z-10 h-7 gap-1.5 rounded-full border px-2.5 text-[11px] font-medium shadow-sm backdrop-blur-sm transition-all',
-                  isCurrentSlideCardImage
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
-                    : 'border-border/70 bg-background/85 text-foreground/80 hover:border-amber-500/50 hover:bg-background hover:text-amber-600 dark:hover:text-amber-300',
+                  'h-7 flex-1 gap-1.5 rounded-lg text-xs font-medium',
+                  mediaTab !== 'photos' && 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <Star
-                  className={cn('h-3.5 w-3.5', isCurrentSlideCardImage && 'text-amber-500')}
-                  weight={isCurrentSlideCardImage ? 'fill' : 'regular'}
-                />
-                <span>
-                  {isCurrentSlideCardImage
-                    ? isFa ? 'روی کارت' : 'Card Cover'
-                    : isFa ? 'تنظیم روی کارت' : 'Set as Card'}
-                </span>
-              </Button>
-            )}
-
-            {carouselItems.length > 1 && (
-              <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon"
-                  aria-label={isFa ? 'تصویر قبلی' : 'Previous image'}
-                  onClick={() => goToSlide(activeIdx - 1)}
-                  className="absolute start-2.5 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
-                >
-                  {isFa ? <CaretRight className="h-4 w-4" /> : <CaretLeft className="h-4 w-4" />}
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon"
-                  aria-label={isFa ? 'تصویر بعدی' : 'Next image'}
-                  onClick={() => goToSlide(activeIdx + 1)}
-                  className="absolute end-2.5 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
-                >
-                  {isFa ? <CaretLeft className="h-4 w-4" /> : <CaretRight className="h-4 w-4" />}
-                </Button>
-              </>
-            )}
-          </div>
-
-          {activeCarouselItem && (
-            <div className="flex items-center justify-between gap-2 rounded-md border border-border/60 bg-muted/30 px-3 py-1.5">
-              <span className="min-w-0 truncate text-xs font-medium text-foreground">
-                {activeCarouselItem.alt || localizedName}
-              </span>
-              <div className="flex shrink-0 items-center gap-2">
-                {carouselItems.length > 1 && (
-                  <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {activeIdx + 1} / {carouselItems.length}
+                <Images className="h-3.5 w-3.5" />
+                <span>{isFa ? 'تصاویر' : 'Photos'}</span>
+                {carouselItems.length > 0 && (
+                  <span dir="ltr" className="font-mono text-[10px] opacity-80 tabular-nums">
+                    {carouselItems.length}
                   </span>
                 )}
-                {isAdmin && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setMediaDialogOpen(true)}
-                    className="h-6 gap-1 rounded-md px-2 text-[11px]"
-                  >
-                    <Images className="h-3.5 w-3.5" />
-                    <span>{isFa ? 'مدیریت تصاویر' : 'Manage Images'}</span>
-                  </Button>
-                )}
-              </div>
+              </Button>
+              {(isAdmin || assets.models3d.length > 0) && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={mediaTab === 'model3d' ? 'default' : 'ghost'}
+                  onClick={() => setMediaTab('model3d')}
+                  className={cn(
+                    'h-7 flex-1 gap-1.5 rounded-lg text-xs font-medium',
+                    mediaTab !== 'model3d' && 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <Cube className="h-3.5 w-3.5" />
+                  <span>{isFa ? 'سه‌بعدی' : '3D'}</span>
+                  {assets.models3d.length > 0 && (
+                    <span dir="ltr" className="font-mono text-[10px] opacity-80 tabular-nums">
+                      {assets.models3d.length}
+                    </span>
+                  )}
+                </Button>
+              )}
+              {(isAdmin || assets.videos.length > 0) && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={mediaTab === 'video' ? 'default' : 'ghost'}
+                  onClick={() => setMediaTab('video')}
+                  className={cn(
+                    'h-7 flex-1 gap-1.5 rounded-lg text-xs font-medium',
+                    mediaTab !== 'video' && 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <VideoCamera className="h-3.5 w-3.5" />
+                  <span>{isFa ? 'ویدیو' : 'Video'}</span>
+                  {assets.videos.length > 0 && (
+                    <span dir="ltr" className="font-mono text-[10px] opacity-80 tabular-nums">
+                      {assets.videos.length}
+                    </span>
+                  )}
+                </Button>
+              )}
             </div>
           )}
 
-          {!activeCarouselItem && isAdmin && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setMediaDialogOpen(true)}
-              className="w-full gap-1.5 text-xs"
-            >
-              <Images className="h-4 w-4" />
-              <span>{isFa ? 'افزودن / مدیریت تصاویر از گالری' : 'Add / Manage Gallery Images'}</span>
-            </Button>
-          )}
-
-          {carouselItems.length > 1 && (
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={isFa ? 'اسکرول به قبل' : 'Scroll thumbnails left'}
-                onClick={() => scrollThumbStrip('prev')}
-                className="h-14 w-7 shrink-0 rounded-md p-0"
-              >
-                {isFa ? <CaretRight className="h-3.5 w-3.5" /> : <CaretLeft className="h-3.5 w-3.5" />}
-              </Button>
-              <div
-                ref={thumbStripRef}
-                className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {carouselItems.map((im, idx) => (
-                  <Button
-                    key={`${im.id}-${idx}`}
-                    ref={(el) => {
-                      thumbBtnRefs.current[idx] = el;
+          {/* PHOTOS TAB */}
+          {mediaTab === 'photos' && (
+            <>
+              <div className="group relative h-80 overflow-hidden rounded-xl border border-border/70 bg-white dark:bg-zinc-900 sm:h-96">
+                {carouselItems.length > 0 ? (
+                  <div
+                    className="flex h-full w-full transition-transform duration-500 ease-out will-change-transform"
+                    style={{
+                      transform: `translateX(${isFa ? activeIdx * 100 : -activeIdx * 100}%)`,
                     }}
+                  >
+                    {carouselItems.map((item, idx) => (
+                      <div
+                        key={`${item.id || item.url}-${idx}`}
+                        className="flex h-full w-full shrink-0 cursor-zoom-in items-center justify-center px-5 pb-14 pt-6"
+                        onClick={() =>
+                          setLightboxImage({
+                            src: item.url,
+                            title: item.alt || localizedName,
+                            code: product.code,
+                          })
+                        }
+                      >
+                        <img
+                          src={item.url}
+                          alt={item.alt || localizedName}
+                          className="h-full w-full object-contain select-none"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground/40">
+                    <Icon name="Inventory" className="h-12 w-12" />
+                    <span className="font-mono text-xs">{product.code}</span>
+                  </div>
+                )}
+
+                {isAdmin && activeCarouselItem && (
+                  <Button
                     type="button"
-                    variant="outline"
-                    title={im.alt}
-                    onClick={() => goToSlide(idx)}
+                    variant="secondary"
+                    size="sm"
+                    disabled={settingCardImage}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSetCurrentAsCardImage();
+                    }}
+                    title={
+                      isCurrentSlideCardImage
+                        ? isFa ? 'عکس فعلی روی کارت محصول' : 'Current card cover image'
+                        : isFa ? 'انتخاب این تصویر به‌عنوان عکس روی کارت' : 'Set this image as card cover'
+                    }
                     className={cn(
-                      'h-14 w-14 shrink-0 overflow-hidden rounded-md p-1 transition-all',
-                      idx === activeIdx
-                        ? 'border-primary ring-2 ring-primary/25'
-                        : 'border-border/70 opacity-75 hover:opacity-100',
+                      'absolute end-2.5 top-2.5 z-10 h-7 gap-1.5 rounded-full border px-2.5 text-[11px] font-medium shadow-sm backdrop-blur-sm transition-all',
+                      isCurrentSlideCardImage
+                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                        : 'border-border/70 bg-background/85 text-foreground/80 hover:border-amber-500/50 hover:bg-background hover:text-amber-600 dark:hover:text-amber-300',
                     )}
                   >
-                    <img
-                      src={im.url}
-                      alt={im.alt}
-                      className="h-full w-full object-contain"
+                    <Star
+                      className={cn('h-3.5 w-3.5', isCurrentSlideCardImage && 'text-amber-500')}
+                      weight={isCurrentSlideCardImage ? 'fill' : 'regular'}
                     />
+                    <span>
+                      {isCurrentSlideCardImage
+                        ? isFa ? 'روی کارت' : 'Card Cover'
+                        : isFa ? 'تنظیم روی کارت' : 'Set as Card'}
+                    </span>
                   </Button>
-                ))}
+                )}
+
+                {carouselItems.length > 1 && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label={isFa ? 'تصویر قبلی' : 'Previous image'}
+                      onClick={() => goToSlide(activeIdx - 1)}
+                      className="absolute start-2.5 top-1/2 z-10 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
+                    >
+                      {isFa ? <CaretRight className="h-4 w-4" /> : <CaretLeft className="h-4 w-4" />}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label={isFa ? 'تصویر بعدی' : 'Next image'}
+                      onClick={() => goToSlide(activeIdx + 1)}
+                      className="absolute end-2.5 top-1/2 z-10 h-8 w-8 -translate-y-1/2 rounded-full border border-border/60 bg-background/85 shadow-sm backdrop-blur-sm hover:bg-background"
+                    >
+                      {isFa ? <CaretLeft className="h-4 w-4" /> : <CaretRight className="h-4 w-4" />}
+                    </Button>
+                  </>
+                )}
+
+                {/* Sleek in-box bottom caption bar + hover-reveal Edit icon */}
+                {(activeCarouselItem || isAdmin) && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 bg-gradient-to-t from-slate-950/75 via-slate-950/35 to-transparent px-3 pb-2.5 pt-10">
+                    {activeCarouselItem ? (
+                      <div className="pointer-events-auto flex max-w-[82%] min-w-0 items-center gap-2 rounded-full border border-white/15 bg-slate-950/55 px-3 py-1.5 text-white shadow-lg backdrop-blur-md">
+                        <span className="min-w-0 truncate text-xs font-semibold tracking-tight">
+                          {activeCarouselItem.alt || localizedName}
+                        </span>
+                        {carouselItems.length > 1 && (
+                          <span
+                            dir="ltr"
+                            className="shrink-0 rounded-full bg-white/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white/90 tabular-nums"
+                          >
+                            {activeIdx + 1}/{carouselItems.length}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <div />
+                    )}
+
+                    {isAdmin && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="secondary"
+                        aria-label={isFa ? 'مدیریت تصاویر' : 'Manage Images'}
+                        title={isFa ? 'مدیریت تصاویر' : 'Manage Images'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMediaDialogOpen(true);
+                        }}
+                        className={cn(
+                          'pointer-events-auto h-8 w-8 shrink-0 rounded-full border border-white/25 bg-slate-950/65 text-white shadow-lg backdrop-blur-md transition-all duration-150 hover:border-primary hover:bg-primary hover:text-primary-foreground',
+                          activeCarouselItem
+                            ? 'opacity-100 sm:opacity-0 sm:scale-95 sm:group-hover:opacity-100 sm:group-hover:scale-100 focus-visible:opacity-100 focus-visible:scale-100'
+                            : 'opacity-100',
+                        )}
+                      >
+                        <PencilSimple className="h-3.5 w-3.5" weight="bold" />
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={isFa ? 'اسکرول به بعد' : 'Scroll thumbnails right'}
-                onClick={() => scrollThumbStrip('next')}
-                className="h-14 w-7 shrink-0 rounded-md p-0"
-              >
-                {isFa ? <CaretLeft className="h-3.5 w-3.5" /> : <CaretRight className="h-3.5 w-3.5" />}
-              </Button>
-            </div>
+
+              {carouselItems.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={isFa ? 'اسکرول به قبل' : 'Scroll thumbnails left'}
+                    onClick={() => scrollThumbStrip('prev')}
+                    className="h-14 w-7 shrink-0 rounded-md p-0"
+                  >
+                    {isFa ? <CaretRight className="h-3.5 w-3.5" /> : <CaretLeft className="h-3.5 w-3.5" />}
+                  </Button>
+                  <div
+                    ref={thumbStripRef}
+                    className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {carouselItems.map((im, idx) => (
+                      <Button
+                        key={`${im.id}-${idx}`}
+                        ref={(el) => {
+                          thumbBtnRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        variant="outline"
+                        title={im.alt}
+                        onClick={() => goToSlide(idx)}
+                        className={cn(
+                          'h-14 w-14 shrink-0 overflow-hidden rounded-md p-1 transition-all',
+                          idx === activeIdx
+                            ? 'border-primary ring-2 ring-primary/25'
+                            : 'border-border/70 opacity-75 hover:opacity-100',
+                        )}
+                      >
+                        <img
+                          src={im.url}
+                          alt={im.alt}
+                          className="h-full w-full object-contain"
+                        />
+                      </Button>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={isFa ? 'اسکرول به بعد' : 'Scroll thumbnails right'}
+                    onClick={() => scrollThumbStrip('next')}
+                    className="h-14 w-7 shrink-0 rounded-md p-0"
+                  >
+                    {isFa ? <CaretLeft className="h-3.5 w-3.5" /> : <CaretRight className="h-3.5 w-3.5" />}
+                  </Button>
+                </div>
+              )}
+            </>
           )}
+
+          {/* 3D TAB */}
+          {mediaTab === 'model3d' && (() => {
+            const activeModel = assets.models3d[active3DIdx] || assets.models3d[0] || null;
+            return (
+              <div className="space-y-2.5 animate-in fade-in duration-150">
+                <div className="group relative flex h-80 flex-col overflow-hidden rounded-xl border border-border/70 bg-muted/20 sm:h-96">
+                  {activeModel ? (
+                    <>
+                      <div className="relative min-h-0 flex-1">
+                        <DynamicToolModel3DViewer
+                          url={activeModel.url}
+                          isFa={isFa}
+                          className="h-full w-full rounded-none border-0"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-slate-950/90 px-3 py-2 text-white">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Cube className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                          <span className="truncate text-xs font-semibold">
+                            {activeModel.title}
+                          </span>
+                          <span dir="ltr" className="shrink-0 font-mono text-[10px] text-white/70 tabular-nums">
+                            {formatAssetSize(activeModel.sizeBytes)}
+                          </span>
+                        </div>
+                        {isAdmin && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            aria-label={isFa ? 'مدیریت مدل‌های سه‌بعدی' : 'Manage 3D Models'}
+                            title={isFa ? 'مدیریت مدل‌های سه‌بعدی' : 'Manage 3D Models'}
+                            onClick={() => setAssetDialogKind('model3d')}
+                            className="h-7 w-7 shrink-0 rounded-full border border-white/20 bg-white/10 text-white opacity-100 transition-all hover:border-primary hover:bg-primary sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                          >
+                            <PencilSimple className="h-3.5 w-3.5" weight="bold" />
+                          </Button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                      <Cube className="h-10 w-10 text-muted-foreground/45" />
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">
+                          {isFa ? 'مدل سه‌بعدی ثبت نشده است' : 'No 3D Model Uploaded'}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {isFa
+                            ? PRODUCT_ASSET_RULES.model3d.maxLabelFa
+                            : PRODUCT_ASSET_RULES.model3d.maxLabelEn}
+                        </p>
+                      </div>
+                      {isAdmin && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setAssetDialogKind('model3d')}
+                          className="gap-1.5"
+                        >
+                          <UploadSimple className="h-3.5 w-3.5" />
+                          <span>{isFa ? 'آپلود مدل سه‌بعدی' : 'Upload 3D Model'}</span>
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {assets.models3d.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {assets.models3d.map((m, idx) => (
+                      <Button
+                        key={m.id}
+                        type="button"
+                        size="sm"
+                        variant={idx === active3DIdx ? 'default' : 'outline'}
+                        onClick={() => setActive3DIdx(idx)}
+                        className="h-7 gap-1.5 rounded-lg text-[11px]"
+                      >
+                        <Cube className="h-3 w-3" />
+                        <span className="max-w-[160px] truncate">{m.title}</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* VIDEO TAB */}
+          {mediaTab === 'video' && (() => {
+            const activeVideo = assets.videos[activeVideoIdx] || assets.videos[0] || null;
+            return (
+              <div className="space-y-2.5 animate-in fade-in duration-150">
+                <div className="group relative h-80 overflow-hidden rounded-xl border border-border/70 bg-black sm:h-96">
+                  {activeVideo ? (
+                    <>
+                      <video
+                        key={activeVideo.id}
+                        src={activeVideo.url}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full bg-black object-contain"
+                      />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-transparent px-3 pb-6 pt-2.5">
+                        <div className="flex max-w-[82%] min-w-0 items-center gap-2 rounded-full border border-white/15 bg-slate-950/60 px-3 py-1 text-white backdrop-blur-md">
+                          <VideoCamera className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                          <span className="truncate text-xs font-semibold">{activeVideo.title}</span>
+                          <span dir="ltr" className="shrink-0 font-mono text-[10px] text-white/75 tabular-nums">
+                            {formatAssetSize(activeVideo.sizeBytes)}
+                          </span>
+                        </div>
+                        {isAdmin && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            aria-label={isFa ? 'مدیریت ویدیوها' : 'Manage Videos'}
+                            title={isFa ? 'مدیریت ویدیوها' : 'Manage Videos'}
+                            onClick={() => setAssetDialogKind('video')}
+                            className="pointer-events-auto h-8 w-8 shrink-0 rounded-full border border-white/25 bg-slate-950/65 text-white shadow-lg backdrop-blur-md opacity-100 transition-all duration-150 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:opacity-0 sm:scale-95 sm:group-hover:opacity-100 sm:group-hover:scale-100 focus-visible:opacity-100 focus-visible:scale-100"
+                          >
+                            <PencilSimple className="h-3.5 w-3.5" weight="bold" />
+                          </Button>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-3 bg-muted/20 p-6 text-center">
+                      <VideoCamera className="h-10 w-10 text-muted-foreground/45" />
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-foreground">
+                          {isFa ? 'ویدیویی ثبت نشده است' : 'No Video Uploaded'}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {isFa
+                            ? PRODUCT_ASSET_RULES.video.maxLabelFa
+                            : PRODUCT_ASSET_RULES.video.maxLabelEn}
+                        </p>
+                      </div>
+                      {isAdmin && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setAssetDialogKind('video')}
+                          className="gap-1.5"
+                        >
+                          <UploadSimple className="h-3.5 w-3.5" />
+                          <span>{isFa ? 'آپلود ویدیو' : 'Upload Video'}</span>
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {assets.videos.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {assets.videos.map((v, idx) => (
+                      <Button
+                        key={v.id}
+                        type="button"
+                        size="sm"
+                        variant={idx === activeVideoIdx ? 'default' : 'outline'}
+                        onClick={() => setActiveVideoIdx(idx)}
+                        className="h-7 gap-1.5 rounded-lg text-[11px]"
+                      >
+                        <VideoCamera className="h-3 w-3" />
+                        <span className="max-w-[160px] truncate">{v.title}</span>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         {/* Info & Documents */}
@@ -1214,29 +1515,51 @@ export function EspProductDetailView({
       />
 
       {isAdmin && (
-        <ProductGalleryPickerDialog
-          open={mediaDialogOpen}
-          onOpenChange={setMediaDialogOpen}
-          productSlug={product.slug}
-          productName={localizedName}
-          defaultCategorySlug={
-            product.gallerySubTypeId ||
-            product.galleryTypeId ||
-            product.galleryCategoryId ||
-            product.galleryFieldId ||
-            undefined
-          }
-          initialOverride={override}
-          defaultImages={defaultImages}
-          initialCarouselItems={carouselItems}
-          onSaved={(next) => {
-            setOverride(next);
-            setActiveIdx((prev) => {
-              const len = next.carouselImages?.length ?? 0;
-              return len === 0 ? 0 : Math.min(prev, len - 1);
-            });
-          }}
-        />
+        <>
+          <ProductGalleryPickerDialog
+            open={mediaDialogOpen}
+            onOpenChange={setMediaDialogOpen}
+            productSlug={product.slug}
+            productName={localizedName}
+            defaultCategorySlug={
+              product.gallerySubTypeId ||
+              product.galleryTypeId ||
+              product.galleryCategoryId ||
+              product.galleryFieldId ||
+              undefined
+            }
+            initialOverride={override}
+            defaultImages={defaultImages}
+            initialCarouselItems={carouselItems}
+            onSaved={(next) => {
+              setOverride(next);
+              setActiveIdx((prev) => {
+                const len = next.carouselImages?.length ?? 0;
+                return len === 0 ? 0 : Math.min(prev, len - 1);
+              });
+            }}
+          />
+          {assetDialogKind && (
+            <ProductMediaAssetDialog
+              open={Boolean(assetDialogKind)}
+              onOpenChange={(open) => {
+                if (!open) setAssetDialogKind(null);
+              }}
+              productSlug={product.slug}
+              productName={localizedName}
+              kind={assetDialogKind}
+              assets={assets}
+              onChanged={(nextAssets) => {
+                setAssets(nextAssets);
+                if (assetDialogKind === 'model3d' && nextAssets.models3d.length > 0) {
+                  setActive3DIdx(nextAssets.models3d.length - 1);
+                } else if (assetDialogKind === 'video' && nextAssets.videos.length > 0) {
+                  setActiveVideoIdx(nextAssets.videos.length - 1);
+                }
+              }}
+            />
+          )}
+        </>
       )}
 
       <Dialog

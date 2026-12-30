@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import { resolveEspDataDir } from '@/lib/server/esp-data-dir';
+import { loadProductAssets } from '@/lib/server/product-assets-store';
 import { loadProductGalleryMedia } from '@/lib/server/product-gallery-media';
 import {
   getLiveEspCategoryBySlug,
@@ -65,6 +66,7 @@ export default async function EspBankProductDetailPage({
       documents={getLiveEspDocumentsForProduct(product, documents)}
       relatedProducts={getLiveEspRelatedProducts(product, products)}
       initialMediaOverride={mediaOverride}
+      initialAssets={loadProductAssets(product.slug)}
       initialLifecycleData={loadLifecycle(product.slug)}
     />
   );

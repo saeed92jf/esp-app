@@ -49,6 +49,24 @@ export interface ESPProductMediaOverride {
   updatedAt?: string;
 }
 
+export type ProductAssetKind = 'model3d' | 'video';
+
+export interface ESPProductExtraMediaItem {
+  id: string;
+  kind: ProductAssetKind;
+  title: string;
+  url: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+export interface ESPProductAssets {
+  models3d: ESPProductExtraMediaItem[];
+  videos: ESPProductExtraMediaItem[];
+}
+
 export interface GalleryTreeNode {
   id: string;
   slug: string;
