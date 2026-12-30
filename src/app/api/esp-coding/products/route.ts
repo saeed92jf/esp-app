@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EspCodingStore } from "@/lib/server/esp-coding-store";
 import { CodingExcelProvider } from "@/lib/server/coding-excel-provider";
+import { BACKEND_API_URL } from "@/lib/server/backend-config";
 import { RegisteredProduct, ProductCodeReservation } from "@/modules/esp-coding/types";
 
 export async function GET(req: NextRequest) {
@@ -14,7 +15,25 @@ export async function GET(req: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "50", 10);
     const offset = parseInt(searchParams.get("offset") || "0", 10);
 
-    const registered = EspCodingStore.getRegisteredProducts();
+    let registered = EspCodingStore.getRegisteredProducts();
+    try {
+      const base = BACKEND_API_URL.replace(/\/+$/, "");
+      const qs = new URLSearchParams();
+      if (search) qs.set("search", search);
+      if (category) qs.set("category", category);
+      const pgRes = await fetch(`${base}/esp-catalog/coding${qs.toString() ? `?${qs.toString()}` : ""}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      });
+      if (pgRes.ok) {
+        const pgData = await pgRes.json();
+        if (Array.isArray(pgData) && pgData.length > 0) {
+          registered = pgData;
+        }
+      }
+    } catch {
+      // Fallback to JSON store if PostgreSQL API is temporarily unreachable
+    }
     const reservations = EspCodingStore.getReservations();
 
     let catalogItems: any[] = [];
